@@ -592,6 +592,10 @@ namespace Cosmimera.Bootstrap.Demo
         private bool[] _questPaid;
         private bool _chainPaid;
         private readonly Dictionary<int, WildInfo> _wild = new Dictionary<int, WildInfo>();
+        private readonly Dictionary<int, (IReadOnlyList<string> Items, bool IsStoryBoss)> _enemyLoadouts =
+            new Dictionary<int, (IReadOnlyList<string> Items, bool IsStoryBoss)>();
+        private readonly List<int> _bossUnitIds = new List<int>(2);
+        private bool _bossCaptureClaimed;
         private readonly Dictionary<int, ICreatureView> _views = new Dictionary<int, ICreatureView>();
         private readonly List<FleeingView> _fleeing = new List<FleeingView>();
         private readonly Dictionary<int, CreatureDef> _viewDefs = new Dictionary<int, CreatureDef>();
@@ -1193,12 +1197,38 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                EncounterUnit u = spawn.Role == SpawnRole.Boss
-                    ? _encounter.AddBoss(def, null, spawn.Direction, level, spawn.Individual)
-                    : spawn.ConfrontationId >= 0
+                EncounterUnit u;
+                if (spawn.Role == SpawnRole.Boss)
+                {
+                    PlanetSize size = CurrentPlanetSize();
+                    EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(def, (ulong)(s + 1) * 0x9E3779B97F4A7C15UL, size);
+                    u = _encounter.AddBoss(def, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits, spawn.Direction, level, spawn.Individual);
+                    ApplyEnemyLoadout(u, bossLoadout, isStoryBoss: false);
+                    _bossUnitIds.Add(u.Id);
+
+                    // REQ: 行星/超巨星的BOSS戰是雙打，捕捉時只能2擇1.
+                    if (size >= PlanetSize.Planet && wildPool.Count > 0)
+                    {
+                        CreatureDef buddyDef = PickSecondBossDef(wildPool, def);
+                        float3 buddyDir = BesidePlayer(spawn.Direction, 1);
+                        WildIndividual buddyInd = WildIndividual.Draw(buddyDef, _habitatAt(buddyDir),
+                            WildIndividual.KeyFor(setup.Seed, (ulong)(_plan.Spawns.Count + 1000)));
+                        EnemyDeploymentLoadout buddyLoadout = BuildEnemyLoadout(buddyDef, (ulong)(s + 2) * 0x9E3779B97F4A7C15UL, size);
+                        EncounterUnit u2 = _encounter.AddBoss(buddyDef, buddyLoadout.PartnerMoves, buddyLoadout.PartnerTraits,
+                            buddyDir, level, buddyInd);
+                        ApplyEnemyLoadout(u2, buddyLoadout, isStoryBoss: false);
+                        _wild[u2.Id] = new WildInfo { Spawn = s, Level = level };
+                        _bossUnitIds.Add(u2.Id);
+                        CreateView(u2, SpawnRole.Boss);
+                    }
+                }
+                else
+                {
+                    u = spawn.ConfrontationId >= 0
                         ? _encounter.AddWildInConfrontation(def, null, spawn.Direction, level, spawn.Individual,
                             confIdMap[spawn.ConfrontationId], spawn.ConfrontationSide, spawn.ConfrontationOrder)
                         : _encounter.AddWild(def, null, spawn.Direction, level, spawn.Individual);
+                }
                 _wild[u.Id] = new WildInfo { Spawn = s, Level = level };
                 CreateView(u, spawn.Role);
             }
@@ -1863,12 +1893,18 @@ namespace Cosmimera.Bootstrap.Demo
             if (u.IsTrainerOwned)
             {
                 Reward(XpSource.Trainer, u.Level, false, new HashSet<int>(_appeared));
+                TryDropEnemyEquipment(unitId);
                 return;
             }
 
             WildInfo w = _wild[unitId];
             w.KnockedOutAtMs = _nowMs;
             SpawnRole role = RoleOf(w);
+            if (role == SpawnRole.Boss && _bossUnitIds.Count > 1 && _bossCaptureClaimed)
+            {
+                Toast("雙打 BOSS 僅能 2 擇 1 收服");
+                return;
+            }
             // The capture of this creature settles later but belongs to this battle's participants (per-event record).
             w.AppearedAtKnockout = new HashSet<int>(_appeared);
             // REQ: option A — a boss pays only its boss pool, never a second wild-defeat pool.
@@ -1891,7 +1927,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Toast(_copy.Ui("ui.hud.gate_open"));
             }
 
-            if (role == SpawnRole.Boss)
+            if (role == SpawnRole.Boss && AllBossesKnockedOut())
             {
                 _bossDownAtMs = _nowMs;
                 _surfaceBossDefeated = true;
@@ -1906,7 +1942,11 @@ namespace Cosmimera.Bootstrap.Demo
                 w.Dropped = true;
                 if (role == SpawnRole.Boss)
                 {
-                    _outcome.EggProgressPpm += EggProgress.Boss(EggHatchConfig, _utilityModifiers.HasEggHatchBoost);
+                    if (AllBossesKnockedOut())
+                    {
+                        _outcome.EggProgressPpm += EggProgress.Boss(EggHatchConfig, _utilityModifiers.HasEggHatchBoost);
+                    }
+                    TryDropEnemyEquipment(unitId);
                 }
 
                 if (_drops.TryRoll(role, _plan.Elements.Elements, _plan.Elements.Percents, ref _materialRng,
@@ -1995,7 +2035,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _activeWanderingTrainerIndex = -1;
                     CleanupActiveTrainerUnits();
 
-                    if (ResolveGatekeeperBattleEnd(won))
+                    if (ResolveGatekeeperBattleEnd(won) || ResolveDungeonTrainerBattleEnd(won, trainerUnitCount))
                     {
                         return;
                     }
@@ -2258,7 +2298,10 @@ namespace Cosmimera.Bootstrap.Demo
                 TrainerTeamMember member = trainer.Team[m];
                 CreatureDef def = FindForm(_wildPool, member.CreatureId);
                 float3 spawnDir = BesidePlayer(tDir, m + 1);
-                EncounterUnit u = _encounter.AddTrainerCreature(def, null, spawnDir, member.Level, encTrainerId, m);
+                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(trainerIndex * 16 + m + 100), CurrentPlanetSize());
+                EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
+                    spawnDir, member.Level, encTrainerId, m);
+                ApplyEnemyLoadout(u, loadout, isStoryBoss: false);
                 _activeTrainerUnitIds.Add(u.Id);
                 CreateView(u, SpawnRole.Normal);
             }
@@ -2280,6 +2323,65 @@ namespace Cosmimera.Bootstrap.Demo
             string profName = _copy.Ui("ui.trainer.prof." + trainer.ProfessionId);
             Toast(_copy.Ui("ui.trainer.challenge").Replace("{trainer}", profName));
             return true;
+        }
+
+        private bool AllBossesKnockedOut()
+        {
+            if (_bossUnitIds.Count == 0) return true;
+            for (int i = 0; i < _bossUnitIds.Count; i++)
+            {
+                if (_wild.TryGetValue(_bossUnitIds[i], out WildInfo info) && info.KnockedOutAtMs < 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private CreatureDef PickSecondBossDef(IReadOnlyList<CreatureDef> pool, CreatureDef firstBoss)
+        {
+            CreatureDef fallback = firstBoss;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                CreatureDef c = pool[i];
+                if (c.Stage == firstBoss.Stage && c.Id != firstBoss.Id) return c;
+                if (c.Stage == firstBoss.Stage) fallback = c;
+            }
+            return fallback;
+        }
+
+        private PlanetSize CurrentPlanetSize()
+        {
+            float r = _rig != null ? _rig.Config.Radius : _setup.Radius;
+            if (r < 480f) return PlanetSize.Asteroid;
+            if (r < 800f) return PlanetSize.Moon;
+            if (r < 1120f) return PlanetSize.Planet;
+            return PlanetSize.Supergiant;
+        }
+
+        private EnemyDeploymentLoadout BuildEnemyLoadout(CreatureDef def, ulong key, PlanetSize size)
+        {
+            var relations = _setup.Database != null ? new GameDatabaseRelationGraph(_setup.Database) : null;
+            Func<string, string, bool> areRelated = relations != null ? (a, b) => relations.AreRelated(a, b) : (Func<string, string, bool>)null;
+            return EnemyLoadoutRules.Build(_setup.Seed ^ key, def, size, _wildPool, _craftCatalog, areRelated);
+        }
+
+        private void ApplyEnemyLoadout(EncounterUnit unit, EnemyDeploymentLoadout loadout, bool isStoryBoss)
+        {
+            if (loadout.EquipmentEffects.Count > 0) unit.Combatant.Book.SetEquipmentEffects(loadout.EquipmentEffects);
+            if (loadout.Weapons.HandCount > 0) unit.Combatant.SetWeapons(loadout.Weapons);
+            if (loadout.UnlocksOverload) _overloadUnlocked.Add(unit.Id);
+            if (loadout.EquippedItemIds.Count > 0) _enemyLoadouts[unit.Id] = (loadout.EquippedItemIds, isStoryBoss);
+        }
+
+        private void TryDropEnemyEquipment(int unitId)
+        {
+            if (!_enemyLoadouts.Remove(unitId, out (IReadOnlyList<string> Items, bool IsStoryBoss) entry)) return;
+            if (EnemyLoadoutRules.TryRollEquipmentDrop(entry.Items, entry.IsStoryBoss, ref _materialRng, out string itemId)
+                && _craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(itemId, 1) }))
+            {
+                Toast(_copy.Ui("ui.craft.harvest").Replace("{items}", _copy.Ui(itemId)));
+            }
         }
 
         private void CleanupActiveTrainerUnits()
@@ -2484,12 +2586,18 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             WildInfo w = _wild[best];
+            SpawnRole role = RoleOf(w);
+            if (role == SpawnRole.Boss && _bossUnitIds.Count > 1 && _bossCaptureClaimed)
+            {
+                Toast("雙打 BOSS 僅能 2 擇 1 收服");
+                return;
+            }
+
             if (!TryConsumeCraftedVessel(out int craftBonus))
             {
                 Toast(_copy.Ui("craft.result.MissingMaterials"));
                 return;
             }
-            SpawnRole role = RoleOf(w);
             int region = RegionOf(w);
             string creatureId = _encounter.Units[best].Def.Id;
             bool bounty = _plan.Regions[region].AffixId == "affix_bounty";
@@ -2512,6 +2620,16 @@ namespace Cosmimera.Bootstrap.Demo
                 _quest.OnCaptured();
                 PayQuest(battle);
                 NotifyBeginnerWildCaptured();
+                if (role == SpawnRole.Boss && _bossUnitIds.Count > 1)
+                {
+                    _bossCaptureClaimed = true;
+                    foreach (int otherId in _bossUnitIds)
+                    {
+                        if (otherId == best || !_wild.TryGetValue(otherId, out WildInfo otherWild)) continue;
+                        otherWild.Gone = true;
+                        _encounter.Remove(otherId);
+                    }
+                }
                 Toast(_copy.Ui("ui.hud.capture_success") + " " + _copy.Name(creatureId));
             }
             else

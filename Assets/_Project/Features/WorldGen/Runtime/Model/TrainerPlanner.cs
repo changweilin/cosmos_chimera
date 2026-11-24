@@ -399,16 +399,16 @@ namespace Cosmimera.WorldGen
 
         /// <summary>Target trainer count for a planet of radius <paramref name="planetRadius"/>.</summary>
         /// <remarks>
-        /// REQ: docs/design/trainer-battles.md#生成與遭遇 (Asteroid 3 / Moon 6 / Planet 10 / Supergiant 14).
-        /// Pre: planetRadius &gt; 0. Post: 3, 6, 10 or 14. Side effects: none.
+        /// REQ: docs/design/trainer-battles.md#生成與遭遇 (Asteroid 3 / Moon 4 / Planet 5 / Supergiant 6).
+        /// Pre: planetRadius &gt; 0. Post: 3, 4, 5 or 6. Side effects: none.
         /// </remarks>
         public static int TargetCountForRadius(float planetRadius)
         {
             Contract.Requires(math.isfinite(planetRadius) && planetRadius > 0f, "planetRadius must be > 0");
             if (planetRadius <= 480f) return 3;
-            if (planetRadius <= 800f) return 6;
-            if (planetRadius <= 1120f) return 10;
-            return 14;
+            if (planetRadius <= 800f) return 4;
+            if (planetRadius <= 1120f) return 5;
+            return 6;
         }
 
         /// <summary>

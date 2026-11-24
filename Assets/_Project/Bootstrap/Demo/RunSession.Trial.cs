@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Cosmimera.Codex;
 using Cosmimera.Combat;
 using Cosmimera.Core.Random;
+using Cosmimera.Crafting;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
@@ -26,6 +27,16 @@ namespace Cosmimera.Bootstrap.Demo
         // Own streams and individual keys: the indoor spawns never shift a surface spawn's draws.
         private const ulong TrialSpawnStream = 0x54524931UL;
         private const ulong TrialIndividualKeyBase = 0x7000_0000UL;
+
+        private sealed class DungeonTrainerEntry
+        {
+            public int Room;
+            public float3 Direction;
+            public string ProfessionId;
+            public readonly List<CreatureDef> Team = new List<CreatureDef>();
+            public int Level;
+            public bool Defeated;
+        }
 
         private sealed class TrialRun
         {
@@ -54,6 +65,8 @@ namespace Cosmimera.Bootstrap.Demo
             public int GuardUnit = -1;
             public int TrainerId = -1;
             public int PendingTrainerId = -1;
+            public int ActiveDungeonTrainerIndex = -1;
+            public readonly List<DungeonTrainerEntry> DungeonTrainers = new List<DungeonTrainerEntry>();
             public readonly HashSet<int> InteriorUnits = new HashSet<int>();
             public readonly HashSet<int> FinalUnits = new HashSet<int>();
             public readonly List<int> Suspended = new List<int>();
@@ -513,6 +526,21 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             SyncTrialSeals();
+            if (_trial.Inside && (_team == null || !_team.InCombat) && !_encounter.HasActiveTrainerBattle
+                && _trial.ActiveDungeonTrainerIndex < 0)
+            {
+                for (int i = 0; i < _trial.DungeonTrainers.Count; i++)
+                {
+                    DungeonTrainerEntry dt = _trial.DungeonTrainers[i];
+                    if (dt.Defeated) continue;
+                    float distM = math.acos(math.clamp(math.dot(dir, dt.Direction), -1f, 1f)) * _rig.Config.Radius;
+                    if (distM <= TrialMasterReachM && TryStartDungeonTrainer(i))
+                    {
+                        break;
+                    }
+                }
+            }
+
             if (_trial.Progress.Step == TrialStep.GuardDefeated && _trial.TrainerId < 0 && !_team.InCombat &&
                 !_encounter.HasActiveTrainerBattle && _trial.Geometry.RoomAt(dir) == _trial.Geometry.Dungeon.BossRoom)
             {
@@ -992,6 +1020,101 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
+
+            // REQ: 地城內也有對應星球數量的戰鬥家 (Asteroid 3 / Moon 4 / Planet 5 / Supergiant 6).
+            int dungeonTrainerCount = TrainerPlanner.TargetCountForRadius(_rig.Config.Radius);
+            var trainerRooms = new List<int>();
+            for (int r = 0; r < dungeon.Rooms.Count; r++)
+            {
+                DungeonRoomRole role = dungeon.Rooms[r].Role;
+                if (role != DungeonRoomRole.Entrance && role != DungeonRoomRole.Boss)
+                {
+                    trainerRooms.Add(r);
+                }
+            }
+            if (trainerRooms.Count == 0)
+            {
+                trainerRooms.Add(0);
+            }
+            int teamSize = CurrentPlanetSize() == PlanetSize.Asteroid ? 1
+                : CurrentPlanetSize() == PlanetSize.Moon ? 2 : 3;
+            int trainerLevel = _progression.WildLevel(D0Difficulty, _trial.Tier, SpawnRole.Normal);
+            IReadOnlyList<TrainerProfessionSpec> profs = TrainerPlanner.AllProfessions;
+            for (int t = 0; t < dungeonTrainerCount; t++)
+            {
+                int roomIdx = trainerRooms[t % trainerRooms.Count];
+                var entry = new DungeonTrainerEntry
+                {
+                    Room = roomIdx,
+                    Direction = _trial.Geometry.SpawnPoint(roomIdx, 0),
+                    ProfessionId = profs[t % profs.Count].Id,
+                    Level = trainerLevel,
+                };
+                for (int m = 0; m < teamSize; m++)
+                {
+                    entry.Team.Add(candidates[(int)rng.NextUInt((uint)candidates.Count)]);
+                }
+                _trial.DungeonTrainers.Add(entry);
+            }
+        }
+
+        private bool TryStartDungeonTrainer(int index)
+        {
+            if (_trial == null || index < 0 || index >= _trial.DungeonTrainers.Count) return false;
+            DungeonTrainerEntry dt = _trial.DungeonTrainers[index];
+            if (dt.Defeated || dt.Team.Count == 0) return false;
+            int encTrainerId = _encounter.RegisterTrainer();
+            _activeTrainerUnitIds.Clear();
+            PlanetSize size = CurrentPlanetSize();
+            for (int m = 0; m < dt.Team.Count; m++)
+            {
+                CreatureDef def = dt.Team[m];
+                float3 spawnDir = BesidePlayer(dt.Direction, m + 1);
+                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(index * 16 + m + 500), size);
+                EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
+                    spawnDir, dt.Level, encTrainerId, m);
+                ApplyEnemyLoadout(u, loadout, isStoryBoss: false);
+                _activeTrainerUnitIds.Add(u.Id);
+                CreateView(u, SpawnRole.Normal);
+            }
+
+            if (!_encounter.StartTrainerBattle(encTrainerId))
+            {
+                CleanupActiveTrainerUnits();
+                return false;
+            }
+
+            _trial.ActiveDungeonTrainerIndex = index;
+            _activeEncounterTrainerId = encTrainerId;
+            if (!_team.InCombat) BeginCombat();
+            RecordAppearances();
+            string profName = _copy.Ui("ui.trainer.prof." + dt.ProfessionId);
+            Toast(_copy.Ui("ui.trainer.challenge").Replace("{trainer}", profName));
+            return true;
+        }
+
+        private bool ResolveDungeonTrainerBattleEnd(bool won, int trainerUnitCount)
+        {
+            if (_trial == null || _trial.ActiveDungeonTrainerIndex < 0) return false;
+            int idx = _trial.ActiveDungeonTrainerIndex;
+            _trial.ActiveDungeonTrainerIndex = -1;
+            DungeonTrainerEntry dt = _trial.DungeonTrainers[idx];
+            _outcome.RecordTrainerBattle(dt.ProfessionId);
+            string profName = _copy.Ui("ui.trainer.prof." + dt.ProfessionId);
+            if (won)
+            {
+                dt.Defeated = true;
+                _outcome.GoldEarned += ShopAndRepairRules.TrainerVictoryGoldReward(trainerUnitCount);
+                RestoreTrialParty();
+                RefillField(PlayerPosition());
+                Toast(_copy.Ui("ui.trainer.victory").Replace("{trainer}", profName));
+                return true;
+            }
+
+            Toast(_copy.Ui("ui.trainer.defeat").Replace("{trainer}", profName));
+            if (_trial.Maze) MoveThroughTrialGate(_trial.ReturnDir);
+            else ExitInterior();
+            return true;
         }
 
         private void StartTrialFinal()
@@ -1010,15 +1133,21 @@ namespace Cosmimera.Bootstrap.Demo
                 WildIndividual bossInd = WildIndividual.Draw(bossDef, _habitatAt(g.Anchor),
                     WildIndividual.KeyFor(_setup.Seed, TrialIndividualKeyBase - 1));
                 int first = _trial.Maze ? 1 : 0;
-                EncounterUnit bossUnit = _encounter.AddTrialBoss(bossDef, null, g.SpawnPoint(boss, first), plan.Level,
-                    bossInd, tid, plan.BossOverloads);
+                PlanetSize trialSize = _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize();
+                EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(bossDef, (ulong)(TrialIndividualKeyBase + 1), trialSize);
+                EncounterUnit bossUnit = _encounter.AddTrialBoss(bossDef, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits,
+                    g.SpawnPoint(boss, first), plan.Level, bossInd, tid, plan.BossOverloads);
+                ApplyEnemyLoadout(bossUnit, bossLoadout, isStoryBoss: true);
                 _trial.FinalUnits.Add(bossUnit.Id);
                 CreateView(bossUnit, SpawnRole.Boss);
                 for (int m = 0; m < plan.MasterTeam.Count; m++)
                 {
                     TrainerTeamMember member = plan.MasterTeam[m];
-                    EncounterUnit u = _encounter.AddTrainerCreature(FindForm(_wildPool, member.CreatureId), null,
+                    CreatureDef memberDef = FindForm(_wildPool, member.CreatureId);
+                    EnemyDeploymentLoadout memberLoadout = BuildEnemyLoadout(memberDef, TrialIndividualKeyBase + (ulong)m + 10UL, trialSize);
+                    EncounterUnit u = _encounter.AddTrainerCreature(memberDef, memberLoadout.PartnerMoves, memberLoadout.PartnerTraits,
                         g.SpawnPoint(boss, first + m + 1), member.Level, tid, m);
+                    ApplyEnemyLoadout(u, memberLoadout, isStoryBoss: false);
                     _trial.FinalUnits.Add(u.Id);
                     CreateView(u, SpawnRole.Normal);
                 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Cosmimera.Codex;
 using Cosmimera.Combat;
+using Cosmimera.Crafting;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
@@ -156,14 +157,18 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _bqBossTrainerId = _encounter.RegisterTrainer();
-            EncounterUnit boss = _encounter.AddTrialBoss(_bqBossDef, null, _bqBossDirection, _bqBossLevel,
-                _bqBossIndividual, _bqBossTrainerId, false);
+            EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(_bqBossDef, 0xB055UL, CurrentPlanetSize());
+            EncounterUnit boss = _encounter.AddTrialBoss(_bqBossDef, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits,
+                _bqBossDirection, _bqBossLevel, _bqBossIndividual, _bqBossTrainerId, false);
+            ApplyEnemyLoadout(boss, bossLoadout, isStoryBoss: true);
             _bqBossUnitId = boss.Id;
             CreateView(boss, SpawnRole.Boss);
 
             CreatureDef rivalDef = _setup.RivalStarter ?? _bqBossDef;
-            EncounterUnit rival = _encounter.AddTrainerCreature(rivalDef, null,
+            EnemyDeploymentLoadout rivalLoadout = BuildEnemyLoadout(rivalDef, 0xB056UL, CurrentPlanetSize());
+            EncounterUnit rival = _encounter.AddTrainerCreature(rivalDef, rivalLoadout.PartnerMoves, rivalLoadout.PartnerTraits,
                 BesidePlayer(_bqBossDirection, 2), _progression.StarterLevel, _bqBossTrainerId, 1);
+            ApplyEnemyLoadout(rival, rivalLoadout, isStoryBoss: false);
             _bqRivalUnitId = rival.Id;
             CreateView(rival, SpawnRole.Normal);
 
@@ -754,7 +759,10 @@ namespace Cosmimera.Bootstrap.Demo
             for (int m = 0; m < teamCount; m++)
             {
                 CreatureDef def = m == 0 ? primaryDef : _wildPool[(gate.SettlementIndex * 3 + m) % _wildPool.Count];
-                EncounterUnit u = _encounter.AddTrainerCreature(def, null, BesidePlayer(player, m + 1), level, trainerId, m);
+                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(s.Index * 16 + m + 1), CurrentPlanetSize());
+                EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
+                    BesidePlayer(player, m + 1), level, trainerId, m);
+                ApplyEnemyLoadout(u, loadout, isStoryBoss: false);
                 _activeTrainerUnitIds.Add(u.Id);
                 CreateView(u, SpawnRole.Normal);
             }

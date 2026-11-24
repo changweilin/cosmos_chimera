@@ -412,6 +412,9 @@ namespace Cosmimera.Bootstrap.Demo
         internal float3 TrialMasterDirectionForTests => _trial.MasterDir;
         internal RoomDungeonGeometry TrialGeometryForTests => _trial.Geometry;
         internal IReadOnlyList<int> TrialInteriorUnitsForTests => new List<int>(_trial.InteriorUnits).ToArray();
+
+        /// <summary>Number of dungeon trainers spawned inside the current trial dungeon.</summary>
+        internal int TrialDungeonTrainerCountForTests => _trial?.DungeonTrainers.Count ?? 0;
         internal IReadOnlyList<int> TrialFinalUnitsForTests => new List<int>(_trial.FinalUnits).ToArray();
         internal int TrialGuardUnitForTests => _trial.GuardUnit;
         internal bool SurfaceTerrainActiveForTests => _rig.Terrain.gameObject.activeSelf;

@@ -1582,16 +1582,31 @@ namespace Cosmimera.Combat
         public EncounterUnit AddTrainerCreature(CreatureDef def, MoveDef partnerMove, float3 direction, int level,
             int trainerId, int order)
         {
+            return AddTrainerCreature(def, partnerMove != null ? new[] { partnerMove } : null, null,
+                direction, level, trainerId, order);
+        }
+
+        /// <summary>Adds a trainer creature with multiple sub-partner moves and traits (all downgraded to ★).</summary>
+        /// <remarks>
+        /// Pre: as AddTrainerCreature; optional partnerMoves/partnerTraits contain no null entries.
+        /// Post: Wild-side unit with TrainerId == trainerId, TrainerOrder == order, Fielded == false, Individual == null.
+        /// Side effects: allocates the unit.
+        /// </remarks>
+        public EncounterUnit AddTrainerCreature(CreatureDef def, IReadOnlyList<MoveDef> partnerMoves,
+            IReadOnlyList<TraitDef> partnerTraits, float3 direction, int level, int trainerId, int order)
+        {
             Contract.Requires(trainerId >= 0 && trainerId < _trainers.Count, "invalid trainerId");
             Contract.Requires(_trainers[trainerId] == TrainerBattleState.Idle, "add creatures before the battle starts");
             Contract.Requires(order >= 0, "order must be >= 0");
+            ValidatePartnerLists(partnerMoves, partnerTraits);
             for (int i = 0; i < _units.Count; i++)
             {
                 Contract.Requires(_units[i].TrainerId != trainerId || _units[i].IsTrialBoss ||
                                   _units[i].TrainerOrder != order, "order already used by this trainer");
             }
 
-            EncounterUnit u = AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, false);
+            EncounterUnit u = AddUnit(EncounterSide.Wild, def, null, direction, level, false, partnerMoves);
+            ApplyPartnerTraits(u, partnerTraits);
             u.TrainerId = trainerId;
             u.TrainerOrder = order;
             u.Fielded = false;
@@ -1612,16 +1627,32 @@ namespace Cosmimera.Combat
         public EncounterUnit AddTrialBoss(CreatureDef def, MoveDef partnerMove, float3 direction, int level,
             WildIndividual individual, int trainerId, bool overloaded)
         {
+            return AddTrialBoss(def, partnerMove != null ? new[] { partnerMove } : null, null,
+                direction, level, individual, trainerId, overloaded);
+        }
+
+        /// <summary>Adds a terrain trial boss with multiple sub-partner moves and traits (all downgraded to ★).</summary>
+        /// <remarks>
+        /// Pre: as AddTrialBoss; optional partnerMoves/partnerTraits contain no null entries.
+        /// Post: as AddTrialBoss with all partner moves and traits attached.
+        /// Side effects: allocates the unit.
+        /// </remarks>
+        public EncounterUnit AddTrialBoss(CreatureDef def, IReadOnlyList<MoveDef> partnerMoves,
+            IReadOnlyList<TraitDef> partnerTraits, float3 direction, int level,
+            WildIndividual individual, int trainerId, bool overloaded)
+        {
             Contract.Requires(individual != null, "wild units need an individual");
             Contract.Requires(trainerId >= 0 && trainerId < _trainers.Count, "invalid trainerId");
             Contract.Requires(_trainers[trainerId] == TrainerBattleState.Idle, "add creatures before the battle starts");
             Contract.Requires(!overloaded || (def != null && def.Stage == CreatureStage.Adult), "only an adult can overload");
+            ValidatePartnerLists(partnerMoves, partnerTraits);
             for (int i = 0; i < _units.Count; i++)
             {
                 Contract.Requires(_units[i].TrainerId != trainerId || !_units[i].IsTrialBoss, "trainer already has a trial boss");
             }
 
-            EncounterUnit u = AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, true, null, individual);
+            EncounterUnit u = AddUnit(EncounterSide.Wild, def, null, direction, level, true, partnerMoves, individual);
+            ApplyPartnerTraits(u, partnerTraits);
             u.TrainerId = trainerId;
             u.TrainerOrder = 0;
             u.IsTrialBoss = true;
@@ -1921,8 +1952,44 @@ namespace Cosmimera.Combat
         public EncounterUnit AddBoss(CreatureDef def, MoveDef partnerMove, float3 direction, int level,
             WildIndividual individual)
         {
+            return AddBoss(def, partnerMove != null ? new[] { partnerMove } : null, null, direction, level, individual);
+        }
+
+        /// <summary>Adds the planet boss with multiple sub-partner moves and traits (all downgraded to ★).</summary>
+        /// <remarks>
+        /// Pre: as AddBoss; optional partnerMoves/partnerTraits contain no null entries.
+        /// Post: as AddBoss with all partner moves and traits attached.
+        /// Side effects: allocates the unit.
+        /// </remarks>
+        public EncounterUnit AddBoss(CreatureDef def, IReadOnlyList<MoveDef> partnerMoves,
+            IReadOnlyList<TraitDef> partnerTraits, float3 direction, int level, WildIndividual individual)
+        {
             Contract.Requires(individual != null, "wild units need an individual");
-            return AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, true, null, individual);
+            ValidatePartnerLists(partnerMoves, partnerTraits);
+            EncounterUnit u = AddUnit(EncounterSide.Wild, def, null, direction, level, true, partnerMoves, individual);
+            ApplyPartnerTraits(u, partnerTraits);
+            return u;
+        }
+
+        private static void ValidatePartnerLists(IReadOnlyList<MoveDef> partnerMoves, IReadOnlyList<TraitDef> partnerTraits)
+        {
+            if (partnerMoves != null)
+            {
+                for (int i = 0; i < partnerMoves.Count; i++) Contract.Requires(partnerMoves[i] != null, "partner move must not be null");
+            }
+            if (partnerTraits != null)
+            {
+                for (int i = 0; i < partnerTraits.Count; i++) Contract.Requires(partnerTraits[i] != null, "partner trait must not be null");
+            }
+        }
+
+        private static void ApplyPartnerTraits(EncounterUnit unit, IReadOnlyList<TraitDef> partnerTraits)
+        {
+            if (partnerTraits == null) return;
+            for (int i = 0; i < partnerTraits.Count; i++)
+            {
+                AddTraitToBook(unit.Combatant.Book, partnerTraits[i], true);
+            }
         }
 
         private EncounterUnit AddUnit(EncounterSide side, CreatureDef def, MoveDef partnerMove, float3 direction, int level,
