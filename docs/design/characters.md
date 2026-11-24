@@ -5,6 +5,8 @@
 - **起始角色與好友／宿敵**：當前三位預設角色（葉澄汐 `chr_yeh_chengxi` → 洛恩 `chr_roen` → 雨森澄羽 `chr_amemori_sumiha` → 葉澄汐）皆為玩家起始可選角色，依環狀順序決定關係（選擇其中一人後，下一順位為好友、再下一順位為宿敵）；解鎖時機與生活技能任務角色圖鑑見 [encyclopedia.md#玩家解鎖](encyclopedia.md#玩家解鎖)；新手任務中的登場見 [beginner-quest.md](beginner-quest.md)。
 
 ## 設計概念維度
+> **設計前必讀（防重複規範）**：在設計任何新角色前，**必須先閱讀** `../cosmos_chimera_forge/Drive/characters/_designed_prompts/_character_feature_lookup_table.json`（或 `.md`），核對既有角色的體貌、髮型、服裝配色、剪影與隨身裝備，確保新設計與既有項目關鍵字重疊率 `≤ 60%`，避免重複設計；定稿後同步更新該檢索表（`python tools/build_feature_lookup_tables.py`）。
+
 | 維度 | 規則 |
 |---|---|
 | 人種 | 東亞 / 白人 / 各地原住民 / 其他，預設**各 25%** 加權隨機；原住民與「其他」再細分地區 |

@@ -576,7 +576,7 @@
     ],
     "combat_move": {
       "id": "fu_move_levitate",
-      "star": 3,
+      "star": 2,
       "element": "wind",
       "kind": "both",
       "power": 11,
@@ -965,7 +965,7 @@
     ],
     "combat_move": {
       "id": "fu_move_weather_control",
-      "star": 3,
+      "star": 2,
       "element": "wind",
       "kind": "effect",
       "power": 0,
