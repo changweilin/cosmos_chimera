@@ -102,6 +102,9 @@ ehthumbs.db
 # D0 demo staging of draft batches (tools/demo-data/merge.py); regenerate, never edit
 /Data/_demo/
 
+# Consolidated character / creature / move / relation catalog (synced via Google Drive, not GitHub)
+/Data/_catalog/
+
 # Unreviewed AI art deliveries (tools/prompt-forge); only promoted assets under Assets/ are committed
 /Art/_incoming/*
 !/Art/_incoming/README.md

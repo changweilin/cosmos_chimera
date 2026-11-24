@@ -43,6 +43,10 @@ namespace Cosmimera.Bootstrap.Tests
             var path = Path.Combine(Application.dataPath, "../Data/_incoming/p4-09-encyclopedia-01/creatures/drive-creatures.json");
             if (!File.Exists(path))
             {
+                path = Path.Combine(Application.dataPath, "../Data/_catalog/creatures/p4-09-encyclopedia-01--drive-creatures.json");
+            }
+            if (!File.Exists(path))
+            {
                 path = Path.Combine(Application.dataPath, "../Data/_demo/creatures/p4-09-encyclopedia-01--drive-creatures.json");
             }
             if (!File.Exists(path))
