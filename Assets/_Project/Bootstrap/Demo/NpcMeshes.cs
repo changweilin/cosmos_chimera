@@ -1387,7 +1387,17 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Tube(upper, elbow, r.UpperMidR, r.ElbowRad, skin, dark, 6);
                 b.Tube(elbow, fore, r.ElbowRad, r.ForeR, dark, dark, 6);
                 b.Tube(fore, hand, r.ForeR, r.WristR, dark, skin, 6);
-                b.Ball(hand, new float3(r.ArmR * 1.25f), skin, 6, 4);
+                // A mitten with a thumb, flat across the palm, instead of a ball: at crowd distance the fist read as a
+                // knob on a stick.
+                float3 along = math.normalizesafe(hand - fore, new float3(0f, -1f, 0f));
+                float3 thumbSide = math.normalizesafe(math.cross(along, new float3(1f, 0f, 0f)), new float3(0f, 0f, 1f));
+                float3 palmTo = hand + along * (1.45f * r.ArmR);
+                b.Lock(hand - along * (0.2f * r.ArmR), hand + along * (0.7f * r.ArmR), palmTo, hand - new float3(s * 4f * r.ArmR, 0f, 0f),
+                    1.05f * r.ArmR, 0.72f * r.ArmR, skin, skin, 4, 8, 0.85f);
+                // The curled fingers: a lock alone closes to a point, which read as a claw.
+                b.Ball(hand + along * (1.0f * r.ArmR), new float3(0.62f, 0.62f, 0.7f) * r.ArmR, skin, 8, 5);
+                b.Lock(hand + along * (0.3f * r.ArmR) + thumbSide * (0.5f * r.ArmR), hand + along * (0.7f * r.ArmR) + thumbSide * (0.95f * r.ArmR),
+                    hand + along * (1.25f * r.ArmR) + thumbSide * (0.85f * r.ArmR), hand, 0.38f * r.ArmR, 0.34f * r.ArmR, skin, skin, 3, 6, 0.8f);
                 b.Ball(shoulder, new float3(r.ArmR * 1.3f), skin, 6, 4);
             }
 
@@ -1564,8 +1574,10 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int s = -1; s <= 1; s += 2)
                     {
                         float3 outside = math.normalize(new float3(s * 0.45f, 0.1f, -1f));
-                        float3 elbow = back + new float3(s * size * 0.3f, size * 0.2f, -size * 0.15f);
-                        float3 wrist = back + new float3(s * size * 0.55f, size * 0.7f, -size * 0.3f);
+                        // The wrist sits out to the side at shoulder height, so from the front the wings flare past the
+                        // shoulders; a high wrist behind the head made a tent of the two membranes.
+                        float3 elbow = back + new float3(s * size * 0.38f, size * 0.12f, -size * 0.15f);
+                        float3 wrist = back + new float3(s * size * 0.8f, size * 0.42f, -size * 0.32f);
                         float bone = r.ArmR * 0.75f;
                         b.Lock(back, elbow, wrist, back - outside, bone, bone, finger, finger, 4, 6, 0.6f);
                         float3 claw = wrist + new float3(s * size * 0.06f, size * 0.12f, size * 0.02f);
@@ -1575,10 +1587,10 @@ namespace Cosmimera.Bootstrap.Demo
                         // Finger tips, outermost first, ending with the edge that runs back down to the body.
                         var tips = new float3[5];
                         var bends = new float3[5];
-                        tips[0] = wrist + new float3(s * size * 0.2f, size * 0.32f, -size * 0.06f);
+                        tips[0] = wrist + new float3(s * size * 0.32f, size * 0.22f, -size * 0.06f);
                         for (int i = 0; i < 3; i++)
                         {
-                            tips[i + 1] = wrist + new float3(s * size * (0.78f - 0.3f * i), -size * (0.32f + 0.42f * i), -size * (0.25f + 0.05f * i));
+                            tips[i + 1] = wrist + new float3(s * size * (0.6f - 0.32f * i), -size * (0.42f + 0.36f * i), -size * (0.22f + 0.05f * i));
                         }
 
                         float3 hip = back + new float3(s * size * 0.08f, -size * 0.55f, 0f);
@@ -3323,10 +3335,12 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 hemAt = r.Hip - new float3(0f, 0.08f * h, 0f);
                     b.Loft(new[]
                     {
-                        new Ring(hemAt, wide * 1.08f, deep * 1.2f, Shade(tone, 0.8f)),
-                        new Ring(math.lerp(hemAt, r.Chest, 0.12f), wide * 1.07f, deep * 1.18f, look.Accent),
-                        new Ring(math.lerp(hemAt, r.Chest, 0.2f), wide * 1.06f, deep * 1.16f, Shade(tone, 0.9f)),
-                        new Ring(math.lerp(hemAt, r.Chest, 0.7f), wide * 1.03f, deep * 1.08f, tone),
+                        // Cloth falling from the shoulders over the arms: widest and lowest at the sides, closer to the
+                        // body front and back, so from the front it is a triangle rather than a drum.
+                        new Ring(hemAt, wide * 1.16f, deep * 1.05f, Shade(tone, 0.8f), 0.1f * h),
+                        new Ring(math.lerp(hemAt, r.Chest, 0.12f), wide * 1.14f, deep * 1.05f, look.Accent, 0.09f * h),
+                        new Ring(math.lerp(hemAt, r.Chest, 0.2f), wide * 1.12f, deep * 1.05f, Shade(tone, 0.9f), 0.08f * h),
+                        new Ring(math.lerp(hemAt, r.Chest, 0.7f), wide * 1.04f, deep * 1.03f, tone, 0.025f * h),
                         new Ring(r.Chest - new float3(0f, 0.035f * h, 0f), wide, deep, tone),
                         // The shoulder slope: without it the top is a flat lid and the whole poncho reads as a drum.
                         new Ring(r.Chest + new float3(0f, 0.01f * h, 0f), wide * 0.72f, deep * 0.85f, Shade(tone, 1.04f)),
@@ -3753,12 +3767,16 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly float Rx, Rz;
             public readonly Color Tone;
 
-            public Ring(float3 centre, float rx, float rz, Color tone)
+            // How far the ring drops at its sides (±X) below the centre: a poncho's hem hangs lower over the arms.
+            public readonly float Dip;
+
+            public Ring(float3 centre, float rx, float rz, Color tone, float dip = 0f)
             {
                 Centre = centre;
                 Rx = rx;
                 Rz = rz;
                 Tone = tone;
+                Dip = dip;
             }
         }
 
@@ -4009,6 +4027,7 @@ namespace Cosmimera.Bootstrap.Demo
                         flare *= 1f + folds * wave * hang;
                         peak += row == hemRow ? folds * (ring.Rx + ring.Rz) * 0.35f * math.cos(a * foldCount + 0.7f) : 0f;
                         Color tone = folds > 0f ? Shade(ring.Tone, 1f + 0.08f * wave * hang) : ring.Tone;
+                        peak -= ring.Dip * math.cos(a) * math.cos(a);
                         V(ring.Centre + new float3(math.cos(a) * ring.Rx * flare, peak, math.sin(a) * ring.Rz * flare), tone);
                     }
                 }
