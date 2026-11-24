@@ -34,6 +34,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | 動到星球內容生成（地貌、道路建築、程序化、BOSS、任務） | `docs/design/planet-world.md` |
 | 建築造型（地區×時代、主副風格、新舊毀損）、城牆、工廠、隧道、交通工具 | `docs/design/settlement-structures.md` |
 | 服裝、飾品、武器、防具外觀（程序化五軸、紙娃娃、虛擬大手、格擋護盾） | `docs/design/gear-looks.md` |
+| 生活器物（工具、機械、書本、3C、擺設；功能槽、時代錯置、forge 部件庫） | `docs/design/everyday-objects.md` |
 | 宙獸資料、屬性、能力值、進化、副手、關係表 | `docs/design/creatures.md` |
 | 生活主動技／被動技與生活—屬性—戰鬥契合設計 | `docs/design/field-utilities.md` |
 | 食材加工、料理組合與效果、食譜 | `docs/design/cuisine.md` |
