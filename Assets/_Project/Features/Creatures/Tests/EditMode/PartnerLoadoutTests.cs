@@ -195,6 +195,20 @@ namespace Cosmimera.Creatures.Tests
         }
 
         [Test]
+        public void UnlockedSubsPerMain_caps_assignments_at_current_tier()
+        {
+            var zero = new PartnerLoadout(new[] { 1 }, 0);
+            Assert.AreEqual(0, zero.UnlockedSubsPerMain);
+            Assert.AreEqual(PartnerResult.MainFull, zero.TryAssign(MainA, Sub(10), _graph, _stages));
+
+            var two = new PartnerLoadout(new[] { 1 }, 2);
+            Assert.AreEqual(2, two.UnlockedSubsPerMain);
+            Assert.AreEqual(PartnerResult.Ok, two.TryAssign(MainA, Sub(10), _graph, _stages));
+            Assert.AreEqual(PartnerResult.Ok, two.TryAssign(MainA, Sub(11), _graph, _stages));
+            Assert.AreEqual(PartnerResult.MainFull, two.TryAssign(MainA, Sub(12), _graph, _stages));
+        }
+
+        [Test]
         public void Loadout_preconditions()
         {
             Assert.Throws<ContractException>(() => new PartnerLoadout(null));
@@ -202,6 +216,8 @@ namespace Cosmimera.Creatures.Tests
             Assert.Throws<ContractException>(() => new PartnerLoadout(new[] { 1, 2, 3, 4, 5, 6, 7 }));
             Assert.Throws<ContractException>(() => new PartnerLoadout(new[] { 1, 1 }));
             Assert.Throws<ContractException>(() => new PartnerLoadout(new[] { 0 }));
+            Assert.Throws<ContractException>(() => new PartnerLoadout(new[] { 1 }, -1));
+            Assert.Throws<ContractException>(() => new PartnerLoadout(new[] { 1 }, PartnerLoadout.MaxSubsPerMain + 1));
             Assert.Throws<ContractException>(() => _loadout.SubsOf(5));
             Assert.Throws<ContractException>(() => _loadout.TryAssign(default, Sub(10), _graph, _stages));
             Assert.Throws<ContractException>(() => _loadout.TryAssign(MainA, default, _graph, _stages));

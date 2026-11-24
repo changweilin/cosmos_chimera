@@ -601,12 +601,18 @@ class CrossFileRules(unittest.TestCase):
         entries = json.loads(fu_path.read_text(encoding="utf-8"))
         self.assertEqual([], [str(f) for f in self._with_valid({"field-utilities/field-utilities.json": json.dumps(entries)})])
 
-        # Verify 36/36 split, 72:24:4 star ratio (52/17/3), and 8/8/8/8 quadrant parity.
+        # Verify 36/36 split, 70:28:2 star ratio (50/20/2), 10-element 2★ parity, and 8/8/8/8 quadrant parity.
         moves = [e["combat_move"] for e in entries if e["kind"] == "move"]
         traits = [e["combat_trait"] for e in entries if e["kind"] == "trait"]
         self.assertEqual((36, 36), (len(moves), len(traits)))
         stars = [s["star"] for s in moves + traits]
-        self.assertEqual((52, 17, 3), (stars.count(1), stars.count(2), stars.count(3)))
+        self.assertEqual((50, 20, 2), (stars.count(1), stars.count(2), stars.count(3)))
+        two_star_move_elements = [e["combat_move"]["element"] for e in entries if e["kind"] == "move" and e["combat_move"]["star"] == 2]
+        two_star_trait_elements = [e["aligned_elements"][0] for e in entries if e["kind"] == "trait" and e["combat_trait"]["star"] == 2]
+        self.assertEqual(10, len(two_star_move_elements))
+        self.assertEqual(10, len(set(two_star_move_elements)))
+        self.assertEqual(10, len(two_star_trait_elements))
+        self.assertEqual(10, len(set(two_star_trait_elements)))
         quads = {}
         for m in moves:
             if "polarity" in m:

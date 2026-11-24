@@ -7,7 +7,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_laboratory",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "always",
         "params": {}
@@ -17,16 +17,33 @@
           "type": "resist_mod",
           "params": {
             "element": "metal",
-            "delta": 14
+            "delta": 20
           }
         },
         {
           "type": "accuracy_mod",
           "params": {
-            "delta": 8
+            "delta": 12
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "resist_mod",
+            "params": {
+              "element": "metal",
+              "delta": 14
+            }
+          },
+          {
+            "type": "accuracy_mod",
+            "params": {
+              "delta": 8
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -37,7 +54,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_rainforest",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "on_summon",
         "params": {
@@ -48,10 +65,20 @@
         {
           "type": "heal_percent_max_hp",
           "params": {
-            "percent": 9
+            "percent": 14
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "heal_percent_max_hp",
+            "params": {
+              "percent": 9
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -62,7 +89,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_deep_sea",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "always",
         "params": {}
@@ -72,16 +99,33 @@
           "type": "resist_mod",
           "params": {
             "element": "water",
-            "delta": 14
+            "delta": 20
           }
         },
         {
           "type": "stagger_capacity_mod_percent",
           "params": {
-            "delta": 12
+            "delta": 18
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "resist_mod",
+            "params": {
+              "element": "water",
+              "delta": 14
+            }
+          },
+          {
+            "type": "stagger_capacity_mod_percent",
+            "params": {
+              "delta": 12
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -92,7 +136,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_volcano",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "on_hit_taken",
         "params": {
@@ -105,10 +149,21 @@
           "type": "mastery_mod",
           "params": {
             "element": "fire",
-            "delta": 22
+            "delta": 30
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "fire",
+              "delta": 22
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -119,7 +174,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_cave",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "always",
         "params": {}
@@ -129,16 +184,33 @@
           "type": "resist_mod",
           "params": {
             "element": "earth",
-            "delta": 14
+            "delta": 20
           }
         },
         {
           "type": "block_reduction_mod",
           "params": {
-            "delta": 8
+            "delta": 12
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "resist_mod",
+            "params": {
+              "element": "earth",
+              "delta": 14
+            }
+          },
+          {
+            "type": "block_reduction_mod",
+            "params": {
+              "delta": 8
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -340,7 +412,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_temple",
-      "star": 3,
+      "star": 2,
       "trigger": {
         "type": "on_hp_above",
         "params": {
@@ -352,14 +424,14 @@
           "type": "mastery_mod",
           "params": {
             "element": "light",
-            "delta": 24
+            "delta": 20
           }
         },
         {
           "type": "cd_mod_percent",
           "params": {
             "element": "any",
-            "delta": -14
+            "delta": -10
           }
         }
       ],
@@ -612,7 +684,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_prevent_escape",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_move_used",
         "params": {
@@ -624,32 +696,16 @@
         {
           "type": "range_mod_percent",
           "params": {
-            "delta": 14
+            "delta": 8
           }
         },
         {
           "type": "accuracy_mod",
           "params": {
-            "delta": 12
+            "delta": 6
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "range_mod_percent",
-            "params": {
-              "delta": 8
-            }
-          },
-          {
-            "type": "accuracy_mod",
-            "params": {
-              "delta": 6
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -721,7 +777,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_scout_potential",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_summon",
         "params": {
@@ -732,32 +788,16 @@
         {
           "type": "accuracy_mod",
           "params": {
-            "delta": 16
+            "delta": 10
           }
         },
         {
           "type": "crit_rate_mod",
           "params": {
-            "delta": 12
+            "delta": 6
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "accuracy_mod",
-            "params": {
-              "delta": 10
-            }
-          },
-          {
-            "type": "crit_rate_mod",
-            "params": {
-              "delta": 6
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -795,11 +835,11 @@
     ],
     "combat_move": {
       "id": "fu_move_return_village",
-      "star": 1,
+      "star": 2,
       "element": "wood",
       "kind": "effect",
       "power": 0,
-      "cooldown_ms": 8500,
+      "cooldown_ms": 8000,
       "windup_ms": 200,
       "accuracy": 100,
       "range_class": "melee",
@@ -808,10 +848,20 @@
       "effect": {
         "type": "move_speed_mod_percent",
         "params": {
-          "delta": 22
+          "delta": 30
         }
       },
-      "effect_duration_ms": 5000
+      "effect_duration_ms": 6000,
+      "downgraded": {
+        "cooldown_ms": 8500,
+        "effect": {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 22
+          }
+        },
+        "effect_duration_ms": 5000
+      }
     }
   },
   {
@@ -824,11 +874,11 @@
     ],
     "combat_move": {
       "id": "fu_move_party_stealth",
-      "star": 2,
+      "star": 1,
       "element": "shadow",
       "kind": "effect",
       "power": 0,
-      "cooldown_ms": 9000,
+      "cooldown_ms": 9500,
       "windup_ms": 200,
       "accuracy": 100,
       "range_class": "melee",
@@ -837,20 +887,10 @@
       "effect": {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 28
+          "delta": 18
         }
       },
-      "effect_duration_ms": 5000,
-      "downgraded": {
-        "cooldown_ms": 9500,
-        "effect": {
-          "type": "evasion_mod_percent",
-          "params": {
-            "delta": 18
-          }
-        },
-        "effect_duration_ms": 4000
-      }
+      "effect_duration_ms": 4000
     }
   },
   {
@@ -862,7 +902,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_egg_hatch_boost",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_hp_cross_below",
         "params": {
@@ -874,20 +914,10 @@
         {
           "type": "heal_percent_max_hp",
           "params": {
-            "percent": 20
+            "percent": 12
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "heal_percent_max_hp",
-            "params": {
-              "percent": 12
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -899,7 +929,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_magnet_pickup_double",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_hit_taken",
         "params": {
@@ -912,35 +942,17 @@
           "type": "mastery_mod",
           "params": {
             "element": "metal",
-            "delta": 10
+            "delta": 7
           },
-          "max_stacks": 3
+          "max_stacks": 2
         },
         {
           "type": "stagger_capacity_mod_percent",
           "params": {
-            "delta": 12
+            "delta": 6
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "mastery_mod",
-            "params": {
-              "element": "metal",
-              "delta": 7
-            },
-            "max_stacks": 2
-          },
-          {
-            "type": "stagger_capacity_mod_percent",
-            "params": {
-              "delta": 6
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -1141,10 +1153,10 @@
     ],
     "combat_move": {
       "id": "fu_move_hunt_ground",
-      "star": 1,
+      "star": 2,
       "element": "thunder",
       "kind": "both",
-      "power": 48,
+      "power": 56,
       "cooldown_ms": 2300,
       "windup_ms": 450,
       "accuracy": 95,
@@ -1156,11 +1168,22 @@
         "type": "resist_mod",
         "params": {
           "element": "thunder",
-          "delta": -12
+          "delta": -18
         }
       },
-      "effect_duration_ms": 4000,
-      "movement": "dash"
+      "effect_duration_ms": 5000,
+      "movement": "dash",
+      "downgraded": {
+        "power": 48,
+        "effect": {
+          "type": "resist_mod",
+          "params": {
+            "element": "thunder",
+            "delta": -12
+          }
+        },
+        "effect_duration_ms": 4000
+      }
     }
   },
   {
@@ -1212,10 +1235,10 @@
     ],
     "combat_move": {
       "id": "fu_move_set_trap",
-      "star": 1,
+      "star": 2,
       "element": "earth",
       "kind": "both",
-      "power": 8,
+      "power": 10,
       "cooldown_ms": 11500,
       "windup_ms": 700,
       "accuracy": 95,
@@ -1226,11 +1249,21 @@
       "effect": {
         "type": "move_speed_mod_percent",
         "params": {
-          "delta": -15
+          "delta": -22
         }
       },
-      "effect_duration_ms": 3000,
-      "field_duration_ms": 6000
+      "effect_duration_ms": 4000,
+      "field_duration_ms": 6000,
+      "downgraded": {
+        "power": 8,
+        "effect": {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": -15
+          }
+        },
+        "effect_duration_ms": 3000
+      }
     }
   },
   {
@@ -2222,7 +2255,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_weather_ward",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "always",
         "params": {}
@@ -2232,63 +2265,31 @@
           "type": "resist_mod",
           "params": {
             "element": "ice",
-            "delta": 10
+            "delta": 6
           }
         },
         {
           "type": "resist_mod",
           "params": {
             "element": "thunder",
-            "delta": 10
+            "delta": 6
           }
         },
         {
           "type": "resist_mod",
           "params": {
             "element": "water",
-            "delta": 10
+            "delta": 6
           }
         },
         {
           "type": "ailment_resist_mod",
           "params": {
             "ailment": "any",
-            "delta": 20
+            "delta": 12
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "resist_mod",
-            "params": {
-              "element": "ice",
-              "delta": 6
-            }
-          },
-          {
-            "type": "resist_mod",
-            "params": {
-              "element": "thunder",
-              "delta": 6
-            }
-          },
-          {
-            "type": "resist_mod",
-            "params": {
-              "element": "water",
-              "delta": 6
-            }
-          },
-          {
-            "type": "ailment_resist_mod",
-            "params": {
-              "ailment": "any",
-              "delta": 12
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {

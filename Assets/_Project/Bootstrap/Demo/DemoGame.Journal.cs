@@ -4,6 +4,7 @@ using Cosmimera.Creatures;
 using Cosmimera.Codex;
 using Cosmimera.Food;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
 using Cosmimera.Save;
 using UnityEngine;
 
@@ -74,9 +75,19 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
+        private int UnlockedPartnerSlots()
+        {
+            int trials = _save.CompletedTrialsSnapshot().Count;
+            PlanetSize byTrials = StarSelectRules.MaxUnlockedSize(_save.TutorialDone, trials);
+            PlanetSize byStory = StarSelectRules.MaxUnlockedSize(
+                _save.TutorialDone, _save.FoodQuestDone, trials, _save.MigratoryReturnDone, _save.RivalQuestDone);
+            PlanetSize maxUnlocked = (int)byStory > (int)byTrials ? byStory : byTrials;
+            return StarSelectRules.UnlockedPartnerSlots(_save.TutorialDone, maxUnlocked);
+        }
+
         private bool TryBuildPartners(out PartnerLoadout loadout)
         {
-            loadout = new PartnerLoadout(_save.Party);
+            loadout = new PartnerLoadout(_save.Party, UnlockedPartnerSlots());
             var graph = new GameDatabaseRelationGraph(_database);
             var species = new GameDatabaseSpeciesLookup(_database);
             bool valid = true;
@@ -283,7 +294,7 @@ namespace Cosmimera.Bootstrap.Demo
                     GUIUtility.ExitGUI();
                 }
             }
-            ui.Label($"{count}/{PartnerLoadout.MaxSubsPerMain}");
+            ui.Label($"{count}/{loadout.UnlockedSubsPerMain}");
             if (!allowEdit)
             {
                 return;

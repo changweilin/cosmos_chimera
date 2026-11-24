@@ -7,6 +7,7 @@ using Cosmimera.Creatures;
 using Cosmimera.Crafting;
 using Cosmimera.Food;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
@@ -1040,7 +1041,8 @@ namespace Cosmimera.Bootstrap.Demo
             _setup.PartyExp = newPartyExp;
             _partyExp = newPartyExp.ToArray();
 
-            var loadout = new PartnerLoadout(newPartyIds);
+            int unlockedSubs = StarSelectRules.UnlockedPartnerSlots(save.TutorialDone, ResolveUnlockedPlanetSize(save));
+            var loadout = new PartnerLoadout(newPartyIds, unlockedSubs);
             if (_setup.Database != null)
             {
                 var graph = new GameDatabaseRelationGraph(_setup.Database);
