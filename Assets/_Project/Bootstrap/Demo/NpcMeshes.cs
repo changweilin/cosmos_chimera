@@ -1443,9 +1443,10 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 a = from + new float3(0f, -0.1f * r.H, -0.16f * r.H);
                     float3 c = a + new float3(0.04f * r.H, -0.14f * r.H, -0.2f * r.H);
                     float3 d = new float3(c.x + 0.05f * r.H, math.max(0.04f, c.y - 0.08f * r.H), c.z - 0.2f * r.H);
-                    b.Tube(from, a, thick, thick * 0.8f, look.Skin, Shade(look.Skin, 0.9f), 7);
-                    b.Tube(a, c, thick * 0.8f, thick * 0.5f, Shade(look.Skin, 0.9f), Shade(look.Skin, 0.85f), 7);
-                    b.Tube(c, d, thick * 0.5f, 0.01f, Shade(look.Skin, 0.85f), Shade(look.Skin, 0.8f), 6);
+                    // One smooth curve, round in section, so the joints between segments do not show as kinks.
+                    b.Lock(from, a + (c - a) * 0.2f, c, from + new float3(1f, 0f, 0f), thick, thick, look.Skin, Shade(look.Skin, 0.88f), 5, 8, 0.75f);
+                    b.Lock(c, (c + d) * 0.5f + new float3(0f, 0.01f * r.H, 0f), d, c + new float3(1f, 0f, 0f), thick * 0.56f, thick * 0.56f,
+                        Shade(look.Skin, 0.88f), Shade(look.Skin, 0.8f), 4, 7);
                     break;
                 }
                 case NpcRace.Werewolf:
@@ -1458,19 +1459,20 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float3 a = from + new float3(0.05f * r.H, -0.2f * r.H, -0.2f * r.H);
                     float3 c = a + new float3(0.08f * r.H, 0.06f * r.H, -0.16f * r.H);
-                    b.Tube(from, a, r.ArmR * 0.6f, r.ArmR * 0.4f, look.Skin, look.Skin, 5);
-                    b.Tube(a, c, r.ArmR * 0.4f, r.ArmR * 0.3f, look.Skin, look.Skin, 5);
+                    b.Lock(from, a, c, from + new float3(1f, 0f, 0f), r.ArmR * 0.55f, r.ArmR * 0.55f, look.Skin, Shade(look.Skin, 0.9f), 6, 6, 0.55f);
                     b.Panel(c + new float3(0f, 0.05f * r.H, 0f), c + new float3(0.03f * r.H, -0.03f * r.H, -0.05f * r.H),
                         c + new float3(-0.03f * r.H, -0.03f * r.H, 0.02f * r.H), Shade(look.Skin, 0.8f));
                     break;
                 }
                 case NpcRace.Avian:
                 {
-                    for (int i = -2; i <= 2; i++)
+                    // A fanned train of tail feathers, the middle pair longest and on top.
+                    Color tipTone = Color.Lerp(look.Skin, look.Hair, 0.55f);
+                    for (int i = -3; i <= 3; i++)
                     {
-                        float3 tip = from + new float3(i * 0.05f * r.H, -0.14f * r.H, -0.24f * r.H + math.abs(i) * 0.03f * r.H);
-                        b.Panel(from + new float3(i * 0.015f * r.H - 0.02f * r.H, 0f, 0f), from + new float3(i * 0.015f * r.H + 0.02f * r.H, 0f, 0f),
-                            tip, Shade(look.Skin, (i & 1) == 0 ? 0.8f : 0.92f));
+                        float3 quill = from + new float3(i * 0.012f * r.H, 0.01f * r.H * (3 - math.abs(i)), 0f);
+                        float3 tip = from + new float3(i * 0.055f * r.H, -0.15f * r.H + math.abs(i) * 0.012f * r.H, -0.26f * r.H + math.abs(i) * 0.03f * r.H);
+                        b.Feather(quill, tip, new float3(0f, 0.6f, -0.4f), 0.03f * r.H, 0.8f, Shade(look.Skin, (i & 1) == 0 ? 0.86f : 0.95f), tipTone);
                     }
 
                     break;
@@ -1499,28 +1501,52 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Angel:
                 case NpcRace.Avian:
                 {
-                    // Folded: three overlapping rows of flight feathers from a shoulder-high wrist down past the hips.
+                    // Folded as a resting bird holds them: the arm rises to a wrist above the shoulder, flight feathers
+                    // hang from it in overlapping rows, coverts lie over their roots and a leading edge of down rounds the
+                    // top. Each feather is cupped and curved, so the light picks out every row.
                     bool angel = spec.Race == NpcRace.Angel;
                     Color feather = angel ? Hex(0xF6F2E8) : look.Skin;
-                    float span = (angel ? 0.34f : 0.2f) * r.H, drop = (angel ? 0.62f : 0.42f) * r.H;
+                    Color tipTone = angel ? Hex(0xFFFDF6) : Color.Lerp(look.Skin, look.Hair, 0.55f);
+                    Color covert = angel ? Hex(0xEDE6D8) : Shade(look.Skin, 1.06f);
+                    float span = (angel ? 0.3f : 0.19f) * r.H, drop = (angel ? 0.6f : 0.42f) * r.H;
+                    float fw = (angel ? 0.075f : 0.056f) * r.H;
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        float3 wrist = back + new float3(s * span, 0.16f * r.H, -0.1f * r.H);
-                        b.Tube(back, wrist, r.ArmR * 0.9f, r.ArmR * 0.6f, feather, feather, 5);
-                        const int Feathers = 7;
-                        float3 lastRoot = back, lastTip = back + new float3(0f, -drop * 0.5f, -0.03f * r.H);
-                        for (int i = 1; i <= Feathers; i++)
+                        float3 root = back + new float3(s * 0.05f * r.H, 0.02f * r.H, 0f);
+                        float3 wrist = back + new float3(s * span, 0.15f * r.H, -0.09f * r.H);
+                        float3 elbow = back + new float3(s * span * 0.55f, 0.02f * r.H, -0.05f * r.H);
+                        // Folded wings lie along the back, turned a little outward: this is their outside.
+                        float3 outside = math.normalize(new float3(s * 0.4f, 0.05f, -1f));
+                        b.Lock(root, elbow + new float3(0f, 0.1f * r.H, 0f), wrist, back, r.ArmR * 1.25f, r.ArmR * 0.9f, Shade(covert, 0.95f), covert, 5, 6, 0.6f);
+
+                        // Primaries from the wrist, longest; secondaries along the forearm, shorter toward the body.
+                        const int Primaries = 6, Secondaries = 7;
+                        for (int i = 0; i < Primaries + Secondaries; i++)
                         {
-                            float k = i / (float)Feathers;
-                            float3 root = math.lerp(back, wrist, k);
-                            // Primaries lengthen toward the wrist; every other one is a touch shorter, which scallops the edge.
-                            float reach = drop * (0.5f + 0.5f * k) * ((i & 1) == 0 ? 1f : 0.93f);
-                            float3 tip = root + new float3(s * 0.04f * k * r.H, -reach, -(0.04f + 0.07f * k) * r.H);
-                            Color tone = Shade(feather, (i & 1) == 0 ? 0.98f : 0.88f);
-                            b.Panel(lastRoot, root, tip, tone);
-                            b.Panel(lastRoot, tip, lastTip, tone);
-                            lastRoot = root;
-                            lastTip = tip;
+                            bool primary = i < Primaries;
+                            float k = primary ? i / (float)(Primaries - 1) : (i - Primaries + 1) / (float)Secondaries;
+                            float3 at = primary
+                                ? math.lerp(wrist, math.lerp(wrist, elbow, 0.35f), k)
+                                : math.lerp(math.lerp(wrist, elbow, 0.35f), root, k);
+                            float reach = primary ? drop * (1f - 0.06f * k) : drop * (0.9f - 0.42f * k);
+                            float fan = primary ? 0.12f - 0.06f * k : 0.04f * (1f - k);
+                            float3 dir = math.normalize(new float3(s * fan, -1f, -0.18f + 0.1f * k));
+                            float3 tip = at + dir * reach;
+                            tip.y = math.max(tip.y, 0.08f * r.H);
+                            float3 lift = outside * (0.0025f * r.H * (Primaries + Secondaries - i));
+                            Color tone = Shade(feather, (i & 1) == 0 ? 1f : 0.94f);
+                            b.Feather(at + lift, tip + lift, outside, primary ? fw * 0.95f : fw, primary ? 0.55f : 0.85f, tone, tipTone);
+                        }
+
+                        // Coverts: one row of short, broad feathers hiding where the flight feathers join the arm.
+                        const int Coverts = 8;
+                        for (int i = 0; i < Coverts; i++)
+                        {
+                            float k = i / (float)(Coverts - 1);
+                            float3 at = math.lerp(wrist, root, k) + new float3(0f, 0.01f * r.H, 0f);
+                            float3 tip = at + math.normalize(new float3(s * 0.05f, -1f, -0.12f)) * drop * (0.3f - 0.08f * k);
+                            float3 lift = outside * (0.045f * r.H + 0.002f * r.H * i);
+                            b.Feather(at + lift, tip + lift, outside, fw * 1.1f, 0.9f, Shade(covert, (i & 1) == 0 ? 1f : 0.95f), covert);
                         }
                     }
 
@@ -1530,22 +1556,74 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Dragonkin:
                 {
                     // Membrane between three fingers; a dragonkin's are too small to fly on, a demon's are not.
+                    // The membrane sags between curved finger bones and its trailing edge is cut in scallops from tip
+                    // to tip; a hooked thumb claw marks the wrist. Flat triangles between straight sticks read as paper.
                     float size = (spec.Race == NpcRace.Demon ? 0.46f : 0.3f) * r.H;
                     Color membrane = Shade(look.Skin, 0.62f), finger = Shade(look.Skin, 0.8f);
+                    Color vein = Shade(look.Skin, 0.5f);
                     for (int s = -1; s <= 1; s += 2)
                     {
+                        float3 outside = math.normalize(new float3(s * 0.45f, 0.1f, -1f));
+                        float3 elbow = back + new float3(s * size * 0.3f, size * 0.2f, -size * 0.15f);
                         float3 wrist = back + new float3(s * size * 0.55f, size * 0.7f, -size * 0.3f);
-                        b.Tube(back, wrist, r.ArmR * 0.8f, r.ArmR * 0.5f, finger, finger, 5);
-                        float3 last = wrist + new float3(s * size * 0.15f, size * 0.25f, -size * 0.05f);
+                        float bone = r.ArmR * 0.75f;
+                        b.Lock(back, elbow, wrist, back - outside, bone, bone, finger, finger, 4, 6, 0.6f);
+                        float3 claw = wrist + new float3(s * size * 0.06f, size * 0.12f, size * 0.02f);
+                        b.Lock(wrist, claw + new float3(0f, 0.03f * size, 0f), claw + new float3(s * size * 0.03f, -0.02f * size, 0.05f * size),
+                            wrist, bone * 0.7f, bone * 0.7f, finger, Hex(0x2A2224), 3, 5);
+
+                        // Finger tips, outermost first, ending with the edge that runs back down to the body.
+                        var tips = new float3[5];
+                        var bends = new float3[5];
+                        tips[0] = wrist + new float3(s * size * 0.2f, size * 0.32f, -size * 0.06f);
                         for (int i = 0; i < 3; i++)
                         {
-                            float3 tip = wrist + new float3(s * size * (0.75f - 0.3f * i), -size * (0.35f + 0.42f * i), -size * (0.25f + 0.05f * i));
-                            b.Tube(wrist, tip, r.ArmR * 0.45f, 0.008f, finger, finger, 4);
-                            b.Panel(wrist, last, tip, membrane);
-                            last = tip;
+                            tips[i + 1] = wrist + new float3(s * size * (0.78f - 0.3f * i), -size * (0.32f + 0.42f * i), -size * (0.25f + 0.05f * i));
                         }
 
-                        b.Panel(wrist, last, back + new float3(0f, -size * 0.5f, 0f), membrane);
+                        float3 hip = back + new float3(s * size * 0.08f, -size * 0.55f, 0f);
+                        tips[4] = hip;
+                        for (int i = 0; i < 5; i++)
+                        {
+                            // Bones bow outward from the straight line to the tip, like a hand spread against wind.
+                            bends[i] = math.lerp(wrist, tips[i], 0.5f) + outside * (0.06f * size) + new float3(s * 0.04f * size, 0.04f * size, 0f);
+                            if (i < 4)
+                            {
+                                b.Lock(wrist, bends[i], tips[i], wrist - outside, bone * 0.55f, bone * 0.55f, finger, Shade(finger, 0.85f), 4, 5);
+                            }
+                        }
+
+                        const int Rows = 5, Cols = 5;
+                        for (int f = 0; f < 4; f++)
+                        {
+                            var pts = new float3[Rows * Cols];
+                            var tones = new Color[Rows * Cols];
+                            var backs = new Color[Rows * Cols];
+                            float3 edgeMid = (tips[f] + tips[f + 1]) * 0.5f;
+                            // The last panel meets the body along the back, not a bone, so it is not scalloped there.
+                            float scallop = f == 3 ? 0.12f : 0.3f;
+                            for (int i = 0; i < Rows; i++)
+                            {
+                                float t = i / (float)(Rows - 1);
+                                float3 l0 = Fig.Bezier(wrist, bends[f], tips[f], t);
+                                float3 l1 = f + 1 == 4 ? math.lerp(back, hip, t) : Fig.Bezier(wrist, bends[f + 1], tips[f + 1], t);
+                                for (int k = 0; k < Cols; k++)
+                                {
+                                    float v = k / (float)(Cols - 1);
+                                    float belly = 4f * v * (1f - v);
+                                    float3 p = math.lerp(l0, l1, v)
+                                               + (wrist - edgeMid) * (scallop * belly * t * t)
+                                               - outside * (0.05f * size * belly * math.sin(math.PI * t));
+                                    pts[i * Cols + k] = p;
+                                    // Darker where it is stretched thin between bones, darkest along the veins at the bones.
+                                    Color c = Color.Lerp(membrane, vein, (1f - belly) * 0.35f);
+                                    tones[i * Cols + k] = c;
+                                    backs[i * Cols + k] = Shade(c, 0.8f);
+                                }
+                            }
+
+                            b.Sheet(pts, tones, Rows, Cols, outside, backs);
+                        }
                     }
 
                     break;
@@ -2716,22 +2794,24 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 p = a + new float3(s * 0.35f, 0.25f, -0.35f) * hr * size;
                         float3 q = p + new float3(s * 0.25f, -0.45f, -0.05f) * hr * size;
                         float3 e = q + new float3(-s * 0.05f, -0.2f, 0.35f) * hr * size;
-                        b.Tube(a, p, 0.2f * hr, 0.17f * hr, root, root, 6);
-                        b.Tube(p, q, 0.17f * hr, 0.12f * hr, root, tip, 6);
-                        b.Tube(q, e, 0.12f * hr, 0.02f, tip, tip, 5);
+                        // Two curves meeting at the outermost point keep the spiral round instead of three bent pipes.
+                        b.Lock(a, p, q, c, 0.24f * hr, 0.24f * hr, root, Color.Lerp(root, tip, 0.5f), 5, 7, 0.62f);
+                        b.Lock(q, q + (q - p) * 0.35f, e, c, 0.16f * hr, 0.16f * hr, Color.Lerp(root, tip, 0.5f), tip, 4, 7);
                         break;
                     }
                     case 2:
                     {
                         float3 a = c + new float3(s * 0.4f, 0.75f, 0.2f) * hr;
-                        b.Tube(a, a + new float3(s * 0.1f, 0.85f, 0.3f) * hr * size, 0.2f * hr, 0.02f, root, tip, 6);
+                        float3 e = a + new float3(s * 0.1f, 0.85f, 0.3f) * hr * size;
+                        b.Lock(a, (a + e) * 0.5f + new float3(s * 0.08f, 0f, -0.1f) * hr, e, c, 0.24f * hr, 0.24f * hr, root, tip, 5, 7);
                         break;
                     }
                     case 3:
                         for (int k = 0; k < 2; k++)
                         {
                             float3 a = c + new float3(s * (0.35f + 0.25f * k), 0.75f - 0.15f * k, 0.05f - 0.3f * k) * hr;
-                            b.Tube(a, a + new float3(s * 0.15f, 0.55f - 0.15f * k, -0.25f) * hr * size, (0.14f - 0.03f * k) * hr, 0.02f, root, tip, 5);
+                            float3 e = a + new float3(s * 0.15f, 0.55f - 0.15f * k, -0.25f) * hr * size;
+                            b.Lock(a, (a + e) * 0.5f + new float3(0f, 0.05f, 0.08f) * hr, e, c, (0.17f - 0.035f * k) * hr, (0.17f - 0.035f * k) * hr, root, tip, 4, 6);
                         }
 
                         break;
@@ -2739,16 +2819,14 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         float3 a = c + new float3(s * 0.55f, 0.65f, 0.2f) * hr;
                         float3 mid = a + new float3(s * 0.45f, 0.35f, 0f) * hr * size;
-                        b.Tube(a, mid, 0.2f * hr, 0.14f * hr, root, Color.Lerp(root, tip, 0.5f), 5);
-                        b.Tube(mid, mid + new float3(-s * 0.1f, 0.6f, 0.15f) * hr * size, 0.14f * hr, 0.02f, Color.Lerp(root, tip, 0.5f), tip, 5);
+                        b.Lock(a, mid, mid + new float3(-s * 0.1f, 0.6f, 0.15f) * hr * size, c, 0.25f * hr, 0.25f * hr, root, tip, 6, 7);
                         break;
                     }
                     default:
                     {
                         float3 a = c + new float3(s * 0.5f, 0.7f, -0.2f) * hr;
                         float3 mid = a + new float3(s * 0.2f, 0.5f, -0.5f) * hr * size;
-                        b.Tube(a, mid, 0.17f * hr, 0.11f * hr, root, root, 5);
-                        b.Tube(mid, mid + new float3(s * 0.05f, 0.5f, -0.25f) * hr * size, 0.11f * hr, 0.02f, root, tip, 5);
+                        b.Lock(a, mid, mid + new float3(s * 0.05f, 0.5f, -0.25f) * hr * size, c, 0.21f * hr, 0.21f * hr, root, tip, 6, 7);
                         break;
                     }
                 }
@@ -2846,55 +2924,136 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 c = r.Head;
             float hr = r.HeadR;
-            Color hair = look.Hair, deep = Shade(look.Hair, 0.86f);
-            if (look.HairStyle == 6)
+            Color hair = look.Hair, deep = Shade(look.Hair, 0.82f), lit = Retint(look.Hair, 0f, 0.9f, 0.08f);
+            // Its own stream: how the locks fall must not move any later draw (clothes, hats) for the same seed.
+            var hv = new Pcg32(Salt ^ spec.Seed, 0x48414952ul);
+            float part = (hv.NextFloat() - 0.5f) * 0.6f;
+            bool hatted = look.Hat || spec.Role == NpcRole.Farmer || spec.Role == NpcRole.Miner || spec.Role == NpcRole.Guard ||
+                          spec.Role == NpcRole.Performer || spec.Role == NpcRole.Leader || spec.Role == NpcRole.Healer;
+            int style = look.HairStyle;
+            if (style == 6)
             {
-                // Crest: shaved sides leave a single ridge from brow to nape, the boldest profile a head can have.
-                b.Ball(c + new float3(0f, 0.82f * hr, -0.15f * hr), new float3(0.2f, 0.5f, 1.02f) * hr, hair, 7, 5);
-                b.Ball(c + new float3(0f, 0.2f * hr, -0.1f * hr), new float3(0.97f, 0.9f, 0.99f) * hr, Color.Lerp(look.Skin, deep, 0.35f), 8, 5, 0.25f);
+                // Crest: shaved sides leave a single ridge of locks swept from brow to nape, the boldest profile a head can have.
+                b.Ball(c + new float3(0f, 0.2f * hr, -0.1f * hr), new float3(0.97f, 0.9f, 0.99f) * hr, Color.Lerp(look.Skin, deep, 0.35f), 12, 7, 0.25f);
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = math.lerp(0.35f, 2.6f, i / 5f);
+                    float3 root = c + new float3(0f, math.sin(a) * 0.92f * hr + 0.1f * hr, math.cos(a) * 0.9f * hr - 0.08f * hr);
+                    float3 tip = c + new float3(0f, math.sin(a + 0.7f) * 1.45f * hr, math.cos(a + 0.7f) * 1.35f * hr - 0.15f * hr);
+                    b.Lock(root, (root + tip) * 0.5f + new float3(0f, 0.25f * hr, 0f), tip, c + new float3(0f, 0f, -3f * hr), 0.1f * hr, 0.2f * hr,
+                        hair, lit, 4, 6);
+                }
+
                 return;
             }
 
-            // A cap cut at the brow and pushed back, so the face stays open; volume puffs it out all round.
-            float puff = look.HairStyle == 8 ? 1.22f : 1f;
-            b.Ball(c + new float3(0f, 0.1f * hr + (puff - 1f) * 0.4f * hr, -0.12f * hr), new float3(1f, 1.02f, 1.03f) * hr * puff, hair, 9, 6, 0.05f);
-            b.Ball(c + new float3(0f, 0.55f * hr, 0.55f * hr), new float3(0.8f, 0.42f, 0.5f) * hr * math.sqrt(puff), hair, 7, 4);
-            switch (look.HairStyle)
+            // The base cap, cut at the brow and pushed back so the face stays open; volume puffs it out all round. Locks
+            // are laid on top of it, so it only has to hold the outline between them.
+            float puff = style == 8 ? 1.2f : 1f;
+            float3 capC = c + new float3(0f, 0.1f * hr + (puff - 1f) * 0.4f * hr, -0.12f * hr);
+            float3 capR = new float3(1f, 1.02f, 1.03f) * hr * puff;
+            b.Ball(capC, capR, hair, 12, 7, 0.05f);
+
+            // Fringe: clumps from the crown that arc forward over the forehead and stop above the brows, swept to the
+            // side of the parting. Long-haired and volume styles cut it heavier.
+            int fringe = style == 7 || style == 2 ? 4 : 5;
+            float heavy = style == 1 || style == 8 ? 1.15f : 1f;
+            for (int i = 0; i < fringe; i++)
             {
-                case 1:
-                    b.Loft(new[]
-                    {
-                        new Ring(c + new float3(0f, 0.2f * hr, -0.35f * hr), 0.95f * hr, 0.75f * hr, hair),
-                        new Ring(c + new float3(0f, -0.8f * hr, -0.5f * hr), 0.9f * hr, 0.5f * hr, deep),
-                        new Ring(c + new float3(0f, -1.9f * hr, -0.55f * hr), 0.55f * hr, 0.25f * hr, deep),
-                    }, 7, false, true);
-                    break;
+                float x = math.lerp(-0.62f, 0.62f, i / (float)(fringe - 1));
+                float sweep = (part - x) * 0.35f;
+                float3 root = OnCap(capC, capR, x * 0.6f, 0.95f, 0.35f, 1f);
+                float3 mid = OnCap(capC, capR, x * 0.9f + sweep * 0.5f, 0.55f, 1f, 1.1f);
+                float3 tip = c + new float3((x * 0.92f + sweep) * hr, (0.3f + 0.06f * math.abs(x) + 0.05f * hv.NextFloat()) * hr, 0.96f * hr);
+                b.Lock(root, mid, tip, capC, 0.34f * hr * heavy, 0.11f * hr, hair, (i & 1) == 0 ? lit : hair, 4, 6);
+            }
+
+            // Side locks frame the face and fall in front of the ears; long hair lets them reach the collarbones.
+            float sideFall = style == 1 ? 1.5f : style == 8 ? 0.75f : style == 0 ? 0.25f : 0.45f;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float3 root = OnCap(capC, capR, s * 0.85f, 0.55f, 0.35f, 1f);
+                float3 tip = c + new float3(s * (0.96f + 0.1f * sideFall) * hr, (0.1f - sideFall) * hr, 0.42f * hr);
+                b.Lock(root, c + new float3(s * 1.08f * hr, 0.05f * hr, 0.55f * hr), tip, capC, 0.3f * hr, 0.11f * hr, hair, deep, 4, 6);
+            }
+
+            // Back locks around the nape: short for cropped and tied styles, a curtain to the shoulder blades for long hair.
+            bool tied = style == 2 || style == 3 || style == 5 || style == 7;
+            float fall = style == 1 ? 2.1f : style == 8 ? 0.85f : tied ? 0.35f : 0.5f;
+            float flare = style == 8 ? 1.3f : 1f;
+            const int Back = 6;
+            for (int i = 0; i < Back; i++)
+            {
+                float a = math.lerp(1.85f, 4.43f, i / (float)(Back - 1));
+                float sx = math.sin(a), cz = math.cos(a);
+                float3 root = OnCap(capC, capR, sx * 0.8f, 0.7f, cz * 0.8f - 0.1f, 1f);
+                float3 mid = c + new float3(sx * 1.12f * hr * flare, (0.15f - fall * 0.35f) * hr, (cz * 1.1f - 0.12f) * hr * flare);
+                float3 tip = c + new float3(sx * (0.9f + 0.2f * flare) * hr, (0.05f - fall - 0.12f * hv.NextFloat()) * hr,
+                    (cz * 0.82f - (style == 1 ? 0.45f : 0.12f)) * hr);
+                b.Lock(root, mid, tip, capC, 0.38f * hr, 0.12f * hr, (i & 1) == 0 ? hair : deep, deep, 4, 6);
+            }
+
+            // Crown clumps break the cap's outline, the part a silhouette is read by; a hat would hide them anyway.
+            if (!hatted && !tied)
+            {
+                int crown = style == 8 ? 5 : 3;
+                float rise = style == 8 ? 0.4f : 0.18f;
+                for (int i = 0; i < crown; i++)
+                {
+                    float x = math.lerp(-0.5f, 0.5f, i / (float)(crown - 1));
+                    float3 root = OnCap(capC, capR, x, 1f, 0.15f, 0.98f);
+                    float3 tip = c + new float3(x * 1.3f * hr, (0.75f + rise * 0.5f) * hr * puff, (-0.85f - 0.1f * hv.NextFloat()) * hr * puff);
+                    b.Lock(root, OnCap(capC, capR, x * 1.1f, 1f, -0.3f, 1.05f + rise), tip, capC, 0.3f * hr, 0.1f * hr, lit, hair, 4, 6);
+                }
+            }
+
+            switch (style)
+            {
                 case 2:
-                    b.Ball(c + new float3(0f, 0.75f * hr, -0.75f * hr), new float3(0.42f) * hr, deep, 6, 4);
+                    b.Ball(c + new float3(0f, 0.75f * hr, -0.78f * hr), new float3(0.44f, 0.42f, 0.4f) * hr, deep, 10, 6);
+                    b.Hoop(c + new float3(0f, 0.6f * hr, -0.62f * hr), 0.2f * hr, 0.04f * hr, look.Accent);
                     break;
                 case 3:
-                    b.Tube(c + new float3(0f, 0.3f * hr, -0.95f * hr), c + new float3(0f, -1.3f * hr, -1.25f * hr), 0.28f * hr, 0.08f * hr,
-                        hair, deep, 5);
+                {
+                    // A tail tied high at the back, swinging out and down with a little lift at the end.
+                    float3 root = c + new float3(0f, 0.45f * hr, -0.95f * hr);
+                    float3 tip = c + new float3(0.12f * hr, -1.6f * hr, -1.25f * hr);
+                    b.Lock(root, c + new float3(0f, 0.1f * hr, -1.75f * hr), tip, root + new float3(1f, 0f, 0f), 0.32f * hr, 0.26f * hr, hair, lit, 6, 7);
+                    b.Ball(root, new float3(0.14f * hr), look.Accent, 6, 4);
                     break;
+                }
                 case 5:
-                    // Two braids brought forward over the shoulders, tied off with a bead of the town's accent.
+                    // Two braids brought forward over the shoulders: a plait reads as a chain of offset lobes, tied with a bead.
                     for (int s = -1; s <= 1; s += 2)
                     {
                         float3 root = c + new float3(s * 0.8f * hr, -0.3f * hr, -0.25f * hr);
                         float3 mid = root + new float3(s * 0.25f * hr, -1f * hr, 0.25f * hr);
                         float3 end = mid + new float3(0f, -1.1f * hr, 0.25f * hr);
-                        b.Tube(root, mid, 0.2f * hr, 0.16f * hr, hair, deep, 5);
-                        b.Tube(mid, end, 0.16f * hr, 0.1f * hr, deep, deep, 5);
-                        b.Ball(end, new float3(0.13f * hr), look.Accent, 5, 3);
+                        const int Lobes = 8;
+                        for (int i = 0; i < Lobes; i++)
+                        {
+                            float t = (i + 0.5f) / Lobes;
+                            float3 at = Fig.Bezier(root, mid, end, t) + new float3(((i & 1) == 0 ? 0.05f : -0.05f) * hr, 0f, 0f);
+                            float size = math.lerp(0.2f, 0.12f, t) * hr;
+                            b.Ball(at, new float3(size, size * 1.25f, size), (i & 1) == 0 ? hair : deep, 7, 4);
+                        }
+
+                        b.Lock(end, end + new float3(0f, -0.15f * hr, 0.02f * hr), end + new float3(0f, -0.35f * hr, 0.05f * hr),
+                            end + new float3(0f, 0f, -1f), 0.13f * hr, 0.1f * hr, hair, lit, 3, 5);
+                        b.Ball(end, new float3(0.13f * hr), look.Accent, 6, 4);
                     }
 
                     break;
                 case 7:
-                    b.Ball(c + new float3(0f, 1.08f * hr, -0.2f * hr), new float3(0.34f, 0.3f, 0.34f) * hr, deep, 6, 4);
+                    b.Ball(c + new float3(0f, 1.08f * hr, -0.2f * hr), new float3(0.34f, 0.3f, 0.34f) * hr, deep, 10, 6);
                     b.Hoop(c + new float3(0f, 0.9f * hr, -0.18f * hr), 0.2f * hr, 0.05f * hr, look.Accent);
                     break;
             }
         }
+
+        // A point on the hair cap in the direction (x, y, z), `lift` times its radius out.
+        private static float3 OnCap(float3 centre, float3 radii, float x, float y, float z, float lift) =>
+            centre + math.normalize(new float3(x, y, z)) * radii * lift;
 
         // ---- clothes -------------------------------------------------------------------------------------------
 
@@ -3012,7 +3171,7 @@ namespace Cosmimera.Bootstrap.Demo
                         skirtZ * (1.1f + 0.5f * flare * 0.45f), Shade(skirt, 0.95f)),
                     new Ring(new float3(0f, legLen * (1f - fall), 0f), skirtX * (1f + 0.3f * flare), skirtZ * (1.1f + 0.5f * flare),
                         Shade(skirt, 0.85f)),
-                }, 9, false, true);
+                }, 24, false, true, 0f, look.Cut == Cut.Wrap ? 0.04f : 0.08f);
             }
 
             // The trunk of the upper garment.
@@ -3167,9 +3326,12 @@ namespace Cosmimera.Bootstrap.Demo
                         new Ring(hemAt, wide * 1.08f, deep * 1.2f, Shade(tone, 0.8f)),
                         new Ring(math.lerp(hemAt, r.Chest, 0.12f), wide * 1.07f, deep * 1.18f, look.Accent),
                         new Ring(math.lerp(hemAt, r.Chest, 0.2f), wide * 1.06f, deep * 1.16f, Shade(tone, 0.9f)),
-                        new Ring(r.Chest - new float3(0f, 0.02f * h, 0f), wide, deep, tone),
-                        new Ring(r.Chest + new float3(0f, 0.025f * h, 0f), r.HeadR * 0.95f, r.HeadR * 0.9f, Shade(tone, 1.05f)),
-                    }, 12, false, false);
+                        new Ring(math.lerp(hemAt, r.Chest, 0.7f), wide * 1.03f, deep * 1.08f, tone),
+                        new Ring(r.Chest - new float3(0f, 0.035f * h, 0f), wide, deep, tone),
+                        // The shoulder slope: without it the top is a flat lid and the whole poncho reads as a drum.
+                        new Ring(r.Chest + new float3(0f, 0.01f * h, 0f), wide * 0.72f, deep * 0.85f, Shade(tone, 1.04f)),
+                        new Ring(math.lerp(r.Chest, r.Neck, 0.55f), r.HeadR * 0.95f, r.HeadR * 0.9f, Shade(tone, 1.06f)),
+                    }, 24, false, false, 0f, 0.06f);
                     break;
                 }
                 case Cut.Vest:
@@ -3200,9 +3362,10 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         new Ring(r.Chest - new float3(0f, 0.13f * h, 0f), r.TrunkX * 1.12f * fit + r.ArmR * 2.2f, r.TrunkZ * 1.55f * fit, Shade(look.Accent, 0.8f)),
                         new Ring(r.Chest - new float3(0f, 0.035f * h, 0f), r.TrunkX * 1.08f * fit + r.ArmR * 1.9f, r.TrunkZ * 1.4f * fit, Shade(look.Accent, 0.92f)),
-                        new Ring(r.Chest + new float3(0f, 0.02f * h, 0f), r.TrunkX * 0.62f * fit, r.TrunkZ * 0.95f * fit, look.Accent),
-                    }, 10, false, false);
-                    b.Ball(r.Neck + new float3(0f, 0f, -hr * 0.9f), new float3(0.7f, 0.55f, 0.6f) * hr, Shade(look.Accent, 0.9f), 6, 4);
+                        new Ring(r.Chest + new float3(0f, 0.01f * h, 0f), (r.TrunkX * 1.08f * fit + r.ArmR * 1.9f) * 0.74f, r.TrunkZ * 1.15f * fit, look.Accent),
+                        new Ring(math.lerp(r.Chest, r.Neck, 0.5f), r.TrunkX * 0.55f * fit, r.TrunkZ * 0.85f * fit, Shade(look.Accent, 1.05f)),
+                    }, 20, false, false, 0f, 0.07f);
+                    b.Ball(r.Neck + new float3(0f, 0f, -hr * 0.9f), new float3(0.7f, 0.55f, 0.6f) * hr, Shade(look.Accent, 0.9f), 12, 6);
                     break;
                 case ArchRegion.Lava:
                     // A sash from shoulder to hip and a brow band, both the colour of the forge.
@@ -3245,11 +3408,35 @@ namespace Cosmimera.Bootstrap.Demo
             float h = r.H;
             float3 l = r.ShoulderL + new float3(0f, 0.02f * h, -r.TrunkZ * 0.4f), rr = r.ShoulderR + new float3(0f, 0.02f * h, -r.TrunkZ * 0.4f);
             float y = math.max(0.05f * h, r.Chest.y - r.Chest.y * fall);
-            float3 bl = new float3(l.x * 1.5f, y, l.z - 0.14f * h), br = new float3(rr.x * 1.5f, y, rr.z - 0.14f * h);
-            float3 mid = (bl + br) * 0.5f + new float3(0f, -0.03f * h, -0.05f * h);
-            b.Panel(l, rr, mid, outer);
-            b.Panel(l, bl, mid, Shade(outer, 0.9f));
-            b.Panel(rr, br, mid, Shade(outer, 0.9f));
+            // Cloth hung from the shoulders: it wraps the upper back, bellies over the shoulder blades, and falls in a
+            // few deep folds that open toward the hem, whose edge rises and dips with them. The lining shows inside.
+            const int Rows = 7, Cols = 15;
+            const float Folds = 3.5f;
+            var pts = new float3[Rows * Cols];
+            var tones = new Color[Rows * Cols];
+            var backs = new Color[Rows * Cols];
+            float backZ = r.Chest.z - r.TrunkZ;
+            for (int i = 0; i < Rows; i++)
+            {
+                float v = i / (float)(Rows - 1);
+                for (int k = 0; k < Cols; k++)
+                {
+                    float u = k / (float)(Cols - 1);
+                    float arc = math.sin(math.PI * u);
+                    float3 top = new float3(math.lerp(l.x, rr.x, u), l.y + 0.015f * h * arc, math.lerp(l.z, backZ - 0.01f * h, arc));
+                    float3 hem = new float3(math.lerp(l.x, rr.x, u) * 1.45f, y, top.z - 0.12f * h - 0.04f * h * arc);
+                    float fold = math.sin(u * math.PI * 2f * Folds + 0.4f);
+                    float3 p = math.lerp(top, hem, v);
+                    p.z -= 0.035f * h * math.sin(math.PI * math.min(1f, v * 1.6f)) * arc;
+                    p.z -= 0.022f * h * fold * v;
+                    p.y += 0.018f * h * fold * v * v;
+                    pts[i * Cols + k] = p;
+                    tones[i * Cols + k] = Shade(outer, 0.9f + 0.1f * fold * v - 0.06f * v);
+                    backs[i * Cols + k] = Shade(lining, 0.92f + 0.08f * fold * v);
+                }
+            }
+
+            b.Sheet(pts, tones, Rows, Cols, new float3(0f, 0f, -1f), backs);
             if (collar)
             {
                 float hr = r.HeadR;
@@ -3696,6 +3883,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 axis /= length;
+                // Six sides meet at exactly the 60° crease limit and shade as flat facets; eight read as one round limb.
+                sides = math.max(sides, 8);
                 float3 u = math.normalize(math.cross(axis, math.abs(axis.y) < 0.9f ? new float3(0f, 1f, 0f) : new float3(1f, 0f, 0f)));
                 float3 v = math.cross(axis, u);
                 int first = Part.P.Count;
@@ -3725,6 +3914,8 @@ namespace Cosmimera.Bootstrap.Demo
             // An ellipsoid; with cut > −1 everything below that latitude (−1..1) is flattened onto it (caps, helmets, soles).
             public void Ball(float3 centre, float3 radii, Color tone, int slices, int stacks, float cut = -1f)
             {
+                slices = math.max(slices, 8);
+                stacks = math.max(stacks, 5);
                 int first = Part.P.Count;
                 Color low = Shade(tone, 0.88f);
                 for (int i = 0; i <= stacks; i++)
@@ -3792,12 +3983,20 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             // Horizontal elliptical rings joined in order; `open` ends are left without a cap (hems, cuffs, capes).
-            public void Loft(Ring[] rings, int sides, bool capBottom, bool capTop, float hemPleat = 0f)
+            public void Loft(Ring[] rings, int sides, bool capBottom, bool capTop, float hemPleat = 0f, float folds = 0f)
             {
                 int first = Part.P.Count;
+                // Soft folds: a few broad waves that hang from the top ring and deepen toward the hem, the hem itself
+                // rising and falling with them. Hard alternating pleats read as a paper cut-out at this density.
+                int foldCount = math.max(3, sides / 4);
+                // Rings come top-down for skirts and bottom-up for tunics; folds hang from whichever is higher.
+                float topY = math.max(rings[0].Centre.y, rings[rings.Length - 1].Centre.y);
+                float lowY = math.min(rings[0].Centre.y, rings[rings.Length - 1].Centre.y);
+                int hemRow = rings[0].Centre.y <= rings[rings.Length - 1].Centre.y ? 0 : rings.Length - 1;
                 for (int row = 0; row < rings.Length; row++)
                 {
                     Ring ring = rings[row];
+                    float hang = topY - lowY > 1e-4f ? math.saturate((topY - ring.Centre.y) / (topY - lowY)) : 0f;
                     for (int k = 0; k < sides; k++)
                     {
                         float a = k * math.PI * 2f / sides;
@@ -3806,7 +4005,11 @@ namespace Cosmimera.Bootstrap.Demo
                         float flare = 1f + ridge * math.saturate(1f - row / 4f);
                         float peak = row == 1 && hemPleat > 0f && (k & 1) == 0
                             ? (rings[2].Centre.y - rings[0].Centre.y) * 0.24f : 0f;
-                        V(ring.Centre + new float3(math.cos(a) * ring.Rx * flare, peak, math.sin(a) * ring.Rz * flare), ring.Tone);
+                        float wave = math.sin(a * foldCount + 0.7f);
+                        flare *= 1f + folds * wave * hang;
+                        peak += row == hemRow ? folds * (ring.Rx + ring.Rz) * 0.35f * math.cos(a * foldCount + 0.7f) : 0f;
+                        Color tone = folds > 0f ? Shade(ring.Tone, 1f + 0.08f * wave * hang) : ring.Tone;
+                        V(ring.Centre + new float3(math.cos(a) * ring.Rx * flare, peak, math.sin(a) * ring.Rz * flare), tone);
                     }
                 }
 
@@ -3932,6 +4135,131 @@ namespace Cosmimera.Bootstrap.Demo
                 Tri(first, first + 2, first + 3, from - centre);
                 Tri(first + 4, first + 5, first + 6, to - centre);
                 Tri(first + 4, first + 6, first + 7, to - centre);
+            }
+
+            public static float3 Bezier(float3 p0, float3 p1, float3 p2, float t)
+            {
+                float u = 1f - t;
+                return u * u * p0 + 2f * u * t * p1 + t * t * p2;
+            }
+
+            // A lock of hair, a horn or a tail: a quadratic curve swept by an ellipse that swells a little past the root
+            // and closes to a point. `width` lies across the curve and across the direction to `centre`, so a lock laid
+            // on a head stays flat against it; width == thick makes a round tube. Straight tubes read as pipes, the
+            // curve and the swell are what read as hair.
+            public void Lock(float3 p0, float3 p1, float3 p2, float3 centre, float width, float thick, Color c0, Color c1,
+                int segments = 5, int sides = 6, float tipShare = 0f)
+            {
+                int first = Part.P.Count;
+                float3 lastWide = new float3(1f, 0f, 0f);
+                for (int i = 0; i <= segments; i++)
+                {
+                    float t = i / (float)segments;
+                    float3 p = Bezier(p0, p1, p2, t);
+                    float3 tangent = math.normalizesafe(2f * (1f - t) * (p1 - p0) + 2f * t * (p2 - p1), new float3(0f, -1f, 0f));
+                    float3 wide = math.cross(tangent, p - centre);
+                    // Where the curve points straight at the centre the cross product vanishes: keep the last good axis.
+                    wide = math.lengthsq(wide) < 1e-10f ? lastWide : math.normalize(wide);
+                    wide = math.normalize(wide - tangent * math.dot(wide, tangent));
+                    lastWide = wide;
+                    float3 deep = math.cross(wide, tangent);
+                    float swell = (1f - t * t) * (0.8f + 0.4f * math.sin(math.PI * t));
+                    swell = math.max(swell, tipShare * (1f - t));
+                    Color tone = Color.Lerp(c0, c1, t);
+                    for (int k = 0; k < sides; k++)
+                    {
+                        float a = k * math.PI * 2f / sides;
+                        V(p + (wide * math.cos(a) * width + deep * math.sin(a) * thick) * swell, tone);
+                    }
+                }
+
+                for (int i = 0; i < segments; i++)
+                {
+                    float3 mid = (Bezier(p0, p1, p2, i / (float)segments) + Bezier(p0, p1, p2, (i + 1) / (float)segments)) * 0.5f;
+                    for (int k = 0; k < sides; k++)
+                    {
+                        int n = (k + 1) % sides;
+                        int a = first + i * sides + k, b = first + i * sides + n, c = first + (i + 1) * sides + n, d = first + (i + 1) * sides + k;
+                        float3 outward = (Part.P[a] + Part.P[b]) * 0.5f - mid;
+                        Tri(a, b, c, outward);
+                        Tri(a, c, d, outward);
+                    }
+                }
+
+                // The root end is closed so a lock seen from inside a hood or past the ear is never hollow.
+                int cap = V(p0, c0);
+                for (int k = 0; k < sides; k++)
+                {
+                    Tri(cap, first + k, first + (k + 1) % sides, p0 - Bezier(p0, p1, p2, 0.1f));
+                }
+            }
+
+            // A two-sided grid (rows × cols points, row-major): feathers, membranes and draped cloth. `front` says which
+            // way the first side faces; the second side gets its own vertices and `backTones`, the lining.
+            public void Sheet(float3[] pts, Color[] tones, int rows, int cols, float3 front, Color[] backTones)
+            {
+                for (int side = 0; side < 2; side++)
+                {
+                    int first = Part.P.Count;
+                    Color[] t = side == 0 ? tones : backTones;
+                    for (int i = 0; i < pts.Length; i++)
+                    {
+                        V(pts[i], t[i]);
+                    }
+
+                    float3 face = side == 0 ? front : -front;
+                    for (int i = 0; i + 1 < rows; i++)
+                    {
+                        for (int k = 0; k + 1 < cols; k++)
+                        {
+                            int a = first + i * cols + k, b = a + 1, c = a + cols + 1, d = a + cols;
+                            // Each quad's own normal, signed by the hint: a curled feather or a cape wrapping the shoulders
+                            // turns well away from any single direction.
+                            float3 n = math.cross(Part.P[b] - Part.P[a], Part.P[d] - Part.P[a]);
+                            float3 outward = math.dot(n, face) >= 0f ? n : -n;
+                            Tri(a, b, c, outward);
+                            Tri(a, c, d, outward);
+                        }
+                    }
+                }
+            }
+
+            // A flight feather: a pointed vane, cupped toward `back` and curved along the shaft, darker at the root.
+            // `lead` narrows the leading side, which is how a primary differs from a covert at a glance.
+            public void Feather(float3 root, float3 tip, float3 back, float width, float lead, Color tone, Color tipTone)
+            {
+                float3 along = tip - root;
+                float length = math.length(along);
+                if (length < 1e-4f)
+                {
+                    return;
+                }
+
+                float3 dir = along / length;
+                float3 across = math.normalizesafe(math.cross(back, dir), new float3(1f, 0f, 0f));
+                float3 up = math.normalizesafe(math.cross(dir, across), back);
+                const int Rows = 4;
+                float[] profile = { 0.4f, 1f, 0.82f, 0f };
+                var pts = new float3[Rows * 3];
+                var tones = new Color[Rows * 3];
+                var backs = new Color[Rows * 3];
+                for (int i = 0; i < Rows; i++)
+                {
+                    float t = i / (float)(Rows - 1);
+                    float3 shaft = root + along * t + up * (length * 0.07f * 4f * t * (1f - t));
+                    float w = width * profile[i];
+                    Color c = Color.Lerp(Shade(tone, 0.82f), Color.Lerp(tone, tipTone, t), math.saturate(t * 1.6f));
+                    pts[i * 3] = shaft - across * w * lead - up * w * 0.18f;
+                    pts[i * 3 + 1] = shaft;
+                    pts[i * 3 + 2] = shaft + across * w - up * w * 0.18f;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        tones[i * 3 + k] = k == 1 ? Shade(c, 0.94f) : c;
+                        backs[i * 3 + k] = Shade(c, 0.86f);
+                    }
+                }
+
+                Sheet(pts, tones, Rows, 3, up, backs);
             }
         }
     }

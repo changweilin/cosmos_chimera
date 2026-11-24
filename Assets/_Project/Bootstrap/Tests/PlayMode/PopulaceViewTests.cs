@@ -304,6 +304,16 @@ namespace Cosmimera.Bootstrap.Tests
 
             rows.Add(("builds", builds));
 
+            // From behind: wings, tails, capes and the back of the hair, which every front-facing row hides.
+            var backs = new List<NpcSpec>();
+            foreach (NpcRace race in new[] { NpcRace.Angel, NpcRace.Avian, NpcRace.Demon, NpcRace.Dragonkin, NpcRace.Vampire, NpcRace.Lizardfolk, NpcRace.Human })
+            {
+                backs.Add(new NpcSpec(race, NpcRole.None, (NpcSex)((int)race & 1), 0.4f, 0.85f, 0f, 0f, ArchRegion.Storm,
+                    ArchEra.Agrarian, ArchRegion.Storm, ArchEra.Agrarian, 0f, 1400ul + (ulong)race));
+            }
+
+            rows.Add(("backs", backs));
+
             // One village as the planner draws it: same race mix, age and health spread, and style borrowing.
             var (_, layout, people) = Make(7);
             ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor("verdant_planet", 7);
@@ -345,6 +355,11 @@ namespace Cosmimera.Bootstrap.Tests
                     go.transform.SetParent(stage.transform, false);
                     go.transform.localPosition = new Vector3((i - (specs.Count - 1) * 0.5f) * spacing, 0f, r * RowGap);
                     go.transform.localRotation = Quaternion.Euler(0f, 180f + (i - (specs.Count - 1) * 0.5f) * 5f - (rows[r].name.StartsWith("faces-") ? 8f : 20f), 0f);
+                    if (rows[r].name == "backs")
+                    {
+                        go.transform.localRotation = Quaternion.Euler(0f, (i - (specs.Count - 1) * 0.5f) * 5f + 25f, 0f);
+                    }
+
                     if (rows[r].name == "stride")
                     {
                         go.transform.localRotation = Quaternion.Euler(0f, 117f, 0f);
