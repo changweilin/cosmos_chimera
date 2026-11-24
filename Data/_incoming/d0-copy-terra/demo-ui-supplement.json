@@ -2626,5 +2626,329 @@
   "dish.family.Revive": {
     "zh-TW": "甦生・",
     "en": "Reviving"
+  },
+  "planet.cradle_planet": {
+    "zh-TW": "搖籃星",
+    "en": "Cradle Planet"
+  },
+  "ui.bq.friend_2v2_intro": {
+    "zh-TW": "我來當你的支援！這是首次 2vs2 教學戰——你操作主控宙獸，我的夥伴會自動協同作戰，善用鎖定與支援模式一起擊倒 BOSS 和宿敵吧！",
+    "en": "I've got your back! In this first 2vs2 tutorial, control your lead Cosmimera while my partner supports you—use target lock and support modes to defeat the BOSS and rival!"
+  },
+  "ui.bq.friend_battle_lose": {
+    "zh-TW": "沒關係，實戰本來就要多練習！我先幫你的宙獸回復體力，我們繼續下一步。",
+    "en": "No worries—real combat takes practice! I'll heal your Cosmimera to full and we'll keep going."
+  },
+  "ui.bq.friend_battle_start": {
+    "zh-TW": "來一場 1vs1 對戰教學吧！試著直接操控主控宙獸移動、施放主動技，並用格擋或翻滾躲開攻擊。",
+    "en": "Let's start our 1vs1 battle tutorial! Move your lead Cosmimera, cast active skills, and block or dodge incoming hits."
+  },
+  "ui.bq.friend_battle_win": {
+    "zh-TW": "太棒了！你馬上就抓到對戰節奏了！我先幫你的宙獸回復體力。",
+    "en": "Awesome! You picked up the battle rhythm right away! Let me heal your Cosmimera back to full."
+  },
+  "ui.bq.friend_complete": {
+    "zh-TW": "太好了！我們收服了幼年 BOSS，現在一起降落母星球（主世界）1 號小鎮吧！",
+    "en": "We did it! We captured the juvenile BOSS—let's land on the Mother Planet (Main World) Town #1!"
+  },
+  "ui.bq.friend_grant_supplies": {
+    "zh-TW": "這 5 個收服器皿和 2 份治療道具給你！接下來我帶你練習冒險操作、野外 1vs1、捕捉與治療。",
+    "en": "Here are 5 capture vessels and 2 healing items! Next I'll guide you through exploration, wild 1vs1, capturing, and healing."
+  },
+  "ui.bq.friend_intro_1": {
+    "zh-TW": "歡迎來到搖籃星！在星海深處，每顆星球都孕育著不同屬性的宙獸與地貌奇觀。",
+    "en": "Welcome to Cradle Planet! Across the star sea, every world holds unique Cosmimera and landmarks."
+  },
+  "ui.bq.friend_intro_2": {
+    "zh-TW": "冒險者會透過收服器皿與宙獸締結羈絆，回到地球觀測站大廳後就能自由探索星海！",
+    "en": "Explorers bond with Cosmimera using capture vessels; once back at the Earth Observatory lobby, you can roam the star sea freely!"
+  },
+  "ui.bq.friend_intro_3": {
+    "zh-TW": "出發前，先挑選你的第一隻御三家夥伴，我再陪你來場 1vs1 對戰教學吧！",
+    "en": "Before we set off, pick your first starter partner—then let's do a 1vs1 battle tutorial together!"
+  },
+  "ui.bq.rival_boss_defeated": {
+    "zh-TW": "哼……2vs2 配合得不錯嘛。到了真正的星海，我可不會再手下留情！",
+    "en": "Hmph... not bad for a 2vs2 team-up. Out in the real star sea, I won't hold back!"
+  },
+  "ui.bq.rival_boss_intro": {
+    "zh-TW": "慢了一步呢！這顆搖籃星的幼年 BOSS 就由我先聯手考驗你們的實力吧！",
+    "en": "Too slow! Let me team up with Cradle Planet's juvenile BOSS and test what you've got!"
+  },
+  "ui.bq.step_adventure": {
+    "zh-TW": "先熟悉冒險操作：試著翻滾閃避，或靠近野外宙獸按互動鍵觀察／挑釁開戰！",
+    "en": "First, practice field controls: try dodge-rolling, or approach a wild Cosmimera to inspect or provoke it!"
+  },
+  "ui.bq.step_boss_lair": {
+    "zh-TW": "所有基礎操作都完成了！朝著搖籃星的 BOSS 巢穴前進吧，我會在那裡與你會合！",
+    "en": "All basics done! Head toward Cradle Planet's BOSS lair—I'll meet you there!"
+  },
+  "ui.bq.step_capture": {
+    "zh-TW": "野外宙獸倒地了！靠近牠並投擲收服器皿，把牠收為夥伴吧。",
+    "en": "The wild Cosmimera is down! Walk close and throw a capture vessel to recruit it."
+  },
+  "ui.bq.step_done": {
+    "zh-TW": "準備好迎接最終試煉了！",
+    "en": "Ready for the final trial!"
+  },
+  "ui.bq.step_heal": {
+    "zh-TW": "收服成功！現在打開冒險手冊的「道具」分頁，試著使用我給你的治療道具回復宙獸。",
+    "en": "Captured! Now open the Adventure Journal's Items tab and use the healing item I gave you."
+  },
+  "ui.bq.step_wild_1v1": {
+    "zh-TW": "很好！接著找一隻野外宙獸進行 1vs1 實戰，將牠擊倒吧。",
+    "en": "Nice! Now find a wild Cosmimera for a 1vs1 field battle and knock it out."
+  },
+  "ui.bq.village_tour_1": {
+    "zh-TW": "歡迎來到搖籃星聚落！這裡是我們在衛星上的家園，各聚落裡有商店、工匠與治療師協助冒險者。",
+    "en": "Welcome to the Cradle Moon village! Settlements across the stars offer merchants, craftsmen, and healers."
+  },
+  "ui.bq.village_tour_2": {
+    "zh-TW": "星海深處散佈著由十種元素孕育的星球，我們能透過收服器皿與宙獸締結羈絆，也能在母星球調查星隙結晶！",
+    "en": "Ten elements shape the worlds across the star sea—bond with Cosmimera via vessels and inspect Star Rifts on the Mother Planet!"
+  },
+  "ui.bq.village_tour_3": {
+    "zh-TW": "在準備好出發前先留在聚落廣場吧！前方有三隻「日／月／星」御三家正等著你，走近選一隻後我們立刻切磋 1vs1！",
+    "en": "Stay inside the village plaza for now—three Sun/Moon/Star partners await ahead. Pick one and we'll battle 1vs1 right away!"
+  },
+  "ui.char_select.subtitle": {
+    "zh-TW": "選擇主角後立即降落搖籃星；其餘兩位角色將分別成為你的好友與宿敵。",
+    "en": "Confirm to land on Cradle Moon; the other two become your Friend and Rival."
+  },
+  "ui.char_select.title": {
+    "zh-TW": "選擇你的冒險者",
+    "en": "Choose Your Adventurer"
+  },
+  "ui.hud.boss_tag": {
+    "zh-TW": "BOSS",
+    "en": "BOSS"
+  },
+  "ui.hud.enraged": {
+    "zh-TW": "狂暴",
+    "en": "Enraged"
+  },
+  "ui.hud.staggered": {
+    "zh-TW": "失衡！",
+    "en": "Staggered!"
+  },
+  "ui.journal.tab.System": {
+    "zh-TW": "系統設定",
+    "en": "System"
+  },
+  "ui.npc.craftsman": {
+    "zh-TW": "工匠師傅",
+    "en": "Craftsman"
+  },
+  "ui.npc.hatchery": {
+    "zh-TW": "孵蛋管理員",
+    "en": "Hatchery Keeper"
+  },
+  "ui.npc.healer": {
+    "zh-TW": "醫療休息站",
+    "en": "Healer & Rest"
+  },
+  "ui.npc.merchant": {
+    "zh-TW": "聚落商人",
+    "en": "Merchant"
+  },
+  "ui.npc.quest_guide": {
+    "zh-TW": "冒險引導員",
+    "en": "Quest Guide"
+  },
+  "ui.npc.vessel_converter": {
+    "zh-TW": "器皿轉換師",
+    "en": "Vessel Converter"
+  },
+  "ui.object.baobab": {
+    "zh-TW": "猴麵包樹",
+    "en": "Baobab"
+  },
+  "ui.object.cotton_grass": {
+    "zh-TW": "羊鬍子草",
+    "en": "Cotton grass"
+  },
+  "ui.object.cushion_moss": {
+    "zh-TW": "墊狀植物",
+    "en": "Cushion plant"
+  },
+  "ui.object.cypress": {
+    "zh-TW": "柏樹",
+    "en": "Cypress"
+  },
+  "ui.object.dungeon_barrel": {
+    "zh-TW": "木桶",
+    "en": "Barrel"
+  },
+  "ui.object.dungeon_boiler": {
+    "zh-TW": "鍋爐",
+    "en": "Boiler"
+  },
+  "ui.object.dungeon_console": {
+    "zh-TW": "控制台",
+    "en": "Console"
+  },
+  "ui.object.dungeon_crate": {
+    "zh-TW": "木箱",
+    "en": "Crates"
+  },
+  "ui.object.dungeon_metal_crate": {
+    "zh-TW": "鐵箱",
+    "en": "Metal crate"
+  },
+  "ui.object.dungeon_oil_drum": {
+    "zh-TW": "油桶",
+    "en": "Oil drum"
+  },
+  "ui.object.dungeon_rubble": {
+    "zh-TW": "碎石堆",
+    "en": "Rubble"
+  },
+  "ui.object.dungeon_sacks": {
+    "zh-TW": "麻袋",
+    "en": "Sacks"
+  },
+  "ui.object.dungeon_statue": {
+    "zh-TW": "傾倒的石像",
+    "en": "Toppled statue"
+  },
+  "ui.object.dungeon_totem": {
+    "zh-TW": "骨圖騰",
+    "en": "Bone totem"
+  },
+  "ui.object.heather": {
+    "zh-TW": "石南",
+    "en": "Heather"
+  },
+  "ui.object.krummholz": {
+    "zh-TW": "高山矮曲林",
+    "en": "Krummholz"
+  },
+  "ui.object.mangrove": {
+    "zh-TW": "紅樹林",
+    "en": "Mangrove"
+  },
+  "ui.object.succulent": {
+    "zh-TW": "多肉植物",
+    "en": "Succulent"
+  },
+  "ui.object.tree_fern": {
+    "zh-TW": "筆筒樹",
+    "en": "Tree fern"
+  },
+  "ui.star_rift.custom_seed": {
+    "zh-TW": "指定 Seed 座標",
+    "en": "Custom Seed Coordinates"
+  },
+  "ui.star_rift.launch": {
+    "zh-TW": "投入素材並進入星隙",
+    "en": "Spend Materials & Enter Rift"
+  },
+  "ui.star_rift.prompt": {
+    "zh-TW": "調查星隙 ({stars}★)",
+    "en": "Inspect Star Rift ({stars}★)"
+  },
+  "ui.star_rift.title": {
+    "zh-TW": "星隙結晶 · 星海傳送",
+    "en": "Star Rift Crystal"
+  },
+  "ui.trial.boss_title": {
+    "zh-TW": "{terrain}地城之主",
+    "en": "Master of the {terrain} Dungeon"
+  },
+  "ui.trial.capture": {
+    "zh-TW": "地城之主加入了：{creature}",
+    "en": "The dungeon's master joins you: {creature}"
+  },
+  "ui.trial.defeat": {
+    "zh-TW": "{master}：再來挑戰吧。（已回到地城入口，隊伍已回復）",
+    "en": "{master}: Come back and try again. (Back at the entrance, party restored)"
+  },
+  "ui.trial.done": {
+    "zh-TW": "{master}：你已經通過這裡的試煉了。",
+    "en": "{master}: You have already passed this trial."
+  },
+  "ui.trial.enter": {
+    "zh-TW": "進入{terrain}地城",
+    "en": "Entered the {terrain} dungeon"
+  },
+  "ui.trial.exit": {
+    "zh-TW": "回到地表",
+    "en": "Back on the surface"
+  },
+  "ui.trial.exit_hint": {
+    "zh-TW": "按 {interact} 回到地表",
+    "en": "Press {interact} to return to the surface"
+  },
+  "ui.trial.final": {
+    "zh-TW": "{master}：最後一戰——我和地城之主一起上！",
+    "en": "{master}: The final battle — the dungeon's master and I fight together!"
+  },
+  "ui.trial.guard_down": {
+    "zh-TW": "{master}：封印解除了！往競技場前進。",
+    "en": "{master}: The seal is broken! On to the arena."
+  },
+  "ui.trial.hint": {
+    "zh-TW": "{master}：按 {interact} 挑戰{terrain}試煉。",
+    "en": "{master}: press {interact} to take the {terrain} trial."
+  },
+  "ui.trial.master": {
+    "zh-TW": "{terrain}試煉主",
+    "en": "{terrain} Trial Master"
+  },
+  "ui.trial.master_team": {
+    "zh-TW": "{master}的宙獸",
+    "en": "{master}'s creatures"
+  },
+  "ui.trial.talk": {
+    "zh-TW": "{master}：跟我來。先擊倒守關菁英，再到最深處的競技場。",
+    "en": "{master}: Follow me. Defeat the guardian elite, then reach the arena at the far end."
+  },
+  "ui.trial.terrain.cave": {
+    "zh-TW": "礦坑",
+    "en": "Mine"
+  },
+  "ui.trial.terrain.deep_sea": {
+    "zh-TW": "深海",
+    "en": "Deep Sea"
+  },
+  "ui.trial.terrain.ice_cap": {
+    "zh-TW": "冰棚",
+    "en": "Ice Shelf"
+  },
+  "ui.trial.terrain.laboratory": {
+    "zh-TW": "機房",
+    "en": "Server Lab"
+  },
+  "ui.trial.terrain.labyrinth": {
+    "zh-TW": "迷宮",
+    "en": "Labyrinth"
+  },
+  "ui.trial.terrain.rainforest": {
+    "zh-TW": "雨林",
+    "en": "Rainforest"
+  },
+  "ui.trial.terrain.space": {
+    "zh-TW": "太空設施",
+    "en": "Space Facility"
+  },
+  "ui.trial.terrain.temple": {
+    "zh-TW": "神廟",
+    "en": "Temple"
+  },
+  "ui.trial.terrain.tower": {
+    "zh-TW": "高塔",
+    "en": "Tower"
+  },
+  "ui.trial.terrain.volcano": {
+    "zh-TW": "火山",
+    "en": "Volcano"
+  },
+  "ui.trial.victory": {
+    "zh-TW": "{terrain}試煉再戰勝利！",
+    "en": "{terrain} trial cleared again!"
+  },
+  "ui.trial.victory_first": {
+    "zh-TW": "{terrain}試煉完成！獲得試煉章",
+    "en": "{terrain} trial cleared! Trial badge earned"
   }
 }

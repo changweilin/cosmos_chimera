@@ -114,16 +114,21 @@ namespace Cosmimera.WorldGen
             var onRoute = new HashSet<int>(route);
 
             float3[] regionSites = null;
+            float3 landingAnchor = plan.LandingDirection;
             if (groundAltitude != null)
             {
                 regionSites = new float3[regions.Count];
                 for (int r = 0; r < regions.Count; r++)
                 {
-                    regionSites[r] = r == plan.LandingRegion ? plan.LandingDirection : regions[r].Center;
+                    regionSites[r] = regions[r].Center;
                 }
 
-                regionSites[plan.LandingRegion] = FindFlatAnchor(
-                    regionSites[plan.LandingRegion], radius, 12f, isLand, groundAltitude);
+                landingAnchor = FindFlatAnchor(plan.LandingDirection, radius, 12f, isLand, groundAltitude);
+                if (!landingAnchor.Equals(plan.LandingDirection))
+                {
+                    regionSites[plan.LandingRegion] = landingAnchor;
+                }
+
                 for (int i = 1; i + 1 < route.Count; i++)
                 {
                     int routeRegion = route[i];
@@ -151,7 +156,7 @@ namespace Cosmimera.WorldGen
             var settlements = new List<RunSettlement>();
             var buildings = new List<RunBuilding>();
 
-            float3 landing = regionSites != null ? regionSites[plan.LandingRegion] : plan.LandingDirection;
+            float3 landing = landingAnchor;
             float3 nextFromLanding = regionSites != null ? regionSites[route[1]] : regions[route[1]].Center;
             float3 toNext = Tangent(landing, nextFromLanding);
             SettlementKind townKind = PickTownKind(SizeForRadius(radius), ref rng);
@@ -171,7 +176,7 @@ namespace Cosmimera.WorldGen
                     LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
             }
 
-            AddLair(settlements, buildings, plan, radius, isLand, ref rng);
+            AddLair(settlements, buildings, plan, radius, isLand, groundAltitude, ref rng);
 
             for (int r = 0; r < regions.Count; r++)
             {
@@ -659,7 +664,7 @@ namespace Cosmimera.WorldGen
                 hasValid = true;
                 if (bestScore <= MaxSettlementSlope)
                 {
-                    return up;
+                    return site;
                 }
             }
 
@@ -778,6 +783,7 @@ namespace Cosmimera.WorldGen
             int first = buildings.Count;
             float3 normal = math.normalize(math.cross(center, roadAxis));
             int rows = (count + 1) / 2;
+            List<RunBuilding> relocated = null;
             for (int k = 0; k < count; k++)
             {
                 BuildingKind bk = KindFor(kind, k, ref rng);
@@ -812,8 +818,9 @@ namespace Cosmimera.WorldGen
                     return true;
                 }
 
+                bool wasRelocated = false;
                 if (!IsLotValid(pos, facing) ||
-                    (groundAltitude != null && OverlapsBuilding(buildings, first, pos, width, depth, radius)))
+                    (relocated != null && OverlapsBuilding(relocated, 0, pos, width, depth, radius)))
                 {
                     if (groundAltitude == null || surfaceRule == LotSurfaceRule.AirborneAny ||
                         !TryFindFlatLotNear(center, roadAxis, normal, roadWidthM, buildings, first,
@@ -821,9 +828,17 @@ namespace Cosmimera.WorldGen
                     {
                         continue;
                     }
+
+                    wasRelocated = true;
                 }
 
-                buildings.Add(new RunBuilding(index, bk, pos, facing, width, depth, storeys));
+                var placed = new RunBuilding(index, bk, pos, facing, width, depth, storeys);
+                buildings.Add(placed);
+                if (wasRelocated)
+                {
+                    relocated ??= new List<RunBuilding>();
+                    relocated.Add(placed);
+                }
             }
 
             int built = buildings.Count - first;
@@ -1111,7 +1126,7 @@ namespace Cosmimera.WorldGen
         }
 
         private static void AddLair(List<RunSettlement> settlements, List<RunBuilding> buildings, RunPlan plan, float radius,
-            Func<float3, bool> isLand, ref Pcg32 rng)
+            Func<float3, bool> isLand, Func<float3, float> groundAltitude, ref Pcg32 rng)
         {
             float3 center = plan.LandingDirection;
             foreach (RunSpawn s in plan.Spawns)
@@ -1132,12 +1147,19 @@ namespace Cosmimera.WorldGen
                 float angle = phase + k * (2f * math.PI / LairPillars);
                 float3 radial = frame.East * math.cos(angle) + frame.North * math.sin(angle);
                 float3 pos = Offset(center, radial * LairRadiusM, radius);
+                float3 facing = Tangent(pos, -radial);
                 if (isLand != null && !isLand(pos))
                 {
                     continue;
                 }
 
-                buildings.Add(new RunBuilding(index, BuildingKind.Pillar, pos, Tangent(pos, -radial), 1.2f, 1.2f, storeys));
+                if (groundAltitude != null &&
+                    !IsFlatFootprint(pos, facing, 1.2f, 1.2f, radius, groundAltitude, MaxSettlementSlope))
+                {
+                    continue;
+                }
+
+                buildings.Add(new RunBuilding(index, BuildingKind.Pillar, pos, facing, 1.2f, 1.2f, storeys));
             }
 
             settlements.Add(new RunSettlement(index, plan.BossRegion, SettlementKind.Lair, center, first, buildings.Count - first));

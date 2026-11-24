@@ -238,7 +238,7 @@ namespace Cosmimera.Combat.Tests
             {
                 float m = math.atan2(dir.x, dir.y) * R;
                 float lat = math.asin(math.clamp(dir.z, -1f, 1f)) * R;
-                return m >= 3f - clearanceM && math.abs(lat) <= 50f + clearanceM;
+                return m >= 3f - clearanceM && m <= 7f + clearanceM && math.abs(lat) <= 50f + clearanceM;
             }
 
             // Wild chasing & dashing across the edge is held outside.

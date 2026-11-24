@@ -1969,5 +1969,248 @@
   },
   "dish.family.Revive": {
     "ja": "蘇生・"
+  },
+  "planet.cradle_planet": {
+    "ja": "ゆりかご星"
+  },
+  "ui.bq.friend_2v2_intro": {
+    "ja": "僕がサポートするよ！初めての 2vs2 チュートリアルだ――君がメインを操作して、僕の相棒が自動で援護するよ。ロックオンと支援モードを活かしてボスと宿敵を倒そう！"
+  },
+  "ui.bq.friend_battle_lose": {
+    "ja": "気にしないで、実戦は慣れが大事！宙獣を全回復してから次へ進もう。"
+  },
+  "ui.bq.friend_battle_start": {
+    "ja": "1vs1 バトルチュートリアルを始めよう！メイン宙獣を直接操作して移動・技・ガードや回避を試してみて。"
+  },
+  "ui.bq.friend_battle_win": {
+    "ja": "すごい！もうバトルのコツを掴んだね！まずは宙獣の体力を全回復しておこう。"
+  },
+  "ui.bq.friend_complete": {
+    "ja": "やったね！幼年ボスも捕獲できたし、母星（メインワールド）の1番タウンへ降り立とう！"
+  },
+  "ui.bq.friend_grant_supplies": {
+    "ja": "捕獲器皿を5個と回復アイテムを2つ渡すね！次は冒険操作、野生1vs1、捕獲、回復の練習だよ。"
+  },
+  "ui.bq.friend_intro_1": {
+    "ja": "ゆりかご星へようこそ！星海の彼方では、それぞれの惑星に異なる属性の宙獣と奇観が息づいているよ。"
+  },
+  "ui.bq.friend_intro_2": {
+    "ja": "冒険者は捕獲器皿で宙獣と絆を結び、地球観測ステーションのロビーに戻れば自由に星海を旅できるんだ！"
+  },
+  "ui.bq.friend_intro_3": {
+    "ja": "出発前に最初の御三家パートナーを選んで。そのあと 1vs1 のバトル練習をしよう！"
+  },
+  "ui.bq.rival_boss_defeated": {
+    "ja": "ふん……2vs2 の連携は悪くないな。本番の星海では手加減しないぞ！"
+  },
+  "ui.bq.rival_boss_intro": {
+    "ja": "遅かったな！このゆりかご星の幼年ボスと組んで、お前たちの実力を試してやる！"
+  },
+  "ui.bq.step_adventure": {
+    "ja": "まずは冒険操作に慣れよう。回避ロールをするか、野生の宙獣に近づいて観察・挑発してみて！"
+  },
+  "ui.bq.step_boss_lair": {
+    "ja": "基本操作はバッチリ！ゆりかご星のボス巣穴へ向かおう、そこで合流するよ！"
+  },
+  "ui.bq.step_capture": {
+    "ja": "野生の宙獣が倒れたよ！近づいて捕獲器皿を投げ、仲間にしよう。"
+  },
+  "ui.bq.step_done": {
+    "ja": "最終試練の準備完了！"
+  },
+  "ui.bq.step_heal": {
+    "ja": "捕獲成功！次は冒険手帳の「アイテム」タブから、渡した回復アイテムを使ってみよう。"
+  },
+  "ui.bq.step_wild_1v1": {
+    "ja": "いい調子！次は野生の宙獣と 1vs1 で戦って倒してみよう。"
+  },
+  "ui.bq.village_tour_1": {
+    "ja": "ゆりかご星の集落へようこそ！集落には冒険者を支える商人や職人、回復係がいるよ。"
+  },
+  "ui.bq.village_tour_2": {
+    "ja": "星海には十元素が育む星々が広がっている。器皿で宙獣と絆を結び、母星の星隙クリスタルを調べよう！"
+  },
+  "ui.bq.village_tour_3": {
+    "ja": "出発の準備が整うまで集落の広場にいよう！前にいる太陽・月・星の御三家から1匹を選んだら、すぐ1vs1で勝負だ！"
+  },
+  "ui.char_select.subtitle": {
+    "ja": "選択後すぐにゆりかご星へ降下します。残りの2人は親友とライバルになります。"
+  },
+  "ui.char_select.title": {
+    "ja": "主人公を選択"
+  },
+  "ui.hud.boss_tag": {
+    "ja": "ボス"
+  },
+  "ui.hud.enraged": {
+    "ja": "激昂"
+  },
+  "ui.hud.staggered": {
+    "ja": "ブレイク！"
+  },
+  "ui.journal.tab.System": {
+    "ja": "システム"
+  },
+  "ui.npc.craftsman": {
+    "ja": "職人"
+  },
+  "ui.npc.hatchery": {
+    "ja": "孵化係"
+  },
+  "ui.npc.healer": {
+    "ja": "回復・休憩係"
+  },
+  "ui.npc.merchant": {
+    "ja": "商人"
+  },
+  "ui.npc.quest_guide": {
+    "ja": "冒険案内人"
+  },
+  "ui.npc.vessel_converter": {
+    "ja": "器変換師"
+  },
+  "ui.object.baobab": {
+    "ja": "バオバブ"
+  },
+  "ui.object.cotton_grass": {
+    "ja": "ワタスゲ"
+  },
+  "ui.object.cushion_moss": {
+    "ja": "クッション植物"
+  },
+  "ui.object.cypress": {
+    "ja": "イトスギ"
+  },
+  "ui.object.dungeon_barrel": {
+    "ja": "木樽"
+  },
+  "ui.object.dungeon_boiler": {
+    "ja": "ボイラー"
+  },
+  "ui.object.dungeon_console": {
+    "ja": "コンソール"
+  },
+  "ui.object.dungeon_crate": {
+    "ja": "木箱"
+  },
+  "ui.object.dungeon_metal_crate": {
+    "ja": "鉄の箱"
+  },
+  "ui.object.dungeon_oil_drum": {
+    "ja": "ドラム缶"
+  },
+  "ui.object.dungeon_rubble": {
+    "ja": "がれき"
+  },
+  "ui.object.dungeon_sacks": {
+    "ja": "麻袋"
+  },
+  "ui.object.dungeon_statue": {
+    "ja": "倒れた石像"
+  },
+  "ui.object.dungeon_totem": {
+    "ja": "骨のトーテム"
+  },
+  "ui.object.heather": {
+    "ja": "ヒース"
+  },
+  "ui.object.krummholz": {
+    "ja": "ハイマツ"
+  },
+  "ui.object.mangrove": {
+    "ja": "マングローブ"
+  },
+  "ui.object.succulent": {
+    "ja": "多肉植物"
+  },
+  "ui.object.tree_fern": {
+    "ja": "木生シダ"
+  },
+  "ui.star_rift.custom_seed": {
+    "ja": "カスタムシード指定"
+  },
+  "ui.star_rift.launch": {
+    "ja": "素材を消費して星隙へ出発"
+  },
+  "ui.star_rift.prompt": {
+    "ja": "星隙を調べる ({stars}★)"
+  },
+  "ui.star_rift.title": {
+    "ja": "星隙クリスタル"
+  },
+  "ui.trial.boss_title": {
+    "ja": "{terrain}ダンジョンの主"
+  },
+  "ui.trial.capture": {
+    "ja": "ダンジョンの主が仲間に：{creature}"
+  },
+  "ui.trial.defeat": {
+    "ja": "{master}：また挑みに来い。（入口に戻り、チームは回復した）"
+  },
+  "ui.trial.done": {
+    "ja": "{master}：ここの試練はもう突破したな。"
+  },
+  "ui.trial.enter": {
+    "ja": "{terrain}のダンジョンに入った"
+  },
+  "ui.trial.exit": {
+    "ja": "地上に戻った"
+  },
+  "ui.trial.exit_hint": {
+    "ja": "{interact}で地上に戻る"
+  },
+  "ui.trial.final": {
+    "ja": "{master}：最終戦だ——ダンジョンの主と共に行くぞ！"
+  },
+  "ui.trial.guard_down": {
+    "ja": "{master}：封印が解けた！闘技場へ進め。"
+  },
+  "ui.trial.hint": {
+    "ja": "{master}：{interact}で{terrain}の試練に挑む。"
+  },
+  "ui.trial.master": {
+    "ja": "{terrain}の試練主"
+  },
+  "ui.trial.master_team": {
+    "ja": "{master}の宙獣"
+  },
+  "ui.trial.talk": {
+    "ja": "{master}：ついて来い。番人の精鋭を倒し、最奥の闘技場へ。"
+  },
+  "ui.trial.terrain.cave": {
+    "ja": "坑道"
+  },
+  "ui.trial.terrain.deep_sea": {
+    "ja": "深海"
+  },
+  "ui.trial.terrain.ice_cap": {
+    "ja": "氷棚"
+  },
+  "ui.trial.terrain.laboratory": {
+    "ja": "機関室"
+  },
+  "ui.trial.terrain.labyrinth": {
+    "ja": "迷宮"
+  },
+  "ui.trial.terrain.rainforest": {
+    "ja": "熱帯雨林"
+  },
+  "ui.trial.terrain.space": {
+    "ja": "宇宙施設"
+  },
+  "ui.trial.terrain.temple": {
+    "ja": "神殿"
+  },
+  "ui.trial.terrain.tower": {
+    "ja": "高塔"
+  },
+  "ui.trial.terrain.volcano": {
+    "ja": "火山"
+  },
+  "ui.trial.victory": {
+    "ja": "{terrain}の試練に再び勝利！"
+  },
+  "ui.trial.victory_first": {
+    "ja": "{terrain}の試練を突破！試練章を獲得"
   }
 }

@@ -752,10 +752,32 @@ namespace Cosmimera.GameData.Tests
         [TestCase("p5-05-moves-draft-04", 30)]
         public void Migrated_move_batches_round_trip_every_move(string batch, int expected)
         {
-            string root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Data", "_incoming", batch));
-            JArray source = JArray.Parse(File.ReadAllText(Path.Combine(root, "moves/moves.json")));
+            string dataRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Data"));
+            string incomingRoot = Path.Combine(dataRoot, "_incoming", batch);
+            string movesJson = Path.Combine(incomingRoot, "moves", "moves.json");
+            string importRoot = incomingRoot;
+            if (!File.Exists(movesJson))
+            {
+                string catalogJson = Path.Combine(dataRoot, "_catalog", "moves", $"{batch}--moves.json");
+                string demoJson = Path.Combine(dataRoot, "_demo", "moves", $"{batch}--moves.json");
+                string fallbackJson = File.Exists(catalogJson) ? catalogJson : demoJson;
+                if (!File.Exists(fallbackJson))
+                {
+                    Assert.Ignore($"Move batch {batch} not present (gitignored _catalog/_demo)");
+                }
 
-            DataImporter.Import(root, Output);
+                // Stage into _srcDir so TearDown removes the temporary directory automatically.
+                _srcDir = Path.Combine(Path.GetTempPath(), "cosmimera-import-" + System.Guid.NewGuid().ToString("N"));
+                string stagedMovesDir = Path.Combine(_srcDir, "moves");
+                Directory.CreateDirectory(stagedMovesDir);
+                movesJson = Path.Combine(stagedMovesDir, "moves.json");
+                File.Copy(fallbackJson, movesJson);
+                importRoot = _srcDir;
+            }
+
+            JArray source = JArray.Parse(File.ReadAllText(movesJson));
+
+            DataImporter.Import(importRoot, Output);
 
             Assert.AreEqual(expected, Db.All.Count);
             foreach (JToken definition in source)

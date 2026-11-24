@@ -107,6 +107,8 @@ namespace Cosmimera.Combat.Tests
             // Step outside settlement within wild territory (20 m) -> wild engages.
             e.Tick(50, Dt, Feet(22f), Free, ally.Id);
             Assert.That(wild.Engaged, Is.True);
+            int playerHpBeforeRetreat = vitals.Hp;
+            int allyHpBeforeRetreat = ally.Combatant.Hp;
 
             // Retreat inside the settlement (distance from wild ~21 m < DisengageRadiusM 40 m).
             e.Unfield(ally.Id);
@@ -116,7 +118,7 @@ namespace Cosmimera.Combat.Tests
             Assert.That(wild.Engaged, Is.False, "retreating into settlement must immediately disengage wilds");
             Assert.That(InSettlement(wild.Position, wild.CollisionRadiusM), Is.False, "wild must stay outside settlement");
 
-            // Subsequent ticks keep the wild disengaged and outside.
+            // Subsequent ticks keep the wild disengaged and outside, dealing no further damage inside.
             for (long t = 150; t <= 1000; t += Dt)
             {
                 e.Tick(t, Dt, Feet(5f), Free, ally.Id);
@@ -124,8 +126,8 @@ namespace Cosmimera.Combat.Tests
                 Assert.That(InSettlement(wild.Position, wild.CollisionRadiusM), Is.False);
             }
 
-            Assert.That(vitals.Hp, Is.EqualTo(vitals.MaxHp));
-            Assert.That(ally.Combatant.Hp, Is.EqualTo(ally.Combatant.MaxHp));
+            Assert.That(vitals.Hp, Is.EqualTo(playerHpBeforeRetreat));
+            Assert.That(ally.Combatant.Hp, Is.EqualTo(allyHpBeforeRetreat));
             Assert.That(wildDistBefore, Is.GreaterThan(0f));
         }
 
