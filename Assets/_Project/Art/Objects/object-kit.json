@@ -1,0 +1,3506 @@
+{
+ "budget": {
+  "carried": 600,
+  "machine": 4000,
+  "scene": 1500
+ },
+ "functions": {
+  "Barrel": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Agrarian.fbx",
+     "max_assembled": 310,
+     "tris": {
+      "band": [
+       192,
+       192,
+       192,
+       192,
+       192,
+       192
+      ],
+      "body": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "handle": [
+       26,
+       26,
+       26,
+       26,
+       26,
+       26
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Ancient.fbx",
+     "max_assembled": 344,
+     "tris": {
+      "band": [
+       132,
+       132,
+       132,
+       132,
+       132,
+       132
+      ],
+      "body": [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      "handle": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "lid": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "band": 1,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Future.fbx",
+     "max_assembled": 488,
+     "tris": {
+      "band": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "body": [
+       96,
+       96,
+       96,
+       96,
+       96,
+       96
+      ],
+      "handle": [
+       216,
+       216,
+       216,
+       216,
+       216,
+       216
+      ],
+      "lid": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "band": 6,
+      "body": 1,
+      "handle": 1,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Industrial.fbx",
+     "max_assembled": 336,
+     "tris": {
+      "band": [
+       192,
+       192,
+       192,
+       192,
+       192,
+       192
+      ],
+      "body": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ],
+      "handle": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "lid": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 1
+     },
+     "file": "Vessel/Barrel/Barrel_Mercantile.fbx",
+     "max_assembled": 888,
+     "tris": {
+      "band": [
+       768,
+       768,
+       768,
+       768,
+       768,
+       768
+      ],
+      "body": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "handle": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Primal.fbx",
+     "max_assembled": 486,
+     "tris": {
+      "band": [
+       384,
+       384,
+       384,
+       384,
+       384,
+       384
+      ],
+      "body": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "handle": [
+       26,
+       26,
+       26,
+       26,
+       26,
+       26
+      ],
+      "lid": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Steampunk.fbx",
+     "max_assembled": 528,
+     "tris": {
+      "band": [
+       288,
+       288,
+       288,
+       288,
+       288,
+       288
+      ],
+      "body": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "handle": [
+       120,
+       120,
+       120,
+       120,
+       120,
+       120
+      ],
+      "lid": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Barrel/Barrel_Wasteland.fbx",
+     "max_assembled": 352,
+     "tris": {
+      "band": [
+       192,
+       192,
+       192,
+       192,
+       192,
+       192
+      ],
+      "body": [
+       88,
+       88,
+       88,
+       88,
+       88,
+       88
+      ],
+      "handle": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    }
+   },
+   "family": "Vessel",
+   "size": "scene",
+   "slots": [
+    "body",
+    "lid",
+    "handle",
+    "band"
+   ]
+  },
+  "Communicator": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Agrarian.fbx",
+     "max_assembled": 416,
+     "tris": {
+      "attachment": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ],
+      "controls": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ],
+      "core": [
+       122,
+       122,
+       122,
+       122,
+       122,
+       122
+      ],
+      "panel": [
+       120,
+       120,
+       120,
+       120,
+       120,
+       120
+      ],
+      "shell": [
+       66,
+       66,
+       66,
+       66,
+       66,
+       66
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "attachment": 1,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Ancient.fbx",
+     "max_assembled": 424,
+     "tris": {
+      "attachment": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "controls": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "core": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "panel": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "shell": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 1,
+      "core": 1,
+      "panel": 1,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Future.fbx",
+     "max_assembled": 264,
+     "tris": {
+      "attachment": [
+       96,
+       96,
+       96,
+       96,
+       96,
+       96
+      ],
+      "controls": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "core": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "panel": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "shell": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 1,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Industrial.fbx",
+     "max_assembled": 272,
+     "tris": {
+      "attachment": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "controls": [
+       76,
+       76,
+       76,
+       76,
+       76,
+       76
+      ],
+      "core": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "panel": [
+       88,
+       88,
+       88,
+       88,
+       88,
+       88
+      ],
+      "shell": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "attachment": 5,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Mercantile.fbx",
+     "max_assembled": 404,
+     "tris": {
+      "attachment": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "controls": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "core": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "panel": [
+       96,
+       96,
+       96,
+       96,
+       96,
+       96
+      ],
+      "shell": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Primal.fbx",
+     "max_assembled": 324,
+     "tris": {
+      "attachment": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "controls": [
+       96,
+       96,
+       96,
+       96,
+       96,
+       96
+      ],
+      "core": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "panel": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "shell": [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Steampunk.fbx",
+     "max_assembled": 424,
+     "tris": {
+      "attachment": [
+       76,
+       76,
+       76,
+       76,
+       76,
+       76
+      ],
+      "controls": [
+       124,
+       124,
+       124,
+       124,
+       124,
+       124
+      ],
+      "core": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ],
+      "panel": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "shell": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Communicator/Communicator_Wasteland.fbx",
+     "max_assembled": 340,
+     "tris": {
+      "attachment": [
+       160,
+       160,
+       160,
+       160,
+       160,
+       160
+      ],
+      "controls": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "core": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "panel": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "shell": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ]
+     }
+    }
+   },
+   "family": "Device",
+   "size": "carried",
+   "slots": [
+    "shell",
+    "panel",
+    "controls",
+    "core",
+    "attachment"
+   ]
+  },
+  "Crate": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Agrarian.fbx",
+     "max_assembled": 448,
+     "tris": {
+      "band": [
+       176,
+       176,
+       176,
+       176,
+       176,
+       176
+      ],
+      "body": [
+       176,
+       176,
+       176,
+       176,
+       176,
+       176
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "band": 1,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Ancient.fbx",
+     "max_assembled": 356,
+     "tris": {
+      "band": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "body": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "handle": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "lid": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "band": 1,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Future.fbx",
+     "max_assembled": 444,
+     "tris": {
+      "band": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "body": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "handle": [
+       216,
+       216,
+       216,
+       216,
+       216,
+       216
+      ],
+      "lid": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Industrial.fbx",
+     "max_assembled": 460,
+     "tris": {
+      "band": [
+       320,
+       320,
+       320,
+       320,
+       320,
+       320
+      ],
+      "body": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Mercantile.fbx",
+     "max_assembled": 1024,
+     "tris": {
+      "band": [
+       432,
+       432,
+       432,
+       432,
+       432,
+       432
+      ],
+      "body": [
+       432,
+       432,
+       432,
+       432,
+       432,
+       432
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Primal.fbx",
+     "max_assembled": 480,
+     "tris": {
+      "band": [
+       240,
+       240,
+       240,
+       240,
+       240,
+       240
+      ],
+      "body": [
+       208,
+       208,
+       208,
+       208,
+       208,
+       208
+      ],
+      "handle": [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "lid": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Steampunk.fbx",
+     "max_assembled": 844,
+     "tris": {
+      "band": [
+       576,
+       576,
+       576,
+       576,
+       576,
+       576
+      ],
+      "body": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Crate/Crate_Wasteland.fbx",
+     "max_assembled": 492,
+     "tris": {
+      "band": [
+       176,
+       176,
+       176,
+       176,
+       176,
+       176
+      ],
+      "body": [
+       220,
+       220,
+       220,
+       220,
+       220,
+       220
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    }
+   },
+   "family": "Vessel",
+   "size": "scene",
+   "slots": [
+    "body",
+    "lid",
+    "handle",
+    "band"
+   ]
+  },
+  "GameConsole": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "attachment": 1,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Agrarian.fbx",
+     "max_assembled": 322,
+     "tris": {
+      "attachment": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "controls": [
+       88,
+       88,
+       88,
+       88,
+       88,
+       88
+      ],
+      "core": [
+       50,
+       50,
+       50,
+       50,
+       50,
+       50
+      ],
+      "panel": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "shell": [
+       92,
+       92,
+       92,
+       92,
+       92,
+       92
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 1,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Ancient.fbx",
+     "max_assembled": 456,
+     "tris": {
+      "attachment": [
+       216,
+       216,
+       216,
+       216,
+       216,
+       216
+      ],
+      "controls": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ],
+      "core": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "panel": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ],
+      "shell": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 1,
+      "panel": 1,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Future.fbx",
+     "max_assembled": 520,
+     "tris": {
+      "attachment": [
+       216,
+       216,
+       216,
+       216,
+       216,
+       216
+      ],
+      "controls": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "core": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "panel": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "shell": [
+       196,
+       196,
+       196,
+       196,
+       196,
+       196
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 1,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Industrial.fbx",
+     "max_assembled": 300,
+     "tris": {
+      "attachment": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ],
+      "controls": [
+       76,
+       76,
+       76,
+       76,
+       76,
+       76
+      ],
+      "core": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "panel": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "shell": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "attachment": 1,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Mercantile.fbx",
+     "max_assembled": 396,
+     "tris": {
+      "attachment": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ],
+      "controls": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ],
+      "core": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ],
+      "panel": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "shell": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Primal.fbx",
+     "max_assembled": 484,
+     "tris": {
+      "attachment": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ],
+      "controls": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ],
+      "core": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "panel": [
+       240,
+       240,
+       240,
+       240,
+       240,
+       240
+      ],
+      "shell": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 1,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Steampunk.fbx",
+     "max_assembled": 448,
+     "tris": {
+      "attachment": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "controls": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "core": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ],
+      "panel": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "shell": [
+       252,
+       252,
+       252,
+       252,
+       252,
+       252
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/GameConsole/GameConsole_Wasteland.fbx",
+     "max_assembled": 288,
+     "tris": {
+      "attachment": [
+       168,
+       168,
+       168,
+       168,
+       168,
+       168
+      ],
+      "controls": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "core": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "panel": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ],
+      "shell": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    }
+   },
+   "family": "Device",
+   "size": "carried",
+   "slots": [
+    "shell",
+    "panel",
+    "controls",
+    "core",
+    "attachment"
+   ]
+  },
+  "Hammer": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Agrarian.fbx",
+     "max_assembled": 316,
+     "tris": {
+      "butt": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "haft": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "head": [
+       196,
+       196,
+       196,
+       196,
+       196,
+       196
+      ],
+      "joint": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Ancient.fbx",
+     "max_assembled": 592,
+     "tris": {
+      "butt": [
+       8,
+       8,
+       8,
+       8,
+       8,
+       8
+      ],
+      "haft": [
+       200,
+       200,
+       200,
+       200,
+       200,
+       200
+      ],
+      "head": [
+       284,
+       284,
+       284,
+       284,
+       284,
+       284
+      ],
+      "joint": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Future.fbx",
+     "max_assembled": 596,
+     "tris": {
+      "butt": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "haft": [
+       148,
+       148,
+       148,
+       148,
+       148,
+       148
+      ],
+      "head": [
+       236,
+       236,
+       236,
+       236,
+       236,
+       236
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "butt": 1,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Industrial.fbx",
+     "max_assembled": 396,
+     "tris": {
+      "butt": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "haft": [
+       184,
+       184,
+       56,
+       184,
+       56,
+       56
+      ],
+      "head": [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      "joint": [
+       124,
+       124,
+       124,
+       124,
+       124,
+       124
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Mercantile.fbx",
+     "max_assembled": 504,
+     "tris": {
+      "butt": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "haft": [
+       92,
+       92,
+       92,
+       92,
+       92,
+       92
+      ],
+      "head": [
+       244,
+       244,
+       244,
+       244,
+       244,
+       244
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Primal.fbx",
+     "max_assembled": 488,
+     "tris": {
+      "butt": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "haft": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       56
+      ],
+      "head": [
+       208,
+       208,
+       208,
+       208,
+       208,
+       208
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Steampunk.fbx",
+     "max_assembled": 494,
+     "tris": {
+      "butt": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "haft": [
+       140,
+       140,
+       140,
+       140,
+       140,
+       140
+      ],
+      "head": [
+       202,
+       202,
+       202,
+       202,
+       202,
+       202
+      ],
+      "joint": [
+       112,
+       112,
+       112,
+       112,
+       112,
+       112
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hammer/Hammer_Wasteland.fbx",
+     "max_assembled": 472,
+     "tris": {
+      "butt": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ],
+      "haft": [
+       96,
+       48,
+       72,
+       48,
+       72,
+       96
+      ],
+      "head": [
+       180,
+       180,
+       180,
+       180,
+       180,
+       180
+      ],
+      "joint": [
+       140,
+       140,
+       140,
+       140,
+       140,
+       140
+      ]
+     }
+    }
+   },
+   "family": "Hafted",
+   "size": "carried",
+   "slots": [
+    "head",
+    "haft",
+    "joint",
+    "butt"
+   ]
+  },
+  "Hoe": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Agrarian.fbx",
+     "max_assembled": 196,
+     "tris": {
+      "butt": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "haft": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "head": [
+       76,
+       76,
+       76,
+       76,
+       76,
+       76
+      ],
+      "joint": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Ancient.fbx",
+     "max_assembled": 444,
+     "tris": {
+      "butt": [
+       8,
+       8,
+       8,
+       8,
+       8,
+       8
+      ],
+      "haft": [
+       200,
+       200,
+       200,
+       200,
+       200,
+       200
+      ],
+      "head": [
+       136,
+       136,
+       136,
+       136,
+       136,
+       136
+      ],
+      "joint": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Future.fbx",
+     "max_assembled": 552,
+     "tris": {
+      "butt": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "haft": [
+       148,
+       148,
+       148,
+       148,
+       148,
+       148
+      ],
+      "head": [
+       192,
+       192,
+       192,
+       192,
+       192,
+       192
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "butt": 1,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Industrial.fbx",
+     "max_assembled": 556,
+     "tris": {
+      "butt": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "haft": [
+       184,
+       184,
+       184,
+       184,
+       56,
+       184
+      ],
+      "head": [
+       220,
+       220,
+       220,
+       220,
+       220,
+       220
+      ],
+      "joint": [
+       124,
+       124,
+       124,
+       124,
+       124,
+       124
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Mercantile.fbx",
+     "max_assembled": 456,
+     "tris": {
+      "butt": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "haft": [
+       92,
+       92,
+       92,
+       92,
+       92,
+       92
+      ],
+      "head": [
+       196,
+       196,
+       196,
+       196,
+       196,
+       196
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Primal.fbx",
+     "max_assembled": 468,
+     "tris": {
+      "butt": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "haft": [
+       56,
+       72,
+       72,
+       56,
+       72,
+       56
+      ],
+      "head": [
+       172,
+       188,
+       172,
+       172,
+       172,
+       188
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Steampunk.fbx",
+     "max_assembled": 596,
+     "tris": {
+      "butt": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "haft": [
+       140,
+       140,
+       140,
+       140,
+       140,
+       140
+      ],
+      "head": [
+       304,
+       304,
+       304,
+       304,
+       304,
+       304
+      ],
+      "joint": [
+       112,
+       112,
+       112,
+       112,
+       112,
+       112
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Hoe/Hoe_Wasteland.fbx",
+     "max_assembled": 548,
+     "tris": {
+      "butt": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ],
+      "haft": [
+       96,
+       72,
+       48,
+       72,
+       48,
+       48
+      ],
+      "head": [
+       256,
+       256,
+       256,
+       256,
+       256,
+       256
+      ],
+      "joint": [
+       140,
+       140,
+       140,
+       140,
+       140,
+       140
+      ]
+     }
+    }
+   },
+   "family": "Hafted",
+   "size": "carried",
+   "slots": [
+    "head",
+    "haft",
+    "joint",
+    "butt"
+   ]
+  },
+  "Jar": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Jar/Jar_Agrarian.fbx",
+     "max_assembled": 310,
+     "tris": {
+      "band": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "body": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Jar/Jar_Ancient.fbx",
+     "max_assembled": 338,
+     "tris": {
+      "band": [
+       132,
+       132,
+       132,
+       132,
+       132,
+       132
+      ],
+      "body": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "band": 1,
+      "body": 6,
+      "handle": 1,
+      "lid": 6
+     },
+     "file": "Vessel/Jar/Jar_Future.fbx",
+     "max_assembled": 250,
+     "tris": {
+      "band": [
+       112,
+       112,
+       112,
+       112,
+       112,
+       112
+      ],
+      "body": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "handle": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "lid": [
+       42,
+       42,
+       42,
+       42,
+       42,
+       42
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 1
+     },
+     "file": "Vessel/Jar/Jar_Industrial.fbx",
+     "max_assembled": 228,
+     "tris": {
+      "band": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "body": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "handle": [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Jar/Jar_Mercantile.fbx",
+     "max_assembled": 390,
+     "tris": {
+      "band": [
+       192,
+       192,
+       192,
+       192,
+       192,
+       192
+      ],
+      "body": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "handle": [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "lid": [
+       70,
+       70,
+       70,
+       70,
+       70,
+       70
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Jar/Jar_Primal.fbx",
+     "max_assembled": 300,
+     "tris": {
+      "band": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "body": [
+       132,
+       132,
+       132,
+       132,
+       132,
+       132
+      ],
+      "handle": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "lid": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 1
+     },
+     "file": "Vessel/Jar/Jar_Steampunk.fbx",
+     "max_assembled": 288,
+     "tris": {
+      "band": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "body": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "handle": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "band": 6,
+      "body": 6,
+      "handle": 6,
+      "lid": 6
+     },
+     "file": "Vessel/Jar/Jar_Wasteland.fbx",
+     "max_assembled": 160,
+     "tris": {
+      "band": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "body": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "handle": [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "lid": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    }
+   },
+   "family": "Vessel",
+   "size": "scene",
+   "slots": [
+    "body",
+    "lid",
+    "handle",
+    "band"
+   ]
+  },
+  "Pickaxe": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Agrarian.fbx",
+     "max_assembled": 300,
+     "tris": {
+      "butt": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "haft": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "head": [
+       180,
+       180,
+       180,
+       180,
+       180,
+       180
+      ],
+      "joint": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Ancient.fbx",
+     "max_assembled": 490,
+     "tris": {
+      "butt": [
+       8,
+       8,
+       8,
+       8,
+       8,
+       8
+      ],
+      "haft": [
+       200,
+       200,
+       200,
+       200,
+       200,
+       200
+      ],
+      "head": [
+       182,
+       182,
+       182,
+       182,
+       182,
+       182
+      ],
+      "joint": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Future.fbx",
+     "max_assembled": 594,
+     "tris": {
+      "butt": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "haft": [
+       148,
+       148,
+       148,
+       148,
+       148,
+       148
+      ],
+      "head": [
+       234,
+       234,
+       234,
+       234,
+       234,
+       234
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "butt": 1,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Industrial.fbx",
+     "max_assembled": 552,
+     "tris": {
+      "butt": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "haft": [
+       184,
+       184,
+       184,
+       56,
+       184,
+       56
+      ],
+      "head": [
+       216,
+       216,
+       216,
+       216,
+       216,
+       216
+      ],
+      "joint": [
+       124,
+       124,
+       124,
+       124,
+       124,
+       124
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Mercantile.fbx",
+     "max_assembled": 540,
+     "tris": {
+      "butt": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "haft": [
+       92,
+       92,
+       92,
+       92,
+       92,
+       92
+      ],
+      "head": [
+       280,
+       280,
+       280,
+       280,
+       280,
+       280
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Primal.fbx",
+     "max_assembled": 440,
+     "tris": {
+      "butt": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "haft": [
+       72,
+       56,
+       72,
+       56,
+       56,
+       56
+      ],
+      "head": [
+       160,
+       160,
+       160,
+       160,
+       160,
+       160
+      ],
+      "joint": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Steampunk.fbx",
+     "max_assembled": 592,
+     "tris": {
+      "butt": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "haft": [
+       140,
+       140,
+       140,
+       140,
+       140,
+       140
+      ],
+      "head": [
+       300,
+       300,
+       300,
+       300,
+       300,
+       300
+      ],
+      "joint": [
+       112,
+       112,
+       112,
+       112,
+       112,
+       112
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "butt": 6,
+      "haft": 6,
+      "head": 6,
+      "joint": 6
+     },
+     "file": "Hafted/Pickaxe/Pickaxe_Wasteland.fbx",
+     "max_assembled": 392,
+     "tris": {
+      "butt": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ],
+      "haft": [
+       48,
+       48,
+       96,
+       48,
+       96,
+       96
+      ],
+      "head": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ],
+      "joint": [
+       140,
+       140,
+       140,
+       140,
+       140,
+       140
+      ]
+     }
+    }
+   },
+   "family": "Hafted",
+   "size": "carried",
+   "slots": [
+    "head",
+    "haft",
+    "joint",
+    "butt"
+   ]
+  },
+  "Timepiece": {
+   "eras": {
+    "Agrarian": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Agrarian.fbx",
+     "max_assembled": 272,
+     "tris": {
+      "attachment": [
+       64,
+       64,
+       64,
+       64,
+       64,
+       64
+      ],
+      "controls": [
+       48,
+       48,
+       48,
+       48,
+       48,
+       48
+      ],
+      "core": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ],
+      "panel": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "shell": [
+       56,
+       56,
+       56,
+       56,
+       56,
+       56
+      ]
+     }
+    },
+    "Ancient": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Ancient.fbx",
+     "max_assembled": 436,
+     "tris": {
+      "attachment": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ],
+      "controls": [
+       96,
+       96,
+       96,
+       96,
+       96,
+       96
+      ],
+      "core": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "panel": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ],
+      "shell": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ]
+     }
+    },
+    "Future": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 1,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Future.fbx",
+     "max_assembled": 288,
+     "tris": {
+      "attachment": [
+       96,
+       96,
+       96,
+       96,
+       96,
+       96
+      ],
+      "controls": [
+       20,
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "core": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "panel": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "shell": [
+       108,
+       108,
+       108,
+       108,
+       108,
+       108
+      ]
+     }
+    },
+    "Industrial": {
+     "distinct": {
+      "attachment": 1,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Industrial.fbx",
+     "max_assembled": 228,
+     "tris": {
+      "attachment": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "controls": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ],
+      "core": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       12
+      ],
+      "panel": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ],
+      "shell": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ]
+     }
+    },
+    "Mercantile": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 1,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Mercantile.fbx",
+     "max_assembled": 288,
+     "tris": {
+      "attachment": [
+       84,
+       84,
+       84,
+       84,
+       84,
+       84
+      ],
+      "controls": [
+       28,
+       28,
+       28,
+       28,
+       28,
+       28
+      ],
+      "core": [
+       24,
+       24,
+       24,
+       24,
+       24,
+       24
+      ],
+      "panel": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       100
+      ],
+      "shell": [
+       52,
+       52,
+       52,
+       52,
+       52,
+       52
+      ]
+     }
+    },
+    "Primal": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Primal.fbx",
+     "max_assembled": 280,
+     "tris": {
+      "attachment": [
+       80,
+       80,
+       80,
+       80,
+       80,
+       80
+      ],
+      "controls": [
+       60,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      "core": [
+       32,
+       32,
+       32,
+       32,
+       32,
+       32
+      ],
+      "panel": [
+       72,
+       72,
+       72,
+       72,
+       72,
+       72
+      ],
+      "shell": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ]
+     }
+    },
+    "Steampunk": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Steampunk.fbx",
+     "max_assembled": 570,
+     "tris": {
+      "attachment": [
+       40,
+       40,
+       40,
+       40,
+       40,
+       40
+      ],
+      "controls": [
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "core": [
+       160,
+       160,
+       160,
+       160,
+       160,
+       160
+      ],
+      "panel": [
+       104,
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "shell": [
+       138,
+       138,
+       138,
+       138,
+       138,
+       138
+      ]
+     }
+    },
+    "Wasteland": {
+     "distinct": {
+      "attachment": 6,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
+      "shell": 6
+     },
+     "file": "Device/Timepiece/Timepiece_Wasteland.fbx",
+     "max_assembled": 372,
+     "tris": {
+      "attachment": [
+       224,
+       224,
+       224,
+       224,
+       224,
+       224
+      ],
+      "controls": [
+       32,
+       32,
+       32,
+       32,
+       32,
+       32
+      ],
+      "core": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "panel": [
+       36,
+       36,
+       36,
+       36,
+       36,
+       36
+      ],
+      "shell": [
+       44,
+       44,
+       44,
+       44,
+       44,
+       44
+      ]
+     }
+    }
+   },
+   "family": "Device",
+   "size": "carried",
+   "slots": [
+    "shell",
+    "panel",
+    "controls",
+    "core",
+    "attachment"
+   ]
+  }
+ },
+ "generator_version": 1,
+ "variants": 6
+}

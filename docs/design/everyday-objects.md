@@ -20,6 +20,8 @@ NPC 職業道具、聚落擺設與地城擺設，由 seed 程序化組合。差�
 3. **執行期組裝**：取底型、縮放、合併網格；共用卡通材質，以參數表現配色、新舊、毀損與發光；GPU instancing。
 4. **手工替換**（P1-16）：只換底型與貼圖。
 
+產生器在 forge 的 `tools/object-kit/`（用法與規則見該處 README），交付 `Assets/_Project/Art/Objects/<家族>/<功能>/<功能>_<時代>.fbx` 與 `object-kit.json`。匯入門檻見 `Bootstrap/Tests/EditMode/ObjectKitImportTests`：家族與部件槽要和目錄一致、8 個時代齊全、每槽 6 個變體，且不超出三角形預算。變體由局部抖動加上剖面調制（兩端固定）產生；會被其他部件槽依賴的尺寸，由（功能、時代）共用。
+
 ### <a id="部件槽"></a>部件槽
 | 家族 | 部件槽 | 例 |
 |---|---|---|
