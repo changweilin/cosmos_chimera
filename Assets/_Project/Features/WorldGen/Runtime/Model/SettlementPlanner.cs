@@ -22,7 +22,11 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 5;
+        public const int GeneratorVersion = 6;
+
+        /// <summary>Maximum allowed terrain grade (rise/run = 8%) for settlements and building footprints.</summary>
+        /// <remarks>Pre: none. Post: constant 0.08f. Side effects: none.</remarks>
+        public const float MaxSettlementSlope = 0.08f;
 
         /// <summary>Minimum planet radius (m) where non-mainland settlements and space stations appear (Planet size+).</summary>
         /// <remarks>Pre: none. Post: constant 960 m. Side effects: none.</remarks>
@@ -87,18 +91,15 @@ namespace Cosmimera.WorldGen
         public static RunLayout Generate(in PlanetConfig planet, RunPlan plan, Func<float3, bool> isLand) =>
             Generate(planet, plan, isLand, null);
 
-        /// <summary>Generates the layout of <paramref name="plan"/> with roads that follow the terrain.</summary>
+        /// <summary>Generates the layout of <paramref name="plan"/> with terrain-aware settlements and roads.</summary>
         /// <remarks>
-        /// REQ: planet-world.md#道路與建築 (道路依坡度繞行). Pre: as the three-argument overload; groundAltitude null or
-        ///      deterministic (altitude in m of a unit direction).
-        /// Post: as the three-argument overload, which this equals when groundAltitude is null. Otherwise every road
-        ///       first gains a small natural meander and is then relaxed sideways along the contours: interior vertices
-        ///       move along their own sideways axis by at most min(36 m, 18 % of the road's span) to lower the grade
-        ///       and stay out of the sea, while the stretches through settlements (the first and last 40 m of a main
-        ///       road, 24 m of a trail or loop) stay where the three-argument overload puts them, so lots still line
-        ///       the road. The relaxation is a fixed number of gradient steps on a continuous cost, so heights a few
-        ///       millimetres apart (ADR-0007 §2) move vertices millimetres, never to a different valley. Bridge flags
-        ///       are taken after relaxing. Settlements are identical to the three-argument overload's.
+        /// REQ: planet-world.md#道路與建築 (聚落坡度 ≤ 8%、道路依坡度繞行; 數值暫定).
+        /// Pre: as the three-argument overload; groundAltitude null or deterministic (altitude in m of a unit direction).
+        /// Post: as the three-argument overload, which this equals when groundAltitude is null. Otherwise inhabited
+        ///       surface settlements relocate onto the nearest flat land anchor (slope ≤ MaxSettlementSlope) via
+        ///       FindFlatAnchor, roads connect to those relocated site anchors and relax sideways along contours to
+        ///       lower grade, and building lots that exceed MaxSettlementSlope relocate within the settlement or drop
+        ///       without shifting subsequent RNG draws.
         /// Side effects: allocates; calls isLand and groundAltitude.
         /// </remarks>
         public static RunLayout Generate(in PlanetConfig planet, RunPlan plan, Func<float3, bool> isLand,
@@ -112,11 +113,30 @@ namespace Cosmimera.WorldGen
             IReadOnlyList<int> route = plan.MainRoute;
             var onRoute = new HashSet<int>(route);
 
+            float3[] regionSites = null;
+            if (groundAltitude != null)
+            {
+                regionSites = new float3[regions.Count];
+                for (int r = 0; r < regions.Count; r++)
+                {
+                    regionSites[r] = r == plan.LandingRegion ? plan.LandingDirection : regions[r].Center;
+                }
+
+                regionSites[plan.LandingRegion] = FindFlatAnchor(
+                    regionSites[plan.LandingRegion], radius, 12f, isLand, groundAltitude);
+                for (int i = 1; i + 1 < route.Count; i++)
+                {
+                    int routeRegion = route[i];
+                    regionSites[routeRegion] = FindFlatAnchor(
+                        regionSites[routeRegion], radius, 12f, isLand, groundAltitude);
+                }
+            }
+
             var roads = new List<RunRoad>();
             for (int i = 0; i + 1 < route.Count; i++)
             {
                 roads.Add(Road(RoadClass.Main, route[i], route[i + 1], regions, radius, isLand, ref rng,
-                    groundAltitude, plan.Seed, roads.Count));
+                    groundAltitude, plan.Seed, roads.Count, regionSites));
             }
 
             for (int r = 0; r < regions.Count; r++)
@@ -124,26 +144,31 @@ namespace Cosmimera.WorldGen
                 if (!onRoute.Contains(r))
                 {
                     roads.Add(Road(RoadClass.Trail, Parent(regions, r), r, regions, radius, isLand, ref rng,
-                        groundAltitude, plan.Seed, roads.Count));
+                        groundAltitude, plan.Seed, roads.Count, regionSites));
                 }
             }
 
             var settlements = new List<RunSettlement>();
             var buildings = new List<RunBuilding>();
 
-            float3 landing = plan.LandingDirection;
-            float3 toNext = Tangent(landing, regions[route[1]].Center);
+            float3 landing = regionSites != null ? regionSites[plan.LandingRegion] : plan.LandingDirection;
+            float3 nextFromLanding = regionSites != null ? regionSites[route[1]] : regions[route[1]].Center;
+            float3 toNext = Tangent(landing, nextFromLanding);
             SettlementKind townKind = PickTownKind(SizeForRadius(radius), ref rng);
             int townLots = TownLotCount(townKind, ref rng);
-            AddLots(settlements, buildings, plan.LandingRegion, townKind, landing, toNext,
-                MainWidthM, townLots, radius, isLand, ref rng);
+            AddLotsWithDomain(settlements, buildings, plan.LandingRegion, townKind, SettlementDomain.Land, 0f,
+                landing, toNext, MainWidthM, townLots, radius, isLand, groundAltitude,
+                LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
 
             for (int i = 1; i + 1 < route.Count; i++)
             {
-                float3 site = regions[route[i]].Center;
+                int routeRegion = route[i];
+                float3 site = regionSites != null ? regionSites[routeRegion] : regions[routeRegion].Center;
+                float3 nextSite = regionSites != null ? regionSites[route[i + 1]] : regions[route[i + 1]].Center;
                 int count = 3 + (int)rng.NextUInt(4);
-                AddLots(settlements, buildings, route[i], SettlementKind.Village, site, Tangent(site, regions[route[i + 1]].Center),
-                    MainWidthM, count, radius, isLand, ref rng);
+                AddLotsWithDomain(settlements, buildings, routeRegion, SettlementKind.Village, SettlementDomain.Land, 0f,
+                    site, Tangent(site, nextSite), MainWidthM, count, radius, isLand, groundAltitude,
+                    LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
             }
 
             AddLair(settlements, buildings, plan, radius, isLand, ref rng);
@@ -155,10 +180,16 @@ namespace Cosmimera.WorldGen
                     continue;
                 }
 
-                float3 site = regions[r].Center;
+                float3 rawSite = regions[r].Center;
+                float3 site = groundAltitude != null
+                    ? FindFlatAnchor(rawSite, radius, 10f, isLand, groundAltitude)
+                    : rawSite;
+                int parentRegion = Parent(regions, r);
+                float3 parentSite = regionSites != null ? regionSites[parentRegion] : regions[parentRegion].Center;
                 int count = 1 + (int)rng.NextUInt(4);
-                AddLots(settlements, buildings, r, SettlementKind.Ruins, site, Tangent(site, regions[Parent(regions, r)].Center),
-                    TrailWidthM, count, radius, isLand, ref rng);
+                AddLotsWithDomain(settlements, buildings, r, SettlementKind.Ruins, SettlementDomain.Land, 0f,
+                    site, Tangent(site, parentSite), TrailWidthM, count, radius, isLand, groundAltitude,
+                    LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
             }
 
             // REQ: docs/design/settlement-structures.md#交通工具 — loops for vehicles. Drawn last so the tree roads and
@@ -172,7 +203,7 @@ namespace Cosmimera.WorldGen
                 }
 
                 roads.Add(Road(RoadClass.Loop, a, b, regions, radius, isLand, ref rng, groundAltitude, plan.Seed,
-                    roads.Count));
+                    roads.Count, regionSites));
             }
 
             if (radius >= PlanetMinRadiusM)
@@ -317,10 +348,11 @@ namespace Cosmimera.WorldGen
         }
 
         internal static RunRoad Road(RoadClass roadClass, int from, int to, IReadOnlyList<RunRegion> regions, float radius,
-            Func<float3, bool> isLand, ref Pcg32 rng, Func<float3, float> ground, ulong seed, int roadIndex)
+            Func<float3, bool> isLand, ref Pcg32 rng, Func<float3, float> ground, ulong seed, int roadIndex,
+            IReadOnlyList<float3> siteOverrides = null)
         {
-            float3 a = regions[from].Center;
-            float3 b = regions[to].Center;
+            float3 a = siteOverrides != null ? siteOverrides[from] : regions[from].Center;
+            float3 b = siteOverrides != null ? siteOverrides[to] : regions[to].Center;
             float theta = math.acos(math.clamp(math.dot(a, b), -1f, 1f));
             int segments = math.max(2, (int)math.ceil(theta * radius / SegmentM));
             float3 axis = math.normalize(math.cross(a, b));
@@ -477,6 +509,252 @@ namespace Cosmimera.WorldGen
         private static float3 At(float3 point, float3 side, float offsetM, float radius) =>
             math.normalize(point + side * (offsetM / radius));
 
+        /// <summary>Returns the steepest rise/run slope around <paramref name="dir"/> over <paramref name="probeM"/>.</summary>
+        /// <remarks>
+        /// Pre: dir finite and non-zero; radius &gt; 0; probeM &gt; 0.
+        /// Post: 0 when groundAltitude is null; otherwise &gt;= 0, max |h(offset) - h(dir)| / probeM across the 4 cardinal offsets.
+        /// Side effects: invokes groundAltitude if non-null.
+        /// </remarks>
+        public static float MaxSlopeAt(float3 dir, float radius, float probeM, Func<float3, float> groundAltitude)
+        {
+            Contract.Requires(math.all(math.isfinite(dir)) && math.lengthsq(dir) > 0f, "dir must be finite and non-zero");
+            Contract.Requires(math.isfinite(radius) && radius > 0f, "radius must be > 0");
+            Contract.Requires(math.isfinite(probeM) && probeM > 0f, "probeM must be > 0");
+            if (groundAltitude == null)
+            {
+                return 0f;
+            }
+
+            float3 up = math.normalize(dir);
+            PlanetFrame f = PlanetFrame.FromUp(up);
+            float centerH = groundAltitude(up);
+            float worst = 0f;
+            for (int k = 0; k < 4; k++)
+            {
+                float3 offset = k == 0 ? f.East : k == 1 ? -f.East : k == 2 ? f.North : -f.North;
+                float3 sample = Offset(up, offset * probeM, radius);
+                worst = math.max(worst, math.abs(groundAltitude(sample) - centerH) / probeM);
+            }
+
+            return worst;
+        }
+
+        /// <summary>True when a settlement site centred at <paramref name="center"/> sits within <paramref name="maxSlope"/>.</summary>
+        /// <remarks>
+        /// REQ: planet-world.md#道路與建築 (聚落坡度 ≤ 8%).
+        /// Pre: center finite and non-zero; radius &gt; 0; reachM &gt; 0; maxSlope finite and &gt;= 0.
+        /// Post: true when groundAltitude is null, or when centre slope, 4 cardinal chord slopes at reachM, and local
+        ///       slopes at those 4 cardinal points are all &lt;= maxSlope.
+        /// Side effects: invokes groundAltitude if non-null.
+        /// </remarks>
+        public static bool IsFlatSite(float3 center, float radius, float reachM, Func<float3, float> groundAltitude,
+            float maxSlope = MaxSettlementSlope)
+        {
+            Contract.Requires(math.all(math.isfinite(center)) && math.lengthsq(center) > 0f,
+                "center must be finite and non-zero");
+            Contract.Requires(math.isfinite(radius) && radius > 0f, "radius must be > 0");
+            Contract.Requires(math.isfinite(reachM) && reachM > 0f, "reachM must be > 0");
+            Contract.Requires(math.isfinite(maxSlope) && maxSlope >= 0f, "maxSlope must be finite and >= 0");
+            if (groundAltitude == null)
+            {
+                return true;
+            }
+
+            return SiteSlopeScore(math.normalize(center), radius, reachM, groundAltitude) <= maxSlope;
+        }
+
+        /// <summary>True when a building footprint centred at <paramref name="pos"/> sits within <paramref name="maxSlope"/>.</summary>
+        /// <remarks>
+        /// REQ: planet-world.md#道路與建築 (聚落坡度 ≤ 8%).
+        /// Pre: pos and facing finite and non-zero (facing not collinear with pos); widthM &gt; 0; depthM &gt; 0; radius &gt; 0; maxSlope &gt;= 0.
+        /// Post: true when groundAltitude is null, or when centre slope (3 m probe), 4 corner-to-centre chord slopes,
+        ///       and all 4 perimeter edge slopes are &lt;= maxSlope.
+        /// Side effects: invokes groundAltitude if non-null.
+        /// </remarks>
+        public static bool IsFlatFootprint(float3 pos, float3 facing, float widthM, float depthM, float radius,
+            Func<float3, float> groundAltitude, float maxSlope = MaxSettlementSlope)
+        {
+            Contract.Requires(math.all(math.isfinite(pos)) && math.lengthsq(pos) > 0f, "pos must be finite and non-zero");
+            Contract.Requires(math.all(math.isfinite(facing)) && math.lengthsq(facing) > 0f, "facing must be finite and non-zero");
+            Contract.Requires(math.isfinite(widthM) && widthM > 0f && math.isfinite(depthM) && depthM > 0f,
+                "dimensions must be > 0");
+            Contract.Requires(math.isfinite(radius) && radius > 0f, "radius must be > 0");
+            Contract.Requires(math.isfinite(maxSlope) && maxSlope >= 0f, "maxSlope must be finite and >= 0");
+            float3 up = math.normalize(pos);
+            float3 tanFacing = facing - up * math.dot(facing, up);
+            Contract.Requires(math.lengthsq(tanFacing) > 1e-10f, "facing must have a tangential component");
+            if (groundAltitude == null)
+            {
+                return true;
+            }
+
+            if (MaxSlopeAt(up, radius, 3f, groundAltitude) > maxSlope)
+            {
+                return false;
+            }
+
+            float3 fwd = math.normalize(tanFacing);
+            float3 across = math.normalize(math.cross(up, fwd));
+            float hw = widthM * 0.5f;
+            float hd = depthM * 0.5f;
+            float centerH = groundAltitude(up);
+            float halfDiag = 0.5f * math.sqrt(widthM * widthM + depthM * depthM);
+
+            float h0 = groundAltitude(Offset(up, across * hw + fwd * hd, radius));
+            float h1 = groundAltitude(Offset(up, -across * hw + fwd * hd, radius));
+            float h2 = groundAltitude(Offset(up, -across * hw - fwd * hd, radius));
+            float h3 = groundAltitude(Offset(up, across * hw - fwd * hd, radius));
+
+            if (math.abs(h0 - centerH) / halfDiag > maxSlope ||
+                math.abs(h1 - centerH) / halfDiag > maxSlope ||
+                math.abs(h2 - centerH) / halfDiag > maxSlope ||
+                math.abs(h3 - centerH) / halfDiag > maxSlope)
+            {
+                return false;
+            }
+
+            if (math.abs(h1 - h0) / widthM > maxSlope ||
+                math.abs(h2 - h1) / depthM > maxSlope ||
+                math.abs(h3 - h2) / widthM > maxSlope ||
+                math.abs(h0 - h3) / depthM > maxSlope)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        internal static float SiteSlopeScore(float3 up, float radius, float reachM, Func<float3, float> groundAltitude)
+        {
+            float centerH = groundAltitude(up);
+            float worst = MaxSlopeAt(up, radius, 4f, groundAltitude);
+            PlanetFrame f = PlanetFrame.FromUp(up);
+            for (int k = 0; k < 4; k++)
+            {
+                float3 offset = k == 0 ? f.East : k == 1 ? -f.East : k == 2 ? f.North : -f.North;
+                float3 p = Offset(up, offset * reachM, radius);
+                worst = math.max(worst, math.abs(groundAltitude(p) - centerH) / reachM);
+                worst = math.max(worst, MaxSlopeAt(p, radius, 4f, groundAltitude));
+            }
+
+            return worst;
+        }
+
+        internal static float3 FindFlatAnchor(float3 site, float radius, float reachM,
+            Func<float3, bool> surfacePredicate, Func<float3, float> groundAltitude)
+        {
+            if (groundAltitude == null)
+            {
+                return site;
+            }
+
+            float3 up = math.normalize(site);
+            float3 bestDir = up;
+            float bestScore = float.PositiveInfinity;
+            bool hasValid = false;
+
+            if (surfacePredicate == null || surfacePredicate(up))
+            {
+                bestScore = SiteSlopeScore(up, radius, reachM, groundAltitude);
+                hasValid = true;
+                if (bestScore <= MaxSettlementSlope)
+                {
+                    return up;
+                }
+            }
+
+            PlanetFrame f = PlanetFrame.FromUp(up);
+            float maxDist = math.min(240f, radius * 0.35f);
+            float distM = 8f;
+            while (distM <= maxDist + 1e-3f)
+            {
+                int ring = math.max(1, (int)math.round(distM / 8f));
+                int samples = math.max(8, ring * 6);
+                for (int i = 0; i < samples; i++)
+                {
+                    float a = i * (2f * math.PI / samples);
+                    float3 cand = Offset(up, (f.East * math.cos(a) + f.North * math.sin(a)) * distM, radius);
+                    if (surfacePredicate != null && !surfacePredicate(cand))
+                    {
+                        continue;
+                    }
+
+                    float score = SiteSlopeScore(cand, radius, reachM, groundAltitude);
+                    if (!hasValid || score < bestScore)
+                    {
+                        hasValid = true;
+                        bestScore = score;
+                        bestDir = cand;
+                    }
+
+                    if (score <= MaxSettlementSlope)
+                    {
+                        return cand;
+                    }
+                }
+
+                distM += distM < 80f ? 8f : 16f;
+            }
+
+            return hasValid ? bestDir : up;
+        }
+
+        internal static bool OverlapsBuilding(List<RunBuilding> buildings, int first, float3 pos, float width,
+            float depth, float radius)
+        {
+            float rNew = 0.5f * math.sqrt(width * width + depth * depth);
+            for (int i = first; i < buildings.Count; i++)
+            {
+                RunBuilding b = buildings[i];
+                float rOld = 0.5f * math.sqrt(b.WidthM * b.WidthM + b.DepthM * b.DepthM);
+                if (math.distance(pos, b.Direction) * radius < rNew + rOld + 1.5f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        internal static bool TryFindFlatLotNear(float3 center, float3 roadAxis, float3 normal, float roadWidthM,
+            List<RunBuilding> buildings, int first, float width, float depth, float radius, float maxDistM,
+            Func<float3, float3, bool> isLotValid, out float3 foundPos, out float3 foundFacing)
+        {
+            for (float distM = 10f; distM <= maxDistM; distM += 4f)
+            {
+                int samples = math.max(12, (int)math.ceil(distM * 0.8f));
+                for (int s = 0; s < samples; s++)
+                {
+                    float a = s * (2f * math.PI / samples);
+                    float alongM = math.cos(a) * distM;
+                    float lateralM = math.sin(a) * distM;
+                    // Keep buildings clear of the road ribbon through the centre.
+                    if (math.abs(lateralM) < roadWidthM * 0.5f + depth * 0.5f + 1.5f)
+                    {
+                        continue;
+                    }
+
+                    float3 cand = Offset(center, roadAxis * alongM + normal * lateralM, radius);
+                    float3 facing = Tangent(cand, lateralM >= 0f ? -normal : normal);
+                    if (!isLotValid(cand, facing))
+                    {
+                        continue;
+                    }
+
+                    if (!OverlapsBuilding(buildings, first, cand, width, depth, radius))
+                    {
+                        foundPos = cand;
+                        foundFacing = facing;
+                        return true;
+                    }
+                }
+            }
+
+            foundPos = default;
+            foundFacing = default;
+            return false;
+        }
+
         private enum LotSurfaceRule
         {
             DryLandOnly,
@@ -489,12 +767,12 @@ namespace Cosmimera.WorldGen
             SettlementKind kind, float3 center, float3 roadAxis, float roadWidthM, int count, float radius,
             Func<float3, bool> isLand, ref Pcg32 rng) =>
             AddLotsWithDomain(settlements, buildings, region, kind, SettlementDomain.Land, 0f, center, roadAxis,
-                roadWidthM, count, radius, isLand, LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
+                roadWidthM, count, radius, isLand, null, LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
 
         private static bool AddLotsWithDomain(List<RunSettlement> settlements, List<RunBuilding> buildings, int region,
             SettlementKind kind, SettlementDomain domain, float altitudeM, float3 center, float3 roadAxis,
-            float roadWidthM, int count, float radius, Func<float3, bool> isLand, LotSurfaceRule surfaceRule,
-            bool allowEmpty, ref Pcg32 rng)
+            float roadWidthM, int count, float radius, Func<float3, bool> isLand, Func<float3, float> groundAltitude,
+            LotSurfaceRule surfaceRule, bool allowEmpty, ref Pcg32 rng)
         {
             int index = settlements.Count;
             int first = buildings.Count;
@@ -509,15 +787,37 @@ namespace Cosmimera.WorldGen
                 float lateral = side * (roadWidthM * 0.5f + SetbackM + depth * 0.5f);
                 float3 pos = Offset(center, roadAxis * along + normal * lateral, radius);
                 float3 facing = Tangent(pos, -side * normal);
-                if (isLand != null)
+
+                bool IsLotValid(float3 p, float3 f)
                 {
-                    if (surfaceRule == LotSurfaceRule.DryLandOnly &&
-                        !IsDryFootprint(pos, facing, width, depth, radius, isLand))
+                    if (isLand != null)
                     {
-                        continue;
+                        if (surfaceRule == LotSurfaceRule.DryLandOnly && !IsDryFootprint(p, f, width, depth, radius, isLand))
+                        {
+                            return false;
+                        }
+
+                        if (surfaceRule == LotSurfaceRule.DeepSeaOnly && isLand(p))
+                        {
+                            return false;
+                        }
                     }
 
-                    if (surfaceRule == LotSurfaceRule.DeepSeaOnly && isLand(pos))
+                    if (groundAltitude != null && surfaceRule != LotSurfaceRule.AirborneAny &&
+                        !IsFlatFootprint(p, f, width, depth, radius, groundAltitude, MaxSettlementSlope))
+                    {
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                if (!IsLotValid(pos, facing) ||
+                    (groundAltitude != null && OverlapsBuilding(buildings, first, pos, width, depth, radius)))
+                {
+                    if (groundAltitude == null || surfaceRule == LotSurfaceRule.AirborneAny ||
+                        !TryFindFlatLotNear(center, roadAxis, normal, roadWidthM, buildings, first,
+                            width, depth, radius, 60f, IsLotValid, out pos, out facing))
                     {
                         continue;
                     }
@@ -580,7 +880,7 @@ namespace Cosmimera.WorldGen
             float skyAltM = math.round(math.lerp(radius * 0.25f, radius * 0.85f, rng.NextFloat()));
             int skyLots = 2 + (int)rng.NextUInt(2);
             AddLotsWithDomain(settlements, buildings, skyRegion, SettlementKind.SkyTribe, SettlementDomain.SkyIsland,
-                skyAltM, skySite, RandomAxis(skySite, ref rng), TrailWidthM, skyLots, radius, isLand,
+                skyAltM, skySite, RandomAxis(skySite, ref rng), TrailWidthM, skyLots, radius, isLand, groundAltitude,
                 LotSurfaceRule.AirborneAny, allowEmpty: false, ref rng);
 
             if (isLand == null)
@@ -594,18 +894,18 @@ namespace Cosmimera.WorldGen
                 float seaDepthM = 12f + (int)rng.NextUInt(13);
                 int seaLots = 3 + (int)rng.NextUInt(2);
                 AddLotsWithDomain(settlements, buildings, seaRegion, SettlementKind.DeepSeaCity, SettlementDomain.DeepSea,
-                    -seaDepthM, seaSite, RandomAxis(seaSite, ref rng), TrailWidthM, seaLots, radius, isLand,
+                    -seaDepthM, seaSite, RandomAxis(seaSite, ref rng), TrailWidthM, seaLots, radius, isLand, groundAltitude,
                     LotSurfaceRule.DeepSeaOnly, allowEmpty: false, ref rng);
             }
 
             // 3. IslandSettlement: land site separated from starting town by sea, reachable via Swim or Dive.
-            if (TryFindIslandSite(settlements, regions, plan.LandingDirection, radius, isLand, ref rng,
+            if (TryFindIslandSite(settlements, regions, plan.LandingDirection, radius, isLand, groundAltitude, ref rng,
                 out float3 islandSite, out int islandRegion))
             {
                 int islandLots = 2 + (int)rng.NextUInt(2);
                 AddLotsWithDomain(settlements, buildings, islandRegion, SettlementKind.IslandSettlement,
                     SettlementDomain.Island, 0f, islandSite, RandomAxis(islandSite, ref rng), TrailWidthM, islandLots,
-                    radius, isLand, LotSurfaceRule.DryLandOnly, allowEmpty: false, ref rng);
+                    radius, isLand, groundAltitude, LotSurfaceRule.DryLandOnly, allowEmpty: false, ref rng);
             }
         }
 
@@ -629,6 +929,9 @@ namespace Cosmimera.WorldGen
             bool IsDeepWater(float3 d) => !isLand(d) && (groundAltitude == null || groundAltitude(d) <= -1f);
             float3 fallback = float3.zero;
             bool hasFallback = false;
+            float3 bestCrossSite = float3.zero;
+            float bestCrossScore = float.PositiveInfinity;
+            bool hasCrossFallback = false;
             for (int attempt = 0; attempt < 64; attempt++)
             {
                 float3 p = SampleSphere(ref rng);
@@ -649,10 +952,35 @@ namespace Cosmimera.WorldGen
                     IsDeepWater(Offset(p, f.North * 24f, radius)) &&
                     IsDeepWater(Offset(p, -f.North * 24f, radius)))
                 {
-                    site = p;
-                    region = NearestRegion(regions, p);
-                    return true;
+                    if (groundAltitude == null)
+                    {
+                        site = p;
+                        region = NearestRegion(regions, p);
+                        return true;
+                    }
+
+                    float score = SiteSlopeScore(p, radius, 12f, groundAltitude);
+                    if (score <= MaxSettlementSlope)
+                    {
+                        site = p;
+                        region = NearestRegion(regions, p);
+                        return true;
+                    }
+
+                    if (!hasCrossFallback || score < bestCrossScore)
+                    {
+                        hasCrossFallback = true;
+                        bestCrossScore = score;
+                        bestCrossSite = p;
+                    }
                 }
+            }
+
+            if (hasCrossFallback)
+            {
+                site = bestCrossSite;
+                region = NearestRegion(regions, bestCrossSite);
+                return true;
             }
 
             if (hasFallback)
@@ -668,8 +996,12 @@ namespace Cosmimera.WorldGen
         }
 
         private static bool TryFindIslandSite(List<RunSettlement> settlements, IReadOnlyList<RunRegion> regions,
-            float3 landingDir, float radius, Func<float3, bool> isLand, ref Pcg32 rng, out float3 site, out int region)
+            float3 landingDir, float radius, Func<float3, bool> isLand, Func<float3, float> groundAltitude,
+            ref Pcg32 rng, out float3 site, out int region)
         {
+            float3 bestIsland = float3.zero;
+            float bestScore = float.PositiveInfinity;
+            bool hasFallback = false;
             for (int attempt = 0; attempt < 64; attempt++)
             {
                 float3 p = SampleSphere(ref rng);
@@ -697,10 +1029,35 @@ namespace Cosmimera.WorldGen
 
                 if (separatedByWater)
                 {
-                    site = p;
-                    region = NearestRegion(regions, p);
-                    return true;
+                    if (groundAltitude == null)
+                    {
+                        site = p;
+                        region = NearestRegion(regions, p);
+                        return true;
+                    }
+
+                    float score = SiteSlopeScore(p, radius, 12f, groundAltitude);
+                    if (score <= MaxSettlementSlope)
+                    {
+                        site = p;
+                        region = NearestRegion(regions, p);
+                        return true;
+                    }
+
+                    if (!hasFallback || score < bestScore)
+                    {
+                        hasFallback = true;
+                        bestScore = score;
+                        bestIsland = p;
+                    }
                 }
+            }
+
+            if (hasFallback)
+            {
+                site = bestIsland;
+                region = NearestRegion(regions, bestIsland);
+                return true;
             }
 
             site = float3.zero;

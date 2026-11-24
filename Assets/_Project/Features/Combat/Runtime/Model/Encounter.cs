@@ -1196,16 +1196,23 @@ namespace Cosmimera.Combat
 
         /// <summary>Sets a deterministic check answering whether a body at <c>(direction, clearanceM)</c> overlaps an inhabited settlement.</summary>
         /// <remarks>
-        /// REQ: docs/design/planet-world.md#道路與建築, docs/design/creature-ecology.md, docs/design/trainer-battles.md —
-        /// wild and trainer creatures never wander or step from outside a settlement into one.
+        /// REQ: docs/design/planet-world.md#道路與建築, docs/design/planet-world.md#聚落安全區,
+        /// docs/design/creature-ecology.md, docs/design/trainer-battles.md —
+        /// wild creatures cannot enter settlements or chase/target/damage player parties inside them, and
+        /// environmental hazards (lightning, fire/blasts, earthquakes/lava) deal no damage inside them.
+        /// Scripted trainer battles and PvP ArenaMatch are unaffected.
         /// Pre: isInsideSettlement may be null (clears settlement check); otherwise pure and deterministic for (direction, clearanceM).
-        /// Post: subsequent wander target draws, steering, dashes and separation prevent Wild-side units from entering settlements.
+        /// Post: subsequent wander target draws, steering, dashes, separation, engagement, combat resolution and
+        ///       environmental hazards enforce settlement safe-zone rules.
         /// Side effects: stores the callback.
         /// </remarks>
         public void SetSettlementCheck(Func<float3, float, bool> isInsideSettlement)
         {
             _isInsideSettlement = isInsideSettlement;
         }
+
+        private bool IsInSafeSettlement(float3 worldPosition, float bodyRadiusM = 0f) =>
+            _isInsideSettlement != null && _isInsideSettlement(Up(worldPosition), bodyRadiusM);
 
         /// <summary>Sets a deterministic terrain move-speed multiplier queried at each unit's ground direction.</summary>
         /// <remarks>
@@ -3153,6 +3160,7 @@ namespace Cosmimera.Combat
                 bool targetIsAlly = t.Side == EncounterSide.Player || t.IsConfrontationAlly;
                 bool eligible = casterIsAlly != targetIsAlly && t.IsActive;
                 if (!eligible ||
+                    (_activeTrainer < 0 && targetIsAlly && IsInSafeSettlement(t.Position, t.CollisionRadiusM)) ||
                     !MoveGeometry.Overlaps(volume, _planet, anchor, forward, t.Position, t.BodyRadiusM))
                 {
                     continue;
@@ -3249,8 +3257,8 @@ namespace Cosmimera.Combat
             }
 
             // The player character resolves last: its id is above every unit id, and targets resolve in id order.
-            if (!casterIsAlly && PlayerTargetable() &&
-                MoveGeometry.Overlaps(volume, _planet, anchor, forward, _playerCenter, PlayerBodyRadiusM))
+            if (!casterIsAlly && (_activeTrainer >= 0 || !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM)) &&
+                PlayerTargetable() && MoveGeometry.Overlaps(volume, _planet, anchor, forward, _playerCenter, PlayerBodyRadiusM))
             {
                 HitPlayer(casterId, slot, ctx, nowMs);
             }
@@ -3362,13 +3370,14 @@ namespace Cosmimera.Combat
         private void UpdateEngagement(float3 playerPosition, long nowMs)
         {
             // Cover belongs to the intruder, not the observer. Query each intruder once even when many wilds observe it.
-            bool playerInGrass = _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs &&
+            bool playerSafe = IsInSafeSettlement(playerPosition, PlayerBodyRadiusM);
+            bool playerInGrass = !playerSafe && _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs &&
                 _grassCoverAt != null && _grassCoverAt(Up(playerPosition));
             _engParty.Clear();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit p = _units[i];
-                if (p.Side == EncounterSide.Player && p.IsActive)
+                if (p.Side == EncounterSide.Player && p.IsActive && !IsInSafeSettlement(p.Position, p.CollisionRadiusM))
                 {
                     p.HasGrassCover = p.LastMoveSpeedMs <= SlowStealthSpeedThresholdMs &&
                         _grassCoverAt != null && _grassCoverAt(Up(p.Position));
@@ -3400,12 +3409,22 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
-                float playerDist = math.distance(w.Position, playerPosition);
+                float playerDist = playerSafe ? float.PositiveInfinity : math.distance(w.Position, playerPosition);
                 float nearest = playerDist;
                 for (int j = 0; j < _engParty.Count; j++)
                 {
                     float d = math.distance(w.Position, _engParty[j].Position);
                     nearest = math.min(nearest, d);
+                }
+
+                if (float.IsPositiveInfinity(nearest))
+                {
+                    // REQ: planet-world.md#聚落安全區 — when the player and all active party creatures are safely inside a
+                    // settlement, wild units immediately disengage and drop aggro.
+                    w.Engaged = false;
+                    w.WantsEngage = false;
+                    w.Provoked = false;
+                    continue;
                 }
 
                 // WeatherProfile.TerritoryRadiusPermille <= 1000 everywhere; skip expensive region weather lookup when far.
@@ -3436,7 +3455,7 @@ namespace Cosmimera.Combat
                     * weather.TerritoryRadiusPermille / 1000L
                     * _partyDetectionPermille / 1000L);
                 bool intruderInRange = false;
-                if (territoryMm > 0)
+                if (territoryMm > 0 && !playerSafe)
                 {
                     int playerThresholdMm = (weather.StealthEnabled || playerInGrass) && _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs
                         ? territoryMm / 2
@@ -3991,9 +4010,11 @@ namespace Cosmimera.Combat
         private bool IsValidEnemy(EncounterUnit self, int id)
         {
             bool selfIsAlly = self.Side == EncounterSide.Player || self.IsConfrontationAlly;
+            bool wildSafeFilter = self.Side == EncounterSide.Wild && !self.IsTrainerOwned;
             if (id == PlayerCharacterId)
             {
-                return !selfIsAlly && PlayerTargetable();
+                return !selfIsAlly && PlayerTargetable() &&
+                    (!wildSafeFilter || !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM));
             }
 
             if (id < 0 || id >= _units.Count)
@@ -4008,14 +4029,21 @@ namespace Cosmimera.Combat
                 return false;
             }
 
+            if (wildSafeFilter && targetIsAlly && IsInSafeSettlement(t.Position, t.CollisionRadiusM))
+            {
+                return false;
+            }
+
             return selfIsAlly ? t.Engaged : true;
         }
 
         private bool IsValidEnemy(EncounterSide side, int id)
         {
+            bool wildSafeFilter = side == EncounterSide.Wild && _activeTrainer < 0;
             if (id == PlayerCharacterId)
             {
-                return side == EncounterSide.Wild && PlayerTargetable();
+                return side == EncounterSide.Wild && PlayerTargetable() &&
+                    (!wildSafeFilter || !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM));
             }
 
             if (id < 0 || id >= _units.Count)
@@ -4027,6 +4055,11 @@ namespace Cosmimera.Combat
             bool targetIsAlly = t.Side == EncounterSide.Player || t.IsConfrontationAlly;
             bool sideIsAlly = side == EncounterSide.Player;
             if (sideIsAlly == targetIsAlly || !t.IsActive)
+            {
+                return false;
+            }
+
+            if (wildSafeFilter && targetIsAlly && IsInSafeSettlement(t.Position, t.CollisionRadiusM))
             {
                 return false;
             }

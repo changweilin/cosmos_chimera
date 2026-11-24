@@ -318,6 +318,9 @@ namespace Cosmimera.Bootstrap.Demo
         // planet type is calibrated at d = 1 (SOL rewards.json d0_evidence).
         private const int D0Difficulty = 1;
 
+        private float3 StartAnchorDirection() =>
+            _layout != null && _layout.Settlements.Count > 0 ? _layout.Settlements[0].Center : _plan.LandingDirection;
+
         private sealed class HeightSurface : IEncounterSurface
         {
             private readonly PlanetHeight _height;
@@ -901,7 +904,7 @@ namespace Cosmimera.Bootstrap.Demo
             PrepareSurfaceMaze(config, surface);
             // REQ: characters.md#路人-npc — the era is a presentation axis, so its pull on age and health is passed in.
             // Nobody stands where the player touches down.
-            float3 landingAt = _plan.LandingDirection;
+            float3 landingAt = StartAnchorDirection();
             float landingGap = 4f / config.Radius;
             _populace = PopulacePlanner.Generate(config, _plan, _layout,
                 NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Era),
@@ -985,7 +988,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             // A planet is either an enclosed dungeon (setup.Dungeon) or has a surface maze, never both (PrepareSurfaceMaze).
-            _rig = PlanetRig.Build(config, height, _plan.LandingDirection, terrainMaterial, templates,
+            _rig = PlanetRig.Build(config, height, landingAt, terrainMaterial, templates,
                 setup.CharacterModelPrefab, walls ?? _mazeWalls);
             _hitFeel = new HitFeelDirector(_rig.Camera, HitFeelTuning.Default);
             _portraits = setup.Portraits;
@@ -2314,7 +2317,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OpenInteract()
         {
-            if (TryBeginnerVillageInteract() || TryMainWorldNpcInteract() || TryStarRiftInteract() || TryTrialInteract())
+            if (TryBeginnerVillageInteract() || TryLobbyGatekeeperInteract() || TryMainWorldNpcInteract() || TryStarRiftInteract() || TryTrialInteract())
             {
                 return;
             }

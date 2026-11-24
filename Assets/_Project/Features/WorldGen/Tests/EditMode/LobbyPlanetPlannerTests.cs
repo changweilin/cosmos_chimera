@@ -332,6 +332,9 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(LobbyPlanetPlanner.IsDryBuildingFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
                     _lobbyConfig.Radius, lobbyDry, lobbyGround), Is.True,
                     $"Mother building {b.Kind} in settlement {b.Settlement} has submerged corner");
+                Assert.That(SettlementPlanner.IsFlatFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
+                    _lobbyConfig.Radius, lobbyGround, SettlementPlanner.MaxSettlementSlope), Is.True,
+                    $"Mother building {b.Kind} in settlement {b.Settlement} exceeds 8% slope");
             }
 
             // 2. Cradle Moon (R = 320 m, cradle_planet)
@@ -363,6 +366,42 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(LobbyPlanetPlanner.IsDryBuildingFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
                     cradleConfig.Radius, cradleDry, cradleGround), Is.True,
                     $"Cradle building {b.Kind} in settlement {b.Settlement} has submerged corner");
+                Assert.That(SettlementPlanner.IsFlatFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
+                    cradleConfig.Radius, cradleGround, SettlementPlanner.MaxSettlementSlope), Is.True,
+                    $"Cradle building {b.Kind} in settlement {b.Settlement} exceeds 8% slope");
+            }
+        }
+
+        [Test]
+        public void Lobby_settlements_relocate_to_flat_ground_and_reject_steep_lots()
+        {
+            RunPlan plan = LobbyPlanetPlanner.BuildPlan(_lobbyConfig, _type, _pool, _vocab, null);
+            float3 rawLanding = plan.LandingDirection;
+            PlanetFrame frame = PlanetFrame.FromUp(rawLanding);
+            float3 plateau = math.normalize(rawLanding * LobbyPlanet.RadiusM + frame.East * 60f);
+
+            float Ground(float3 d)
+            {
+                float distToPlateau = math.distance(d, plateau) * LobbyPlanet.RadiusM;
+                // Flat everywhere except a 20% ramp across the raw landing site that levels out on the plateau 60 m east.
+                if (math.distance(d, rawLanding) * LobbyPlanet.RadiusM < 200f)
+                {
+                    return 2f + math.smoothstep(34f, 50f, distToPlateau) * (d.x + d.y + d.z) * LobbyPlanet.RadiusM * 0.2f;
+                }
+
+                return 2f;
+            }
+
+            RunLayout layout = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, null, Ground);
+            RunSettlement start = layout.Settlements[0];
+            Assert.That(math.distance(start.Center, rawLanding) * LobbyPlanet.RadiusM, Is.GreaterThan(15f));
+            Assert.That(SettlementPlanner.IsFlatSite(start.Center, LobbyPlanet.RadiusM, 14f, Ground,
+                SettlementPlanner.MaxSettlementSlope), Is.True);
+            Assert.That(start.BuildingCount, Is.GreaterThan(0));
+            foreach (RunBuilding b in layout.Buildings)
+            {
+                Assert.That(SettlementPlanner.IsFlatFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
+                    LobbyPlanet.RadiusM, Ground, SettlementPlanner.MaxSettlementSlope), Is.True);
             }
         }
 

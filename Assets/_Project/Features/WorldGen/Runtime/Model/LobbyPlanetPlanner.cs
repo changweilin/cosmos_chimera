@@ -22,7 +22,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any lobby planet output changes.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 4;
 
         /// <summary>Minimum terrain altitude (m) considered dry buildable ground above sea level and wave crests.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -216,8 +216,24 @@ namespace Cosmimera.WorldGen
                 ? (Func<float3, bool>)(d => IsDryGround(d, isLand, groundAltitude))
                 : null;
 
-            // 1. Pick 8 well-separated regions for the 8 major settlements (index 0 = LandingRegion = CityState).
+            // 1. Pick 8 well-separated regions for the 8 major settlements (index 0 = LandingRegion = CityState),
+            //    and relocate each town anchor onto flat dry ground (slope <= 8%) before building roads.
             int[] townRegions = PickTownRegions(regions, plan.LandingRegion, dryLand, LobbyPlanet.SettlementRoster.Count);
+            var siteOverrides = new float3[regionCount];
+            for (int r = 0; r < regionCount; r++)
+            {
+                siteOverrides[r] = regions[r].Center;
+            }
+
+            var townAnchors = new float3[LobbyPlanet.SettlementRoster.Count];
+            for (int i = 0; i < LobbyPlanet.SettlementRoster.Count; i++)
+            {
+                int r = townRegions[i];
+                float3 rawAnchor = i == 0 ? plan.LandingDirection : regions[r].Center;
+                float3 anchor = EnsureFlatLandAnchor(rawAnchor, radius, dryLand, groundAltitude);
+                townAnchors[i] = anchor;
+                siteOverrides[r] = anchor;
+            }
 
             // 2. Build a spanning tree of all regions rooted at LandingRegion using BFS parent edges, then mark every
             //    edge lying on the tree paths between the 8 towns as RoadClass.Main so all 8 towns connect via Main roads.
@@ -253,7 +269,7 @@ namespace Cosmimera.WorldGen
                 roadEdges.Add(key);
                 RoadClass cls = mainEdges.Contains(key) ? RoadClass.Main : RoadClass.Trail;
                 roads.Add(SettlementPlanner.Road(cls, p, r, regions, radius, dryLand, ref rng, groundAltitude, plan.Seed,
-                    roads.Count));
+                    roads.Count, siteOverrides));
             }
 
             // 3. Add cross-connecting loop roads between Gabriel neighbours so travel between towns has alternate routes.
@@ -269,7 +285,7 @@ namespace Cosmimera.WorldGen
 
                     roadEdges.Add(EdgeKey(a, b));
                     roads.Add(SettlementPlanner.Road(RoadClass.Loop, a, b, regions, radius, dryLand, ref rng,
-                        groundAltitude, plan.Seed, roads.Count));
+                        groundAltitude, plan.Seed, roads.Count, siteOverrides));
                     loopsAdded++;
                     if (loopsAdded >= LobbyLoopRoadCount)
                     {
@@ -278,20 +294,17 @@ namespace Cosmimera.WorldGen
                 }
             }
 
-            // 4. Place the 8 major settlements along their connected road tangents on verified dry ground.
+            // 4. Place the 8 major settlements along their connected road tangents on verified flat dry ground.
             var settlements = new List<RunSettlement>(LobbyPlanet.SettlementRoster.Count);
             var buildings = new List<RunBuilding>();
             for (int i = 0; i < LobbyPlanet.SettlementRoster.Count; i++)
             {
                 int r = townRegions[i];
                 SettlementKind kind = LobbyPlanet.SettlementRoster[i];
-                float3 rawAnchor = i == 0 ? plan.LandingDirection : regions[r].Center;
-                float3 anchor = i == 0 && (dryLand == null || dryLand(rawAnchor))
-                    ? rawAnchor
-                    : EnsureLandAnchor(rawAnchor, radius, dryLand);
+                float3 anchor = townAnchors[i];
                 int neighbor = FindConnectedNeighbor(r, roads, regions);
                 float3 tangent = neighbor >= 0
-                    ? SettlementPlanner.Tangent(anchor, regions[neighbor].Center)
+                    ? SettlementPlanner.Tangent(anchor, siteOverrides[neighbor])
                     : PlanetFrame.FromUp(anchor).East;
                 int lotCount = SettlementPlanner.TownLotCount(kind, ref rng);
                 AddLobbyLots(settlements, buildings, r, kind, anchor, tangent,
@@ -657,43 +670,78 @@ namespace Cosmimera.WorldGen
             return regions[region].Neighbors.Count > 0 ? regions[region].Neighbors[0] : -1;
         }
 
-        private static float3 EnsureLandAnchor(float3 center, float radius, Func<float3, bool> dryLand)
+        private static float3 EnsureFlatLandAnchor(float3 center, float radius, Func<float3, bool> dryLand,
+            Func<float3, float> groundAltitude)
         {
-            if (dryLand == null || HasDryCross(center, radius, 14f, dryLand))
+            if (dryLand == null && groundAltitude == null)
             {
                 return center;
             }
 
-            float3 fallbackDry = default;
-            bool hasFallback = dryLand(center);
-            if (hasFallback)
+            float3 up = math.normalize(center);
+            bool hasBestCross = false;
+            float3 bestCrossDir = up;
+            float bestCrossScore = float.PositiveInfinity;
+            bool hasDry = dryLand == null || dryLand(up);
+            float3 fallbackDry = up;
+
+            if (dryLand == null || HasDryCross(up, radius, 14f, dryLand))
             {
-                fallbackDry = center;
+                if (groundAltitude == null)
+                {
+                    return up;
+                }
+
+                bestCrossScore = SettlementPlanner.SiteSlopeScore(up, radius, 14f, groundAltitude);
+                bestCrossDir = up;
+                hasBestCross = true;
+                if (bestCrossScore <= SettlementPlanner.MaxSettlementSlope)
+                {
+                    return up;
+                }
             }
 
-            PlanetFrame frame = PlanetFrame.FromUp(center);
-            for (int ring = 1; ring <= 60; ring++)
+            PlanetFrame frame = PlanetFrame.FromUp(up);
+            float maxRad = math.min(0.095f, 240f / radius);
+            const float stepRad = 0.004f;
+            int maxRings = math.max(1, (int)math.floor(maxRad / stepRad));
+            for (int ring = 1; ring <= maxRings; ring++)
             {
-                float rad = ring * 0.008f;
+                float rad = ring * stepRad;
                 int samples = math.max(8, ring * 6);
                 for (int i = 0; i < samples; i++)
                 {
                     float a = i * (2f * math.PI / samples);
-                    float3 p = math.normalize(center + (frame.East * math.cos(a) + frame.North * math.sin(a)) * rad);
-                    if (HasDryCross(p, radius, 14f, dryLand))
+                    float3 p = math.normalize(up + (frame.East * math.cos(a) + frame.North * math.sin(a)) * rad);
+                    if (dryLand == null || HasDryCross(p, radius, 14f, dryLand))
                     {
-                        return p;
-                    }
+                        if (groundAltitude == null)
+                        {
+                            return p;
+                        }
 
-                    if (!hasFallback && dryLand(p))
+                        float score = SettlementPlanner.SiteSlopeScore(p, radius, 14f, groundAltitude);
+                        if (!hasBestCross || score < bestCrossScore)
+                        {
+                            hasBestCross = true;
+                            bestCrossScore = score;
+                            bestCrossDir = p;
+                        }
+
+                        if (score <= SettlementPlanner.MaxSettlementSlope)
+                        {
+                            return p;
+                        }
+                    }
+                    else if (!hasDry && dryLand(p))
                     {
                         fallbackDry = p;
-                        hasFallback = true;
+                        hasDry = true;
                     }
                 }
             }
 
-            return hasFallback ? fallbackDry : center;
+            return hasBestCross ? bestCrossDir : (hasDry ? fallbackDry : up);
         }
 
         private static bool HasDryCross(float3 center, float radius, float reachM, Func<float3, bool> dryLand)
@@ -730,10 +778,15 @@ namespace Cosmimera.WorldGen
                 float3 pos = SettlementPlanner.Offset(center, roadAxis * along + normal * lateral, radius);
                 float3 facing = SettlementPlanner.Tangent(pos, -side * normal);
 
-                bool valid = IsDryBuildingFootprint(pos, facing, width, depth, radius, isLand, groundAltitude) &&
-                             !OverlapsBuilding(buildings, first, pos, width, depth, radius);
-                if (!valid && !TryFindDryLotNear(center, roadAxis, normal, roadWidthM, buildings, first,
-                    width, depth, radius, isLand, groundAltitude, out pos, out facing))
+                bool IsLotValid(float3 p, float3 f) =>
+                    IsDryBuildingFootprint(p, f, width, depth, radius, isLand, groundAltitude) &&
+                    SettlementPlanner.IsFlatFootprint(p, f, width, depth, radius, groundAltitude,
+                        SettlementPlanner.MaxSettlementSlope);
+
+                bool valid = IsLotValid(pos, facing) &&
+                             !SettlementPlanner.OverlapsBuilding(buildings, first, pos, width, depth, radius);
+                if (!valid && !SettlementPlanner.TryFindFlatLotNear(center, roadAxis, normal, roadWidthM, buildings, first,
+                    width, depth, radius, 80f, IsLotValid, out pos, out facing))
                 {
                     continue;
                 }
@@ -742,62 +795,6 @@ namespace Cosmimera.WorldGen
             }
 
             settlements.Add(new RunSettlement(index, region, kind, center, first, buildings.Count - first, SettlementDomain.Land, 0f));
-        }
-
-        private static bool TryFindDryLotNear(float3 center, float3 roadAxis, float3 normal, float roadWidthM,
-            List<RunBuilding> buildings, int first, float width, float depth, float radius,
-            Func<float3, bool> isLand, Func<float3, float> groundAltitude, out float3 foundPos, out float3 foundFacing)
-        {
-            for (float distM = 10f; distM <= 80f; distM += 4f)
-            {
-                int samples = math.max(12, (int)math.ceil(distM * 0.8f));
-                for (int s = 0; s < samples; s++)
-                {
-                    float a = s * (2f * math.PI / samples);
-                    float alongM = math.cos(a) * distM;
-                    float lateralM = math.sin(a) * distM;
-                    // Keep buildings clear of the main road ribbon through the centre.
-                    if (math.abs(lateralM) < roadWidthM * 0.5f + depth * 0.5f + 1.5f)
-                    {
-                        continue;
-                    }
-
-                    float3 cand = SettlementPlanner.Offset(center, roadAxis * alongM + normal * lateralM, radius);
-                    float3 facing = SettlementPlanner.Tangent(cand, lateralM >= 0f ? -normal : normal);
-                    if (!IsDryBuildingFootprint(cand, facing, width, depth, radius, isLand, groundAltitude))
-                    {
-                        continue;
-                    }
-
-                    if (!OverlapsBuilding(buildings, first, cand, width, depth, radius))
-                    {
-                        foundPos = cand;
-                        foundFacing = facing;
-                        return true;
-                    }
-                }
-            }
-
-            foundPos = default;
-            foundFacing = default;
-            return false;
-        }
-
-        private static bool OverlapsBuilding(List<RunBuilding> buildings, int first, float3 pos, float width, float depth,
-            float radius)
-        {
-            float rNew = 0.5f * math.sqrt(width * width + depth * depth);
-            for (int i = first; i < buildings.Count; i++)
-            {
-                RunBuilding b = buildings[i];
-                float rOld = 0.5f * math.sqrt(b.WidthM * b.WidthM + b.DepthM * b.DepthM);
-                if (math.distance(pos, b.Direction) * radius < rNew + rOld + 1.5f)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }

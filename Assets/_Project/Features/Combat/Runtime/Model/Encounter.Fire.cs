@@ -307,12 +307,13 @@ namespace Cosmimera.Combat
                 for (int i = 0; i < _units.Count; i++)
                 {
                     EncounterUnit u = _units[i];
-                    if (!u.IsActive || math.distance(u.Position, center) > FireRules.BlastRadiusM + u.BodyRadiusM) continue;
+                    if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
+                        math.distance(u.Position, center) > FireRules.BlastRadiusM + u.BodyRadiusM) continue;
                     int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, FireRules.BlastPermilleOfMaxHp, nowMs);
                     ScorchEvents(u, dealt);
                 }
 
-                if (_player != null && !_player.IsDowned &&
+                if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
                     math.distance(_playerCenter, center) <= FireRules.BlastRadiusM + PlayerBodyRadiusM)
                 {
                     ScorchPlayer(FireRules.BlastPermilleOfMaxHp, nowMs);
@@ -338,12 +339,13 @@ namespace Cosmimera.Combat
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (!u.IsActive || SurfaceDistanceM(u.Position, _planet.ToDirection(center)) > reach + u.BodyRadiusM) continue;
+                if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
+                    SurfaceDistanceM(u.Position, _planet.ToDirection(center)) > reach + u.BodyRadiusM) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, FireRules.BurnPermilleOfMaxHpPerS, nowMs);
                 ScorchEvents(u, dealt);
             }
 
-            if (_player != null && !_player.IsDowned &&
+            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
                 SurfaceDistanceM(_playerCenter, _planet.ToDirection(center)) <= reach + PlayerBodyRadiusM)
             {
                 ScorchPlayer(FireRules.BurnPermilleOfMaxHpPerS, nowMs);

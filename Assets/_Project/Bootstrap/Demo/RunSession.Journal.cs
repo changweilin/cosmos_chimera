@@ -101,7 +101,7 @@ namespace Cosmimera.Bootstrap.Demo
                     else overload = true;
                 }
             }
-            EncounterUnit unit = _encounter.AddEquippedCreature(mainDef, moves, traits, _plan.LandingDirection,
+            EncounterUnit unit = _encounter.AddEquippedCreature(mainDef, moves, traits, StartAnchorDirection(),
                 _progression.LevelOf(_partyExp[slot]), mainFieldMove, partnerFieldMoves, mainFieldTrait, partnerFieldTraits);
             _encounter.SetHarvestUtilities(unit.Id, HarvestUtilitiesOf(slot));
             EquipmentModifiers equipment = EquipmentRules.Collect(_setup.PartyIds[slot],

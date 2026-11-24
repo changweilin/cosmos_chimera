@@ -299,7 +299,7 @@ namespace Cosmimera.Bootstrap.Demo
             RestoreBeginnerParty();
             if (_rig != null && _rig.Character != null)
             {
-                float3 campDir = _plan.LandingDirection;
+                float3 campDir = StartAnchorDirection();
                 Vector3 campWorld = _rig.Config.ToWorld(campDir, _surface.GroundAltitude(campDir) + 0.3f);
                 _rig.Character.Teleport(campWorld);
             }
@@ -500,11 +500,16 @@ namespace Cosmimera.Bootstrap.Demo
             public float3 Dir;
             public float3 Facing;
             public float BlockRadiusM;
+            public bool PreviewShown;
             public GameObject Root;
             public readonly List<Object> Owned = new List<Object>();
         }
 
+        private const float GatekeeperPreviewRadiusM = 45f;
+        private const float GatekeeperInteractRadiusM = 6f;
+
         private readonly List<LobbyGatekeeperState> _lobbyGatekeepers = new List<LobbyGatekeeperState>();
+        private int _nearestGatekeeperIndex = -1;
         private int _activeGatekeeperSettlementIndex = -1;
         private long _gatekeeperCooldownUntilMs;
 
@@ -547,8 +552,12 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 towardLanding = SphericalTangent(s.Center,
                     _layout.Settlements[0].Center - s.Center * math.dot(_layout.Settlements[0].Center, s.Center),
                     PlanetFrame.FromUp(s.Center).North);
-                float3 preferred = math.normalize(s.Center * radius + towardLanding * (blockRadiusM + 2.5f));
-                float3 gateDir = FindClearTrialGround(preferred, s.Center, blockRadiusM + 1.5f);
+                // REQ: docs/design/lobby-meta.md — Friends welcome inside the town plaza (~5 m); Rivals wait at a visible outpost outside town.
+                float offsetM = role == LobbyGatekeeper.Friend ? 5f : blockRadiusM + 2.5f;
+                float3 preferred = math.normalize(s.Center * radius + towardLanding * offsetM);
+                float3 gateDir = role == LobbyGatekeeper.Friend
+                    ? FindClearTrialGround(preferred, s.Center, 3f)
+                    : FindClearTrialGround(preferred, s.Center, blockRadiusM + 1.5f);
                 var gate = new LobbyGatekeeperState
                 {
                     SettlementIndex = i,
@@ -604,6 +613,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void StepLobbyGatekeepers(float3 player)
         {
+            _nearestGatekeeperIndex = -1;
             if (!_setup.IsLobbyPlanet || _layout == null || _lobbyGatekeepers.Count == 0)
             {
                 return;
@@ -612,6 +622,10 @@ namespace Cosmimera.Bootstrap.Demo
             float3 playerUp = _rig.Config.ToDirection(player);
             float playerAlt = _rig.Config.Altitude(player);
             float radius = _rig.Config.Radius;
+            bool canInteract = (_team == null || !_team.InCombat) && !_encounter.HasActiveTrainerBattle &&
+                !HasActiveBeginnerTrainerBattle && _activeEncounterTrainerId < 0;
+            float bestNpcDist = GatekeeperInteractRadiusM;
+
             for (int i = 0; i < _lobbyGatekeepers.Count; i++)
             {
                 LobbyGatekeeperState gate = _lobbyGatekeepers[i];
@@ -626,32 +640,84 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                float distM = math.distance(playerUp, s.Center) * radius;
-                if (distM > gate.BlockRadiusM)
+                float npcDistM = math.distance(playerUp, gate.Dir) * radius;
+                if (!gate.PreviewShown && npcDistM <= GatekeeperPreviewRadiusM)
                 {
-                    continue;
+                    gate.PreviewShown = true;
+                    string who = GatekeeperDisplayName(gate.Role);
+                    Toast(gate.Role == LobbyGatekeeper.Friend
+                        ? $"第 {gate.SettlementIndex + 1} 號聚落廣場內能看見{who}正朝你招手……先入城打聲招呼吧。"
+                        : $"前方聚落外能看見{who}駐守營火前哨……可先整裝再上前應戰。");
                 }
 
-                // Prevent entering the gated settlement before defeating its Friend/Rival gatekeeper.
-                float3 radialOut = SphericalTangent(s.Center, playerUp - s.Center * math.dot(playerUp, s.Center),
-                    SphericalTangent(s.Center, gate.Dir, PlanetFrame.FromUp(s.Center).North));
-                float3 pushTarget = math.normalize(s.Center * radius + radialOut * (gate.BlockRadiusM + 3f));
-                float3 safeOutside = FindClearTrialGround(pushTarget, s.Center, gate.BlockRadiusM + 2f);
-                if (_rig != null && _rig.Character != null)
+                // REQ: docs/design/lobby-meta.md — only Rivals guard outside town gates; Friends welcome inside without blocking entry.
+                if (gate.Role == LobbyGatekeeper.Rival)
                 {
-                    Vector3 worldPos = _rig.Config.ToWorld(safeOutside, _surface.GroundAltitude(safeOutside) + 0.1f);
-                    _rig.Character.Teleport(worldPos);
-                    UpdateEnvironment(worldPos);
+                    float distM = math.distance(playerUp, s.Center) * radius;
+                    if (distM <= gate.BlockRadiusM)
+                    {
+                        float3 radialOut = SphericalTangent(s.Center, playerUp - s.Center * math.dot(playerUp, s.Center),
+                            SphericalTangent(s.Center, gate.Dir, PlanetFrame.FromUp(s.Center).North));
+                        float3 pushTarget = math.normalize(s.Center * radius + radialOut * (gate.BlockRadiusM + 3f));
+                        float3 safeOutside = FindClearTrialGround(pushTarget, s.Center, gate.BlockRadiusM + 2f);
+                        if (_rig != null && _rig.Character != null)
+                        {
+                            Vector3 worldPos = _rig.Config.ToWorld(safeOutside, _surface.GroundAltitude(safeOutside) + 0.1f);
+                            _rig.Character.Teleport(worldPos);
+                            UpdateEnvironment(worldPos);
+                            playerUp = safeOutside;
+                            npcDistM = math.distance(playerUp, gate.Dir) * radius;
+                        }
+
+                        if (_nowMs >= _gatekeeperCooldownUntilMs)
+                        {
+                            _gatekeeperCooldownUntilMs = _nowMs + 3000;
+                            ShowDialogue(GatekeeperDisplayName(gate.Role),
+                                $"第 {gate.SettlementIndex + 1} 號聚落不是隨便能進的地方。前哨營火就在旁邊，準備好就上前找我應戰吧！");
+                        }
+                    }
                 }
 
-                if (!_team.InCombat && !_encounter.HasActiveTrainerBattle && !HasActiveBeginnerTrainerBattle &&
-                    _activeEncounterTrainerId < 0 && _nowMs >= _gatekeeperCooldownUntilMs)
+                if (canInteract && npcDistM <= bestNpcDist)
                 {
-                    StartGatekeeperBattle(gate);
+                    bestNpcDist = npcDistM;
+                    _nearestGatekeeperIndex = i;
                 }
-
-                return;
             }
+        }
+
+        private bool HasLobbyGatekeeperPrompt() =>
+            _nearestGatekeeperIndex >= 0 && _nearestGatekeeperIndex < _lobbyGatekeepers.Count;
+
+        private string LobbyGatekeeperPromptText()
+        {
+            if (!HasLobbyGatekeeperPrompt())
+            {
+                return null;
+            }
+
+            LobbyGatekeeperState gate = _lobbyGatekeepers[_nearestGatekeeperIndex];
+            string who = GatekeeperDisplayName(gate.Role);
+            return gate.Role == LobbyGatekeeper.Friend
+                ? $"與{who}回復並切磋"
+                : $"於前哨營火回復並接受{who}挑戰";
+        }
+
+        private bool TryLobbyGatekeeperInteract()
+        {
+            if (!HasLobbyGatekeeperPrompt() || (_team != null && _team.InCombat) ||
+                _encounter.HasActiveTrainerBattle || HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
+            {
+                return false;
+            }
+
+            LobbyGatekeeperState gate = _lobbyGatekeepers[_nearestGatekeeperIndex];
+            if (_discoveredSettlements.Contains(gate.SettlementIndex))
+            {
+                return false;
+            }
+
+            return StartGatekeeperBattle(gate);
         }
 
         private bool StartGatekeeperBattle(LobbyGatekeeperState gate)
@@ -661,6 +727,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
+            // REQ: docs/design/lobby-meta.md — never ambush injured players; heal party before starting Friend spar / Rival challenge.
+            RestoreBeginnerParty();
             float3 player = PlayerPosition();
             RefillField(player);
             if (_team.Active.Count == 0)
@@ -705,7 +773,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             string who = GatekeeperDisplayName(gate.Role);
-            Toast($"第 {gate.SettlementIndex + 1} 號聚落守門戰：{who} 攔住了去路！擊敗他才能進入聚落。");
+            Toast(gate.Role == LobbyGatekeeper.Friend
+                ? $"第 {gate.SettlementIndex + 1} 號聚落迎賓切磋：{who}已為你全隊回復，全力一戰吧！"
+                : $"第 {gate.SettlementIndex + 1} 號聚落前哨考驗：{who}接受了你的挑戰！");
             return true;
         }
 
@@ -736,28 +806,33 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 RefillField(PlayerPosition());
-                Toast($"擊敗第 {settlementIndex + 1} 號聚落的{who}！聚落已開放進入並可用「候鳥歸途」傳送。");
+                Toast($"通過第 {settlementIndex + 1} 號聚落{who}的對戰！聚落服務已解鎖並登錄「候鳥歸途」。");
             }
             else
             {
                 _gatekeeperCooldownUntilMs = _nowMs + 3000;
-                for (int i = 0; i < _lobbyGatekeepers.Count; i++)
+                if (role == LobbyGatekeeper.Rival)
                 {
-                    if (_lobbyGatekeepers[i].SettlementIndex == settlementIndex)
+                    for (int i = 0; i < _lobbyGatekeepers.Count; i++)
                     {
-                        float3 safeDir = _lobbyGatekeepers[i].Dir;
-                        if (_rig != null && _rig.Character != null)
+                        if (_lobbyGatekeepers[i].SettlementIndex == settlementIndex)
                         {
-                            Vector3 worldPos = _rig.Config.ToWorld(safeDir, _surface.GroundAltitude(safeDir) + 0.1f);
-                            _rig.Character.Teleport(worldPos);
-                            UpdateEnvironment(worldPos);
+                            float3 safeDir = _lobbyGatekeepers[i].Dir;
+                            if (_rig != null && _rig.Character != null)
+                            {
+                                Vector3 worldPos = _rig.Config.ToWorld(safeDir, _surface.GroundAltitude(safeDir) + 0.1f);
+                                _rig.Character.Teleport(worldPos);
+                                UpdateEnvironment(worldPos);
+                            }
+                            break;
                         }
-                        break;
                     }
                 }
 
                 RefillField(PlayerPosition());
-                Toast($"未能擊敗第 {settlementIndex + 1} 號聚落的{who}，無法進入該聚落。");
+                Toast(role == LobbyGatekeeper.Friend
+                    ? $"與{who}的切磋還差一點！先在城內休整，準備好再來找我。"
+                    : $"未能通過第 {settlementIndex + 1} 號聚落前哨考驗，已退回{who}的營火整裝。");
             }
 
             return true;
@@ -790,7 +865,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void RecoverLobbyAtNearestTown()
         {
             RestoreBeginnerParty();
-            float3 recoveryDir = _plan.LandingDirection;
+            float3 recoveryDir = StartAnchorDirection();
             float recoveryAlt = _surface.GroundAltitude(recoveryDir) + 0.3f;
             if (_layout != null && _rig != null)
             {
@@ -894,7 +969,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            _bqVillageCenterDir = _plan.LandingDirection;
+            _bqVillageCenterDir = StartAnchorDirection();
             PlanetFrame frame = PlanetFrame.FromUp(_bqVillageCenterDir);
             _bqFriendNpcDir = math.normalize(_bqVillageCenterDir * _rig.Config.Radius + frame.North * 3.5f);
 
@@ -1248,6 +1323,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _lobbyGatekeepers.Clear();
+            _nearestGatekeeperIndex = -1;
         }
     }
 }

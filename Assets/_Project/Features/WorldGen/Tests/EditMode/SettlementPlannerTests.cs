@@ -314,6 +314,17 @@ namespace Cosmimera.WorldGen.Tests
             return worst / (road.Points.Count - 1);
         }
 
+        private static float RidgesWithFlatSites(RunPlan plan, float3 d)
+        {
+            float minDistM = math.distance(d, plan.LandingDirection) * Radius;
+            for (int i = 0; i < plan.Regions.Count; i++)
+            {
+                minDistM = math.min(minDistM, math.distance(d, plan.Regions[i].Center) * Radius);
+            }
+
+            return math.smoothstep(35f, 70f, minDistM) * Ridges(d);
+        }
+
         [Test]
         public void Null_ground_equals_the_three_argument_layout()
         {
@@ -326,8 +337,9 @@ namespace Cosmimera.WorldGen.Tests
         public void Terrain_following_roads_keep_ends_and_settlements_and_climb_less()
         {
             RunPlan plan = Plan(42);
+            System.Func<float3, float> ground = d => RidgesWithFlatSites(plan, d);
             RunLayout flat = SettlementPlanner.Generate(_planet, plan, null);
-            RunLayout bent = SettlementPlanner.Generate(_planet, plan, null, Ridges);
+            RunLayout bent = SettlementPlanner.Generate(_planet, plan, null, ground);
             Assert.That(bent.Roads.Count, Is.EqualTo(flat.Roads.Count));
             Assert.That(bent.Buildings.Count, Is.EqualTo(flat.Buildings.Count));
             for (int b = 0; b < flat.Buildings.Count; b++)
@@ -350,13 +362,74 @@ namespace Cosmimera.WorldGen.Tests
                         Is.LessThanOrEqualTo(math.min(36f, 0.18f * span) + 0.5f), $"road {r} vertex {i}");
                 }
 
-                before += WorstGrade(a, Ridges);
-                after += WorstGrade(b, Ridges);
+                before += WorstGrade(a, ground);
+                after += WorstGrade(b, ground);
             }
 
             Assert.That(after, Is.LessThan(before), "relaxed roads must climb less on average");
-            Assert.That(SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, plan, null, Ridges)),
+            Assert.That(SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, plan, null, ground)),
                 Is.EqualTo(SettlementPlanner.Hash(bent)), "same inputs, same roads");
+        }
+
+        [Test]
+        public void Slope_helpers_enforce_contracts_and_8_percent_boundary()
+        {
+            float3 up = new float3(0f, 1f, 0f);
+            float3 north = new float3(0f, 0f, 1f);
+            Assert.Throws<ContractException>(() => SettlementPlanner.MaxSlopeAt(float3.zero, Radius, 3f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.MaxSlopeAt(up, 0f, 3f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.MaxSlopeAt(up, Radius, 0f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatSite(float3.zero, Radius, 12f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatSite(up, 0f, 12f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatSite(up, Radius, 0f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatSite(up, Radius, 12f, null, -0.01f));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatFootprint(float3.zero, north, 4f, 4f, Radius, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatFootprint(up, up, 4f, 4f, Radius, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatFootprint(up, north, 0f, 4f, Radius, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatFootprint(up, north, 4f, 4f, 0f, null));
+            Assert.Throws<ContractException>(() => SettlementPlanner.IsFlatFootprint(up, north, 4f, 4f, Radius, null, -0.01f));
+
+            System.Func<float3, float> Ramp(float grade) => d => d.x * Radius * grade;
+            Assert.That(SettlementPlanner.MaxSlopeAt(up, Radius, 3f, Ramp(0.079f)), Is.LessThanOrEqualTo(SettlementPlanner.MaxSettlementSlope));
+            Assert.That(SettlementPlanner.IsFlatSite(up, Radius, 12f, Ramp(0.079f)), Is.True);
+            Assert.That(SettlementPlanner.IsFlatFootprint(up, north, 7f, 6f, Radius, Ramp(0.079f)), Is.True);
+
+            Assert.That(SettlementPlanner.MaxSlopeAt(up, Radius, 3f, Ramp(0.081f)), Is.GreaterThan(SettlementPlanner.MaxSettlementSlope));
+            Assert.That(SettlementPlanner.IsFlatSite(up, Radius, 12f, Ramp(0.081f)), Is.False);
+            Assert.That(SettlementPlanner.IsFlatFootprint(up, north, 7f, 6f, Radius, Ramp(0.081f)), Is.False);
+        }
+
+        [Test]
+        public void Settlements_relocate_off_steep_slopes_onto_8_percent_plateaus()
+        {
+            RunPlan plan = Plan(19);
+            float3 rawStart = plan.LandingDirection;
+            PlanetFrame frame = PlanetFrame.FromUp(rawStart);
+            float3 plateau = math.normalize(rawStart * Radius + frame.East * 48f);
+
+            // Steep 25% slope everywhere except a flat 36 m plateau shifted 48 m east of LandingDirection.
+            float Ground(float3 d)
+            {
+                float distToPlateau = math.distance(d, plateau) * Radius;
+                float steep = (d.x + d.y + d.z) * Radius * 0.25f;
+                return math.smoothstep(32f, 48f, distToPlateau) * steep;
+            }
+
+            RunLayout layout = SettlementPlanner.Generate(_planet, plan, null, Ground);
+            RunSettlement start = layout.Settlements[0];
+            Assert.That(math.distance(start.Center, rawStart) * Radius, Is.GreaterThan(15f),
+                "starting town must relocate off the steep landing slope");
+            Assert.That(SettlementPlanner.IsFlatSite(start.Center, Radius, 12f, Ground, SettlementPlanner.MaxSettlementSlope), Is.True);
+            Assert.That(start.BuildingCount, Is.GreaterThan(0));
+            for (int b = start.FirstBuilding; b < start.FirstBuilding + start.BuildingCount; b++)
+            {
+                RunBuilding bld = layout.Buildings[b];
+                Assert.That(SettlementPlanner.IsFlatFootprint(bld.Direction, bld.Facing, bld.WidthM, bld.DepthM,
+                    Radius, Ground, SettlementPlanner.MaxSettlementSlope), Is.True, $"building {b} exceeded 8% slope");
+            }
+
+            // First main road starts at the relocated town anchor.
+            Assert.That(math.distance(layout.Roads[0].Points[0], start.Center), Is.LessThan(1e-4f));
         }
 
         [Test]
@@ -473,8 +546,8 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            // Version 5 only changed the terrain-following overload; without a ground function the v4 digest holds.
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(5), "bump the pin with the version");
+            // Version 6 only changes the terrain-aware overload; without a ground function the v4 digest holds.
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(6), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
             Assert.That(h, Is.EqualTo(SnapshotSeed12345V4), "actual " + h);
         }

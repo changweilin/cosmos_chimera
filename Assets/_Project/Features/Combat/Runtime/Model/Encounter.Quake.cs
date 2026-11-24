@@ -266,7 +266,7 @@ namespace Cosmimera.Combat
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (!u.IsActive) continue;
+                if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM)) continue;
                 float3 dir = _planet.ToDirection(u.Position);
                 if (!NearestCrack(quake, dir, reach + u.BodyRadiusM, out QuakeCrack crack)) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Earth, QuakeSchedule.CrackPermille, nowMs);
@@ -282,7 +282,8 @@ namespace Cosmimera.Combat
             }
 
             float3 player = _planet.ToDirection(_playerCenter);
-            if (_player != null && !_player.IsDowned && NearestCrack(quake, player, reach + PlayerBodyRadiusM, out QuakeCrack under))
+            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                NearestCrack(quake, player, reach + PlayerBodyRadiusM, out QuakeCrack under))
             {
                 int amount = (int)(((long)_player.MaxHp * QuakeSchedule.CrackPermille + 500) / 1000);
                 int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
@@ -338,12 +339,14 @@ namespace Cosmimera.Combat
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (!u.IsActive || SurfaceDistanceM(u.Position, bomb.Direction) > reach + u.BodyRadiusM) continue;
+                if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
+                    SurfaceDistanceM(u.Position, bomb.Direction) > reach + u.BodyRadiusM) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, QuakeSchedule.BombPermille, nowMs);
                 ScorchEvents(u, dealt);
             }
 
-            if (_player != null && !_player.IsDowned && SurfaceDistanceM(_playerCenter, bomb.Direction) <= reach + PlayerBodyRadiusM)
+            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                SurfaceDistanceM(_playerCenter, bomb.Direction) <= reach + PlayerBodyRadiusM)
             {
                 ScorchPlayer(QuakeSchedule.BombPermille, nowMs);
             }
@@ -366,12 +369,14 @@ namespace Cosmimera.Combat
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (!u.IsActive || !NearestCrack(quake, _planet.ToDirection(u.Position), reach, out _)) continue;
+                if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
+                    !NearestCrack(quake, _planet.ToDirection(u.Position), reach, out _)) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, QuakeSchedule.LavaPermillePerS, nowMs);
                 ScorchEvents(u, dealt);
             }
 
-            if (_player != null && !_player.IsDowned && NearestCrack(quake, _planet.ToDirection(_playerCenter), reach, out _))
+            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                NearestCrack(quake, _planet.ToDirection(_playerCenter), reach, out _))
             {
                 ScorchPlayer(QuakeSchedule.LavaPermillePerS, nowMs);
             }
