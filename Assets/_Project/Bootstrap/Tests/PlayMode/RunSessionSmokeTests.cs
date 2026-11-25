@@ -223,6 +223,12 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             session.MovePlayerForTests(target);
+            // REQ: combat.md (Q-C55) — in combat the character auto-follows the main, so a party left at the landing site
+            // would pull the character back out of the pack's 40 m disengage radius before anything lands. Walking there
+            // brings the party along; the teleport does not.
+            session.enabled = false;
+            session.RepositionPartyForTests(target);
+            session.enabled = true;
             yield return null;
             session.FocusNearestForTests();
 

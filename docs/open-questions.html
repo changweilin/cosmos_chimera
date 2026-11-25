@@ -79,6 +79,16 @@
 <section>
 <h2>地形試煉與進階地城</h2>
 <div class="cards">
+<article id="Q-W53">
+  <header><a class="id" href="#Q-W53">Q-W53</a><span class="tag">planet-world.md#進階地形地城</span><span class="tag">Q-W45</span><span class="tag">LandmarkPlanner</span></header>
+  <p><span class="label">問題</span>衛星級（R 640）熔岩星抽到<b>火山</b>入口時，地表迷宮預留半徑約 <b>192 m</b>（36 m 格 × 迷宮邊長；雨林 151 m）。<code>LandmarkPlanner.Fits</code> 要求整個預留圈的中、外兩圈取樣點都是乾地且不在牆內（RunSession 的 <code>isBuildable</code>），400 次嘗試全失敗 → 入口被<b>靜默丟掉</b>，該星球沒有試煉。熔岩星 seed 11–40 約 1/3 抽到火山、0 個放得下（其餘抽到洞窟正常），PlayMode <code>A_surface_maze_trial…</code> 因此逾時。不檢查乾地時同樣條件仍有 4–27/400 個位置可放。<br>
+  A <b>迷宮預留圈只要求入口奇觀本體在乾地</b>，牆與房間可跨過低地／熔岩（迷宮地板沿地形）；<br>
+  B <b>縮小衛星級火山迷宮</b>（格寬或房數，資料／規則數值）；<br>
+  C <b>放不下就改抽該星球可用的其他入口地形</b>（保證每顆有試煉，但熔岩衛星幾乎不會出現火山）；<br>
+  D 維持現狀（火山只在放得下時出現），測試改找其他星球。</p>
+  <p><span class="label">影響項目</span><code>WorldGen/LandmarkPlanner</code>（GeneratorVersion 與快照）、<code>RoomDungeonPlanner</code>／<code>AdvancedTerrains.GridStyle</code>、<code>RunSession.PrepareSurfaceMaze</code>、PlayMode <code>RunSessionTrialTests.A_surface_maze_trial…</code>。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A＋C：A 讓火山能出現，C 保底不再有沒試煉的星球）</p>
+</article>
 </div>
 </section>
 
@@ -127,6 +137,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-W53':[C('fix','火山地表迷宮放不下（可複選）',['A 預留圈只要求奇觀本體在乾地','B 縮小衛星級火山迷宮','C 放不下改抽其他入口地形','D 維持現狀，改測試'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
