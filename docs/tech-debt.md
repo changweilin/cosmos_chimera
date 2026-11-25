@@ -21,7 +21,7 @@ D0 demo 前 Sol 審查只修 high 與阻礙遊玩的問題；其餘 med/low 記�
 | `Bootstrap/Demo/RunSession.cs` | D0-W2 | low | 角色被推開是直接改 Rigidbody／transform 位置（瞬移），不經物理；夥伴 Follow 貼身時角色可能被持續推擠，待人工試玩確認手感 |
 | `Bootstrap/Demo/RunSession.cs` | D0-W3 | low | 互動選單為 IMGUI，開啟時停用角色移動輸入但戰鬥時間照走；目標遊蕩超過 2× 互動距離即自動關閉 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-B2 | low | BOSS 等級仍由固定 d=1 決定，不隨階段變化（小行星已於 2026-11-11 改以 R=320 遊玩，Q-D1） |
-| `Data/balance.json#capture` | D0-B1 | — | 收服率 60% / BOSS 100% 為佔位值，待 SOL 平衡模型（P5-07）定案 |
+| `Data/balance.json#capture` | D0-B1 | — | 收服率 60% / BOSS 100% 為佔位值，待 P5-07 平衡模型定案 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-U1 | med | 探索及大廳／選星／結算已支援手把；尚無遊戲內重綁，仍需實體手把與 Steam Deck／Proton 實機驗收（P7-07） |
 | 同上 | D0-R1 | low | 昏厥持續整場 run 已定案為規則（combat.md）；Q-C36 規則層（`ReviveRules`／`Encounter.TryRevive`）已實作，D0 道具／NPC／營火／救援表現層尚未實作 |
 | `Bootstrap/Demo/PlanetLook.cs` | D0-V1 | low | 生物群系地表配色仍由 shader 依高度/坡度/緯度決定；完整生物群系規則仍待 P3-04（散佈已由 `ScatterPlanner`／`ScatterBiomes` 實作，P3-09 完成） |

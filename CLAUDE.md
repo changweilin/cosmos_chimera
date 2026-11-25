@@ -28,7 +28,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | 何時 | 讀 |
 |---|---|
 | 不確定現在該做什麼 / 要更新進度、交接 | `docs/roadmap/README.md` → `phase-N.md` → `log/`（分層見該檔） |
-| 選擇哪個 AI 執行任務、派工 | `docs/ai-agents.md` |
+| 任務分工（使用者指派）、必審類別 | `docs/ai-agents.md` |
 | 跑 demo、人工試玩 | `docs/demo-runbook.md` |
 | 動到球形星球、重力、地形、區塊 LOD、地平線 | `docs/architecture/planet-tech.md` + `docs/decisions/ADR-0001-cube-sphere.md` |
 | 動到星球內容生成（地貌、道路建築、程序化、BOSS、任務） | `docs/design/planet-world.md` |
