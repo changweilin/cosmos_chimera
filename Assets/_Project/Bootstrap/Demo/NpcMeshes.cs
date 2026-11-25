@@ -321,15 +321,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>How an era shifts the age and health its settlements average.</summary>
         /// <remarks>
         /// REQ: characters.md#路人-npc (年齡、健康依時代).
-        /// Pre: defined era. Post: a valid temper; Ancient reads as neutral. Side effects: none.
+        /// Pre: defined era. Post: a valid temper; Ancient reads as neutral; tech tier 1 for Industrial and Steampunk, 2 for
+        /// Future and Wasteland (a wasteland is what spacefarers left behind), 0 otherwise. Side effects: none.
         /// </remarks>
         public static PopulaceTemper TemperFor(ArchEra era) => era switch
         {
             ArchEra.Primal => new PopulaceTemper(-40, -40),
             ArchEra.Mercantile => new PopulaceTemper(10, 20),
-            ArchEra.Industrial => new PopulaceTemper(0, -30),
-            ArchEra.Future => new PopulaceTemper(40, 80),
-            ArchEra.Wasteland => new PopulaceTemper(-60, -150),
+            ArchEra.Industrial => new PopulaceTemper(0, -30, 1),
+            ArchEra.Steampunk => new PopulaceTemper(0, 0, 1),
+            ArchEra.Future => new PopulaceTemper(40, 80, 2),
+            ArchEra.Wasteland => new PopulaceTemper(-60, -150, 2),
             _ => new PopulaceTemper(0, 0),
         };
 
