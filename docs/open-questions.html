@@ -92,6 +92,15 @@
 <section>
 <h2>戰鬥與環境</h2>
 <div class="cards">
+<article id="Q-W54">
+  <header><a class="id" href="#Q-W54">Q-W54</a><span class="tag">creature-ecology.md#晝夜活動性</span><span class="tag">野生對抗</span></header>
+  <p><span class="label">問題</span>晝夜隱匿已實作（活躍時段外離開地圖、時段開始回家域；BOSS／菁英、交戰中、已擊倒例外）。<b>野生對抗的成員</b>（對峙中、或玩家加入後的車輪戰待命個體）在非活躍時段怎麼辦？對抗把雙方排在相鄰邊界、待命者靠「不上場」排隊，與隱匿共用同一個「離開地圖」狀態，規格沒寫兩者衝突時的規則。<br>
+  A <b>整組在場</b>：對抗未結束（對峙或交戰中）前成員都不隱匿，結束後照一般規則；<br>
+  B <b>各自隱匿</b>：對峙中的個體照自己的晝夜活動性離場，某方全部離場則對峙解除，回來後恢復對峙；交戰中（玩家已加入）照「打完才離場」；<br>
+  C <b>整組依領頭者</b>：以每方順位 0 的個體的晝夜活動性決定整方在不在場。</p>
+  <p><span class="label">影響項目</span><code>RunSession.StepWildPresence</code>、<code>Encounter</code> 對抗車輪戰（<code>ActivateConfrontation</code>／<code>AdvanceConfrontations</code>）、<code>EncounterConfrontationTests</code>。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（目前對抗成員不隱匿，等同 A 但未定案；建議 A：對峙是一個場景，拆散會讓單側消失、玩家無從介入）</p>
+</article>
 
 
 
@@ -127,6 +136,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+ 'Q-W54':[R('ok','對抗成員的晝夜隱匿',['A 整組在場直到對抗結束','B 各自隱匿','C 整組依領頭者','改（補充）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

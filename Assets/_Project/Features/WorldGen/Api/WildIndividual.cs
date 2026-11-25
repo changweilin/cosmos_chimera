@@ -50,21 +50,29 @@ namespace Cosmimera.WorldGen
         // Distinct per-purpose stream ids so niche/habit, individual means and wander actions never share numbers.
         private const ulong NicheStream = 'N';
         private const ulong IndividualStream = 'I';
+        private const ulong DielStream = 'D';
+
+        /// <summary>Multiplier on the nocturnal (shadow) or diurnal (light) weight by the form's main element.</summary>
+        /// <remarks>Pre: none. Post: constant (creature-ecology.md#晝夜活動性). Side effects: none.</remarks>
+        public const int DielElementMultiplier = 3;
 
         /// <summary>Creates an individual from already-drawn values (tests, saves).</summary>
         /// <remarks>
-        /// Pre: niche non-null; habit is one of niche.Habits; each mean inside its niche distribution's [Min, Max].
+        /// Pre: niche non-null; habit is one of niche.Habits; diel is one of niche.Diels, or niche.Diels is empty (test
+        ///      fixtures); each mean inside its niche distribution's [Min, Max].
         /// Post: properties as given. Side effects: allocates.
         /// </remarks>
-        public WildIndividual(NicheDef niche, Habit habit, int speedPermilleMean, int moveMsMean, int pauseMsMean,
-            ulong streamKey)
+        public WildIndividual(NicheDef niche, Habit habit, DielActivity diel, int speedPermilleMean, int moveMsMean,
+            int pauseMsMean, ulong streamKey)
         {
             Contract.Requires(niche != null, "niche must not be null");
             Contract.Requires(Allows(niche, habit), "habit must be allowed by the niche");
+            Contract.Requires(niche.Diels.Count == 0 || Allows(niche, diel), "diel activity must be allowed by the niche");
             Contract.Requires(InRange(niche.SpeedPermille, speedPermilleMean) && InRange(niche.MoveMs, moveMsMean) &&
                 InRange(niche.PauseMs, pauseMsMean), "individual means must lie inside the niche distributions");
             Niche = niche;
             Habit = habit;
+            Diel = diel;
             SpeedPermilleMean = speedPermilleMean;
             MoveMsMean = moveMsMean;
             PauseMsMean = pauseMsMean;
@@ -78,6 +86,10 @@ namespace Cosmimera.WorldGen
         /// <summary>The individual's habit (sets its territory radius).</summary>
         /// <remarks>Pre: none. Post: one of Niche.Habits. Side effects: none.</remarks>
         public Habit Habit { get; }
+
+        /// <summary>The individual's diel activity: the day phases it is on the map (creature-ecology.md#晝夜活動性).</summary>
+        /// <remarks>Pre: none. Post: one of Niche.Diels (any value for a fixture niche without diels). Side effects: none.</remarks>
+        public DielActivity Diel { get; }
 
         /// <summary>Individual mean wander speed (permille of combat base speed).</summary>
         /// <remarks>Pre: none. Post: inside Niche.SpeedPermille [Min, Max]. Side effects: none.</remarks>
@@ -110,13 +122,16 @@ namespace Cosmimera.WorldGen
 
         /// <summary>
         /// Draws niche (weighted among <paramref name="form"/>'s candidates allowed in <paramref name="habitat"/>), then
-        /// habit from that niche, then the individual means. REQ: creature-ecology.md#生成順序.
+        /// habit from that niche, then the individual means, then the diel activity. REQ: creature-ecology.md#生成順序,
+        /// #晝夜活動性.
         /// </summary>
         /// <remarks>
-        /// Pre: form non-null; habitat null (no habitat filter: evolution redraws and old-save migration) or a landform id.
-        /// Post: same (form, habitat, streamKey) → same individual; StreamKey == streamKey.
+        /// Pre: form non-null with a mastery entry; habitat null (no habitat filter: evolution redraws and old-save
+        ///      migration) or a landform id.
+        /// Post: same (form, habitat, streamKey) → same individual; StreamKey == streamKey. Niche, habit and means are the
+        ///       same as before the diel draw existed (it reads its own stream).
         /// Side effects: allocates. Throws ContractException in every build when no candidate is allowed in the habitat
-        ///          (a data error: creature-ecology.md forbids a default niche).
+        ///          or the drawn niche has no diel weights (data errors: creature-ecology.md forbids defaults).
         /// </remarks>
         public static WildIndividual Draw(CreatureDef form, string habitat, ulong streamKey)
         {
@@ -179,7 +194,58 @@ namespace Cosmimera.WorldGen
             int speed = Individual(ref ind, niche.SpeedPermille);
             int move = Individual(ref ind, niche.MoveMs);
             int pause = Individual(ref ind, niche.PauseMs);
-            return new WildIndividual(niche, habit, speed, move, pause, streamKey);
+            DielActivity diel = DrawDiel(form, niche, streamKey);
+            return new WildIndividual(niche, habit, diel, speed, move, pause, streamKey);
+        }
+
+        /// <summary>Weight of <paramref name="w"/> after the main-element modifier (shadow → nocturnal ×3, light → diurnal ×3).</summary>
+        /// <remarks>Pre: none. Post: &gt;= w.Weight. Side effects: none.</remarks>
+        public static long DielWeightFor(DielWeight w, Element mainElement)
+        {
+            bool boosted = (mainElement == Element.Shadow && w.Activity == DielActivity.Nocturnal) ||
+                (mainElement == Element.Light && w.Activity == DielActivity.Diurnal);
+            return boosted ? (long)w.Weight * DielElementMultiplier : w.Weight;
+        }
+
+        /// <summary>Draws a diel activity for <paramref name="form"/> in <paramref name="niche"/> on the individual's diel stream.</summary>
+        /// <remarks>
+        /// REQ: creature-ecology.md#晝夜活動性. Used by <see cref="Draw"/> and by the one-time save migration of individuals
+        /// that already have a niche.
+        /// Pre: form non-null with a mastery entry; niche non-null.
+        /// Post: one of niche.Diels, weighted by <see cref="DielWeightFor"/>; same inputs → same value; equals Draw(...).Diel
+        ///       whenever Draw picks this niche with the same streamKey.
+        /// Side effects: none. Throws ContractException in every build when niche has no diel weights (data error).
+        /// </remarks>
+        public static DielActivity DrawDiel(CreatureDef form, NicheDef niche, ulong streamKey)
+        {
+            Contract.Requires(form != null && niche != null, "form and niche are required");
+            if (niche.Diels.Count == 0)
+            {
+                throw new ContractException(new StringBuilder("niche ").Append(niche.Id)
+                    .Append(" has no diel_weights (").Append(form.Id).Append(')').ToString());
+            }
+
+            Element main = RunPlanner.MainElement(form);
+            long total = 0;
+            foreach (DielWeight w in niche.Diels)
+            {
+                total += DielWeightFor(w, main);
+            }
+
+            var rng = new Pcg32(streamKey, DielStream);
+            long pick = PickBelow(ref rng, total);
+            foreach (DielWeight w in niche.Diels)
+            {
+                long weight = DielWeightFor(w, main);
+                if (pick < weight)
+                {
+                    return w.Activity;
+                }
+
+                pick -= weight;
+            }
+
+            return niche.Diels[niche.Diels.Count - 1].Activity;
         }
 
         private static int Individual(ref Pcg32 rng, WanderDistribution d)
@@ -197,6 +263,19 @@ namespace Cosmimera.WorldGen
             foreach (HabitWeight h in niche.Habits)
             {
                 if (h.Habit == habit)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool Allows(NicheDef niche, DielActivity diel)
+        {
+            foreach (DielWeight w in niche.Diels)
+            {
+                if (w.Activity == diel)
                 {
                     return true;
                 }

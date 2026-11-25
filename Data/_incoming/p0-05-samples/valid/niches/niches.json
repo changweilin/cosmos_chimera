@@ -34,6 +34,10 @@
     "habit_weights": {
       "tolerant": 1
     },
+    "diel_weights": {
+      "diurnal": 1,
+      "nocturnal": 1
+    },
     "wander": {
       "mode": "bounded_random",
       "radius_mm": 5000,

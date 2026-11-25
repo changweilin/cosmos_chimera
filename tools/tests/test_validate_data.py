@@ -507,6 +507,23 @@ class CrossFileRules(unittest.TestCase):
         niches[0]["habit_weights"] = {"shy": 1}
         self.assertIn("schema", self.codes(self._with_valid({"niches/niches.json": json.dumps(niches)})))
 
+    def test_niche_diel_weights_rules(self):
+        # creature-ecology.md#晝夜活動性: required, non-empty, keys from the four diel activities, positive int weights.
+        base = json.loads((SAMPLES / "valid/niches/niches.json").read_text(encoding="utf-8"))
+        self.assertIn("diel_weights", base[0])
+        self.assertEqual(set(), self.codes(self._with_valid({"niches/niches.json": json.dumps(base)})))
+
+        def codes_with(mutate):
+            niches = json.loads(json.dumps(base))
+            mutate(niches[0])
+            return self.codes(self._with_valid({"niches/niches.json": json.dumps(niches)}))
+
+        self.assertIn("schema", codes_with(lambda n: n.pop("diel_weights")))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {"diurnal": 1, "dawn": 1})))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {})))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {"diurnal": 0})))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {"diurnal": -2})))
+
     def test_env_materials_multiple(self):
         findings = self._with_valid({"env-materials/extra.json": "{}"})
         self.assertIn("env_materials_multiple", self.codes(findings))

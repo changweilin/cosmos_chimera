@@ -155,6 +155,7 @@ namespace Cosmimera.GameData.Editor
         [JsonProperty("habitat_kinds", Required = Required.Always)] public List<string> HabitatKinds;
         // Key order is not meaningful; Write sorts by habit value so asset YAML does not churn.
         [JsonProperty("habit_weights", Required = Required.Always)] public Dictionary<string, int> HabitWeights;
+        [JsonProperty("diel_weights", Required = Required.Always)] public Dictionary<string, int> DielWeights;
         [JsonProperty("wander", Required = Required.Always)] public WanderDto Wander;
     }
 

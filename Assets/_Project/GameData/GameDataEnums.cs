@@ -82,6 +82,18 @@ namespace Cosmimera.GameData
         Tolerant = 0, Avoidant = 1, Aggressive = 2, Vigilant = 3, Territorial = 4, Dominant = 5,
     }
 
+    /// <summary>
+    /// Individual diel activity (晝夜活動性): the day phases in which a wild individual is on the map.
+    /// REQ: docs/design/creature-ecology.md#晝夜活動性 (closed enum).
+    /// </summary>
+    /// <remarks>
+    /// Pre: imported from diurnal|nocturnal|crepuscular|cathemeral. Post: stable serialized values. Side effects: none.
+    /// </remarks>
+    public enum DielActivity
+    {
+        Diurnal = 0, Nocturnal = 1, Crepuscular = 2, Cathemeral = 3,
+    }
+
     /// <summary>Idle wander pattern of a niche. REQ: docs/design/creature-ecology.md#四種遊蕩模式 (closed enum).</summary>
     /// <remarks>Pre: imported from shuttle|loop|bounded_random|unbounded_random. Post: stable values. Side effects: none.</remarks>
     public enum WanderMode

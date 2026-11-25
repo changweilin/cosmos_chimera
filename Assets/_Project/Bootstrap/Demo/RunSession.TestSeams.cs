@@ -79,6 +79,29 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: detached list. Side effects: allocates a snapshot.</remarks>
         internal IReadOnlyList<RunSpawn> SpawnsForTests => new List<RunSpawn>(_plan.Spawns).ToArray();
 
+        /// <summary>Turns diel hiding on or off (fixtures that fight fixed spawns at any time of day turn it off).</summary>
+        /// <remarks>Pre: none. Post: StepWildPresence runs iff true. Side effects: none until the next tick.</remarks>
+        internal bool WildPresenceEnabledForTests
+        {
+            get => _wildPresenceEnabled;
+            set => _wildPresenceEnabled = value;
+        }
+
+        /// <summary>Whether plan spawn <paramref name="spawnIndex"/> is on the map now (not gone, not hidden by its diel activity).</summary>
+        /// <remarks>Pre: Configure ran; spawnIndex indexes the plan. Post: none. Side effects: none.</remarks>
+        internal bool IsSpawnPresentForTests(int spawnIndex)
+        {
+            foreach (KeyValuePair<int, WildInfo> kv in _wild)
+            {
+                if (kv.Value.Spawn == spawnIndex && !kv.Value.Gone && !_encounter.Units[kv.Key].IsHidden)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Observes the landing direction.</summary>
         /// <remarks>Pre: Configure ran. Post: unit direction. Side effects: none.</remarks>
         internal float3 LandingDirectionForTests => _plan.LandingDirection;

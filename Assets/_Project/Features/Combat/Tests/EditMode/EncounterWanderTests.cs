@@ -80,7 +80,7 @@ namespace Cosmimera.Combat.Tests
         private (Encounter, EncounterUnit) Lone(NicheDef niche, Habit habit, ulong key)
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), 1);
-            var ind = new WildIndividual(niche, habit, TestWild.SpeedPermille, TestWild.MoveMs, TestWild.PauseMs, key);
+            var ind = new WildIndividual(niche, habit, DielActivity.Cathemeral, TestWild.SpeedPermille, TestWild.MoveMs, TestWild.PauseMs, key);
             EncounterUnit wild = e.AddWild(Creature("w", habit), null, AtMeters(0f), 10, ind);
             return (e, wild);
         }
@@ -93,10 +93,10 @@ namespace Cosmimera.Combat.Tests
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), 1);
             EncounterUnit bounded = e.AddWild(Creature("b", Habit.Tolerant), null, AtMeters(0f), 10,
-                new WildIndividual(TestWild.Niche(Habit.Tolerant, WanderMode.Loop, 17000), Habit.Tolerant,
+                new WildIndividual(TestWild.Niche(Habit.Tolerant, WanderMode.Loop, 17000), Habit.Tolerant, DielActivity.Cathemeral,
                     TestWild.SpeedPermille, TestWild.MoveMs, TestWild.PauseMs, 0));
             EncounterUnit free = e.AddWild(Creature("u", Habit.Tolerant), null, AtMeters(60f), 10,
-                new WildIndividual(TestWild.Niche(Habit.Tolerant, WanderMode.UnboundedRandom, 9000), Habit.Tolerant,
+                new WildIndividual(TestWild.Niche(Habit.Tolerant, WanderMode.UnboundedRandom, 9000), Habit.Tolerant, DielActivity.Cathemeral,
                     TestWild.SpeedPermille, TestWild.MoveMs, TestWild.PauseMs, 1));
             Assert.That(e.WanderRadiusM(bounded.Id), Is.EqualTo(17f).Within(1e-5f));
             Assert.That(e.WanderRadiusM(free.Id), Is.EqualTo(0f), "unbounded niches have no home range");

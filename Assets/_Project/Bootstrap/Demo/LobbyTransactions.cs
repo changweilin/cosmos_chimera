@@ -106,7 +106,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 WildIndividual ind = WildIndividual.Draw(evolvedDef, null,
                     WildIndividual.KeyFor(Fnv1a64(evolvedDef.Id), (ulong)instanceId));
-                candidate.SetSpecies(instanceId, result.Creature.SpeciesId, ind.Niche.Id, ind.Habit);
+                candidate.SetSpecies(instanceId, result.Creature.SpeciesId, ind.Niche.Id, ind.Habit, ind.Diel);
             }
             else
             {
@@ -123,14 +123,17 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>
-        /// One-time migration for legacy saves whose owned creatures have no drawn niche/habit yet.
-        /// REQ: docs/design/creature-ecology.md#戰鬥、障礙與重現性.
+        /// One-time migration for legacy saves whose owned creatures have no drawn niche/habit or diel activity yet.
+        /// REQ: docs/design/creature-ecology.md#戰鬥、障礙與重現性, #晝夜活動性.
         /// </summary>
         /// <remarks>
         /// Pre: live and defOf non-null; path non-empty.
-        /// Post: Committed with next == live (no disk write) when every owned creature already has ecology or lacks
-        ///       niche candidates; otherwise next has ecology drawn deterministically from each creature's InstanceId
-        ///       (no habitat filter) and persisted to path. WriteFailed leaves next == live and sets error.
+        /// Post: Committed with next == live (no disk write) when every owned creature already has ecology and diel, or
+        ///       lacks niche candidates; otherwise next has the missing part drawn deterministically from each creature's
+        ///       InstanceId (no habitat filter) and persisted to path: no ecology → niche, habit and diel; ecology without
+        ///       diel (formats 11–18) → diel only, from the kept niche, which is never redrawn. An individual whose kept
+        ///       niche its form no longer offers keeps Diel null (nothing to draw from). WriteFailed leaves next == live
+        ///       and sets error.
         /// Side effects: writes path only when at least one creature is migrated.
         /// </remarks>
         public static CommitStatus MigrateEcology(LobbySave live, Func<string, CreatureDef> defOf, string path,
@@ -143,7 +146,7 @@ namespace Cosmimera.Bootstrap.Demo
             LobbySave candidate = null;
             foreach (OwnedCreature o in live.Owned)
             {
-                if (o.HasEcology)
+                if (o.HasEcology && o.Diel.HasValue)
                 {
                     continue;
                 }
@@ -154,10 +157,34 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+                // Same key as the niche/habit migration, so an individual migrated in two steps gets the diel a one-step
+                // migration would have drawn.
+                ulong key = WildIndividual.KeyFor(0x4D494752UL, (ulong)o.InstanceId);
+                if (!o.HasEcology)
+                {
+                    candidate ??= live.Clone();
+                    WildIndividual ind = WildIndividual.Draw(def, null, key);
+                    candidate.SetEcology(o.InstanceId, ind.Niche.Id, ind.Habit, ind.Diel);
+                    continue;
+                }
+
+                NicheDef kept = null;
+                foreach (NicheCandidate c in def.Niches)
+                {
+                    if (c.Niche != null && c.Niche.Id == o.NicheId)
+                    {
+                        kept = c.Niche;
+                        break;
+                    }
+                }
+
+                if (kept == null)
+                {
+                    continue;
+                }
+
                 candidate ??= live.Clone();
-                WildIndividual ind = WildIndividual.Draw(def, null,
-                    WildIndividual.KeyFor(0x4D494752UL, (ulong)o.InstanceId));
-                candidate.SetEcology(o.InstanceId, ind.Niche.Id, ind.Habit);
+                candidate.SetEcology(o.InstanceId, o.NicheId, o.Habit, WildIndividual.DrawDiel(def, kept, key));
             }
 
             if (candidate == null)
@@ -258,9 +285,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             try
             {
-                foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit) in outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel)
+                         in outcome.Captured)
                 {
-                    candidate.Add(speciesId, vessel, exp, nicheId, habit);
+                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel);
                 }
 
                 hatched = ApplyHatchery(candidate, outcome.EggProgressPpm, hatch);

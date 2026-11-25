@@ -102,4 +102,4 @@
 ## 實作對照
 - 規則層：`WorldGen.SolarClock`（太陽方向與 `DayPhase`，整數正弦）、`WorldGen.WeatherField`（區域 × 地貌 × 時間 → 向量）、`WorldGen.WeatherDynamics`（向量 → 有效值、主導天氣、合成修正）、`WorldGen.WeatherService`（每場一個：快取、地表累積、查詢）、`WorldGen.WeatherControl`（召喚／驅散）；`WeatherKind` 增加 10 個異象；`WeatherPlanner` 退役；`WeatherField.GeneratorVersion` = 2（既有 seed 天氣序列全部改變）。
 - 表現層：`AtmosphereDriver` 的太陽依模擬時間放在 `SolarClock` 的角度；`LocalWeatherView` 吃有效值（粒子密度）而非單一 `WeatherKind`；`RunSession.IsNight`（影素材）改用 `SolarClock`。雷暴有效值驅動 `LightningView`（純表現、無傷害：雲內閃與枝狀落地閃電、1–4 次回擊、天空與環境光閃白；160 m 內的落雷依音速延遲震屏）；雨／雷越強天空與日光越暗（最多 −55 %）。規則層落雷見〈[落雷](#落雷)〉（落點表現改吃規則層後，遠方雲內閃仍為純表現）。
-- **未實作**：異象表「特殊效果」欄（持續傷害、引燃、鏽蝕、折射射程、龍捲漏斗、落雷、致盲、瘴氣隱蔽與中毒）、輻射塵的「未來時代聚落周邊」、晝夜活動性。異象目前只有屬性聯動、視野、衝刺與彈道偏移。
+- **未實作**：異象表「特殊效果」欄（持續傷害、引燃、鏽蝕、折射射程、龍捲漏斗、落雷、致盲、瘴氣隱蔽與中毒）、輻射塵的「未來時代聚落周邊」。異象目前只有屬性聯動、視野、衝刺與彈道偏移。

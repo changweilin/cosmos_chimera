@@ -589,6 +589,20 @@ namespace Cosmimera.GameData.Editor
                     }
                 }
 
+                if (n.Dto.DielWeights.Count == 0)
+                {
+                    errors.Add($"{n.Where}: diel_weights must not be empty");
+                }
+
+                foreach (KeyValuePair<string, int> dw in n.Dto.DielWeights)
+                {
+                    RequireEnum<DielActivity>(n.Where, "diel_weights key", dw.Key);
+                    if (dw.Value <= 0)
+                    {
+                        errors.Add($"{n.Where}: diel weight for '{dw.Key}' must be > 0");
+                    }
+                }
+
                 bool unbounded = n.Dto.Wander.Mode == "unbounded_random";
                 bool radiusOk = unbounded
                     ? n.Dto.Wander.RadiusMm == null && n.Dto.Wander.ExclusionRadiusMm > 0
@@ -883,6 +897,10 @@ namespace Cosmimera.GameData.Editor
                         d.Wander.RadiusMm ?? 0, d.Wander.ExclusionRadiusMm ?? 0, ToDistribution(d.Wander.SpeedPermille),
                         ToDistribution(d.Wander.MoveMs), ToDistribution(d.Wander.PauseMs),
                         d.TrophicTier, ParseEnum<TrophicGroup>(d.TrophicGroup));
+                    nicheDefs[d.Id].SetDiels(d.DielWeights
+                        .Select(kv => new DielWeight(ParseEnum<DielActivity>(kv.Key), kv.Value))
+                        .OrderBy(w => w.Activity)
+                        .ToList());
                 }
 
                 foreach (Sourced<MoveDto> m in moves)

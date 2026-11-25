@@ -1253,7 +1253,7 @@ namespace Cosmimera.Bootstrap.Demo
             WildIndividual ind = WildIndividual.Draw(bossDef, _habitatAt(_trial.Geometry.Anchor),
                 WildIndividual.KeyFor(_setup.Seed, TrialIndividualKeyBase - 1));
             _outcome.Captured.Add((plan.BossCreatureId, _vessel, _progression.XpThreshold(plan.Level),
-                ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant));
+                ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel));
             EncyclopediaCatalog.RecordOwned(_outcome.Codex, bossDef);
             _quest.OnCaptured();
             Toast(_copy.Ui("ui.trial.capture").Replace("{creature}", _copy.Name(plan.BossCreatureId)));

@@ -81,7 +81,7 @@ namespace Cosmimera.Combat.Tests
         private float3 Feet(float meters) => _planet.ToWorld(AtMeters(meters), 0f);
 
         private WildIndividual Individual(NicheDef niche, ulong key)
-            => new WildIndividual(niche, Habit.Aggressive, 300, 500, 500, key);
+            => new WildIndividual(niche, Habit.Aggressive, DielActivity.Cathemeral, 300, 500, 500, key);
 
         [Test]
         public void Standoff_units_do_not_aggro_by_territory_and_remain_interactable()

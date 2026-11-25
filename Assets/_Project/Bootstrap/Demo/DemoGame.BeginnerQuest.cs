@@ -162,7 +162,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (starter.Niches.Count > 0)
                 {
                     WildIndividual ind = WildIndividual.Draw(starter, null, WildIndividual.KeyFor(0x53545254UL, 1UL));
-                    _save.ChooseStarter(starter.LineId, starter.Id, starterExp, ind.Niche.Id, ind.Habit);
+                    _save.ChooseStarter(starter.LineId, starter.Id, starterExp, ind.Niche.Id, ind.Habit, ind.Diel);
                 }
                 else
                 {

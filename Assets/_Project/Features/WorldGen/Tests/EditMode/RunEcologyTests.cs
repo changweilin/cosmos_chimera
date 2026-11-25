@@ -72,6 +72,11 @@ namespace Cosmimera.WorldGen.Tests
             n.Set(id, new List<string>(habitats), new List<HabitWeight>(habits), mode, unbounded ? 0 : radiusMm,
                 unbounded ? radiusMm : 0, new WanderDistribution(300, 40, 50, 50, 900),
                 new WanderDistribution(5000, 1000, 1500, 500, 60000), new WanderDistribution(5000, 1200, 2000, 250, 60000));
+            n.SetDiels(new List<DielWeight>
+            {
+                new DielWeight(DielActivity.Diurnal, 2), new DielWeight(DielActivity.Nocturnal, 1),
+                new DielWeight(DielActivity.Cathemeral, 1),
+            });
             return n;
         }
 
@@ -179,9 +184,95 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => WildIndividual.Draw(_pool[3], "glacier", 1));
             Assert.Throws<ContractException>(() => WildIndividual.Draw(null, "forest", 1));
             Assert.Throws<ContractException>(() =>
-                _ = new WildIndividual(_forestOnly, Habit.Dominant, 300, 5000, 5000, 0), "habit outside the niche");
+                _ = new WildIndividual(_forestOnly, Habit.Dominant, DielActivity.Cathemeral, 300, 5000, 5000, 0), "habit outside the niche");
             Assert.Throws<ContractException>(() =>
-                _ = new WildIndividual(_forestOnly, Habit.Tolerant, 9999, 5000, 5000, 0), "mean outside the distribution");
+                _ = new WildIndividual(_forestOnly, Habit.Tolerant, DielActivity.Cathemeral, 9999, 5000, 5000, 0), "mean outside the distribution");
+        }
+
+        // REQ: creature-ecology.md#晝夜活動性 — the draw reads its own stream after niche, habit and means.
+        [Test]
+        public void Diel_is_drawn_from_the_niche_set_on_its_own_stream()
+        {
+            CreatureDef fire = Form("diel_fire", "diel_fire", CreatureStage.Adult, Element.Fire, new NicheCandidate(_shared, 1));
+            CreatureDef shadow = Form("diel_shadow", "diel_shadow", CreatureStage.Adult, Element.Shadow,
+                new NicheCandidate(_shared, 1));
+            for (ulong k = 0; k < 200; k++)
+            {
+                WildIndividual a = WildIndividual.Draw(fire, "forest", k);
+                WildIndividual b = WildIndividual.Draw(shadow, "forest", k);
+                Assert.That(a.Diel, Is.EqualTo(WildIndividual.Draw(fire, "forest", k).Diel), "deterministic");
+                Assert.That(a.Diel, Is.Not.EqualTo(DielActivity.Crepuscular), "outside the niche set never drawn");
+                // The element only reweights the diel draw, so everything drawn before it is untouched.
+                Assert.That((a.Niche, a.Habit, a.SpeedPermilleMean, a.MoveMsMean, a.PauseMsMean),
+                    Is.EqualTo((b.Niche, b.Habit, b.SpeedPermilleMean, b.MoveMsMean, b.PauseMsMean)));
+            }
+        }
+
+        [Test]
+        public void Shadow_triples_nocturnal_and_light_triples_diurnal()
+        {
+            // _shared: diurnal 2, nocturnal 1, cathemeral 1 → nocturnal 1/4 plain, 3/6 shadow; diurnal 2/4 plain, 6/8 light.
+            CreatureDef fire = Form("w_fire", "w_fire", CreatureStage.Adult, Element.Fire, new NicheCandidate(_shared, 1));
+            CreatureDef shadow = Form("w_shadow", "w_shadow", CreatureStage.Adult, Element.Shadow, new NicheCandidate(_shared, 1));
+            CreatureDef light = Form("w_light", "w_light", CreatureStage.Adult, Element.Light, new NicheCandidate(_shared, 1));
+            const int n = 4000;
+            int fireNight = 0, shadowNight = 0, fireDay = 0, lightDay = 0;
+            for (ulong k = 0; k < n; k++)
+            {
+                fireNight += WildIndividual.Draw(fire, "forest", k).Diel == DielActivity.Nocturnal ? 1 : 0;
+                fireDay += WildIndividual.Draw(fire, "forest", k).Diel == DielActivity.Diurnal ? 1 : 0;
+                shadowNight += WildIndividual.Draw(shadow, "forest", k).Diel == DielActivity.Nocturnal ? 1 : 0;
+                lightDay += WildIndividual.Draw(light, "forest", k).Diel == DielActivity.Diurnal ? 1 : 0;
+            }
+
+            Assert.That(fireNight / (float)n, Is.EqualTo(0.25f).Within(0.03f));
+            Assert.That(shadowNight / (float)n, Is.EqualTo(0.5f).Within(0.03f));
+            Assert.That(fireDay / (float)n, Is.EqualTo(0.5f).Within(0.03f));
+            Assert.That(lightDay / (float)n, Is.EqualTo(0.75f).Within(0.03f));
+            Assert.That(WildIndividual.DielWeightFor(new DielWeight(DielActivity.Nocturnal, 2), Element.Light), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Diel_fails_loudly_without_weights_and_rejects_values_outside_the_set()
+        {
+            NicheDef bare = ScriptableObject.CreateInstance<NicheDef>();
+            _created.Add(bare);
+            bare.SetId("niche_bare");
+            bare.Set("niche_bare", new List<string> { "forest" }, new List<HabitWeight> { new HabitWeight(Habit.Tolerant, 1) },
+                WanderMode.BoundedRandom, 9000, 0, new WanderDistribution(300, 0, 0, 50, 900),
+                new WanderDistribution(5000, 0, 0, 500, 60000), new WanderDistribution(5000, 0, 0, 250, 60000));
+            CreatureDef form = Form("bare", "bare", CreatureStage.Adult, Element.Fire, new NicheCandidate(bare, 1));
+            Assert.Throws<ContractException>(() => WildIndividual.Draw(form, "forest", 1), "no default diel");
+            Assert.Throws<ContractException>(() =>
+                _ = new WildIndividual(_forestOnly, Habit.Tolerant, DielActivity.Crepuscular, 300, 5000, 5000, 0));
+        }
+
+        // REQ: creature-ecology.md#晝夜活動性 — "defeat N" counts the whole run: the step is sized against every
+        // non-boss spawn of its element (hidden ones included; the player may wait for their phase), never against
+        // those active in one phase, and ecology (which draws the diel) leaves the quest untouched.
+        [Test]
+        public void DefeatWild_is_sized_against_the_whole_run_total()
+        {
+            for (ulong seed = 0; seed < 20; seed++)
+            {
+                RunPlan p = Ecology(seed);
+                foreach (RunQuestStep step in p.Quest)
+                {
+                    if (step.Kind != QuestStepKind.DefeatWild)
+                    {
+                        continue;
+                    }
+
+                    int total = 0;
+                    foreach (RunSpawn s in p.Spawns)
+                    {
+                        CreatureDef def = _pool.Find(c => c.Id == s.CreatureId);
+                        total += s.Role != SpawnRole.Boss && RunPlanner.MainElement(def) == step.Element ? 1 : 0;
+                    }
+
+                    Assert.That(total, Is.GreaterThanOrEqualTo(step.Count), $"seed {seed}");
+                }
+            }
         }
 
         [Test]
@@ -251,7 +342,7 @@ namespace Cosmimera.WorldGen.Tests
             ulong a = RunEcology.Hash(Ecology(12345));
             Assert.That(RunEcology.Hash(Ecology(12345)), Is.EqualTo(a));
             Assert.That(RunEcology.Hash(Ecology(12346)), Is.Not.EqualTo(a));
-            Assert.That(RunEcology.GeneratorVersion, Is.EqualTo(2));
+            Assert.That(RunEcology.GeneratorVersion, Is.EqualTo(3));
         }
 
         [Test]

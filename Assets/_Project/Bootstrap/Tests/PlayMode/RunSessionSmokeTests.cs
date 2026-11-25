@@ -209,18 +209,23 @@ namespace Cosmimera.Bootstrap.Tests
 
             // Teleport onto the nearest normal pack and press Focus, which provokes it whatever its habit (D0-E2:
             // tier-0 juveniles are timid). Nearest, because the character's motor rejects an up vector that turns > 90°
-            // in one step (a far teleport is not gameplay).
+            // in one step (a far teleport is not gameplay). Present only: outside its diel phase a wild is off the map
+            // (creature-ecology.md#晝夜活動性).
             float3 target = float3.zero;
             float best = -2f;
-            foreach (RunSpawn s in session.SpawnsForTests)
+            IReadOnlyList<RunSpawn> spawns = session.SpawnsForTests;
+            for (int i = 0; i < spawns.Count; i++)
             {
+                RunSpawn s = spawns[i];
                 float d = math.dot(s.Direction, session.LandingDirectionForTests);
-                if (s.Role == SpawnRole.Normal && d > best)
+                if (s.Role == SpawnRole.Normal && d > best && session.IsSpawnPresentForTests(i))
                 {
                     best = d;
                     target = s.Direction;
                 }
             }
+
+            Assert.That(best, Is.GreaterThan(-2f), "some normal wild is on the map");
 
             session.MovePlayerForTests(target);
             // REQ: combat.md (Q-C55) — in combat the character auto-follows the main, so a party left at the landing site

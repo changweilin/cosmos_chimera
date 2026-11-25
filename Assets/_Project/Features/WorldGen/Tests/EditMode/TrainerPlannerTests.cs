@@ -401,6 +401,7 @@ namespace Cosmimera.WorldGen.Tests
                 new WanderDistribution(300, 40, 50, 50, 900),
                 new WanderDistribution(5000, 1000, 1500, 500, 60000),
                 new WanderDistribution(5000, 1200, 2000, 250, 60000));
+            wideNiche.SetDiels(new List<DielWeight> { new DielWeight(DielActivity.Cathemeral, 1) });
 
             var ecoPool = new List<CreatureDef>(_pool.Count);
             for (int i = 0; i < _pool.Count; i++)

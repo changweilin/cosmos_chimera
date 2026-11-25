@@ -1273,6 +1273,53 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started + cooldown), "the weather-adjusted deadline permits a roll");
         }
 
+        // REQ: creature-ecology.md#晝夜活動性 — in a real session a wild leaves the map outside its active phase and comes
+        // back when the phase starts; boss and elite never leave.
+        [UnityTest]
+        public IEnumerator Wilds_outside_their_phase_leave_the_map_and_come_back()
+        {
+            Env env = LoadEnv();
+            var run = new Run();
+            yield return Launch(env, 2026, env.Progression.XpThreshold(env.Progression.StarterLevel), run, presence: true);
+            RunSession s = run.Session;
+            IReadOnlyList<RunSpawn> spawns = s.SpawnsForTests;
+            var watched = new List<int>();
+            for (int i = 0; i < spawns.Count; i++)
+            {
+                bool timed = spawns[i].Individual.Diel != DielActivity.Cathemeral;
+                if (spawns[i].Role != SpawnRole.Normal || spawns[i].ConfrontationId >= 0 || timed) watched.Add(i);
+            }
+
+            var seenPresent = new HashSet<int>();
+            var seenHidden = new HashSet<int>();
+            // One full planet day in 15 s steps; the session is disabled after Launch, so each step ticks it by hand
+            // (one tick also crosses the 500 ms presence cadence because the clock jumped).
+            for (long t = 0; t < SolarClock.DayLengthMs; t += 15_000)
+            {
+                s.AdvanceNowMsForTests(15_000);
+                Step(s);
+                foreach (int i in watched)
+                {
+                    (s.IsSpawnPresentForTests(i) ? seenPresent : seenHidden).Add(i);
+                }
+            }
+
+            int cycled = 0;
+            foreach (int i in watched)
+            {
+                if (spawns[i].Role == SpawnRole.Boss || spawns[i].Role == SpawnRole.Elite)
+                {
+                    Assert.That(seenHidden.Contains(i), Is.False, $"spawn {i} ({spawns[i].Role}) is always present");
+                }
+                else if (spawns[i].Role == SpawnRole.Normal && spawns[i].ConfrontationId < 0)
+                {
+                    cycled += seenHidden.Contains(i) && seenPresent.Contains(i) ? 1 : 0;
+                }
+            }
+
+            Assert.That(cycled, Is.GreaterThan(0), "some timed wild both left the map and came back within one day");
+        }
+
         [UnityTest]
         public IEnumerator Grass_hides_a_stationary_player_until_the_real_clump_is_destroyed()
         {
@@ -1438,7 +1485,8 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         private IEnumerator Launch(Env env, ulong seed, int startExp, Run run, ICreatureViewFactory views = null, int[] ids = null,
-            System.Action<RunOutcome> onEnd = null, bool keepEnabled = false, EnvMaterials envMaterials = null)
+            System.Action<RunOutcome> onEnd = null, bool keepEnabled = false, EnvMaterials envMaterials = null,
+            bool presence = false)
         {
             var party = new List<CreatureDef>();
             for (int i = 0; i < PartySize; i++)
@@ -1449,6 +1497,8 @@ namespace Cosmimera.Bootstrap.Tests
             var session = new GameObject("RunProgression").AddComponent<RunSession>();
             _live.Add(session.gameObject);
             run.Session = session;
+            // These fixtures fight fixed spawns at whatever phase the clock is in; diel hiding has its own test below.
+            session.WildPresenceEnabledForTests = presence;
             if (views != null)
             {
                 session.UseViewFactory(views);

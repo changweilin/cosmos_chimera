@@ -164,7 +164,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (s.Niches.Count > 0)
                 {
                     WildIndividual ind = WildIndividual.Draw(s, null, WildIndividual.KeyFor(0x53545254UL, 1UL));
-                    candidate.ChooseStarter(s.LineId, s.Id, exp, ind.Niche.Id, ind.Habit);
+                    candidate.ChooseStarter(s.LineId, s.Id, exp, ind.Niche.Id, ind.Habit, ind.Diel);
                 }
                 else
                 {
@@ -986,7 +986,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_outcome.Captured.Count > 0)
             {
                 string capBody = string.Empty;
-                foreach ((string speciesId, VesselKind vessel, int exp, _, _) in _outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, _, _, _) in _outcome.Captured)
                 {
                     capBody += $"· {_copy.Name(speciesId)} LV{_progression.LevelOf(exp)} ({_copy.Ui("ui.vessel." + VesselKey(vessel))})\n";
                 }

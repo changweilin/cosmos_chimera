@@ -72,13 +72,15 @@ namespace Cosmimera.Save
     /// Version 18 (crafting.md#製造擴充, lobby-meta.md#進度保存): root <c>gold</c> (currency), NG+ cosmetic
     /// overrides (<c>cosmetic_character_id</c>, <c>cosmetic_outfit_character_id</c>, <c>cosmetic_accessory_character_id</c>),
     /// and <c>cosmetic_favorites</c>; formats 1–17 load with 0 gold and empty cosmetic overrides/favorites.
+    /// Version 19 (creature-ecology.md#晝夜活動性): creature entries add <c>diel</c> (DielActivity + 1; 0 = not drawn);
+    /// formats 1–18 load with Diel null until drawn once per individual by the ecology migration.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 18;
+        public const int FormatVersion = 19;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -650,7 +652,7 @@ namespace Cosmimera.Save
                 int i = c._owned.FindIndex(o => o.InstanceId == v.InstanceId);
                 if (i < 0) { missingCreatures++; continue; }
                 OwnedCreature o = c._owned[i];
-                c._owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, v.Vessel, o.NicheId, o.Habit);
+                c._owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, v.Vessel, o.NicheId, o.Habit, o.Diel);
             }
 
             var covered = new HashSet<int> { 0 };
@@ -856,12 +858,13 @@ namespace Cosmimera.Save
         /// Post: StarterLine == lineId; the starter is owned with that exp and ecology, and is in the party.
         /// Side effects: mutates this save.
         /// </remarks>
-        public OwnedCreature ChooseStarter(string lineId, string speciesId, int exp, string nicheId, Habit habit)
+        public OwnedCreature ChooseStarter(string lineId, string speciesId, int exp, string nicheId, Habit habit,
+            DielActivity? diel = null)
         {
             Contract.Requires(StarterLine == null, "starter already chosen");
             Contract.Requires(!string.IsNullOrEmpty(lineId), "lineId must be non-empty");
             StarterLine = lineId;
-            return Add(speciesId, VesselKind.TalismanCard, exp, nicheId, habit);
+            return Add(speciesId, VesselKind.TalismanCard, exp, nicheId, habit, diel);
         }
 
         /// <summary>Adds a captured creature; it joins the party if there is room.</summary>
@@ -877,13 +880,14 @@ namespace Cosmimera.Save
 
         /// <summary>Adds a captured creature with its individual ecology; it joins the party if there is room.</summary>
         /// <remarks>
-        /// Pre: speciesId non-empty; vessel defined; exp &gt;= 0; habit is a defined Habit.
-        /// Post: one more owned creature with a fresh InstanceId, that exp, and that niche/habit; in Party iff Party had &lt; 6 before.
+        /// Pre: speciesId non-empty; vessel defined; exp &gt;= 0; habit is a defined Habit; diel null (not drawn) or defined.
+        /// Post: one more owned creature with a fresh InstanceId, that exp, and that niche/habit/diel; in Party iff Party had &lt; 6 before.
         ///       <see cref="InvalidOperationException"/> in every build, with the save unchanged, once instance ids are
         ///       exhausted.
         /// Side effects: mutates this save.
         /// </remarks>
-        public OwnedCreature Add(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit)
+        public OwnedCreature Add(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit,
+            DielActivity? diel = null)
         {
             // Checked before any mutation: incrementing first would overflow the cursor and write a save FromJson rejects
             // (SOL P2-12 R4).
@@ -892,7 +896,7 @@ namespace Cosmimera.Save
                 throw new InvalidOperationException("lobby save: creature instance ids are exhausted");
             }
 
-            var c = new OwnedCreature(_nextInstanceId, speciesId, vessel, exp, vessel, nicheId, habit);
+            var c = new OwnedCreature(_nextInstanceId, speciesId, vessel, exp, vessel, nicheId, habit, diel);
             _nextInstanceId++;
             _owned.Add(c);
             Codex.Record(CodexEvent.Capture, speciesId);
@@ -938,7 +942,7 @@ namespace Cosmimera.Save
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
             OwnedCreature o = _owned[i];
-            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, exp, o.VisualVessel, o.NicheId, o.Habit);
+            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, exp, o.VisualVessel, o.NicheId, o.Habit, o.Diel);
         }
 
         /// <summary>Replaces an owned creature's form after a successful lobby evolution.</summary>
@@ -959,32 +963,32 @@ namespace Cosmimera.Save
 
         /// <summary>Replaces an owned creature's form and redrawn ecology after a successful lobby evolution.</summary>
         /// <remarks>
-        /// Pre: instanceId owned; speciesId and nicheId non-empty; habit is a defined Habit.
-        /// Post: Get(instanceId) has the new SpeciesId, NicheId and Habit; id, vessel, visual vessel, exp, party membership and order unchanged.
+        /// Pre: instanceId owned; speciesId and nicheId non-empty; habit is a defined Habit; diel null or defined.
+        /// Post: Get(instanceId) has the new SpeciesId, NicheId, Habit and Diel; id, vessel, visual vessel, exp, party membership and order unchanged.
         /// Side effects: mutates this save.
         /// </remarks>
-        public void SetSpecies(int instanceId, string speciesId, string nicheId, Habit habit)
+        public void SetSpecies(int instanceId, string speciesId, string nicheId, Habit habit, DielActivity? diel = null)
         {
             Contract.Requires(!string.IsNullOrEmpty(speciesId), "speciesId must be non-empty");
             Contract.Requires(!string.IsNullOrEmpty(nicheId), "nicheId must be non-empty");
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
-            _owned[i] = _owned[i].WithSpecies(speciesId, nicheId, habit);
+            _owned[i] = _owned[i].WithSpecies(speciesId, nicheId, habit, diel);
             Codex.Record(CodexEvent.Capture, speciesId);
         }
 
         /// <summary>Assigns an owned creature's ecology (e.g. one-time legacy save migration).</summary>
         /// <remarks>
-        /// Pre: instanceId owned; nicheId non-empty; habit is a defined Habit.
-        /// Post: Get(instanceId).NicheId == nicheId and Habit == habit; all other fields unchanged.
+        /// Pre: instanceId owned; nicheId non-empty; habit is a defined Habit; diel null or defined.
+        /// Post: Get(instanceId).NicheId == nicheId, Habit == habit and Diel == diel; all other fields unchanged.
         /// Side effects: mutates this save.
         /// </remarks>
-        public void SetEcology(int instanceId, string nicheId, Habit habit)
+        public void SetEcology(int instanceId, string nicheId, Habit habit, DielActivity? diel = null)
         {
             Contract.Requires(!string.IsNullOrEmpty(nicheId), "nicheId must be non-empty");
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
-            _owned[i] = _owned[i].WithEcology(nicheId, habit);
+            _owned[i] = _owned[i].WithEcology(nicheId, habit, diel);
         }
 
         /// <summary>Replaces an owned creature's functional capture-item category without changing its appearance (Q-C13).</summary>
@@ -1012,7 +1016,7 @@ namespace Cosmimera.Save
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
             OwnedCreature o = _owned[i];
-            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, vessel, o.NicheId, o.Habit);
+            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, vessel, o.NicheId, o.Habit, o.Diel);
         }
 
         /// <summary>Owned creature by instance id.</summary>
@@ -1161,6 +1165,7 @@ namespace Cosmimera.Save
                     instance_id = o.InstanceId, species_id = o.SpeciesId, vessel = (int)o.Vessel,
                     visual_vessel = (int)o.VisualVessel, exp = o.Exp,
                     niche_id = o.NicheId ?? string.Empty, habit = (int)o.Habit,
+                    diel = o.Diel.HasValue ? (int)o.Diel.Value + 1 : 0,
                 };
             }
 
@@ -1234,8 +1239,15 @@ namespace Cosmimera.Save
                     habit = (Habit)c.habit;
                 }
 
+                DielActivity? diel = null;
+                if (dto.version >= 19 && c.diel != 0)
+                {
+                    Check(Enum.IsDefined(typeof(DielActivity), c.diel - 1), "creature entry has an undefined diel");
+                    diel = (DielActivity)(c.diel - 1);
+                }
+
                 save._owned.Add(new OwnedCreature(c.instance_id, c.species_id, vessel,
-                    Math.Min(exp, progression.MaxExp), visualVessel, nicheId, habit));
+                    Math.Min(exp, progression.MaxExp), visualVessel, nicheId, habit, diel));
             }
 
             // Party is the XP settlement roster, so a duplicate would be paid twice (SOL P2-12 R3). An owned roster always
@@ -1833,6 +1845,8 @@ namespace Cosmimera.Save
             public int exp;
             public string niche_id;
             public int habit;
+            // DielActivity + 1 so JsonUtility's default 0 reads as "not drawn" rather than Diurnal.
+            public int diel;
         }
 #pragma warning restore 0649, IDE1006
     }

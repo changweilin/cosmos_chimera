@@ -417,6 +417,10 @@ namespace Cosmimera.Combat
 
         internal bool Provoked { get; set; }
 
+        /// <summary>Wild only: off the map outside its diel activity (creature-ecology.md#晝夜活動性).</summary>
+        /// <remarks>Pre: none. Post: implies !Fielded. Side effects: none.</remarks>
+        public bool IsHidden { get; internal set; }
+
         /// <summary>Wild only: the individual's niche, habit and wander means (creature-ecology.md); null for player units.</summary>
         /// <remarks>Pre: none. Post: non-null for every Wild unit. Side effects: none.</remarks>
         public WildIndividual Individual { get; internal set; }
@@ -2283,7 +2287,62 @@ namespace Cosmimera.Combat
             EncounterUnit u = Get(unitId);
             Contract.Requires(u.Side == EncounterSide.Wild && !u.IsTrainerOwned, "only non-trainer wild units are restored");
             Contract.Requires(!u.Fielded, "unit is already in play");
+            Contract.Requires(!u.IsHidden, "a hidden unit comes back through ReturnHome");
             u.Fielded = true;
+        }
+
+        /// <summary>Whether a wild unit is fighting or about to (engaged, waiting for a slot, provoked, or a confrontation ally).</summary>
+        /// <remarks>
+        /// REQ: creature-ecology.md#晝夜活動性 — an individual in combat leaves only after the fight.
+        /// Pre: unitId indexes Units. Post: none. Side effects: none.
+        /// </remarks>
+        public bool IsInCombat(int unitId)
+        {
+            EncounterUnit u = Get(unitId);
+            return u.Engaged || u.WantsEngage || u.Provoked || u.IsConfrontationAlly;
+        }
+
+        /// <summary>Takes a wild unit off the map outside its active day phase.</summary>
+        /// <remarks>
+        /// REQ: creature-ecology.md#晝夜活動性.
+        /// Pre: unitId is a Fielded, not fainted, not trainer-owned, not boss Wild unit with !IsInCombat(unitId).
+        /// Post: !Fielded, IsHidden; idle wander restarts on return (route progress and HP kept).
+        /// Side effects: mutates the unit.
+        /// </remarks>
+        public void Hide(int unitId)
+        {
+            EncounterUnit u = Get(unitId);
+            Contract.Requires(u.Side == EncounterSide.Wild && !u.IsTrainerOwned && !u.IsBoss, "only plain wild units hide");
+            Contract.Requires(u.IsActive, "only an active unit hides");
+            Contract.Requires(!IsInCombat(unitId), "a fighting unit leaves only after the fight");
+            u.Fielded = false;
+            u.IsHidden = true;
+            u.HasWanderTarget = false;
+            u.WanderResumeMs = WanderUnscheduled;
+            u.Returning = false;
+        }
+
+        /// <summary>Puts a hidden wild unit back on the map at its home when its active phase starts.</summary>
+        /// <remarks>
+        /// REQ: creature-ecology.md#晝夜活動性 — it returns to its home range, not to where it hid.
+        /// Pre: unitId is a Wild unit with IsHidden.
+        /// Post: Fielded, !IsHidden, Position == Home, not engaged; next idle tick decides a new wander leg.
+        /// Side effects: mutates the unit.
+        /// </remarks>
+        public void ReturnHome(int unitId)
+        {
+            EncounterUnit u = Get(unitId);
+            Contract.Requires(u.Side == EncounterSide.Wild && u.IsHidden, "only a hidden wild unit returns");
+            u.IsHidden = false;
+            u.Fielded = true;
+            u.Engaged = false;
+            u.Provoked = false;
+            u.WantsEngage = false;
+            u.Position = u.Home;
+            u.Forward = Tangent(Up(u.Home), u.Forward);
+            u.HasWanderTarget = false;
+            u.WanderResumeMs = WanderUnscheduled;
+            u.Returning = false;
         }
 
         /// <summary>

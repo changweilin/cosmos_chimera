@@ -40,10 +40,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool Abandoned;
 
-        /// <summary>Captured (species id, vessel, cumulative XP = T(encounter level), niche id, habit) in capture order.</summary>
-        /// <remarks>Pre: none. Post: non-null; exp &gt;= 0. Side effects: none.</remarks>
-        public readonly List<(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit)> Captured =
-            new List<(string, VesselKind, int, string, Habit)>();
+        /// <summary>Captured (species id, vessel, cumulative XP = T(encounter level), niche id, habit, diel) in capture order.</summary>
+        /// <remarks>Pre: none. Post: non-null; exp &gt;= 0; diel null only when the form has no ecology. Side effects: none.</remarks>
+        public readonly List<(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel)> Captured =
+            new List<(string, VesselKind, int, string, Habit, DielActivity?)>();
 
         /// <summary>Cumulative XP of each party slot when the run ended (same order as RunSetup.Party).</summary>
         /// <remarks>Pre: none. Post: one entry per party slot, each &gt;= its starting value and &lt;= MaxExp. Side effects: none.</remarks>
@@ -1685,6 +1685,7 @@ namespace Cosmimera.Bootstrap.Demo
             // SOL P2-12 R3-02: a switch made by input since the last tick must count before this tick's region payout.
             RecordAppearances();
             UpdateRegion(player);
+            StepWildPresence();
             StepLobbyGatekeepers(player);
             StepMainWorldNpcs(player);
             StepStarRifts(player);
@@ -2631,7 +2632,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // A capture keeps its form, level and individual ecology (creature-ecology.md); it joins the reward roster only in the lobby.
                 WildIndividual ind = _encounter.Units[best].Individual;
                 _outcome.Captured.Add((creatureId, _vessel, _progression.XpThreshold(w.Level),
-                    ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant));
+                    ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel));
                 EncyclopediaCatalog.RecordOwned(_outcome.Codex, _encounter.Units[best].Def);
                 HashSet<int> battle = w.AppearedAtKnockout ?? new HashSet<int>();
                 Reward(XpSource.Capture, w.Level, false, battle);
@@ -3556,7 +3557,8 @@ namespace Cosmimera.Bootstrap.Demo
 
                 Transform t = view.Root;
                 bool wildGone = _wild.TryGetValue(u.Id, out WildInfo wi) && wi.Gone;
-                bool visible = (u.Fielded || (_wild.ContainsKey(u.Id) && !wildGone)) && !wildGone && !IsHiddenByTrial(u);
+                bool visible = (u.Fielded || (_wild.ContainsKey(u.Id) && !wildGone)) && !wildGone && !u.IsHidden &&
+                    !IsHiddenByTrial(u);
 
                 _objectPhysics?.SyncPusher(u.Id, visible && !u.Combatant.IsFainted, u.Position, u.CollisionRadiusM);
                 if (IsFleeing(u.Id))
@@ -4235,7 +4237,7 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (KeyValuePair<int, WildInfo> kv in _wild)
             {
                 EncounterUnit unit = _encounter.Units[kv.Key];
-                if (kv.Value.Gone || unit.Combatant.IsFainted)
+                if (kv.Value.Gone || unit.Combatant.IsFainted || unit.IsHidden)
                 {
                     continue;
                 }

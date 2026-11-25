@@ -20,7 +20,8 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 2;
+        // v3 (2026-11-25): every individual also draws its diel activity (own stream; earlier draws unchanged).
+        public const int GeneratorVersion = 3;
 
         /// <summary>Low-probability chance (%) for an eligible pair to form a wild confrontation.</summary>
         /// <remarks>Pre: none. Post: constant in 1..100. Side effects: none.</remarks>
@@ -108,6 +109,7 @@ namespace Cosmimera.WorldGen
                 h = Mix(h, s.Individual.Niche.Id);
                 h = Mix(h, ((ulong)(int)s.Individual.Habit << 48) ^ ((ulong)s.Individual.SpeedPermilleMean << 32) ^
                     ((ulong)s.Individual.MoveMsMean << 16) ^ (ulong)s.Individual.PauseMsMean);
+                h = Mix(h, (ulong)(int)s.Individual.Diel + 1);
                 h = Mix(h, (ulong)(s.ConfrontationId + 1));
                 h = Mix(h, (ulong)(s.ConfrontationSide + 1));
                 h = Mix(h, (ulong)s.ConfrontationOrder);

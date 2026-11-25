@@ -261,5 +261,33 @@ namespace Cosmimera.Save.Tests
             string badHabit = "{\"version\":" + LobbySave.FormatVersion + ",\"next_instance_id\":2,\"party\":[1],\"owned\":[{\"instance_id\":1,\"species_id\":\"a\",\"vessel\":1,\"visual_vessel\":1,\"exp\":10,\"niche_id\":\"niche_x\",\"habit\":99}]}";
             Assert.Throws<InvalidDataException>(() => Parse(badHabit));
         }
+
+        // REQ: creature-ecology.md#晝夜活動性 — a capture keeps its diel activity; format 19 stores it.
+        [Test]
+        public void Diel_round_trips_and_older_formats_load_it_as_not_drawn()
+        {
+            var s = new LobbySave();
+            s.Add("a", VesselKind.TalismanCard, 42, "niche_patrol_hunter", Habit.Territorial, DielActivity.Diurnal);
+            s.Add("b", VesselKind.TalismanCard, 42, "niche_patrol_hunter", Habit.Territorial);
+            LobbySave roundTrip = Parse(s.ToJson());
+            Assert.That(roundTrip.Get(1).Diel, Is.EqualTo(DielActivity.Diurnal), "Diurnal is 0: must not read as unset");
+            Assert.That(roundTrip.Get(2).Diel, Is.Null);
+
+            s.SetExp(1, 50);
+            s.SetVessel(1, VesselKind.MagicCube);
+            s.SetVisualVessel(1, VesselKind.GlassBead);
+            s.SetSpecies(1, "a_1");
+            Assert.That(s.Get(1).Diel, Is.EqualTo(DielActivity.Diurnal), "kept by every non-ecology change");
+            s.SetSpecies(1, "a_2", "niche_edge_browser", Habit.Avoidant, DielActivity.Nocturnal);
+            Assert.That(s.Get(1).Diel, Is.EqualTo(DielActivity.Nocturnal));
+
+            const string v18 = "{\"version\":18,\"next_instance_id\":2,\"party\":[1],\"owned\":[{\"instance_id\":1,\"species_id\":\"a\",\"vessel\":1,\"visual_vessel\":1,\"exp\":10,\"niche_id\":\"niche_x\",\"habit\":1,\"diel\":2}],\"codex\":[]}";
+            LobbySave legacy = Parse(v18);
+            Assert.That(legacy.Get(1).Diel, Is.Null, "formats before 19 never carry a diel");
+            Assert.That(legacy.Get(1).NicheId, Is.EqualTo("niche_x"));
+
+            string badDiel = "{\"version\":" + LobbySave.FormatVersion + ",\"next_instance_id\":2,\"party\":[1],\"owned\":[{\"instance_id\":1,\"species_id\":\"a\",\"vessel\":1,\"visual_vessel\":1,\"exp\":10,\"niche_id\":\"niche_x\",\"habit\":1,\"diel\":9}]}";
+            Assert.Throws<InvalidDataException>(() => Parse(badDiel));
+        }
     }
 }
