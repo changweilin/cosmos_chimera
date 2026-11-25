@@ -314,7 +314,11 @@ namespace Cosmimera.EditorTools
                 float mid = sclera.Average(p => p.x);
                 var l = sclera.Where(p => p.x < mid).ToArray();
                 var r = sclera.Where(p => p.x >= mid).ToArray();
-                var b = new Beast { Stripes = race == NpcRace.Lizardfolk || race == NpcRace.Dragonkin };
+                var b = new Beast
+                {
+                    Stripes = race == NpcRace.Lizardfolk || race == NpcRace.Dragonkin || race == NpcRace.Shrimpfolk ||
+                              race == NpcRace.Crabfolk || race == NpcRace.Mantid,
+                };
                 b.Eye[0] = Centre(l);
                 b.Eye[1] = Centre(r);
                 b.Origin = (b.Eye[0] + b.Eye[1]) * 0.5f;

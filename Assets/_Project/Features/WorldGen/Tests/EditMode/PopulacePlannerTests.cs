@@ -14,9 +14,9 @@ namespace Cosmimera.WorldGen.Tests
         // (PopulacePlanner v1).
         private const ulong SnapshotSeed12345V2 = 779921664237015050UL;
 
-        // TODO(first Unity run): v3 added ten races (Simian … Automaton) and the tech tier, so every draw moved. Pin the
-        // value Snapshot_seed_12345_is_pinned prints as "actual …" here; it fails loudly until then.
-        private const ulong SnapshotSeed12345V3 = 0UL;
+        // v3: ten more races (Simian … Automaton) and the era tech tier. Derived outside the Editor by running this
+        // fixture's Make(12345) against the compiled WorldGen (the same harness reproduces the v2 pin above).
+        private const ulong SnapshotSeed12345V3 = 8962639623588896654UL;
 
         private static readonly string[] PlanetTypes =
         {

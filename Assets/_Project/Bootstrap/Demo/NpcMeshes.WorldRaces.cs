@@ -1,0 +1,583 @@
+using Cosmimera.Core.Random;
+using Cosmimera.WorldGen;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Cosmimera.Bootstrap.Demo
+{
+    // The peoples of other cultures' tales, the sci-fi peoples and the robots (NpcRace 15–24): their heads, tails and the
+    // parts that stand off their bodies. REQ: docs/design/npc-world-races.md.
+    public static partial class NpcMeshes
+    {
+        // Snout lengths in head radii, spanning forge npc/beast_heads.json min..max for each head slot with a muzzle.
+        private const float SimianSnoutMin = 0.3f, SimianSnoutMax = 0.5f;
+        private const float OxSnoutMin = 0.55f, OxSnoutMax = 0.8f;
+        private const float HorseSnoutMin = 1f, HorseSnoutMax = 1.35f;
+
+        private static readonly int[] SimianFaces = { 0xE8B0A0, 0xD0584A, 0xC8A07A, 0x8A98B0 };
+        private static readonly int[] SimianEyes = { 0x5A3A1A, 0x8A5A1A, 0xB8862A, 0x3A2A1A };
+        private static readonly int[] TenguEyes = { 0xE8B030, 0xC83020, 0x1A1418 };
+        private static readonly int[] TenguBeaks = { 0x1A1A20, 0x3A3A40, 0x2A2226 };
+        private static readonly int[] BovineEyes = { 0x2A1A12, 0x3A2616, 0x1A1418 };
+        private static readonly int[] OxHorns = { 0xE8DCC0, 0x3A3430, 0xB8A890 };
+        private static readonly int[] ShellEyes = { 0x101012, 0x2A2A30, 0x3A2A1A };
+        private static readonly int[] StarbornEyes = { 0x0E0E14, 0x1A1A2E, 0x2A1A3A };
+        private static readonly int[] MantidEyes = { 0x6AD040, 0xD0A030, 0x40A0C8, 0xA040C0 };
+        private static readonly int[] AndroidEyes = { 0x40C8F0, 0x9AE8FF, 0xF06AC0, 0x7AF0A0 };
+        private static readonly int[] AndroidLights = { 0x40D8FF, 0x6AFFB0, 0xFF6AB8, 0xFFD040 };
+        private static readonly int[] AutomatonEyes = { 0x9FF0FF, 0xFF9A40, 0xFF4030, 0x9FFF9F };
+
+        // Brass clockwork, industrial heavy, sleek composite, scrap: plate, trim and visor of each chassis.
+        private static readonly int[][] ChassisTones =
+        {
+            new[] { 0xC89A40, 0x8A5A2A, 0x2A2018 },
+            new[] { 0xE0B030, 0x3A3A40, 0x1A1A20 },
+            new[] { 0xF0F2F4, 0x8A9AA8, 0x10202A },
+            new[] { 0x8A5A3A, 0x6A7068, 0x2A2420 },
+        };
+
+        private static bool Construct(NpcRace race) => race == NpcRace.Android || race == NpcRace.Automaton;
+
+        // Undead and machines neither carry nor give blood (characters.md 混血; npc-world-races.md 混血).
+        private static bool Bloodless(NpcRace race) => Undead(race) || Construct(race);
+
+        /// <summary>Which chassis an automaton is built on (0 brass, 1 industrial, 2 sleek, 3 scrap).</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-world-races.md (機械人機殼). Own stream, so the chassis never shifts another draw; the era of
+        /// the resident's clothes is preferred ×3. Pre: none. Post: in [0, 3]; deterministic per spec. Side effects: none.
+        /// </remarks>
+        internal static int ChassisOf(in NpcSpec spec)
+        {
+            int favoured = spec.Era switch
+            {
+                ArchEra.Steampunk => 0,
+                ArchEra.Industrial => 1,
+                ArchEra.Future => 2,
+                ArchEra.Wasteland => 3,
+                _ => -1,
+            };
+            var rng = new Pcg32(Salt ^ spec.Seed, 0x43484153ul);
+            int total = favoured >= 0 ? 6 : 4;
+            int roll = (int)rng.NextUInt((uint)total);
+            for (int i = 0; i < 4; i++)
+            {
+                roll -= i == favoured ? 3 : 1;
+                if (roll < 0)
+                {
+                    return i;
+                }
+            }
+
+            return 3;
+        }
+
+        // First draw of the head stream after HeadStream for the muzzled head slots, so the UMA recipe (UmaSampleOf)
+        // replays the same length the procedural head draws.
+        private static float WorldSnout(NpcRace race, ref Pcg32 hv)
+        {
+            float t = hv.NextFloat();
+            return race switch
+            {
+                NpcRace.Simian => math.lerp(SimianSnoutMin, SimianSnoutMax, t),
+                NpcRace.Oxhead => math.lerp(OxSnoutMin, OxSnoutMax, t),
+                NpcRace.Horseface => math.lerp(HorseSnoutMin, HorseSnoutMax, t),
+                _ => 0f,
+            };
+        }
+
+        private static bool Muzzled(NpcRace race) => race == NpcRace.Simian || race == NpcRace.Oxhead || race == NpcRace.Horseface;
+
+        // The second head-stream draw of a simian: the bare face's colour, which its head slot's muzzle material takes.
+        private static Color SimianFace(ref Pcg32 hv) => Pick(SimianFaces, ref hv);
+
+        private static void WorldHead(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 c, float hr, in HeadShape hs,
+            float earSide, float ear, Color skin, ref Pcg32 hv, ref Color eye, ref bool lit, ref bool eyes, ref float eyeSize,
+            ref float eyeX, ref float eyeY, ref float eyeZ)
+        {
+            float3 muzzle = c + new float3(0f, -0.2f * hr, 0.6f * hr);
+            float snout = Muzzled(spec.Race) ? WorldSnout(spec.Race, ref hv) : 0f;
+            switch (spec.Race)
+            {
+                case NpcRace.Simian:
+                {
+                    Color face = SimianFace(ref hv);
+                    // Muzzle and the bare face around the eyes are the head slot's (forge npc_beast_head.py).
+                    Mark(b, glow, false);
+                    b.Tube(muzzle, muzzle + new float3(0f, -0.05f * hr, snout * hr), 0.42f * hr, 0.3f * hr, face, Shade(face, 0.92f), 7);
+                    b.Ball(c + new float3(0f, 0.08f * hr, 0.55f * hr), new float3(0.62f, 0.38f, 0.4f) * hr, face, 7, 4);
+                    Mark(b, glow, true);
+                    // Round ears set low and wide, the first thing that tells a monkey from a dog-headed man.
+                    float size = math.lerp(0.8f, 1.2f, hv.NextFloat()) * ear;
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        b.Ball(c + new float3(s * 0.95f, 0.02f, -0.05f) * hr, new float3(0.12f, 0.26f * size, 0.22f * size) * hr, Shade(face, 0.95f), 6, 4);
+                    }
+
+                    if (hv.NextUInt(3) == 0)
+                    {
+                        // Cheek ruffs: the swept whiskers of the old troop leaders.
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            b.Panel(c + new float3(s * 0.7f, -0.1f, 0.3f) * hr, c + new float3(s * 0.75f, -0.45f, 0.1f) * hr,
+                                c + new float3(s * 1.15f, -0.35f, -0.1f) * hr, Shade(skin, 1.1f));
+                        }
+                    }
+
+                    if (hv.NextUInt(5) < 2)
+                    {
+                        b.Panel(c + new float3(-0.15f, 0.9f, 0.2f) * hr, c + new float3(0.15f, 0.9f, 0.2f) * hr,
+                            c + new float3(0f, 1.3f, -0.15f) * hr, Shade(skin, 0.9f));
+                    }
+
+                    eye = Pick(SimianEyes, ref hv);
+                    eyeY = 0.12f;
+                    break;
+                }
+                case NpcRace.Tengu:
+                {
+                    if (hv.NextUInt(5) < 3)
+                    {
+                        // Crow line: a black hooked or straight beak.
+                        Beak(b, muzzle, hr, Pick(TenguBeaks, ref hv), hv.NextUInt(2) == 0 ? 1u : 0u);
+                    }
+                    else
+                    {
+                        // Long-nosed line: the nose is the face's red, long and straight.
+                        float len = math.lerp(0.8f, 1.3f, hv.NextFloat());
+                        float3 root = c + new float3(0f, -0.05f, 0.8f) * hr;
+                        b.Tube(root, root + new float3(0f, -0.08f * hr, len * hr), 0.16f * hr, 0.09f * hr, Shade(skin, 1.02f), Shade(skin, 0.95f), 6);
+                        b.Ball(root + new float3(0f, -0.08f * hr, len * hr), new float3(0.09f * hr), Shade(skin, 0.95f), 5, 3);
+                    }
+
+                    if (hv.NextUInt(2) == 0)
+                    {
+                        Crest(b, c, hr, Shade(skin, 0.85f), hv.NextUInt(4));
+                    }
+
+                    eye = Pick(TenguEyes, ref hv);
+                    eyeX = 0.5f;
+                    eyeZ = 0.7f;
+                    eyeSize = 0.14f;
+                    break;
+                }
+                case NpcRace.Oxhead:
+                {
+                    Color pale = Shade(skin, BeastPale);
+                    Mark(b, glow, false);
+                    b.Tube(muzzle, muzzle + new float3(0f, -0.1f * hr, snout * hr), 0.55f * hr, 0.42f * hr, skin, pale, 7);
+                    b.Ball(muzzle + new float3(0f, -0.1f * hr, snout * hr), new float3(0.42f, 0.3f, 0.12f) * hr, Shade(pale, 0.9f), 6, 4);
+                    Mark(b, glow, true);
+                    Color horn = Pick(OxHorns, ref hv);
+                    uint style = hv.NextUInt(3);
+                    float size = math.lerp(0.8f, 1.3f, hv.NextFloat());
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 a = c + new float3(s * 0.6f, 0.65f, 0.05f) * hr;
+                        float3 mid = style switch
+                        {
+                            0 => a + new float3(s * 0.55f, 0.2f, 0f) * hr * size,
+                            1 => a + new float3(s * 0.45f, 0.05f, 0.25f) * hr * size,
+                            _ => a + new float3(s * 0.8f, 0f, -0.05f) * hr * size,
+                        };
+                        float3 tip = style switch
+                        {
+                            0 => mid + new float3(-s * 0.05f, 0.5f, 0.1f) * hr * size,
+                            1 => mid + new float3(-s * 0.1f, 0.15f, 0.4f) * hr * size,
+                            _ => mid + new float3(s * 0.4f, 0.15f, 0f) * hr * size,
+                        };
+                        b.Lock(a, mid, tip, c, 0.22f * hr, 0.22f * hr, horn, Shade(horn, 0.75f), 5, 7, 0.6f);
+                        // Ears stick out sideways under the horns.
+                        b.Tube(c + new float3(s * 0.8f, 0.35f, -0.05f) * hr, c + new float3(s * 1.25f, 0.3f, 0f) * hr, 0.14f * hr, 0.05f * hr,
+                            skin, Shade(skin, 0.85f), 4);
+                    }
+
+                    if (hv.NextUInt(3) == 0)
+                    {
+                        b.Hoop(muzzle + new float3(0f, -0.3f * hr, (snout + 0.05f) * hr), 0.16f * hr, 0.03f * hr, look.Metal);
+                    }
+
+                    eye = Pick(BovineEyes, ref hv);
+                    eyeX = 0.6f;
+                    eyeZ = 0.62f;
+                    eyeY = 0.15f;
+                    break;
+                }
+                case NpcRace.Horseface:
+                {
+                    Mark(b, glow, false);
+                    b.Tube(muzzle, muzzle + new float3(0f, -0.2f * hr, snout * hr), 0.45f * hr, 0.3f * hr, skin, Shade(skin, 0.9f), 7);
+                    b.Ball(muzzle + new float3(0f, -0.25f * hr, snout * hr), new float3(0.3f, 0.22f, 0.12f) * hr, Hex(0x2A2226), 6, 3);
+                    Mark(b, glow, true);
+                    float earSize = math.lerp(0.8f, 1.2f, hv.NextFloat());
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 root = c + new float3(s * 0.4f, 0.8f, -0.05f) * hr;
+                        b.Tube(root, root + new float3(s * 0.08f, 0.55f * earSize, 0.08f) * hr, 0.15f * hr, 0.02f, skin, Shade(skin, 0.8f), 4);
+                    }
+
+                    // The mane runs from the crown down the back of the neck in the hair's colour.
+                    int tufts = 5 + (int)hv.NextUInt(4);
+                    for (int i = 0; i < tufts; i++)
+                    {
+                        float k = i / (float)(tufts - 1);
+                        float3 root = c + new float3(0f, (0.9f - 1.3f * k) * hr, (0.1f - 0.85f * k) * hr);
+                        b.Panel(root + new float3(-0.08f * hr, 0f, 0.1f * hr), root + new float3(0.08f * hr, 0f, -0.1f * hr),
+                            root + new float3((i & 1) == 0 ? -0.3f * hr : 0.3f * hr, 0.1f * hr, -0.45f * hr), Shade(look.Hair, 1f - 0.04f * (i & 1)));
+                    }
+
+                    if (hv.NextUInt(4) == 0)
+                    {
+                        b.Slab(c + new float3(0f, 0.55f, 0.75f) * hr, muzzle + new float3(0f, 0.2f * hr, snout * 0.6f * hr), 0.18f * hr, 0.04f * hr,
+                            Hex(0xF0ECE4));
+                    }
+
+                    eye = Pick(BovineEyes, ref hv);
+                    eyeX = 0.62f;
+                    eyeZ = 0.6f;
+                    eyeY = 0.25f;
+                    break;
+                }
+                case NpcRace.Shrimpfolk:
+                {
+                    // Rostrum: the saw-edged spike forward over the face; feelers sweep back past the shoulders.
+                    float rostrum = math.lerp(0.5f, 1f, hv.NextFloat());
+                    float3 brow = c + new float3(0f, 0.55f, 0.75f) * hr;
+                    b.Tube(brow, brow + new float3(0f, 0.12f, rostrum) * hr, 0.12f * hr, 0.01f, Shade(skin, 1.05f), Shade(skin, 0.8f), 4);
+                    if (hv.NextUInt(3) == 0)
+                    {
+                        for (int i = 1; i <= 3; i++)
+                        {
+                            float3 at = brow + new float3(0f, 0.12f, rostrum) * hr * (i / 4f);
+                            b.Panel(at, at + new float3(0f, 0f, 0.1f * hr), at + new float3(0f, 0.12f * hr, -0.02f * hr), Shade(skin, 0.9f));
+                        }
+                    }
+
+                    float reach = math.lerp(1.6f, 2.6f, hv.NextFloat()), sweep = math.lerp(0.2f, 0.7f, hv.NextFloat());
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        for (int k = 0; k < 2; k++)
+                        {
+                            float3 root = c + new float3(s * (0.2f + 0.15f * k), 0.45f, 0.8f) * hr;
+                            float3 bend = root + new float3(s * 0.4f, 0.6f - 0.3f * k, 0.3f) * hr;
+                            float3 tip = bend + new float3(s * (0.3f + 0.2f * k), -0.2f * k, -reach * (sweep + 0.3f * k)) * hr;
+                            b.Lock(root, bend, tip, c, 0.05f * hr, 0.05f * hr, Shade(skin, 0.95f), Shade(skin, 0.7f), 3, 6);
+                        }
+                    }
+
+                    eye = Pick(ShellEyes, ref hv);
+                    eyeX = 0.55f;
+                    eyeY = 0.35f;
+                    eyeZ = 0.7f;
+                    eyeSize = 0.16f;
+                    break;
+                }
+                case NpcRace.Crabfolk:
+                {
+                    // Eyes ride on stalks above the brow, so the head's own eyes are not drawn.
+                    float stalk = math.lerp(0.3f, 0.55f, hv.NextFloat());
+                    Color tone = Pick(ShellEyes, ref hv);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 root = c + new float3(s * 0.35f, 0.6f, 0.55f) * hr;
+                        float3 top = root + new float3(s * 0.1f, stalk, 0.1f) * hr;
+                        b.Tube(root, top, 0.08f * hr, 0.06f * hr, skin, Shade(skin, 0.9f), 5);
+                        b.Ball(top, new float3(0.13f * hr), tone, 6, 4);
+                    }
+
+                    // Mouthparts: a fringe of small plates under the face.
+                    for (int i = -2; i <= 2; i++)
+                    {
+                        float3 at = c + new float3(i * 0.12f, -0.45f, 0f) * hr;
+                        at.z = c.z + hs.Front(i * 0.12f, -0.45f) * hr;
+                        b.Panel(at, at + new float3(0.06f * hr, 0f, 0f), at + new float3(0.03f * hr, -0.2f * hr, 0.04f * hr), Shade(skin, 0.8f));
+                    }
+
+                    eye = tone;
+                    eyes = false;
+                    break;
+                }
+                case NpcRace.Starborn:
+                {
+                    // Pinhole ears instead of shells; the cranium itself is the face mean (FaceMean).
+                    if (hv.NextUInt(2) == 0)
+                    {
+                        int lights = 3 + (int)hv.NextUInt(3);
+                        Mark(b, glow, false);
+                        for (int i = 0; i < lights; i++)
+                        {
+                            float x = (i - (lights - 1) * 0.5f) * 0.16f, y = 0.55f + 0.08f * math.abs(i - (lights - 1) * 0.5f);
+                            glow.Ball(c + new float3(x, y, hs.Front(x, y) + 0.01f) * hr, new float3(0.045f * hr), Shade(look.Accent, 1.25f), 5, 3);
+                        }
+
+                        Mark(b, glow, true);
+                    }
+
+                    eye = Pick(StarbornEyes, ref hv);
+                    eyeSize = 0.2f;
+                    eyeX = 0.42f;
+                    break;
+                }
+                case NpcRace.Mantid:
+                {
+                    float wide = math.lerp(0.9f, 1.2f, hv.NextFloat());
+                    float jaw = math.lerp(0.25f, 0.45f, hv.NextFloat());
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 root = c + new float3(s * 0.3f, -0.45f, 0.65f) * hr;
+                        b.Lock(root, root + new float3(s * 0.12f, -0.1f, 0.2f) * hr, root + new float3(-s * 0.1f, -0.2f, 0.2f + jaw) * hr, c,
+                            0.08f * hr, 0.08f * hr, Shade(skin, 0.85f), Shade(skin, 0.6f), 4, 5);
+                    }
+
+                    float feel = math.lerp(1.2f, 2f, hv.NextFloat());
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 root = c + new float3(s * 0.2f, 0.75f, 0.55f) * hr;
+                        b.Lock(root, root + new float3(s * 0.3f, 0.6f, 0.2f) * hr, root + new float3(s * 0.6f, 0.4f + 0.3f * feel, -0.5f * feel) * hr, c,
+                            0.04f * hr, 0.04f * hr, Shade(skin, 0.9f), Shade(skin, 0.7f), 3, 6);
+                    }
+
+                    eye = Pick(MantidEyes, ref hv);
+                    lit = true;
+                    eyeX = 0.7f * wide;
+                    eyeY = 0.25f;
+                    eyeZ = 0.55f;
+                    eyeSize = 0.26f;
+                    break;
+                }
+                case NpcRace.Android:
+                {
+                    Mark(b, glow, false);
+                    Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f * ear);
+                    Mark(b, glow, true);
+                    // Seams are drawn on the skin like a zombie's stitches; a temple light marks the machine.
+                    Color seam = Shade(skin, 0.6f);
+                    if (hv.NextUInt(2) == 0)
+                    {
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            b.Slab(c + new float3(s * 0.75f, -0.1f, hs.Front(0.75f, -0.1f) + 0.01f) * hr,
+                                c + new float3(s * 0.35f, -0.7f, hs.Front(0.35f, -0.7f) + 0.01f) * hr, 0.02f * hr, 0.02f * hr, seam);
+                        }
+                    }
+                    else
+                    {
+                        float s = hv.NextUInt(2) == 0 ? -1f : 1f;
+                        b.Slab(c + new float3(s * 0.2f, 0.7f, hs.Front(0.2f, 0.7f) + 0.01f) * hr,
+                            c + new float3(s * 0.6f, -0.3f, hs.Front(0.6f, -0.3f) + 0.01f) * hr, 0.02f * hr, 0.02f * hr, seam);
+                    }
+
+                    Color light = Pick(AndroidLights, ref hv);
+                    int side = hv.NextUInt(2) == 0 ? -1 : 1;
+                    glow.Ball(c + new float3(side * 0.9f * hs.Width(0.2f), 0.2f, 0.2f) * hr, new float3(0.06f, 0.12f, 0.12f) * hr, light, 6, 3);
+                    if (hv.NextUInt(5) == 0)
+                    {
+                        // One cheek panel left open: the metal under the skin.
+                        b.Ball(c + new float3(-side * 0.45f, -0.25f, hs.Front(0.45f, -0.25f) - 0.02f) * hr, new float3(0.2f, 0.16f, 0.05f) * hr,
+                            look.Metal, 6, 3);
+                    }
+
+                    eye = Pick(AndroidEyes, ref hv);
+                    lit = true;
+                    break;
+                }
+                case NpcRace.Automaton:
+                {
+                    int chassis = ChassisOf(spec);
+                    int[] tones = ChassisTones[chassis];
+                    Color plate = Hex(tones[0]), trim = Hex(tones[1]), visor = Hex(tones[2]);
+                    float tall = math.lerp(0.9f, 1.15f, hv.NextFloat());
+                    switch (chassis)
+                    {
+                        case 0:
+                            // Clockwork: a round brass dome with a single lens.
+                            b.Ball(c, new float3(0.95f, 0.95f * tall, 0.95f) * hr, plate, 10, 6);
+                            b.Hoop(c + new float3(0f, 0.05f * hr, 0f), 0.97f * hr, 0.06f * hr, trim);
+                            b.Tube(c + new float3(0f, 0.95f * tall, 0f) * hr, c + new float3(0f, 1.25f * tall, 0f) * hr, 0.1f * hr, 0.06f * hr, trim, trim, 5);
+                            break;
+                        case 1:
+                            // Industrial: a squared helm with a slot visor and warning stripes.
+                            b.Ellipsoid(c, new float3(0.95f, 0f, 0f) * hr, new float3(0f, 0.9f * tall, 0f) * hr, new float3(0f, 0f, 0.95f) * hr, plate, 4, 3);
+                            b.Slab(c + new float3(-0.6f, 0.05f, 0.85f) * hr, c + new float3(0.6f, 0.05f, 0.85f) * hr, 0.2f * hr, 0.1f * hr, visor);
+                            b.Slab(c + new float3(-0.5f, 0.8f * tall, 0.3f) * hr, c + new float3(0.5f, 0.8f * tall, 0.3f) * hr, 0.12f * hr, 0.08f * hr, trim);
+                            break;
+                        case 2:
+                            // Sleek: an egg with a wraparound light band.
+                            b.Ball(c + new float3(0f, 0.08f * hr, 0f), new float3(0.85f, 1.05f * tall, 0.92f) * hr, plate, 12, 7);
+                            break;
+                        default:
+                            // Scrap: patched plates and a bent antenna.
+                            b.Ellipsoid(c, new float3(0.9f, 0f, 0.1f) * hr, new float3(0f, 0.85f * tall, 0f) * hr, new float3(-0.1f, 0f, 0.9f) * hr, plate, 6, 4);
+                            b.Ball(c + new float3(0.4f, 0.3f, 0.6f) * hr, new float3(0.4f, 0.35f, 0.3f) * hr, trim, 5, 3);
+                            float3 root = c + new float3(-0.5f, 0.75f * tall, -0.1f) * hr;
+                            b.Lock(root, root + new float3(-0.1f, 0.6f, 0f) * hr, root + new float3(0.25f, 0.9f, -0.2f) * hr, c,
+                                0.04f * hr, 0.04f * hr, trim, trim, 3, 5);
+                            break;
+                    }
+
+                    eye = Pick(AutomatonEyes, ref hv);
+                    lit = true;
+                    if (chassis == 2)
+                    {
+                        // The band is the eye.
+                        glow.Hoop(c + new float3(0f, 0.12f * hr, 0f), 0.93f * hr, 0.07f * hr, eye);
+                        eyes = false;
+                    }
+                    else if (chassis == 0)
+                    {
+                        eyeX = 0f;
+                        eyeSize = 0.2f;
+                    }
+
+                    eyeZ = 0.92f;
+                    break;
+                }
+            }
+        }
+
+        private static void WorldTail(Fig b, in NpcSpec spec, in Rig r, in Look look, float3 from)
+        {
+            switch (spec.Race)
+            {
+                case NpcRace.Simian:
+                {
+                    // A long tail that hangs, then curls up at the tip: the monkey from across a market.
+                    float3 a = from + new float3(0.02f * r.H, -0.18f * r.H, -0.12f * r.H);
+                    float3 m = a + new float3(0.06f * r.H, -0.12f * r.H, -0.14f * r.H);
+                    float3 e = m + new float3(0.03f * r.H, 0.14f * r.H, -0.06f * r.H);
+                    b.Lock(from, a, m, from + new float3(1f, 0f, 0f), r.ArmR * 0.5f, r.ArmR * 0.5f, look.Skin, Shade(look.Skin, 0.9f), 5, 7, 0.6f);
+                    b.Lock(m, m + (m - a) * 0.3f, e, from + new float3(1f, 0f, 0f), r.ArmR * 0.4f, r.ArmR * 0.4f, Shade(look.Skin, 0.9f),
+                        Shade(look.Skin, 0.85f), 4, 6);
+                    break;
+                }
+                case NpcRace.Oxhead:
+                case NpcRace.Horseface:
+                {
+                    bool horse = spec.Race == NpcRace.Horseface;
+                    float3 tip = from + new float3(0f, -(horse ? 0.3f : 0.34f) * r.H, -(horse ? 0.12f : 0.07f) * r.H);
+                    if (horse)
+                    {
+                        // A horse's tail is hair from the root down, in the mane's colour.
+                        b.Lock(from, from + new float3(0f, -0.05f * r.H, -0.1f * r.H), tip, from + new float3(1f, 0f, 0f), r.LegR * 0.9f, r.LegR * 0.6f,
+                            look.Hair, Shade(look.Hair, 0.85f), 5, 7);
+                    }
+                    else
+                    {
+                        b.Tube(from, tip, r.ArmR * 0.3f, r.ArmR * 0.2f, look.Skin, look.Skin, 4);
+                        b.Ball(tip, new float3(r.ArmR * 0.6f, r.ArmR * 1.1f, r.ArmR * 0.6f), Shade(look.Hair, 0.8f), 5, 4);
+                    }
+
+                    break;
+                }
+                case NpcRace.Shrimpfolk:
+                {
+                    // Telson and uropods: a fan of five plates below the back segments.
+                    float3 hub = from + new float3(0f, -0.12f * r.H, -0.1f * r.H);
+                    b.Tube(from, hub, r.LegR * 0.8f, r.LegR * 0.5f, look.Skin, Shade(look.Skin, 0.9f), 6);
+                    for (int i = -2; i <= 2; i++)
+                    {
+                        float3 tip = hub + new float3(i * 0.05f * r.H, -0.1f * r.H + math.abs(i) * 0.015f * r.H, -0.08f * r.H);
+                        b.Panel(hub + new float3(-0.02f * r.H, 0f, 0f), hub + new float3(0.02f * r.H, 0f, 0f), tip, Shade(look.Skin, 1f - 0.05f * math.abs(i)));
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        private static void WorldBody(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look)
+        {
+            var pv = new Pcg32(Salt ^ spec.Seed, 0x574F524Cul);
+            float3 back = r.Chest + new float3(0f, -0.03f * r.H, -r.TrunkZ);
+            switch (spec.Race)
+            {
+                case NpcRace.Shrimpfolk:
+                    Ride(b, glow, RideBody);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float3 at = math.lerp(back + new float3(0f, 0.04f * r.H, 0f), r.Hip + new float3(0f, 0f, -r.TrunkZ * 0.9f), i / 4f);
+                        b.Ball(at, new float3(r.TrunkX * 0.85f, 0.025f * r.H, r.TrunkZ * 0.45f), Shade(look.Skin, (i & 1) == 0 ? 1f : 0.9f), 7, 3, 0f);
+                    }
+
+                    Ride(b, glow, RideFree);
+                    break;
+                case NpcRace.Crabfolk:
+                {
+                    float wide = math.lerp(1f, 1.3f, pv.NextFloat());
+                    Color shell = Shade(look.Skin, 1.05f);
+                    Ride(b, glow, RideBody);
+                    b.Ball(back + new float3(0f, 0.04f * r.H, -0.02f * r.H), new float3(r.TrunkX * 1.15f * wide, 0.12f * r.H, r.TrunkZ * 0.9f), shell, 10, 5, 0f);
+                    if (pv.NextUInt(3) == 0)
+                    {
+                        for (int i = -1; i <= 1; i++)
+                        {
+                            float3 at = back + new float3(i * r.TrunkX * 0.5f, 0.1f * r.H, -r.TrunkZ * 0.6f);
+                            b.Tube(at, at + new float3(0f, 0.03f * r.H, -0.03f * r.H), 0.012f * r.H, 0.002f, shell, Shade(shell, 0.8f), 4);
+                        }
+                    }
+
+                    Ride(b, glow, RideFree);
+                    // One great pincer, on the right two times in three, the other hand a small one.
+                    int big = pv.NextUInt(3) == 0 ? -1 : 1;
+                    float size = math.lerp(0.8f, 1.2f, pv.NextFloat());
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 hand = s < 0 ? r.HandL : r.HandR, elbow = s < 0 ? r.ElbowL : r.ElbowR;
+                        float3 along = math.normalizesafe(hand - elbow, new float3(0f, -1f, 0f));
+                        float k = (s == big ? 0.11f * size : 0.06f) * r.H;
+                        float3 palm = hand + along * (0.4f * k);
+                        b.Ball(palm, new float3(0.45f * k, 0.6f * k, 0.45f * k), shell, 7, 4);
+                        b.Lock(palm, palm + along * (0.6f * k) + new float3(0f, 0f, 0.2f * k), palm + along * (1.1f * k), palm + new float3(1f, 0f, 0f),
+                            0.28f * k, 0.28f * k, shell, Shade(shell, 0.7f), 4, 5);
+                        b.Lock(palm, palm + along * (0.5f * k) + new float3(0f, 0f, -0.25f * k), palm + along * (0.9f * k), palm + new float3(1f, 0f, 0f),
+                            0.2f * k, 0.2f * k, shell, Shade(shell, 0.7f), 4, 5);
+                    }
+
+                    break;
+                }
+                case NpcRace.Mantid:
+                    // Folded forearm blades: the silhouette of a mantis without a second pair of arms.
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
+                        float3 outer = new float3(s * r.ForeR * 0.6f, 0f, -r.ForeR * 0.4f);
+                        float3 a = math.lerp(elbow, hand, 0.1f) + outer, e = math.lerp(elbow, hand, 0.95f) + outer;
+                        b.Panel(a, e, math.lerp(a, e, 0.35f) + new float3(s * 0.03f * r.H, 0.01f * r.H, -0.05f * r.H), Shade(look.Skin, 0.85f));
+                    }
+
+                    break;
+                case NpcRace.Automaton:
+                {
+                    int[] tones = ChassisTones[ChassisOf(spec)];
+                    Color plate = Hex(tones[0]), trim = Hex(tones[1]);
+                    Ride(b, glow, RideBody);
+                    b.Ball(r.Chest + new float3(0f, -0.02f * r.H, r.TrunkZ * 0.15f), new float3(r.TrunkX * 1.05f, 0.1f * r.H, r.TrunkZ * 1.05f), plate, 8, 4);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR;
+                        b.Ball(shoulder + new float3(0f, 0.015f * r.H, 0f), new float3(r.ArmR * 1.9f, r.ArmR * 1.2f, r.ArmR * 1.7f), trim, 7, 4, 0f);
+                    }
+
+                    Ride(b, glow, RideFree);
+                    // Joints read as ball bearings at elbows and knees.
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        b.Ball(s < 0 ? r.ElbowL : r.ElbowR, new float3(r.ElbowRad * 1.35f), trim, 6, 4);
+                        b.Leg = s;
+                        b.Ball(s < 0 ? r.KneeL : r.KneeR, new float3(r.KneeRad * 1.35f), trim, 6, 4);
+                        b.Leg = 0;
+                    }
+
+                    if (ChassisOf(spec) == 0)
+                    {
+                        // The winding key in the back of a clockwork body.
+                        float3 key = back + new float3(0f, 0f, -0.03f * r.H);
+                        b.Tube(back, key, 0.01f * r.H, 0.01f * r.H, trim, trim, 4);
+                        b.Panel(key + new float3(-0.05f * r.H, 0f, 0f), key + new float3(0.05f * r.H, 0f, 0f), key + new float3(0f, 0.04f * r.H, 0f), plate);
+                    }
+
+                    break;
+                }
+            }
+        }
+    }
+}

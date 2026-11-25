@@ -308,7 +308,8 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(b.Snout + b.Ruff, Is.EqualTo(0f), spec.Race.ToString());
                         continue;
                     }
-                    bool snouted = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Lizardfolk || spec.Race == NpcRace.Dragonkin;
+                    bool snouted = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Lizardfolk || spec.Race == NpcRace.Dragonkin ||
+                                   spec.Race == NpcRace.Simian || spec.Race == NpcRace.Oxhead || spec.Race == NpcRace.Horseface;
                     if (!snouted)
                         Assert.That(b.Snout, Is.EqualTo(0f), spec.Race.ToString());
                     else
@@ -385,6 +386,11 @@ namespace Cosmimera.Bootstrap.Tests
                     if (spec.Race == NpcRace.Skeleton)
                     {
                         Assert.That(m.Any, Is.False, "a skull carries no skin marks");
+                        continue;
+                    }
+                    if (spec.Race == NpcRace.Android || spec.Race == NpcRace.Automaton)
+                    {
+                        Assert.That(m.Any, Is.False, "a machine's skin carries no organic marks");
                         continue;
                     }
                     if (NpcMeshes.UmaRecipeOf(spec).HeadSlot != null)
@@ -475,7 +481,7 @@ namespace Cosmimera.Bootstrap.Tests
                 meanIris.Add(mean);
                 var types = eyes.GroupBy(e => e.Type).OrderByDescending(g => g.Count()).ToList();
                 commonest.Add(types[0].Key);
-                if (race != NpcRace.Human && race != NpcRace.Dwarf && race != NpcRace.Skeleton)
+                if (race != NpcRace.Human && race != NpcRace.Dwarf && race != NpcRace.Skeleton && race != NpcRace.Automaton)
                 {
                     Assert.That(types.Count, Is.GreaterThanOrEqualTo(2), $"{race}: eye types");
                 }

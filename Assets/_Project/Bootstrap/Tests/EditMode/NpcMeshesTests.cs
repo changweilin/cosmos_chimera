@@ -393,7 +393,8 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Assert.That(h.BloodShare(i), Is.GreaterThanOrEqualTo(1f / 16f - 1e-5f));
                     Assert.That(i == 0 || h.BloodShare(i) <= h.BloodShare(i - 1), Is.True, "strongest line first");
-                    Assert.That(h.BloodRace(i), Is.Not.EqualTo(NpcRace.Human).And.Not.EqualTo(NpcRace.Zombie).And.Not.EqualTo(NpcRace.Skeleton));
+                    Assert.That(h.BloodRace(i), Is.Not.EqualTo(NpcRace.Human).And.Not.EqualTo(NpcRace.Zombie).And.Not.EqualTo(NpcRace.Skeleton)
+                        .And.Not.EqualTo(NpcRace.Android).And.Not.EqualTo(NpcRace.Automaton), "machines give no blood");
                     Assert.That(races.Add(h.BloodRace(i)), Is.True, "each blood line once");
                 }
 

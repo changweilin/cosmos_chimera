@@ -36,7 +36,7 @@ namespace Cosmimera.EditorTools
             {
                 foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
                 {
-                    if (race == NpcRace.Skeleton)
+                    if (race == NpcRace.Skeleton || race == NpcRace.Automaton)
                         continue;
                     foreach (NpcSex sex in new[] { NpcSex.Male, NpcSex.Female })
                     {
