@@ -321,15 +321,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>How an era shifts the age and health its settlements average.</summary>
         /// <remarks>
         /// REQ: characters.md#路人-npc (年齡、健康依時代).
-        /// Pre: defined era. Post: a valid temper; Ancient reads as neutral. Side effects: none.
+        /// Pre: defined era. Post: a valid temper; Ancient reads as neutral; tech tier 1 for Industrial and Steampunk, 2 for
+        /// Future and Wasteland (a wasteland is what spacefarers left behind), 0 otherwise. Side effects: none.
         /// </remarks>
         public static PopulaceTemper TemperFor(ArchEra era) => era switch
         {
             ArchEra.Primal => new PopulaceTemper(-40, -40),
             ArchEra.Mercantile => new PopulaceTemper(10, 20),
-            ArchEra.Industrial => new PopulaceTemper(0, -30),
-            ArchEra.Future => new PopulaceTemper(40, 80),
-            ArchEra.Wasteland => new PopulaceTemper(-60, -150),
+            ArchEra.Industrial => new PopulaceTemper(0, -30, 1),
+            ArchEra.Steampunk => new PopulaceTemper(0, 0, 1),
+            ArchEra.Future => new PopulaceTemper(40, 80, 2),
+            ArchEra.Wasteland => new PopulaceTemper(-60, -150, 2),
             _ => new PopulaceTemper(0, 0),
         };
 
@@ -444,7 +446,7 @@ namespace Cosmimera.Bootstrap.Demo
             var rng = new Pcg32(Salt ^ seed, 0x484552ul);
             NpcHeritage h = NpcHeritage.Pure;
             int blood = Lines(MixedBloodOdds, ref rng);
-            if (Undead(race))
+            if (Bloodless(race))
             {
                 blood = 0;
             }
@@ -538,13 +540,13 @@ namespace Cosmimera.Bootstrap.Demo
             uint open = 0;
             for (int r = 0; r < RaceCount; r++)
             {
-                open += taken[r] || Undead((NpcRace)r) ? 0u : 1u;
+                open += taken[r] || Bloodless((NpcRace)r) ? 0u : 1u;
             }
 
             uint pick = rng.NextUInt(open);
             for (int r = 0; r < RaceCount; r++)
             {
-                if (taken[r] || Undead((NpcRace)r))
+                if (taken[r] || Bloodless((NpcRace)r))
                 {
                     continue;
                 }
@@ -710,6 +712,17 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Vampire => new Traits { HeightM = 1.84f, Head = 0.97f, LegShare = 0.62f, Shoulder = 0.12f, Bulk = 0.88f, Arm = 1.02f, Fat = 0.1f },
             NpcRace.Angel => new Traits { HeightM = 1.86f, Head = 0.97f, LegShare = 0.62f, Shoulder = 0.125f, Bulk = 0.95f, Arm = 1f, Fat = 0.16f },
             NpcRace.Demon => new Traits { HeightM = 1.92f, Head = 1f, LegShare = 0.6f, Shoulder = 0.14f, Bulk = 1.1f, Arm = 1.05f, Fat = 0.17f },
+            // REQ: npc-world-races.md (體格與外觀). Furred also covers shell, chitin, a hairless cranium and a machine.
+            NpcRace.Simian => new Traits { HeightM = 1.58f, Head = 1.05f, LegShare = 0.54f, Shoulder = 0.13f, Bulk = 0.95f, Arm = 1.2f, Hunch = 0.12f, Furred = true, Fat = 0.14f },
+            NpcRace.Tengu => new Traits { HeightM = 1.78f, Head = 1f, LegShare = 0.6f, Shoulder = 0.12f, Bulk = 0.88f, Arm = 1.02f, Furred = true, Fat = 0.12f },
+            NpcRace.Oxhead => new Traits { HeightM = 2.02f, Head = 1.1f, LegShare = 0.56f, Shoulder = 0.17f, Bulk = 1.4f, Arm = 1.08f, Hunch = 0.08f, Furred = true, Fat = 0.22f },
+            NpcRace.Horseface => new Traits { HeightM = 1.98f, Head = 1.12f, LegShare = 0.62f, Shoulder = 0.14f, Bulk = 1.15f, Arm = 1.05f, Hunch = 0.06f, Furred = true, Fat = 0.16f },
+            NpcRace.Shrimpfolk => new Traits { HeightM = 1.6f, Head = 1f, LegShare = 0.58f, Shoulder = 0.115f, Bulk = 0.82f, Arm = 1.05f, Hunch = 0.18f, Furred = true, Fat = 0.1f },
+            NpcRace.Crabfolk => new Traits { HeightM = 1.78f, Head = 0.95f, LegShare = 0.54f, Shoulder = 0.19f, Bulk = 1.35f, Arm = 1.1f, Hunch = 0.05f, Furred = true, Fat = 0.18f },
+            NpcRace.Starborn => new Traits { HeightM = 1.7f, Head = 1.25f, LegShare = 0.6f, Shoulder = 0.11f, Bulk = 0.78f, Arm = 1.05f, Furred = true, Fat = 0.1f },
+            NpcRace.Mantid => new Traits { HeightM = 1.9f, Head = 0.95f, LegShare = 0.62f, Shoulder = 0.115f, Bulk = 0.78f, Arm = 1.12f, Hunch = 0.22f, Furred = true, Fat = 0.08f },
+            NpcRace.Android => new Traits { HeightM = 1.76f, Head = 1f, LegShare = 0.6f, Shoulder = 0.125f, Bulk = 1f, Arm = 1f, Fat = 0.18f },
+            NpcRace.Automaton => new Traits { HeightM = 1.82f, Head = 1.05f, LegShare = 0.58f, Shoulder = 0.16f, Bulk = 1.25f, Arm = 1.05f, Furred = true, Fat = 0.15f },
             _ => new Traits { HeightM = 1.72f, Head = 1f, LegShare = 0.6f, Shoulder = 0.125f, Bulk = 1f, Arm = 1f, Fat = 0.22f },
         };
 
@@ -765,9 +778,20 @@ namespace Cosmimera.Bootstrap.Demo
             new[] { 0xE6E0E4, 0xD8D4E0, 0xC9C0CC },
             new[] { 0xF8E8D8, 0xF0D8C0, 0xE0B890, 0xB88A60 },
             new[] { 0xB83A3A, 0x7A3A8A, 0x3A3A5A, 0xC96A3A },
+            new[] { 0xB8863C, 0x8A4A26, 0x8A8478, 0xE8E0D0, 0x3A2A20 },   // Simian fur: gold, red-brown, grey, snow, black
+            new[] { 0x2A2A30, 0x3A3438, 0xC8402E, 0xB8402E },              // Tengu: crow black, or the long-nosed red face
+            new[] { 0x3A2A20, 0x6A4A30, 0xE8E0D0, 0x1A1A1E, 0x8A5A3A },   // Oxhead hide
+            new[] { 0x8A5A3A, 0x3A2A20, 0xC8C0B8, 0x6A6A70, 0xB89A6A },   // Horseface coat: bay, black, grey, dun
+            new[] { 0xF0B8A0, 0xE0704A, 0x9AB0C0, 0x8A9A5A },              // Shrimpfolk shell
+            new[] { 0xC8402E, 0x4A6A8A, 0x6A5A3A, 0xE07A30 },              // Crabfolk shell
+            new[] { 0xC0C8CC, 0xA8B8D0, 0xB8A8C8, 0x9AB8A8 },              // Starborn
+            new[] { 0x6A9A40, 0x8A7A40, 0x3A8A7A, 0x6A4A7A },              // Mantid chitin
+            new[] { 0xF2D2B6, 0xE0B08A, 0x9A6541, 0xF4F0EC, 0xD8E4F0 },   // Android synthetic skin, porcelain and pale blue
+            new[] { 0x5A5E66, 0x7A7E86, 0x4A4038, 0x8A8E96 },              // Automaton frame metal
         };
 
         private static readonly int[] HairTones = { 0x2A2018, 0x4A2E1C, 0x7A4A26, 0xB8863C, 0xE0C070, 0xC8553A, 0x1A1A20 };
+        private static readonly int[] SyntheticHair = { 0xE8E8F0, 0x6AD8E8, 0xF0A0C8 };
 
         // Per region: three wardrobes of (cloth, second cloth, accent), taken from the roofs, walls and trim of the
         // same region's buildings so a crowd belongs to its street.
@@ -865,7 +889,7 @@ namespace Cosmimera.Bootstrap.Demo
                     hair = Retint(Hex(DyeTones[rng.NextUInt((uint)DyeTones.Length)]), culture.HueShift, culture.SatScale, 0f);
                 }
 
-                bool ageless = spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel || spec.Race == NpcRace.Demon;
+                bool ageless = Ageless(spec.Race);
                 float grey = ageless ? 0f : math.smoothstep(0.5f, 0.82f, spec.Age01);
                 l.Hair = Color.Lerp(hair, Hex(0xD8D6D0), grey);
 
@@ -955,7 +979,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float ill = 1f - math.smoothstep(0.2f, 0.65f, spec.Health01);
                 l.Stoop = (ageless ? 0f : 0.2f * old) + 0.22f * ill;
                 l.Cane = !l.Child && (spec.Health01 < 0.35f || (old > 0.5f && spec.Health01 < 0.6f));
-                l.Bandaged = spec.Health01 < 0.45f && spec.Race != NpcRace.Skeleton;
+                l.Bandaged = spec.Health01 < 0.45f && spec.Race != NpcRace.Skeleton && spec.Race != NpcRace.Automaton;
                 return l;
             }
         }
@@ -968,6 +992,10 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Demon => Hex(0x1A1A20),
             NpcRace.Goblin => Hex(0x2A2018),
             NpcRace.Zombie => Color.Lerp(Hex(HairTones[hairPick]), Hex(0x6A6A60), 0.5f),
+            // Synthetic fibre: platinum, cyan and pink as often as the natural tones.
+            NpcRace.Android => rng.NextUInt(2) == 0 ? Hex(HairTones[hairPick]) : Pick(SyntheticHair, ref rng),
+            // A horse's mane runs darker than the coat: black, or one of the darker natural tones.
+            NpcRace.Horseface => rng.NextUInt(2) == 0 ? Hex(0x1A1A20) : Hex(HairTones[hairPick % 3]),
             _ => Hex(HairTones[hairPick]),
         };
 
@@ -1148,6 +1176,9 @@ namespace Cosmimera.Bootstrap.Demo
             new[] { 1.5f, 2f, 1f, 1f, 0.3f, 0.3f, 0.3f, 0.5f, 0.3f }, // Vampire
             new[] { 1f, 2f, 1f, 1f, 0.1f, 1f, 0.1f, 0.5f, 2.5f },     // Angel
             new[] { 1f, 1.5f, 1f, 1.5f, 1f, 1f, 2f, 1f, 1f },         // Demon
+            null, null, null, null, null, null, null, null,           // Simian … Mantid (no hair)
+            new[] { 1.5f, 1.5f, 1.5f, 1.5f, 0.5f, 0.3f, 0.5f, 0.5f, 0.5f }, // Android: neat, factory-groomed cuts
+            null,                                                     // Automaton
         };
 
         private static int PickHair(in NpcSpec spec, in Culture culture, float grey, ref Pcg32 rng)
@@ -1267,7 +1298,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float fBelly = math.clamp(1f + (female ? 1.8f : 2.6f) * fatDev - 0.03f * m, 0.8f, 1.65f);
                 float fPosture = math.clamp(-0.015f * m, -0.04f, 0.03f);
                 hip *= math.clamp(1f + (female ? 1f : 0.5f) * fatDev, 0.9f, 1.25f);
-                bool ageless = spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel || spec.Race == NpcRace.Demon;
+                bool ageless = Ageless(spec.Race);
                 float frail = ageless ? 0f : math.smoothstep(0.7f, 0.98f, spec.Age01);
                 // Long illness takes the flesh off the limbs before it takes the colour from the skin.
                 float wasting = 0.2f * (1f - math.smoothstep(0.25f, 0.7f, spec.Health01)) + 0.1f * frail;
@@ -1380,7 +1411,8 @@ namespace Cosmimera.Bootstrap.Demo
                 // Digitigrade races stand on a longer foot; everyone gets a wedge that reads as a shoe from above.
                 float len = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Avian || spec.Race == NpcRace.Lizardfolk ||
                             spec.Race == NpcRace.Dragonkin ? 2.6f : 2f;
-                Color footTone = spec.Race == NpcRace.Avian ? Hex(0xE0A83A) : dark;
+                Color footTone = spec.Race == NpcRace.Avian ? Hex(0xE0A83A)
+                    : spec.Race == NpcRace.Oxhead || spec.Race == NpcRace.Horseface ? Hex(0x2A2420) : dark;
                 b.Leg = 2 * s;
                 b.Ball(new float3(ankle.x, foot * 0.55f, ankle.z + foot * (len - 1.2f) * 0.5f),
                     new float3(foot * 0.95f, foot * 0.6f, foot * len * 0.6f), footTone, 7, 4, -0.5f);
@@ -1432,6 +1464,7 @@ namespace Cosmimera.Bootstrap.Demo
             Tail(b, spec, r, look);
             Wings(b, glow, spec, r, look);
             Ride(b, glow, RideFree);
+            WorldBody(b, glow, spec, r, look);
         }
 
         // A hand at the end of the forearm: a palm, four fingers and a thumb, or claws for the races that have them.
@@ -1445,12 +1478,14 @@ namespace Cosmimera.Bootstrap.Demo
             float3 palm = math.normalizesafe(math.cross(along, across)) * s;
             bool skeleton = spec.Race == NpcRace.Skeleton;
             bool clawed = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Lizardfolk || spec.Race == NpcRace.Dragonkin ||
-                          spec.Race == NpcRace.Demon || spec.Race == NpcRace.Avian;
+                          spec.Race == NpcRace.Demon || spec.Race == NpcRace.Avian || spec.Race == NpcRace.Mantid ||
+                          spec.Race == NpcRace.Tengu;
             // Avian hands keep three long fingers and a thumb, like the wing hand they came from.
             int fingers = spec.Race == NpcRace.Avian ? 3 : 4;
             float curl = hanging ? 0.35f : 0.85f;
             float thick = skeleton ? 0.16f : spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Orc ? 0.27f : 0.22f;
-            Color nail = spec.Race == NpcRace.Avian ? Hex(0x3A3028) : spec.Race == NpcRace.Werewolf ? Hex(0x2A2420) : Shade(look.Bone, 0.9f);
+            Color nail = spec.Race == NpcRace.Avian || spec.Race == NpcRace.Tengu ? Hex(0x3A3028) : spec.Race == NpcRace.Werewolf ? Hex(0x2A2420)
+                : spec.Race == NpcRace.Automaton ? look.Metal : Shade(look.Bone, 0.9f);
             Color knuckle = Shade(skin, 0.92f);
 
             float3 palmC = wrist + along * (0.5f * u);
@@ -1646,6 +1681,9 @@ namespace Cosmimera.Bootstrap.Demo
 
                     break;
                 }
+                default:
+                    WorldTail(b, spec, r, look, from);
+                    break;
             }
         }
 
@@ -1656,6 +1694,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 case NpcRace.Angel:
                 case NpcRace.Avian:
+                case NpcRace.Tengu:
                 {
                     // Folded as a resting bird holds them: the arm rises to a wrist above the shoulder, flight feathers
                     // hang from it in overlapping rows, coverts lie over their roots and a leading edge of down rounds the
@@ -1807,7 +1846,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         // ---- head ----------------------------------------------------------------------------------------------
 
-        private static bool Ageless(NpcRace race) => race == NpcRace.Vampire || race == NpcRace.Angel || race == NpcRace.Demon;
+        // Machines and the star-born do not show their years (npc-world-races.md).
+        private static bool Ageless(NpcRace race) => race == NpcRace.Vampire || race == NpcRace.Angel || race == NpcRace.Demon ||
+                                                      race == NpcRace.Starborn || race == NpcRace.Android || race == NpcRace.Automaton;
 
         // The head's own stream up to the race's draws: face, ear growth and the default iris. Head and the UMA recipe
         // (BeastHeadOf) both start here, so the recipe's snout and ruff are the ones the procedural head draws.
@@ -1863,6 +1904,10 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 // Bone is a cranium plus a separate jaw (drawn below), not a fleshed face shape.
                 b.Ball(c, new float3(0.92f * f.SkullW, f.SkullH, 0.97f * f.SkullD) * hr, skin, 14, 8);
+            }
+            else if (spec.Race == NpcRace.Automaton)
+            {
+                // A machine's head is its chassis helm (WorldHead), not a fleshed face shape.
             }
             else
             {
@@ -2245,6 +2290,19 @@ namespace Cosmimera.Bootstrap.Demo
                     Mark(b, glow, true);
                     eye = Pick(AngelIris, ref hv);
                     break;
+                case NpcRace.Simian:
+                case NpcRace.Tengu:
+                case NpcRace.Oxhead:
+                case NpcRace.Horseface:
+                case NpcRace.Shrimpfolk:
+                case NpcRace.Crabfolk:
+                case NpcRace.Starborn:
+                case NpcRace.Mantid:
+                case NpcRace.Android:
+                case NpcRace.Automaton:
+                    WorldHead(b, glow, spec, r, look, c, hr, hs, earSide, ear, skin, ref hv, ref eye, ref lit, ref eyes, ref eyeSize, ref eyeX,
+                        ref eyeY, ref eyeZ);
+                    break;
                 default:
                     Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f * ear);
@@ -2254,7 +2312,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             bool plainFace = spec.Race == NpcRace.Human || spec.Race == NpcRace.Elf || spec.Race == NpcRace.Orc ||
                              spec.Race == NpcRace.Zombie || spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel ||
-                             spec.Race == NpcRace.Demon;
+                             spec.Race == NpcRace.Demon || spec.Race == NpcRace.Starborn || spec.Race == NpcRace.Android;
             eyeX *= f.EyeSpread;
             eyeSize *= f.EyeSize;
             // Eyes sit in the skull, not on it: from here eyeZ is the skull's own front at the eye, and every eye below is
@@ -2695,6 +2753,16 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Vampire => VampireEyes,
             NpcRace.Demon => DemonEyes,
             NpcRace.Merfolk => MerfolkEyes,
+            NpcRace.Simian => SimianEyes,
+            NpcRace.Tengu => TenguEyes,
+            NpcRace.Oxhead => BovineEyes,
+            NpcRace.Horseface => BovineEyes,
+            NpcRace.Shrimpfolk => ShellEyes,
+            NpcRace.Crabfolk => ShellEyes,
+            NpcRace.Starborn => StarbornEyes,
+            NpcRace.Mantid => MantidEyes,
+            NpcRace.Android => AndroidEyes,
+            NpcRace.Automaton => AutomatonEyes,
             _ => null,
         };
 
@@ -2896,7 +2964,7 @@ namespace Cosmimera.Bootstrap.Demo
             Traits traits = TraitsOf(spec);
             Look look = Look.Draw(spec, traits, ref rng);
             var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);
-            bool ageless = spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel || spec.Race == NpcRace.Demon;
+            bool ageless = Ageless(spec.Race);
             return Face.Draw(spec, look, ageless, ref hv);
         }
 
@@ -2923,6 +2991,12 @@ namespace Cosmimera.Bootstrap.Demo
             },
             NpcRace.Angel => new Face { EyeSize = 0.1f, EyeOpen = 0.1f, LipUp = 0.05f, LipLow = 0.05f, NoseW = -0.08f, BrowThick = -0.2f, FaceLen = -0.03f },
             NpcRace.Demon => new Face { EyeTilt = 0.05f, BrowSlant = 0.06f, BrowArch = 0.04f, JawW = 0.05f, CheekW = 0.06f, Bridge = 0.1f },
+            // A tall, deep cranium over a small pointed chin and a faint nose and mouth.
+            NpcRace.Starborn => new Face
+            {
+                SkullH = 0.32f, SkullD = 0.28f, JawW = -0.2f, ChinW = -0.15f, NoseW = -0.4f, Bridge = -0.3f, LipUp = -0.3f, LipLow = -0.3f,
+                EyeSize = 0.25f, EyeTilt = 0.06f, BrowThick = -0.3f,
+            },
             _ => default,
         };
 
@@ -3807,7 +3881,9 @@ namespace Cosmimera.Bootstrap.Demo
         // Horns, crests and upright ears leave no room for a hat; goggles and bands still fit.
         private static bool Crowned(NpcRace race) =>
             race == NpcRace.Demon || race == NpcRace.Dragonkin || race == NpcRace.Avian || race == NpcRace.Werewolf ||
-            race == NpcRace.Merfolk || race == NpcRace.Angel || race == NpcRace.Lizardfolk;
+            race == NpcRace.Merfolk || race == NpcRace.Angel || race == NpcRace.Lizardfolk || race == NpcRace.Oxhead ||
+            race == NpcRace.Horseface || race == NpcRace.Shrimpfolk || race == NpcRace.Crabfolk || race == NpcRace.Mantid ||
+            race == NpcRace.Tengu;
 
         private static bool RoleHat(NpcRole role) =>
             role == NpcRole.Farmer || role == NpcRole.Miner || role == NpcRole.Guard || role == NpcRole.Performer ||

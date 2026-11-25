@@ -33,6 +33,26 @@ namespace Cosmimera.WorldGen
         Vampire = 12,
         Angel = 13,
         Demon = 14,
+        /// <summary>猴人: furred, long-armed and long-tailed; the fruit-mountain troops of the eastern tales.</summary>
+        Simian = 15,
+        /// <summary>天狗: black-feathered mountain folk with a crow's beak or a long red nose, and folded wings.</summary>
+        Tengu = 16,
+        /// <summary>牛頭: horned, broad-muzzled ox-headed folk. Imagery of a folk-religion figure: sensitivity review.</summary>
+        Oxhead = 17,
+        /// <summary>馬面: long-faced, maned horse-headed folk. Imagery of a folk-religion figure: sensitivity review.</summary>
+        Horseface = 18,
+        /// <summary>蝦兵: shelled shrimp folk with a rostrum, long feelers and a tail fan.</summary>
+        Shrimpfolk = 19,
+        /// <summary>蟹將: broad crab folk under a carapace, eyes on stalks, one great pincer.</summary>
+        Crabfolk = 20,
+        /// <summary>星裔: slender, hairless star-born people with a large cranium and wide dark eyes (sci-fi).</summary>
+        Starborn = 21,
+        /// <summary>螳人: chitinous insect folk with compound eyes, mandibles, feelers and forearm blades (sci-fi).</summary>
+        Mantid = 22,
+        /// <summary>仿生人: a humanlike machine under synthetic skin, seams and a lit temple (robot).</summary>
+        Android = 23,
+        /// <summary>機械人: a plated machine body on its own chassis, brass, industrial, sleek or scrap (robot).</summary>
+        Automaton = 24,
     }
 
     /// <summary>What a resident does for a living (職業); how it is dressed for it depends on the era, which the presentation owns.</summary>
@@ -150,20 +170,40 @@ namespace Cosmimera.WorldGen
 
     /// <summary>
     /// How the planet's era shifts the age and health its settlements average. The era is a presentation axis
-    /// (ArchitectureMeshes.PlanetStyleFor), so the caller translates it into these two numbers.
+    /// (ArchitectureMeshes.PlanetStyleFor), so the caller translates it into these numbers.
     /// </summary>
     /// <remarks>Pre: built by the constructor. Post: immutable. Side effects: none.</remarks>
     public readonly struct PopulaceTemper
     {
-        /// <summary>Describes an era's pull on age and health.</summary>
-        /// <remarks>Pre: both in [−200, 200] (permille). Post: properties return the arguments. Side effects: none.</remarks>
-        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille)
+        /// <summary>Describes a pre-machine era's pull on age and health (TechTier 0).</summary>
+        /// <remarks>Pre: both in [−200, 200] (permille). Post: properties return the arguments; TechTier == 0. Side effects: none.</remarks>
+        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille) : this(ageShiftPermille, healthShiftPermille, 0)
         {
+        }
+
+        /// <summary>Describes an era's pull on age and health and how far its technology reaches.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (科幻種族與機器人依時代).
+        /// Pre: both shifts in [−200, 200] (permille); techTier in [0, MaxTechTier].
+        /// Post: properties return the arguments. Side effects: none.
+        /// </remarks>
+        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille, int techTier)
+        {
+            Contract.Requires(techTier >= 0 && techTier <= MaxTechTier, "techTier must be in [0, MaxTechTier]");
             Contract.Requires(ageShiftPermille >= -200 && ageShiftPermille <= 200 && healthShiftPermille >= -200 &&
                               healthShiftPermille <= 200, "shifts must be in [-200, 200]");
             AgeShiftPermille = ageShiftPermille;
             HealthShiftPermille = healthShiftPermille;
+            TechTier = techTier;
         }
+
+        /// <summary>Highest technology tier: 0 before machines, 1 the age of steam and factories, 2 spacefaring.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const int MaxTechTier = 2;
+
+        /// <summary>How far the era's technology reaches; raises the odds of sci-fi peoples and robots.</summary>
+        /// <remarks>Pre: none. Post: in [0, MaxTechTier]. Side effects: none.</remarks>
+        public int TechTier { get; }
 
         /// <summary>Added to every settlement's mean age (permille of lifespan).</summary>
         /// <remarks>Pre: none. Post: in [−200, 200]. Side effects: none.</remarks>

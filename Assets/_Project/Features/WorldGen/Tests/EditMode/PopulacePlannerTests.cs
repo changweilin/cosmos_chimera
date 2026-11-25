@@ -14,6 +14,10 @@ namespace Cosmimera.WorldGen.Tests
         // (PopulacePlanner v1).
         private const ulong SnapshotSeed12345V2 = 779921664237015050UL;
 
+        // v3: ten more races (Simian … Automaton) and the era tech tier. Derived outside the Editor by running this
+        // fixture's Make(12345) against the compiled WorldGen (the same harness reproduces the v2 pin above).
+        private const ulong SnapshotSeed12345V3 = 8962639623588896654UL;
+
         private static readonly string[] PlanetTypes =
         {
             "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet", "mineral_planet", "twilight_planet",
@@ -446,9 +450,81 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(PopulacePlanner.GeneratorVersion, Is.EqualTo(2), "bump the pin with the version");
+            Assert.That(PopulacePlanner.GeneratorVersion, Is.EqualTo(3), "bump the pin with the version");
             ulong h = PopulacePlanner.Hash(Make(12345).people);
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V2), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V3), "actual " + h);
+        }
+
+        [Test]
+        public void Technology_raises_the_odds_of_sci_fi_peoples_and_robots_and_only_theirs()
+        {
+            NpcRace[] machineAge = { NpcRace.Starborn, NpcRace.Mantid, NpcRace.Android, NpcRace.Automaton };
+            foreach (string type in PlanetTypes)
+            {
+                int[] t0 = PopulacePlanner.RaceWeights(type, 0), t1 = PopulacePlanner.RaceWeights(type, 1),
+                    t2 = PopulacePlanner.RaceWeights(type, 2);
+                Assert.That(t0, Is.EqualTo(PopulacePlanner.RaceWeights(type)));
+                Assert.That(t1, Has.All.GreaterThan(0));
+                Assert.That(t2, Has.All.GreaterThan(0));
+                Assert.That(t1[(int)NpcRace.Automaton], Is.GreaterThan(t0[(int)NpcRace.Automaton]));
+                foreach (NpcRace race in machineAge)
+                {
+                    Assert.That(t2[(int)race], Is.GreaterThan(t0[(int)race]), $"{type} {race}");
+                }
+
+                for (int i = 0; i < PopulacePlanner.RaceCount; i++)
+                {
+                    if (System.Array.IndexOf(machineAge, (NpcRace)i) < 0)
+                    {
+                        Assert.That(t2[i], Is.EqualTo(t0[i]), $"{type} {(NpcRace)i} is not a machine-age people");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void A_spacefaring_era_peoples_more_robots_than_a_primal_one()
+        {
+            int primal = 0, future = 0, primalAll = 0, futureAll = 0;
+            for (ulong seed = 0; seed < 24; seed++)
+            {
+                foreach (RunResident r in Make(seed, temper: new PopulaceTemper(0, 0, 0)).people.Residents)
+                {
+                    primalAll++;
+                    primal += r.Race == NpcRace.Android || r.Race == NpcRace.Automaton ? 1 : 0;
+                }
+
+                foreach (RunResident r in Make(seed, temper: new PopulaceTemper(0, 0, 2)).people.Residents)
+                {
+                    futureAll++;
+                    future += r.Race == NpcRace.Android || r.Race == NpcRace.Automaton ? 1 : 0;
+                }
+            }
+
+            Assert.That(future * (long)primalAll, Is.GreaterThan(2L * primal * futureAll));
+        }
+
+        [Test]
+        public void New_peoples_have_a_lifespan_and_the_tables_cover_every_race()
+        {
+            Assert.That(System.Enum.GetValues(typeof(NpcRace)).Length, Is.EqualTo(PopulacePlanner.RaceCount));
+            foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
+            {
+                Assert.That(PopulacePlanner.LifespanYears(race), Is.GreaterThan(0));
+            }
+
+            Assert.That(PopulacePlanner.RaceWeights(null).Length, Is.EqualTo(PopulacePlanner.RaceCount));
+        }
+
+        [Test]
+        public void Tech_tier_contract_violations_throw()
+        {
+            Assert.Throws<ContractException>(() => PopulacePlanner.RaceWeights("lava_planet", -1));
+            Assert.Throws<ContractException>(() => PopulacePlanner.RaceWeights("lava_planet", PopulaceTemper.MaxTechTier + 1));
+            Assert.Throws<ContractException>(() => new PopulaceTemper(0, 0, -1));
+            Assert.Throws<ContractException>(() => new PopulaceTemper(0, 0, PopulaceTemper.MaxTechTier + 1));
+            Assert.That(new PopulaceTemper(10, 20).TechTier, Is.Zero);
+            Assert.That(new PopulaceTemper(10, 20, 2).TechTier, Is.EqualTo(2));
         }
 
         [Test]

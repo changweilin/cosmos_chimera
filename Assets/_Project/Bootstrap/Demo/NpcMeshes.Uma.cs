@@ -16,6 +16,9 @@ namespace Cosmimera.Bootstrap.Demo
     {
         Humanoid,
         Skeleton,
+
+        /// <summary>機械人: its own UMA race of rigid chassis parts, like the skeleton (npc-world-races.md#uma-承載).</summary>
+        Automaton,
     }
 
     /// <summary>How a painted iris is drawn (Cosmimera/NpcEye _PupilType).</summary>
@@ -336,6 +339,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             /// <summary>Werewolf muzzle shade against the skin.</summary>
             public float MuzzleShade;
+
+            /// <summary>Simian bare-face colour, which the head slot's muzzle takes; alpha 0 for every other race.</summary>
+            public Color Face;
         }
 
         /// <summary>One DNA channel the UMA race must provide, with the range its converter has to cover.</summary>
@@ -405,7 +411,7 @@ namespace Cosmimera.Bootstrap.Demo
             new UmaChannel("body.belly", "Rig.Belly,Look.Fat", 0.4443f, 1.859f, s => s.Rig.Belly),
             new UmaChannel("body.bulk", "Rig.Bulk", 0f, 2.287f, s => s.Rig.Bulk),
             new UmaChannel("body.neck", "Rig.NeckR", 0.1277f, 0.7497f, s => Over(s.Rig.NeckR, s.Rig.HeadR)),
-            new UmaChannel("body.armLength", "Traits.Arm", 1f, 1.18f, s => s.Traits.Arm),
+            new UmaChannel("body.armLength", "Traits.Arm", 1f, 1.2f, s => s.Traits.Arm),
             new UmaChannel("body.armRadius", "Rig.ArmR", 0f, 0.08755f, s => Over(s.Rig.ArmR, s.Rig.H)),
             new UmaChannel("body.legRadius", "Rig.LegR", 0f, 0.125f, s => Over(s.Rig.LegR, s.Rig.H)),
             new UmaChannel("limb.thigh", "Rig.ThighR", 1.012f, 1.438f, s => Over(s.Rig.ThighR, s.Rig.LegR)),
@@ -424,8 +430,8 @@ namespace Cosmimera.Bootstrap.Demo
             new UmaChannel("body.grown", "Look.Grown,Look.Child", 0.52f, 1f, s => s.Look.Grown),
 
             new UmaChannel("face.skullWidth", "Face.SkullW", 0.6519f, 1.355f, s => s.Face.SkullW),
-            new UmaChannel("face.skullHeight", "Face.SkullH", 0.7954f, 1.274f, s => s.Face.SkullH),
-            new UmaChannel("face.skullDepth", "Face.SkullD", 0.809f, 1.184f, s => s.Face.SkullD),
+            new UmaChannel("face.skullHeight", "Face.SkullH", 0.7954f, 1.5f, s => s.Face.SkullH),
+            new UmaChannel("face.skullDepth", "Face.SkullD", 0.809f, 1.45f, s => s.Face.SkullD),
             new UmaChannel("face.cheekboneWidth", "Face.CheekW", 0.4647f, 1.577f, s => s.Face.CheekW),
             new UmaChannel("face.cheekFat", "Face.Cheek", 0f, 0.45f, s => s.Face.Cheek),
             new UmaChannel("face.length", "Face.FaceLen", 0.3419f, 1.623f, s => s.Face.FaceLen),
@@ -516,6 +522,14 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Dragonkin:
                     beast.Snout = ReptileSnout(spec.Race == NpcRace.Dragonkin, ref hv);
                     break;
+                case NpcRace.Simian:
+                    beast.Snout = WorldSnout(spec.Race, ref hv);
+                    beast.Face = SimianFace(ref hv);
+                    break;
+                case NpcRace.Oxhead:
+                case NpcRace.Horseface:
+                    beast.Snout = WorldSnout(spec.Race, ref hv);
+                    break;
             }
 
             return new UmaSample { Spec = spec, Traits = traits, Look = used, Rig = rig, Face = face, Ear = ear, Beast = beast };
@@ -548,7 +562,8 @@ namespace Cosmimera.Bootstrap.Demo
             string headwear = l.Hat ? "hat_" + l.HeadEra : null;
             string piece = l.Piece ? "piece_" + l.PieceRegion : null;
             var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
-            return new NpcUmaRecipe(race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : NpcUmaBase.Humanoid, s.Spec.Sex,
+            NpcUmaBase frame = race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : race == NpcRace.Automaton ? NpcUmaBase.Automaton : NpcUmaBase.Humanoid;
+            return new NpcUmaRecipe(frame, s.Spec.Sex,
                 HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
                 FaceMarksOf(s.Spec, l), Hatted(s.Spec, l), BeastHeadOf(s));
         }
@@ -560,6 +575,9 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Werewolf => (0.76f, 1.0925f),
             NpcRace.Lizardfolk => (0.75f, 1.05f),
             NpcRace.Dragonkin => (0.95f, 1.25f),
+            NpcRace.Simian => (SimianSnoutMin, SimianSnoutMax),
+            NpcRace.Oxhead => (OxSnoutMin, OxSnoutMax),
+            NpcRace.Horseface => (HorseSnoutMin, HorseSnoutMax),
             _ => (0f, 0f),
         };
 
@@ -579,7 +597,9 @@ namespace Cosmimera.Bootstrap.Demo
             float snout = hi > lo ? math.saturate((s.Beast.Snout - lo) / (hi - lo)) : 0f;
             float ruff = s.Spec.Race == NpcRace.Werewolf ? math.saturate((s.Beast.Ruff - RuffSmallest) / (RuffLargest - RuffSmallest)) : 0f;
             Color skin = s.Look.Skin;
-            Color muzzle = s.Spec.Race == NpcRace.Werewolf ? Shade(skin, s.Beast.MuzzleShade) : skin;
+            Color muzzle = s.Spec.Race == NpcRace.Werewolf ? Shade(skin, s.Beast.MuzzleShade)
+                : s.Spec.Race == NpcRace.Simian ? s.Beast.Face
+                : s.Spec.Race == NpcRace.Oxhead ? Shade(skin, BeastPale) : skin;
             return new NpcBeastHead(snout, ruff, muzzle, Shade(skin, BeastPale));
         }
 
@@ -600,7 +620,8 @@ namespace Cosmimera.Bootstrap.Demo
         internal static NpcFaceMarks FaceMarksOf(in NpcSpec spec, in Look look)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, 0x4D41524Bul);
-            if (spec.Race == NpcRace.Skeleton || rng.NextUInt(2) == 0)
+            // A machine's skin, synthetic or plated, carries no organic marks (npc-world-races.md#uma-承載).
+            if (spec.Race == NpcRace.Skeleton || Construct(spec.Race) || rng.NextUInt(2) == 0)
             {
                 return default;
             }
@@ -699,6 +720,16 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Dragonkin => new[] { 0, 85, 15, 0, 0 },
             NpcRace.Avian => new[] { 20, 0, 0, 80, 0 },
             NpcRace.Merfolk => new[] { 40, 0, 0, 60, 0 },
+            NpcRace.Simian => new[] { 90, 0, 0, 10, 0 },
+            NpcRace.Tengu => new[] { 30, 20, 0, 50, 0 },
+            NpcRace.Oxhead => new[] { 30, 0, 0, 70, 0 },
+            NpcRace.Horseface => new[] { 30, 0, 0, 70, 0 },
+            NpcRace.Shrimpfolk => new[] { 0, 0, 15, 85, 0 },
+            NpcRace.Crabfolk => new[] { 0, 0, 15, 85, 0 },
+            NpcRace.Starborn => new[] { 0, 0, 0, 80, 20 },
+            NpcRace.Mantid => new[] { 0, 0, 0, 85, 15 },
+            NpcRace.Android => new[] { 50, 0, 0, 0, 50 },
+            NpcRace.Automaton => new[] { 0, 0, 100, 0, 0 },
             _ => new[] { 100, 0, 0, 0, 0 },
         };
 
@@ -717,13 +748,24 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Dragonkin => 0.95f,
             NpcRace.Avian => 1f,
             NpcRace.Merfolk => 0.96f,
+            NpcRace.Simian => 0.88f,
+            NpcRace.Tengu => 0.96f,
+            NpcRace.Oxhead => 0.98f,
+            NpcRace.Horseface => 0.98f,
+            NpcRace.Shrimpfolk => 1f,
+            NpcRace.Crabfolk => 1f,
+            NpcRace.Starborn => 1f,
+            NpcRace.Mantid => 1f,
+            NpcRace.Android => 0.9f,
+            NpcRace.Automaton => 0.8f,
             _ => 0.86f,
         };
 
         // Races whose eyes the procedural head draws self-lit keep a glow on every pupil type.
         private static bool LitEyes(NpcRace race) => race == NpcRace.Goblin || race == NpcRace.Werewolf || race == NpcRace.Vampire ||
                                                     race == NpcRace.Demon || race == NpcRace.Lizardfolk || race == NpcRace.Dragonkin ||
-                                                    race == NpcRace.Zombie || race == NpcRace.Skeleton;
+                                                    race == NpcRace.Zombie || race == NpcRace.Skeleton || race == NpcRace.Mantid ||
+                                                    race == NpcRace.Android || race == NpcRace.Automaton;
 
         private static readonly int[] ZombieEyes = { 0xD8E890, 0xC8C8B0, 0xA8B8C8 };
         // The procedural bird head draws one dark eye; birds' own irises run from black through amber to raptor yellow.
@@ -774,6 +816,7 @@ namespace Cosmimera.Bootstrap.Demo
                 NpcRace.Goblin => 2,
                 NpcRace.Zombie => 3,
                 NpcRace.Vampire => 4,
+                NpcRace.Starborn => 1,
                 _ => 0,
             };
             float iris = math.clamp(IrisMean(race) * (1f + 0.05f * Gauss(ref rng)) + (look.Child ? 0.05f : 0f), 0.6f, 1f);
@@ -793,6 +836,13 @@ namespace Cosmimera.Bootstrap.Demo
             NpcRace.Lizardfolk => "head_lizardfolk",
             NpcRace.Dragonkin => "head_dragonkin",
             NpcRace.Merfolk => "head_merfolk",
+            NpcRace.Simian => "head_simian",
+            NpcRace.Tengu => "head_tengu",
+            NpcRace.Oxhead => "head_oxhead",
+            NpcRace.Horseface => "head_horseface",
+            NpcRace.Shrimpfolk => "head_shrimpfolk",
+            NpcRace.Crabfolk => "head_crabfolk",
+            NpcRace.Mantid => "head_mantid",
             _ => null,
         };
     }

@@ -24,7 +24,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 2;
+        public const int GeneratorVersion = 3;
 
         /// <summary>Radius of the circle a resident blocks (m).</summary>
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>
@@ -36,7 +36,7 @@ namespace Cosmimera.WorldGen
 
         /// <summary>Number of races.</summary>
         /// <remarks>Pre: none. Post: constant; every NpcRace value is below it. Side effects: none.</remarks>
-        public const int RaceCount = 15;
+        public const int RaceCount = 25;
 
         /// <summary>Number of roles.</summary>
         /// <remarks>Pre: none. Post: constant; every NpcRole value is below it. Side effects: none.</remarks>
@@ -48,10 +48,14 @@ namespace Cosmimera.WorldGen
         private const int AgeSigma = 170;
         private const int HealthSigma = 130;
 
-        // How common each people is across all planets; humans lead without drowning out the rest.
-        private static readonly int[] BaseWeight = { 20, 10, 10, 8, 8, 6, 6, 6, 4, 3, 3, 4, 3, 3, 3 };
+        // How common each people is across all planets; humans lead without drowning out the rest. The peoples of other
+        // cultures' tales (Simian … Crabfolk) sit with the rarer fantasy peoples; sci-fi peoples and robots start rarest
+        // and are raised by the era's technology (TechFavour).
+        private static readonly int[] BaseWeight = { 20, 10, 10, 8, 8, 6, 6, 6, 4, 3, 3, 4, 3, 3, 3, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2 };
 
-        private static readonly int[] Lifespan = { 80, 600, 250, 45, 60, 60, 120, 90, 400, 80, 80, 80, 900, 1000, 800 };
+        // A machine's lifespan is its service life before it is scrapped or rebuilt.
+        private static readonly int[] Lifespan =
+            { 80, 600, 250, 45, 60, 60, 120, 90, 400, 80, 80, 80, 900, 1000, 800, 90, 500, 300, 300, 40, 70, 300, 50, 150, 200 };
 
         private static readonly NpcDutySpec[] DutySpecs =
         {
@@ -177,8 +181,18 @@ namespace Cosmimera.WorldGen
         /// Pre: none (unknown or null ids get the base odds). Post: RaceCount entries, all > 0; a new array each call.
         /// Side effects: allocates.
         /// </remarks>
-        public static int[] RaceWeights(string planetTypeId)
+        public static int[] RaceWeights(string planetTypeId) => RaceWeights(planetTypeId, 0);
+
+        /// <summary>Relative odds of each race being a planet's people, by planet type and the era's technology tier.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (科幻種族與機器人依時代).
+        /// Pre: techTier in [0, PopulaceTemper.MaxTechTier] (unknown or null planet ids get the base odds).
+        /// Post: RaceCount entries, all > 0; tier 0 equals RaceWeights(planetTypeId); a new array each call.
+        /// Side effects: allocates.
+        /// </remarks>
+        public static int[] RaceWeights(string planetTypeId, int techTier)
         {
+            Contract.Requires(techTier >= 0 && techTier <= PopulaceTemper.MaxTechTier, "techTier must be in [0, MaxTechTier]");
             var w = (int[])BaseWeight.Clone();
             void Favour(NpcRace race, int times) => w[(int)race] *= times;
             switch (planetTypeId)
@@ -186,12 +200,14 @@ namespace Cosmimera.WorldGen
                 case "verdant_planet":
                     Favour(NpcRace.Elf, 2);
                     Favour(NpcRace.Werewolf, 2);
+                    Favour(NpcRace.Simian, 2);
                     break;
                 case "lava_planet":
                     Favour(NpcRace.Dragonkin, 3);
                     Favour(NpcRace.Demon, 3);
                     Favour(NpcRace.Orc, 2);
                     Favour(NpcRace.Lizardfolk, 2);
+                    Favour(NpcRace.Oxhead, 2);
                     break;
                 case "ice_crystal_planet":
                     Favour(NpcRace.Dwarf, 2);
@@ -202,17 +218,38 @@ namespace Cosmimera.WorldGen
                     Favour(NpcRace.Avian, 3);
                     Favour(NpcRace.Angel, 3);
                     Favour(NpcRace.Merfolk, 2);
+                    Favour(NpcRace.Tengu, 2);
+                    Favour(NpcRace.Shrimpfolk, 2);
+                    Favour(NpcRace.Crabfolk, 2);
                     break;
                 case "mineral_planet":
                     Favour(NpcRace.Dwarf, 3);
                     Favour(NpcRace.Goblin, 2);
                     Favour(NpcRace.Skeleton, 2);
+                    Favour(NpcRace.Mantid, 2);
+                    Favour(NpcRace.Automaton, 2);
                     break;
                 case "twilight_planet":
                     Favour(NpcRace.Vampire, 3);
                     Favour(NpcRace.Zombie, 2);
                     Favour(NpcRace.Demon, 2);
                     Favour(NpcRace.Elf, 2);
+                    Favour(NpcRace.Oxhead, 2);
+                    Favour(NpcRace.Horseface, 2);
+                    break;
+            }
+
+            // Machines arrive with steam and factories; star-born and insect peoples and synthetic people with spaceflight.
+            switch (techTier)
+            {
+                case 1:
+                    Favour(NpcRace.Automaton, 4);
+                    break;
+                case 2:
+                    Favour(NpcRace.Automaton, 3);
+                    Favour(NpcRace.Android, 5);
+                    Favour(NpcRace.Starborn, 4);
+                    Favour(NpcRace.Mantid, 3);
                     break;
             }
 
@@ -227,7 +264,7 @@ namespace Cosmimera.WorldGen
         ///       MaxPerSettlement residents, every one standing outside all building footprints, on isStandable ground,
         ///       at least 1 m from its neighbours, in front of a building of its own settlement. Residents are drawn
         ///       around their settlement's race mix, mean age and mean health with bounded normals; every Child has
-        ///       role None. Same inputs → same populace.
+        ///       role None. Races are drawn with RaceWeights(plan.PlanetTypeId, temper.TechTier). Same inputs → same populace.
         /// Side effects: allocates; calls isStandable.
         /// </remarks>
         public static RunPopulace Generate(in PlanetConfig planet, RunPlan plan, RunLayout layout, in PopulaceTemper temper,
@@ -236,7 +273,7 @@ namespace Cosmimera.WorldGen
             Contract.Requires(planet.IsValid, "planet must be valid");
             Contract.Requires(plan != null && layout != null, "plan and layout must not be null");
             var rng = new Pcg32(plan.Seed, 'N');
-            int[] weights = RaceWeights(plan.PlanetTypeId);
+            int[] weights = RaceWeights(plan.PlanetTypeId, temper.TechTier);
             NpcRace primary = Pick(weights, -1, ref rng);
             NpcRace secondary = Pick(weights, (int)primary, ref rng);
             int planetSecondary = 100 + (int)rng.NextUInt(301);
@@ -479,6 +516,16 @@ namespace Cosmimera.WorldGen
                 NpcRace.Vampire => (NpcRole.Leader, NpcRole.Scholar),
                 NpcRace.Angel => (NpcRole.Cleric, NpcRole.Healer),
                 NpcRace.Demon => (NpcRole.Merchant, NpcRole.Performer),
+                NpcRace.Simian => (NpcRole.Performer, NpcRole.Forager),
+                NpcRace.Tengu => (NpcRole.Scholar, NpcRole.Guard),
+                NpcRace.Oxhead => (NpcRole.Farmer, NpcRole.Guard),
+                NpcRace.Horseface => (NpcRole.Laborer, NpcRole.Guard),
+                NpcRace.Shrimpfolk => (NpcRole.Fisher, NpcRole.Guard),
+                NpcRace.Crabfolk => (NpcRole.Guard, NpcRole.Leader),
+                NpcRace.Starborn => (NpcRole.Scholar, NpcRole.Healer),
+                NpcRace.Mantid => (NpcRole.Forager, NpcRole.Artisan),
+                NpcRace.Android => (NpcRole.Healer, NpcRole.Merchant),
+                NpcRace.Automaton => (NpcRole.Laborer, NpcRole.Artisan),
                 _ => (NpcRole.None, NpcRole.None),
             };
             int total = 0;
