@@ -92,6 +92,17 @@
 <section>
 <h2>戰鬥與環境</h2>
 <div class="cards">
+<article id="Q-C79">
+  <header><a class="id" href="#Q-C79">Q-C79</a><span class="tag">creatures.md#嚴格1主1被</span><span class="tag">field-utilities.md</span><span class="tag">御三家</span></header>
+  <p><span class="label">問題</span>「嚴格 1 主 1 被」規定持有生活技的宙獸，主動技就是生活主動技（<code>fu_move_*</code>）。御三家幼年都持有生活主動技，所以重新匯入後<b>完全沒有傷害招</b>，隊伍打不出傷害（PlayMode 冒煙、試煉、小行星、進度、手冊測試都因此失敗）：月 <code>moon_night_pup</code> 原 <code>shadow_nightpaw_swipe</code> → <code>fu_move_party_stealth</code>；星 <code>star_blaze_foal</code> → <code>fu_move_quick_escape</code>；日 <code>sun_heliostat_heron</code> → <code>fu_move_fly</code>。這與 creatures.md〈御三家〉的定位（日遠距光束、月繞背、星直線突進）衝突。另外，補上的戰鬥被動技屬性不對：三隻都拿到火屬性 <code>trait_fire_furnace_escalation</code>，日線 <code>sun_mirror_chick</code> 拿到火屬性主動技 <code>fire_ash_fan</code>。<br>
+  A：<b>御三家不持有生活技</b>：三條線各階段改回原本的傷害主動技與同屬性被動技；<code>party_stealth</code>、<code>quick_escape</code>、<code>fly</code> 等改由其他宙獸持有（field-utilities.md 的持有者欄另行指派）。<br>
+  B：<b>御三家例外</b>：主動技保留傷害招，生活技另外附加、不佔 1 主 1 被的欄位（只限御三家三條線）。<br>
+  C：<b>生活技移到較晚的階段</b>：幼年用傷害招＋同屬性被動技；少年或成年才拿生活技（屆時主動技換成生活主動技）。<br>
+  D：維持資料，改測試：開場靠副手或其他手段造成傷害。</p>
+  <p><span class="label">附帶</span>補位的戰鬥技要不要限定同屬性（同一隻多屬性時依「主動技與被動技分屬不同屬性」）？目前補位結果跨屬性，看起來是匯入時的佔位。</p>
+  <p><span class="label">影響項目</span><code>Data/_catalog</code> 御三家資料與重新匯入、field-utilities.md 持有者、creatures.md〈嚴格 1 主 1 被〉、PlayMode <code>RunSessionSmokeTests</code>／<code>RunSessionTrialTests</code> 等。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：御三家是新手第一隻、要能打；生活技給其他宙獸更好分配）</p>
+</article>
 
 
 
@@ -127,6 +138,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-C79':[R('starter','御三家的生活技與傷害招',['A 御三家不持有生活技','B 御三家例外，生活技另外附加','C 生活技移到少年或成年','D 維持資料，改測試']),R('filler','補位戰鬥技是否限定同屬性',['是','否'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
