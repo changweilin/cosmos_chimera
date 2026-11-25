@@ -581,9 +581,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride) => Build(spec, root, out stride, false, out _);
 
-        /// <summary>Builds only what a UMA body does not carry: hair, beard, clothes, race parts, wings, tail, props.</summary>
+        /// <summary>Builds only what a UMA body and its hair slot do not carry: beard, clothes, race parts, wings, tail, props.</summary>
         /// <remarks>
-        /// REQ: docs/design/npc-uma-looks.md#多樣性對照 (items 10–13, 15, 17, 20). Beast races keep their whole procedural head.
+        /// REQ: docs/design/npc-uma-looks.md#多樣性對照 (items 11–13, 15, 17, 20; head hair, item 10, is a wardrobe slot). Beast races keep their whole procedural head.
         /// Pre: main thread. Post: the triangles of Build(spec) that are not body or (plain-faced) face, at the same
         /// positions; <paramref name="rig"/> is the pose they were built around. Side effects: allocates a Mesh the caller owns.
         /// </remarks>
@@ -2319,7 +2319,10 @@ namespace Cosmimera.Bootstrap.Demo
             Mark(b, glow, true);
             if (!t.Furred)
             {
+                // Head hair is a UMA wardrobe slot now (npc-uma-looks.md row 10): tagged body, so BuildParts leaves it out.
+                Mark(b, glow, false);
                 Hair(b, spec, r, look, ref rng);
+                Mark(b, glow, true);
             }
 
             if (look.Beard)

@@ -352,6 +352,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>REQ: docs/design/npc-uma-looks.md#多樣性對照. Pre: none. Post: constant, names unique. Side effects: none.</remarks>
         internal static IReadOnlyList<UmaChannel> UmaChannels => Channels;
 
+        /// <summary>Whether residents of <paramref name="race"/> grow head hair (so the race carries hair slots).</summary>
+        /// <remarks>Pre: none. Post: false for furred, feathered, scaled and bone races. Side effects: none.</remarks>
+        internal static bool GrowsHair(NpcRace race) => !TraitsFor(race).Furred;
+
         private static readonly string[] HairSlots =
         {
             "hair_cropped", "hair_long", "hair_bun", "hair_tail", null, "hair_braids", "hair_crest", "hair_topknot", "hair_volume",

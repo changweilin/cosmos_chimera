@@ -4,6 +4,7 @@ using System.Linq;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.WorldGen;
 using UMA;
+using UMA.CharacterSystem;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -22,8 +23,8 @@ namespace Cosmimera.EditorTools
         /// <remarks>
         /// Pre: tools/build-npc-races has run; a GPU is available (do not pass -nographics).
         /// Post: two PNGs per race and sex; the resident is a typical adult (age 0.4, health 0.85, mean stature and bulk).
-        /// The UMA side carries that resident's DNA (shape keys and bones) and colours and wears the procedural parts UMA
-        /// has no slots for yet (NpcMeshes.BuildParts), skinned to its bones and fitted in the T pose: cloth inside the
+        /// The UMA side carries that resident's DNA (shape keys and bones) and colours, wears its race's hair wardrobe
+        /// slot for the resident's style, and the procedural parts UMA has no slots for yet (NpcMeshes.BuildParts), skinned to its bones and fitted in the T pose: cloth inside the
         /// skin is pushed out and body triangles under tight cloth are hidden, as UMA wardrobe does. The comparison shot
         /// then poses the skeleton like the procedural rig. Beasts keep the procedural head. Logs each file.
         /// Side effects: opens a new unsaved scene; writes PNGs under Logs/npc-uma/.
@@ -109,6 +110,15 @@ namespace Cosmimera.EditorTools
                 uma.umaRecipe = new UMAData.UMARecipe();
                 uma.umaRecipe.SetRace(data);
                 data.baseRaceRecipe.Load(uma.umaRecipe);
+                if (recipe.Hair != null)
+                {
+                    string hairPath = NpcUmaRaces.HairRecipePath(data.name, recipe.Hair);
+                    var hair = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(hairPath)
+                               ?? throw new System.InvalidOperationException($"{hairPath} missing; run tools/build-npc-races");
+                    var worn = new UMAData.UMARecipe();
+                    hair.Load(worn);
+                    uma.umaRecipe.Merge(worn, false, true, false);
+                }
                 uma.umaRecipe.dnaInstanceCollection = data.DNACollection.GetDefaultDNA(data);
                 var values = uma.umaRecipe.dnaInstanceCollection.ToDictionary();
                 for (int i = 0; i < NpcMeshes.UmaChannels.Count; i++)
@@ -246,6 +256,7 @@ namespace Cosmimera.EditorTools
             ("mouth_", 0, new Color(0.713f, 0.5f, 0.52f)),
             ("brow_", 1, new Color(0.8f, 0.8f, 0.8f)),
             ("lash_", 1, new Color(0.45f, 0.45f, 0.45f)),
+            ("npc_hair", 1, Color.white),
         };
 
         static void Colour(GameObject avatar, NpcUmaRecipe recipe)
@@ -325,8 +336,13 @@ namespace Cosmimera.EditorTools
                     var verts = mesh.vertices;
                     var weights = smr.sharedMesh.boneWeights;
                     int head = System.Array.FindIndex(smr.bones, b => b != null && b.name == "head");
+                    bool[] hair = HairVertices(smr);
                     for (int i = 0; i < verts.Length; i++)
                     {
+                        // Hair rides the head bone but is neither head nor skin: long hair would drag the chin down to the
+                        // shoulders and push collars out over itself.
+                        if (hair[i])
+                            continue;
                         Vector3 w = smr.transform.TransformPoint(verts[i]);
                         bool onHead = head >= 0 && i < weights.Length && weights[i].boneIndex0 == head && weights[i].weight0 > 0.5f;
                         body.Top = Mathf.Max(body.Top, w.y);
@@ -357,6 +373,22 @@ namespace Cosmimera.EditorTools
                 }
                 return body;
             }
+        }
+
+        // Vertices of the hair wardrobe slot in UMA's combined mesh: the submeshes drawn with the hair material.
+        static bool[] HairVertices(SkinnedMeshRenderer smr)
+        {
+            var mesh = smr.sharedMesh;
+            var hair = new bool[mesh.vertexCount];
+            var mats = smr.sharedMaterials;
+            for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
+            {
+                if (mats[sub] == null || !mats[sub].name.Contains("npc_hair"))
+                    continue;
+                foreach (int v in mesh.GetTriangles(sub))
+                    hair[v] = true;
+            }
+            return hair;
         }
 
         // The procedural rig's limbs hang or hold; the UMA body arrives in its T bind pose. Each limb bone turns so the
