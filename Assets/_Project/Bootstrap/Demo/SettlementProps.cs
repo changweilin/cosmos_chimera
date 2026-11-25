@@ -46,7 +46,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             public int VolumeL { get; }
 
-            public string NameKey => "ui.object." + NameOf(Look.Function);
+            public string NameKey => NameKeyOf(Look.Function);
         }
 
         // A full container is not a solid block: about this share of its bounding box is wall, lid and contents that break.
@@ -78,10 +78,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             Contract.Requires(kit != null, "props exist only when kits are delivered");
             ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor(planetTypeId, seed);
-            var pos = new List<Vector3>();
-            var col = new List<Color>();
-            var body = new List<int>();
-            var glow = new List<int>();
             foreach (RunProp p in props.Props)
             {
                 RunSettlement s = layout.Settlements[p.Settlement];
@@ -94,35 +90,50 @@ namespace Cosmimera.Bootstrap.Demo
                 ObjectFunction fn = pool[rng.NextInt(0, pool.Count)];
                 ObjectLookSpec look = ObjectLooks.Sample(fn, style.Region, era, mix, p.Seed);
 
-                pos.Clear();
-                col.Clear();
-                body.Clear();
-                glow.Clear();
-                ObjectMeshes.Assemble(look, kit, pos, null, col, body, glow);
-                float half = 0f, height = 0f;
-                foreach (Vector3 v in pos)
-                {
-                    half = math.max(half, math.max(math.abs(v.x), math.abs(v.z)));
-                    height = math.max(height, v.y);
-                }
-
-                float scale = p.Stance == PropStance.Floor && half > 0f ? math.min(1f, p.RadiusM / half) : 1f;
-                half *= scale;
-                height = math.max(height * scale, 0.05f);
-                float volume = 4f * half * half * height * 1000f * FillShare;
-                result.Add(new Placed(p, look, scale, half, height, SubstanceOf(fn, look.Parts.Era),
-                    math.max(1, (int)math.round(volume))));
+                Fit(look, kit, p.RadiusM, p.Stance == PropStance.Floor, out float scale, out float half, out float height,
+                    out int volume);
+                result.Add(new Placed(p, look, scale, half, height, SubstanceOf(fn, look.Parts.Era), volume));
             }
 
             return result;
         }
 
-        // Floor spots take containers; wall spots take long hafted tools (Q-A18: only what stands without furniture).
-        private static List<ObjectFunction> Pool(PropSite site, PropStance stance, ObjectKitTable kit)
+        /// <summary>Drawn fit of a kit object in a footprint: mesh scale, collider half size, height and breakable volume.</summary>
+        /// <remarks>
+        /// Pre: look and kit non-null; radiusM &gt; 0. Post: scale in (0, 1] when fitInside (half ≤ radiusM), else 1;
+        /// height ≥ 0.05; volume ≥ 1. Side effects: assembles the mesh data once (allocates).
+        /// </remarks>
+        internal static void Fit(ObjectLookSpec look, ObjectKitTable kit, float radiusM, bool fitInside, out float scale,
+            out float half, out float height, out int volume)
         {
-            ObjectFamily family = stance == PropStance.Floor ? ObjectFamily.Vessel : ObjectFamily.Hafted;
+            Contract.Requires(look != null && kit != null && radiusM > 0f, "look, kit and a positive radius required");
+            var pos = new List<Vector3>();
+            ObjectMeshes.Assemble(look, kit, pos, null, new List<Color>(), new List<int>(), new List<int>());
+            half = 0f;
+            height = 0f;
+            foreach (Vector3 v in pos)
+            {
+                half = math.max(half, math.max(math.abs(v.x), math.abs(v.z)));
+                height = math.max(height, v.y);
+            }
+
+            scale = fitInside && half > 0f ? math.min(1f, radiusM / half) : 1f;
+            half *= scale;
+            height = math.max(height * scale, 0.05f);
+            volume = math.max(1, (int)math.round(4f * half * half * height * 1000f * FillShare));
+        }
+
+        // Floor spots take containers; wall spots take long hafted tools (Q-A18: only what stands without furniture).
+        private static List<ObjectFunction> Pool(PropSite site, PropStance stance, ObjectKitTable kit) =>
+            Pool(SiteOf(site), stance == PropStance.Floor ? ObjectFamily.Vessel : ObjectFamily.Hafted, kit);
+
+        /// <summary>The site's stock of one family that the kits deliver in every era, in catalog order.</summary>
+        /// <remarks>Pre: kit non-null. Post: a new list, possibly empty. Side effects: may build the kit index.</remarks>
+        internal static List<ObjectFunction> Pool(ObjectSite site, ObjectFamily family, ObjectKitTable kit)
+        {
+            Contract.Requires(kit != null, "kit required");
             var pool = new List<ObjectFunction>();
-            foreach (ObjectFunction fn in ObjectCatalog.StockFor(SiteOf(site)))
+            foreach (ObjectFunction fn in ObjectCatalog.StockFor(site))
             {
                 if (ObjectCatalog.Get(fn).Family == family && kit.HasEveryEra(fn)) pool.Add(fn);
             }
@@ -139,7 +150,7 @@ namespace Cosmimera.Bootstrap.Demo
         };
 
         // 暫定: what each era's craft builds a container from (destructibles.md#物質); fired clay breaks like stone.
-        private static string SubstanceOf(ObjectFunction fn, ArchEra craft)
+        internal static string SubstanceOf(ObjectFunction fn, ArchEra craft)
         {
             bool machineAge = craft == ArchEra.Industrial || craft == ArchEra.Steampunk || craft == ArchEra.Future ||
                               craft == ArchEra.Wasteland;
@@ -153,6 +164,8 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // ui.object.<function in snake case>: every container kit delivered later needs its strings.json row.
+        internal static string NameKeyOf(ObjectFunction fn) => "ui.object." + NameOf(fn);
+
         private static string NameOf(ObjectFunction fn)
         {
             string name = fn.ToString();

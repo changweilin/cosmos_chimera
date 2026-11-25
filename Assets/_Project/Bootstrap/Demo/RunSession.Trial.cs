@@ -738,7 +738,7 @@ namespace Cosmimera.Bootstrap.Demo
         // surface-maze props on the terrain, clear of the wall ridge.
         private void AttachTrialProps()
         {
-            _trial.Props = DungeonDressing.PlanProps(_trial.Geometry, _trial.Spec.Id, TrialCulture());
+            _trial.Props = DungeonDressing.PlanProps(_trial.Geometry, _trial.Spec.Id, TrialCulture(), ObjectKitTable.Shared);
             _trial.PropRoots = new GameObject[_trial.Props.Count];
             if (_worldObjects == null)
             {
@@ -750,10 +750,8 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (DungeonProp p in _trial.Props)
             {
                 float3 dir = _trial.Geometry.LocalToDirection(p.Local);
-                (float radius, float height, int volume, string substance) = DungeonProp.Body(p.Kind);
-                float cube = p.Scale * p.Scale * p.Scale;
-                bodies.Add(new WorldObjects.PropBody(dir, interior ? 0f : _surface.GroundAltitude(dir), radius * p.Scale,
-                    height * p.Scale, substance, math.max(1, (int)math.round(volume * cube)), interior, DungeonProp.NameKey(p.Kind)));
+                bodies.Add(new WorldObjects.PropBody(dir, interior ? 0f : _surface.GroundAltitude(dir), p.RadiusM, p.HeightM,
+                    p.Substance, p.VolumeL, interior, p.NameKey));
             }
 
             _worldObjects.AttachDungeonProps(bodies);
@@ -761,8 +759,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildTrialPropViews(Transform parent, System.Func<float3, float> floor, Material[] mats)
         {
-            var meshes = new Dictionary<DungeonPropKind, Mesh>();
-            RoomDungeonGeometry g = _trial.Geometry;
+            Mesh rubble = null;
+            // Objects share ObjectMeshes' two scenery materials; the toon fallback (no props shader) draws only rubble.
+            Material[] objectMats = _trial.SealShaderIsProps ? ObjectMeshes.CreateMaterials(_trial.SealShader) : null;
+            if (objectMats != null) _trial.Owned.AddRange(objectMats);
             for (int i = 0; i < _trial.Props.Count; i++)
             {
                 if (_worldObjects != null && _worldObjects.IsPropDestroyed(i))
@@ -771,30 +771,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 DungeonProp p = _trial.Props[i];
-                if (!meshes.TryGetValue(p.Kind, out Mesh mesh))
+                if (p.Kind == DungeonPropKind.Rubble && rubble == null)
                 {
-                    mesh = DungeonDressing.BuildProp(p.Kind);
-                    meshes[p.Kind] = mesh;
-                    _trial.Owned.Add(mesh);
+                    rubble = DungeonDressing.BuildRubble();
+                    _trial.Owned.Add(rubble);
                 }
 
-                float3 up = g.LocalToDirection(p.Local);
-                float3 ahead = g.LocalToDirection(p.Local + p.Facing) - up;
-                float3 facing = math.normalizesafe(ahead - up * math.dot(ahead, up), PlanetFrame.FromUp(up).North);
-                Quaternion turn = Quaternion.AngleAxis(math.degrees(p.Yaw), (Vector3)up);
-                var go = new GameObject("DungeonProp_" + p.Kind);
-                go.transform.SetParent(parent, false);
-                go.transform.SetPositionAndRotation((Vector3)_rig.Config.ToWorld(up, floor(up)),
-                    turn * Quaternion.LookRotation((Vector3)facing, (Vector3)up));
-                go.transform.localScale = Vector3.one * p.Scale;
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterials = mats;
-                // The character is stopped by this box; creatures by the same body in WorldObjects.IsBlockedByDungeonProps.
-                // Sized from the body, not mesh.bounds (SceneryMeshes pads those for wind sway).
-                (float radius, float height, int _, string _) = DungeonProp.Body(p.Kind);
-                var box = go.AddComponent<BoxCollider>();
-                box.center = new Vector3(0f, 0.5f * height, 0f);
-                box.size = new Vector3(1.6f * radius, height, 1.6f * radius);
+                GameObject go = DungeonDressing.BuildPropView(p, _trial.Geometry, _rig.Config, floor, parent, rubble, mats,
+                    ObjectKitTable.Shared, objectMats, _trial.Owned);
                 _trial.PropRoots[i] = go;
             }
         }

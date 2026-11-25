@@ -116,20 +116,50 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
-        public void Every_prop_kind_builds_a_three_part_mesh_within_its_body()
+        public void Rubble_builds_a_three_part_mesh_within_its_body()
         {
-            foreach (DungeonPropKind kind in System.Enum.GetValues(typeof(DungeonPropKind)))
+            Mesh m = DungeonDressing.BuildRubble();
+            _owned.Add(m);
+            (float radius, float height, int _, string _) = DungeonProp.RubbleBody;
+            Assert.That(m.subMeshCount, Is.EqualTo(DungeonDressing.SubCount));
+            // SceneryMeshes.ToMesh grows the bounds 0.35 m for wind sway; measure the drawn shape inside it.
+            const float pad = 0.175f;
+            Assert.That(m.bounds.max.y - pad, Is.InRange(height * 0.75f, height * 1.1f));
+            Assert.That(math.max(m.bounds.extents.x, m.bounds.extents.z) - pad, Is.LessThanOrEqualTo(radius * 1.25f));
+        }
+
+        [UnityTest]
+        public IEnumerator Prop_views_stand_on_the_floor_with_a_collider_and_objects_draw_their_kit()
+        {
+            AdvancedTerrains.TryGet("temple", out AdvancedTerrainSpec spec);
+            RoomDungeonGeometry g = GeometryFor(spec, 3);
+            var config = new PlanetConfig(g.Radius, float3.zero);
+            List<DungeonProp> props = DungeonDressing.PlanProps(g, spec.Id, CultureFor(spec.Id, 5), ObjectKitTable.Shared);
+            Assert.That(props.Exists(p => p.Kind == DungeonPropKind.Object), Is.True);
+            Material[] objectMats = ObjectMeshes.CreateMaterials(Shader.Find("Cosmimera/ToonScenery"));
+            _owned.AddRange(objectMats);
+            Mesh rubble = DungeonDressing.BuildRubble();
+            _owned.Add(rubble);
+            _stage = new GameObject("prop-views");
+            var owned = new List<Object>();
+            foreach (DungeonProp p in props)
             {
-                Mesh m = DungeonDressing.BuildProp(kind);
-                _owned.Add(m);
-                (float radius, float height, int _, string _) = DungeonProp.Body(kind);
-                Assert.That(m.subMeshCount, Is.EqualTo(DungeonDressing.SubCount), kind.ToString());
-                // SceneryMeshes.ToMesh grows the bounds 0.35 m for wind sway; measure the drawn shape inside it.
-                const float pad = 0.175f;
-                Assert.That(m.bounds.max.y - pad, Is.InRange(height * 0.75f, height * 1.1f), kind.ToString());
-                Assert.That(math.max(m.bounds.extents.x, m.bounds.extents.z) - pad, Is.LessThanOrEqualTo(radius * 1.25f),
-                    kind.ToString());
+                GameObject go = DungeonDressing.BuildPropView(p, g, config, _ => 0f, _stage.transform, rubble, objectMats,
+                    ObjectKitTable.Shared, objectMats, owned);
+                float3 up = g.LocalToDirection(p.Local);
+                Assert.That(math.distance((float3)go.transform.position, config.ToWorld(up, 0f)), Is.LessThan(1e-3f));
+                var box = go.GetComponent<BoxCollider>();
+                Assert.That(box.size.y, Is.EqualTo(p.HeightM).Within(1e-4f));
+                var mf = go.GetComponentInChildren<MeshFilter>();
+                Assert.That(mf, Is.Not.Null);
+                if (p.Kind == DungeonPropKind.Object)
+                {
+                    Assert.That(mf.sharedMesh.name, Is.EqualTo("Object_" + p.Look.Function));
+                }
             }
+
+            _owned.AddRange(owned);
+            yield return null;
         }
 
         private static DungeonCulture CultureFor(string terrainId, ulong seed) =>
@@ -177,27 +207,18 @@ namespace Cosmimera.Bootstrap.Tests
                     go.AddComponent<MeshRenderer>().sharedMaterials = mats;
                 }
 
-                var propMeshes = new Dictionary<DungeonPropKind, Mesh>();
-                foreach (DungeonProp p in DungeonDressing.PlanProps(g, spec.Id, culture))
+                Mesh rubble = DungeonDressing.BuildRubble();
+                _owned.Add(rubble);
+                Material[] objectMats = ObjectMeshes.CreateMaterials(scenery);
+                _owned.AddRange(objectMats);
+                var owned = new List<Object>();
+                foreach (DungeonProp p in DungeonDressing.PlanProps(g, spec.Id, culture, ObjectKitTable.Shared))
                 {
-                    if (!propMeshes.TryGetValue(p.Kind, out Mesh pm))
-                    {
-                        pm = DungeonDressing.BuildProp(p.Kind);
-                        propMeshes[p.Kind] = pm;
-                        _owned.Add(pm);
-                    }
-
-                    float3 pu = g.LocalToDirection(p.Local);
-                    float3 ahead = g.LocalToDirection(p.Local + p.Facing) - pu;
-                    float3 facing = math.normalize(ahead - pu * math.dot(ahead, pu));
-                    var prop = new GameObject("prop");
-                    prop.transform.SetParent(_stage.transform, false);
-                    prop.transform.SetPositionAndRotation((Vector3)config.ToWorld(pu, 0f),
-                        Quaternion.AngleAxis(math.degrees(p.Yaw), (Vector3)pu) * Quaternion.LookRotation((Vector3)facing, (Vector3)pu));
-                    prop.transform.localScale = Vector3.one * p.Scale;
-                    prop.AddComponent<MeshFilter>().sharedMesh = pm;
-                    prop.AddComponent<MeshRenderer>().sharedMaterials = mats;
+                    DungeonDressing.BuildPropView(p, g, config, _ => 0f, _stage.transform, rubble, mats, ObjectKitTable.Shared,
+                        objectMats, owned);
                 }
+
+                _owned.AddRange(owned);
 
                 Mesh ground = GroundCap(g, config, origin);
                 _owned.Add(ground);

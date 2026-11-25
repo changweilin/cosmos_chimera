@@ -2129,35 +2129,8 @@
   "ui.object.cypress": {
     "ja": "イトスギ"
   },
-  "ui.object.dungeon_barrel": {
-    "ja": "木樽"
-  },
-  "ui.object.dungeon_boiler": {
-    "ja": "ボイラー"
-  },
-  "ui.object.dungeon_console": {
-    "ja": "コンソール"
-  },
-  "ui.object.dungeon_crate": {
-    "ja": "木箱"
-  },
-  "ui.object.dungeon_metal_crate": {
-    "ja": "鉄の箱"
-  },
-  "ui.object.dungeon_oil_drum": {
-    "ja": "ドラム缶"
-  },
   "ui.object.dungeon_rubble": {
     "ja": "がれき"
-  },
-  "ui.object.dungeon_sacks": {
-    "ja": "麻袋"
-  },
-  "ui.object.dungeon_statue": {
-    "ja": "倒れた石像"
-  },
-  "ui.object.dungeon_totem": {
-    "ja": "骨のトーテム"
   },
   "ui.object.barrel": {
     "ja": "樽"

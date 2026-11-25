@@ -111,15 +111,6 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
-<article id="Q-A19">
-  <header><a class="id" href="#Q-A19">Q-A19</a><span class="tag">P1-19f</span><span class="tag">everyday-objects.md</span><span class="tag">planet-world.md#地城文化</span></header>
-  <p><span class="label">問題</span>地城牆腳物件怎麼併入生活器物？兩份規格衝突：everyday-objects.md 說牆腳物件「改從 <code>ObjectCatalog.StockFor(Dungeon)</code> 抽」，且地城器物「形制與外觀都是遠古」；planet-world.md〈地城文化〉說牆腳物件依<b>年代文化</b>而定（遠古只佔 40 %）：原始骨圖騰、農耕麻袋、商貿木箱／木桶、工業鐵箱、蒸汽龐克鍋爐、未來控制台、廢土油桶、遠古傾倒石像。另外，已交付且能落地的只有桶、木箱、罐；圖騰、麻袋、鍋爐、控制台、油桶、石像都不在 9 個先導部件裡（麻袋 Sack 在 105 個目錄內但未交付）。<br>
-  A：<b>只換有對應器物的</b>：保留年代文化與現有種類；木箱、木桶（及之後交付的麻袋、油桶等）改用生活器物網格，外觀時代＝該牆面的年代、配色取 <code>DungeonCulture</code>；圖騰、鍋爐、控制台、石像、碎石仍用現有網格。刪掉 everyday-objects.md「地城器物都是遠古」這句，改為「依牆面年代」。<br>
-  B：<b>照 everyday-objects.md 全面改</b>：牆腳只放 <code>StockFor(Dungeon)</code> 抽到且已交付的落地器物（目前桶／箱／罐），一律遠古石殼符文外觀；年代特色只留在牆面物件。圖騰、鍋爐等改成牆面物件或刪除；planet-world.md 改寫。<br>
-  C：混合：遠古牆面（40 %）用遠古生活器物，其他年代維持 planet-world.md 現有種類（木箱木桶也不換）。</p>
-  <p><span class="label">影響項目</span>P1-19f <code>DungeonDressing.Props</code>、<code>DungeonPropKind</code> 名稱鍵與物質表、<code>DungeonPropsTests</code>／<code>DungeonDressingTests</code> 與截圖 <code>Logs/dungeon-*.png</code>；planet-world.md 或 everyday-objects.md 其一要改寫。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：保留地城年代差異，部件庫每交付一批自動換掉一種舊網格）</p>
-</article>
 
 </div>
 </section>
@@ -136,7 +127,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-A19':[R('dungeon','地城牆腳物件怎麼併入生活器物',['A 只換有對應器物的，保留年代文化','B 全面改為遠古生活器物','C 遠古牆面用器物，其他年代不變'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
