@@ -1509,6 +1509,46 @@
     "en": "Camp beacon",
     "ja": "野営ビーコン"
   },
+  "utility.RepairWeapon": {
+    "zh-TW": "武器維修",
+    "en": "Weapon repair",
+    "ja": "武器修理"
+  },
+  "utility.RepairArmor": {
+    "zh-TW": "防具維修",
+    "en": "Armor repair",
+    "ja": "防具修理"
+  },
+  "utility.SalvageGear": {
+    "zh-TW": "裝備拆解",
+    "en": "Gear salvage",
+    "ja": "装備解体"
+  },
+  "utility.MerchantHaggle": {
+    "zh-TW": "商貿議價",
+    "en": "Merchant haggle",
+    "ja": "商取引交渉"
+  },
+  "utility.CliffClimb": {
+    "zh-TW": "攀岩登壁",
+    "en": "Cliff climb",
+    "ja": "崖登り"
+  },
+  "utility.VesselSalvage": {
+    "zh-TW": "器皿回收",
+    "en": "Vessel salvage",
+    "ja": "捕獲器回収"
+  },
+  "utility.MentorTrain": {
+    "zh-TW": "協同訓練",
+    "en": "Mentor training",
+    "ja": "協同訓練"
+  },
+  "utility.Illuminate": {
+    "zh-TW": "照明夜視",
+    "en": "Illuminate",
+    "ja": "暗所照明"
+  },
   "utility.GatherEssence": {
     "zh-TW": "星塵採萃",
     "en": "Essence gathering",
@@ -2123,6 +2163,46 @@
     "zh-TW": "紮營料理時驅離低階野生並建立一個野外臨時返回信標",
     "en": "Ward off low-tier wilds during camp and set one field recall beacon",
     "ja": "野営中に低位の野生を遠ざけ帰還用ビーコンを1つ設置する"
+  },
+  "utility.desc.RepairWeapon": {
+    "zh-TW": "依武器製作素材與損壞率的 25% 進行現場維修",
+    "en": "Repair weapons at 25% of crafting materials scaled by damage ratio",
+    "ja": "損傷率の25%相当の素材で武器を現場修理する"
+  },
+  "utility.desc.RepairArmor": {
+    "zh-TW": "依防具（盾／上身／下身）製作素材與損壞率的 25% 進行現場維修",
+    "en": "Repair armor (shield, upper, lower) at 25% of crafting materials scaled by damage ratio",
+    "ja": "損傷率の25%相当の素材で防具（盾・上下）を現場修理する"
+  },
+  "utility.desc.SalvageGear": {
+    "zh-TW": "拆解多餘或淘汰裝備，回收 25% 加工素材（各項至少 1 份）",
+    "en": "Salvage spare gear to recover 25% of crafting materials (min 1 each)",
+    "ja": "余剰装備を解体し製作素材の25%（最低1個）を回収する"
+  },
+  "utility.desc.MerchantHaggle": {
+    "zh-TW": "商店購買裝備享 15% 折扣，出售素材與加工品金幣 +20%",
+    "en": "Save 15% when buying shop gear and earn +20% gold when selling materials",
+    "ja": "店での装備購入が15%割引になり素材売却額が20%増加する"
+  },
+  "utility.desc.CliffClimb": {
+    "zh-TW": "未取得飛行前攀爬陡峭斷崖與岩壁，開啟立體捷徑",
+    "en": "Scale steep cliffs and escarpments before unlocking flight",
+    "ja": "飛行習得前でも急な崖や岩壁を登って近道を開拓できる"
+  },
+  "utility.desc.VesselSalvage": {
+    "zh-TW": "收服失敗時有 35% 機率回收消耗的製作收服器皿",
+    "en": "35% chance to recover a crafted capture vessel after a failed capture",
+    "ja": "捕獲失敗時に35%の確率で消費した製作捕獲器を回収する"
+  },
+  "utility.desc.MentorTrain": {
+    "zh-TW": "戰鬥結束時提升隊伍與副手經驗共享比例 15%",
+    "en": "Boost battle experience and sidekick XP sharing by 15%",
+    "ja": "戦闘経験値とサブパートナーへの経験値分配を15%増加する"
+  },
+  "utility.desc.Illuminate": {
+    "zh-TW": "擴大夜晚、洞穴、地城與深海的照明與可視範圍",
+    "en": "Expand illumination and visibility radius at night, in caves, dungeons, and deep sea",
+    "ja": "夜間・洞窟・ダンジョン・深海での照明と視界範囲を広げる"
   },
   "utility.desc.GatherEssence": {
     "zh-TW": "從晶簇、靈苔與異象節點採萃附魔靈質素材",

@@ -1,20 +1,20 @@
 # 生活技對應戰鬥效果（Field Utilities Combat Effects）
 
-本文件定義全部 **72 項**生活技（36 主動技 Move＋36 被動技 Trait）對應的戰鬥效果規格。真實資料來源為 `Data/field-utilities/field-utilities.json`（schema：`Data/schemas/field-utility.schema.json`，由 `tools/validate-data` 驗證）；場外功能、器皿生效規則與屬性契合表見 [field-utilities.md](field-utilities.md)，十元素異常狀態定義見 [status-ailments.md](status-ailments.md)。
+本文件定義全部 **80 項**生活技（40 主動技 Move＋40 被動技 Trait）對應的戰鬥效果規格。真實資料來源為 `Data/field-utilities/field-utilities.json`（schema：`Data/schemas/field-utility.schema.json`，由 `tools/validate-data` 驗證）；場外功能、器皿生效規則與屬性契合表見 [field-utilities.md](field-utilities.md)，十元素異常狀態定義見 [status-ailments.md](status-ailments.md)。
 
 ## 1. 設計與多維平衡規則
 
-- **同級定位與星級分布（生活技無 3 星，50 : 22 : 0）**：全 72 項分為 **★ 50（69.4%）／★★ 22（30.6%）／★★★ 0（0%）**（主動 24/12/0、被動 26/10/0；10 項進階地形被動皆為 ★★）。★★ 約 **1.18×** 預算，且均附 `downgraded`（★ 版 1.00×）供副手降格。
+- **同級定位與星級分布（生活技無 3 星，58 : 22 : 0）**：全 80 項分為 **★ 58（72.5%）／★★ 22（27.5%）／★★★ 0（0%）**（主動 28/12/0、被動 30/10/0；10 項進階地形被動皆為 ★★）。★★ 約 **1.18×** 預算，且均附 `downgraded`（★ 版 1.00×）供副手降格。
 - **主動技 eDPS 預算公式**（對齊 `Data/_demo/moves/` 基準；`eDPS = (power / cd_s) × (accuracy / 100)`，場地以 `ceil(field_duration_ms / 1000)` 次結算計總 eDPS）：
   - **射程 × 幾何／目標型態基準（★ 純傷害）**：
     - 近攻 `melee`：單體窄前方 `front` **32.0** ＞ 扇形 `sweep` **27.0** ＞ 突進位移 `line+dash` **26.0** ＞ 周圍 360° `burst(caster)` **23.5**
     - 中距 `mid`：直線 `line` **21.0** ＞ 扇形 `cone` **18.5** ＞ 中距突進追擊 `line+dash` **17.5** ＞ 拋物線落點 `arc` **16.5** ＞ 目標點爆炸 `burst(target)` **15.5** ＞ 持續地面場地 `field` **5.2**
     - 遠距 `long`：直線 `line` **14.5** ＞ 扇形 `cone` **12.8** ＞ 拋物線落點 `arc` **12.0** ＞ 目標點爆炸 `burst(target)` **11.2** ＞ 持續地面場地 `field` **5.8**
   - **附加狀態／異常／控制折算**：純傷害 **1.00×**；軟性減益（降抗／命中／閃避）**0.74–0.80×**；異常狀態累積（`apply_ailment` 單發 45–55 / ★★ 65–70，或場地每 tick 28）與控制／節奏干擾採 **0.66–0.76×**（強控／高累積如 `frostbite`／`weighted`／`shock`／`sunder` 扣較多傷害預算）。
-- **生活功能、屬性與異常匹配**：主動技屬性必屬 `IsElementAligned`；陰陽依 [creatures.md#六大能力值](creatures.md#六大能力值) 判定。36 主動技含 **4 項純輔助**，其餘 **32 項**精確均分為 **陽×近 8／陽×遠 8／陰×近 8／陰×遠 8**；其中 **14 項**高度契合之招式附帶異常狀態累積（**十屬性各至少 1 招**），其餘保留純傷害或數值減益；3 項被動技附帶 `ailment_resist_mod`。
+- **生活功能、屬性與異常匹配**：主動技屬性必屬 `IsElementAligned`；陰陽依 [creatures.md#六大能力值](creatures.md#六大能力值) 判定。40 主動技含 **4 項純輔助**，其餘 **36 項**精確均分為 **陽×近 9／陽×遠 9／陰×近 9／陰×遠 9**；其中 **14 項**高度契合之招式附帶異常狀態累積（**十屬性各至少 1 招**），其餘保留純傷害或數值減益；3 項被動技附帶 `ailment_resist_mod`。
 - **被動技觸發覆蓋率校準**：常駐 `always` 權重最保守，條件／風險觸發依觸發門檻給予對等加值。戰鬥執行期接線屬後續實作項目。
 
-## 2. 生活主動技戰鬥效果（36 項，符籙卡片副手可提供）
+## 2. 生活主動技戰鬥效果（40 項，符籙卡片副手可提供）
 
 | `utility` | 星 | 屬性 | 象限 | 型態／射程(m) | 威力 / CD(s) | 命中 | eDPS | 戰鬥效果（★★/★★★ 括號為副手 ★ 版） |
 |---|---:|---|---|---|---:|---:|---:|---|
@@ -26,7 +26,9 @@
 | `craft_smith_fire` | ★ | 火 | 陽×近 | sweep 2.3 | 54 / 2.5 | 95 | 20.5 | 敵火抗 −14（4.5s） |
 | `craft_weave_shadow` | ★ | 影 | 陽×近 | sweep 2.4 | 46 / 2.3 | 95 | 19.0 | 敵移速 −15%（4s） |
 | `cook_fire` | ★ | 火 | 陽×近 | burst(self) 2.8 | 47 / 2.6 | 95 | 17.2 | 周圍爆燃；異常：**灼燒 `burn` +50** |
+| `repair_weapon` | ★ | 金 | 陽×近 | front 2.2 | 38 / 1.6 | 95 | 22.6 | 敵金抗 −14（4.5s） |
 | `fly` | ★★ | 光 | 陽×遠 | line+dash 16.0 | 76 / 3.5 | 95 | 20.6 | 純傷害中距俯衝追擊（★：P64 / 3.5s） |
+| `cliff_climb` | ★ | 風 | 陽×遠 | line+dash 14.0 | 54 / 3.0 | 95 | 17.1 | 純傷害中距突進斬擊 |
 | `craft_carpentry_wind` | ★ | 風 | 陽×遠 | cone 14.0 | 58 / 3.0 | 95 | 18.4 | 純傷害中距扇形齊射 |
 | `fishing` | ★ | 冰 | 陽×遠 | line 16.0 | 44 / 2.8 | 95 | 14.9 | 敵移速 −15%（4s） |
 | `cast_net` | ★ | 水 | 陽×遠 | arc 14.0 | 44 / 3.4 | 90 | 11.6 | 落點拋網；敵移速 −18%（4.5s） |
@@ -42,12 +44,14 @@
 | `dive` | ★★ | 水 | 陰×近 | burst(self) 3.2 | 72 / 3.2 | 95 | 21.4 | 周圍深壓；敵水抗 −16 5s（★：P60 / 3.2s / −10 4s） |
 | `quick_escape` | ★ | 雷 | 陰×近 | burst(self) 2.6 | 44 / 2.7 | 100 | 16.3 | 周圍麻痺脈衝；異常：**感電 `shock` +50** |
 | `craft_enchant_fire` | ★ | 火 | 陰×近 | burst(self) 2.8 | 49 / 2.8 | 95 | 16.6 | 周圍炎紋內爆；異常：**灼燒 `burn` +55** |
+| `repair_armor` | ★ | 土 | 陰×近 | burst(self) 2.6 | 48 / 2.6 | 95 | 17.5 | 敵格擋減免 −14（4.5s） |
 | `craft_jewelcraft_earth` | ★ | 土 | 陰×遠 | burst(tgt) 14.0 | 68 / 4.0 | 90 | 15.3 | 純傷害中距目標點晶爆 |
 | `chill_brew` | ★★ | 冰 | 陰×遠 | burst(tgt) 15.0 | 54 / 4.2 | 95 | 12.2 | 異常：**霜凍 `frostbite` +70**（★：P46 / 4.2s / +50） |
 | `craft_dye_water` | ★ | 水 | 陰×遠 | cone 13.0 | 47 / 3.2 | 95 | 14.0 | 中距扇形染霧；異常：**潮濕 `soaked` +55** |
 | `set_trap` | ★★ | 土 | 陰×遠 | field(6s) 12.0 | 10 / 11.5 | 95 | 5.0 | 地面持續陷阱（6 tick）；敵移速 −22% 4s（★：P8 / −15% 3s） |
 | `craft_smelt_thunder` | ★ | 雷 | 陰×遠 | line 20.0 | 40 / 3.6 | 95 | 10.6 | 遠距電弧；異常：**感電 `shock` +50** |
 | `craft_dye_light` | ★ | 光 | 陰×遠 | burst(tgt) 20.0 | 36 / 4.2 | 95 | 8.1 | 遠距閃光；異常：**炫盲 `dazzle` +55** |
+| `illuminate` | ★ | 光 | 陰×遠 | cone 18.0 | 34 / 3.4 | 100 | 10.0 | 遠距光錐；敵命中 −14（4.5s） |
 | `craft_enchant_shadow` | ★ | 影 | 陰×遠 | field(5s) 16.0 | 11 / 12.5 | 95 | 4.2 | 遠距咒陣（5 tick）；異常：**蝕影 `eclipse` +28/tick** |
 | `levitate` | ★★ | 風 | 陰×遠 | field(6s) 18.0 | 11 / 11.5 | 95 | 5.5 | 失重氣域（6 tick）；異常：**紊流 `turbulent` +28/tick**（★：P8 / 12.0s / +20） |
 | `weather_control` | ★★ | 風 | 純輔助 | self 0 | 0 / 12.0 | 100 | — | 自身全 CD −24% 8s（★：13.0s / −14% 6s） |
@@ -55,7 +59,7 @@
 | `return_village` | ★★ | 木 | 純輔助 | self 0 | 0 / 8.0 | 100 | — | 自身移速 +30% 6s（★：8.5s / +22% 5s） |
 | `party_stealth` | ★ | 影 | 純輔助 | self 0 | 0 / 9.5 | 100 | — | 自身閃避 +18%（4s） |
 
-## 3. 生活被動技戰鬥效果（36 項，琉璃珠副手可提供）
+## 3. 生活被動技戰鬥效果（40 項，琉璃珠副手可提供）
 
 | `utility` | 星 | 契合屬性 | 觸發條件 | 戰鬥效果（★★/★★★ 括號內為副手 ★ 版） |
 |---|---:|---|---|---|
@@ -95,3 +99,7 @@
 | `craft_jewelcraft_light` | ★ | 光 | `always` | 爆傷 +16 |
 | `craft_dye_wood` | ★ | 木 | `on_hit_taken(any, 4s)` | 閃避 +16% |
 | `craft_enchant_light` | ★ | 光 | `on_move_used(light, 4s)` | 光 CD −12% |
+| `salvage_gear` | ★ | 金/火/冰 | `on_move_used(metal, 4s)` | 爆傷 +16 |
+| `merchant_haggle` | ★ | 水/風 | `on_ally_swap(5s)` | 全 CD −10% |
+| `vessel_salvage` | ★ | 影/雷 | `on_hp_below(50%)` | 閃避 +16% |
+| `mentor_train` | ★ | 光/木 | `on_summon(5s)` | 光專精 +14 |

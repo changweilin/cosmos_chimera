@@ -583,6 +583,19 @@ namespace Cosmimera.Crafting
             return effects.AsReadOnly();
         }
 
+        /// <summary>Checks whether the team holds a matching repair-discount utility (<see cref="FieldUtility.RepairWeapon"/> or <see cref="FieldUtility.RepairArmor"/>).</summary>
+        /// <remarks>Pre: utilities may be null. Post: true iff utilities contains the matching repair discount utility. Side effects: none.</remarks>
+        public static bool HasRepairDiscountUtility(bool isWeapon, IReadOnlyCollection<FieldUtility> utilities)
+        {
+            if (utilities == null) return false;
+            FieldUtility target = isWeapon ? FieldUtility.RepairWeapon : FieldUtility.RepairArmor;
+            foreach (FieldUtility u in utilities)
+            {
+                if (u == target) return true;
+            }
+            return false;
+        }
+
         /// <summary>Checks whether equipment can be repaired at <paramref name="location"/>.</summary>
         /// <remarks>Pre: utilities non-null when location == FieldWithSkill. Post: bool. Side effects: none.</remarks>
         public static bool CanRepair(RepairLocation location, CraftSkillCategory materialCategory,
@@ -594,6 +607,7 @@ namespace Cosmimera.Crafting
             foreach (FieldUtility u in utilities)
             {
                 if (u == fallback) return true;
+                if (u == FieldUtility.RepairWeapon || u == FieldUtility.RepairArmor) return true;
                 if (TryGetCategory(u, out CraftSkillCategory cat) && cat == materialCategory) return true;
             }
             return false;

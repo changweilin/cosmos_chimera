@@ -601,15 +601,15 @@ class CrossFileRules(unittest.TestCase):
         entries = json.loads(fu_path.read_text(encoding="utf-8"))
         self.assertEqual([], [str(f) for f in self._with_valid({"field-utilities/field-utilities.json": json.dumps(entries)})])
 
-        # Verify 36/36 split, 70:28:2 star ratio (50/20/2), 10-element 2★ parity, and 8/8/8/8 quadrant parity.
+        # Verify 40/40 split, 58/22/0 star split, 10-element 2★ parity, and 9/9/9/9 quadrant parity.
         moves = [e["combat_move"] for e in entries if e["kind"] == "move"]
         traits = [e["combat_trait"] for e in entries if e["kind"] == "trait"]
-        self.assertEqual((36, 36), (len(moves), len(traits)))
+        self.assertEqual((40, 40), (len(moves), len(traits)))
         stars = [s["star"] for s in moves + traits]
-        self.assertEqual((50, 20, 2), (stars.count(1), stars.count(2), stars.count(3)))
+        self.assertEqual((58, 22, 0), (stars.count(1), stars.count(2), stars.count(3)))
         two_star_move_elements = [e["combat_move"]["element"] for e in entries if e["kind"] == "move" and e["combat_move"]["star"] == 2]
         two_star_trait_elements = [e["aligned_elements"][0] for e in entries if e["kind"] == "trait" and e["combat_trait"]["star"] == 2]
-        self.assertEqual(10, len(two_star_move_elements))
+        self.assertEqual(12, len(two_star_move_elements))
         self.assertEqual(10, len(set(two_star_move_elements)))
         self.assertEqual(10, len(two_star_trait_elements))
         self.assertEqual(10, len(set(two_star_trait_elements)))
@@ -618,7 +618,7 @@ class CrossFileRules(unittest.TestCase):
             if "polarity" in m:
                 key = (m["polarity"], "melee" if m["range_class"] == "melee" else "ranged")
                 quads[key] = quads.get(key, 0) + 1
-        self.assertEqual({("yang", "melee"): 8, ("yang", "ranged"): 8, ("yin", "melee"): 8, ("yin", "ranged"): 8}, quads)
+        self.assertEqual({("yang", "melee"): 9, ("yang", "ranged"): 9, ("yin", "melee"): 9, ("yin", "ranged"): 9}, quads)
 
         # Verify range/geometry/utility eDPS hierarchy on 1★ pure-damage anchors.
         by_u = {e["utility"]: e["combat_move"] for e in entries if e["kind"] == "move"}

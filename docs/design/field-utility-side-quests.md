@@ -1,19 +1,19 @@
-# 支線生活招式任務、角色與宙獸完整設計總表（共 52 支線 + 20 主線 = 72 項全覆蓋）
+# 支線生活招式任務、角色與宙獸完整設計總表（共 60 支線 + 20 主線 = 80 項全覆蓋）
 
-本表補齊 `Data/field-utilities/field-utilities.json` 全部 **52 項支線生活招式** 對應的任務、角色（含地區文化／年代文化／外觀風格／年齡與正面圖／三視圖／主立繪 Prompt）、1–3 屬性宙獸（無需立繪），並為全 72 隻宙獸補齊 **1 主動技＋1 被動技（1 主 1 被）**。
+本表補齊 `Data/field-utilities/field-utilities.json` 全部 **60 項支線生活招式** 對應的任務、角色（含地區文化／年代文化／外觀風格／年齡與正面圖／三視圖／主立繪 Prompt）、1–3 屬性宙獸（無需立繪），並為全 80 隻宙獸補齊 **1 主動技＋1 被動技（1 主 1 被）**。
 所有設計已寫入 `Data/_catalog/character-creature-links.json#side_field_utility_quests`、`Drive/characters/_designed_prompts/` 與 `Drive/creatures/_designed_prompts/_lines/`。
 
-## 1. 主線 + 支線（全 72 項）平衡與星等統計
-- **主動 vs 被動**：主動 `move` = **36** ｜ 被動 `trait` = **36**（1:1 完美平衡）
-- **陰 vs 陽（對應招牌主動技）**：陽 `yang` = **36** ｜ 陰 `yin` = **36**
-- **近戰 vs 遠攻／控制**：近戰 `melee` = **36** ｜ 遠攻／控制 `mid+long` = **36**（`mid` 17 + `long` 19）
-- **主屬性分布（72 項）**：`{'earth': 8, 'fire': 8, 'ice': 8, 'light': 6, 'metal': 6, 'shadow': 7, 'thunder': 5, 'water': 7, 'wind': 9, 'wood': 8}`
-- **總屬性出現次數（含 1–3 屬性）**：`{'earth': 13, 'fire': 13, 'ice': 10, 'light': 12, 'metal': 13, 'shadow': 13, 'thunder': 11, 'water': 13, 'wind': 11, 'wood': 14}`
-- **支線生活技星等（生活技無 3 星）**：1★ **41** ／ 2★ **11** ／ 3★ **0**
-- **支線補齊戰鬥技星等（70 : 28 : 2，52 主 + 52 被 = 104 招）**：1★ **72**（69.2%）／ 2★ **30**（28.8%）／ 3★ **2**（1.9%，獨有）
-- **支線合計（生活 52 + 戰鬥 104 = 156 招）**：1★ **113**（71.8%）／ 2★ **41**（26.9%）／ 3★ **2**（1.3%）
+## 1. 主線 + 支線（全 80 項）平衡與星等統計
+- **主動 vs 被動**：主動 `move` = **40** ｜ 被動 `trait` = **40**（1:1 完美平衡）
+- **陰 vs 陽（對應招牌主動技）**：陽 `yang` = **40** ｜ 陰 `yin` = **40**
+- **近戰 vs 遠攻／控制**：近戰 `melee` = **40** ｜ 遠攻／控制 `mid+long` = **40**（`mid` 19 + `long` 21）
+- **主屬性分布（80 項）**：`{'earth': 9, 'fire': 8, 'ice': 8, 'light': 8, 'metal': 8, 'shadow': 8, 'thunder': 5, 'water': 8, 'wind': 10, 'wood': 8}`
+- **總屬性出現次數（含 1–3 屬性）**：`{'earth': 15, 'fire': 15, 'ice': 12, 'light': 14, 'metal': 16, 'shadow': 14, 'thunder': 12, 'water': 14, 'wind': 13, 'wood': 16}`
+- **支線生活技星等（生活技無 3 星）**：1★ **49** ／ 2★ **11** ／ 3★ **0**
+- **支線補齊戰鬥技星等（60 主 + 60 被 = 120 招）**：1★ **88**（73.3%）／ 2★ **30**（25.0%）／ 3★ **2**（1.7%，獨有）
+- **支線合計（生活 60 + 戰鬥 120 = 180 招）**：1★ **137**（76.1%）／ 2★ **41**（22.8%）／ 3★ **2**（1.1%）
 
-## 2. 全部 52 項支線生活招式任務明細（1 主 1 被 + 星等）
+## 2. 全部 60 項支線生活招式任務明細（1 主 1 被 + 星等）
 | # | 任務線 | 生活招式 (星等) | 屬性 (1–3) | 關主角色 (文化／年代／風格／年齡) | 對應宙獸 | 招牌主動技 (星／陰陽／距離) | 被動技 (星) |
 |---:|---|---|---|---|---|---|---|
 | 1 | 探索與地形通行 | `open_obstacle` (開山破壁, move, 2★) | earth / metal / fire | `chr_quest_open_obstacle` 羅克·鐵砧（晶礦星峽谷／工業／礦場爆破工裝／44歲） | `line_earth_pillarbeast` | `earth_flint_thrust` (3★/yang/melee) | `trait_earth_tectonic_rebound` (1★) |
@@ -68,3 +68,11 @@
 | 50 | 附魔與秘儀 | `craft_enchant_fire` (熾焰附魔, move, 1★) | fire | `chr_quest_craft_enchant_fire` 緋村·朱印（熔岩星神社遺址／商貿／現代和風神道附魔師裝／21歲） | `line_fire_runefox` | `fire_magma_wave` (1★/yin/melee) | `trait_fire_conflagration_flare` (2★) |
 | 51 | 附魔與秘儀 | `craft_enchant_shadow` (幽影密契, move, 1★) | shadow | `chr_quest_craft_enchant_shadow` 莫甘娜·墨契（晨昏星秘儀塔／遠古遺跡／神秘學秘契占星師長袍／32歲） | `ch_1st_batch_shadow_eye` | `shadow_shade_dart` (1★/yang/mid) | `trait_shadow_abyssal_haste` (2★) |
 | 52 | 探索與地形通行 | `camp_beacon` (遠征烽火, trait, 1★) | thunder / fire / metal | `chr_quest_camp_beacon` 雷歐·烽火（風暴星邊境哨站／蒸汽龐克／邊境先遣信號兵裝／31歲） | `line_thunder_beaconowl` | `thunder_plasma_rail` (1★/yin/long) | `trait_thunder_spark_stride` (3★) |
+| 53 | 鍛造與冶煉 | `repair_weapon` (礪鋒現場修, move, 1★) | metal / fire | `chr_quest_repair_weapon` 鍛冶·鋒（晶礦星鐵匠街／工業／重鍛機械技師護甲／38歲） | `line_metal_whethound` | `metal_blade_rush` (1★/yang/melee) | `trait_metal_reinforce_protocol` (1★) |
+| 54 | 鍛造與冶煉 | `repair_armor` (盾甲應急補, move, 1★) | metal / wood / earth | `chr_quest_repair_armor` 布蘭卡·補甲（晶礦星堡壘／商貿／重裝防具修補工匠裝／36歲） | `line_earth_rivetarmadillo` | `earth_fault_dash` (1★/yin/melee) | `trait_earth_grounding_mantle` (1★) |
+| 55 | 鍛造與冶煉 | `salvage_gear` (餘料再生, trait, 1★) | metal / fire / ice | `chr_quest_salvage_gear` 蓋爾·拆解（晶礦星回收場／廢土／廢鐵拆解分解工裝／42歲） | `line_metal_scrapmantis` | `metal_mercury_drift` (1★/yang/melee) | `trait_metal_scrap_overdrive` (1★) |
+| 56 | 探索與地形通行 | `merchant_haggle` (商路議價, trait, 1★) | water / wind | `chr_quest_merchant_haggle` 賽琳娜·算盤（風暴星自由港／商貿／海上商會女執事套裝／27歲） | `line_water_pearlcrab` | `water_tidal_surge` (1★/yin/melee) | `trait_water_spring_surge` (1★) |
+| 57 | 探索與地形通行 | `cliff_climb` (絕壁攀登, move, 1★) | earth / wind / ice | `chr_quest_cliff_climb` 凱伊·岩壁（風暴星大斷崖／原始／高山攀岩繩索輕裝／24歲） | `line_wind_cliffibex` | `wind_zephyr_cutter` (1★/yang/mid) | `trait_wind_slipstream_dodge` (1★) |
+| 58 | 戰鬥與收服輔助 | `vessel_salvage` (器皿餘韻, trait, 1★) | shadow / thunder | `chr_quest_vessel_salvage` 諾克斯·回籠（晨昏星暗巷／蒸汽龐克／秘器修復偵探風衣／30歲） | `line_shadow_vesselcrow` | `shadow_twilight_phase` (1★/yin/mid) | `trait_shadow_umbral_cloak` (1★) |
+| 59 | 戰鬥與收服輔助 | `mentor_train` (戰技傳習, trait, 1★) | light / wood | `chr_quest_mentor_train` 艾莉絲·教習（翠綠星學院／現代／旅團教官作戰常服／33歲） | `line_light_mentorgriffin` | `light_solar_array_lance` (1★/yang/long) | `trait_light_luminous_barrier` (1★) |
+| 60 | 探索與地形通行 | `illuminate` (深闇破曉, move, 1★) | light | `chr_quest_illuminate` 盧米埃·提燈（晶礦星深坑／蒸汽龐克／地底探照提燈技師裝／29歲） | `line_light_lanternmoth` | `light_aurora_drift` (1★/yin/long) | `trait_light_guiding_beam` (1★) |

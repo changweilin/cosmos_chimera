@@ -105,5 +105,90 @@ namespace Cosmimera.Crafting.Tests.EditMode
             Assert.That(remOk, Is.EqualTo(200 - buyPrice));
             Assert.That(stock.Count("bronze_sword"), Is.EqualTo(1));
         }
+
+        [Test]
+        public void Repair_utility_reduces_material_costs_to_twenty_five_percent_of_damage_ratio()
+        {
+            var t1Inputs = new[] { new CraftStack("bronze_ingot", 4) };
+            var t3Inputs = new[]
+            {
+                new CraftStack("bronze_ingot", 64),
+                new CraftStack("steel_ingot", 16),
+                new CraftStack("mithril_ingot", 4),
+            };
+
+            // Full durability -> no cost even with utility
+            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 100, 100, true), Is.Empty);
+
+            // Half damaged T1 (4 * 0.25 * 0.5 = 0.5 -> ceil 1)
+            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 50, 100, true), Is.EqualTo(new[]
+            {
+                new CraftStack("bronze_ingot", 1),
+            }));
+
+            // Fully broken T3 (64/16/4 * 0.25 -> 16/4/1)
+            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t3Inputs, 0, 100, true), Is.EqualTo(new[]
+            {
+                new CraftStack("bronze_ingot", 16),
+                new CraftStack("steel_ingot", 4),
+                new CraftStack("mithril_ingot", 1),
+            }));
+
+            // Half damaged T3 (64/16/4 * 0.25 * 0.5 -> 8/2/ceil(0.5)=1)
+            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t3Inputs, 50, 100, true), Is.EqualTo(new[]
+            {
+                new CraftStack("bronze_ingot", 8),
+                new CraftStack("steel_ingot", 2),
+                new CraftStack("mithril_ingot", 1),
+            }));
+
+            // TryRepairEquipment consumes discounted 25% amount
+            var stock = new CraftInventory();
+            stock.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack("bronze_ingot", 1) });
+            var gear = new EquipmentInstance("bronze_sword", 100);
+            gear.Degrade(100);
+            Assert.That(ShopAndRepairRules.TryRepairEquipment(stock, t1Inputs, gear, false), Is.False);
+            Assert.That(ShopAndRepairRules.TryRepairEquipment(stock, t1Inputs, gear, true), Is.True);
+            Assert.That(gear.CurrentDurability, Is.EqualTo(100));
+            Assert.That(stock.Count("bronze_ingot"), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Salvage_merchant_haggle_and_repair_utility_checks_follow_contracts()
+        {
+            var t2Inputs = new[]
+            {
+                new CraftStack("bronze_ingot", 16),
+                new CraftStack("steel_ingot", 4),
+            };
+            Assert.That(ShopAndRepairRules.ComputeSalvageYield(t2Inputs), Is.EqualTo(new[]
+            {
+                new CraftStack("bronze_ingot", 4),
+                new CraftStack("steel_ingot", 1),
+            }));
+
+            var stock = new CraftInventory();
+            stock.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack("steel_sword", 1) });
+            Assert.That(ShopAndRepairRules.TrySalvageEquipment(stock, "steel_sword", t2Inputs, false), Is.False);
+            Assert.That(stock.Count("steel_sword"), Is.EqualTo(1));
+            Assert.That(ShopAndRepairRules.TrySalvageEquipment(stock, "steel_sword", t2Inputs, true), Is.True);
+            Assert.That(stock.Count("steel_sword"), Is.EqualTo(0));
+            Assert.That(stock.Count("bronze_ingot"), Is.EqualTo(4));
+            Assert.That(stock.Count("steel_ingot"), Is.EqualTo(1));
+
+            Assert.That(ShopAndRepairRules.ApplyMerchantBuyDiscount(120, false), Is.EqualTo(120));
+            Assert.That(ShopAndRepairRules.ApplyMerchantBuyDiscount(120, true), Is.EqualTo(102));
+            Assert.That(ShopAndRepairRules.ApplyMerchantSellBonus(20, false), Is.EqualTo(20));
+            Assert.That(ShopAndRepairRules.ApplyMerchantSellBonus(20, true), Is.EqualTo(24));
+
+            var weaponOnly = new[] { Cosmimera.GameData.FieldUtility.RepairWeapon };
+            var armorOnly = new[] { Cosmimera.GameData.FieldUtility.RepairArmor };
+            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(true, weaponOnly), Is.True);
+            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(false, weaponOnly), Is.False);
+            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(false, armorOnly), Is.True);
+            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(true, armorOnly), Is.False);
+            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Smith, weaponOnly), Is.True);
+            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Tailor, armorOnly), Is.True);
+        }
     }
 }

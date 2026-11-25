@@ -866,12 +866,17 @@ namespace Cosmimera.GameData.Tests
 
             DataImporter.Import(Src, Output);
 
-            // All 36 moves and 36 traits from field-utilities.json are imported and indexed.
+            // All 40 moves and 40 traits from field-utilities.json are imported and indexed.
             Assert.IsTrue(Db.TryGetFieldUtilityMove(FieldUtility.CookFire, out MoveDef cookFire));
             Assert.IsFalse(cookFire.HasEffectDuration);
             Assert.AreEqual(EffectType.ApplyAilment, cookFire.Effect.Type);
             Assert.AreEqual(Ailment.Burn, cookFire.Effect.Ailment);
             Assert.AreEqual(50, cookFire.Effect.Buildup);
+
+            Assert.IsTrue(Db.TryGetFieldUtilityMove(FieldUtility.RepairWeapon, out MoveDef repairWeapon));
+            Assert.AreEqual(Element.Metal, repairWeapon.Element);
+            Assert.IsTrue(Db.TryGetFieldUtilityTrait(FieldUtility.SalvageGear, out TraitDef salvageGear));
+            Assert.AreEqual(EffectType.CritDamageMod, salvageGear.Effects[0].Type);
 
             Assert.IsTrue(Db.TryGetFieldUtilityTrait(FieldUtility.WeatherWard, out TraitDef weatherWard));
             Assert.IsTrue(weatherWard.Effects.Count >= 4);

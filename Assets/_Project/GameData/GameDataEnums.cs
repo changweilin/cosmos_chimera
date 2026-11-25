@@ -224,6 +224,14 @@ namespace Cosmimera.GameData
         SenseTreasure = 70,
         WeatherWard = 71,
         CampBeacon = 72,
+        RepairWeapon = 73,
+        RepairArmor = 74,
+        SalvageGear = 75,
+        MerchantHaggle = 76,
+        CliffClimb = 77,
+        VesselSalvage = 78,
+        MentorTrain = 79,
+        Illuminate = 80,
     }
 
     /// <summary>Life-skill methods for acquiring raw food ingredients.</summary>

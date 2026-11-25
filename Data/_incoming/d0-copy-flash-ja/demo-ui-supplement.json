@@ -779,6 +779,30 @@
   "utility.CampBeacon": {
     "ja": "野営ビーコン"
   },
+  "utility.RepairWeapon": {
+    "ja": "武器修理"
+  },
+  "utility.RepairArmor": {
+    "ja": "防具修理"
+  },
+  "utility.SalvageGear": {
+    "ja": "装備解体"
+  },
+  "utility.MerchantHaggle": {
+    "ja": "商取引交渉"
+  },
+  "utility.CliffClimb": {
+    "ja": "崖登り"
+  },
+  "utility.VesselSalvage": {
+    "ja": "捕獲器回収"
+  },
+  "utility.MentorTrain": {
+    "ja": "協同訓練"
+  },
+  "utility.Illuminate": {
+    "ja": "暗所照明"
+  },
   "utility.GatherEssence": {
     "ja": "星屑採取"
   },
@@ -1147,6 +1171,30 @@
   },
   "utility.desc.CampBeacon": {
     "ja": "野営中に低位の野生を遠ざけ帰還用ビーコンを1つ設置する"
+  },
+  "utility.desc.RepairWeapon": {
+    "ja": "損傷率の25%相当の素材で武器を現場修理する"
+  },
+  "utility.desc.RepairArmor": {
+    "ja": "損傷率の25%相当の素材で防具（盾・上下）を現場修理する"
+  },
+  "utility.desc.SalvageGear": {
+    "ja": "余剰装備を解体し製作素材の25%（最低1個）を回収する"
+  },
+  "utility.desc.MerchantHaggle": {
+    "ja": "店での装備購入が15%割引になり素材売却額が20%増加する"
+  },
+  "utility.desc.CliffClimb": {
+    "ja": "飛行習得前でも急な崖や岩壁を登って近道を開拓できる"
+  },
+  "utility.desc.VesselSalvage": {
+    "ja": "捕獲失敗時に35%の確率で消費した製作捕獲器を回収する"
+  },
+  "utility.desc.MentorTrain": {
+    "ja": "戦闘経験値とサブパートナーへの経験値分配を15%増加する"
+  },
+  "utility.desc.Illuminate": {
+    "ja": "夜間・洞窟・ダンジョン・深海での照明と視界範囲を広げる"
   },
   "utility.desc.GatherEssence": {
     "ja": "晶簇や霊苔、異象ノードから付与用の霊質素材を採取する"

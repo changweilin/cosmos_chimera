@@ -2318,5 +2318,226 @@
         }
       ]
     }
+  },
+  {
+    "utility": "repair_weapon",
+    "kind": "move",
+    "aligned_elements": [
+      "metal",
+      "fire"
+    ],
+    "combat_move": {
+      "id": "fu_move_repair_weapon",
+      "star": 1,
+      "element": "metal",
+      "kind": "both",
+      "power": 38,
+      "cooldown_ms": 1600,
+      "windup_ms": 300,
+      "accuracy": 95,
+      "range_class": "melee",
+      "shape": "front",
+      "base_range_mm": 2200,
+      "polarity": "yang",
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "metal",
+          "delta": -14
+        }
+      },
+      "effect_duration_ms": 4500
+    }
+  },
+  {
+    "utility": "repair_armor",
+    "kind": "move",
+    "aligned_elements": [
+      "metal",
+      "wood",
+      "earth"
+    ],
+    "combat_move": {
+      "id": "fu_move_repair_armor",
+      "star": 1,
+      "element": "earth",
+      "kind": "both",
+      "power": 48,
+      "cooldown_ms": 2600,
+      "windup_ms": 400,
+      "accuracy": 95,
+      "range_class": "melee",
+      "shape": "burst",
+      "base_range_mm": 2600,
+      "polarity": "yin",
+      "effect": {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": -14
+        }
+      },
+      "effect_duration_ms": 4500,
+      "origin": "caster"
+    }
+  },
+  {
+    "utility": "cliff_climb",
+    "kind": "move",
+    "aligned_elements": [
+      "earth",
+      "wind",
+      "ice"
+    ],
+    "combat_move": {
+      "id": "fu_move_cliff_climb",
+      "star": 1,
+      "element": "wind",
+      "kind": "damage",
+      "power": 54,
+      "cooldown_ms": 3000,
+      "windup_ms": 400,
+      "accuracy": 95,
+      "range_class": "mid",
+      "shape": "line",
+      "base_range_mm": 14000,
+      "polarity": "yang",
+      "movement": "dash"
+    }
+  },
+  {
+    "utility": "illuminate",
+    "kind": "move",
+    "aligned_elements": [
+      "light"
+    ],
+    "combat_move": {
+      "id": "fu_move_illuminate",
+      "star": 1,
+      "element": "light",
+      "kind": "both",
+      "power": 34,
+      "cooldown_ms": 3400,
+      "windup_ms": 500,
+      "accuracy": 100,
+      "range_class": "long",
+      "shape": "cone",
+      "base_range_mm": 18000,
+      "polarity": "yin",
+      "effect": {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": -14
+        }
+      },
+      "effect_duration_ms": 4500
+    }
+  },
+  {
+    "utility": "salvage_gear",
+    "kind": "trait",
+    "aligned_elements": [
+      "metal",
+      "fire",
+      "ice"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_salvage_gear",
+      "star": 1,
+      "trigger": {
+        "type": "on_move_used",
+        "params": {
+          "element": "metal",
+          "duration_ms": 4000
+        }
+      },
+      "effects": [
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "merchant_haggle",
+    "kind": "trait",
+    "aligned_elements": [
+      "water",
+      "wind"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_merchant_haggle",
+      "star": 1,
+      "trigger": {
+        "type": "on_ally_swap",
+        "params": {
+          "duration_ms": 5000
+        }
+      },
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "any",
+            "delta": -10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "vessel_salvage",
+    "kind": "trait",
+    "aligned_elements": [
+      "shadow",
+      "thunder"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_vessel_salvage",
+      "star": 1,
+      "trigger": {
+        "type": "on_hp_below",
+        "params": {
+          "percent": 50
+        }
+      },
+      "effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "mentor_train",
+    "kind": "trait",
+    "aligned_elements": [
+      "light",
+      "wood"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_mentor_train",
+      "star": 1,
+      "trigger": {
+        "type": "on_summon",
+        "params": {
+          "duration_ms": 5000
+        }
+      },
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 14
+          }
+        }
+      ]
+    }
   }
 ]
