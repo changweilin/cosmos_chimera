@@ -87,6 +87,60 @@ namespace Cosmimera.EditorTools
             });
         }
 
+        /// <summary>Renders the swinging hair styles leaning forward, held rigid and after the spring bones settle.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#髮型 (swing chains). Pre: as <see cref="Capture"/>; Player's SpringBones compiled.
+        /// Post: Logs/npc-uma/swing_&lt;base&gt;_&lt;style&gt;_{rigid,swung}.png, side view of a human female and an orc male
+        /// bowed 40° with the head turned; the log names each style's chain count.
+        /// Side effects: opens a new unsaved scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureSwing()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                foreach (var (race, sex) in new[] { (NpcRace.Human, NpcSex.Female), (NpcRace.Orc, NpcSex.Male) })
+                {
+                    string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                    var data = Race(id);
+                    if (data == null)
+                        continue;
+                    foreach (string style in new[] { "hair_long", "hair_tail", "hair_braids" })
+                    {
+                        string stem = Path.Combine(dir, $"swing_{id}_{style.Substring("hair_".Length)}");
+                        Shoot(cam, rt, before, wornMats, data, Sample(race, sex), stem + ".png", stem + "_tpose.png", null, style, stem);
+                    }
+                }
+            });
+        }
+
+        /// <summary>Renders every beard style at its shortest and longest on a human and a dwarf male.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#鬍鬚. Pre: as <see cref="Capture"/>. Post: Logs/npc-uma/beard_&lt;base&gt;_&lt;style&gt;_&lt;short|long&gt;_face.png
+        /// (and the whole-body shots). Side effects: opens a new unsaved scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureBeards()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                foreach (var race in new[] { NpcRace.Human, NpcRace.Dwarf })
+                {
+                    string id = "npc_" + race.ToString().ToLowerInvariant() + "_male";
+                    var data = Race(id);
+                    if (data == null)
+                        continue;
+                    foreach (string style in new[] { "full", "trimmed", "goatee", "forked", "braided", "moustache" })
+                        foreach (var (name, len) in new[] { ("short", NpcUmaRaces.BeardShortest), ("long", NpcUmaRaces.BeardLongest) })
+                        {
+                            string stem = Path.Combine(dir, $"beard_{id}_{style}_{name}");
+                            Shoot(cam, rt, before, wornMats, data, Sample(race, NpcSex.Male), stem + ".png", stem + "_tpose.png", null, null, null,
+                                "beard_" + style, len);
+                        }
+                }
+            });
+        }
+
+        static readonly int BeardChannel = Enumerable.Range(0, NpcMeshes.UmaChannels.Count).First(i => NpcMeshes.UmaChannels[i].Name == "beard.length");
+
         static RaceData Race(string id)
         {
             var data = AssetDatabase.LoadAssetAtPath<RaceData>($"{NpcUmaRaces.RacesDir}/{id}/{id}.asset");
@@ -159,7 +213,7 @@ namespace Cosmimera.EditorTools
         }
 
         static void Shoot(Camera cam, RenderTexture rt, Material[] beforeMats, Material[] wornMats, RaceData data, NpcSpec spec, string path, string tposePath,
-            NpcFaceMarks? marks = null)
+            NpcFaceMarks? marks = null, string hairSlot = null, string swingStem = null, string beardSlot = null, float? beardLength = null)
         {
             // Side by side at one scale, turned a little toward the camera so both the face and the profile read.
             var turn = Quaternion.Euler(0f, 180f - 20f, 0f);
@@ -177,13 +231,24 @@ namespace Cosmimera.EditorTools
                 uma.umaRecipe = new UMAData.UMARecipe();
                 uma.umaRecipe.SetRace(data);
                 data.baseRaceRecipe.Load(uma.umaRecipe);
-                if (recipe.Hair != null)
+                hairSlot ??= recipe.Hair;
+                if (hairSlot != null)
                 {
-                    string hairPath = NpcUmaRaces.HairRecipePath(data.name, recipe.Hair);
+                    string hairPath = NpcUmaRaces.HairRecipePath(data.name, hairSlot);
                     var hair = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(hairPath)
                                ?? throw new System.InvalidOperationException($"{hairPath} missing; run tools/build-npc-races");
                     var worn = new UMAData.UMARecipe();
                     hair.Load(worn);
+                    uma.umaRecipe.Merge(worn, false, true, false);
+                }
+                beardSlot ??= recipe.Beard;
+                if (beardSlot != null)
+                {
+                    string beardPath = NpcUmaRaces.BeardRecipePath(data.name, beardSlot);
+                    var beard = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(beardPath)
+                                ?? throw new System.InvalidOperationException($"{beardPath} missing; run tools/build-npc-races");
+                    var worn = new UMAData.UMARecipe();
+                    beard.Load(worn);
                     uma.umaRecipe.Merge(worn, false, true, false);
                 }
                 uma.umaRecipe.dnaInstanceCollection = data.DNACollection.GetDefaultDNA(data);
@@ -203,6 +268,12 @@ namespace Cosmimera.EditorTools
                     var c = NpcMeshes.UmaChannels[i];
                     data.DNACollection.dnaDictionary[c.Name].PostApply(uma, Mathf.Clamp01(c.Dna01(recipe.Dna(i))));
                 }
+                // A hat sits on the scalp, so the hair under it is pressed flat rather than poking through the crown.
+                if (recipe.Hatted && hairSlot != null)
+                    uma.SetBlendShape(NpcUmaRaces.HatKey, 1f);
+                if (beardSlot != null)
+                    uma.SetBlendShape(NpcUmaRaces.BeardLengthKey,
+                        Mathf.InverseLerp(NpcUmaRaces.BeardShortest, NpcUmaRaces.BeardLongest, beardLength ?? recipe.Dna(BeardChannel)));
                 Colour(newGo, recipe, marks ?? recipe.Marks);
                 parts = NpcMeshes.BuildParts(spec, out var rig);
                 var bones = newGo.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
@@ -241,6 +312,12 @@ namespace Cosmimera.EditorTools
                 newGo.transform.SetPositionAndRotation(new Vector3(0.6f, 0f, 0f), turn);
                 using (Freeze(newGo))
                     Render(cam, rt, null, path);
+                if (swingStem != null)
+                {
+                    // The sample's own cowl and cap would cover the strands under review.
+                    cloth.enabled = false;
+                    Swing(cam, rt, newGo, bones, swingStem);
+                }
                 Debug.Log($"[NpcUmaCapture] {path} before={NpcMeshes.HeightM(spec):0.00}m after={umaTop:0.00}m " +
                           $"head before={2f * rig.HeadR:0.000}..{rig.Neck.y:0.00} after={body.HeadTop - body.Chin:0.000}..{body.Chin:0.00} hidden={hidden}");
             }
@@ -252,6 +329,108 @@ namespace Cosmimera.EditorTools
                 if (parts != null)
                     Object.DestroyImmediate(parts);
             }
+        }
+
+        // Bows the posed avatar and turns its head, then renders its side held rigid and after two seconds of spring
+        // bones under a fixed down (the capture stage is flat; in the world the owner feeds SpringBones the PlanetFrame down).
+        static void Swing(Camera cam, RenderTexture rt, GameObject avatar, Dictionary<string, Transform> bones, string stem)
+        {
+            var type = System.Type.GetType("Cosmimera.Player.SpringBones, Cosmimera.Player")
+                       ?? throw new System.InvalidOperationException("Cosmimera.Player.SpringBones not found");
+            int chains = avatar.GetComponentsInChildren<Transform>(true)
+                .Count(t => t.name.StartsWith("sw_") && !t.parent.name.StartsWith("sw_"));
+            var springs = avatar.AddComponent(type);
+            type.GetProperty("Gravity").SetValue(springs, new Vector3(0f, -9.81f, 0f));
+            SetCapsules(avatar, bones, springs, type);
+            // Settle in the stance first, so only the bow and the turn move the strands.
+            var simulate = type.GetMethod("Simulate");
+            for (int i = 0; i < 60; i++)
+                simulate.Invoke(springs, new object[] { 1f / 60f });
+            avatar.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            using (Freeze(avatar))
+                Render(cam, rt, avatar, stem + "_back.png");
+            avatar.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 90f, 0f));
+            using (Freeze(avatar))
+                Render(cam, rt, avatar, stem + "_side.png");
+            Transform spine = bones["spine_01"], head = bones["head"];
+            Quaternion spineRest = spine.localRotation, headRest = head.localRotation;
+            void Bow(float k)
+            {
+                spine.localRotation = spineRest;
+                head.localRotation = headRest;
+                spine.rotation = Quaternion.AngleAxis(40f * k, avatar.transform.right) * spine.rotation;
+                head.rotation = Quaternion.AngleAxis(30f * k, avatar.transform.up) * head.rotation;
+            }
+            var tips = avatar.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("sw_") && t.name.Contains("_end")).ToArray();
+            Vector3[] Local() => tips.Select(t => head.InverseTransformPoint(t.position)).ToArray();
+            Bow(1f);
+            var rigid = Local();
+            using (Freeze(avatar))
+                Render(cam, rt, avatar, stem + "_rigid.png");
+            // A bow in a sixth of a second: rendered at once the strands still trail, then again once they settle.
+            Bow(0f);
+            for (int i = 0; i < 30; i++)
+                simulate.Invoke(springs, new object[] { 1f / 60f });
+            for (int i = 1; i <= 10; i++)
+            {
+                Bow(i / 10f);
+                simulate.Invoke(springs, new object[] { 1f / 60f });
+            }
+            var moving = Local();
+            using (Freeze(avatar))
+                Render(cam, rt, avatar, stem + "_moving.png");
+            for (int i = 0; i < 120; i++)
+                simulate.Invoke(springs, new object[] { 1f / 60f });
+            var settled = Local();
+            using (Freeze(avatar))
+                Render(cam, rt, avatar, stem + "_swung.png");
+            float Max(Vector3[] x, Vector3[] y) => x.Select((v, i) => Vector3.Distance(v, y[i])).DefaultIfEmpty(0f).Max();
+            Debug.Log($"[NpcUmaCapture] {stem} chains={chains} solver={type.GetProperty("ChainCount").GetValue(springs)} " +
+                      $"tip lag moving={Max(moving, settled) * 100f:0.0}cm settled-vs-rigid={Max(settled, rigid) * 100f:0.0}cm");
+        }
+
+        // Body capsules the strands must stay out of: each bone pair's radius is the median distance to its segment of
+        // the skin it mostly moves, as AcgSpringImport measures the protagonists.
+        static void SetCapsules(GameObject avatar, Dictionary<string, Transform> bones, Component springs, System.Type type)
+        {
+            var pairs = new[] { ("pelvis", "spine_01"), ("spine_01", "spine_03"), ("spine_03", "neck_01"), ("neck_01", "head"),
+                ("upperarm_l", "lowerarm_l"), ("upperarm_r", "lowerarm_r"), ("thigh_l", "calf_l"), ("thigh_r", "calf_r") };
+            var starts = new List<Transform>();
+            var ends = new List<Transform>();
+            var radii = new List<float>();
+            foreach (var smr in avatar.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var verts = mesh.vertices;
+                var weights = smr.sharedMesh.boneWeights;
+                foreach (var (a, b) in pairs)
+                {
+                    if (!bones.TryGetValue(a, out var ta) || !bones.TryGetValue(b, out var tb) || starts.Contains(ta))
+                        continue;
+                    int ia = System.Array.IndexOf(smr.bones, ta);
+                    if (ia < 0)
+                        continue;
+                    Vector3 pa = ta.position, ab = tb.position - pa;
+                    var d = new List<float>();
+                    for (int i = 0; i < verts.Length && i < weights.Length; i++)
+                    {
+                        if (weights[i].boneIndex0 != ia || weights[i].weight0 < 0.6f)
+                            continue;
+                        Vector3 w = smr.transform.TransformPoint(verts[i]);
+                        float t = Mathf.Clamp01(Vector3.Dot(w - pa, ab) / ab.sqrMagnitude);
+                        d.Add(Vector3.Distance(w, pa + ab * t));
+                    }
+                    if (d.Count < 8)
+                        continue;
+                    d.Sort();
+                    starts.Add(ta);
+                    ends.Add(tb);
+                    radii.Add(d[d.Count / 2] / Mathf.Max(1e-6f, ta.lossyScale.x));
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            type.GetMethod("SetBodyCapsules").Invoke(springs, new object[] { starts.ToArray(), ends.ToArray(), radii.ToArray() });
         }
 
         // A manual camera render inside one editor frame reuses the frame's GPU skinning, so a pose change between two
@@ -419,6 +598,8 @@ namespace Cosmimera.EditorTools
             public Vector3 HeadCentre;
             // Height of the drawn lips (NaN when the head has none, as on a beast whose UMA head folds away).
             public float Mouth = float.NaN;
+            // Heights of the drawn nose tip and irises (NaN as for Mouth).
+            public float Nose = float.NaN, Eyes = float.NaN;
 
             public static Body Sample(SkinnedMeshRenderer[] renderers, bool beast)
             {
@@ -434,8 +615,10 @@ namespace Cosmimera.EditorTools
                     int head = System.Array.FindIndex(smr.bones, b => b != null && b.name == "head");
                     bool[] hair = HairVertices(smr);
                     bool[] lips = MaterialVertices(smr, "mouth_");
-                    float lipSum = 0f;
-                    int lipCount = 0;
+                    bool[] irises = MaterialVertices(smr, "_eye_");
+                    bool[] nose = MaterialVertices(smr, "nose_");
+                    float lipSum = 0f, eyeSum = 0f, noseSum = 0f;
+                    int lipCount = 0, eyeCount = 0, noseCount = 0;
                     for (int i = 0; i < verts.Length; i++)
                     {
                         // Hair rides the head bone but is neither head nor skin: long hair would drag the chin down to the
@@ -447,6 +630,16 @@ namespace Cosmimera.EditorTools
                         {
                             lipSum += w.y;
                             lipCount++;
+                        }
+                        if (irises[i])
+                        {
+                            eyeSum += w.y;
+                            eyeCount++;
+                        }
+                        if (nose[i])
+                        {
+                            noseSum += w.y;
+                            noseCount++;
                         }
                         bool onHead = head >= 0 && i < weights.Length && weights[i].boneIndex0 == head && weights[i].weight0 > 0.5f;
                         body.Top = Mathf.Max(body.Top, w.y);
@@ -462,6 +655,10 @@ namespace Cosmimera.EditorTools
                     Object.DestroyImmediate(mesh);
                     if (lipCount > 0)
                         body.Mouth = lipSum / lipCount;
+                    if (eyeCount > 0)
+                        body.Eyes = eyeSum / eyeCount;
+                    if (noseCount > 0)
+                        body.Nose = noseSum / noseCount;
                 }
                 body.Chin = lo.y;
                 body.HeadTop = hi.y;
@@ -726,9 +923,17 @@ namespace Cosmimera.EditorTools
 
             // Fangs and tusks hang from the procedural mouth line (head centre − 0.42 head radii, NpcMeshes.Head), and
             // the UMA lips sit at their own height: mapped chin to crown alone they landed below the lips or on a cheek.
-            // So the head maps in two pieces, chin to mouth and mouth to crown.
-            float mouthFrom = (rig.Head.y - 0.42f * rig.HeadR - rig.Neck.y) / (rig.Head.y + rig.HeadR - rig.Neck.y);
-            float mouthTo = float.IsNaN(body.Mouth) ? mouthFrom : (body.Mouth - body.Chin) / (body.HeadTop - body.Chin);
+            // So the head maps in pieces between the chin, the mouth, the nose tip (−0.2, the plain nose's tipY), the eye
+            // line (+0.05, the default eyeY) and the crown: mapped mouth to crown alone a goblin nose rose to between
+            // the UMA eyes, over the UMA nose's own tip.
+            float headLen = rig.Head.y + rig.HeadR - rig.Neck.y;
+            float From(float y) => (rig.Head.y + y * rig.HeadR - rig.Neck.y) / headLen;
+            float To(float drawn, float fallback) => float.IsNaN(drawn) ? fallback : (drawn - body.Chin) / (body.HeadTop - body.Chin);
+            float[] knotFrom = { 0f, From(-0.42f), From(-0.2f), From(0.05f), 1f };
+            float[] knotTo = { 0f, To(body.Mouth, knotFrom[1]), To(body.Nose, knotFrom[2]), To(body.Eyes, knotFrom[3]), 1f };
+            bool knotted = true;
+            for (int i = 1; i < knotFrom.Length; i++)
+                knotted &= knotFrom[i] > knotFrom[i - 1] && knotTo[i] > knotTo[i - 1];
             var verts = parts.vertices;
             var normals = parts.normals;
             var riders = Riders(parts);
@@ -739,8 +944,7 @@ namespace Cosmimera.EditorTools
                 Vector3 from = s.B - s.A, to = s.B2 - s.A2;
                 Quaternion turn = s.AxisFrom.HasValue ? Quaternion.FromToRotation(s.AxisFrom.Value, s.AxisTo()) : Quaternion.FromToRotation(from, to);
                 float k = s.Head ? to.magnitude / Mathf.Max(from.magnitude, 1e-5f) : 1f;
-                float along = !s.Head || mouthFrom <= 0f || mouthFrom >= 1f ? t
-                    : t < mouthFrom ? t * mouthTo / mouthFrom : mouthTo + (t - mouthFrom) * (1f - mouthTo) / (1f - mouthFrom);
+                float along = s.Head && knotted ? Piecewise(t, knotFrom, knotTo) : t;
                 verts[v] = s.A2 + along * to + turn * (verts[v] - s.At(t, false)) * k;
                 if (normals.Length == verts.Length)
                     normals[v] = turn * normals[v];
@@ -750,6 +954,15 @@ namespace Cosmimera.EditorTools
                 parts.normals = normals;
             parts.RecalculateBounds();
             return segs;
+        }
+
+        // Maps t through the knots from[i] -> to[i] (both rising from 0 to 1), straight between them.
+        static float Piecewise(float t, float[] from, float[] to)
+        {
+            int i = 1;
+            while (i < from.Length - 1 && t > from[i])
+                i++;
+            return to[i - 1] + (t - from[i - 1]) * (to[i] - to[i - 1]) / (from[i] - from[i - 1]);
         }
 
         // The rider tag of each part vertex (NpcMeshes.BuildParts writes it to UV1.x).
@@ -901,9 +1114,14 @@ namespace Cosmimera.EditorTools
                     Object.DestroyImmediate(skin);
                     var weights = smr.sharedMesh.boneWeights;
                     int head = System.Array.FindIndex(smr.bones, b => b != null && b.name == "head");
+                    // Hair is merged into the body renderer; strands that swing ride their own bones, not the head, and
+                    // hanging behind a cape they would test as covered skin and vanish.
+                    bool[] hair = HairVertices(smr);
                     var covered = new bool[points.Length];
                     for (int i = 0; i < points.Length; i++)
                     {
+                        if (hair[i])
+                            continue;
                         if (head >= 0 && i < weights.Length && weights[i].boneIndex0 == head && weights[i].weight0 > 0.5f)
                         {
                             // Beasts wear the procedural head whole (stand-in for their head slot): the UMA head hides.

@@ -234,6 +234,60 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // REQ: npc-uma-looks.md#髮型 — the hair slot's hat key presses the hair only under headwear that covers the scalp
+        // (a role's hat, or an era hat other than a band, a visor or bare goggles); horned and crested races wear none.
+        [Test]
+        public void HairIsPressedOnlyUnderHeadwearThatCoversTheScalp()
+        {
+            int hatted = 0, bareHeadwear = 0;
+            for (ulong planet = 400; planet < 400 + Planets; planet++)
+            {
+                foreach (NpcSpec spec in Residents(planet, PerPlanet))
+                {
+                    var look = NpcMeshes.UmaSampleOf(spec).Look;
+                    NpcUmaRecipe recipe = NpcMeshes.UmaRecipeOf(spec);
+                    bool roleHat = spec.Role == NpcRole.Farmer || spec.Role == NpcRole.Miner || spec.Role == NpcRole.Guard ||
+                                   spec.Role == NpcRole.Performer || spec.Role == NpcRole.Leader || spec.Role == NpcRole.Healer;
+                    bool crowned = spec.Race == NpcRace.Demon || spec.Race == NpcRace.Dragonkin || spec.Race == NpcRace.Avian ||
+                                   spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Merfolk || spec.Race == NpcRace.Angel ||
+                                   spec.Race == NpcRace.Lizardfolk;
+                    if (!look.Hat && !roleHat)
+                        Assert.That(recipe.Hatted, Is.False, "bareheaded");
+                    if (look.Hat && !roleHat && (crowned || look.HeadEra == ArchEra.Primal || look.HeadEra == ArchEra.Future))
+                    {
+                        Assert.That(recipe.Hatted, Is.False, $"{spec.Race} {look.HeadEra} headwear leaves the scalp bare");
+                        bareHeadwear++;
+                    }
+                    if (roleHat)
+                        Assert.That(recipe.Hatted, Is.True, "a role's hat covers the scalp");
+                    hatted += recipe.Hatted ? 1 : 0;
+                }
+            }
+
+            Assert.That(hatted, Is.GreaterThan(0));
+            Assert.That(bareHeadwear, Is.GreaterThan(0));
+        }
+
+        // REQ: npc-uma-looks.md#髮型 — half the zombies have lost their hair, and the recipe wears no hair slot for them.
+        [Test]
+        public void AboutHalfTheZombiesAreBald()
+        {
+            int zombies = 0, bald = 0;
+            for (ulong planet = 500; planet < 500 + Planets; planet++)
+            {
+                foreach (NpcSpec spec in Residents(planet, PerPlanet))
+                {
+                    if (spec.Race != NpcRace.Zombie || NpcMeshes.UmaSampleOf(spec).Look.HairStyle == 4)
+                        continue;
+                    zombies++;
+                    bald += NpcMeshes.UmaRecipeOf(spec).Hair == null ? 1 : 0;
+                }
+            }
+
+            Assume.That(zombies, Is.GreaterThan(40), "enough zombies drawn");
+            Assert.That(bald / (float)zombies, Is.InRange(0.35f, 0.65f));
+        }
+
         // REQ: npc-uma-looks.md#臉部痕跡 — about half the faces carry one to three skin marks; a beast head or a skeleton
         // carries none; marks lean with age.
         [Test]

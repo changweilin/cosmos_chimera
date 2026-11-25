@@ -133,7 +133,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public NpcUmaRecipe(NpcUmaBase umaBase, NpcSex sex, string headSlot, float[] dna, string hair, string beard,
             string upper, string lower, string headwear, string piece, bool cane, bool bandaged, Color[] colours, NpcEyes eyes,
-            NpcFaceMarks marks)
+            NpcFaceMarks marks, bool hatted)
         {
             Contract.Requires(dna != null && dna.Length == NpcMeshes.UmaChannels.Count, "dna must cover every channel");
             Contract.Requires(colours != null && colours.Length == ColourNames.Length, "colours must cover every slot colour");
@@ -152,7 +152,13 @@ namespace Cosmimera.Bootstrap.Demo
             _colours = colours;
             Eyes = eyes;
             Marks = marks;
+            Hatted = hatted;
         }
+
+        /// <summary>Something sits on the scalp (era headwear or a role's hat), so the hair slot's "npc_hat" key presses the
+        /// hair under it.</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public bool Hatted { get; }
 
         /// <summary>Skin marks, passed to the skin shader.</summary>
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
@@ -240,7 +246,7 @@ namespace Cosmimera.Bootstrap.Demo
             var sb = new StringBuilder(512);
             sb.Append(Base).Append('|').Append(Sex).Append('|').Append(HeadSlot).Append('|').Append(Hair).Append('|')
                 .Append(Beard).Append('|').Append(Upper).Append('|').Append(Lower).Append('|').Append(Headwear).Append('|')
-                .Append(Piece).Append('|').Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0);
+                .Append(Piece).Append('|').Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0).Append(Hatted ? 1 : 0);
             for (int i = 0; i < _dna.Length; i++)
             {
                 sb.Append(',').Append(NpcMeshes.UmaChannels[i].Permille(_dna[i]));
@@ -465,8 +471,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             Look l = s.Look;
             NpcRace race = s.Spec.Race;
-            // Fur, feathers, scales and bone grow no head hair (Traits.Furred), as in the procedural head.
-            string hair = s.Traits.Furred ? null : HairSlots[l.HairStyle];
+            // Fur, feathers, scales and bone grow no head hair (Traits.Furred), as in the procedural head; nor do bald zombies.
+            string hair = s.Traits.Furred || ZombieBald(s.Spec) ? null : HairSlots[l.HairStyle];
             string beard = l.Beard ? BeardSlots[l.BeardStyle] : null;
             string upper = "top_" + l.Cut + "_" + l.UpperEra;
             // Robes, dresses and wraps hang from the waist as one piece with the top; the rest wear legwear of their own era.
@@ -476,7 +482,7 @@ namespace Cosmimera.Bootstrap.Demo
             var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
             return new NpcUmaRecipe(race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : NpcUmaBase.Humanoid, s.Spec.Sex,
                 HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
-                FaceMarksOf(s.Spec, l));
+                FaceMarksOf(s.Spec, l), Hatted(s.Spec, l));
         }
 
         // Odds of each mark among those a marked face shows, in NpcFaceMarks order (blush, freckles, bags, circles, crow's

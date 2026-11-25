@@ -1886,9 +1886,10 @@ namespace Cosmimera.Bootstrap.Demo
                     Ears(b, c, hr, earSide, skin, up * size, back, outward * size, hv.NextUInt(5) == 0 ? 0.6f : 1f);
                     float len = math.lerp(0.45f, 0.9f, hv.NextFloat()), droop = math.lerp(0.05f, 0.4f, hv.NextFloat());
                     // A bridge that rises before the tip droops, and a bulb at the end with flared nostrils: a straight
-                    // cone read as a carrot stuck on the face.
+                    // cone read as a carrot stuck on the face. The tip hangs at least to the plain nose's tip (−0.2): any
+                    // higher and the bulb sat between the goblin's wide eyes.
                     float3 bridge = c + new float3(0f, -0.04f, 0.8f) * hr;
-                    float3 tip = c + new float3(0f, -0.1f - droop, 0.85f + len) * hr;
+                    float3 tip = c + new float3(0f, -0.2f - 0.5f * droop, 0.85f + len) * hr;
                     float3 arch = c + new float3(0f, -0.02f + 0.12f * len - 0.3f * droop, 0.85f + 0.55f * len) * hr;
                     Color nose = Shade(skin, 1.03f), under = Shade(skin, 0.86f);
                     b.Lock(bridge, arch, tip, c + new float3(0f, -2f, 0f) * hr, 0.13f * hr, 0.15f * hr, nose, under, 5, 7, 0.45f);
@@ -2100,7 +2101,9 @@ namespace Cosmimera.Bootstrap.Demo
                     eye = Hex(0xD8E890);
                     lit = true;
                     float a = math.lerp(-1.2f, 1.2f, hv.NextFloat());
-                    b.Ball(c + new float3(math.sin(a) * 0.55f, 0.55f, math.cos(a) * 0.5f) * hr, new float3(0.3f, 0.25f, 0.3f) * hr, look.Bone, 5, 3);
+                    // Bared skull on the scalp. Under a hat it is hidden, and seated on the UMA head it poked through the brim.
+                    if (!Hatted(spec, look))
+                        b.Ball(c + new float3(math.sin(a) * 0.55f, 0.55f, math.cos(a) * 0.5f) * hr, new float3(0.3f, 0.25f, 0.3f) * hr, look.Bone, 5, 3);
                     if (hv.NextUInt(2) == 0)
                     {
                         // Stitches across the face, darker than the skin they hold together.
@@ -2347,7 +2350,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (look.Beard)
             {
+                // A UMA wardrobe slot now too (npc-uma-looks.md row 11), so BuildParts leaves it out like the hair.
+                Mark(b, glow, false);
                 Beard(b, c, hr, look, spec.Seed);
+                Mark(b, glow, true);
             }
         }
 
@@ -3208,11 +3214,28 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        // Half the zombies have lost their hair. Its own stream, so the UMA recipe can tell without replaying Build.
+        private static bool ZombieBald(in NpcSpec spec) =>
+            spec.Race == NpcRace.Zombie && new Pcg32(Salt ^ spec.Seed, 0x42414C44ul).NextUInt(2) == 0;
+
+        // Whether something covers the scalp: a role's hat, or era headwear that is more than a band or goggles.
+        private static bool Hatted(in NpcSpec spec, in Look look) => RoleHat(spec.Role) || HeadwearCoversScalp(spec, look);
+
         private static void Hair(Fig b, in NpcSpec spec, in Rig r, in Look look, ref Pcg32 rng)
         {
-            if (look.HairStyle == 4 || spec.Race == NpcRace.Zombie && rng.NextUInt(2) == 0)
+            if (look.HairStyle == 4)
             {
                 return;
+            }
+
+            if (spec.Race == NpcRace.Zombie)
+            {
+                // The draw that once decided baldness stays, so every later draw on this stream is unchanged.
+                rng.NextUInt(2);
+                if (ZombieBald(spec))
+                {
+                    return;
+                }
             }
 
             float3 c = r.Head;
@@ -3221,8 +3244,7 @@ namespace Cosmimera.Bootstrap.Demo
             // Its own stream: how the locks fall must not move any later draw (clothes, hats) for the same seed.
             var hv = new Pcg32(Salt ^ spec.Seed, 0x48414952ul);
             float part = (hv.NextFloat() - 0.5f) * 0.6f;
-            bool hatted = look.Hat || spec.Role == NpcRole.Farmer || spec.Role == NpcRole.Miner || spec.Role == NpcRole.Guard ||
-                          spec.Role == NpcRole.Performer || spec.Role == NpcRole.Leader || spec.Role == NpcRole.Healer;
+            bool hatted = Hatted(spec, look);
             int style = look.HairStyle;
             if (style == 6)
             {
@@ -3567,15 +3589,9 @@ namespace Cosmimera.Bootstrap.Demo
                 Cape(b, r, Hex(0x1E1820), Hex(0x7A1E28), 0.9f, true);
             }
 
-            bool roleHat = spec.Role == NpcRole.Farmer || spec.Role == NpcRole.Miner || spec.Role == NpcRole.Guard ||
-                           spec.Role == NpcRole.Performer || spec.Role == NpcRole.Leader || spec.Role == NpcRole.Healer;
-            // Horns, crests and upright ears leave no room for a hat; goggles and bands still fit.
-            bool crowned = spec.Race == NpcRace.Demon || spec.Race == NpcRace.Dragonkin || spec.Race == NpcRace.Avian ||
-                           spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Merfolk || spec.Race == NpcRace.Angel ||
-                           spec.Race == NpcRace.Lizardfolk;
-            if (look.Hat && !roleHat)
+            if (look.Hat && !RoleHat(spec.Role))
             {
-                Headwear(b, glow, r, look, crowned, ref rng);
+                Headwear(b, glow, spec, r, look, ref rng);
             }
         }
 
@@ -3744,12 +3760,50 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private static void Headwear(Fig b, Fig glow, in Rig r, in Look look, bool crowned, ref Pcg32 rng)
+        // Horns, crests and upright ears leave no room for a hat; goggles and bands still fit.
+        private static bool Crowned(NpcRace race) =>
+            race == NpcRace.Demon || race == NpcRace.Dragonkin || race == NpcRace.Avian || race == NpcRace.Werewolf ||
+            race == NpcRace.Merfolk || race == NpcRace.Angel || race == NpcRace.Lizardfolk;
+
+        private static bool RoleHat(NpcRole role) =>
+            role == NpcRole.Farmer || role == NpcRole.Miner || role == NpcRole.Guard || role == NpcRole.Performer ||
+            role == NpcRole.Leader || role == NpcRole.Healer;
+
+        // Whether a steampunk or wasteland resident wears a brim or hood over the goggles. Its own stream, so the UMA
+        // recipe knows whether the scalp is covered without replaying Build up to the headwear.
+        private static bool BrimOverGoggles(in NpcSpec spec) => new Pcg32(Salt ^ spec.Seed, 0x48415450ul).NextUInt(3) != 0;
+
+        // Whether the era headwear Headwear draws covers the scalp (a kerchief, cap, hood or brimmed hat); a primal band,
+        // a future visor and bare goggles leave the hair free.
+        private static bool HeadwearCoversScalp(in NpcSpec spec, in Look look)
+        {
+            if (!look.Hat || RoleHat(spec.Role) || Crowned(spec.Race))
+            {
+                return false;
+            }
+
+            switch (look.HeadEra)
+            {
+                case ArchEra.Agrarian:
+                case ArchEra.Mercantile:
+                case ArchEra.Industrial:
+                    return true;
+                case ArchEra.Primal:
+                case ArchEra.Future:
+                    return false;
+                default:
+                    return BrimOverGoggles(spec);
+            }
+        }
+
+        private static void Headwear(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, ref Pcg32 rng)
         {
             float3 c = r.Head;
             float hr = r.HeadR, h = r.H;
             float3 crown = c + new float3(0f, 0.55f * hr, -0.05f * hr);
+            bool crowned = Crowned(spec.Race);
             uint pick = rng.NextUInt(3);
+            bool brim = !crowned && BrimOverGoggles(spec);
             switch (look.HeadEra)
             {
                 case ArchEra.Primal:
@@ -3795,12 +3849,12 @@ namespace Cosmimera.Bootstrap.Demo
 
                     break;
                 case ArchEra.Steampunk:
-                    if (!crowned && pick != 0)
+                    if (brim)
                     {
                         Brim(b, crown + new float3(0f, 0.2f * hr, 0f), hr * 1.4f, hr * 0.85f, hr * 1.15f, look.Leather, look.Metal);
                     }
 
-                    Goggles(b, glow, c + new float3(0f, (crowned || pick == 0 ? 0.5f : 0.85f) * hr, 0.72f * hr), hr, look.Metal, Hex(0x9FE0D0));
+                    Goggles(b, glow, c + new float3(0f, (brim ? 0.85f : 0.5f) * hr, 0.72f * hr), hr, look.Metal, Hex(0x9FE0D0));
                     break;
                 case ArchEra.Future:
                     // A light strip across the eyes, anchored by a band.
@@ -3808,7 +3862,7 @@ namespace Cosmimera.Bootstrap.Demo
                     glow.Ball(c + new float3(0f, 0.08f * hr, 0.86f * hr), new float3(0.72f, 0.14f, 0.2f) * hr, look.Glow, 7, 3);
                     break;
                 default:
-                    if (!crowned && pick != 0)
+                    if (brim)
                     {
                         b.Ball(c + new float3(0f, 0.1f * hr, -0.15f * hr), new float3(1.12f, 1.1f, 1.15f) * hr, look.Cloth2, 8, 5, -0.05f);
                     }

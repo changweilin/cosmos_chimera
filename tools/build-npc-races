@@ -28,5 +28,5 @@ echo "building races (~5 min; log: Logs/build-npc-races.log)"
 "$UNITY" -batchmode -nographics -projectPath "$ROOT" \
   -executeMethod Cosmimera.EditorTools.NpcUmaRaces.Build -quit -logFile "$ROOT/Logs/build-npc-races.log"
 
-BUILT="$(grep -c '^\[NpcUmaRaces\] npc_' "$ROOT/Logs/build-npc-races.log" || true)"
+BUILT="$(grep '^\[NpcUmaRaces\] npc_' "$ROOT/Logs/build-npc-races.log" | grep -vEc ' (hair|beard)=' || true)"
 echo "done: $BUILT races"
