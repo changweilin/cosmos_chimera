@@ -150,7 +150,7 @@ hit_chance = clamp(move.accuracy / 100 × (1 − target.evasion), hit_floor, 1)
 - 疊加鍵＝（來源主動技/被動技 id, 效果序號），**與施放者無關**：兩隻同招的隊友不會讓同一增益翻倍；不同來源一律相加。
 - 每個效果可在資料填 `max_stacks`（1..10，預設 1）。1＝重複施加只刷新時間；>1＝每次 +1 層直到上限，之後只刷新。刷新會重置整疊的剩餘時間（整疊一起消失）。治療是瞬間效果，不可填 `max_stacks`。
 - 單位：`mastery_mod` / `resist_mod` 是百分點（直接加到專精/抗性）；`cd_mod_percent` / `evasion_mod_percent` / `move_speed_mod_percent` / `range_mod_percent` 是衍生值的**相對**百分比：同類全部先加總，倍率 100+Σ 夾在 `Data/balance.json#effects` 的 [10%, 300%]，只乘一次，再套回原本的上下限（閃避上限、射程 36 m 上限、CD 下限 250 ms），之後才套星球射程上限。先加總再乘，讓結果與施加順序無關（各端施加順序不保證一致）。
-- 有效專精夾在 0..1000（傷害 API 域）；有效抗性夾在 ±100。CD 乘完後向上取整（與 P2-02 相同：CD 不得提早轉好）。
+- 有效專精夾在 0..1000（傷害 API 域）；有效抗性夾在 ±300（`DamageModel.ResistClamp`；100 為中性、低於 100 為弱點）。CD 乘完後向上取整（與 P2-02 相同：CD 不得提早轉好）。
 - `range_mod_percent` 只改「打多遠」：front/line/sweep/cone 的長度，以及瞄準點/友方主動技的施法距離；AoE 半徑、寬度、角度不變；dash 不受影響。
 - 規則層：`EffectBook`（每個戰鬥單位一份）、`EffectMath`。
 

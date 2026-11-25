@@ -1,4 +1,5 @@
 using System;
+using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -8,11 +9,10 @@ namespace Cosmimera.Bootstrap.Demo
     internal enum HitTier
     {
         Miss = 0,
-        Immune = 1,
-        Light = 2,
-        Medium = 3,
-        Heavy = 4,
-        Knockout = 5,
+        Light = 1,
+        Medium = 2,
+        Heavy = 3,
+        Knockout = 4,
     }
 
     /// <summary>Hit-feel numbers (暫定; presentation only, never read by rules).</summary>
@@ -62,8 +62,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: thresholds 0 &lt; Medium &lt; Heavy &lt;= 1000; budgets &gt; 0. Side effects: allocates two small arrays.</remarks>
         public static HitFeelTuning Default => new HitFeelTuning(
             mediumPermille: 50, heavyPermille: 150,
-            hitstopMs: new[] { 0, 0, 0, 50, 90, 150 },
-            shakeM: new[] { 0f, 0f, 0f, 0.04f, 0.09f, 0.16f },
+            hitstopMs: new[] { 0, 0, 50, 90, 150 },
+            shakeM: new[] { 0f, 0f, 0.04f, 0.09f, 0.16f },
             bossPermille: 1500, budgetMsPerSecond: 200, knockoutSlowMoMs: 300, bossFinishSlowMoMs: 600,
             slowMoTimeScale: 0.3f, shakeNearM: 10f, shakeFarM: 40f);
 
@@ -98,31 +98,31 @@ namespace Cosmimera.Bootstrap.Demo
     /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
     internal static class HitFeel
     {
+        /// <summary>Whether a hit lands on a weakness: below-neutral resist on the exponential scale (combat.md#傷害公式).</summary>
+        /// <remarks>Pre: none. Post: true iff amount &gt; 0 and resist &lt; DamageModel.NeutralStat. Side effects: none.</remarks>
+        public static bool IsWeakness(int resist, int amount) => amount > 0 && resist < DamageModel.NeutralStat;
+
         /// <summary>Tier of a landed hostile hit.</summary>
         /// <remarks>
-        /// Pre: maxHp >= 1; amount >= 0; resist in −100..100.
-        /// Post: Immune iff dealsDamage and resist == 100; else Knockout iff knockedOut; else Heavy when
-        ///       amount·1000 >= HeavyPermille·maxHp or (resist &lt; 0 and amount &gt; 0); Medium when >= MediumPermille; else Light.
+        /// No immune tier: the exponential formula never zeroes damage (Q-C78 A).
+        /// Pre: maxHp >= 1; amount >= 0; resist in −DamageModel.ResistClamp..DamageModel.ResistClamp.
+        /// Post: Knockout iff knockedOut; else Heavy when amount·1000 >= HeavyPermille·maxHp or IsWeakness(resist, amount);
+        ///       Medium when >= MediumPermille; else Light.
         /// Side effects: none.
         /// </remarks>
-        public static HitTier Classify(in HitFeelTuning tuning, int amount, int maxHp, int resist, bool dealsDamage,
-            bool knockedOut)
+        public static HitTier Classify(in HitFeelTuning tuning, int amount, int maxHp, int resist, bool knockedOut)
         {
             Contract.Requires(maxHp >= 1, "maxHp must be >= 1");
             Contract.Requires(amount >= 0, "amount must be >= 0");
-            Contract.Requires(resist >= -100 && resist <= 100, "resist must be -100..100");
-            if (dealsDamage && resist >= 100)
-            {
-                return HitTier.Immune;
-            }
-
+            Contract.Requires(resist >= -DamageModel.ResistClamp && resist <= DamageModel.ResistClamp,
+                "resist must be -ResistClamp..ResistClamp");
             if (knockedOut)
             {
                 return HitTier.Knockout;
             }
 
             long scaled = (long)amount * 1000;
-            if (scaled >= (long)tuning.HeavyPermille * maxHp || (resist < 0 && amount > 0))
+            if (scaled >= (long)tuning.HeavyPermille * maxHp || IsWeakness(resist, amount))
             {
                 return HitTier.Heavy;
             }

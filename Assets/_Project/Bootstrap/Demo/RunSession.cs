@@ -3784,9 +3784,9 @@ namespace Cosmimera.Bootstrap.Demo
                 int resist = dst.Combatant.EffectiveResistPercent(hitMove.Element, _nowMs);
                 bool knockedOut = dst.Combatant.IsFainted;
                 HitTier tier = HitFeel.Classify(_hitFeel != null ? _hitFeel.Tuning : HitFeelTuning.Default, ev.Amount,
-                    dst.Combatant.MaxHp, resist, hitMove.DealsDamage, knockedOut);
+                    dst.Combatant.MaxHp, resist, knockedOut);
                 _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor, tier,
-                    resist < 0 && ev.Amount > 0);
+                    HitFeel.IsWeakness(resist, ev.Amount));
                 AddFeelTarget(ev.SourceId, ev.Slot, ev.TargetId, tier, src.IsBoss || dst.IsBoss,
                     math.distance(targetPos, playerPos));
                 if (knockedOut && dst.Side == EncounterSide.Wild)
