@@ -27,7 +27,7 @@ namespace Cosmimera.EditorTools
         /// The UMA side carries that resident's DNA (shape keys and bones) and colours, wears its race's hair wardrobe
         /// slot for the resident's style, and the procedural parts UMA has no slots for yet (NpcMeshes.BuildParts), skinned to its bones and fitted in the T pose: cloth inside the
         /// skin is pushed out and body triangles under tight cloth are hidden, as UMA wardrobe does. The comparison shot
-        /// then poses the skeleton like the procedural rig. Beasts keep the procedural head. Logs each file.
+        /// then poses the skeleton like the procedural rig. Beasts wear their head slot (NpcUmaRaces.BuildHead). Logs each file.
         /// Side effects: opens a new unsaved scene; writes PNGs under Logs/npc-uma/.
         /// </remarks>
         public static void Capture()
@@ -37,6 +37,32 @@ namespace Cosmimera.EditorTools
                 foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
                 {
                     if (race == NpcRace.Skeleton)
+                        continue;
+                    foreach (NpcSex sex in new[] { NpcSex.Male, NpcSex.Female })
+                    {
+                        string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                        var data = Race(id);
+                        if (data == null)
+                            continue;
+                        Shoot(cam, rt, before, wornMats, data, Sample(race, sex), Path.Combine(dir, id + ".png"), Path.Combine(dir, id + "_tpose.png"));
+                    }
+                }
+            });
+        }
+
+        /// <summary>Renders only the races that wear a head slot, as <see cref="Capture"/> does, for reviewing the beast heads.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#獸頭. Pre: as <see cref="Capture"/>. Post: Logs/npc-uma/&lt;base&gt;.png,
+        /// _tpose.png and _face.png for both bases of each race with a head slot. Side effects: opens a new unsaved scene;
+        /// writes PNGs.
+        /// </remarks>
+        public static void CaptureBeasts()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
+                {
+                    if (NpcMeshes.HeadSlotOf(race) == null)
                         continue;
                     foreach (NpcSex sex in new[] { NpcSex.Male, NpcSex.Female })
                     {
@@ -81,6 +107,40 @@ namespace Cosmimera.EditorTools
                     foreach (var (name, marks) in kinds)
                     {
                         string stem = Path.Combine(dir, $"marks_{id}_{name}");
+                        Shoot(cam, rt, before, wornMats, data, Sample(race, sex), stem + ".png", stem + "_tpose.png", marks);
+                    }
+                }
+            });
+        }
+
+        /// <summary>Renders one beast face per beast mark at full strength, for reviewing the head slots' mark maps.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#臉部痕跡. Pre: as <see cref="Capture"/>. Post:
+        /// Logs/npc-uma/beastmarks_&lt;base&gt;_&lt;mark&gt;_face.png for a werewolf, a lizardfolk and a birdfolk base, one
+        /// with no marks and one per kind (spots or stripes, eye patch, claw scars, brow cut).
+        /// Side effects: opens a new unsaved scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureBeastMarks()
+        {
+            var kinds = new (string name, NpcFaceMarks marks)[]
+            {
+                ("none", default),
+                ("spots", new NpcFaceMarks(0f, 1f, 0f, 0f, 0f, 0u, 0u)),
+                ("patch", new NpcFaceMarks(0f, 0f, 0f, 1f, 0f, 0u, 0u)),
+                ("claws", new NpcFaceMarks(0f, 0f, 0f, 0f, 1f, 0u, 0u)),
+                ("cut", new NpcFaceMarks(0f, 0f, 1f, 0f, 0f, 0u, 0u)),
+            };
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                foreach (var (race, sex) in new[] { (NpcRace.Werewolf, NpcSex.Male), (NpcRace.Lizardfolk, NpcSex.Female), (NpcRace.Avian, NpcSex.Male) })
+                {
+                    string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                    var data = Race(id);
+                    if (data == null)
+                        continue;
+                    foreach (var (name, marks) in kinds)
+                    {
+                        string stem = Path.Combine(dir, $"beastmarks_{id}_{name}");
                         Shoot(cam, rt, before, wornMats, data, Sample(race, sex), stem + ".png", stem + "_tpose.png", marks);
                     }
                 }
@@ -251,6 +311,8 @@ namespace Cosmimera.EditorTools
                     beard.Load(worn);
                     uma.umaRecipe.Merge(worn, false, true, false);
                 }
+                if (recipe.HeadSlot != null)
+                    WearHead(uma, data.name, recipe.HeadSlot);
                 uma.umaRecipe.dnaInstanceCollection = data.DNACollection.GetDefaultDNA(data);
                 var values = uma.umaRecipe.dnaInstanceCollection.ToDictionary();
                 for (int i = 0; i < NpcMeshes.UmaChannels.Count; i++)
@@ -271,6 +333,11 @@ namespace Cosmimera.EditorTools
                 // A hat sits on the scalp, so the hair under it is pressed flat rather than poking through the crown.
                 if (recipe.Hatted && hairSlot != null)
                     uma.SetBlendShape(NpcUmaRaces.HatKey, 1f);
+                if (recipe.HeadSlot != null)
+                {
+                    uma.SetBlendShape(NpcUmaRaces.SnoutKey, recipe.Beast.Snout);
+                    uma.SetBlendShape(NpcUmaRaces.RuffKey, recipe.Beast.Ruff);
+                }
                 if (beardSlot != null)
                     uma.SetBlendShape(NpcUmaRaces.BeardLengthKey,
                         Mathf.InverseLerp(NpcUmaRaces.BeardShortest, NpcUmaRaces.BeardLongest, beardLength ?? recipe.Dna(BeardChannel)));
@@ -282,9 +349,9 @@ namespace Cosmimera.EditorTools
                 bool beast = recipe.HeadSlot != null;
                 // Place the parts where the procedural rig wears them: on the skeleton posed like that rig.
                 Pose(bones, rig);
-                var body = Body.Sample(newGo.GetComponentsInChildren<SkinnedMeshRenderer>(), beast);
+                var body = Body.Sample(newGo.GetComponentsInChildren<SkinnedMeshRenderer>());
                 float umaTop = body.Top;
-                var segs = Retarget(parts, rig, bones, body);
+                var segs = Retarget(parts, rig, bones, body, beast);
                 var cloth = Bind(newGo, parts, segs, bones, wornMats, rig.H);
                 // Fit in the bind pose, where a wardrobe slot is authored; the posed shot then only moves bones.
                 foreach (var (t, pos, rot, scale) in bind)
@@ -293,7 +360,7 @@ namespace Cosmimera.EditorTools
                     t.localRotation = rot;
                     t.localScale = scale;
                 }
-                int hidden = Fit(newGo, cloth, segs, beast, 0.006f * rig.H);
+                int hidden = Fit(newGo, cloth, segs, 0.006f * rig.H);
                 foreach (var smr in newGo.GetComponentsInChildren<SkinnedMeshRenderer>())
                     smr.updateWhenOffscreen = true;
 
@@ -512,6 +579,25 @@ namespace Cosmimera.EditorTools
 
         // Colours go in as shader parameters (npc-uma-looks.md#原則: no atlas). Nose and lips keep the tint the bases
         // were baked with over their skin (#b88a72 and #9a5a50 over #d8b49a), so a darker skin darkens them too.
+        // A beast's head slot (NpcUmaRaces.BuildHead), with what its wardrobe recipe hides: the face part slots and, by its
+        // MeshHideAsset, the body's head skin. DynamicCharacterAvatar applies both itself; this tool builds UMAData directly.
+        static void WearHead(UMAData uma, string id, string slot)
+        {
+            string path = NpcUmaRaces.HeadRecipePath(id, slot);
+            var head = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(path)
+                       ?? throw new System.InvalidOperationException($"{path} missing; run tools/build-npc-races");
+            var worn = new UMAData.UMARecipe();
+            head.Load(worn);
+            uma.umaRecipe.Merge(worn, false, true, false);
+            var slots = uma.umaRecipe.slotDataList;
+            for (int i = 0; i < slots.Length; i++)
+                if (slots[i] != null && head.Hides.Contains(slots[i].slotName))
+                    slots[i] = null;
+            foreach (var hide in head.MeshHideAssets)
+                uma.umaRecipe.MeshHideDictionary[hide.AssetSlotName] = new List<MeshHideAsset> { hide };
+            uma.umaRecipe.UpdateMeshHideMasks();
+        }
+
         static readonly (string material, int colour, Color tint)[] Tints =
         {
             ("skin_", 0, Color.white),
@@ -550,6 +636,31 @@ namespace Cosmimera.EditorTools
                         r.SetPropertyBlock(block, i);
                         tinted++;
                     }
+                }
+            }
+            // A beast head's own materials (forge npc_beast_head.py): muzzle and pale parts by the recipe, the nose dark.
+            foreach (var r in avatar.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null)
+                        continue;
+                    string name = mats[i].name;
+                    Color c;
+                    if (name.Contains("_muzzletip_"))
+                        c = new Color(0.1f, 0.086f, 0.094f);
+                    else if (name.Contains("_muzzle_"))
+                        c = recipe.Beast.Muzzle;
+                    else if (name.Contains("_jaw_") || name.Contains("_ruff_"))
+                        c = recipe.Beast.Pale;
+                    else
+                        continue;
+                    c.a = 1f;
+                    block.Clear();
+                    block.SetColor("_BaseColor", c);
+                    r.SetPropertyBlock(block, i);
+                    tinted++;
                 }
             }
             NpcEyes eyes = recipe.Eyes;
@@ -596,12 +707,12 @@ namespace Cosmimera.EditorTools
             public readonly List<Vector3> Normals = new List<Vector3>();
             public float Top, Chin = float.MaxValue, HeadTop = float.MinValue;
             public Vector3 HeadCentre;
-            // Height of the drawn lips (NaN when the head has none, as on a beast whose UMA head folds away).
+            // Height of the drawn lips (NaN when the head has none, as a beast head slot).
             public float Mouth = float.NaN;
             // Heights of the drawn nose tip and irises (NaN as for Mouth).
             public float Nose = float.NaN, Eyes = float.NaN;
 
-            public static Body Sample(SkinnedMeshRenderer[] renderers, bool beast)
+            public static Body Sample(SkinnedMeshRenderer[] renderers)
             {
                 var body = new Body { Top = 0f };
                 Vector3 lo = Vector3.positiveInfinity, hi = Vector3.negativeInfinity;
@@ -663,19 +774,6 @@ namespace Cosmimera.EditorTools
                 body.Chin = lo.y;
                 body.HeadTop = hi.y;
                 body.HeadCentre = (lo + hi) * 0.5f;
-                if (beast)
-                {
-                    // The head folds away after this; only the rest of the body still has a skin to clear.
-                    for (int i = body.Points.Count - 1; i >= 0; i--)
-                    {
-                        if (body.OnHead[i])
-                        {
-                            body.Points.RemoveAt(i);
-                            body.OnHead.RemoveAt(i);
-                            body.Normals.RemoveAt(i);
-                        }
-                    }
-                }
                 return body;
             }
         }
@@ -870,7 +968,7 @@ namespace Cosmimera.EditorTools
         // skeleton: same fraction along it, same offset from it, turned with it. The head maps chin to crown onto the UMA
         // head's own chin to crown and scales as a whole, so hair, hats and beast heads keep their size relative to the face
         // they replace. Returns the segments, which keep reading the UMA bones.
-        static List<Segment> Retarget(Mesh parts, NpcMeshes.Rig rig, Dictionary<string, Transform> bones, Body body)
+        static List<Segment> Retarget(Mesh parts, NpcMeshes.Rig rig, Dictionary<string, Transform> bones, Body body, bool beast)
         {
             System.Func<Vector3> P(string name)
             {
@@ -931,7 +1029,9 @@ namespace Cosmimera.EditorTools
             float To(float drawn, float fallback) => float.IsNaN(drawn) ? fallback : (drawn - body.Chin) / (body.HeadTop - body.Chin);
             float[] knotFrom = { 0f, From(-0.42f), From(-0.2f), From(0.05f), 1f };
             float[] knotTo = { 0f, To(body.Mouth, knotFrom[1]), To(body.Nose, knotFrom[2]), To(body.Eyes, knotFrom[3]), 1f };
-            bool knotted = true;
+            // A beast head slot is the procedural beast head's layout, chin to crown; its nose and eyes are not the plain
+            // face's knots.
+            bool knotted = !beast;
             for (int i = 1; i < knotFrom.Length; i++)
                 knotted &= knotFrom[i] > knotFrom[i - 1] && knotTo[i] > knotTo[i - 1];
             var verts = parts.vertices;
@@ -1044,10 +1144,10 @@ namespace Cosmimera.EditorTools
         // body triangle whose corners all sit under tight cloth is hidden (UMA wardrobe hides the body under clothes the
         // same way; low-poly cloth spans the body's curves, so pushing cloth alone leaves skin showing between its
         // vertices). The face is never hidden. The parts are rebound in this pose. Returns the hidden triangle count.
-        static int Fit(GameObject avatar, SkinnedMeshRenderer cloth, List<Segment> segs, bool beast, float margin)
+        static int Fit(GameObject avatar, SkinnedMeshRenderer cloth, List<Segment> segs, float margin)
         {
             var bodies = avatar.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r => r != cloth).ToArray();
-            var body = Body.Sample(bodies, beast);
+            var body = Body.Sample(bodies);
             var reach = new Reach(segs, body);
             var mesh = cloth.sharedMesh;
             var baked = new Mesh();
@@ -1071,14 +1171,13 @@ namespace Cosmimera.EditorTools
                 }
             }
             var world = verts.Select(cloth.transform.TransformPoint).ToArray();
-            var rooted = beast ? new bool[world.Length] : Seat(world, faces, riders, body, margin);
+            var rooted = Seat(world, faces, riders, body, margin);
             for (int v = 0; v < verts.Length; v++)
             {
                 Vector3 p = world[v];
                 int best = Nearest(segs, p, true, out float t, riders[v]);
-                // A beast's procedural head is whole: nothing of the UMA head is left for it to clear. A seated piece
-                // already sits on the skin; clearing by the binned radius would lift its root off again.
-                if (!(segs[best].Head && beast) && !rooted[v])
+                // A seated piece already sits on the skin; clearing by the binned radius would lift its root off again.
+                if (!rooted[v])
                 {
                     float sag = 0f;
                     if (segs[best].Head)
@@ -1124,8 +1223,6 @@ namespace Cosmimera.EditorTools
                             continue;
                         if (head >= 0 && i < weights.Length && weights[i].boneIndex0 == head && weights[i].weight0 > 0.5f)
                         {
-                            // Beasts wear the procedural head whole (stand-in for their head slot): the UMA head hides.
-                            covered[i] = beast;
                             continue;
                         }
                         Vector3 w = smr.transform.TransformPoint(points[i]);

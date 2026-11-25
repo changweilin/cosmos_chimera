@@ -71,11 +71,41 @@ namespace Cosmimera.Bootstrap.Demo
         public float Glow { get; }
     }
 
+    /// <summary>One resident's beast head slot settings: shape key weights and the tones of its separate materials.</summary>
+    /// <remarks>
+    /// REQ: docs/design/npc-uma-looks.md#獸頭. Pre: built by NpcMeshes.BeastHeadOf. Post: immutable; Snout and Ruff in
+    /// [0, 1], 0 where the race's head has no such key. Side effects: none.
+    /// </remarks>
+    internal readonly struct NpcBeastHead
+    {
+        public NpcBeastHead(float snout, float ruff, Color muzzle, Color pale)
+        {
+            Snout = snout;
+            Ruff = ruff;
+            Muzzle = muzzle;
+            Pale = pale;
+        }
+
+        /// <summary>Weight of the slot's "npc_snout" key: 0 the race's shortest snout, 1 its longest.</summary>
+        public float Snout { get; }
+
+        /// <summary>Weight of the slot's "npc_ruff" key: 0 the smallest werewolf ruff, 1 the largest.</summary>
+        public float Ruff { get; }
+
+        /// <summary>Colour of the werewolf muzzle material, lighter or darker than the skin.</summary>
+        public Color Muzzle { get; }
+
+        /// <summary>Colour of the reptile jaw and the werewolf ruff, paler than the skin.</summary>
+        public Color Pale { get; }
+    }
+
     /// <summary>One resident's skin marks: soft layers by strength, spots by which of the painted sites show.</summary>
     /// <remarks>
     /// REQ: docs/design/npc-uma-looks.md#臉部痕跡. Pre: built by NpcMeshes.FaceMarksOf. Post: immutable; every strength in
     /// [0, 1] (0 = absent); Moles uses the low <see cref="MoleSites"/> bits, Acne the low <see cref="AcneSites"/> bits,
-    /// each bit one site of the face mark map (NpcFaceMarkMaps). Side effects: none.
+    /// each bit one site of the face mark map (NpcFaceMarkMaps). On a beast head slot the same channels carry the beast
+    /// kinds its own maps paint (NpcFaceMarkMaps.BakeBeast): Freckles the spots or stripes, Circles the dark eye patches,
+    /// Crows and Bags two old scars; Blush, Moles and Acne stay 0. Side effects: none.
     /// </remarks>
     internal readonly struct NpcFaceMarks
     {
@@ -133,7 +163,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public NpcUmaRecipe(NpcUmaBase umaBase, NpcSex sex, string headSlot, float[] dna, string hair, string beard,
             string upper, string lower, string headwear, string piece, bool cane, bool bandaged, Color[] colours, NpcEyes eyes,
-            NpcFaceMarks marks, bool hatted)
+            NpcFaceMarks marks, bool hatted, NpcBeastHead beast)
         {
             Contract.Requires(dna != null && dna.Length == NpcMeshes.UmaChannels.Count, "dna must cover every channel");
             Contract.Requires(colours != null && colours.Length == ColourNames.Length, "colours must cover every slot colour");
@@ -153,7 +183,12 @@ namespace Cosmimera.Bootstrap.Demo
             Eyes = eyes;
             Marks = marks;
             Hatted = hatted;
+            Beast = beast;
         }
+
+        /// <summary>Shape and tones of the beast head slot; default when HeadSlot is null.</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public NpcBeastHead Beast { get; }
 
         /// <summary>Something sits on the scalp (era headwear or a role's hat), so the hair slot's "npc_hat" key presses the
         /// hair under it.</summary>
@@ -263,6 +298,12 @@ namespace Cosmimera.Bootstrap.Demo
             sb.Append('|').Append((int)math.round(1000f * Marks.Blush)).Append(',').Append((int)math.round(1000f * Marks.Freckles)).Append(',')
                 .Append((int)math.round(1000f * Marks.Bags)).Append(',').Append((int)math.round(1000f * Marks.Circles)).Append(',')
                 .Append((int)math.round(1000f * Marks.Crows)).Append(',').Append(Marks.Moles).Append(',').Append(Marks.Acne);
+            sb.Append('|').Append((int)math.round(1000f * Beast.Snout)).Append(',').Append((int)math.round(1000f * Beast.Ruff));
+            foreach (Color c in new[] { Beast.Muzzle, Beast.Pale })
+            {
+                Color32 c32 = c;
+                sb.Append('#').Append(c32.r).Append('.').Append(c32.g).Append('.').Append(c32.b);
+            }
 
             return sb.ToString();
         }
@@ -280,6 +321,21 @@ namespace Cosmimera.Bootstrap.Demo
             public Rig Rig;
             public Face Face;
             public float Ear;
+            public BeastDraws Beast;
+        }
+
+        /// <summary>A beast head's own draws on the head stream, in the units the procedural head draws them.</summary>
+        /// <remarks>Pre: none. Post: plain copy; zero for races without a head slot. Side effects: none.</remarks>
+        internal struct BeastDraws
+        {
+            /// <summary>Snout length, head radii (werewolf, lizardfolk, dragonkin).</summary>
+            public float Snout;
+
+            /// <summary>Werewolf ruff size factor.</summary>
+            public float Ruff;
+
+            /// <summary>Werewolf muzzle shade against the skin.</summary>
+            public float MuzzleShade;
         }
 
         /// <summary>One DNA channel the UMA race must provide, with the range its converter has to cover.</summary>
@@ -446,11 +502,23 @@ namespace Cosmimera.Bootstrap.Demo
             Look drawn = Look.Draw(spec, traits, ref rng);
             Look used = look ?? drawn;
             Rig rig = Rig.Pose(spec, traits, used, ref rng);
-            var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);
-            bool ageless = spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel || spec.Race == NpcRace.Demon;
-            Face face = Face.Draw(spec, used, ageless, ref hv);
-            float ear = math.clamp(1f + 0.15f * Gauss(ref hv), 0.75f, 1.35f) * (ageless ? 1f : 1f + 0.12f * math.smoothstep(0.6f, 0.95f, spec.Age01));
-            return new UmaSample { Spec = spec, Traits = traits, Look = used, Rig = rig, Face = face, Ear = ear };
+            var hv = HeadStream(spec, used, out Face face, out float ear, out _);
+            var beast = new BeastDraws();
+            switch (spec.Race)
+            {
+                case NpcRace.Werewolf:
+                    Wolf wolf = WolfDraws(ref hv);
+                    beast.Snout = wolf.Snout;
+                    beast.Ruff = wolf.Ruff;
+                    beast.MuzzleShade = wolf.MuzzleShade;
+                    break;
+                case NpcRace.Lizardfolk:
+                case NpcRace.Dragonkin:
+                    beast.Snout = ReptileSnout(spec.Race == NpcRace.Dragonkin, ref hv);
+                    break;
+            }
+
+            return new UmaSample { Spec = spec, Traits = traits, Look = used, Rig = rig, Face = face, Ear = ear, Beast = beast };
         }
 
         /// <summary>The UMA recipe of <paramref name="spec"/>.</summary>
@@ -482,7 +550,37 @@ namespace Cosmimera.Bootstrap.Demo
             var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
             return new NpcUmaRecipe(race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : NpcUmaBase.Humanoid, s.Spec.Sex,
                 HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
-                FaceMarksOf(s.Spec, l), Hatted(s.Spec, l));
+                FaceMarksOf(s.Spec, l), Hatted(s.Spec, l), BeastHeadOf(s));
+        }
+
+        // Snout lengths (head radii) at the head slot's "npc_snout" weight 0 and 1, and the werewolf ruff size at "npc_ruff"
+        // 0 and 1: forge npc/beast_heads.json min/max, which spans the draws of WolfDraws and ReptileSnout.
+        private static (float lo, float hi) SnoutRange(NpcRace race) => race switch
+        {
+            NpcRace.Werewolf => (0.76f, 1.0925f),
+            NpcRace.Lizardfolk => (0.75f, 1.05f),
+            NpcRace.Dragonkin => (0.95f, 1.25f),
+            _ => (0f, 0f),
+        };
+
+        private const float RuffSmallest = 0.85f, RuffLargest = 1.25f;
+
+        /// <summary>The beast head slot settings of a drawn sample.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#獸頭 — the procedural head's own snout, ruff and muzzle draws, as key weights
+        /// and tones. Pre: sample from UmaSampleOf. Post: default for a race without a head slot; weights in [0, 1].
+        /// Side effects: none.
+        /// </remarks>
+        internal static NpcBeastHead BeastHeadOf(in UmaSample s)
+        {
+            if (HeadSlotOf(s.Spec.Race) == null)
+                return default;
+            (float lo, float hi) = SnoutRange(s.Spec.Race);
+            float snout = hi > lo ? math.saturate((s.Beast.Snout - lo) / (hi - lo)) : 0f;
+            float ruff = s.Spec.Race == NpcRace.Werewolf ? math.saturate((s.Beast.Ruff - RuffSmallest) / (RuffLargest - RuffSmallest)) : 0f;
+            Color skin = s.Look.Skin;
+            Color muzzle = s.Spec.Race == NpcRace.Werewolf ? Shade(skin, s.Beast.MuzzleShade) : skin;
+            return new NpcBeastHead(snout, ruff, muzzle, Shade(skin, BeastPale));
         }
 
         // Odds of each mark among those a marked face shows, in NpcFaceMarks order (blush, freckles, bags, circles, crow's
@@ -493,17 +591,23 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>
         /// REQ: docs/design/npc-uma-looks.md#臉部痕跡 — about half of all faces carry one to three marks beyond their
         /// shape. Own stream, so adding marks reshuffled no earlier draw.
-        /// Pre: look drawn for spec. Post: deterministic; no marks on a beast head (HeadSlotOf) or a skeleton, or on one
-        /// face in two; otherwise one to three kinds, leaned by age (bags and crow's feet past middle age, acne in
-        /// youth), sex (blush) and skin (freckles on light skin), each at strength 0.45–1, 1–3 moles, 3–8 acne spots.
+        /// Pre: look drawn for spec. Post: deterministic; no marks on a skeleton, or on one face in two; a beast head
+        /// (HeadSlotOf) otherwise one or two beast kinds (see NpcFaceMarks), each at strength 0.45–1; any other face one to
+        /// three kinds, leaned by age (bags and crow's feet past middle age, acne in youth), sex (blush) and skin (freckles
+        /// on light skin), each at strength 0.45–1, 1–3 moles, 3–8 acne spots.
         /// Side effects: none.
         /// </remarks>
         internal static NpcFaceMarks FaceMarksOf(in NpcSpec spec, in Look look)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, 0x4D41524Bul);
-            if (spec.Race == NpcRace.Skeleton || HeadSlotOf(spec.Race) != null || rng.NextUInt(2) == 0)
+            if (spec.Race == NpcRace.Skeleton || rng.NextUInt(2) == 0)
             {
                 return default;
+            }
+
+            if (HeadSlotOf(spec.Race) != null)
+            {
+                return BeastMarksOf(ref rng);
             }
 
             float age = spec.Age01, old = math.smoothstep(0.4f, 0.8f, age), young = 1f - math.smoothstep(0.2f, 0.45f, age);
@@ -535,6 +639,28 @@ namespace Cosmimera.Bootstrap.Demo
             uint moles = strength[5] > 0f ? Sites(NpcFaceMarks.MoleSites, 1 + (int)rng.NextUInt(3), ref rng) : 0u;
             uint acne = strength[6] > 0f ? Sites(NpcFaceMarks.AcneSites, 3 + (int)rng.NextUInt(6), ref rng) : 0u;
             return new NpcFaceMarks(strength[0], strength[1], strength[2], strength[3], strength[4], moles, acne);
+        }
+
+        // Odds of each beast mark kind: spots or stripes, dark eye patches, an old scar.
+        private static readonly float[] BeastMarkOdds = { 1f, 0.8f, 0.7f };
+
+        // REQ: npc-uma-looks.md#臉部痕跡 — fur, feathers and scales show none of the human kinds; a marked beast face
+        // carries one or two of spots or stripes, dark eye patches and an old scar (one of the two baked placements).
+        private static NpcFaceMarks BeastMarksOf(ref Pcg32 rng)
+        {
+            var odds = (float[])BeastMarkOdds.Clone();
+            var strength = new float[odds.Length];
+            int kinds = 1 + (int)rng.NextUInt(2);
+            for (int k = 0; k < kinds; k++)
+            {
+                int pick = Weighted(odds, ref rng);
+                strength[pick] = math.lerp(0.45f, 1f, rng.NextFloat());
+                odds[pick] = 0f;
+            }
+
+            bool leftScar = rng.NextUInt(2) == 0;
+            float scarA = leftScar ? strength[2] : 0f, scarB = leftScar ? 0f : strength[2];
+            return new NpcFaceMarks(0f, strength[0], scarB, strength[1], scarA, 0u, 0u);
         }
 
         // `count` distinct bits among the low `sites`.
@@ -660,7 +786,7 @@ namespace Cosmimera.Bootstrap.Demo
             Retint(c, 0.03f * (2f * rng.NextFloat() - 1f), 1f, 0.12f * (2f * rng.NextFloat() - 1f));
 
         // REQ: npc-uma-looks.md#種族覆蓋 — beasts whose whole face is reshaped get a head of their own.
-        private static string HeadSlotOf(NpcRace race) => race switch
+        internal static string HeadSlotOf(NpcRace race) => race switch
         {
             NpcRace.Avian => "head_avian",
             NpcRace.Werewolf => "head_werewolf",

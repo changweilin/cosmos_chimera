@@ -288,8 +288,91 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(bald / (float)zombies, Is.InRange(0.35f, 0.65f));
         }
 
-        // REQ: npc-uma-looks.md#臉部痕跡 — about half the faces carry one to three skin marks; a beast head or a skeleton
-        // carries none; marks lean with age.
+        // REQ: npc-uma-looks.md#獸頭 — the snout and ruff keys carry the procedural head's continuous draws: every weight
+        // lies in [0, 1] and spans most of it; races without the key leave it at 0, and humanoids carry no beast head.
+        [Test]
+        public void BeastHeadWeightsSpanTheirKeys()
+        {
+            float snoutLo = 1f, snoutHi = 0f, ruffLo = 1f, ruffHi = 0f;
+            int muzzles = 0, darker = 0;
+            for (ulong planet = 700; planet < 700 + Planets; planet++)
+            {
+                foreach (NpcSpec spec in Residents(planet, PerPlanet))
+                {
+                    NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
+                    NpcBeastHead b = r.Beast;
+                    Assert.That(b.Snout, Is.InRange(0f, 1f));
+                    Assert.That(b.Ruff, Is.InRange(0f, 1f));
+                    if (r.HeadSlot == null)
+                    {
+                        Assert.That(b.Snout + b.Ruff, Is.EqualTo(0f), spec.Race.ToString());
+                        continue;
+                    }
+                    bool snouted = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Lizardfolk || spec.Race == NpcRace.Dragonkin;
+                    if (!snouted)
+                        Assert.That(b.Snout, Is.EqualTo(0f), spec.Race.ToString());
+                    else
+                    {
+                        snoutLo = Math.Min(snoutLo, b.Snout);
+                        snoutHi = Math.Max(snoutHi, b.Snout);
+                    }
+                    if (spec.Race != NpcRace.Werewolf)
+                    {
+                        Assert.That(b.Ruff, Is.EqualTo(0f), spec.Race.ToString());
+                        continue;
+                    }
+                    ruffLo = Math.Min(ruffLo, b.Ruff);
+                    ruffHi = Math.Max(ruffHi, b.Ruff);
+                    Color skin = NpcMeshes.UmaSampleOf(spec).Look.Skin;
+                    muzzles++;
+                    darker += b.Muzzle.r < skin.r ? 1 : 0;
+                }
+            }
+
+            Assume.That(muzzles, Is.GreaterThan(30), "enough werewolves drawn");
+            Assert.That(snoutLo, Is.LessThan(0.1f));
+            Assert.That(snoutHi, Is.GreaterThan(0.9f));
+            Assert.That(ruffLo, Is.LessThan(0.1f));
+            Assert.That(ruffHi, Is.GreaterThan(0.9f));
+            Assert.That(darker / (float)muzzles, Is.InRange(0.3f, 0.7f), "muzzles lighter or darker about evenly");
+        }
+
+        // REQ: npc-uma-looks.md#臉部痕跡 — fur, feathers and scales take none of the human kinds: about half the beast faces
+        // carry one or two of spots or stripes, eye patches and a single old scar.
+        [Test]
+        public void BeastMarksShowOnAboutHalfTheBeasts()
+        {
+            int beasts = 0, marked = 0;
+            var seen = new int[4];
+            for (ulong planet = 900; planet < 900 + Planets; planet++)
+            {
+                foreach (NpcSpec spec in Residents(planet, PerPlanet))
+                {
+                    NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
+                    if (r.HeadSlot == null)
+                        continue;
+                    NpcFaceMarks m = r.Marks;
+                    beasts++;
+                    Assert.That(m.Blush, Is.Zero);
+                    Assert.That(m.Moles | m.Acne, Is.Zero);
+                    Assert.That(m.Bags > 0f && m.Crows > 0f, Is.False, "one scar at most");
+                    float[] kinds = { m.Freckles, m.Circles, m.Crows, m.Bags };
+                    Assert.That(kinds, Has.All.InRange(0f, 1f));
+                    int n = kinds.Count(x => x > 0f);
+                    Assert.That(n, Is.InRange(0, 2));
+                    marked += n > 0 ? 1 : 0;
+                    for (int k = 0; k < 4; k++)
+                        seen[k] += kinds[k] > 0f ? 1 : 0;
+                }
+            }
+
+            Assume.That(beasts, Is.GreaterThan(100), "enough beasts drawn");
+            Assert.That(marked / (float)beasts, Is.InRange(0.4f, 0.6f), "about half the beast faces are marked");
+            Assert.That(seen, Has.All.GreaterThan(0), "every beast kind shows");
+        }
+
+        // REQ: npc-uma-looks.md#臉部痕跡 — about half the faces carry one to three skin marks; a skeleton carries none, a
+        // beast head only its own kinds (BeastMarksShowOnAboutHalfTheBeasts); marks lean with age.
         [Test]
         public void FaceMarksShowOnAboutHalfTheFacesAndLeanWithAge()
         {
@@ -299,12 +382,13 @@ namespace Cosmimera.Bootstrap.Tests
                 foreach (NpcSpec spec in Residents(planet, PerPlanet))
                 {
                     NpcFaceMarks m = NpcMeshes.UmaRecipeOf(spec).Marks;
-                    bool beast = spec.Race == NpcRace.Skeleton || NpcMeshes.UmaRecipeOf(spec).HeadSlot != null;
-                    if (beast)
+                    if (spec.Race == NpcRace.Skeleton)
                     {
-                        Assert.That(m.Any, Is.False, $"{spec.Race} wears no face of its own");
+                        Assert.That(m.Any, Is.False, "a skull carries no skin marks");
                         continue;
                     }
+                    if (NpcMeshes.UmaRecipeOf(spec).HeadSlot != null)
+                        continue;
 
                     faces++;
                     float[] soft = { m.Blush, m.Freckles, m.Bags, m.Circles, m.Crows };

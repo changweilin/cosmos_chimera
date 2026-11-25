@@ -21,6 +21,8 @@ Shader "Cosmimera/ToonOutlined"
         _MarkLines ("Crow's Feet", Float) = 0
         _MarkMoles ("Mole Sites (bits)", Float) = 0
         _MarkAcne ("Acne Sites (bits)", Float) = 0
+        // A beast head's dark eye patch rides the circles channel, much darker than a human's under-eye shade.
+        _MarkCircleTint ("Circles Tint", Color) = (0.8, 0.74, 0.84, 1)
     }
 
     SubShader
@@ -43,6 +45,7 @@ Shader "Cosmimera/ToonOutlined"
             float _MarkLines;
             float _MarkMoles;
             float _MarkAcne;
+            half4 _MarkCircleTint;
         CBUFFER_END
         // Optional albedo texture (ACG character hair strands, irises); the default white leaves untextured users unchanged.
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -93,7 +96,7 @@ Shader "Cosmimera/ToonOutlined"
                 albedo *= lerp(half3(1, 1, 1), half3(1.0, 0.7, 0.72), m.r * _MarkSoft.x);
                 albedo *= lerp(half3(1, 1, 1), half3(0.62, 0.46, 0.38), p.r * _MarkSoft.y);
                 albedo *= lerp(half3(1, 1, 1), half3(0.78, 0.7, 0.72), m.b * _MarkSoft.z);
-                albedo *= lerp(half3(1, 1, 1), half3(0.8, 0.74, 0.84), m.g * _MarkSoft.w);
+                albedo *= lerp(half3(1, 1, 1), _MarkCircleTint.rgb, m.g * _MarkSoft.w);
                 albedo *= lerp(half3(1, 1, 1), half3(0.6, 0.5, 0.5), m.a * _MarkLines);
                 // Site ids are stored nearest-site everywhere, so filtering never mixes two ids where a spot shows.
                 float id = round(p.g * 31.0);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Core.Random;
+using Cosmimera.WorldGen;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -42,7 +43,8 @@ namespace Cosmimera.EditorTools
                 var marks = new Color[Size * Size];
                 var spots = new Color[Size * Size];
                 var written = new bool[Size * Size];
-                Raster(body, face, marks, spots, written);
+                var tris = HeadTriangles(body);
+                Raster(body, tris, face.Sample, marks, spots, written);
                 Dilate(marks, spots, written, 4);
                 string dir = $"{NpcUmaRaces.RacesDir}/{id}";
                 var marksTex = Save(marks, $"{id}_marks", $"{dir}/{id}_marks.asset");
@@ -247,6 +249,194 @@ namespace Cosmimera.EditorTools
             }
         }
 
+        /// <summary>Bakes the beast mark maps of one head slot on its own UV and turns them on in its skin material.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#臉部痕跡 — fur, feathers and scales take spots or stripes, dark eye patches
+        /// and old scars instead of the human kinds, painted on the head slot. Channels as NpcFaceMarks says for a beast:
+        /// marks R 0, G eye patch, B scar across the right brow, A three claw scars over the left eye; spots R the race's
+        /// spots (stripes on lizardfolk and dragonkin), G and B 0 (no sites).
+        /// Pre: <paramref name="fbxPath"/> is the head slot FBX (forge npc_beast_head.py: one renderer, materials "skin_…"
+        /// and "sclera_…", UV0 unwrapped over the skin); <paramref name="skin"/> is that slot's skin material on
+        /// Cosmimera/ToonOutlined; <paramref name="folder"/> exists.
+        /// Post: {id}_beast_marks.asset and {id}_beast_spots.asset in <paramref name="folder"/>, linear, no mips; the skin
+        /// material samples them with _FACE_MARKS on and a dark circles tint. Side effects: creates two assets, edits the
+        /// material. Throws when the slot has no skin or eyes.
+        /// </remarks>
+        public static void BakeBeast(string id, NpcRace race, string fbxPath, Material skin, string folder)
+        {
+            var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath));
+            go.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                var head = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single();
+                var beast = Beast.Measure(id, race, head);
+                var marks = new Color[Size * Size];
+                var spots = new Color[Size * Size];
+                var written = new bool[Size * Size];
+                Raster(head, Submesh(head, "skin_"), beast.Sample, marks, spots, written);
+                Dilate(marks, spots, written, 4);
+                var marksTex = Save(marks, $"{id}_beast_marks", $"{folder}/{id}_beast_marks.asset");
+                var spotsTex = Save(spots, $"{id}_beast_spots", $"{folder}/{id}_beast_spots.asset");
+                skin.SetFloat("_FaceMarks", 1f);
+                skin.EnableKeyword("_FACE_MARKS");
+                skin.SetTexture("_MarkMap", marksTex);
+                skin.SetTexture("_SpotMap", spotsTex);
+                skin.SetColor("_MarkCircleTint", BeastPatch);
+                EditorUtility.SetDirty(skin);
+                Debug.Log($"[NpcFaceMarkMaps] {id} beast eyes={beast.EyeGap:0.000}m eye={beast.R:0.000}m spots={beast.Spots.Count} " +
+                          $"texels={written.Count(w => w)}");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        // A beast's eye patch is a dark mask, not a tired shade.
+        static readonly Color BeastPatch = new Color(0.42f, 0.36f, 0.38f, 1f);
+
+        // The beast head frame: origin between the eyes, x from the first eye to the second, y up, z out of the face.
+        sealed class Beast
+        {
+            public Vector3 Origin, Right, Up = Vector3.up, Forward;
+            public readonly Vector3[] Eye = new Vector3[2];
+            public float EyeGap, R;
+            public bool Stripes;
+            public readonly List<(Vector3 at, float r)> Spots = new List<(Vector3, float)>();
+
+            public static Beast Measure(string id, NpcRace race, SkinnedMeshRenderer head)
+            {
+                var pos = head.sharedMesh.vertices.Select(head.transform.TransformPoint).ToArray();
+                var sclera = Submesh(head, "sclera_").SelectMany(t => new[] { t.a, t.b, t.c }).Distinct().Select(i => pos[i]).ToArray();
+                if (sclera.Length == 0)
+                    throw new InvalidOperationException($"{id}: head slot has no sclera");
+                var skinVerts = Submesh(head, "skin_").SelectMany(t => new[] { t.a, t.b, t.c }).Distinct().Select(i => pos[i]).ToArray();
+                float mid = sclera.Average(p => p.x);
+                var l = sclera.Where(p => p.x < mid).ToArray();
+                var r = sclera.Where(p => p.x >= mid).ToArray();
+                var b = new Beast { Stripes = race == NpcRace.Lizardfolk || race == NpcRace.Dragonkin };
+                b.Eye[0] = Centre(l);
+                b.Eye[1] = Centre(r);
+                b.Origin = (b.Eye[0] + b.Eye[1]) * 0.5f;
+                // The cranium alone (above the eye line) gives the facing: with the snout in, its centroid sat forward.
+                Vector3 skull = Centre(skinVerts.Where(p => p.y > b.Origin.y).ToArray());
+                Vector3 fwd = b.Origin - skull;
+                fwd.y = 0f;
+                b.Forward = fwd.normalized;
+                b.Right = (b.Eye[1] - b.Eye[0]).normalized;
+                b.EyeGap = Vector3.Distance(b.Eye[0], b.Eye[1]);
+                b.R = 0.5f * Mathf.Max(l.Max(p => p.y) - l.Min(p => p.y), Vector3.Distance(l.OrderBy(p => p.x).First(), l.OrderBy(p => p.x).Last()));
+                if (!b.Stripes)
+                    b.PlaceSpots(skinVerts);
+                return b;
+            }
+
+            static Vector3 Centre(IReadOnlyCollection<Vector3> pts) => pts.Aggregate(Vector3.zero, (a, c) => a + c) / pts.Count;
+
+            public Vector3 Local(Vector3 p)
+            {
+                Vector3 o = p - Origin;
+                return new Vector3(Vector3.Dot(o, Right), Vector3.Dot(o, Up), Vector3.Dot(o, Forward));
+            }
+
+            // Dapples on the brow, crown and cheeks, clear of the eyes: a fixed layout per slot (stream fixed), so a
+            // resident only sets their strength.
+            void PlaceSpots(Vector3[] skin)
+            {
+                var rng = new Pcg32(0x4E50434Dul, 0x42454153ul);
+                float e = EyeGap;
+                for (int tries = 0; tries < 6000 && Spots.Count < 46; tries++)
+                {
+                    var p = skin[(int)rng.NextUInt((uint)skin.Length)];
+                    var q = Local(p);
+                    if (q.y < -0.35f * e || q.z < -1.1f * e)
+                        continue;
+                    if (Vector3.Distance(p, Eye[0]) < 2.2f * R || Vector3.Distance(p, Eye[1]) < 2.2f * R)
+                        continue;
+                    float r = Mathf.Lerp(0.07f, 0.13f, rng.NextFloat()) * e;
+                    if (Spots.Any(x => Vector3.Distance(x.at, p) < 1.5f * (x.r + r)))
+                        continue;
+                    Spots.Add((p, r));
+                }
+            }
+
+            public (Color marks, Color spots) Sample(Vector3 world, Vector3 normal)
+            {
+                Vector3 q = Local(world);
+                float e = EyeGap;
+                float patch = 0f;
+                foreach (var c in Eye)
+                    patch = Mathf.Max(patch, 1f - Smooth(1.15f * R, 1.9f * R, Vector3.Distance(world, c)));
+                // Scars: three claw strokes down over the left eye, and one long cut from the right brow past the eye's
+                // outer corner. Only where the head still faces forward: further round, the skull runs back from the eyes.
+                float front = Smooth(-0.9f * e, -0.5f * e, q.z);
+                var xy = new Vector2(q.x, q.y);
+                float claws = 0f;
+                for (int k = -1; k <= 1; k++)
+                {
+                    var shift = new Vector2(0.16f * e * k, 0.05f * e * k);
+                    claws = Mathf.Max(claws, Stroke(xy, new Vector2(-0.95f * e, 0.8f * e) + shift, new Vector2(-0.3f * e, -0.35f * e) + shift, 0.035f * e));
+                }
+                float cut = Stroke(xy, new Vector2(0.12f * e, 0.8f * e), new Vector2(0.85f * e, -0.05f * e), 0.045f * e);
+                float dapple = 0f;
+                if (Stripes)
+                {
+                    // Bands across the crown and nape, front to back, starting just over the eyes.
+                    float above = Smooth(0f, 0.3f * e, q.y);
+                    dapple = Smooth(0.2f, 0.5f, Mathf.Sin(2f * Mathf.PI * q.z / (0.4f * e))) * above;
+                }
+                else
+                {
+                    foreach (var (at, r) in Spots)
+                    {
+                        float d = Vector3.Distance(world, at);
+                        if (d < r)
+                            dapple = Mathf.Max(dapple, 1f - Smooth(0.65f * r, r, d));
+                    }
+                }
+                return (new Color(0f, patch, cut * front, claws * front), new Color(dapple, 0f, 0f, 0f));
+            }
+
+            // 1 on a stroke from a to b of half-width w, tapering to nothing at both ends.
+            static float Stroke(Vector2 p, Vector2 a, Vector2 b, float w)
+            {
+                Vector2 ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                float width = w * Mathf.Sin(Mathf.PI * Mathf.Lerp(0.08f, 0.92f, t));
+                return 1f - Smooth(0.55f * width, width, (p - (a + ab * t)).magnitude);
+            }
+        }
+
+        // Triangles of the submeshes whose material name starts with `prefix`.
+        static List<(int a, int b, int c)> Submesh(SkinnedMeshRenderer r, string prefix)
+        {
+            var mesh = r.sharedMesh;
+            var mats = r.sharedMaterials;
+            var tris = new List<(int, int, int)>();
+            for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
+            {
+                if (mats[sub] == null || !mats[sub].name.StartsWith(prefix, StringComparison.Ordinal))
+                    continue;
+                var t = mesh.GetTriangles(sub);
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                    tris.Add((t[i], t[i + 1], t[i + 2]));
+            }
+            return tris;
+        }
+
+        // Triangles of the base skin with a corner on the head.
+        static List<(int a, int b, int c)> HeadTriangles(SkinnedMeshRenderer body)
+        {
+            int head = Array.FindIndex(body.bones, b => b != null && b.name == "head");
+            var w = body.sharedMesh.boneWeights;
+            var t = body.sharedMesh.triangles;
+            var tris = new List<(int, int, int)>();
+            for (int i = 0; i + 2 < t.Length; i += 3)
+                if (OnHead(w, t[i], head) || OnHead(w, t[i + 1], head) || OnHead(w, t[i + 2], head))
+                    tris.Add((t[i], t[i + 1], t[i + 2]));
+            return tris;
+        }
+
         static bool OnHead(BoneWeight[] w, int i, int head)
         {
             if (head < 0 || i >= w.Length)
@@ -257,8 +447,9 @@ namespace Cosmimera.EditorTools
             return s >= 0.5f;
         }
 
-        // Each head triangle is filled in UV space with the fields at its interpolated point and normal.
-        static void Raster(SkinnedMeshRenderer body, Face face, Color[] marks, Color[] spots, bool[] written)
+        // Each triangle is filled in UV space with the fields at its interpolated point and normal.
+        static void Raster(SkinnedMeshRenderer body, List<(int a, int b, int c)> tris, Func<Vector3, Vector3, (Color, Color)> sample,
+            Color[] marks, Color[] spots, bool[] written)
         {
             var mesh = body.sharedMesh;
             var uv = mesh.uv;
@@ -266,14 +457,8 @@ namespace Cosmimera.EditorTools
                 throw new InvalidOperationException($"{body.name}: skin has no UV0");
             var pos = mesh.vertices.Select(body.transform.TransformPoint).ToArray();
             var nrm = mesh.normals.Select(n => body.transform.TransformDirection(n).normalized).ToArray();
-            int head = Array.FindIndex(body.bones, b => b != null && b.name == "head");
-            var w = mesh.boneWeights;
-            var tris = mesh.triangles;
-            for (int t = 0; t + 2 < tris.Length; t += 3)
+            foreach (var (a, b, c) in tris)
             {
-                int a = tris[t], b = tris[t + 1], c = tris[t + 2];
-                if (!OnHead(w, a, head) && !OnHead(w, b, head) && !OnHead(w, c, head))
-                    continue;
                 Vector2 pa = uv[a] * Size, pb = uv[b] * Size, pc = uv[c] * Size;
                 float area = Cross(pb - pa, pc - pa);
                 if (Mathf.Abs(area) < 1e-8f)
@@ -292,7 +477,7 @@ namespace Cosmimera.EditorTools
                             continue;
                         Vector3 world = pos[a] * u + pos[b] * v + pos[c] * k;
                         Vector3 normal = (nrm[a] * u + nrm[b] * v + nrm[c] * k).normalized;
-                        var (m, s) = face.Sample(world, normal);
+                        var (m, s) = sample(world, normal);
                         int i = y * Size + x;
                         marks[i] = m;
                         spots[i] = s;

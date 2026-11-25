@@ -53,3 +53,4 @@
 - 2026-11-25 · Claude Opus · partial · ADR-0015 髮型 slot：forge `npc_hair.py`／`npc_bases.py hair` 在 18 個長髮基底各長 8 種髮型（`acg_hair`，頭骨同名 shape key 48–52 個），`NpcUmaRaces` 建成 UMA Hair wardrobe recipe（卡通描邊＋灰階漸層、髮色走 `_BaseColor`），`NpcUmaCapture` 改穿 slot、程序化部件不再出髮；截圖 `Logs/npc-uma/hair_sheet.png` · 下一步：鬍鬚／服裝／獸頭 slot；髮束骨鏈、戴帽壓髮、殭屍光頭進配方（見 npc-uma-looks.md#髮型〈未做〉）
 - 2026-11-25 · Claude Opus · partial · ADR-0015 髮型骨鏈、戴帽壓髮、殭屍光頭進配方、鬍鬚 slot（見 npc-uma-looks.md#髮型、#鬍鬚）；獸頭族臉部痕跡改問 Q-A16 · 下一步：服裝／獸頭 slot、翼尾披風骨鏈、執行期配方接線（SpringBones、npc_hat、npc_beard_length 權重）
 - 2026-11-25 · Claude Opus · decision · Q-A16 定 C：獸頭族臉部痕跡等獸頭 slot，烘在 slot UV（見 npc-uma-looks.md#臉部痕跡） · 下一步：同上一行
+- 2026-11-25 · Claude Opus · partial · ADR-0015 獸頭 slot（鳥人、狼人、蜥蜴人、龍人、魚人，npc_snout／npc_ruff key）與獸頭族臉部痕跡（見 npc-uma-looks.md#獸頭、#臉部痕跡） · 下一步：服裝 slot、翼尾披風骨鏈、執行期配方接線（SpringBones、npc_hat、npc_beard_length、npc_snout、npc_ruff 權重）

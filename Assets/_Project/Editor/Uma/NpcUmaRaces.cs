@@ -6,6 +6,7 @@ using Cosmimera.Bootstrap.Demo;
 using Cosmimera.WorldGen;
 using Newtonsoft.Json.Linq;
 using UMA;
+using UMA.CharacterSystem;
 using UMA.Editors.ModelToRace;
 using UnityEditor;
 using UnityEngine;
@@ -30,6 +31,9 @@ namespace Cosmimera.EditorTools
         /// <summary>Folder of the beard FBX (forge npc_bases.py beard): one per male base whose race grows hair.</summary>
         public const string BeardDir = Root + "/Beard";
 
+        /// <summary>Folder of the beast head FBX (forge npc_bases.py head): one per base of a race with a head slot.</summary>
+        public const string HeadDir = Root + "/Head";
+
         // UMA reserves "Root" for the avatar container it creates above "Global"; the MPFB game_engine rig names its
         // top bone Root as well, so the import renames it. Nothing in the bases is weighted to it.
         /// <summary>Name the bases' top bone takes inside UMA.</summary>
@@ -40,13 +44,14 @@ namespace Cosmimera.EditorTools
                 ? Directory.GetFiles(BasesDir, "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToArray()
                 : new string[0];
 
-        /// <summary>Sets every base FBX to a readable Humanoid model built from its own bind pose, and every hair and beard
-        /// FBX to a readable model with its shape keys.</summary>
+        /// <summary>Sets every base FBX to a readable Humanoid model built from its own bind pose, and every hair, beard and
+        /// beast head FBX to a readable model with its shape keys.</summary>
         /// <remarks>
         /// Pre: base FBX files sit in _UMA/Npc/Bases (forge npc_bases.py bake), hair FBX in _UMA/Npc/Hair (npc_bases.py hair),
-        /// beard FBX in _UMA/Npc/Beard (npc_bases.py beard).
+        /// beard FBX in _UMA/Npc/Beard (npc_bases.py beard), beast head FBX in _UMA/Npc/Head (npc_bases.py head).
         /// Post: each base imports with AnimationType.Human, CreateFromThisModel, Read/Write and shape keys on, no
-        /// animation; logs avatar validity. Each hair and beard FBX imports Generic, Read/Write and shape keys on, no animation.
+        /// animation; logs avatar validity. Each hair, beard and head FBX imports Generic, Read/Write and shape keys on, no
+        /// animation.
         /// Side effects: rewrites the FBX .meta files and reimports them.
         /// </remarks>
         public static void Configure()
@@ -68,7 +73,7 @@ namespace Cosmimera.EditorTools
                 var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(path);
                 Debug.Log($"[NpcUmaRaces] {Path.GetFileNameWithoutExtension(path)} avatar valid={avatar != null && avatar.isValid} human={avatar != null && avatar.isHuman}");
             }
-            foreach (var path in WornPaths(HairDir).Concat(WornPaths(BeardDir)))
+            foreach (var path in WornPaths(HairDir).Concat(WornPaths(BeardDir)).Concat(WornPaths(HeadDir)))
             {
                 if (AssetImporter.GetAtPath(path) is not ModelImporter mi)
                 {
@@ -95,10 +100,12 @@ namespace Cosmimera.EditorTools
         /// Post: Races/&lt;id&gt;/ holds race &lt;id&gt; (body slots carrying every baked key, TPose, base recipe) and
         /// &lt;id&gt;_DNA, whose DNA default to the race mean and drive each "&lt;channel&gt;+"/"-" key at weight
         /// (value − mean) / per; a race that grows hair also holds one hair wardrobe recipe per style (HairRecipePath),
-        /// and its male base one beard wardrobe recipe per style (BeardRecipePath).
+        /// and its male base one beard wardrobe recipe per style (BeardRecipePath); a race with a head slot holds that
+        /// head's wardrobe recipe (HeadRecipePath), which hides the base's face parts and, by a MeshHideAsset, its head skin.
         /// The UMA Global Library is rebuilt. Logs every channel that drives nothing.
         /// Side effects: deletes and recreates Races/ (asset GUIDs change); rewrites the UMA asset index.
-        /// Throws when a base fails UMA's import checks, or a race that grows hair has no hair FBX (or, male, no beard FBX).
+        /// Throws when a base fails UMA's import checks, a race that grows hair has no hair FBX (or, male, no beard FBX), or a
+        /// race with a head slot has no head FBX.
         /// </remarks>
         public static void Build()
         {
@@ -130,6 +137,7 @@ namespace Cosmimera.EditorTools
                 BuildWorn(id, race, gradient, HairDir, "Hair", "hair_", "npc_bases.py hair");
                 if (id.EndsWith("_male", StringComparison.Ordinal))
                     BuildWorn(id, race, gradient, BeardDir, "Beard", "beard_", "npc_bases.py beard");
+                BuildHead(id, race);
             }
             AssetDatabase.SaveAssets();
             UmaLibrary.Rebuild();
@@ -148,6 +156,27 @@ namespace Cosmimera.EditorTools
         /// npc/beard_styles.json min_length and max_length.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float BeardShortest = 0.5f, BeardLongest = 2.4f;
+
+        /// <summary>Shape keys on every beast head slot (forge npc_beast_head.py): "npc_snout" 0 draws the race's shortest
+        /// snout and 1 its longest; "npc_ruff" the werewolf's smallest and largest ruff. Weights: NpcUmaRecipe.Beast.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none. REQ: npc-uma-looks.md#獸頭.</remarks>
+        public const string SnoutKey = "npc_snout", RuffKey = "npc_ruff";
+
+        /// <summary>A body triangle with any corner weighted past this to the head bone hides under a beast head slot (forge
+        /// npc_beast_head.py HIDE_WEIGHT, whose neck stump covers the cut).</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const float HeadHideWeight = 0.5f;
+
+        /// <summary>Where the beast head wardrobe recipe of one base lives once Build has run.</summary>
+        /// <remarks>
+        /// Pre: id is a base id of a race with a head slot ("npc_werewolf_male"); slot is NpcUmaRecipe.HeadSlot ("head_werewolf").
+        /// Post: the asset path. Side effects: none.
+        /// </remarks>
+        public static string HeadRecipePath(string id, string slot)
+        {
+            string style = slot.Substring("head_".Length);
+            return $"{RacesDir}/{id}/Face/{style}/{id}/{id}_{style}_Wardrobe.asset";
+        }
 
         /// <summary>Where the beard wardrobe recipe of one style on one male base lives once Build has run.</summary>
         /// <remarks>
@@ -222,7 +251,7 @@ namespace Cosmimera.EditorTools
                 // One build per style: a build stages the bones of every part it includes, and each slot would carry
                 // (and every resident simulate) the swing chains of all the styles.
                 foreach (string style in styles)
-                    BuildWornStyle(id, race, source, region, prefix, style.Substring(prefix.Length), gradient);
+                    BuildWornStyle(id, race, source, region, prefix, style.Substring(prefix.Length), mat => PaintHair(mat, gradient));
             }
             finally
             {
@@ -234,7 +263,8 @@ namespace Cosmimera.EditorTools
             }
         }
 
-        static void BuildWornStyle(string id, RaceData race, GameObject source, string region, string prefix, string style, Texture2D gradient)
+        static ModelToRaceResult BuildWornStyle(string id, RaceData race, GameObject source, string region, string prefix, string style,
+            Action<Material> paint)
         {
             AssetDatabase.CreateFolder($"{RacesDir}/{id}/{region}", style);
             var plan = new ModelToRacePlan
@@ -255,7 +285,9 @@ namespace Cosmimera.EditorTools
                     part.role = ModelPartRole.Skip;
                     continue;
                 }
-                part.name = part.outfit = style;
+                // One part per material (a head slot has skin, muzzle, eyes...), one outfit: one wardrobe recipe.
+                part.name = part.sourceSubmesh > 0 ? $"{style}_{part.sourceSubmesh}" : style;
+                part.outfit = style;
                 part.region = region;
                 part.equip = false;
             }
@@ -263,23 +295,138 @@ namespace Cosmimera.EditorTools
             foreach (var s in plan.shapes)
                 s.include = true;
             var result = ModelToRaceBuilder.Build(plan);
-            var shader = Shader.Find("Cosmimera/ToonOutlined") ?? throw new InvalidOperationException("Cosmimera/ToonOutlined shader not found");
             foreach (var path in AssetDatabase.FindAssets("t:Material", new[] { result.folder }).Select(AssetDatabase.GUIDToAssetPath))
             {
-                    var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-                mat.shader = shader;
-                mat.SetTexture("_BaseMap", gradient);
-                mat.SetColor("_BaseColor", Color.white);
-                mat.SetColor("_Shadow", new Color(0.78f, 0.74f, 0.86f, 1f));
-                mat.SetFloat("_Bands", 2f);
-                mat.SetFloat("_OutlineWidth", 0.0016f);
-                mat.SetColor("_OutlineColor", new Color(0.16f, 0.11f, 0.12f, 1f));
-                mat.SetFloat("_OutlineDepthBias", 0.006f);
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                paint(mat);
                 EditorUtility.SetDirty(mat);
             }
             Object.DestroyImmediate(trimmed);
             Debug.Log($"[NpcUmaRaces] {id} {region.ToLowerInvariant()}={string.Join(",", result.wardrobe.Select(w => w.DisplayValue))} shapes={plan.shapes.Count} " +
                       $"swing={renderer.bones.Count(b => b.name.StartsWith("sw_", StringComparison.Ordinal))}");
+            return result;
+        }
+
+        static void PaintHair(Material mat, Texture2D gradient)
+        {
+            mat.shader = Shader.Find("Cosmimera/ToonOutlined") ?? throw new InvalidOperationException("Cosmimera/ToonOutlined shader not found");
+            mat.SetTexture("_BaseMap", gradient);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetColor("_Shadow", new Color(0.78f, 0.74f, 0.86f, 1f));
+            mat.SetFloat("_Bands", 2f);
+            mat.SetFloat("_OutlineWidth", 0.0016f);
+            mat.SetColor("_OutlineColor", new Color(0.16f, 0.11f, 0.12f, 1f));
+            mat.SetFloat("_OutlineDepthBias", 0.006f);
+        }
+
+        // REQ: npc-uma-looks.md#獸頭 — a race whose whole face is reshaped wears a head of its own, built from its base's
+        // FBX (forge npc_beast_head.py) so it sits on that base's neck; its keys share the body keys' names, so the race DNA
+        // reshapes it with the body. Worn, it hides the base's face parts and head skin.
+        static void BuildHead(string id, RaceData race)
+        {
+            var raceEnum = (NpcRace)Enum.Parse(typeof(NpcRace), id.Split('_')[1], true);
+            string slot = NpcMeshes.HeadSlotOf(raceEnum);
+            string fbx = $"{HeadDir}/{id}.fbx";
+            bool present = File.Exists(fbx);
+            if (slot == null)
+            {
+                if (present)
+                    Debug.LogWarning($"[NpcUmaRaces] {id}: race has no head slot; ignoring {fbx}");
+                return;
+            }
+            if (!present)
+                throw new InvalidOperationException($"{id}: no {fbx}; run forge npc_bases.py head, then Configure");
+            var source = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            source.hideFlags = HideFlags.HideAndDontSave;
+            source.name = id;
+            try
+            {
+                foreach (var t in source.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "Root" && t != source.transform)
+                        t.name = RigRoot;
+                AssetDatabase.CreateFolder($"{RacesDir}/{id}", "Face");
+                var result = BuildWornStyle(id, race, source, "Face", "head_", slot.Substring("head_".Length), mat => PaintHead(id, mat));
+                HideFace(id, race, result.wardrobe.Single(), $"{RacesDir}/{id}/Face");
+                var skin = AssetDatabase.FindAssets("t:Material", new[] { result.folder }).Select(AssetDatabase.GUIDToAssetPath)
+                    .Where(p => Path.GetFileName(p).Contains("_skin_")).Select(AssetDatabase.LoadAssetAtPath<Material>).Single();
+                NpcFaceMarkMaps.BakeBeast(id, raceEnum, fbx, skin, result.folder);
+            }
+            finally
+            {
+                Object.DestroyImmediate(source);
+            }
+        }
+
+        // The head's eyes are the base's own eyeballs and its skin is the base's skin: each material takes the race
+        // material of its kind (eye shader, sclera, toon skin), so a resident's eye and skin parameters tint both alike.
+        // The base's face mark maps are painted on its human face UV and stay off.
+        static void PaintHead(string id, Material mat)
+        {
+            string own = $"{RacesDir}/{id}";
+            var race = AssetDatabase.FindAssets("t:Material", new[] { own }).Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => Path.GetDirectoryName(p).Replace('\\', '/') == own).ToList();
+            string name = mat.name;
+            string kind = name.Contains("_eye_") || name.StartsWith("eye_", StringComparison.Ordinal) ? "_eye_"
+                : name.Contains("sclerashade_") ? "_sclerashade_"
+                : name.Contains("sclera_") ? "_sclera_"
+                : "_skin_";
+            string from = race.SingleOrDefault(p => Path.GetFileName(p).Contains(kind))
+                          ?? throw new InvalidOperationException($"{id}: no race material {kind} for head material {name}");
+            var src = AssetDatabase.LoadAssetAtPath<Material>(from);
+            mat.shader = src.shader;
+            mat.CopyPropertiesFromMaterial(src);
+            mat.shaderKeywords = src.shaderKeywords.Where(k => k != "_FACE_MARKS").ToArray();
+            if (mat.HasProperty("_MarkMap"))
+            {
+                // The [Toggle(_FACE_MARKS)] float turns the keyword back on when the material validates.
+                mat.SetFloat("_FaceMarks", 0f);
+                mat.SetTexture("_MarkMap", null);
+                mat.SetTexture("_SpotMap", null);
+            }
+        }
+
+        // Hides the base's face parts (brows, lashes, mouth, nose, whites, irises: slots of their own) and, through a
+        // MeshHideAsset on the body skin, every triangle with a corner weighted past HeadHideWeight to the head bone.
+        static void HideFace(string id, RaceData race, UMAWardrobeRecipe recipe, string folder)
+        {
+            var slots = ((UMATextRecipe)race.baseRaceRecipe).PackedLoad().slotsV3.Where(x => !string.IsNullOrEmpty(x.id)).Select(x => x.id).ToList();
+            string[] face = { "_brow_", "_lash_", "_mouth_", "_nose_", "_iris_", "_sclera_" };
+            recipe.Hides = slots.Where(x => face.Any(x.Contains)).ToList();
+            var skin = slots.Where(x => !face.Any(x.Contains)).Select(x => UMAAssetIndexer.Instance.GetAsset<SlotDataAsset>(x))
+                .Where(x => x != null).OrderByDescending(x => x.meshData.vertexCount).FirstOrDefault()
+                ?? throw new InvalidOperationException($"{id}: no body skin slot");
+            var md = skin.meshData;
+            int headHash = UMAUtils.StringToHash("head");
+            var onHead = new bool[md.vertexCount];
+            for (int v = 0, at = 0; v < md.vertexCount; at += md.ManagedBonesPerVertex[v], v++)
+                for (int j = 0; j < md.ManagedBonesPerVertex[v]; j++)
+                {
+                    var w = md.ManagedBoneWeights[at + j];
+                    if (md.boneNameHashes[w.boneIndex] == headHash && w.weight > HeadHideWeight)
+                        onHead[v] = true;
+                }
+            var hide = ScriptableObject.CreateInstance<MeshHideAsset>();
+            hide.asset = skin;
+            hide.Initialize();
+            int hidden = 0;
+            for (int sm = 0; sm < md.subMeshCount; sm++)
+            {
+                int[] tris = md.submeshes[sm].getManagedTriangles(0);
+                for (int t = 0; t + 2 < tris.Length; t += 3)
+                {
+                    if (!onHead[tris[t]] && !onHead[tris[t + 1]] && !onHead[tris[t + 2]])
+                        continue;
+                    hide.triangleFlags[sm][t / 3] = true;
+                    hidden++;
+                }
+            }
+            if (hidden == 0)
+                throw new InvalidOperationException($"{id}: no head triangles found on {skin.slotName}");
+            hide.UpdateEditorHashAndUVMaskFromFlags(skin);
+            AssetDatabase.CreateAsset(hide, $"{folder}/{id}_head_hide.asset");
+            recipe.MeshHideAssets.Add(hide);
+            EditorUtility.SetDirty(recipe);
+            Debug.Log($"[NpcUmaRaces] {id} head hides={string.Join(",", recipe.Hides)} skin={skin.slotName} hidden={hidden}");
         }
 
         // The hair FBX lists every bone of the rig on every style's mesh, the other styles' swing chains included.

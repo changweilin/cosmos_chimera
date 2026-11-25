@@ -1807,22 +1807,58 @@ namespace Cosmimera.Bootstrap.Demo
 
         // ---- head ----------------------------------------------------------------------------------------------
 
+        private static bool Ageless(NpcRace race) => race == NpcRace.Vampire || race == NpcRace.Angel || race == NpcRace.Demon;
+
+        // The head's own stream up to the race's draws: face, ear growth and the default iris. Head and the UMA recipe
+        // (BeastHeadOf) both start here, so the recipe's snout and ruff are the ones the procedural head draws.
+        private static Pcg32 HeadStream(in NpcSpec spec, in Look look, out Face f, out float ear, out Color eye)
+        {
+            // Its own stream: head variants can grow without reshuffling the clothes and poses of every existing resident.
+            var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);
+            bool ageless = Ageless(spec.Race);
+            f = Face.Draw(spec, look, ageless, ref hv);
+            // Ears, like noses, keep growing for life.
+            ear = math.clamp(1f + 0.15f * Gauss(ref hv), 0.75f, 1.35f) * (ageless ? 1f : 1f + 0.12f * math.smoothstep(0.6f, 0.95f, spec.Age01));
+            eye = Pick(HumanIris, ref hv);
+            return hv;
+        }
+
+        // A werewolf head's draws, in stream order.
+        private struct Wolf
+        {
+            public float Snout, MuzzleShade, EarSize, EarSplay, Ruff;
+            public int Notch;
+        }
+
+        private static Wolf WolfDraws(ref Pcg32 hv)
+        {
+            var w = new Wolf();
+            w.Snout = math.lerp(0.8f, 1.15f, hv.NextFloat()) * 0.95f;
+            w.MuzzleShade = hv.NextUInt(2) == 0 ? 1.25f : 0.8f;
+            w.EarSize = math.lerp(0.75f, 1.25f, hv.NextFloat());
+            w.EarSplay = math.lerp(0.05f, 0.4f, hv.NextFloat());
+            w.Notch = hv.NextUInt(5) == 0 ? 1 : 0;
+            w.Ruff = math.lerp(0.85f, 1.25f, hv.NextFloat());
+            return w;
+        }
+
+        private static float ReptileSnout(bool dragon, ref Pcg32 hv) =>
+            dragon ? math.lerp(0.95f, 1.25f, hv.NextFloat()) : math.lerp(0.75f, 1.05f, hv.NextFloat());
+
+        // Ruff and reptile jaw are paler than the skin; a wolf's nose is near black.
+        private const float BeastPale = 1.12f;
+        private static readonly Color WolfNose = Hex(0x1A1618);
+
         private static void Head(Fig b, Fig glow, in NpcSpec spec, in Traits t, in Rig r, in Look look, ref Pcg32 rng)
         {
             float3 c = r.Head;
             float hr = r.HeadR;
             Color skin = spec.Race == NpcRace.Skeleton ? look.Bone : look.Skin;
-            // Its own stream: head variants can grow without reshuffling the clothes and poses of every existing resident.
-            var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);
-            bool ageless = spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel || spec.Race == NpcRace.Demon;
-            Face f = Face.Draw(spec, look, ageless, ref hv);
-            // Ears, like noses, keep growing for life.
-            float ear = math.clamp(1f + 0.15f * Gauss(ref hv), 0.75f, 1.35f) * (ageless ? 1f : 1f + 0.12f * math.smoothstep(0.6f, 0.95f, spec.Age01));
+            var hv = HeadStream(spec, look, out Face f, out float ear, out Color eye);
             var hs = new HeadShape(f);
-            // Beasts keep the whole procedural head (UMA head slot stand-in); everyone else wears only the parts that
-            // stand off the UMA face.
-            bool beast = HeadSlotOf(spec.Race) != null;
-            Mark(b, glow, beast);
+            // The skull, and below the face and eyes, are the UMA head's own (a beast's head slot carries skull, snout,
+            // jaw, nose, ruff and eyes); only what stands off it becomes a part.
+            Mark(b, glow, false);
             if (spec.Race == NpcRace.Skeleton)
             {
                 // Bone is a cranium plus a separate jaw (drawn below), not a fleshed face shape.
@@ -1837,7 +1873,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Rooted a little inside the outline, as on the old sphere: a plain ear shows its rim, not a triangle on a stalk.
             float earSide = 0.93f * hs.Width(-0.05f);
-            Color eye = Pick(HumanIris, ref hv);
             bool lit = false, eyes = true;
             float eyeSize = 0.12f, eyeX = 0.4f, eyeY = 0.05f, eyeZ = 0.84f;
             float3 muzzle = c + new float3(0f, -0.2f * hr, 0.6f * hr);
@@ -1864,7 +1899,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float bulb = math.lerp(0.17f, 0.3f, hv.NextFloat()) * f.NoseW;
                     Color ruddy = Color.Lerp(Shade(skin, 0.94f), Hex(0xC86A5A), 0.3f * hv.NextFloat());
                     // Nose, brow and round ears are the face's own surface, which a UMA head models itself.
-                    Mark(b, glow, beast);
+                    Mark(b, glow, false);
                     b.Ball(c + new float3(0f, -0.15f, hs.Front(0f, -0.15f) - 0.04f) * hr, new float3(bulb, bulb * 0.9f, bulb) * hr, ruddy, 6, 4);
                     // A shelf of brow: a dwarf's face is framed by hair above and below.
                     float brow = math.lerp(0.08f, 0.15f, hv.NextFloat()) * f.BrowThick, tilt = f.BrowSlant;
@@ -1930,7 +1965,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (hv.NextUInt(5) < 3)
                     {
-                        Mark(b, glow, beast);
+                        Mark(b, glow, false);
                         b.Slab(c + new float3(-0.5f, 0.32f, 0.8f) * hr, c + new float3(0.5f, 0.32f, 0.8f) * hr, 0.12f * hr, 0.1f * hr, Shade(skin, 0.9f));
                         Mark(b, glow, true);
                     }
@@ -2032,9 +2067,12 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Dragonkin:
                 {
                     bool dragon = spec.Race == NpcRace.Dragonkin;
-                    float snout = dragon ? math.lerp(0.95f, 1.25f, hv.NextFloat()) : math.lerp(0.75f, 1.05f, hv.NextFloat());
+                    float snout = ReptileSnout(dragon, ref hv);
+                    // Snout and jaw are the head slot's (forge npc_beast_head.py).
+                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.08f * hr, snout * hr), 0.55f * hr, 0.3f * hr, skin, Shade(skin, 0.92f), 7);
-                    b.Ball(muzzle + new float3(0f, -0.3f * hr, 0.35f * hr), new float3(0.42f, 0.2f, 0.6f) * hr, Shade(skin, 1.12f), 6, 4);
+                    b.Ball(muzzle + new float3(0f, -0.3f * hr, 0.35f * hr), new float3(0.42f, 0.2f, 0.6f) * hr, Shade(skin, BeastPale), 6, 4);
+                    Mark(b, glow, true);
                     if (dragon)
                     {
                         Horns(b, c, hr, look.Bone, Shade(look.Bone, 0.85f), hv.NextUInt(4), math.lerp(0.8f, 1.3f, hv.NextFloat()));
@@ -2121,7 +2159,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(c + new float3(0f, -0.48f, hs.Front(0f, -0.48f) - 0.04f) * hr, new float3(0.2f, 0.14f, 0.08f) * hr, Hex(0x2A1E20), 6, 3);
                     }
 
-                    Mark(b, glow, beast);
+                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f, hv.NextUInt(4) == 0 ? 0f : 1f);
                     Mark(b, glow, true);
                     break;
@@ -2151,12 +2189,16 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case NpcRace.Werewolf:
                 {
-                    float len = math.lerp(0.8f, 1.15f, hv.NextFloat()) * 0.95f;
-                    Color snoutTone = hv.NextUInt(2) == 0 ? Shade(skin, 1.25f) : Shade(skin, 0.8f);
+                    var wolf = WolfDraws(ref hv);
+                    float len = wolf.Snout;
+                    Color snoutTone = Shade(skin, wolf.MuzzleShade);
+                    // Snout, nose and ruff are the head slot's (forge npc_beast_head.py).
+                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.12f * hr, len * hr), 0.5f * hr, 0.26f * hr, skin, snoutTone, 7);
-                    b.Ball(muzzle + new float3(0f, -0.06f * hr, (len + 0.05f) * hr), new float3(0.16f) * hr, Hex(0x1A1618), 5, 3);
-                    float earSize = math.lerp(0.75f, 1.25f, hv.NextFloat()), splay = math.lerp(0.05f, 0.4f, hv.NextFloat());
-                    int notch = hv.NextUInt(5) == 0 ? 1 : 0;
+                    b.Ball(muzzle + new float3(0f, -0.06f * hr, (len + 0.05f) * hr), new float3(0.16f) * hr, WolfNose, 5, 3);
+                    Mark(b, glow, true);
+                    float earSize = wolf.EarSize, splay = wolf.EarSplay;
+                    int notch = wolf.Notch;
                     for (int s = -1; s <= 1; s += 2)
                     {
                         float3 root = c + new float3(s * 0.5f * hr, 0.75f * hr, -0.1f * hr);
@@ -2165,9 +2207,11 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     // The ruff: what turns a tall dog-headed man into a wolf from across a square.
-                    float ruff = math.lerp(0.85f, 1.25f, hv.NextFloat());
+                    float ruff = wolf.Ruff;
+                    Mark(b, glow, false);
                     b.Ball(r.Neck + new float3(0f, -0.01f * r.H, -0.01f * r.H), new float3(r.TrunkX * 1.02f * ruff, 0.07f * r.H * ruff, r.TrunkZ * 1.5f),
-                        Shade(skin, 1.12f), 8, 4);
+                        Shade(skin, BeastPale), 8, 4);
+                    Mark(b, glow, true);
                     eye = Pick(WolfEyes, ref hv);
                     lit = true;
                     eyeY = 0.2f;
@@ -2196,13 +2240,13 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 }
                 case NpcRace.Angel:
-                    Mark(b, glow, beast);
+                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f);
                     Mark(b, glow, true);
                     eye = Pick(AngelIris, ref hv);
                     break;
                 default:
-                    Mark(b, glow, beast);
+                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f * ear);
                     Mark(b, glow, true);
                     break;
@@ -2221,7 +2265,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Blood(b, spec, c, hr, hs, earSide, skin, ear, ref eye, out Color odd, ref hv);
-            Mark(b, glow, beast);
+            Mark(b, glow, false);
             if (plainFace)
             {
                 float fl = f.FaceLen;
