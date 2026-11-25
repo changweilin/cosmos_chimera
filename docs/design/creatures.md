@@ -70,7 +70,7 @@
 
 ## <a id="技能星級"></a>技能星級與 1 主 1 被搭配
 - 技能（主動技與被動技）分 3 個星級，即稀有度：★ 一般 / ★★ 稀有 / ★★★ 獨有。全集（主動 270 招＋被動 140 招）依 **★ 70% / ★★ 28% / ★★★ 2%** 比例分配（主動 `189 / 75 / 6`、被動 `98 / 39 / 3`；**生活技無 ★★★**）。星級是技能本身固定的欄位 `star: 1|2|3`；傷害主動技另有必填 `polarity: yin|yang`。
-- **嚴格 1 主 1 被合一**：每隻宙獸固定配置 1 主動技（`signature_move`）＋ 1 被動技（`trait`）。持有生活技 `field_utility != none` 時，生活主動技即為該宙獸的 `signature_move`（`fu_move_<utility>`）、生活被動技即為該宙獸的 `trait`（`fu_trait_<utility>`），並補齊對應另一端戰鬥技；**多屬性宙獸（專精 ≥ 2 種屬性）的主動技與被動技必須分屬不同屬性**。
+- <a id="嚴格1主1被"></a>**嚴格 1 主 1 被**：每隻宙獸天生固定 1 主動技（`signature_move`）＋ 1 被動技（`trait`）。生活技（`field_utility`）最多一個，可佔主動（`fu_move_<utility>`）或被動（`fu_trait_<utility>`）其中一格；主動技是生活技時被動技必為非生活技，反之亦然。另一格是**補位戰鬥技**：取宙獸的專精屬性；專精 ≥ 2 種屬性時，主動技與被動技盡可能分屬不同的專精屬性。生活技要完成對應任務（主線或支線，[field-utility-side-quests.md](field-utility-side-quests.md)）才解鎖場外效果；未解鎖前只是一般戰鬥招式（主動技照常施放、被動技照常生效）。
 - ★★★ 獨有：只有一個物種（含其進化線 `line_id`）可擁有；`validate-data` 檢查。★／★★ 可由多個物種共用。
 - 技能**作為副手提供時，素質一律降格為 ★**：★★／★★★ 技能另存一份 ★ 版數值（`downgraded`），副手提供時改用該版本；★ 技能無此欄位。主動技的 `downgraded` 可覆寫 `power` / `cooldown_ms` / `accuracy` / `effect`（只能替換既有效果，且保持瞬間／計時同類）/ `effect_duration_ms` / `effect_chance` / `self_cost_hp_percent` / `self_effects` / `self_effect_duration_ms`；被動技的 `downgraded` 為整組 `effects`。`validate-data` 以合併後的 ★ 版重新驗證。
 - 超載、生活能力與副手裝備（25%，[crafting.md](crafting.md)）不受星級降格影響。
