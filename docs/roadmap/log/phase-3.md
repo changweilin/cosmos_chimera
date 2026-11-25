@@ -55,3 +55,4 @@
 - 2026-11-25 · Claude Opus · decision · Q-A16 定 C：獸頭族臉部痕跡等獸頭 slot，烘在 slot UV（見 npc-uma-looks.md#臉部痕跡） · 下一步：同上一行
 - 2026-11-25 · Claude Opus · partial · ADR-0015 獸頭 slot（鳥人、狼人、蜥蜴人、龍人、魚人，npc_snout／npc_ruff key）與獸頭族臉部痕跡（見 npc-uma-looks.md#獸頭、#臉部痕跡） · 下一步：服裝 slot、翼尾披風骨鏈、執行期配方接線（SpringBones、npc_hat、npc_beard_length、npc_snout、npc_ruff 權重）
 - 2026-11-26 · Claude Opus · partial · creature-ecology.md#晝夜活動性 已接線（RunEcology v3 抽晝夜活動性、野生隱匿／回家域、收服保留＋LobbySave v19）；野生對抗成員暫不隱匿，待 Q-W54 · 下一步：Q-W54 定案後在 `RunSession.StepWildPresence` 接對抗成員；既有 PlayMode 失敗（Progression 4、Journal 2，HEAD 即失敗）未處理
+- 2026-11-26 · Claude Opus · blocked · HEAD 即失敗的 PlayMode：Journal Field_journal（副手 sun_mirror_chick 的招牌技＝自身生活技 fu_move_fly，主力多出第 3 招，是否該去重屬 Q-C80 範圍）、Lobby_journal（配對已修；尾端 NoUnexpectedReceived 被引擎「no audio listeners」記錄打斷）、Progression Every_end_path×2／Knockouts_drop_one_roll／W2_W3（未查） · 下一步：問 Q-C80 去重規則；測試環境音訊聆聽器

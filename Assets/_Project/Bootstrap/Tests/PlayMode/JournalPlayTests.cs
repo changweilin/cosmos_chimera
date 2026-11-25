@@ -67,6 +67,8 @@ namespace Cosmimera.Bootstrap.Tests
             }
             var save = new LobbySave();
             save.ChooseStarter("starter_sun", "sun_heliostat_heron", 0);
+            // Partner slots open only after the tutorial (StarSelectRules.UnlockedPartnerSlots): 1 at the mother planet.
+            save.CompleteTutorial("ye_chengxi", "luo_en", "yumori_sumiha", "starter_moon", "starter_star");
             save.Add("sun_mirror_chick", VesselKind.TalismanCard, 0);
             save.SetParty(new[] { 1 });
             save.SetPartners(new[] { new PartnerPair(1, 2) });
