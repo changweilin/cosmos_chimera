@@ -237,9 +237,27 @@ namespace Cosmimera.WorldGen
                 return false;
             }
 
+            return !OnRoad(p, _marginM);
+        }
+
+        /// <summary>True when <paramref name="direction"/> lies within (half road width + <paramref name="marginM"/>) of a road's centre line.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized internally); marginM finite and ≥ 0.
+        /// Post: independent of the constructor margin and of buildings; bridge vertices count as road. Side effects: none.
+        /// </remarks>
+        public bool IsOnRoad(float3 direction, float marginM)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            return OnRoad(math.normalize(direction), marginM);
+        }
+
+        private bool OnRoad(float3 p, float marginM)
+        {
             for (int r = 0; r < _roadCenters.Length; r++)
             {
-                if (math.distance(p, _roadCenters[r]) * _radius > _roadReachM[r] + _marginM)
+                if (math.distance(p, _roadCenters[r]) * _radius > _roadReachM[r] + marginM)
                 {
                     continue;
                 }
@@ -247,14 +265,14 @@ namespace Cosmimera.WorldGen
                 for (int s = _roadFirst[r]; s < _roadFirst[r + 1]; s++)
                 {
                     Segment seg = _segments[s];
-                    if (DistanceToSegment(p, seg.A, seg.B) * _radius <= seg.HalfWidthM + _marginM)
+                    if (DistanceToSegment(p, seg.A, seg.B) * _radius <= seg.HalfWidthM + marginM)
                     {
-                        return false;
+                        return true;
                     }
                 }
             }
 
-            return true;
+            return false;
         }
 
         /// <summary>True when <paramref name="direction"/> lies inside a surface building footprint grown by <paramref name="marginM"/>.</summary>

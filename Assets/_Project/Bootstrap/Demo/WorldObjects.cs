@@ -33,9 +33,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const long DungeonPropIdBase = 1L << 43;
 
+        /// <summary>First settlement-prop id (everyday-objects.md#擺設點); above every dungeon prop id.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const long SettlementPropIdBase = 1L << 44;
+
         /// <summary>Whether <paramref name="id"/> names a dungeon wall-foot prop.</summary>
-        /// <remarks>Pre: none. Post: true iff id ≥ DungeonPropIdBase. Side effects: none.</remarks>
-        public static bool IsDungeonProp(long id) => id >= DungeonPropIdBase;
+        /// <remarks>Pre: none. Post: true iff DungeonPropIdBase ≤ id &lt; SettlementPropIdBase. Side effects: none.</remarks>
+        public static bool IsDungeonProp(long id) => id >= DungeonPropIdBase && id < SettlementPropIdBase;
+
+        /// <summary>Whether <paramref name="id"/> names a settlement prop (RunProps index = id − SettlementPropIdBase).</summary>
+        /// <remarks>Pre: none. Post: true iff id ≥ SettlementPropIdBase. Side effects: none.</remarks>
+        public static bool IsSettlementProp(long id) => id >= SettlementPropIdBase;
 
         /// <summary>Rule-layer body of one dungeon prop.</summary>
         /// <remarks>Pre: none. Post: immutable. Side effects: none.</remarks>
@@ -67,10 +75,26 @@ namespace Cosmimera.Bootstrap.Demo
             public string NameKey { get; }
         }
 
-        private IReadOnlyList<PropBody> _props = Array.Empty<PropBody>();
-        private Composition[] _propComposition = Array.Empty<Composition>();
-        private float3 _propAnchor;
-        private float _propReachM = -1f;
+        // One set of rule-layer props split into clusters (a dungeon; each settlement), each with a bounding cap, so a
+        // query far from every cluster costs one test per cluster.
+        private sealed class PropGroup
+        {
+            public PropGroup(long idBase)
+            {
+                IdBase = idBase;
+            }
+
+            public long IdBase { get; }
+            public IReadOnlyList<PropBody> Bodies = Array.Empty<PropBody>();
+            public Composition[] Composition = Array.Empty<Composition>();
+            public int[] ClusterStart = { 0 };
+            public float3[] Anchor = Array.Empty<float3>();
+            public float[] ReachM = Array.Empty<float>();
+            public IReadOnlyList<bool> Solid;
+        }
+
+        private readonly PropGroup _dungeonProps = new PropGroup(DungeonPropIdBase);
+        private readonly PropGroup _settlementProps = new PropGroup(SettlementPropIdBase);
 
         /// <summary>
         /// While true the party is in the indoor dungeon (ADR-0011): only interior props exist; the planet surface
@@ -82,69 +106,109 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Registers the trial dungeon's wall-foot props as destructibles with ids DungeonPropIdBase + index.</summary>
         /// <remarks>
         /// REQ: planet-world.md#地城文化 (牆腳物件可破壞).
-        /// Pre: props non-null, every substance id in env-materials, radius and height &gt; 0; called at most once per run.
-        /// Post: Query/TryGet/IsBlocked/NameKey answer for them. Side effects: allocates.
+        /// Pre: props non-null, every substance id in env-materials, radius and height &gt; 0.
+        /// Post: Query/TryGet/IsBlocked/NameKey answer for them, replacing any earlier dungeon's (the lobby re-enters
+        ///       trials). Side effects: allocates.
         /// </remarks>
         internal void AttachDungeonProps(IReadOnlyList<PropBody> props)
         {
             Contract.Requires(props != null, "props required");
-            _props = props;
-            _propComposition = new Composition[props.Count];
-            float3 sum = float3.zero;
+            Attach(_dungeonProps, props, new[] { 0, props.Count }, null);
+        }
+
+        /// <summary>Registers settlement props as destructibles with ids SettlementPropIdBase + RunProps index.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#擺設點, Q-A17 (阻擋＋可破壞).
+        /// Pre: one body per RunProps entry, in that order; settlementOf[i] is entry i's settlement, non-decreasing;
+        ///      solid[i] is true for Floor entries (WallLean ones are drawn only: never hit, never blocking); substances
+        ///      in env-materials; called at most once per run.
+        /// Post: Query/TryGet/IsBlocked/NameKey answer for the solid entries. Side effects: allocates.
+        /// </remarks>
+        internal void AttachSettlementProps(IReadOnlyList<PropBody> props, IReadOnlyList<int> settlementOf,
+            IReadOnlyList<bool> solid)
+        {
+            Contract.Requires(props != null && settlementOf != null && solid != null &&
+                settlementOf.Count == props.Count && solid.Count == props.Count, "one settlement and stance per prop");
+            Contract.Requires(_settlementProps.Bodies.Count == 0, "settlement props attach once per run");
+            var starts = new List<int> { 0 };
+            for (int i = 1; i < props.Count; i++)
+            {
+                Contract.Requires(settlementOf[i] >= settlementOf[i - 1], "props grouped by settlement");
+                if (settlementOf[i] != settlementOf[i - 1]) starts.Add(i);
+            }
+
+            starts.Add(props.Count);
+            Attach(_settlementProps, props, starts.ToArray(), solid);
+        }
+
+        private void Attach(PropGroup group, IReadOnlyList<PropBody> props, int[] clusterStart, IReadOnlyList<bool> solid)
+        {
+            group.Bodies = props;
+            group.Solid = solid;
+            group.Composition = new Composition[props.Count];
             for (int i = 0; i < props.Count; i++)
             {
                 PropBody p = props[i];
                 Contract.Requires(p.RadiusM > 0f && p.HeightM > 0f, "prop radius and height must be > 0");
                 Contract.Requires(_env.TryGetSubstance(p.SubstanceId, out Substance sub),
-                    "dungeon prop substance " + p.SubstanceId + " missing from env-materials");
-                _propComposition[i] = Composition.Of(sub);
+                    "prop substance " + p.SubstanceId + " missing from env-materials");
+                group.Composition[i] = Composition.Of(sub);
                 MaxHitRadiusM = math.max(MaxHitRadiusM, p.RadiusM);
-                sum += p.Direction;
             }
 
-            // One bounding cap round all props: every query far from the dungeon skips the list in one test.
-            _propReachM = -1f;
-            if (props.Count > 0)
+            int clusters = clusterStart.Length - 1;
+            group.ClusterStart = clusterStart;
+            group.Anchor = new float3[clusters];
+            group.ReachM = new float[clusters];
+            for (int c = 0; c < clusters; c++)
             {
-                _propAnchor = math.normalize(sum);
-                for (int i = 0; i < props.Count; i++)
+                group.ReachM[c] = -1f;
+                if (clusterStart[c + 1] == clusterStart[c]) continue;
+                float3 sum = float3.zero;
+                for (int i = clusterStart[c]; i < clusterStart[c + 1]; i++) sum += props[i].Direction;
+                group.Anchor[c] = math.normalize(sum);
+                for (int i = clusterStart[c]; i < clusterStart[c + 1]; i++)
                 {
-                    _propReachM = math.max(_propReachM,
-                        math.distance(_propAnchor, props[i].Direction) * _planet.Radius + props[i].RadiusM);
+                    group.ReachM[c] = math.max(group.ReachM[c],
+                        math.distance(group.Anchor[c], props[i].Direction) * _planet.Radius + props[i].RadiusM);
                 }
             }
         }
 
         internal bool IsPropDestroyed(int index) => _table.IsDestroyed(DungeonPropIdBase + index);
 
-        private bool PropsNear(float3 up, float reachM) =>
-            _propReachM >= 0f && math.distance(up, _propAnchor) * _planet.Radius <= _propReachM + reachM;
+        internal bool IsSettlementPropDestroyed(int index) => _table.IsDestroyed(SettlementPropIdBase + index);
 
-        private DestructibleCandidate PropCandidate(int i)
+        private static bool Solid(PropGroup group, int i) => group.Solid == null || group.Solid[i];
+
+        private DestructibleCandidate PropCandidate(PropGroup group, int i)
         {
-            PropBody p = _props[i];
-            return new DestructibleCandidate(DungeonPropIdBase + i,
-                _planet.ToWorld(p.Direction, p.BaseAltitudeM + 0.5f * p.HeightM), p.RadiusM, _propComposition[i], p.VolumeL);
+            PropBody p = group.Bodies[i];
+            return new DestructibleCandidate(group.IdBase + i,
+                _planet.ToWorld(p.Direction, p.BaseAltitudeM + 0.5f * p.HeightM), p.RadiusM, group.Composition[i], p.VolumeL);
         }
 
-        private void QueryProps(float3 worldPoint, float3 up, float radiusM, List<DestructibleCandidate> into)
+        private void QueryProps(PropGroup group, float3 worldPoint, float3 up, float radiusM, List<DestructibleCandidate> into)
         {
-            if (!PropsNear(up, radiusM))
+            for (int c = 0; c < group.ReachM.Length; c++)
             {
-                return;
-            }
-
-            for (int i = 0; i < _props.Count; i++)
-            {
-                if (_props[i].Interior != InsideDungeon || _table.IsDestroyed(DungeonPropIdBase + i))
+                if (group.ReachM[c] < 0f || math.distance(up, group.Anchor[c]) * _planet.Radius > group.ReachM[c] + radiusM)
                 {
                     continue;
                 }
 
-                DestructibleCandidate c = PropCandidate(i);
-                if (math.distance(worldPoint, c.Center) <= radiusM + c.HitRadiusM)
+                for (int i = group.ClusterStart[c]; i < group.ClusterStart[c + 1]; i++)
                 {
-                    into.Add(c);
+                    if (group.Bodies[i].Interior != InsideDungeon || !Solid(group, i) || _table.IsDestroyed(group.IdBase + i))
+                    {
+                        continue;
+                    }
+
+                    DestructibleCandidate cand = PropCandidate(group, i);
+                    if (math.distance(worldPoint, cand.Center) <= radiusM + cand.HitRadiusM)
+                    {
+                        into.Add(cand);
+                    }
                 }
             }
         }
@@ -155,26 +219,33 @@ namespace Cosmimera.Bootstrap.Demo
         /// Pre: direction finite and non-zero; clearanceM finite and ≥ 0. Post: deterministic for a given destroyed set.
         /// Side effects: none.
         /// </remarks>
-        internal bool IsBlockedByDungeonProps(float3 direction, float clearanceM, bool interior)
-        {
-            float3 up = math.normalize(direction);
-            if (!PropsNear(up, clearanceM))
-            {
-                return false;
-            }
+        internal bool IsBlockedByDungeonProps(float3 direction, float clearanceM, bool interior) =>
+            IsBlockedByProps(_dungeonProps, math.normalize(direction), clearanceM, interior);
 
-            for (int i = 0; i < _props.Count; i++)
+        private bool IsBlockedByProps(PropGroup group, float3 up, float clearanceM, bool interior)
+        {
+            for (int c = 0; c < group.ReachM.Length; c++)
             {
-                PropBody p = _props[i];
-                if (p.Interior == interior && math.distance(up, p.Direction) * _planet.Radius <= p.RadiusM + clearanceM &&
-                    !_table.IsDestroyed(DungeonPropIdBase + i))
+                if (group.ReachM[c] < 0f || math.distance(up, group.Anchor[c]) * _planet.Radius > group.ReachM[c] + clearanceM)
                 {
-                    return true;
+                    continue;
+                }
+
+                for (int i = group.ClusterStart[c]; i < group.ClusterStart[c + 1]; i++)
+                {
+                    PropBody p = group.Bodies[i];
+                    if (p.Interior == interior && Solid(group, i) &&
+                        math.distance(up, p.Direction) * _planet.Radius <= p.RadiusM + clearanceM &&
+                        !_table.IsDestroyed(group.IdBase + i))
+                    {
+                        return true;
+                    }
                 }
             }
 
             return false;
         }
+
         private IReadOnlyList<FieldSpecimen> _field = Array.Empty<FieldSpecimen>();
         private Composition[] _fieldComposition = Array.Empty<Composition>();
 
@@ -372,7 +443,8 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(into != null && math.all(math.isfinite(worldPoint)), "into non-null, worldPoint finite");
             Contract.Requires(math.isfinite(radiusM) && radiusM >= 0f, "radiusM must be finite and >= 0");
             float3 up = _planet.ToDirection(worldPoint);
-            QueryProps(worldPoint, up, radiusM, into);
+            QueryProps(_dungeonProps, worldPoint, up, radiusM, into);
+            QueryProps(_settlementProps, worldPoint, up, radiusM, into);
             // REQ: ADR-0011 — inside the indoor dungeon nothing of the planet surface stands at these world points.
             if (InsideDungeon)
             {
@@ -426,11 +498,13 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public bool TryGet(long id, out DestructibleCandidate candidate)
         {
-            if (IsDungeonProp(id))
+            if (IsSettlementProp(id) || IsDungeonProp(id))
             {
-                long i = id - DungeonPropIdBase;
-                candidate = i < _props.Count ? PropCandidate((int)i) : default;
-                return i < _props.Count;
+                PropGroup group = IsSettlementProp(id) ? _settlementProps : _dungeonProps;
+                long i = id - group.IdBase;
+                bool ok = i < group.Bodies.Count && Solid(group, (int)i);
+                candidate = ok ? PropCandidate(group, (int)i) : default;
+                return ok;
             }
 
             if (id >= FieldIdBase)
@@ -505,7 +579,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float3 up = math.normalize(direction);
-            if (IsBlockedByDungeonProps(up, clearanceM, false))
+            if (IsBlockedByProps(_dungeonProps, up, clearanceM, false) ||
+                IsBlockedByProps(_settlementProps, up, clearanceM, false))
             {
                 return true;
             }
@@ -548,9 +623,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public string NameKey(in DestructibleCandidate candidate)
         {
+            if (IsSettlementProp(candidate.Id))
+            {
+                return _settlementProps.Bodies[(int)(candidate.Id - SettlementPropIdBase)].NameKey;
+            }
+
             if (IsDungeonProp(candidate.Id))
             {
-                return _props[(int)(candidate.Id - DungeonPropIdBase)].NameKey;
+                return _dungeonProps.Bodies[(int)(candidate.Id - DungeonPropIdBase)].NameKey;
             }
 
             if (candidate.Id >= FieldIdBase)
@@ -580,10 +660,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Whether a hit can knock object <paramref name="id"/> loose before it is destroyed.</summary>
         /// <remarks>
         /// Grass is rooted and has no body to roll: it only bends until it is destroyed (and has no collider to wake).
-        /// Pre: none. Post: field objects and non-blocking scatter cannot be shoved; dungeon props can. Side effects: may cache the scatter cell.
+        /// Pre: none. Post: field objects and non-blocking scatter cannot be shoved; dungeon and settlement props can. Side effects: may cache the scatter cell.
         /// </remarks>
         public bool CanBeShoved(long id) =>
-            IsDungeonProp(id) || id < FieldIdBase && (id < 0 || id >= _scatter.KeyCount || !_scatter.TryGetItem(id, out ScatterItem it) || it.Blocks);
+            IsDungeonProp(id) || IsSettlementProp(id) || id < FieldIdBase && (id < 0 || id >= _scatter.KeyCount || !_scatter.TryGetItem(id, out ScatterItem it) || it.Blocks);
 
         /// <summary>Applies a destruction to generation-side state: a destroyed building stops blocking.</summary>
         /// <remarks>

@@ -3809,6 +3809,21 @@
     "en": "Bone totem",
     "ja": "骨のトーテム"
   },
+  "ui.object.barrel": {
+    "zh-TW": "桶",
+    "en": "Barrel",
+    "ja": "樽"
+  },
+  "ui.object.crate": {
+    "zh-TW": "箱子",
+    "en": "Crate",
+    "ja": "箱"
+  },
+  "ui.object.jar": {
+    "zh-TW": "罐子",
+    "en": "Jar",
+    "ja": "壺"
+  },
   "ui.object.heather": {
     "zh-TW": "石南",
     "en": "Heather",

@@ -2159,6 +2159,15 @@
   "ui.object.dungeon_totem": {
     "ja": "骨のトーテム"
   },
+  "ui.object.barrel": {
+    "ja": "樽"
+  },
+  "ui.object.crate": {
+    "ja": "箱"
+  },
+  "ui.object.jar": {
+    "ja": "壺"
+  },
   "ui.object.heather": {
     "ja": "ヒース"
   },

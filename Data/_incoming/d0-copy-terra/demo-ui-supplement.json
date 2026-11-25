@@ -2879,6 +2879,18 @@
     "zh-TW": "骨圖騰",
     "en": "Bone totem"
   },
+  "ui.object.barrel": {
+    "zh-TW": "桶",
+    "en": "Barrel"
+  },
+  "ui.object.crate": {
+    "zh-TW": "箱子",
+    "en": "Crate"
+  },
+  "ui.object.jar": {
+    "zh-TW": "罐子",
+    "en": "Jar"
+  },
   "ui.object.heather": {
     "zh-TW": "石南",
     "en": "Heather"

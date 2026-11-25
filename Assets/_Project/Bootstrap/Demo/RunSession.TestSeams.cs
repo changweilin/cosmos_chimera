@@ -435,6 +435,27 @@ namespace Cosmimera.Bootstrap.Demo
         internal int DungeonDressingMeshesForTests => _trial != null ? _trial.DressingMeshes : 0;
         internal bool SurfaceBlockedForTests(float3 direction, float clearanceM) => _surface.IsBlocked(direction, clearanceM);
 
+        /// <summary>Settlement props placed, how many are drawn, and the index of the first Floor prop (−1 if none).</summary>
+        /// <remarks>Pre: Configure ran. Post: drawn ≤ placed. Side effects: none.</remarks>
+        internal (int placed, int drawn, int firstFloor) SettlementPropsForTests
+        {
+            get
+            {
+                int drawn = 0, firstFloor = -1;
+                for (int i = 0; i < _placedProps.Count; i++)
+                {
+                    if (_propView != null && _propView.Root(i) != null) drawn++;
+                    if (firstFloor < 0 && _placedProps[i].Prop.Stance == PropStance.Floor) firstFloor = i;
+                }
+
+                return (_placedProps.Count, drawn, firstFloor);
+            }
+        }
+
+        /// <summary>Foot direction of settlement prop <paramref name="index"/>.</summary>
+        /// <remarks>Pre: 0 ≤ index &lt; placed. Post: unit. Side effects: none.</remarks>
+        internal float3 SettlementPropDirectionForTests(int index) => _placedProps[index].Prop.Direction;
+
         /// <summary>Wall-foot props planned for the trial dungeon, and how many are drawn with a collider now.</summary>
         internal (int planned, int drawn) DungeonPropsForTests
         {

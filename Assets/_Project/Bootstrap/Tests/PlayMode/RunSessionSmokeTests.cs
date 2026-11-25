@@ -78,6 +78,15 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(session.StartedForTests, Is.True, "terrain colliders under the landing point within 60 s");
+            // REQ: everyday-objects.md#擺設點 (Q-A17) — settlement props are drawn, block creatures, and stop once destroyed.
+            (int props, int drawn, int floor) = session.SettlementPropsForTests;
+            Assert.That(props, Is.GreaterThan(0), "settlement props planned");
+            Assert.That(drawn, Is.EqualTo(props), "every prop drawn");
+            Assert.That(floor, Is.GreaterThanOrEqualTo(0), "at least one container");
+            float3 crate = session.SettlementPropDirectionForTests(floor);
+            Assert.That(session.SurfaceBlockedForTests(crate, 0.2f), Is.True, "an intact container blocks creatures");
+            session.DestroyObjectForTests(WorldObjects.SettlementPropIdBase + floor);
+            Assert.That(session.SurfaceBlockedForTests(crate, 0.2f), Is.False, "a destroyed container no longer blocks");
 
             Assert.That(session.TryQuestTarget(session.QuestStepForTests(0), out float3 questTarget), Is.True);
             Assert.That(math.distance(questTarget, session.RegionCenterForTests(session.QuestStepForTests(0).Region)),

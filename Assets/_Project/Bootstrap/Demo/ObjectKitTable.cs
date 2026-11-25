@@ -118,6 +118,21 @@ namespace Cosmimera.Bootstrap.Demo
             return true;
         }
 
+        /// <summary>Whether <paramref name="function"/> is delivered for every era.</summary>
+        /// <remarks>
+        /// Every era, not just the viewer's: an Import or Relic draws its form from another era's kit.
+        /// Pre: function defined. Post: true ⇒ Has(function, era) for every ArchEra. Side effects: may build the index.
+        /// </remarks>
+        public bool HasEveryEra(ObjectFunction function)
+        {
+            foreach (ArchEra era in Enum.GetValues(typeof(ArchEra)))
+            {
+                if (!Has(function, era)) return false;
+            }
+
+            return true;
+        }
+
         /// <summary>Finds one part base shape.</summary>
         /// <remarks>
         /// Pre: era defined; slot ≥ 0; variant in [0, ObjectLooks.VariantsPerSlot).

@@ -349,6 +349,54 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(r.Objects.TryGet(WorldObjects.DungeonPropIdBase + 2, out _), Is.False);
         }
 
+        // REQ: everyday-objects.md#擺設點, Q-A17 — Floor props are surface destructibles that block; leaning tools are
+        // drawn only, so they are neither hit nor blocking; ids are RunProps indices above every dungeon prop id.
+        [Test]
+        public void Settlement_floor_props_are_hit_and_block_and_leaning_tools_are_not()
+        {
+            Rig r = Build();
+            float3 crate = math.normalize(new float3(0.25f, 0.2f, 1f));
+            float3 hoe = math.normalize(new float3(-0.25f, 0.2f, 1f));
+            float3 far = math.normalize(new float3(-1f, 0.2f, 0.1f));
+            r.Objects.AttachSettlementProps(new[]
+            {
+                new WorldObjects.PropBody(crate, 0f, 0.42f, 0.8f, "wood", 200, false, "ui.object.crate"),
+                new WorldObjects.PropBody(hoe, 0f, 0.2f, 1.5f, "metal", 5, false, "ui.object.hoe"),
+                new WorldObjects.PropBody(far, 0f, 0.42f, 0.7f, "stone", 120, false, "ui.object.jar"),
+            }, new[] { 0, 0, 3 }, new[] { true, false, true });
+            long crateId = WorldObjects.SettlementPropIdBase, hoeId = crateId + 1, farId = crateId + 2;
+            Assert.That(WorldObjects.IsSettlementProp(crateId) && !WorldObjects.IsDungeonProp(crateId), Is.True);
+            Assert.That(WorldObjects.IsDungeonProp(WorldObjects.DungeonPropIdBase), Is.True);
+
+            var found = new List<DestructibleCandidate>();
+            r.Objects.Query(Planet.ToWorld(crate, 0.4f), 1f, found);
+            Assert.That(found.Exists(c => c.Id == crateId), Is.True);
+            Assert.That(r.Objects.NameKey(found.Find(c => c.Id == crateId)), Is.EqualTo("ui.object.crate"));
+            found.Clear();
+            r.Objects.Query(Planet.ToWorld(hoe, 0.7f), 1f, found);
+            Assert.That(found.Exists(c => c.Id == hoeId), Is.False);
+            Assert.That(r.Objects.TryGet(hoeId, out _), Is.False);
+            Assert.That(r.Objects.IsBlocked(crate, 0.3f), Is.True);
+            Assert.That(r.Objects.IsBlocked(hoe, 0.05f), Is.False);
+            Assert.That(r.Objects.IsBlocked(far, 0.3f), Is.True, "second cluster");
+            Assert.That(r.Objects.CanBeShoved(crateId), Is.True);
+
+            r.Objects.InsideDungeon = true;
+            Assert.That(r.Objects.TryGet(farId, out DestructibleCandidate c2), Is.True);
+            found.Clear();
+            r.Objects.Query(c2.Center, 1f, found);
+            Assert.That(found.Exists(c => c.Id == farId), Is.False, "surface props are not in the indoor dungeon");
+            r.Objects.InsideDungeon = false;
+
+            Assert.That(r.Objects.TryGet(crateId, out DestructibleCandidate c1), Is.True);
+            int slot = r.Table.Register(crateId, c1.Composition, c1.VolumeL, c1.Center);
+            r.Table.ApplyHit(slot, Element.Earth, 100_000, 0, 0);
+            Assert.That(r.Objects.IsSettlementPropDestroyed(0), Is.True);
+            Assert.That(r.Objects.IsBlocked(crate, 0.3f), Is.False);
+            Assert.Throws<ContractException>(() => r.Objects.AttachSettlementProps(
+                new[] { new WorldObjects.PropBody(crate, 0f, 0.4f, 1f, "wood", 1, false, "k") }, new[] { 0 }, new[] { true }));
+        }
+
         [Test]
         public void Contract_violations_throw()
         {

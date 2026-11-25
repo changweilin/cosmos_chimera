@@ -30,7 +30,7 @@ namespace Cosmimera.Bootstrap.Demo
             var pool = new List<ObjectFunction>();
             foreach (ObjectFunction fn in ObjectCatalog.CarriedBy(spec.Role))
             {
-                if (DeliveredEveryEra(fn, kit)) pool.Add(fn);
+                if (kit.HasEveryEra(fn)) pool.Add(fn);
             }
 
             if (pool.Count == 0) return picked;
@@ -56,17 +56,6 @@ namespace Cosmimera.Bootstrap.Demo
                 ? new ArchMix(spec.BorrowRegion, spec.BorrowEra, spec.BorrowShare, age, damage)
                 : new ArchMix(spec.Region, spec.Era, 0f, age, damage);
             return ObjectLooks.Sample(fn, spec.Region, spec.Era, mix, spec.Seed ^ ((ulong)fn + 1UL) * 0x9E3779B97F4A7C15UL);
-        }
-
-        // Every era, not just the resident's: an Import or Relic draws its form from another era's kit.
-        private static bool DeliveredEveryEra(ObjectFunction fn, ObjectKitTable kit)
-        {
-            foreach (ArchEra era in Enum.GetValues(typeof(ArchEra)))
-            {
-                if (!kit.Has(fn, era)) return false;
-            }
-
-            return true;
         }
 
         // The trades whose own hand prop is the very tool the kit now supplies (pole-hoe, axe, mace).

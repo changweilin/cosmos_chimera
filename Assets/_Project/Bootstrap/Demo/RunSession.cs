@@ -534,6 +534,8 @@ namespace Cosmimera.Bootstrap.Demo
         private LandmarkView _landmarkView;
         private RunPopulace _populace;
         private PopulaceView _populaceView;
+        private List<SettlementProps.Placed> _placedProps = new List<SettlementProps.Placed>();
+        private SettlementPropView _propView;
         private RunTrainers _trainers;
         private TrainerView _trainerView;
         private IReadOnlyList<CreatureDef> _wildPool;
@@ -910,12 +912,20 @@ namespace Cosmimera.Bootstrap.Demo
             // Nobody stands where the player touches down.
             float3 landingAt = StartAnchorDirection();
             float landingGap = 4f / config.Radius;
+            System.Func<float3, bool> standable = d =>
+                (isLand != null ? isLand(d) : surface.GroundAltitude(d) >= LobbyPlanetPlanner.MinDryAltitudeM) &&
+                surface.IsOffWalls(d) && !landmarks.IsBlocked(d, 0.5f) &&
+                math.distancesq(d, landingAt) > landingGap * landingGap;
             _populace = PopulacePlanner.Generate(config, _plan, _layout,
-                NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Era),
-                d => (isLand != null ? isLand(d) : surface.GroundAltitude(d) >= LobbyPlanetPlanner.MinDryAltitudeM) &&
-                     surface.IsOffWalls(d) && !landmarks.IsBlocked(d, 0.5f) &&
-                     math.distancesq(d, landingAt) > landingGap * landingGap);
+                NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Era), standable);
             surface.Populace = _populace;
+            // REQ: everyday-objects.md#擺設點 (Q-A17) — props stand where people live, so they are planned from the
+            // populace and residents walk round them; what fills a spot is limited to the delivered kits.
+            ObjectKitTable kit = ObjectKitTable.Shared;
+            RunProps props = PropPlanner.Generate(config, _layout, _populace, _plan.Seed,
+                (site, stance) => SettlementProps.Stocked(site, stance, kit), standable);
+            _populace.AttachProps(props);
+            _placedProps = SettlementProps.Fill(props, _layout, _plan, setup.PlanetType.Id, setup.Seed, kit);
             if (wildPool != null && wildPool.Count > 0)
             {
                 int maxTier = 1;
@@ -959,6 +969,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _objectTable = objects;
                 _worldObjects = new WorldObjects(config, scatter, _layout, clearance, surface.GroundAltitude,
                     setup.EnvMaterials, objects, _dungeon, _plan);
+                AttachSettlementProps(surface.GroundAltitude);
                 field = FieldSpecimen.Generate(config, _layout, _plan, setup.PlanetType.Id, setup.Seed, surface.GroundAltitude,
                     d => !_worldObjects.IsBlocked(d, 1.6f) && surface.IsOffWalls(d) && !landmarks.IsBlocked(d, 1.6f) &&
                          math.distancesq(d, landingAt) > landingGap * landingGap, surface.IsSea,
@@ -1099,6 +1110,13 @@ namespace Cosmimera.Bootstrap.Demo
                 _populaceView = populaceRoot.AddComponent<PopulaceView>();
                 _populaceView.Configure(config, _populace, _layout, surface.GroundAltitude, toonShader, scenery?.Props,
                     setup.PlanetType.Id, setup.Seed, _plan, PlayerPosition);
+                if (_placedProps.Count > 0 && fieldShader != null)
+                {
+                    var propRoot = new GameObject("SettlementProps");
+                    propRoot.transform.SetParent(transform, false);
+                    _propView = propRoot.AddComponent<SettlementPropView>();
+                    _propView.Configure(config, _placedProps, surface.GroundAltitude, kit, fieldShader);
+                }
                 if (_trainers != null)
                 {
                     var trainersRoot = new GameObject("Trainers");
@@ -3270,7 +3288,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
-            else if (WorldObjects.IsDungeonProp(ev.ObjectId))
+            else if (WorldObjects.IsDungeonProp(ev.ObjectId) || WorldObjects.IsSettlementProp(ev.ObjectId))
                 {
                     // ShatterObject already replaced the drawn prop with debris; nothing else stands on it.
                 }
@@ -3363,6 +3381,24 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        // REQ: everyday-objects.md#擺設點 (Q-A17) — Floor props block creatures and can be hit like the dungeon's
+        // wall-foot props; WallLean tools are registered too, so ids stay RunProps indices, but never hit or block.
+        private void AttachSettlementProps(System.Func<float3, float> groundAltitude)
+        {
+            var bodies = new List<WorldObjects.PropBody>(_placedProps.Count);
+            var settlementOf = new List<int>(_placedProps.Count);
+            var solid = new List<bool>(_placedProps.Count);
+            foreach (SettlementProps.Placed p in _placedProps)
+            {
+                bodies.Add(new WorldObjects.PropBody(p.Prop.Direction, groundAltitude(p.Prop.Direction), p.Prop.RadiusM,
+                    p.HeightM, p.Substance, p.VolumeL, false, p.NameKey));
+                settlementOf.Add(p.Prop.Settlement);
+                solid.Add(p.Prop.Stance == PropStance.Floor);
+            }
+
+            _worldObjects.AttachSettlementProps(bodies, settlementOf, solid);
+        }
+
         // The drawn root of an object: its woken body, its building, or its scatter item (detached from streaming, since
         // the caller is about to turn it into a rigidbody or debris). Null when nothing is drawn there.
         private GameObject ObjectRoot(long id)
@@ -3373,6 +3409,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return woken;
             }
 
+            if (WorldObjects.IsSettlementProp(id)) return _propView?.Root((int)(id - WorldObjects.SettlementPropIdBase));
             if (WorldObjects.IsDungeonProp(id)) return TrialPropRoot(id);
             if (id >= WorldObjects.FieldIdBase) return _fieldView?.Root((int)(id - WorldObjects.FieldIdBase));
             if (WorldObjects.IsTreasure(id))

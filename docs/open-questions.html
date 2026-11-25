@@ -111,24 +111,6 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
-<article id="Q-A17">
-  <header><a class="id" href="#Q-A17">Q-A17</a><span class="tag">P1-19e</span><span class="tag">everyday-objects.md</span><span class="tag">destructibles.md</span></header>
-  <p><span class="label">問題</span>聚落擺設的佈點放在哪一層？everyday-objects.md 說器物「純表現、不進 <code>RunLayout</code> 雜湊」，但同文件又說「大型擺設沿用 destructibles.md 可破壞」；destructibles.md 要求可破壞／阻擋物件的位置由<b>規則層</b>產生（宙獸靠規則層 <code>Encounter</code> 阻擋地塊，命中用 <code>MoveGeometry</code>）。兩者不能同時成立。<br>
-  A：<b>純表現、無碰撞</b>：桶、箱、罐等只是裝飾，角色與宙獸都穿過去、不能打壞；之後要可破壞再搬到規則層。<br>
-  B：<b>規則層佈點</b>：WorldGen 新增擺設點規劃（同 seed 同結果），大型擺設進物件表：擋角色與宙獸、可被主動技打壞、掉木材／金屬；小件仍純表現。工作量大，且屬必審（ADR-0008 重現性）。<br>
-  C：規則層佈點＋阻擋，但先不可破壞（破壞與掉落另開項目）。</p>
-  <p><span class="label">影響項目</span>P1-19e 聚落擺設點、P1-19f 地城擺設（<code>DungeonDressing.Props</code> 現在是否已可破壞決定 f 的做法）、destructibles.md〈範圍〉是否列入聚落擺設。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：擺設很小、密度低，先看得到再說；B 等擺設量變大再做）</p>
-</article>
-<article id="Q-A18">
-  <header><a class="id" href="#Q-A18">Q-A18</a><span class="tag">P1-19e</span><span class="tag">everyday-objects.md</span></header>
-  <p><span class="label">問題</span>已交付的 9 個部件庫裡，能放到聚落的只有桶、箱、罐（可直接落地）和鎚、鋤、十字鎬、通訊器、遊戲機、時計（手持小件）；桌、攤位、工作台、架子等家具還沒交付。小件該怎麼擺？碼頭、神殿目前沒有任何已交付器物；田地（P3-21）、礦場（P3-27）的位置還不存在。<br>
-  A：<b>先只擺能落地的</b>：容器落地；柄具（鎚、鋤、十字鎬）斜靠在牆邊；手持裝置等家具交付後放在桌面／攤位上，現在不擺。碼頭、神殿、田地、礦場先不佈點。<br>
-  B：小件也直接放地上（看起來像掉在地上）。<br>
-  C：P1-19e 先暫停，先到 forge 交付家具（桌、攤位、工作台、架子、招牌）與更多功能，再做佈點。</p>
-  <p><span class="label">影響項目</span>P1-19e 佈點規則與截圖驗收；forge <code>tools/object-kit</code> 下一批交付順序。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（建議 A）</p>
-</article>
 
 </div>
 </section>
@@ -145,8 +127,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-A17':[R('layer','聚落擺設佈點放在哪一層',['A 純表現、無碰撞、不可破壞','B 規則層佈點＋阻擋＋可破壞','C 規則層佈點＋阻擋，暫不可破壞'])],
-  'Q-A18':[R('small','家具未交付時小件怎麼擺',['A 只擺能落地的（容器、柄具靠牆）','B 小件也放地上','C 先暫停，先交付家具'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

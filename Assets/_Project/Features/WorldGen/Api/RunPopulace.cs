@@ -409,6 +409,7 @@ namespace Cosmimera.WorldGen
         private readonly float3[] _currentFacings;
         private readonly ResidentWander[] _wander;
         private long _lastStepMs = long.MinValue;
+        private RunProps _props;
 
         internal RunPopulace(NpcRace primary, NpcRace secondary, SettlementPopulace[] settlements, RunResident[] residents,
             float radius, LayoutClearance clearance, Func<float3, bool> isStandable)
@@ -453,6 +454,20 @@ namespace Cosmimera.WorldGen
         /// <summary>All residents, grouped by settlement in Settlements order.</summary>
         /// <remarks>Pre: none. Post: Residents[FirstResident .. +ResidentCount) belong to that settlement. Side effects: none.</remarks>
         public IReadOnlyList<RunResident> Residents { get; }
+
+        /// <summary>Makes residents walk round the settlement props' footprints.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#擺設點 — props stand at the doors residents step out of.
+        /// Pre: props non-null and planned from this populace; called at most once, before the first Step.
+        /// Post: Step keeps every resident clear of every Floor prop footprint (destroyed ones too, like destroyed
+        ///       buildings). Side effects: stores props.
+        /// </remarks>
+        public void AttachProps(RunProps props)
+        {
+            Contract.Requires(props != null, "props must not be null");
+            Contract.Requires(_props == null && _lastStepMs == long.MinValue, "attach once, before the first Step");
+            _props = props;
+        }
 
         /// <summary>Monotonic count of <see cref="Step"/> calls completed; views check this to avoid redundant updates.</summary>
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
@@ -730,6 +745,7 @@ namespace Cosmimera.WorldGen
 
             return !_clearance.IsInsideBuilding(p, WallClearanceM) &&
                    !_clearance.IsInsideSettlementBuildings(settlement, p, WallClearanceM) &&
+                   (_props == null || !_props.IsBlocked(settlement, p, PopulacePlanner.BodyRadiusM)) &&
                    _clearance.IsContainedInSettlement(settlement, p, PopulacePlanner.BodyRadiusM);
         }
 
