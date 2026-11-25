@@ -479,6 +479,13 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: false for furred, feathered, scaled and bone races. Side effects: none.</remarks>
         internal static bool GrowsHair(NpcRace race) => !TraitsFor(race).Furred;
 
+        /// <summary>Whether male residents of <paramref name="race"/> can wear a beard (so its male base carries beard slots).</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-world-races.md — androids grow hair but no beard. Pre: none. Post: implies GrowsHair.
+        /// Side effects: none.
+        /// </remarks>
+        internal static bool GrowsBeard(NpcRace race) => GrowsHair(race) && !Construct(race);
+
         private static readonly string[] HairSlots =
         {
             "hair_cropped", "hair_long", "hair_bun", "hair_tail", null, "hair_braids", "hair_crest", "hair_topknot", "hair_volume",

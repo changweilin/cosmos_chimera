@@ -12,7 +12,9 @@ namespace Cosmimera.WorldGen.Tests
     public sealed class PropPlannerTests
     {
         // Pinned digest of seed 12345 on the PopulacePlannerTests fixture, every spot stocked (PropPlanner v1).
-        private const ulong SnapshotSeed12345V1 = 10696828733461704191UL;
+        // Re-pinned for PopulacePlanner v3 (ten new races move residents, and props keep clear of them); PropPlanner
+        // itself is unchanged, so RunProps.GeneratorVersion stays 1.
+        private const ulong SnapshotSeed12345V1 = 12908659699560350809UL;
 
         private readonly List<Object> _created = new List<Object>();
         private List<CreatureDef> _pool;

@@ -135,7 +135,8 @@ namespace Cosmimera.EditorTools
             foreach (var (id, race) in built)
             {
                 BuildWorn(id, race, gradient, HairDir, "Hair", "hair_", "npc_bases.py hair");
-                if (id.EndsWith("_male", StringComparison.Ordinal))
+                var raceEnum = (NpcRace)Enum.Parse(typeof(NpcRace), id.Split('_')[1], true);
+                if (id.EndsWith("_male", StringComparison.Ordinal) && NpcMeshes.GrowsBeard(raceEnum))
                     BuildWorn(id, race, gradient, BeardDir, "Beard", "beard_", "npc_bases.py beard");
                 BuildHead(id, race);
             }
