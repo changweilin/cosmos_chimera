@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Cosmimera.Bootstrap.Demo;
+using Cosmimera.Core.Contracts;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Cosmimera.Bootstrap.Tests
+{
+    // REQ: docs/design/everyday-objects.md#美術路線 (step 3), ADR-0016 決定 3 — the runtime only assembles forge parts:
+    // one base shape per slot from the FormEra kit, merged, coloured from the spec, inside the triangle budget.
+    public sealed class ObjectMeshesTests
+    {
+        private static ObjectKitTable Kit()
+        {
+            var kit = AssetDatabase.LoadAssetAtPath<ObjectKitTable>(ObjectKitTableBuilder.TableAssetPath);
+            Assert.That(kit, Is.Not.Null, "run COSMIMERA/Build Object Kit Table");
+            return kit;
+        }
+
+        private static JObject Manifest() => JObject.Parse(File.ReadAllText(
+            Path.Combine(Application.dataPath, "_Project/Art/Objects/object-kit.json")));
+
+        private static IEnumerable<TestCaseData> Delivered()
+        {
+            string path = Path.Combine(Application.dataPath, "_Project/Art/Objects/object-kit.json");
+            if (!File.Exists(path)) yield break;
+            foreach (JProperty fn in ((JObject)JObject.Parse(File.ReadAllText(path))["functions"]).Properties())
+                yield return new TestCaseData(fn.Name).SetName($"Assemble_{fn.Name}");
+        }
+
+        private static ObjectLookSpec SampleWithForm(ObjectFunction fn, ArchEra era, ArchMix mix, ulong start = 1)
+        {
+            for (ulong seed = start; seed < start + 4000; seed++)
+            {
+                ObjectLookSpec spec = ObjectLooks.Sample(fn, ArchRegion.Verdant, era, mix, seed);
+                if (spec.FormEra == era && spec.Anachronism == Anachronism.None) return spec;
+            }
+
+            Assert.Fail($"no {fn}/{era} spec");
+            return null;
+        }
+
+        [Test]
+        public void Table_lists_every_manifest_slot_variant()
+        {
+            ObjectKitTable kit = Kit();
+            foreach (JProperty fn in ((JObject)Manifest()["functions"]).Properties())
+            {
+                var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), fn.Name);
+                foreach (ArchEra era in Enum.GetValues(typeof(ArchEra)))
+                    Assert.That(kit.Has(function, era), Is.True, $"{fn.Name}/{era}: rebuild the table after a forge delivery");
+            }
+
+            foreach (ObjectKitPart part in kit.Parts)
+            {
+                Assert.That(part.Mesh.isReadable, Is.True, part.Mesh.name);
+                Assert.That(part.Materials.Count, Is.EqualTo(part.Mesh.subMeshCount), part.Mesh.name);
+            }
+        }
+
+        [TestCaseSource(nameof(Delivered))]
+        public void Every_era_assembles_within_budget_at_life_size(string name)
+        {
+            ObjectKitTable kit = Kit();
+            JObject manifest = Manifest();
+            int budget = (int)manifest["budget"][(string)manifest["functions"][name]["size"]];
+            var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), name);
+            foreach (ArchEra era in Enum.GetValues(typeof(ArchEra)))
+            {
+                for (ulong seed = 1; seed <= 6; seed++)
+                {
+                    ObjectLookSpec spec = ObjectLooks.Sample(function, (ArchRegion)(seed % 6), era,
+                        new ArchMix(ArchRegion.Lava, ArchEra.Steampunk, 0.4f, 0.5f, 0.5f), seed);
+                    Assert.That(ObjectMeshes.TryBuild(spec, kit, out Mesh mesh), Is.True, $"{name}/{spec.FormEra}");
+                    try
+                    {
+                        Assert.That(mesh.subMeshCount, Is.EqualTo(2));
+                        int tris = (mesh.GetTriangles(0).Length + mesh.GetTriangles(1).Length) / 3;
+                        // Budget is per unscaled kit; Size only scales, so the count is the kit's own.
+                        Assert.That(tris, Is.InRange(1, budget), $"{name}/{spec.FormEra}");
+                        Assert.That(mesh.bounds.size.magnitude, Is.InRange(0.05f, 6f), $"{name}/{spec.FormEra}: life size in metres");
+                        Assert.That(mesh.colors.All(c => c.a == 1f), Is.True, "alpha 1 = no ToonScenery accent mask");
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(mesh);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Same_spec_builds_identical_mesh()
+        {
+            ObjectKitTable kit = Kit();
+            ObjectLookSpec spec = ObjectLooks.Sample(ObjectFunction.Barrel, ArchRegion.Ice, ArchEra.Mercantile,
+                new ArchMix(ArchRegion.Crystal, ArchEra.Agrarian, 0.5f, 0.6f, 0.4f), 77);
+            ObjectMeshes.TryBuild(spec, kit, out Mesh a);
+            ObjectMeshes.TryBuild(spec, kit, out Mesh b);
+            Assert.That(a.vertices, Is.EqualTo(b.vertices));
+            Assert.That(a.colors, Is.EqualTo(b.colors));
+            Assert.That(a.triangles, Is.EqualTo(b.triangles));
+            Object.DestroyImmediate(a);
+            Object.DestroyImmediate(b);
+        }
+
+        [Test]
+        public void Kits_stand_up_in_unity_axes()
+        {
+            ObjectKitTable kit = Kit();
+            ArchMix mix = ArchMix.Pure(ArchRegion.Verdant, ArchEra.Agrarian);
+            ObjectMeshes.TryBuild(SampleWithForm(ObjectFunction.Hoe, ArchEra.Agrarian, mix), kit, out Mesh hoe);
+            ObjectMeshes.TryBuild(SampleWithForm(ObjectFunction.Barrel, ArchEra.Agrarian, mix), kit, out Mesh barrel);
+            // A hoe is a long vertical haft; a barrel stands on its ground point.
+            Assert.That(hoe.bounds.size.y, Is.GreaterThan(Mathf.Max(hoe.bounds.size.x, hoe.bounds.size.z)));
+            Assert.That(barrel.bounds.min.y, Is.InRange(-0.05f, 0.05f));
+            Assert.That(barrel.bounds.size.y, Is.GreaterThan(0.2f));
+            Object.DestroyImmediate(hoe);
+            Object.DestroyImmediate(barrel);
+        }
+
+        [Test]
+        public void Glow_parts_follow_spec_glow()
+        {
+            ObjectKitTable kit = Kit();
+            ObjectLookSpec spec = SampleWithForm(ObjectFunction.Communicator, ArchEra.Future, ArchMix.Pure(ArchRegion.Storm, ArchEra.Future));
+            Assert.That(spec.Glow, Is.GreaterThan(0.5f));
+            ObjectMeshes.TryBuild(spec, kit, out Mesh mesh);
+            int[] glow = mesh.GetTriangles(ObjectMeshes.GlowSubmesh);
+            Assert.That(glow.Length, Is.GreaterThan(0), "a future communicator has a lit screen");
+            Color[] colours = mesh.colors;
+            float lit = glow.Max(i => colours[i].maxColorComponent);
+            Assert.That(lit, Is.GreaterThan(0.5f));
+            Object.DestroyImmediate(mesh);
+
+            ObjectLookSpec plain = SampleWithForm(ObjectFunction.Barrel, ArchEra.Agrarian, ArchMix.Pure(ArchRegion.Storm, ArchEra.Agrarian));
+            ObjectMeshes.TryBuild(plain, kit, out Mesh barrel);
+            Assert.That(barrel.GetTriangles(ObjectMeshes.GlowSubmesh), Is.Empty, "an agrarian barrel has nothing lit");
+            Object.DestroyImmediate(barrel);
+        }
+
+        [Test]
+        public void Ruined_objects_darken_where_the_damage_mask_is_high()
+        {
+            ObjectKitTable kit = Kit();
+            ObjectLookSpec fresh = SampleWithForm(ObjectFunction.Crate, ArchEra.Agrarian, new ArchMix(ArchRegion.Verdant, ArchEra.Agrarian, 0f, 0f, 0f));
+            ObjectLookSpec ruin = SampleWithForm(ObjectFunction.Crate, ArchEra.Agrarian, new ArchMix(ArchRegion.Verdant, ArchEra.Agrarian, 0f, 0.8f, 0.9f));
+            Assert.That(fresh.Damage, Is.Zero);
+            Assert.That(ruin.Damage, Is.GreaterThan(0.5f));
+            ObjectMeshes.TryBuild(fresh, kit, out Mesh a);
+            ObjectMeshes.TryBuild(ruin, kit, out Mesh b);
+            float Mean(Mesh m) => m.colors.Average(c => (c.r + c.g + c.b) / 3f);
+            Assert.That(Mean(b), Is.LessThan(Mean(a)));
+            Object.DestroyImmediate(a);
+            Object.DestroyImmediate(b);
+        }
+
+        [Test]
+        public void Missing_kit_is_reported_not_faked()
+        {
+            ObjectKitTable kit = Kit();
+            ObjectFunction undelivered = Enum.GetValues(typeof(ObjectFunction)).Cast<ObjectFunction>()
+                .First(f => !kit.Has(f, ArchEra.Agrarian));
+            ObjectLookSpec spec = ObjectLooks.Sample(undelivered, ArchRegion.Verdant, ArchEra.Agrarian,
+                ArchMix.Pure(ArchRegion.Verdant, ArchEra.Agrarian), 1);
+            Assert.That(ObjectMeshes.TryBuild(spec, kit, out Mesh mesh), Is.False);
+            Assert.That(mesh, Is.Null);
+        }
+
+        [Test]
+        public void Retrofit_swaps_craft_materials_but_keeps_glow()
+        {
+            Assert.That(ObjectMeshes.KitMaterial("shell", ArchEra.Future, ArchEra.Agrarian), Is.EqualTo("wood"));
+            Assert.That(ObjectMeshes.KitMaterial("rubber", ArchEra.Future, ArchEra.Primal), Is.EqualTo("hide"));
+            Assert.That(ObjectMeshes.KitMaterial("brass", ArchEra.Steampunk, ArchEra.Steampunk), Is.EqualTo("brass"));
+            Assert.That(ObjectMeshes.KitMaterial("glow_cyan", ArchEra.Future, ArchEra.Agrarian), Is.EqualTo("glow_cyan"));
+            Assert.That(ObjectMeshes.KitMaterial("glass", ArchEra.Future, ArchEra.Agrarian), Is.EqualTo("glass"));
+        }
+
+        [Test]
+        public void Contracts_reject_missing_inputs()
+        {
+            Assert.Throws<ContractException>(() => ObjectMeshes.KitMaterial(null, ArchEra.Future, ArchEra.Agrarian));
+            Assert.Throws<ContractException>(() => ObjectMeshes.CreateMaterials(null));
+            Assert.Throws<ContractException>(() => ObjectMeshes.TryBuild(null, Kit(), out _));
+            Assert.Throws<ContractException>(() => Kit().TryGet(ObjectFunction.Hoe, ArchEra.Agrarian, 0, ObjectLooks.VariantsPerSlot, out _));
+        }
+
+        [Test]
+        public void Shared_materials_are_body_then_glow()
+        {
+            Material[] m = ObjectMeshes.CreateMaterials(Shader.Find("Cosmimera/ToonScenery"));
+            Assert.That(m.Length, Is.EqualTo(2));
+            Assert.That(m[ObjectMeshes.BodySubmesh].GetFloat("_Glow"), Is.Zero);
+            Assert.That(m[ObjectMeshes.GlowSubmesh].GetFloat("_Glow"), Is.EqualTo(ObjectMeshes.GlowMaterialStrength));
+            Assert.That(m.All(x => x.enableInstancing), Is.True);
+            foreach (Material x in m) Object.DestroyImmediate(x);
+        }
+    }
+}

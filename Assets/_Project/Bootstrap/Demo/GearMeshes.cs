@@ -381,7 +381,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         // REQ: gear-looks.md#地區與時代的器物語彙 — each tradition's swatch book; colourway 0 is the table's headline palette.
         // Every Ice main stays far brighter than every Lava main so the regions never swap identities across colourways.
-        private static (Color main, Color second, Color accent) RegionColours(ArchRegion region, int colourway)
+        internal static (Color main, Color second, Color accent) RegionColours(ArchRegion region, int colourway)
         {
             int k = ((colourway % ColourwaysPerRegion) + ColourwaysPerRegion) % ColourwaysPerRegion;
             switch (region)
@@ -455,13 +455,13 @@ namespace Cosmimera.Bootstrap.Demo
             _ => new Color(0.4f, 0.43f, 0.38f),                  // lichened cord
         };
 
-        private static Color Shift(Color c, float hue, float value)
+        internal static Color Shift(Color c, float hue, float value)
         {
             Color.RGBToHSV(c, out float h, out float s, out float v);
             return Color.HSVToRGB(Mathf.Repeat(h + hue, 1f), s, Mathf.Clamp01(v + value));
         }
 
-        private static Color Age(Color c, float age)
+        internal static Color Age(Color c, float age)
         {
             Color aged = Color.Lerp(c, Grime, age * 0.35f) * (1f - age * 0.2f);
             aged.a = 1f;

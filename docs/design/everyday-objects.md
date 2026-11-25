@@ -22,6 +22,8 @@ NPC 職業道具、聚落擺設與地城擺設，由 seed 程序化組合。差�
 
 產生器在 forge 的 `tools/object-kit/`（用法與規則見該處 README），交付 `Assets/_Project/Art/Objects/<家族>/<功能>/<功能>_<時代>.fbx` 與 `object-kit.json`。匯入門檻見 `Bootstrap/Tests/EditMode/ObjectKitImportTests`：家族與部件槽要和目錄一致、8 個時代齊全、每槽 6 個變體，且不超出三角形預算。變體由局部抖動加上剖面調制（兩端固定）產生；會被其他部件槽依賴的尺寸，由（功能、時代）共用。
 
+執行期組裝（`ObjectMeshes.TryBuild`）：每次 forge 交付後跑 `-executeMethod Cosmimera.Bootstrap.Demo.ObjectKitTableBuilder.Build`（或選單 COSMIMERA/Build Object Kit Table），重建 `Art/Objects/ObjectKitTable.asset` 並開啟 FBX 的 Read/Write。規則：幾何取**形制時代**的部件（遊戲機要看得出是遊戲機）；仿製時，材質依 forge 的角色表（body／fit／grip／accent／metal）換成外觀時代的工藝，發光材質不換。顏色烘進頂點色：塗裝與布取調色地區的主色、釉取紋樣地區的強調色，木、皮、陶只偏向地區色；COLOR_0 的凹處壓暗、凸邊依新舊磨亮，毀損遮罩超過 `1 − Damage` 處變暗（金屬改生鏽）。發光部件另成子網格，亮度 = `Glow`。所有器物共用兩個材質（本體、發光），由 SRP batcher 合批；目前不用 `Roundness` 與 `Ornament`（等 forge 依它們選底型）。缺口與斷件的「毀損版」底型尚未交付，見 ADR-0016〈後果〉。
+
 ### <a id="部件槽"></a>部件槽
 | 家族 | 部件槽 | 例 |
 |---|---|---|
