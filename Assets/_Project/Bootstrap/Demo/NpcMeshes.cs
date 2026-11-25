@@ -1387,17 +1387,7 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Tube(upper, elbow, r.UpperMidR, r.ElbowRad, skin, dark, 6);
                 b.Tube(elbow, fore, r.ElbowRad, r.ForeR, dark, dark, 6);
                 b.Tube(fore, hand, r.ForeR, r.WristR, dark, skin, 6);
-                // A mitten with a thumb, flat across the palm, instead of a ball: at crowd distance the fist read as a
-                // knob on a stick.
-                float3 along = math.normalizesafe(hand - fore, new float3(0f, -1f, 0f));
-                float3 thumbSide = math.normalizesafe(math.cross(along, new float3(1f, 0f, 0f)), new float3(0f, 0f, 1f));
-                float3 palmTo = hand + along * (1.45f * r.ArmR);
-                b.Lock(hand - along * (0.2f * r.ArmR), hand + along * (0.7f * r.ArmR), palmTo, hand - new float3(s * 4f * r.ArmR, 0f, 0f),
-                    1.05f * r.ArmR, 0.72f * r.ArmR, skin, skin, 4, 8, 0.85f);
-                // The curled fingers: a lock alone closes to a point, which read as a claw.
-                b.Ball(hand + along * (1.0f * r.ArmR), new float3(0.62f, 0.62f, 0.7f) * r.ArmR, skin, 8, 5);
-                b.Lock(hand + along * (0.3f * r.ArmR) + thumbSide * (0.5f * r.ArmR), hand + along * (0.7f * r.ArmR) + thumbSide * (0.95f * r.ArmR),
-                    hand + along * (1.25f * r.ArmR) + thumbSide * (0.85f * r.ArmR), hand, 0.38f * r.ArmR, 0.34f * r.ArmR, skin, skin, 3, 6, 0.8f);
+                Hand(b, spec, r, look, hand, fore, s, skin, (s < 0 ? r.Left : r.Right) == ArmPose.Hang);
                 b.Ball(shoulder, new float3(r.ArmR * 1.3f), skin, 6, 4);
             }
 
@@ -1437,6 +1427,68 @@ namespace Cosmimera.Bootstrap.Demo
             Tail(b, spec, r, look);
             Wings(b, glow, spec, r, look);
             Ride(b, glow, RideFree);
+        }
+
+        // A hand at the end of the forearm: a palm, four fingers and a thumb, or claws for the races that have them.
+        // Hanging hands curl a little, hands that hold or reach close into a grip. Palms face the body when hanging, so
+        // the thumbs point forward. REQ: user feedback 2026-11-25 (五指或爪子，視種族而定).
+        private static void Hand(Fig b, in NpcSpec spec, in Rig r, in Look look, float3 wrist, float3 fore, int s, Color skin, bool hanging)
+        {
+            float u = r.ArmR;
+            float3 along = math.normalizesafe(wrist - fore, new float3(0f, -1f, 0f));
+            float3 across = math.normalizesafe(math.cross(along, new float3(1f, 0f, 0f)), new float3(0f, 0f, 1f));
+            float3 palm = math.normalizesafe(math.cross(along, across)) * s;
+            bool skeleton = spec.Race == NpcRace.Skeleton;
+            bool clawed = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Lizardfolk || spec.Race == NpcRace.Dragonkin ||
+                          spec.Race == NpcRace.Demon || spec.Race == NpcRace.Avian;
+            // Avian hands keep three long fingers and a thumb, like the wing hand they came from.
+            int fingers = spec.Race == NpcRace.Avian ? 3 : 4;
+            float curl = hanging ? 0.35f : 0.85f;
+            float thick = skeleton ? 0.16f : spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Orc ? 0.27f : 0.22f;
+            Color nail = spec.Race == NpcRace.Avian ? Hex(0x3A3028) : spec.Race == NpcRace.Werewolf ? Hex(0x2A2420) : Shade(look.Bone, 0.9f);
+            Color knuckle = Shade(skin, 0.92f);
+
+            float3 palmC = wrist + along * (0.5f * u);
+            if (skeleton)
+            {
+                // Bones only: the palm is a narrow plate, the gaps between fingers are the point.
+                b.Ellipsoid(palmC, across * (0.55f * u), along * (0.5f * u), palm * (0.18f * u), skin);
+            }
+            else
+            {
+                b.Ellipsoid(palmC, across * (0.62f * u), along * (0.62f * u), palm * (0.34f * u), skin);
+            }
+
+            float[] length = fingers == 3 ? new[] { 1.05f, 1.15f, 1f } : new[] { 0.9f, 1f, 0.93f, 0.74f };
+            for (int i = 0; i < fingers; i++)
+            {
+                float k = i / (float)(fingers - 1);
+                float3 root = wrist + along * (1.0f * u) + across * ((0.42f - 0.84f * k) * u) - palm * (0.04f * u);
+                float reach = length[i] * u * (clawed ? 0.8f : 0.95f);
+                // Curl bends each finger toward the palm along its length; the outer fingers fan slightly.
+                float3 dir = math.normalize(along + across * ((0.5f - k) * 0.25f));
+                float3 mid = root + dir * (reach * 0.55f) + palm * (reach * 0.25f * curl);
+                float3 tip = root + dir * (reach * (1f - 0.35f * curl)) + palm * (reach * 0.75f * curl);
+                b.Lock(root, mid, tip, root - palm * u, thick * u, thick * u, skin, knuckle, 3, 6, 0.9f);
+                if (clawed)
+                {
+                    float3 on = math.normalizesafe(tip - mid);
+                    float3 hook = tip + on * (0.28f * u) + palm * (0.18f * u);
+                    b.Lock(tip - on * (0.05f * u), (tip + hook) * 0.5f - palm * (0.05f * u), hook, tip - palm * u,
+                        0.11f * u, 0.11f * u, nail, Shade(nail, 0.8f), 3, 5, 0.6f);
+                }
+            }
+
+            // Thumb: from the heel of the palm, out to the front, then folding in across the fingers as the grip closes.
+            float3 tRoot = wrist + along * (0.3f * u) + across * (0.5f * u) + palm * (0.08f * u);
+            float3 tMid = tRoot + along * (0.4f * u) + across * (0.3f * u) + palm * (0.15f * u);
+            float3 tTip = tMid + along * (0.35f * u) - across * (0.25f * curl * u) + palm * (0.25f * curl * u);
+            b.Lock(tRoot, tMid, tTip, tRoot - palm * u, (thick + 0.03f) * u, (thick + 0.03f) * u, skin, knuckle, 3, 6, 0.9f);
+            if (clawed)
+            {
+                float3 hook = tTip + math.normalizesafe(tTip - tMid) * (0.22f * u) + palm * (0.12f * u);
+                b.Lock(tTip, (tTip + hook) * 0.5f, hook, tTip - palm * u, 0.1f * u, 0.1f * u, nail, Shade(nail, 0.8f), 3, 5, 0.6f);
+            }
         }
 
         private static void Tail(Fig b, in NpcSpec spec, in Rig r, in Look look)
@@ -1605,19 +1657,20 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
+                        // Panel -1 is the leading membrane between the arm and the top finger; without it the wedge
+                        // over the wrist showed as a hole. Scallops stay shallow: deep ones between tips read as tears.
                         const int Rows = 5, Cols = 5;
-                        for (int f = 0; f < 4; f++)
+                        for (int f = -1; f < 4; f++)
                         {
                             var pts = new float3[Rows * Cols];
                             var tones = new Color[Rows * Cols];
                             var backs = new Color[Rows * Cols];
-                            float3 edgeMid = (tips[f] + tips[f + 1]) * 0.5f;
-                            // The last panel meets the body along the back, not a bone, so it is not scalloped there.
-                            float scallop = f == 3 ? 0.12f : 0.3f;
+                            float3 edgeMid = ((f < 0 ? back : tips[f]) + tips[f + 1]) * 0.5f;
+                            float scallop = f < 0 ? 0.12f : f == 3 ? 0.04f : 0.07f;
                             for (int i = 0; i < Rows; i++)
                             {
                                 float t = i / (float)(Rows - 1);
-                                float3 l0 = Fig.Bezier(wrist, bends[f], tips[f], t);
+                                float3 l0 = f < 0 ? Fig.Bezier(wrist, elbow, back, t) : Fig.Bezier(wrist, bends[f], tips[f], t);
                                 float3 l1 = f + 1 == 4 ? math.lerp(back, hip, t) : Fig.Bezier(wrist, bends[f + 1], tips[f + 1], t);
                                 for (int k = 0; k < Cols; k++)
                                 {
@@ -1635,6 +1688,16 @@ namespace Cosmimera.Bootstrap.Demo
                             }
 
                             b.Sheet(pts, tones, Rows, Cols, outside, backs);
+                        }
+
+                        // Where every bone leaves the wrist the panels meet at a point and twist; a fan over the first
+                        // stretch of each bone closes the gaps that showed there from behind.
+                        float3 last = Fig.Bezier(wrist, elbow, back, 0.45f);
+                        for (int f = 0; f < 4; f++)
+                        {
+                            float3 next = Fig.Bezier(wrist, bends[f], tips[f], 0.45f);
+                            b.Panel(wrist, last, next, membrane);
+                            last = next;
                         }
                     }
 
@@ -3959,6 +4022,35 @@ namespace Cosmimera.Bootstrap.Demo
                         {
                             outward = new float3(0f, -1f, 0f);
                         }
+                        Tri(a, b, c, outward);
+                        Tri(a, c, d, outward);
+                    }
+                }
+            }
+
+            // An ellipsoid along three orthogonal half-axes: palms and anything else that must follow a limb.
+            public void Ellipsoid(float3 centre, float3 ax, float3 ay, float3 az, Color tone, int slices = 8, int stacks = 5)
+            {
+                int first = Part.P.Count;
+                Color low = Shade(tone, 0.9f);
+                for (int i = 0; i <= stacks; i++)
+                {
+                    float lat = math.PI * (i / (float)stacks - 0.5f);
+                    float y = math.sin(lat), ring = math.cos(lat);
+                    for (int k = 0; k < slices; k++)
+                    {
+                        float a = k * math.PI * 2f / slices;
+                        V(centre + ax * (math.cos(a) * ring) + ay * y + az * (math.sin(a) * ring), Color.Lerp(low, tone, y * 0.5f + 0.5f));
+                    }
+                }
+
+                for (int i = 0; i < stacks; i++)
+                {
+                    for (int k = 0; k < slices; k++)
+                    {
+                        int n = (k + 1) % slices;
+                        int a = first + i * slices + k, b = first + i * slices + n, c = first + (i + 1) * slices + n, d = first + (i + 1) * slices + k;
+                        float3 outward = (Part.P[a] + Part.P[b] + Part.P[c] + Part.P[d]) * 0.25f - centre;
                         Tri(a, b, c, outward);
                         Tri(a, c, d, outward);
                     }
