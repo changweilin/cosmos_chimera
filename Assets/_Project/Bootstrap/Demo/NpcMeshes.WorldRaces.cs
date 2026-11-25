@@ -135,7 +135,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case NpcRace.Tengu:
                 {
-                    if (hv.NextUInt(5) < 3)
+                    // The skin decides the line, so a red face always wears the long nose and a crow-black one the beak.
+                    if (skin.r < 1.6f * skin.g)
                     {
                         // Crow line: a black hooked or straight beak.
                         Beak(b, muzzle, hr, Pick(TenguBeaks, ref hv), hv.NextUInt(2) == 0 ? 1u : 0u);
