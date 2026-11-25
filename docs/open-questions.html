@@ -92,16 +92,6 @@
 <section>
 <h2>戰鬥與環境</h2>
 <div class="cards">
-<article id="Q-C80">
-  <header><a class="id" href="#Q-C80">Q-C80</a><span class="tag">creatures.md#嚴格1主1被</span><span class="tag">御三家</span></header>
-  <p><span class="label">問題</span>依〈嚴格 1 主 1 被〉檢查全部 120 隻，配置都合規；但有 20 隻的唯一主動技<b>威力 0</b>（純狀態），永遠打不出傷害，PlayMode 冒煙／試煉測試因此失敗（冒煙隊伍的主力星線成年 <code>star_skyhoof_steed</code>：被動是雷屬生活技，主動補位只能取非雷，結果取到金屬自身增益 <code>metal_alloy_polish</code>，原本是雷屬 <code>thunder_skyhoof_stampede</code>）。分兩類：<br>
-  ① <b>補位</b>主動技是純狀態（9 隻）：<code>star_skyhoof_steed</code>、<code>cr_frostblade_penguin_*</code> ×3、<code>cr_chrono_beetle_adolescent</code>、<code>cr_earth_golem_adolescent</code>、<code>water_skiff_eel</code>、<code>fire_mane_stalker</code>、<code>earth_gilded_warden</code>。<br>
-  ② <b>生活</b>主動技本身是純輔助（11 隻）：<code>party_stealth</code>（月線幼年 <code>moon_night_pup</code> 等 3 隻）、<code>return_village</code>（5 隻）、<code>weather_control</code>（2 隻）、<code>set_trap</code>（1 隻）。<br>
-  補位：A <b>主動技補位一律取傷害招</b>（<code>damage</code>／<code>both</code>），在符合屬性規則的專精屬性中取專精值最高者；B 維持現狀，改測試。<br>
-  生活：A <b>允許</b>（這些宙獸靠隊友或副手輸出；御三家月線幼年也一樣）；B 純輔助的生活主動技不指派給會單獨上場的物種，改給其他宙獸；C 只有御三家例外，換成會傷害的生活主動技。</p>
-  <p><span class="label">影響項目</span><code>Data/_catalog</code> 補位與重新匯入、PlayMode <code>RunSessionSmokeTests</code>／<code>RunSessionTrialTests</code> 等、<code>field-utilities.md</code> 持有者。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（建議 補位 A、生活 A）</p>
-</article>
 
 
 
@@ -137,7 +127,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-C80':[R('filler','補位主動技是否一律取傷害招',['A 一律取傷害招','B 維持現狀，改測試']),R('life','純輔助的生活主動技（宙獸無傷害招）',['A 允許','B 不指派給會單獨上場的物種','C 只有御三家例外'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

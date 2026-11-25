@@ -390,6 +390,28 @@ class CrossFileRules(unittest.TestCase):
         validate_data._check_skill_stars(records, findings, budget, {})
         self.assertNotIn("unique_skill_shared", {f.code for f in findings})
 
+    def test_starter_active_must_deal_damage_but_wild_may_not(self):
+        # REQ: creatures.md#嚴格1主1被 (Q-C80).
+        buff = validate_data.Record("moves", "moves/m.json", 0, {"id": "m_buff", "star": 1, "kind": "effect", "power": 0})
+        hit = validate_data.Record("moves", "moves/m.json", 1, {"id": "m_hit", "star": 1, "kind": "damage", "power": 40})
+        trait = validate_data.Record("traits", "traits/t.json", 0, {"id": "t_common", "star": 1})
+        six = {"hp": 100, "speed": 100, "yin_atk": 100, "yang_atk": 100, "yin_def": 100, "yang_def": 100}
+
+        def codes(line, move):
+            records = {k: [] for k in validate_data.KINDS}
+            records["moves"], records["traits"] = [buff, hit], [trait]
+            records["creatures"] = [validate_data.Record("creatures", "creatures/c.json", 0,
+                                                         {"id": "c0", "line_id": line, "stage": "adult", "stats": six,
+                                                          "signature_move": move, "trait": "t_common"})]
+            findings = []
+            budget = json.loads((REPO / "Data/balance.json").read_text(encoding="utf-8"))["stat_budget"]
+            validate_data._check_skill_stars(records, findings, budget, {})
+            return {f.code for f in findings}
+
+        self.assertIn("starter_status_only", codes("starter_moon_line", "m_buff"))
+        self.assertNotIn("starter_status_only", codes("starter_moon_line", "m_hit"))
+        self.assertNotIn("starter_status_only", codes("line_wild", "m_buff"))
+
     def test_material_outside_mastery_is_an_error(self):
         src = (SAMPLES / "valid" / "creatures" / "creatures.json").read_text(encoding="utf-8")
         mutated = src.replace('"element": "fire",\n          "tier": 1', '"element": "ice",\n          "tier": 1', 1)

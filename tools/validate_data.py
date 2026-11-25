@@ -300,6 +300,13 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                 stars.append(star)
                 if star == 3:
                     lines_by_skill.setdefault(c[field], set()).add(c.get("line_id"))
+        # REQ: creatures.md#嚴格1主1被 (Q-C80) — a starter's only active must hurt; wild species may be support-only.
+        if isinstance(c.get("line_id"), str) and c["line_id"].startswith("starter_"):
+            sig = skills.get(c.get("signature_move")) if isinstance(c.get("signature_move"), str) else None
+            power = sig.data.get("power") if sig is not None else None
+            if sig is not None and not (isinstance(power, int) and power > 0):
+                findings.append(Finding("error", "starter_status_only", r.file, f"/{r.index}/signature_move",
+                                        f"starter active '{c['signature_move']}' deals no damage (power must be > 0)"))
         stats = c.get("stats")
         stage = c.get("stage")
         base = budget["base"].get(stage) if isinstance(stage, str) else None
