@@ -1460,6 +1460,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float[] length = fingers == 3 ? new[] { 1.05f, 1.15f, 1f } : new[] { 0.9f, 1f, 0.93f, 0.74f };
+            var roots = new float3[fingers + 1];
+            var mids = new float3[fingers + 1];
+            var tips = new float3[fingers + 1];
             for (int i = 0; i < fingers; i++)
             {
                 float k = i / (float)(fingers - 1);
@@ -1470,6 +1473,9 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 mid = root + dir * (reach * 0.55f) + palm * (reach * 0.25f * curl);
                 float3 tip = root + dir * (reach * (1f - 0.35f * curl)) + palm * (reach * 0.75f * curl);
                 b.Lock(root, mid, tip, root - palm * u, thick * u, thick * u, skin, knuckle, 3, 6, 0.9f);
+                roots[i + 1] = root;
+                mids[i + 1] = mid;
+                tips[i + 1] = tip;
                 if (clawed)
                 {
                     float3 on = math.normalizesafe(tip - mid);
@@ -1484,11 +1490,85 @@ namespace Cosmimera.Bootstrap.Demo
             float3 tMid = tRoot + along * (0.4f * u) + across * (0.3f * u) + palm * (0.15f * u);
             float3 tTip = tMid + along * (0.35f * u) - across * (0.25f * curl * u) + palm * (0.25f * curl * u);
             b.Lock(tRoot, tMid, tTip, tRoot - palm * u, (thick + 0.03f) * u, (thick + 0.03f) * u, skin, knuckle, 3, 6, 0.9f);
+            roots[0] = tRoot;
+            mids[0] = tMid;
+            tips[0] = tTip;
+            if (spec.Race == NpcRace.Merfolk)
+            {
+                // Webbing between every pair of digits, thumb included, to two thirds of their length; its free edge dips
+                // between the fingers so the hand still reads as five.
+                Color web = Color.Lerp(skin, look.Accent, 0.4f);
+                const int Rows = 4;
+                for (int f = 0; f < fingers; f++)
+                {
+                    var pts = new float3[Rows * 3];
+                    var tones = new Color[Rows * 3];
+                    var backs = new Color[Rows * 3];
+                    for (int i = 0; i < Rows; i++)
+                    {
+                        float t = i / (float)(Rows - 1) * 0.68f;
+                        float3 p0 = Fig.Bezier(roots[f], mids[f], tips[f], t), p1 = Fig.Bezier(roots[f + 1], mids[f + 1], tips[f + 1], t);
+                        float3 mid = (p0 + p1) * 0.5f - along * (0.18f * u * (i / (float)(Rows - 1)));
+                        pts[i * 3] = p0;
+                        pts[i * 3 + 1] = mid;
+                        pts[i * 3 + 2] = p1;
+                        for (int k = 0; k < 3; k++)
+                        {
+                            tones[i * 3 + k] = Shade(web, 1f - 0.12f * t);
+                            backs[i * 3 + k] = Shade(web, 0.85f);
+                        }
+                    }
+
+                    b.Sheet(pts, tones, Rows, 3, palm, backs);
+                }
+            }
+
             if (clawed)
             {
                 float3 hook = tTip + math.normalizesafe(tTip - tMid) * (0.22f * u) + palm * (0.12f * u);
                 b.Lock(tTip, (tTip + hook) * 0.5f, hook, tTip - palm * u, 0.1f * u, 0.1f * u, nail, Shade(nail, 0.8f), 3, 5, 0.6f);
             }
+        }
+
+        // A ray fin: a membrane along the base line from `a` to `b`, held out toward `outward` by evenly spaced darker
+        // rays, its edge scalloped between ray tips and swept back toward `b`. A flat triangle read as cut card; the rays
+        // and scallops are what read as a fish. Height swells to its peak a third of the way along and tapers at both ends.
+        private static void Fin(Fig b, float3 a, float3 bEnd, float3 outward, float reach, int rays, Color tone)
+        {
+            float3 along = bEnd - a;
+            float baseLength = math.length(along);
+            if (baseLength < 1e-5f || reach < 1e-5f)
+            {
+                return;
+            }
+
+            float3 dir = math.normalizesafe(outward - along * (math.dot(outward, along) / (baseLength * baseLength)), new float3(0f, 1f, 0f));
+            float3 side = math.normalizesafe(math.cross(along, dir), new float3(1f, 0f, 0f));
+            int rows = rays * 2 + 1;
+            const int Cols = 3;
+            var pts = new float3[rows * Cols];
+            var tones = new Color[rows * Cols];
+            var backs = new Color[rows * Cols];
+            Color ray = Shade(tone, 0.88f), skin = Shade(tone, 1.06f), edge = Retint(tone, 0f, 0.75f, 0.12f);
+            for (int i = 0; i < rows; i++)
+            {
+                float t = i / (float)(rows - 1);
+                bool onRay = (i & 1) == 0;
+                float height = reach * math.max(0.15f, math.pow(math.sin(math.PI * math.min(1f, t * 0.85f + 0.08f)), 0.6f)) * (onRay ? 1f : 0.86f);
+                float3 root = a + along * t;
+                float3 sweep = along / baseLength * (height * 0.3f);
+                pts[i * Cols] = root;
+                pts[i * Cols + 1] = root + dir * (height * 0.55f) + sweep * 0.4f + side * (height * 0.05f);
+                pts[i * Cols + 2] = root + dir * height + sweep;
+                for (int k = 0; k < Cols; k++)
+                {
+                    Color c = onRay ? ray : k == Cols - 1 ? edge : skin;
+                    tones[i * Cols + k] = c;
+                    backs[i * Cols + k] = Shade(c, 0.88f);
+                }
+            }
+
+            b.Sheet(pts, tones, rows, Cols, side, backs);
         }
 
         private static void Tail(Fig b, in NpcSpec spec, in Rig r, in Look look)
@@ -1541,13 +1621,22 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case NpcRace.Merfolk:
                 {
-                    // Calf fins: the swimmer's silhouette without taking the legs away from someone who walks to market.
+                    // Calf and forearm fins: the swimmer's silhouette without taking the legs away from someone who
+                    // walks to market.
+                    // Limb fins take the skin's colour toward the accent, the way a fish's fins are its body thinned out.
+                    Color limbFin = Color.Lerp(look.Skin, look.Accent, 0.45f);
                     for (int s = -1; s <= 1; s += 2)
                     {
                         b.Leg = s;
                         float3 knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
-                        b.Panel(knee, ankle, (knee + ankle) * 0.5f + new float3(0f, -0.02f * r.H, -0.1f * r.H), Shade(look.Accent, 1.05f));
+                        float3 behind = new float3(0f, 0f, -r.CalfR * 0.8f);
+                        Fin(b, math.lerp(knee, ankle, 0.08f) + behind, math.lerp(knee, ankle, 0.92f) + behind, new float3(s * 0.35f, -0.1f, -1f),
+                            0.075f * r.H, 5, limbFin);
                         b.Leg = 0;
+                        float3 elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
+                        float3 outer = new float3(s * r.ForeR * 0.8f, 0f, -r.ForeR * 0.5f);
+                        Fin(b, math.lerp(elbow, hand, 0.12f) + outer, math.lerp(elbow, hand, 0.78f) + outer, new float3(s * 0.7f, 0f, -0.7f),
+                            0.05f * r.H, 4, limbFin);
                     }
 
                     break;
@@ -1858,15 +1947,15 @@ namespace Cosmimera.Bootstrap.Demo
                     switch (hv.NextUInt(3))
                     {
                         case 0:
-                            b.Panel(c + new float3(0f, 0.9f * hr, 0.5f * hr), c + new float3(0f, 0.6f * hr, -0.9f * hr),
-                                c + new float3(0f, 1.6f * hr, -0.45f * hr), fin);
+                            Fin(b, c + new float3(0f, 0.92f * hr, 0.45f * hr), c + new float3(0f, 0.55f * hr, -0.95f * hr), new float3(0f, 1f, -0.25f),
+                                0.75f * hr, 5, fin);
                             break;
                         case 1:
                             for (int i = 0; i < 3; i++)
                             {
                                 float3 root = c + new float3(0f, (0.95f - 0.2f * i) * hr, (0.3f - 0.4f * i) * hr);
-                                b.Panel(root + new float3(0f, 0f, 0.2f * hr), root + new float3(0f, -0.1f * hr, -0.22f * hr),
-                                    root + new float3(0f, 0.35f * hr, -0.25f * hr), Shade(fin, 1f - 0.06f * i));
+                                Fin(b, root + new float3(0f, 0f, 0.2f * hr), root + new float3(0f, -0.1f * hr, -0.22f * hr), new float3(0f, 1f, -0.4f),
+                                    0.4f * hr, 3, Shade(fin, 1f - 0.06f * i));
                             }
 
                             break;
@@ -1875,8 +1964,8 @@ namespace Cosmimera.Bootstrap.Demo
                             for (int i = -1; i <= 1; i++)
                             {
                                 float3 root = c + new float3(i * 0.25f * hr, 0.85f * hr, -0.1f * hr);
-                                b.Panel(root + new float3(0f, 0f, 0.18f * hr), root + new float3(0f, 0f, -0.18f * hr),
-                                    root + new float3(i * 0.45f * hr, 0.75f * hr, -0.35f * hr), Shade(fin, 1f - 0.08f * math.abs(i)));
+                                Fin(b, root + new float3(0f, 0f, 0.18f * hr), root + new float3(0f, 0f, -0.18f * hr), new float3(i * 0.55f, 1f, -0.45f),
+                                    0.8f * hr, 2, Shade(fin, 1f - 0.08f * math.abs(i)));
                             }
 
                             break;
@@ -1886,8 +1975,8 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int s = -1; s <= 1; s += 2)
                     {
                         float3 root = c + new float3(s * 0.88f * hr, 0f, 0f);
-                        b.Panel(root + new float3(0f, 0.25f * hr, 0.1f * hr), root + new float3(0f, -0.3f * hr, 0.1f * hr),
-                            root + new float3(s * 0.7f * earFin * hr, 0.25f * earFin * hr, -0.4f * earFin * hr), Shade(look.Accent, 0.95f));
+                        Fin(b, root + new float3(0f, 0.25f * hr, 0.1f * hr), root + new float3(0f, -0.3f * hr, 0.1f * hr),
+                            new float3(s * 0.85f, 0.3f, -0.5f), 0.75f * earFin * hr, 3, Shade(look.Accent, 0.95f));
                     }
 
                     if (hv.NextUInt(5) < 3)
@@ -2427,8 +2516,8 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int s = -1; s <= 1; s += 2)
                         {
                             float3 root = c + new float3(s * earSide, 0f, 0f) * hr;
-                            b.Panel(root + new float3(0f, 0.2f * hr, 0.08f * hr), root + new float3(0f, -0.22f * hr, 0.08f * hr),
-                                root + new float3(s * 0.6f * k, 0.2f * k, -0.35f * k) * hr, Shade(Pick(SkinTones[(int)NpcRace.Merfolk], ref hv), 1.05f));
+                            Fin(b, root + new float3(0f, 0.2f * hr, 0.08f * hr), root + new float3(0f, -0.22f * hr, 0.08f * hr),
+                                new float3(s * 0.85f, 0.3f, -0.5f), 0.7f * k * hr, 3, Shade(Pick(SkinTones[(int)NpcRace.Merfolk], ref hv), 1.05f));
                         }
 
                         break;
