@@ -104,6 +104,36 @@
 <section>
 <h2>路人 NPC / 自然生物</h2>
 <div class="cards">
+<article id="Q-A20">
+  <header><a class="id" href="#Q-A20">Q-A20</a><span class="tag">P3-18</span><span class="tag">npc-world-races.md#抽樣</span></header>
+  <p><span class="label">問題</span>科幻種族（星裔、螳人）與機器人（仿生人、機械人）住在哪些星球、時代？目前以科技層級（原始／農耕／商貿／遠古 0、工業／蒸汽龐克 1、未來／廢土 2）放大權重，層級 0 仍以基礎權重 2 偶見（約每 70 人 1 人，視為旅人或遺物）。<br>
+  A：<b>維持現狀</b>：到處偶見，科技越高越多。<br>
+  B：<b>層級 0 完全不出現</b>：權重改 0（需放寬 <code>RaceWeights</code>「全部 &gt; 0」的契約）。<br>
+  C：<b>綁星球類型</b>：只在特定星球類型（例：晶礦、風暴）或特定聚落（都市、城邦）出現，與時代無關。</p>
+  <p><span class="label">影響項目</span><code>PopulacePlanner.RaceWeights</code>、<code>PopulaceTemper.TechTier</code>、<code>NpcMeshes.TemperFor</code>、快照 v3；npc-world-races.md〈抽樣〉。</p>
+  <p><span class="label">暫定</span>A（倍率皆為暫定值，只影響權重）</p>
+</article>
+
+<article id="Q-A21">
+  <header><a class="id" href="#Q-A21">Q-A21</a><span class="tag">P3-18</span><span class="tag">npc-world-races.md</span></header>
+  <p><span class="label">問題</span>機器人有沒有性別、年齡、壽命？目前：照常抽 <code>NpcSex</code>，代表窄肩／寬肩兩種骨架機殼；年齡＝出廠年數（壽命＝服役年限：仿生人 150、機械人 200 年），外觀不老化，健康低時顯示鏽色；有兒童階段（小型機）。<br>
+  A：<b>維持現狀</b>。<br>
+  B：<b>無性別</b>：只一種骨架（UMA 少一個基底），規則層仍抽性別但表現層忽略。<br>
+  C：<b>無兒童</b>：機器人年齡下限夾到成年（出廠即成年體型），兒童改抽為成年。</p>
+  <p><span class="label">影響項目</span><code>PopulacePlanner</code>（年齡、性別抽樣）、<code>NpcMeshes</code> 仿生人／機械人外觀、UMA 基底數（仿生人兩個、機械人獨立種族）。</p>
+  <p><span class="label">暫定</span>A</p>
+</article>
+
+<article id="Q-A22">
+  <header><a class="id" href="#Q-A22">Q-A22</a><span class="tag">P3-18</span><span class="tag">npc-world-races.md#種族與出處</span><span class="tag">sensitivity: review</span></header>
+  <p><span class="label">問題</span>天狗（神道／修驗道）、牛頭、馬面（民間信仰冥府鬼差）是宗教或民間信仰意象，已標 <code>sensitivity: review</code>。目前：名稱照用，只取外形，和平聚落居民，不帶職務道具與冥府元素；晨昏星球牛頭、馬面 ×2；只用於程序生成路人。<br>
+  A：<b>維持現狀</b>，審核通過即可用於任務與對話文本。<br>
+  B：<b>改中性顯示名</b>：牛首族、馬首族、鴉天族（程式識別名不變）。<br>
+  C：<b>限定出沒</b>：牛頭、馬面只出現在晨昏星球或遺跡附近聚落。<br>
+  D：<b>移除</b>其中某幾族（列舉值保留不再抽，權重改 0）。</p>
+  <p><span class="label">影響項目</span>npc-world-races.md、<code>PopulacePlanner</code> 權重、顯示名稱表（未做）。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A＋人工審核外形）</p>
+</article>
 
 </div>
 </section>
@@ -127,6 +157,9 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-A20':[R('placement','科幻種族與機器人的分布',['A 到處偶見，科技越高越多','B 原始到商貿時代完全不出現','C 綁特定星球類型或聚落'])],
+  'Q-A21':[R('robot_life','機器人的性別、年齡',['A 兩種骨架機殼＋出廠年數＋兒童小型機','B 無性別，單一骨架','C 無兒童，出廠即成年'])],
+  'Q-A22':[R('sensitive','天狗、牛頭、馬面的處理',['A 名稱照用，審核外形','B 改中性顯示名','C 限定出沒地點','D 移除其中某幾族']),T('which','若選 D，移除哪幾族','例：牛頭、馬面')],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
