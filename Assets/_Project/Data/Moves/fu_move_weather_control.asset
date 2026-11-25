@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee4a263ad2320140be20f5f8b40d8df, type: 3}
+  m_Name: fu_move_weather_control
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
+  id: fu_move_weather_control
+  element: 6
+  kind: 1
+  power: 0
+  hasEffect: 1
+  effect:
+    type: 2
+    anyElement: 1
+    element: 0
+    delta: -24
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  effectDurationMs: 8000
+  fieldDurationMs: 0
+  cooldownMs: 12000
+  windupMs: 200
+  accuracy: 100
+  rangeClass: 0
+  shape: 8
+  baseRangeMm: 0
+  movement: 0
+  origin: 0
+  star: 2
+  polarity: 0
+  hasDowngraded: 1
+  downPower: -1
+  downCooldownMs: 13000
+  downAccuracy: -1
+  downHasEffect: 1
+  downEffect:
+    type: 2
+    anyElement: 1
+    element: 0
+    delta: -16
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downEffectDurationMs: 7000
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

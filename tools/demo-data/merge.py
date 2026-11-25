@@ -204,6 +204,11 @@ def main(crafting_only=False) -> int:
     if drive_creatures.is_file():
         data, _ = _read_json(drive_creatures)
         batches[Path("creatures") / drive_creatures.name] = data
+    fu_dir = root / "field-utilities"
+    if fu_dir.is_dir():
+        for f in sorted(fu_dir.glob("*.json")):
+            data, _ = _read_json(f)
+            batches[Path("field-utilities") / f.name] = data
     copy = _prepare_copy(root)
     craft = _prepare_crafting(root)
     if out.exists():

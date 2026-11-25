@@ -46,8 +46,8 @@ MonoBehaviour:
     yangAtk: 186
     yinDef: 93
     yangDef: 50
-  signatureMove: {fileID: 11400000, guid: d4e431ecfc93eeb4aa29b957a5e9d1f9, type: 2}
-  trait: {fileID: 11400000, guid: 893cd60e5701882458a180ef71f1841a, type: 2}
+  signatureMove: {fileID: 11400000, guid: 90bde4d10db7ffb40b30649130b1fea8, type: 2}
+  trait: {fileID: 11400000, guid: 3cf90dcb4274d8f41bd4b8fcdd1aaced, type: 2}
   fieldUtility: 24
   conceptJson: "{\"name_zh\":\"\u65E5\u5195\u7B49\u96E2\u5B50\u708E\u795E\",\"name_en\":null,\"stage_look\":\"*
     \u5168\u8EAB\u71D2\u7D05\u7684\u88C2\u89E3\u84B8\u6C7D\u7210\u7076 (Charcoal_Base)\uFF1A\u7576\u9AD4\u5167\u71B1\u80FD\u7A81\u7834\u81E8\u754C\u9EDE\u9032\u5165\u8D85\u8F09\u72C0\u614B\uFF0C\u5916\u90E8\u539A\u91CD\u7684\u7210\u7076\u88DD\u7532\u56E0\u6975\u9650\u9AD8\u6EAB\u800C\u5FB9\u5E95\u71D2\u7D05\uFF0C\u6B63\u9762\u62F1\u9580\u9032\u4E00\u6B65\u5411\u5916\u64F4\u5F35\u655E\u958B\uFF0C\u80A9\u90E8\u8207\u80CC\u90E8\u56DB\u5EA7\u5DE8\u578B\u9AD8\u58D3\u84B8\u6C7D\u7159\u7BA1\u72C2\u66B4\u5674\u767C\u71BE\u71B1\u767D\u7159\u3002\\n*

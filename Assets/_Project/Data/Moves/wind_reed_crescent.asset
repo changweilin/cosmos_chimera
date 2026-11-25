@@ -15,19 +15,19 @@ MonoBehaviour:
   id: wind_reed_crescent
   element: 6
   kind: 2
-  power: 76
+  power: 74
   hasEffect: 1
   effect:
-    type: 3
+    type: 11
     anyElement: 0
     element: 0
-    delta: -12
+    delta: -16
     percent: 0
     maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 3500
+  effectDurationMs: 4500
   fieldDurationMs: 0
   cooldownMs: 4600
   windupMs: 450
@@ -37,21 +37,66 @@ MonoBehaviour:
   baseRangeMm: 20000
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 66
   downCooldownMs: -1
   downAccuracy: -1
-  downHasEffect: 0
+  downHasEffect: 1
   downEffect:
-    type: 0
+    type: 11
     anyElement: 0
     element: 0
-    delta: 0
+    delta: -12
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 50
+  selfCostHpPercent: 0
+  selfEffects:
+  - type: 0
+    anyElement: 0
+    element: 6
+    delta: 16
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  - type: 1
+    anyElement: 0
+    element: 5
+    delta: -14
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 5000
+  downEffectChance: 40
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 0
+    anyElement: 0
+    element: 6
+    delta: 12
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  - type: 1
+    anyElement: 0
+    element: 5
+    delta: -10
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: -1

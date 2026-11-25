@@ -26,7 +26,7 @@
   },
   {
     "id": "trait_metal_ballistic_pivot",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_ally_swap",
       "params": {
@@ -37,14 +37,24 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 20
+          "delta": 49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 39
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_metal_conductive_plating",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hit_taken",
       "params": {
@@ -57,10 +67,21 @@
         "type": "cd_mod_percent",
         "params": {
           "element": "metal",
-          "delta": -20
+          "delta": -49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "metal",
+            "delta": -39
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wood_overgrowth_surge",
@@ -232,7 +253,7 @@
   },
   {
     "id": "trait_fire_cinder_screen",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_move_used",
       "params": {
@@ -244,10 +265,20 @@
       {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 8
+          "delta": 22
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 18
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_earth_shattered_carapace",
@@ -262,7 +293,7 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 30
+          "delta": 25
         }
       },
       {
@@ -295,7 +326,7 @@
   },
   {
     "id": "trait_earth_faultline_shift",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_ally_swap",
       "params": {
@@ -306,10 +337,20 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 15
+          "delta": 38
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 30
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_ice_hoarfrost_tread",
@@ -414,7 +455,7 @@
       {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 10
+          "delta": 16
         }
       }
     ]
@@ -462,7 +503,7 @@
   },
   {
     "id": "trait_thunder_crisis_arc",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_below",
       "params": {
@@ -474,10 +515,21 @@
         "type": "mastery_mod",
         "params": {
           "element": "thunder",
-          "delta": 25
+          "delta": 60
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "thunder",
+            "delta": 49
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_thunder_supercharged_stride",
@@ -545,7 +597,7 @@
   },
   {
     "id": "trait_light_guiding_beam",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_ally_swap",
       "params": {
@@ -557,10 +609,21 @@
         "type": "mastery_mod",
         "params": {
           "element": "light",
-          "delta": 15
+          "delta": 38
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 30
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_shadow_umbral_cloak",
@@ -573,7 +636,13 @@
       {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 5
+          "delta": 8
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 6
         }
       },
       {
@@ -606,7 +675,7 @@
   },
   {
     "id": "trait_shadow_dark_retaliation",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hit_taken",
       "params": {
@@ -619,9 +688,20 @@
         "type": "mastery_mod",
         "params": {
           "element": "shadow",
-          "delta": 20
+          "delta": 49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 39
+          }
+        }
+      ]
+    }
   }
 ]

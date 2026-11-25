@@ -38,14 +38,14 @@ MonoBehaviour:
   - element: 4
     value: 102
   stats:
-    hp: 154
-    speed: 37
-    yinAtk: 43
-    yangAtk: 154
-    yinDef: 142
-    yangDef: 86
-  signatureMove: {fileID: 11400000, guid: 182a30010992e04489db8699fa0ad6e7, type: 2}
-  trait: {fileID: 11400000, guid: e038bda6360067140bc9a88821836a12, type: 2}
+    hp: 139
+    speed: 33
+    yinAtk: 39
+    yangAtk: 139
+    yinDef: 128
+    yangDef: 78
+  signatureMove: {fileID: 11400000, guid: 7028598f569149944868d8e9dfa5032c, type: 2}
+  trait: {fileID: 11400000, guid: d5cc1a9f80fb56049a84fb97dab31874, type: 2}
   fieldUtility: 22
   conceptJson: "{\"name_zh\":\"\u53E4\u6728\u76C6\u666F\u5B88\u885B\u9B54\u5076\",\"name_en\":null,\"stage_look\":\"*
     \u91CD\u578B\u6A5F\u95DC\u5B88\u885B\u80F8\u93A7 (Torso_Log / Bark_Wood)\uFF1A\u9032\u5165\u6210\u5E74\u671F\u5F8C\uFF0C\u8EAB\u8EC0\u5916\u8986\u6578\u5C64\u767E\u5E74\u9435\u6749\u8207\u53E4\u6A1F\u6A39\u76AE\u4EA4\u758A\u54AC\u5408\u800C\u6210\u7684\u539A\u5BE6\u91CD\u93A7\uFF0C\u80A9\u90E8\u8073\u7ACB\u8457\u65B9\u6B63\u7684\u9B6F\u73ED\u9396\u5F0F\u91CD\u6728\u80A9\u7532\uFF0C\u96D9\u81C2\u5316\u70BA\u53EF\u6C34\u5E73\u5408\u650F\u9396\u6B7B\u7684\u5DE8\u578B\u65B9\u6728\u58C1\u58D8\u76FE\u62F3\u3002\\n*

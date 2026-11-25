@@ -46,7 +46,7 @@ MonoBehaviour:
     yinDef: 85
     yangDef: 39
   signatureMove: {fileID: 11400000, guid: 82f0a8f3973dd9f4a85278603ffe852a, type: 2}
-  trait: {fileID: 11400000, guid: b6e32ee15e8239f40a0e4a0180116085, type: 2}
+  trait: {fileID: 11400000, guid: 60316f332fe13ea4c87560931756e7bf, type: 2}
   fieldUtility: 0
   conceptJson: "{\"base\":\"\u8FF7\u4F60\u91D1\u7B94\u7A1C\u93E1\u7403\u5100 \xD7
     \u7E5E\u8EF8\u65CB\u8F49\u7684\u96D9\u9EDE\u5FAE\u5149\",\"stage_look\":\"\u6F02\u6D6E\u5728\u534A\u7A7A\u7684\u91D1\u8272\u8584\u7B94\u7A1C\u93E1\uFF0C\u8868\u9762\u4E0D\u6642\u9583\u720D\u87A2\u5149\u9EDE\u9EDE\uFF0C\u8FD1\u8EAB\u4EE5\u5149\u523A\u81EA\u885B\",\"archetype\":\"arch_ernest_rutherford\",\"region\":\"\u5927\u6D0B\u6D32\",\"motifs_used\":[\"\u91D1\u7B94\u6563\u5C04\u5149\u675F\",\"\u539F\u5B50\u884C\u661F\u8ECC\u8DE1\"],\"role\":\"\u8FD1\u6230\u7E8C\u6230\uFF1A\u8CBC\u8EAB\u524D\u65B9\u9583\u5149\u7A81\u523A\uFF08\u65BD\u653E\u5149\u62DB\u56DE\u5FA9

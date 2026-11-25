@@ -15,43 +15,52 @@ MonoBehaviour:
   id: wood_bloom_detonation
   element: 1
   kind: 2
-  power: 102
+  power: 81
   hasEffect: 1
   effect:
-    type: 0
-    anyElement: 0
-    element: 1
-    delta: -15
-    percent: 0
-    maxStacks: 1
-    anyAilment: 0
-    ailment: 0
-    buildup: 0
-  effectDurationMs: 4500
-  fieldDurationMs: 0
-  cooldownMs: 7800
-  windupMs: 600
-  accuracy: 88
-  rangeClass: 1
-  shape: 6
-  baseRangeMm: 4500
-  movement: 0
-  origin: 1
-  star: 1
-  polarity: 0
-  hasDowngraded: 0
-  downPower: -1
-  downCooldownMs: -1
-  downAccuracy: -1
-  downHasEffect: 0
-  downEffect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 1
+    buildup: 65
+  effectDurationMs: 0
+  fieldDurationMs: 0
+  cooldownMs: 4800
+  windupMs: 600
+  accuracy: 88
+  rangeClass: 1
+  shape: 6
+  baseRangeMm: 10500
+  movement: 0
+  origin: 1
+  star: 2
+  polarity: 0
+  hasDowngraded: 1
+  downPower: 76
+  downCooldownMs: -1
+  downAccuracy: -1
+  downHasEffect: 1
+  downEffect:
+    type: 12
+    anyElement: 0
+    element: 0
+    delta: 0
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 1
+    buildup: 47
   downEffectDurationMs: -1
+  effectChance: 75
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: 65
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

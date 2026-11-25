@@ -47,7 +47,7 @@ MonoBehaviour:
     yangAtk: 29
     yinDef: 105
     yangDef: 50
-  signatureMove: {fileID: 11400000, guid: b3140c4b54adc17459191ff192857709, type: 2}
+  signatureMove: {fileID: 11400000, guid: 7b4447b981416b34084a4718202eea54, type: 2}
   trait: {fileID: 11400000, guid: 2956a23b16544624995bcc2e6b60a7f0, type: 2}
   fieldUtility: 27
   conceptJson: "{\"name_zh\":\"\u5FAE\u9732\u51DD\u81A0\u6C34\u6EF4\",\"name_en\":null,\"stage_look\":\"*

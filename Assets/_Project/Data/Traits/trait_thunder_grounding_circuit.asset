@@ -18,7 +18,7 @@ MonoBehaviour:
     anyElement: 0
     element: 7
     percent: 0
-    durationMs: 1000
+    durationMs: 4000
   effects:
   - type: 6
     anyElement: 0
@@ -28,6 +28,15 @@ MonoBehaviour:
     maxStacks: 1
     anyAilment: 0
     ailment: 0
+    buildup: 0
+  - type: 13
+    anyElement: 0
+    element: 0
+    delta: 20
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 7
     buildup: 0
   star: 1
   downgradedEffects: []

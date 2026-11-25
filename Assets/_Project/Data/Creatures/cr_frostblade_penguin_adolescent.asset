@@ -37,17 +37,19 @@ MonoBehaviour:
   - element: 0
     value: 86
   - element: 2
-    value: 65
+    value: 40
   - element: 5
     value: 125
+  - element: 7
+    value: 25
   stats:
-    hp: 68
-    speed: 136
-    yinAtk: 42
-    yangAtk: 152
-    yinDef: 42
-    yangDef: 84
-  signatureMove: {fileID: 11400000, guid: bf77285b418db4d42a70cde27c952ab9, type: 2}
+    hp: 62
+    speed: 123
+    yinAtk: 38
+    yangAtk: 137
+    yinDef: 38
+    yangDef: 76
+  signatureMove: {fileID: 11400000, guid: 5fbc3a82b5c13e64aa559b5bd09e05d6, type: 2}
   trait: {fileID: 11400000, guid: 95cc5be1bdd9dfd46b9a09ffe55cf438, type: 2}
   fieldUtility: 21
   conceptJson: "{\"name_zh\":\"\u7D93\u6B77\u9996\u6B21\u63DB\u7FBD\u5F8C\uFF0C\u9AD4\u614B\u6536\u675F\u70BA\u7B26\u5408\u6D41\u9AD4\u529B\u5B78\u7684\u6C34\u6EF4\u6D41\u7DDA\u578B\",\"name_en\":null,\"stage_look\":\"2.

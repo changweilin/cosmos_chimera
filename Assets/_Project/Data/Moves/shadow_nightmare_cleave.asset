@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_nightmare_cleave
   element: 9
   kind: 0
-  power: 70
+  power: 94
   hasEffect: 0
   effect:
     type: 0
@@ -29,12 +29,12 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 4000
+  cooldownMs: 3600
   windupMs: 300
   accuracy: 90
   rangeClass: 0
-  shape: 5
-  baseRangeMm: 2000
+  shape: 6
+  baseRangeMm: 2600
   movement: 0
   origin: 0
   star: 1
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

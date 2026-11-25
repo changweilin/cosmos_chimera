@@ -136,8 +136,14 @@ hit_chance = clamp(move.accuracy / 100 × (1 − target.evasion), hit_floor, 1)
 - **球面量測**：水平距離是以施放者半徑量的大圓距離（等距方位座標），高度是到球心距離的差（`height_mm/2` + 目標半徑內算命中）。R=640 時 36 m 外的地面比切平面低約 1 m，用平面判定會漏掉站在同一地面上的目標。
 - **兩段命中**：`HitResolver.Resolve`；只有幾何碰到、且目標不在翻滾無敵幀時才擲骰，並且只用掉戰鬥 stream 的一次抽樣，讓各端依相同碰撞順序重播時保持同步。
 
-## 主動技效果
+## 主動技效果與代價
 `kind` 為 effect/both 的主動技，除 `heal_percent_max_hp`（瞬間）外必須填 `effect_duration_ms`（1..600000），表示效果在每個被命中目標上持續的時間；heal 與 damage 主動技不得填。作用對象由 `shape` 決定：`self` → 施放者、`ally` → 指定隊友、其他形狀 → 判定體命中的敵方目標。同一效果重複施加時的刷新/疊加規則由 P2-09 定。
+
+- **狀態觸發機率（`effect_chance`）**：`both` / `effect` 可選填 `1..100`（預設 `100`；`damage` 不得填）。於幾何＋閃避命中後再擲 `Pcg32`（`HitResolver.RollEffectChance`，`100` 不消耗亂數）決定主要效果／異常累積是否觸發。
+- **施放自損與狂戰／吸血自效果（`self_cost_hp_percent`、`self_effects`）**：所有主動技皆可選填 `self_cost_hp_percent`（1..50，於施放被接受時扣除最大 HP 百分比，最低保留 `1` HP 且觸發 `NotifyHpChanged`）與 `self_effects`（1..2 筆 `#/$defs/effect`；含計時效果時必填 `self_effect_duration_ms`）。`self_effects` 於凍結 `CastContext` 後立即套用至施放者自身，支援「攻擊增益＋抗性／閃避懲罰」狂戰技或攻擊吸血。`downgraded` 可對應覆寫 ★ 降格版。
+- **全體主動技平衡與配比規格**：
+  - 全數 270 招（230 戰鬥＋40 生活）維持 `damage : both : effect = 40% : 40% : 20%`（108 : 108 : 54）、十屬性均分（每屬性 26–28 招）、陰陽 50:50（108 : 108）、近/中/遠 50:25:25（108 : 54 : 54）、四象限精確 54/54/54/54；狀態涵蓋 10 元素異常（各 6–7 招）、敵方能力減益、我方／自身增益（含狂戰士）與治療。
+  - **平衡三定律**：`eDPS`（或治療百分比）與命中率、射程區間（`melee > mid > long`）、幾何範圍（近戰 `front > sweep > line+dash > burst(caster)`；中遠 `line > cone > line+dash > arc > burst(target) > field`）及狀態成功難易度（累積 `buildup` 與 `effect_chance`）呈**反比**；與出招代價（加長 `windup_ms`、`self_cost_hp_percent`、自身負面 `self_effects`）呈**正比**。星級預算倍率：★ 1.00×／★★ 1.18×／★★★ 1.35×（見 `tools/tests/test_move_balance.py`）。
 
 主動技命名（P5-08 A5／Q-C26）：`light_aureole_halo` 改為 `light_crown_radiance`，舊 ID 退役，數值與效果沿用；其他主動技／被動技共用 cinder、tailwind、halo 詞根可保留，後續玩家顯示名需區分用詞。
 

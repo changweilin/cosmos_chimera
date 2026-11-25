@@ -33,19 +33,21 @@ MonoBehaviour:
   mastery:
   - element: 0
     value: 100
+  - element: 1
+    value: 25
   - element: 3
-    value: 75
+    value: 50
   - element: 4
     value: 125
   stats:
-    hp: 97
-    speed: 140
-    yinAtk: 152
-    yangAtk: 55
-    yinDef: 61
-    yangDef: 103
-  signatureMove: {fileID: 11400000, guid: d7831b05e2ade894ab9cdc1dbcf38bdc, type: 2}
-  trait: {fileID: 11400000, guid: d5cc1a9f80fb56049a84fb97dab31874, type: 2}
+    hp: 78
+    speed: 112
+    yinAtk: 122
+    yangAtk: 44
+    yinDef: 49
+    yangDef: 83
+  signatureMove: {fileID: 11400000, guid: dc0f4797247d39142bb167400422d239, type: 2}
+  trait: {fileID: 11400000, guid: 2bb9dd68d6d4cb744af0b2acc7fe292b, type: 2}
   fieldUtility: 30
   conceptJson: "{\"base\":\"\u795E\u5EDF\u5B88\u8B77\u5DE8\u96D5\u7345\u8C61 \xD7
     \u84EE\u5EA7\u6D6E\u96D5\u80A9\u76FE\u8207\u5CA9\u67F1\u91CD\u7832\u8C61\u9F3B\",\"stage_look\":\"\u8EAB\u62AB\u84EE\u5EA7\u8207\u795E\u5EDF\u77F3\u67F1\u96D5\u523B\u7684\u5B8F\u5049\u77F3\u7378\uFF0C\u8C61\u7259\u5982\u96D9\u91CD\u5CA9\u69CD\u5411\u524D\u5EF6\u4F38\uFF0C\u80FD\u9060\u8DDD\u8CAB\u7A7F\u5CA9\u8108\",\"archetype\":\"arch_yali\",\"region\":\"\u5357\u4E9E\",\"motifs_used\":[\"\u7345\u8EAB\u8C61\u9F3B\u9577\u7259\",\"\u795E\u5EDF\u77F3\u96D5\u5ECA\u67F1\",\"\u9A30\u8E8D\u5229\u722A\",\"\u84EE\u5EA7\u6D6E\u96D5\"],\"role\":\"\u5F8C\u6392\u8CAB\u7A7F\u3001\u63A7\u8DDD\uFF1A\u9060\u8DDD\u76F4\u7DDA\u5730\u8108\u5CA9\u69CD\uFF08\u65BD\u653E\u571F\u62DB\u63D0\u9AD8\u79FB\u52D5\u901F\u5EA6\uFF09\",\"palette\":\"\u5927\u5730\u8D6D\u77F3\u3001\u9676\u571F\u78DA\u7D05\u3001\u7802\u5CA9\u9EC3\u3001\u7425\u73C0\u91D1\"}"

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee4a263ad2320140be20f5f8b40d8df, type: 3}
+  m_Name: fu_move_party_stealth
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
+  id: fu_move_party_stealth
+  element: 1
+  kind: 1
+  power: 0
+  hasEffect: 1
+  effect:
+    type: 3
+    anyElement: 0
+    element: 0
+    delta: 18
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  effectDurationMs: 4000
+  fieldDurationMs: 0
+  cooldownMs: 9500
+  windupMs: 200
+  accuracy: 100
+  rangeClass: 0
+  shape: 8
+  baseRangeMm: 0
+  movement: 0
+  origin: 0
+  star: 1
+  polarity: 0
+  hasDowngraded: 0
+  downPower: -1
+  downCooldownMs: -1
+  downAccuracy: -1
+  downHasEffect: 0
+  downEffect:
+    type: 0
+    anyElement: 0
+    element: 0
+    delta: 0
+    percent: 0
+    maxStacks: 0
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

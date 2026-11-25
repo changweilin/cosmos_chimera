@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_caltrop_zone
   element: 0
   kind: 0
-  power: 12
+  power: 130
   hasEffect: 0
   effect:
     type: 0
@@ -28,13 +28,13 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   effectDurationMs: 0
-  fieldDurationMs: 4000
-  cooldownMs: 10000
-  windupMs: 700
+  fieldDurationMs: 0
+  cooldownMs: 3600
+  windupMs: 300
   accuracy: 90
-  rangeClass: 1
-  shape: 10
-  baseRangeMm: 12000
+  rangeClass: 0
+  shape: 4
+  baseRangeMm: 2200
   movement: 0
   origin: 0
   star: 1
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

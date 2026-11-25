@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee4a263ad2320140be20f5f8b40d8df, type: 3}
+  m_Name: fu_move_steal_item
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
+  id: fu_move_steal_item
+  element: 9
+  kind: 2
+  power: 48
+  hasEffect: 1
+  effect:
+    type: 3
+    anyElement: 0
+    element: 0
+    delta: -18
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  effectDurationMs: 4500
+  fieldDurationMs: 0
+  cooldownMs: 1600
+  windupMs: 300
+  accuracy: 100
+  rangeClass: 0
+  shape: 4
+  baseRangeMm: 2200
+  movement: 0
+  origin: 0
+  star: 2
+  polarity: 1
+  hasDowngraded: 1
+  downPower: 44
+  downCooldownMs: -1
+  downAccuracy: -1
+  downHasEffect: 1
+  downEffect:
+    type: 3
+    anyElement: 0
+    element: 0
+    delta: -13
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downEffectDurationMs: -1
+  effectChance: 75
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: 65
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

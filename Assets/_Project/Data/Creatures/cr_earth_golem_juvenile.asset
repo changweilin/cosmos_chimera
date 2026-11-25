@@ -47,8 +47,8 @@ MonoBehaviour:
     yangAtk: 29
     yinDef: 82
     yangDef: 82
-  signatureMove: {fileID: 11400000, guid: 170ce7bb174284a42b084b918ea83617, type: 2}
-  trait: {fileID: 11400000, guid: f735ffdf2062f93469199688adba577e, type: 2}
+  signatureMove: {fileID: 11400000, guid: 163f4a181a6f5dc4eb1552a20ce1e649, type: 2}
+  trait: {fileID: 11400000, guid: 0c412429fdb66b643832da61e6574ef8, type: 2}
   fieldUtility: 19
   conceptJson: "{\"name_zh\":\"\u840C\u82BD\u5713\u58A9\u6CE5\u5076\",\"name_en\":null,\"stage_look\":\"*
     \u5713\u58A9\u58A9\u7684\u9023\u9AD4\u6CE5\u584A\u8EC0\u5E79 (Hips_Stone / Spine_01

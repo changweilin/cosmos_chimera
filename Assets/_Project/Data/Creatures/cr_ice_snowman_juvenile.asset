@@ -47,8 +47,8 @@ MonoBehaviour:
     yangAtk: 27
     yinDef: 82
     yangDef: 66
-  signatureMove: {fileID: 11400000, guid: 3d6605c1e2c51f44cb83a3eb4d7d8cae, type: 2}
-  trait: {fileID: 11400000, guid: 95cc5be1bdd9dfd46b9a09ffe55cf438, type: 2}
+  signatureMove: {fileID: 11400000, guid: d708ba635efd3624490c0f78dad8a571, type: 2}
+  trait: {fileID: 11400000, guid: 64bd8cf7a2294094f83619aa4f4a96be, type: 2}
   fieldUtility: 17
   conceptJson: "{\"name_zh\":\"\u7D68\u96EA\u5FAE\u9310\u7403\",\"name_en\":null,\"stage_look\":\"*
     \u4E3B\u9AD4\u69CB\u9020 (Snow_Base / Snow_Head)\uFF1A\u7531\u4E0A\u4E0B\u5169\u9846\u6E3E\u5713\u98FD\u6EFF\u3001\u8868\u9762\u5E36\u6709\u81EA\u7136\u98A8\u5439\u58D3\u96EA\u51F9\u51F8\u8CEA\u611F\u7684\u7C97\u7CD9\u96EA\u7403\u758A\u5408\u800C\u6210\u3002\u7D14\u767D\u96EA\u5C64\u5177\u5099\u67D4\u548C\u7684\u6B21\u8868\u9762\u6563\u5C04\uFF08Subsurface

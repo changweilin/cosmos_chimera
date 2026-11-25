@@ -45,8 +45,8 @@ MonoBehaviour:
     yangAtk: 90
     yinDef: 41
     yangDef: 57
-  signatureMove: {fileID: 11400000, guid: 9dc4f6e42ab3e0e47a6bdede360dc047, type: 2}
-  trait: {fileID: 11400000, guid: 893cd60e5701882458a180ef71f1841a, type: 2}
+  signatureMove: {fileID: 11400000, guid: bc6edc7a44b2fdd43acd0670d7498d64, type: 2}
+  trait: {fileID: 11400000, guid: 31f8df8042bcbbd42af006cb58f1df19, type: 2}
   fieldUtility: 29
   conceptJson: "{\"name_zh\":\"\u6668\u5149\u5E7C\u7345\",\"name_en\":null,\"stage_look\":\"*
     \u5916\u89C0\u63CF\u8FF0\uFF1A\u525B\u5F9E\u6EAB\u71B1\u7684\u592A\u967D\u706B\u6676\u86CB\u4E2D\u7834\u6BBC\u7FFB\u6EFE\u800C\u51FA\uFF08\u5C0D\u61C9\u5C08\u5C6C\u52D5\u4F5C

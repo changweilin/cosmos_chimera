@@ -38,14 +38,14 @@ MonoBehaviour:
   - element: 5
     value: 97
   stats:
-    hp: 164
-    speed: 107
-    yinAtk: 50
-    yangAtk: 164
-    yinDef: 57
-    yangDef: 88
-  signatureMove: {fileID: 11400000, guid: 6a0ebd234662c234a9e6afd5f36249c6, type: 2}
-  trait: {fileID: 11400000, guid: fd5eda0f74eb90240ba41bdb08c57cfd, type: 2}
+    hp: 133
+    speed: 87
+    yinAtk: 40
+    yangAtk: 133
+    yinDef: 46
+    yangDef: 71
+  signatureMove: {fileID: 11400000, guid: 775ff3932b52f914f90c9ab7da41967c, type: 2}
+  trait: {fileID: 11400000, guid: 68e5244d98505cd40904e55d16017ea7, type: 2}
   fieldUtility: 0
   conceptJson: "{\"base\":\"\u5DE8\u7121\u9738\u767D\u9BE8\u6D77\u738B \xD7 \u6E26\u6D41\u7E5E\u8EAB\u8207\u6B98\u7834\u8266\u6845\u9435\u53C9\u51A0\",\"stage_look\":\"\u5DE8\u5C3E\u6380\u52D5\u5486\u54EE\u5927\u6F29\u6E26\uFF0C\u984D\u982D\u8207\u810A\u80CC\u6A6B\u659C\u8457\u6578\u652F\u92FC\u88FD\u65B7\u53C9\u8207\u8239\u6845\u6B98\u9AA8\uFF0C\u5A01\u58D3\u8FEB\u4EBA\",\"archetype\":\"arch_moby_dick\",\"region\":\"\u7F8E\u6D32\",\"motifs_used\":[\"\u50B7\u75D5\u767D\u62B9\u9999\u9BE8\",\"\u65B7\u88C2\u9B5A\u53C9\",\"\u6012\u6D77\u5927\u6F29\u6E26\",\"\u6355\u9BE8\u6728\u6845\"],\"role\":\"\u9577\u8DDD\u7A81\u9032\uFF1A\u9060\u8DDD\u5DE8\u6D6A\u76F4\u7DDA\u885D\u92D2\uFF08\u751F\u547D\u9996\u6B21\u8DCC\u7834\u9580\u6ABB\u6642\u56DE\u5FA9
     12%\uFF09\",\"palette\":\"\u6708\u83EF\u767D\u3001\u6D77\u8ECD\u6DF1\u85CD\u3001\u7384\u9435\u9752\u9ED1\u3001\u934D\u9280\u92FC\u767D\"}"

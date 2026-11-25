@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: water_froth_swipe
   element: 2
-  kind: 0
-  power: 35
-  hasEffect: 0
+  kind: 2
+  power: 29
+  hasEffect: 1
   effect:
-    type: 0
+    type: 3
     anyElement: 0
     element: 0
-    delta: 0
+    delta: -16
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 0
+  effectDurationMs: 4500
   fieldDurationMs: 0
-  cooldownMs: 1100
+  cooldownMs: 1400
   windupMs: 300
   accuracy: 100
   rangeClass: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

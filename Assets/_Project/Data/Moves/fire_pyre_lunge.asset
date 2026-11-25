@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_pyre_lunge
   element: 3
   kind: 0
-  power: 35
+  power: 36
   hasEffect: 0
   effect:
     type: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1000
+  cooldownMs: 1400
   windupMs: 450
   accuracy: 100
   rangeClass: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

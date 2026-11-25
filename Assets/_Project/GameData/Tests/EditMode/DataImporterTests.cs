@@ -885,6 +885,112 @@ namespace Cosmimera.GameData.Tests
             Assert.AreEqual(Ailment.Burn, freezePrep.Effects[0].Ailment);
         }
 
+        [Test]
+        public void Extended_move_cost_self_effects_and_effect_chance_import_correctly()
+        {
+            string movesPath = Path.Combine(Src, "moves/moves.json");
+            JArray moves = JArray.Parse(File.ReadAllText(movesPath));
+            var dmg = (JObject)moves[0];
+            dmg["star"] = 2;
+            dmg["self_cost_hp_percent"] = 10;
+            dmg["self_effects"] = new JArray
+            {
+                new JObject
+                {
+                    ["type"] = "evasion_mod_percent",
+                    ["params"] = new JObject { ["delta"] = -16 },
+                },
+            };
+            dmg["self_effect_duration_ms"] = 4000;
+            dmg["downgraded"] = new JObject
+            {
+                ["power"] = 20,
+                ["self_cost_hp_percent"] = 5,
+                ["self_effects"] = new JArray
+                {
+                    new JObject
+                    {
+                        ["type"] = "evasion_mod_percent",
+                        ["params"] = new JObject { ["delta"] = -10 },
+                    },
+                },
+                ["self_effect_duration_ms"] = 3000,
+            };
+
+            var both = (JObject)moves[2];
+            both["kind"] = "both";
+            both["effect"] = new JObject
+            {
+                ["type"] = "resist_mod",
+                ["params"] = new JObject { ["element"] = "fire", ["delta"] = -15 },
+            };
+            both["effect_duration_ms"] = 4000;
+            both["effect_chance"] = 75;
+            if (both["downgraded"] is JObject bDown)
+            {
+                bDown["effect_chance"] = 60;
+            }
+
+            File.WriteAllText(movesPath, moves.ToString());
+            DataImporter.Import(Src, Output);
+
+            Assert.IsTrue(Db.TryGet(dmg["id"]!.ToString(), out MoveDef impDmg));
+            Assert.AreEqual(10, impDmg.SelfCostHpPercent);
+            Assert.AreEqual(5, impDmg.SelfCostHpPercentFor(true));
+            Assert.AreEqual(1, impDmg.SelfEffects.Count);
+            Assert.AreEqual(-16, impDmg.SelfEffects[0].Delta);
+            Assert.AreEqual(-10, impDmg.SelfEffectsFor(true)[0].Delta);
+            Assert.IsTrue(impDmg.HasSelfEffectDuration);
+            Assert.AreEqual(4000, impDmg.SelfEffectDurationMs);
+            Assert.AreEqual(3000, impDmg.SelfEffectDurationMsFor(true));
+
+            Assert.IsTrue(Db.TryGet(both["id"]!.ToString(), out MoveDef impBoth));
+            Assert.AreEqual(75, impBoth.EffectChance);
+        }
+
+        [Test]
+        public void Field_utility_three_star_is_rejected()
+        {
+            string fuSrc = Path.Combine(Application.dataPath, "..", "Data", "field-utilities");
+            string fuDest = Path.Combine(Src, "field-utilities");
+            CopyDir(fuSrc, fuDest);
+
+            string fuFile = Path.Combine(fuDest, "field-utilities.json");
+            JArray fus = JArray.Parse(File.ReadAllText(fuFile));
+            JObject fuMove = null;
+            foreach (JObject e in fus)
+            {
+                if ((string)e["kind"] == "move")
+                {
+                    fuMove = (JObject)e["combat_move"];
+                    break;
+                }
+            }
+            fuMove["star"] = 3;
+            File.WriteAllText(fuFile, fus.ToString());
+
+            var ex = Assert.Throws<DataImportException>(() => DataImporter.Import(Src, Output));
+            StringAssert.Contains("3", ex.Message);
+        }
+
+        [Test]
+        public void Creature_referencing_field_utility_move_and_trait_imports_cleanly()
+        {
+            CopyDir(Path.Combine(Application.dataPath, "..", "Data", "field-utilities"), Path.Combine(Src, "field-utilities"));
+            string creaturesPath = Path.Combine(Src, "creatures/creatures.json");
+            JArray creatures = JArray.Parse(File.ReadAllText(creaturesPath));
+            var cub = (JObject)creatures[0];
+            cub["signature_move"] = "fu_move_open_obstacle";
+            cub["trait"] = "fu_trait_immune_temple";
+            File.WriteAllText(creaturesPath, creatures.ToString());
+
+            DataImporter.Import(Src, Output);
+
+            Assert.IsTrue(Db.TryGet("sample_fox_cub", out CreatureDef imported));
+            Assert.AreEqual("fu_move_open_obstacle", imported.SignatureMove.Id);
+            Assert.AreEqual("fu_trait_immune_temple", imported.Trait.Id);
+        }
+
         private void ReplaceInFile(string relative, string from, string to)
         {
             string path = Path.Combine(Src, relative);

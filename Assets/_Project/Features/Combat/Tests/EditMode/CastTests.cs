@@ -971,5 +971,74 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => target.EffectiveResistPercent((Element)10, 0));
             Assert.Throws<ContractException>(() => target.EffectiveResistPercent(Element.Fire, -1));
         }
+
+        [Test]
+        public void CastMove_validates_extended_cost_chance_and_self_effects()
+        {
+            Assert.Throws<ContractException>(() => new CastMove("m", Element.Fire, MoveKind.Both, 10, 100, 0, true,
+                Mod(EffectType.ResistMod, -10), 1000, effectChancePercent: 0));
+            Assert.Throws<ContractException>(() => new CastMove("m", Element.Fire, MoveKind.Both, 10, 100, 0, true,
+                Mod(EffectType.ResistMod, -10), 1000, effectChancePercent: 101));
+            Assert.Throws<ContractException>(() => new CastMove("m", Element.Fire, MoveKind.Damage, 10, 100, 0, false,
+                default, 0, selfCostHpPercent: 51));
+            Assert.Throws<ContractException>(() => new CastMove("m", Element.Fire, MoveKind.Damage, 10, 100, 0, false,
+                default, 0, selfEffects: new[] { Mod(EffectType.EvasionModPercent, -10) }, selfEffectDurationMs: 0));
+            Assert.Throws<ContractException>(() => new CastMove("m", Element.Fire, MoveKind.Damage, 10, 100, 0, false,
+                default, 0, selfEffects: new[] { Heal(10) }, selfEffectDurationMs: 1000));
+            Assert.DoesNotThrow(() => new CastMove("m", Element.Fire, MoveKind.Damage, 10, 100, 0, false,
+                default, 0, selfCostHpPercent: 50, selfEffects: new[] { Mod(EffectType.EvasionModPercent, -10) },
+                selfEffectDurationMs: 3000));
+        }
+
+        [Test]
+        public void ReceiveHostile_respects_probabilistic_effect_chance()
+        {
+            Combatant target = Make(hp: 200);
+            Combatant caster = Make();
+            var prob = new CastMove("move_prob", Element.Fire, MoveKind.Both, 10, 100, 0, true,
+                Mod(EffectType.EvasionModPercent, -15), 2000, effectChancePercent: 50);
+            Pcg32 rng = Rng();
+            bool sawApplied = false;
+            bool sawSkipped = false;
+            for (int i = 0; i < 64 && !(sawApplied && sawSkipped); i++)
+            {
+                long now = i * 5000L;
+                HitReport r = target.ReceiveHostile(Cast(caster, prob, now), true, ref rng, now);
+                Assert.AreEqual(HitOutcome.Hit, r.Outcome);
+                Assert.Greater(r.Damage, 0);
+                sawApplied |= r.EffectApplied;
+                sawSkipped |= !r.EffectApplied;
+            }
+
+            Assert.IsTrue(sawApplied && sawSkipped);
+        }
+
+        [Test]
+        public void BeginCast_applies_self_cost_hp_clamped_at_one_and_self_effects()
+        {
+            var trigger = new TriggerSpec(TriggerType.OnHpBelow, false, default, 50, 0);
+            Combatant caster = Make(Trait(trigger, Mod(EffectType.ResistMod, 30)), hp: 60);
+            var berserk = new CastMove("move_berserk", Element.Fire, MoveKind.Damage, 40, 100, 0, false, default, 0,
+                selfCostHpPercent: 50,
+                selfEffects: new[] { Mod(EffectType.MasteryMod, 25), Mod(EffectType.EvasionModPercent, -18) },
+                selfEffectDurationMs: 4000);
+
+            CastContext ctx1 = Cast(caster, berserk, 0);
+            int expectedCost = (caster.MaxHp * 50) / 100;
+            Assert.AreEqual(caster.MaxHp - expectedCost, caster.Hp);
+            Assert.AreEqual(0, ctx1.MasteryPercent, "self_effects apply after freezing CastContext");
+            Assert.AreEqual(1, caster.Book.StacksOf("move_berserk", 1, 100));
+            Assert.AreEqual(1, caster.Book.StacksOf("move_berserk", 2, 100));
+
+            CastContext ctx2 = Cast(caster, berserk, 100, slot: 1);
+            Assert.AreEqual(1, caster.Hp, "HP sacrifice clamps at 1 and never faints caster");
+            Assert.AreEqual(25, ctx2.MasteryPercent);
+            Assert.AreEqual(30, caster.EffectiveResistPercent(Element.Fire, 100));
+
+            var selfHeal = new CastMove("move_lifesteal", Element.Fire, MoveKind.Damage, 20, 100, 0, false, default, 0,
+                selfEffects: new[] { Heal(10) }, selfEffectDurationMs: 0);
+            Cast(caster, selfHeal, 500);
+            Assert.AreEqual(1 + EffectMath.HealAmount(caster.MaxHp, 10), caster.Hp);
+        }
     }
 }

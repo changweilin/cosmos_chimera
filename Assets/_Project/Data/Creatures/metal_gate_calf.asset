@@ -38,8 +38,10 @@ MonoBehaviour:
     value: 125
   - element: 4
     value: 91
+  - element: 5
+    value: 22
   - element: 8
-    value: 45
+    value: 23
   stats:
     hp: 115
     speed: 20
@@ -48,7 +50,7 @@ MonoBehaviour:
     yinDef: 74
     yangDef: 94
   signatureMove: {fileID: 11400000, guid: ea198c857c977104fa4e31be3ba761cd, type: 2}
-  trait: {fileID: 11400000, guid: af25daff5998d2747a0f72d5808c0a28, type: 2}
+  trait: {fileID: 11400000, guid: 11aa9dabb3cac3446acc5771acc0a3ba, type: 2}
   fieldUtility: 37
   conceptJson: "{\"base\":\"\u9752\u9285\u9444\u9020\u5B88\u8B77\u5E7C\u725B \xD7
     \u57CE\u9580\u6D6E\u96D5\u9285\u74B0\u8207\u5C0F\u5DE7\u647A\u758A\u7FBD\u7FFC\",\"stage_look\":\"\u56DB\u8DB3\u77ED\u58EF\u7684\u9752\u9285\u5C0F\u725B\uFF0C\u80CC\u810A\u5D4C\u6709\u8FF7\u4F60\u96D9\u7FFC\u9285\u677F\u8207\u62F1\u9580\u7D0B\u7AE0\u8B77\u984D\uFF0C\u8E0F\u6B65\u6C89\u7A69\",\"archetype\":\"arch_lamassu\",\"region\":\"\u897F\u4E9E/\u4E2D\u6771\",\"motifs_used\":[\"\u4E94\u8DB3\u77F3\u96D5\u516C\u725B\",\"\u96D9\u91CD\u96C4\u9DF9\u5DE8\u7FFC\",\"\u4E9E\u8FF0\u738B\u57CE\u62F1\u9580\"],\"role\":\"\u524D\u6392\u56FA\u5B88\uFF1A\u8FD1\u8DDD\u524D\u65B9\u524A\u5F31\u91D1\u6297\u6027\uFF08\u9AD8\u8840\u91CF\u6642\u7E2E\u77ED\u91D1\u62DB

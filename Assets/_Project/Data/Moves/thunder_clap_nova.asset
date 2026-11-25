@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: thunder_clap_nova
   element: 7
-  kind: 0
-  power: 110
-  hasEffect: 0
+  kind: 2
+  power: 103
+  hasEffect: 1
   effect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 7
+    buildup: 55
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 8000
+  cooldownMs: 3600
   windupMs: 300
   accuracy: 75
   rangeClass: 0
@@ -37,21 +37,30 @@ MonoBehaviour:
   baseRangeMm: 2000
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 97
   downCooldownMs: -1
   downAccuracy: -1
-  downHasEffect: 0
+  downHasEffect: 1
   downEffect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 7
+    buildup: 40
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

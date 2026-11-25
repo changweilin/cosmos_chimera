@@ -38,14 +38,14 @@ MonoBehaviour:
   - element: 8
     value: 45
   stats:
-    hp: 81
-    speed: 194
-    yinAtk: 62
-    yangAtk: 156
-    yinDef: 62
-    yangDef: 69
-  signatureMove: {fileID: 11400000, guid: 182a30010992e04489db8699fa0ad6e7, type: 2}
-  trait: {fileID: 11400000, guid: e038bda6360067140bc9a88821836a12, type: 2}
+    hp: 73
+    speed: 176
+    yinAtk: 56
+    yangAtk: 141
+    yinDef: 56
+    yangDef: 62
+  signatureMove: {fileID: 11400000, guid: 7028598f569149944868d8e9dfa5032c, type: 2}
+  trait: {fileID: 11400000, guid: b6e32ee15e8239f40a0e4a0180116085, type: 2}
   fieldUtility: 22
   conceptJson: "{\"name_zh\":\"\u5343\u8449\u7FE1\u51A0\u5929\u9DF2\",\"name_en\":null,\"stage_look\":\"\u53E4\u6A39\u795E\u5EDF\u8207\u7FE1\u7FE0\u98A8\u7A79\u7684\u9818\u7A7A\u9738\u4E3B\u3002\u80CC\u90E8\u8986\u84CB\u6210\u719F\u5C71\u6BDB\u6AF8\u6797\u51A0\u7684\u6DF1\u9083\u6696\u8ABF\u6A44\u6B16\u7DA0\u6B63\u7FBD\uFF0C\u524D\u80F8\u70BA\u6EAB\u6F64\u6DFA\u5976\u767D\u8179\u7FBD\uFF0C\u9838\u5708\u74B0\u7E5E\u71E6\u721B\u7684\u79CB\u82BD\u53E4\u9285\u91D1\u9818\u7FBD\uFF0C\u8868\u9762\u5448\u73FE\u7D72\u7DDE\u822C\u7684\u9CE5\u985E\u7FBD\u8863\u5149\u6FA4\uFF08Roughness
     = 0.18\uFF09\u3002\u5BEC\u5EE3\u7684\u96D9\u7FFC\u8207\u6247\u5F62\u4E09\u9577\u5C3E\u7FBD\uFF08Tail_Feather_01..03\uFF09\u7686\u7531\u5927\u578B\u5C71\u6BDB\u6AF8\u8449\u72C0\u98DB\u7FBD\u69CB\u6210\uFF0C\u4E2D\u808B\uFF08Midrib\uFF09\u3001\u5E73\u884C\u5074\u8108\u8207\u53E4\u9285\u91D1\u6CE2\u72C0\u9F52\u7DE3\u5728\u967D\u5149\u4E0B\u71A0\u71A0\u751F\u8F1D\uFF1B\u982D\u9802\u5C55\u958B

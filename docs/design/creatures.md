@@ -68,10 +68,11 @@
   - 交換後仍須嚴格滿足上表「單項與分布限制」（不可藉交換讓抗性超出 25–175 或元素超出 0–125）。
 - 生活能力不計入。`tools/validate-data` 待遷移至本規格後硬性檢查三池份數守恆與單項／分布限制（現行僅檢查舊制六能力總和 ±5%）。階段基準與每星 10% 放 `Data/balance.json`。
 
-## 技能星級
-- 技能（主動技與被動技）分 3 個星級，即稀有度：★ 一般 / ★★ 稀有 / ★★★ 獨有。星級是技能本身固定的欄位 `star: 1|2|3`；傷害主動技另有必填 `polarity: yin|yang`。
-- ★★★ 獨有：只有一個物種（含其進化線）可擁有；`validate-data` 檢查。★／★★ 可由多個物種共用。
-- 技能**作為副手提供時，素質一律降格為 ★**：★★／★★★ 技能另存一份 ★ 版數值（`downgraded`），副手提供時改用該版本；★ 技能無此欄位。主動技的 `downgraded` 可覆寫 `power` / `cooldown_ms` / `accuracy` / `effect`（只能替換既有效果，且保持瞬間／計時同類）/ `effect_duration_ms`；被動技的 `downgraded` 為整組 `effects`。`validate-data` 以合併後的 ★ 版重新驗證。
+## <a id="技能星級"></a>技能星級與 1 主 1 被搭配
+- 技能（主動技與被動技）分 3 個星級，即稀有度：★ 一般 / ★★ 稀有 / ★★★ 獨有。全集（主動 270 招＋被動 140 招）依 **★ 70% / ★★ 28% / ★★★ 2%** 比例分配（主動 `189 / 75 / 6`、被動 `98 / 39 / 3`；**生活技無 ★★★**）。星級是技能本身固定的欄位 `star: 1|2|3`；傷害主動技另有必填 `polarity: yin|yang`。
+- **嚴格 1 主 1 被合一**：每隻宙獸固定配置 1 主動技（`signature_move`）＋ 1 被動技（`trait`）。持有生活技 `field_utility != none` 時，生活主動技即為該宙獸的 `signature_move`（`fu_move_<utility>`）、生活被動技即為該宙獸的 `trait`（`fu_trait_<utility>`），並補齊對應另一端戰鬥技；**多屬性宙獸（專精 ≥ 2 種屬性）的主動技與被動技必須分屬不同屬性**。
+- ★★★ 獨有：只有一個物種（含其進化線 `line_id`）可擁有；`validate-data` 檢查。★／★★ 可由多個物種共用。
+- 技能**作為副手提供時，素質一律降格為 ★**：★★／★★★ 技能另存一份 ★ 版數值（`downgraded`），副手提供時改用該版本；★ 技能無此欄位。主動技的 `downgraded` 可覆寫 `power` / `cooldown_ms` / `accuracy` / `effect`（只能替換既有效果，且保持瞬間／計時同類）/ `effect_duration_ms` / `effect_chance` / `self_cost_hp_percent` / `self_effects` / `self_effect_duration_ms`；被動技的 `downgraded` 為整組 `effects`。`validate-data` 以合併後的 ★ 版重新驗證。
 - 超載、生活能力與副手裝備（25%，[crafting.md](crafting.md)）不受星級降格影響。
 
 ## 等級與成長
@@ -80,7 +81,7 @@
 數值取整、經驗係數與分配（Q-C28～Q-C30）已定案並接入資料契約與執行期，見 [level-progression.md](level-progression.md)。超載規則見〈超載〉（Q-C12 定案）。
 
 ## 主動技（`Data/moves/`）
-`id, element, kind(damage|effect|both), power, effect{...}, cooldown_ms, accuracy(%), range_class(melee|mid|long), shape, base_range_mm, movement?, origin?`
+`id, element, kind(damage|effect|both), power, effect{...}, cooldown_ms, accuracy(%), range_class(melee|mid|long), shape, base_range_mm, movement?, origin?, effect_chance?, self_cost_hp_percent?, self_effects?, self_effect_duration_ms?`
 
 主動技依 `range_class` 區分近攻（`melee`）與遠攻（`mid`／`long`），傷害技另有 `polarity`（`yin`／`yang`）；武器須與之匹配才有加成（見 [crafting.md#武器數值模型](crafting.md#武器數值模型)）。
 

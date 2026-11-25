@@ -27,7 +27,11 @@ namespace Cosmimera.GameData.Editor
         [JsonProperty("downgraded", Required = Required.DisallowNull)] public MoveDowngradedDto Downgraded;
         [JsonProperty("power", Required = Required.Always)] public int Power;
         [JsonProperty("effect")] public RuleDto Effect;
+        [JsonProperty("effect_chance", Required = Required.DisallowNull)] public int? EffectChance;
         [JsonProperty("effect_duration_ms", Required = Required.DisallowNull)] public int? EffectDurationMs;
+        [JsonProperty("self_cost_hp_percent", Required = Required.DisallowNull)] public int? SelfCostHpPercent;
+        [JsonProperty("self_effects", Required = Required.DisallowNull)] public List<RuleDto> SelfEffects;
+        [JsonProperty("self_effect_duration_ms", Required = Required.DisallowNull)] public int? SelfEffectDurationMs;
         [JsonProperty("field_duration_ms", Required = Required.DisallowNull)] public int? FieldDurationMs;
         [JsonProperty("cooldown_ms", Required = Required.Always)] public int CooldownMs;
         [JsonProperty("windup_ms", Required = Required.Always)] public int WindupMs;
@@ -45,7 +49,11 @@ namespace Cosmimera.GameData.Editor
         [JsonProperty("cooldown_ms", Required = Required.DisallowNull)] public int? CooldownMs;
         [JsonProperty("accuracy", Required = Required.DisallowNull)] public int? Accuracy;
         [JsonProperty("effect", Required = Required.DisallowNull)] public RuleDto Effect;
+        [JsonProperty("effect_chance", Required = Required.DisallowNull)] public int? EffectChance;
         [JsonProperty("effect_duration_ms", Required = Required.DisallowNull)] public int? EffectDurationMs;
+        [JsonProperty("self_cost_hp_percent", Required = Required.DisallowNull)] public int? SelfCostHpPercent;
+        [JsonProperty("self_effects", Required = Required.DisallowNull)] public List<RuleDto> SelfEffects;
+        [JsonProperty("self_effect_duration_ms", Required = Required.DisallowNull)] public int? SelfEffectDurationMs;
     }
 
     internal sealed class TraitDowngradedDto

@@ -40,14 +40,14 @@ MonoBehaviour:
   - element: 8
     value: 125
   stats:
-    hp: 81
-    speed: 92
-    yinAtk: 179
-    yangAtk: 40
-    yinDef: 63
-    yangDef: 121
-  signatureMove: {fileID: 11400000, guid: c6d544f7dc2508546926ecdec714f7b6, type: 2}
-  trait: {fileID: 11400000, guid: 17db6c338dfe7fb4ea1a4430f1175f2b, type: 2}
+    hp: 73
+    speed: 82
+    yinAtk: 161
+    yangAtk: 36
+    yinDef: 56
+    yangDef: 108
+  signatureMove: {fileID: 11400000, guid: 72ebd734a14083946bbc316108b0da1a, type: 2}
+  trait: {fileID: 11400000, guid: 3e417b928974f5e44821ac159258ed01, type: 2}
   fieldUtility: 10
   conceptJson: "{\"name_zh\":\"\u51F1\u5E03\u5229\u795E\u5149\u5DE8\u7532\u87F2\",\"name_en\":null,\"stage_look\":\"*
     \u5962\u83EF\u9EC3\u91D1\u8207\u6DF1\u85CD\u9752\u91D1\u77F3\u689D\u7D0B\u76F8\u9593\u80CC\u7532

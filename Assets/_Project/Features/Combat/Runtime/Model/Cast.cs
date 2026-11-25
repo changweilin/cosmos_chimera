@@ -24,7 +24,8 @@ namespace Cosmimera.Combat
         /// </remarks>
         public CastMove(string id, Element element, MoveKind kind, int power, int accuracyPercent, int baseCooldownMs,
             bool hasEffect, in EffectSpec effect, int effectDurationMs, Polarity polarity = Polarity.Yin,
-            RangeClass rangeClass = RangeClass.Melee)
+            RangeClass rangeClass = RangeClass.Melee, int effectChancePercent = 100, int selfCostHpPercent = 0,
+            IReadOnlyList<EffectSpec> selfEffects = null, int selfEffectDurationMs = 0)
         {
             Contract.Requires(polarity == Polarity.Yin || polarity == Polarity.Yang, "undefined Polarity");
             Contract.Requires(rangeClass >= RangeClass.Melee && rangeClass <= RangeClass.Long, "undefined RangeClass");
@@ -37,6 +38,9 @@ namespace Cosmimera.Combat
             Contract.Requires(accuracyPercent >= 0 && accuracyPercent <= 100, "accuracyPercent must be 0..100");
             Contract.Requires(baseCooldownMs >= 0, "baseCooldownMs must be nonnegative");
             Contract.Requires(hasEffect == (kind != MoveKind.Damage), "hasEffect iff kind != Damage");
+            Contract.Requires(effectChancePercent >= 1 && effectChancePercent <= 100, "effectChancePercent must be 1..100");
+            Contract.Requires(kind != MoveKind.Damage || effectChancePercent == 100, "damage moves ignore effectChancePercent");
+            Contract.Requires(selfCostHpPercent >= 0 && selfCostHpPercent <= 50, "selfCostHpPercent must be 0..50");
             if (hasEffect)
             {
                 Contract.Requires(effect.MaxStacks >= 1, "effect must come from the EffectSpec constructor");
@@ -52,6 +56,33 @@ namespace Cosmimera.Combat
                 Contract.Requires(effectDurationMs == 0, "only a timed effect has a duration");
             }
 
+            bool hasTimedSelf = false;
+            EffectSpec[] copiedSelf = System.Array.Empty<EffectSpec>();
+            if (selfEffects != null && selfEffects.Count > 0)
+            {
+                Contract.Requires(selfEffects.Count <= 2, "selfEffects must have 0..2 entries");
+                copiedSelf = new EffectSpec[selfEffects.Count];
+                for (int i = 0; i < selfEffects.Count; i++)
+                {
+                    Contract.Requires(selfEffects[i].MaxStacks >= 1, "selfEffects must come from EffectSpec constructor");
+                    copiedSelf[i] = selfEffects[i];
+                    if (!selfEffects[i].IsInstant)
+                    {
+                        hasTimedSelf = true;
+                    }
+                }
+            }
+
+            if (hasTimedSelf)
+            {
+                Contract.Requires(selfEffectDurationMs >= 1 && selfEffectDurationMs <= EffectBook.MaxDurationMs,
+                    "a timed self_effect needs 1..MaxDurationMs");
+            }
+            else
+            {
+                Contract.Requires(selfEffectDurationMs == 0, "only timed self_effects have a duration");
+            }
+
             Id = id;
             Element = element;
             Kind = kind;
@@ -61,6 +92,10 @@ namespace Cosmimera.Combat
             HasEffect = hasEffect;
             Effect = effect;
             EffectDurationMs = effectDurationMs;
+            EffectChancePercent = effectChancePercent;
+            SelfCostHpPercent = selfCostHpPercent;
+            SelfEffects = copiedSelf;
+            SelfEffectDurationMs = selfEffectDurationMs;
         }
 
         /// <summary>Move id; also the stacking source id of its effect (combat.md#效果疊加).</summary>
@@ -107,6 +142,22 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..EffectBook.MaxDurationMs. Side effects: none.</remarks>
         public int EffectDurationMs { get; }
 
+        /// <summary>Probability percent (1..100) that <see cref="Effect"/> applies on a landed hostile hit.</summary>
+        /// <remarks>Pre: none. Post: 1..100 (0 only on default(CastMove)). Side effects: none.</remarks>
+        public int EffectChancePercent { get; }
+
+        /// <summary>Caster HP cost (% of max HP, 0..50) paid on accepted cast, clamped to leave >= 1 HP.</summary>
+        /// <remarks>Pre: none. Post: 0..50. Side effects: none.</remarks>
+        public int SelfCostHpPercent { get; }
+
+        /// <summary>Self-applied effects on accepted cast (0..2 entries).</summary>
+        /// <remarks>Pre: none. Post: non-null except on default(CastMove). Side effects: none.</remarks>
+        public IReadOnlyList<EffectSpec> SelfEffects { get; }
+
+        /// <summary>Duration of timed <see cref="SelfEffects"/> in ms.</summary>
+        /// <remarks>Pre: none. Post: 0..EffectBook.MaxDurationMs. Side effects: none.</remarks>
+        public int SelfEffectDurationMs { get; }
+
         /// <summary>Whether the move deals damage.</summary>
         /// <remarks>Pre: none. Post: true iff Kind != Effect. Side effects: none.</remarks>
         public bool DealsDamage => Kind != MoveKind.Effect;
@@ -131,8 +182,22 @@ namespace Cosmimera.Combat
             bool hasEffect = effectDef != null;
             EffectSpec effect = hasEffect ? EffectSpec.FromDef(effectDef) : default;
             int duration = def.HasEffectDuration ? def.EffectDurationMsFor(downgraded) : 0;
+            IReadOnlyList<EffectDef> selfDefs = def.SelfEffectsFor(downgraded);
+            EffectSpec[] selfSpecs = null;
+            if (selfDefs.Count > 0)
+            {
+                selfSpecs = new EffectSpec[selfDefs.Count];
+                for (int i = 0; i < selfDefs.Count; i++)
+                {
+                    selfSpecs[i] = EffectSpec.FromDef(selfDefs[i]);
+                }
+            }
+
+            int selfDuration = def.HasSelfEffectDurationFor(downgraded) ? def.SelfEffectDurationMsFor(downgraded) : 0;
+            int effectChance = def.Kind == MoveKind.Damage ? 100 : def.EffectChanceFor(downgraded);
             return new CastMove(def.Id, def.Element, def.Kind, def.PowerFor(downgraded), def.AccuracyFor(downgraded),
-                def.CooldownMsFor(downgraded), hasEffect, effect, duration, def.Polarity, def.RangeClass);
+                def.CooldownMsFor(downgraded), hasEffect, effect, duration, def.Polarity, def.RangeClass,
+                effectChance, def.SelfCostHpPercentFor(downgraded), selfSpecs, selfDuration);
         }
     }
 
@@ -761,6 +826,19 @@ namespace Cosmimera.Combat
             Book.NotifyMoveUsed(move.Element, nowMs, out int healPercent);
             HealPercent(healPercent, nowMs);
 
+            if (move.SelfCostHpPercent > 0 && Hp > 1)
+            {
+                int cost = EffectMath.HealAmount(MaxHp, move.SelfCostHpPercent);
+                int dealt = System.Math.Min(Hp - 1, cost);
+                if (dealt > 0)
+                {
+                    int beforeCost = Hp;
+                    Hp -= dealt;
+                    Book.NotifyHpChanged(beforeCost, Hp, MaxHp, nowMs, out int costCrossHeal);
+                    HealPercent(costCrossHeal, nowMs);
+                }
+            }
+
             Book.Collect(nowMs, Hp, MaxHp, _totals);
             Ailments.CollectModifiers(_totals, nowMs);
             long masteryDelta = _totals.MasteryDelta(move.Element);
@@ -828,6 +906,39 @@ namespace Cosmimera.Combat
                 weather.PowerDeltaPercent(move.Element), weaponPower,
                 ClampInt(accDelta, -1000, 1000),
                 critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level));
+
+            if (move.SelfEffects != null && move.SelfEffects.Count > 0)
+            {
+                int selfHeal = 0;
+                for (int i = 0; i < move.SelfEffects.Count; i++)
+                {
+                    EffectSpec se = move.SelfEffects[i];
+                    if (se.Type == EffectType.HealPercentMaxHp)
+                    {
+                        selfHeal += se.Percent;
+                    }
+                    else if (se.Type == EffectType.ApplyAilment)
+                    {
+                        Element aElem = AilmentTuning.ElementOf(se.Ailment);
+                        int elemResist = EffectMath.EffectiveResist(_resist[(int)aElem], _totals.ResistDelta(aElem));
+                        int ailmentResistDelta = (int)ClampLong(_totals.AilmentResistDelta(se.Ailment), -100, 100);
+                        Ailments.ApplyBuildup(
+                            se.Ailment, se.Buildup, elemResist, ailmentResistDelta,
+                            false, false, 1000, 1000,
+                            mastery, attack, LevelCurve.Ppm(Level), MaxHp, nowMs);
+                    }
+                    else
+                    {
+                        Book.Apply(move.Id, i + 1, se, move.SelfEffectDurationMs, nowMs);
+                    }
+                }
+
+                if (selfHeal > 0)
+                {
+                    HealPercent(selfHeal, nowMs);
+                }
+            }
+
             return CastResult.Accepted;
         }
 
@@ -1045,12 +1156,14 @@ namespace Cosmimera.Combat
             bool applied = false;
             int moveHeal = 0;
             AilmentActionResult ailmentResult = default;
-            if (move.HasEffect && move.Effect.Type == EffectType.HealPercentMaxHp)
+            bool rollEffect = move.HasEffect && HitResolver.RollEffectChance(
+                move.EffectChancePercent > 0 ? move.EffectChancePercent : 100, ref rng);
+            if (rollEffect && move.Effect.Type == EffectType.HealPercentMaxHp)
             {
                 // combat.md#主動技效果: the target is whoever the shape hits, so a heal on an enemy shape heals that enemy.
                 moveHeal = move.Effect.Percent;
             }
-            else if (move.HasEffect && move.Effect.Type == EffectType.ApplyAilment)
+            else if (rollEffect && move.Effect.Type == EffectType.ApplyAilment)
             {
                 Ailment ailment = move.Effect.Ailment;
                 Element aElem = AilmentTuning.ElementOf(ailment);
@@ -1062,7 +1175,7 @@ namespace Cosmimera.Combat
                     cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
                 applied = ailmentResult.Triggered;
             }
-            else if (move.HasEffect)
+            else if (rollEffect)
             {
                 Book.Apply(move.Id, 0, move.Effect, move.EffectDurationMs, nowMs);
                 applied = true;

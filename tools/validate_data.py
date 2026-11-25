@@ -271,6 +271,9 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                 skills[r.data["id"]] = r
             down = r.data.get("downgraded")
             if isinstance(down, dict):
+                if kind == "moves" and "self_effects" in down and "self_effects" not in r.data:
+                    findings.append(Finding("error", "downgraded_invalid", r.file, f"/{r.index}/downgraded",
+                                            "downgraded.self_effects requires self_effects on the full move"))
                 merged = {k: v for k, v in r.data.items() if k != "downgraded"}
                 merged.update(down)
                 merged["star"] = 1
@@ -279,6 +282,12 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                     for leaf in _leaf_errors(err):
                         findings.append(Finding("error", "downgraded_invalid", r.file, f"/{r.index}/downgraded",
                                                 f"★ version is not a valid {stem}: {_schema_message(leaf)}"))
+    for r in records["field-utilities"]:
+        ukind = r.data.get("kind")
+        skill_key = "combat_move" if ukind == "move" else "combat_trait" if ukind == "trait" else None
+        skill = r.data.get(skill_key) if skill_key else None
+        if isinstance(skill, dict) and isinstance(skill.get("id"), str):
+            skills.setdefault(skill["id"], Record("moves" if ukind == "move" else "traits", r.file, r.index, skill))
 
     lines_by_skill: dict[str, set] = {}
     for r in records["creatures"]:
@@ -409,8 +418,15 @@ def _check_field_utilities(
                 findings.append(Finding("error", "field_utility_element_mismatch", r.file, f"/{r.index}/combat_move/element",
                                         f"move element '{el}' is not in aligned_elements {aligned}"))
 
+        if skill.get("star") == 3:
+            findings.append(Finding("error", "field_utility_three_star", r.file, f"/{r.index}/{skill_key}/star",
+                                    "field utility skills cannot be 3-star"))
+
         down = skill.get("downgraded")
         if isinstance(down, dict):
+            if kind == "move" and "self_effects" in down and "self_effects" not in skill:
+                findings.append(Finding("error", "downgraded_invalid", r.file, f"/{r.index}/{skill_key}/downgraded",
+                                        "downgraded.self_effects requires self_effects on the full move"))
             merged = {k: v for k, v in skill.items() if k != "downgraded"}
             merged.update(down)
             merged["star"] = 1
@@ -508,6 +524,14 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
         if rid in retired:
             findings.append(Finding("error", "retired_id", r.file, f"/{r.index}/id",
                                     f"id '{rid}' is retired (Data/retired-ids.txt); ids are never reused"))
+
+    # Allow creatures to reference fu_move_* / fu_trait_* from field-utilities.json directly.
+    for r in records["field-utilities"]:
+        ukind = r.data.get("kind")
+        skill_key = "combat_move" if ukind == "move" else "combat_trait" if ukind == "trait" else None
+        skill = r.data.get(skill_key) if skill_key else None
+        if isinstance(skill, dict) and isinstance(skill.get("id"), str):
+            by_id.setdefault(skill["id"], Record("moves" if ukind == "move" else "traits", r.file, r.index, skill))
 
     def ref(r: Record, field: str, kind: str):
         target = r.data.get(field)

@@ -47,8 +47,8 @@ MonoBehaviour:
     yangAtk: 95
     yinDef: 99
     yangDef: 57
-  signatureMove: {fileID: 11400000, guid: 2ee372000a40e73499e704b23ba8cd9e, type: 2}
-  trait: {fileID: 11400000, guid: e038bda6360067140bc9a88821836a12, type: 2}
+  signatureMove: {fileID: 11400000, guid: 1bf90494182002d4596d013bb6b4ca01, type: 2}
+  trait: {fileID: 11400000, guid: 1f98f3f6ebd209e4f95c13aea57808ab, type: 2}
   fieldUtility: 28
   conceptJson: "{\"name_zh\":\"\u5341\u5B57\u7A3B\u8349\u6728\u6A01\u5076\",\"name_en\":null,\"stage_look\":\"*
     \u622A\u9802\u77ED\u6728\u6A01\u8EAB\u8EC0 (Pelvis_Log / Torso_Log)\uFF1A\u4E3B\u9AD4\u7531\u5169\u6BB5\u672A\u53BB\u76AE\u7684\u622A\u9802\u51B7\u6749\u77ED\u6728\u6A01\u900F\u904E\u7C21\u6613\u5713\u6728\u69AB\u4E0A\u4E0B\u4E32\u63A5\u800C\u6210\u3002\u6DF1\u8910\u8272\u7684\u7C97\u7CD9\u6A39\u76AE\u8868\u9762\u4FDD\u7559\u8457\u5929\u7136\u7684\u7E31\u5411\u88C2\u7D0B\u8207\u5207\u9762\u5E74\u8F2A\u51F9\u51F8\u7D30\u7BC0

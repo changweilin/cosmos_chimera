@@ -15,19 +15,19 @@ MonoBehaviour:
   id: ice_brittle_strike
   element: 5
   kind: 2
-  power: 40
+  power: 56
   hasEffect: 1
   effect:
-    type: 1
+    type: 12
     anyElement: 0
-    element: 5
-    delta: -25
+    element: 0
+    delta: 0
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
-  effectDurationMs: 6000
+    ailment: 5
+    buildup: 65
+  effectDurationMs: 0
   fieldDurationMs: 0
   cooldownMs: 2400
   windupMs: 300
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 75
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

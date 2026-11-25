@@ -601,7 +601,7 @@ class CrossFileRules(unittest.TestCase):
         entries = json.loads(fu_path.read_text(encoding="utf-8"))
         self.assertEqual([], [str(f) for f in self._with_valid({"field-utilities/field-utilities.json": json.dumps(entries)})])
 
-        # Verify 40/40 split, 58/22/0 star split, 10-element 2★ parity, and 9/9/9/9 quadrant parity.
+        # Verify 40/40 split, 58/22/0 star split, 10-element 2★ parity, and 8/8/8/8 quadrant parity.
         moves = [e["combat_move"] for e in entries if e["kind"] == "move"]
         traits = [e["combat_trait"] for e in entries if e["kind"] == "trait"]
         self.assertEqual((40, 40), (len(moves), len(traits)))
@@ -618,7 +618,7 @@ class CrossFileRules(unittest.TestCase):
             if "polarity" in m:
                 key = (m["polarity"], "melee" if m["range_class"] == "melee" else "ranged")
                 quads[key] = quads.get(key, 0) + 1
-        self.assertEqual({("yang", "melee"): 9, ("yang", "ranged"): 9, ("yin", "melee"): 9, ("yin", "ranged"): 9}, quads)
+        self.assertEqual({("yang", "melee"): 8, ("yang", "ranged"): 8, ("yin", "melee"): 8, ("yin", "ranged"): 8}, quads)
 
         # Verify range/geometry/utility eDPS hierarchy on 1★ pure-damage anchors.
         by_u = {e["utility"]: e["combat_move"] for e in entries if e["kind"] == "move"}
@@ -661,6 +661,62 @@ class CrossFileRules(unittest.TestCase):
         star2_trait["combat_trait"]["downgraded"]["effects"] = [{"type": "heal_percent_max_hp", "params": {"percent": 10}}]
         findings = self._with_valid({"field-utilities/field-utilities.json": json.dumps(bad_down)})
         self.assertIn("downgraded_invalid", self.codes(findings))
+
+        # 3★ field utility is forbidden -> field_utility_three_star.
+        bad_3 = json.loads(json.dumps(entries))
+        mv2 = next(e for e in bad_3 if e["kind"] == "move" and e["combat_move"]["star"] == 2)
+        mv2["combat_move"]["star"] = 3
+        findings = self._with_valid({"field-utilities/field-utilities.json": json.dumps(bad_3)})
+        self.assertIn("field_utility_three_star", self.codes(findings))
+
+    def test_move_extended_cost_and_effect_chance_rules(self):
+        moves = self._samples("moves")
+        dmg = moves[0]
+        both = moves[1]
+        both["kind"] = "both"
+        both["effect"] = {"type": "resist_mod", "params": {"element": "fire", "delta": -15}}
+        both["effect_duration_ms"] = 4000
+        star2 = {**moves[0], "id": "sample_star2_clone", "star": 2, "downgraded": {"power": 20}}
+        moves.append(star2)
+
+        # Valid extended fields on `both` / `damage`: effect_chance, self_cost_hp_percent, self_effects.
+        both["effect_chance"] = 75
+        dmg["self_cost_hp_percent"] = 10
+        dmg["self_effects"] = [{"type": "evasion_mod_percent", "params": {"delta": -16}}]
+        dmg["self_effect_duration_ms"] = 4000
+        self.assertEqual(set(), self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+
+        # `damage` move cannot have `effect_chance`.
+        dmg["effect_chance"] = 75
+        self.assertIn("schema", self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+        dmg.pop("effect_chance")
+
+        # Non-instant `self_effects` requires `self_effect_duration_ms`.
+        dmg.pop("self_effect_duration_ms")
+        self.assertIn("schema", self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+        dmg["self_effect_duration_ms"] = 4000
+
+        # `downgraded.self_effects` invalid when full move lacks `self_effects`.
+        star2["downgraded"]["self_effects"] = [{"type": "evasion_mod_percent", "params": {"delta": -10}}]
+        self.assertIn("downgraded_invalid", self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+
+    def test_creature_can_reference_field_utility_move_and_trait(self):
+        fus = json.loads((REPO / "Data/field-utilities/field-utilities.json").read_text(encoding="utf-8"))
+        creatures = self._samples("creatures")
+        moves = self._samples("moves")
+        traits = self._samples("traits")
+        cub = next(c for c in creatures if c["stage"] == "juvenile")
+        fu_move_entry = next(e for e in fus if e["kind"] == "move" and e["combat_move"]["star"] == 1)
+        fu_trait_entry = next(e for e in fus if e["kind"] == "trait" and e["combat_trait"]["star"] == 1)
+        cub["signature_move"] = fu_move_entry["combat_move"]["id"]
+        cub["trait"] = fu_trait_entry["combat_trait"]["id"]
+        findings = self._with_valid({
+            "field-utilities/field-utilities.json": json.dumps(fus),
+            "creatures/creatures.json": json.dumps(creatures),
+            "moves/moves.json": json.dumps(moves),
+            "traits/traits.json": json.dumps(traits),
+        })
+        self.assertNotIn("dangling_ref", self.codes(findings))
 
 
 if __name__ == "__main__":

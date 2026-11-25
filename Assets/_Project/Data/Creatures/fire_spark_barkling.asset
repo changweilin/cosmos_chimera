@@ -37,7 +37,9 @@ MonoBehaviour:
   - element: 3
     value: 125
   - element: 4
-    value: 70
+    value: 45
+  - element: 6
+    value: 25
   stats:
     hp: 86
     speed: 41
@@ -46,7 +48,7 @@ MonoBehaviour:
     yinDef: 49
     yangDef: 78
   signatureMove: {fileID: 11400000, guid: 6c54b7ba6e6630b43b5d1938219b0414, type: 2}
-  trait: {fileID: 11400000, guid: 3d7fc95750843114a9347ed1a8c77035, type: 2}
+  trait: {fileID: 11400000, guid: 55496cd9b68025142ac85e6409374d05, type: 2}
   fieldUtility: 67
   conceptJson: "{\"base\":\"\u70AD\u6728\u9C57\u7532\u5E7C\u9C77 \xD7 \u80CC\u4E0A\u5192\u51FA\u6696\u7D05\u706B\u82BD\",\"stage_look\":\"\u62AB\u8457\u539A\u5BE6\u6728\u76AE\u6591\u7D0B\u7532\u6BBC\u7684\u5C0F\u9C77\u9B5A\uFF0C\u7532\u7E2B\u900F\u51FA\u5FAE\u5F31\u7D05\u706B\u5149\u6FA4\u8207\u96F6\u661F\u706B\u661F\",\"archetype\":\"arch_ibonia\",\"region\":\"\u975E\u6D32\",\"motifs_used\":[\"\u70C8\u706B\u8A95\u751F\u7D05\u5149\",\"\u6DF1\u6F6D\u5DE8\u9C77\"],\"role\":\"\u524D\u6392\u7E8F\u9B25\uFF1A\u8FD1\u8DDD\u524D\u65B9\u706B\u661F\u76F4\u64CA\uFF08\u65BD\u653E\u706B\u62DB\u77ED\u66AB\u63D0\u9AD8\u9583\u907F\u7387\uFF09\",\"palette\":\"\u70AD\u7159\u7070\u3001\u7194\u5CA9\u8D64\u7D05\u3001\u7126\u7CD6\u8336\u8910\"}"
   needsSensitivityReview: 0

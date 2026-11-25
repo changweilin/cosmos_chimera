@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_starblaze_charge
   element: 7
   kind: 0
-  power: 40
+  power: 55
   hasEffect: 0
   effect:
     type: 0
@@ -29,18 +29,18 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1300
-  windupMs: 450
+  cooldownMs: 1400
+  windupMs: 800
   accuracy: 100
   rangeClass: 0
   shape: 0
-  baseRangeMm: 4000
+  baseRangeMm: 3200
   movement: 1
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 46
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 10
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

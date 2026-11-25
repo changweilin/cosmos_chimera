@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_cyclone_dart
   element: 6
   kind: 0
-  power: 55
+  power: 63
   hasEffect: 0
   effect:
     type: 0
@@ -31,16 +31,16 @@ MonoBehaviour:
   fieldDurationMs: 0
   cooldownMs: 2500
   windupMs: 450
-  accuracy: 95
+  accuracy: 85
   rangeClass: 1
   shape: 0
   baseRangeMm: 12000
   movement: 1
   origin: 0
-  star: 1
+  star: 2
   polarity: 1
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 54
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

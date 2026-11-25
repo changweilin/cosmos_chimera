@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_plasma_rail
   element: 7
   kind: 0
-  power: 90
+  power: 125
   hasEffect: 0
   effect:
     type: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 6000
+  cooldownMs: 5600
   windupMs: 450
   accuracy: 80
   rangeClass: 2
@@ -37,10 +37,10 @@ MonoBehaviour:
   baseRangeMm: 24000
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 106
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

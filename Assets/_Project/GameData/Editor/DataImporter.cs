@@ -362,6 +362,52 @@ namespace Cosmimera.GameData.Editor
                     errors.Add($"{m.Where}: effect_duration_ms must be 1..{MaxDurationMs}");
                 }
 
+                if (m.Dto.EffectChance.HasValue)
+                {
+                    if (m.Dto.Kind == "damage")
+                    {
+                        errors.Add($"{m.Where}: effect_chance is not allowed when kind is 'damage'");
+                    }
+                    else if (m.Dto.EffectChance < 1 || m.Dto.EffectChance > 100)
+                    {
+                        errors.Add($"{m.Where}: effect_chance must be 1..100");
+                    }
+                }
+
+                if (m.Dto.SelfCostHpPercent.HasValue && (m.Dto.SelfCostHpPercent < 1 || m.Dto.SelfCostHpPercent > 50))
+                {
+                    errors.Add($"{m.Where}: self_cost_hp_percent must be 1..50");
+                }
+
+                bool hasTimedSelfEffect = false;
+                if (m.Dto.SelfEffects != null)
+                {
+                    if (m.Dto.SelfEffects.Count == 0 || m.Dto.SelfEffects.Count > 2)
+                    {
+                        errors.Add($"{m.Where}: self_effects must have 1..2 entries");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < m.Dto.SelfEffects.Count; i++)
+                        {
+                            CheckRule(m.Where, $"self_effects[{i}]", m.Dto.SelfEffects[i], EffectParams, errors);
+                            if (!IsInstantEffect(m.Dto.SelfEffects[i]))
+                            {
+                                hasTimedSelfEffect = true;
+                            }
+                        }
+                    }
+                }
+
+                if (hasTimedSelfEffect != m.Dto.SelfEffectDurationMs.HasValue)
+                {
+                    errors.Add($"{m.Where}: self_effect_duration_ms is required iff self_effects contains a timed effect");
+                }
+                else if (hasTimedSelfEffect && (m.Dto.SelfEffectDurationMs < 1 || m.Dto.SelfEffectDurationMs > MaxDurationMs))
+                {
+                    errors.Add($"{m.Where}: self_effect_duration_ms must be 1..{MaxDurationMs}");
+                }
+
                 // REQ: docs/design/combat.md#場地 (Q-C17) — a field's lifetime is its own field, not effect_duration_ms.
                 bool isField = m.Dto.Shape == "field";
                 if (isField != m.Dto.FieldDurationMs.HasValue)
@@ -394,7 +440,8 @@ namespace Cosmimera.GameData.Editor
                 if (dg != null)
                 {
                     if (dg.Power == null && dg.CooldownMs == null && dg.Accuracy == null && dg.Effect == null
-                        && dg.EffectDurationMs == null)
+                        && dg.EffectDurationMs == null && dg.EffectChance == null && dg.SelfCostHpPercent == null
+                        && dg.SelfEffects == null && dg.SelfEffectDurationMs == null)
                     {
                         errors.Add($"{m.Where}: downgraded must change at least one field");
                     }
@@ -402,6 +449,23 @@ namespace Cosmimera.GameData.Editor
                     if (dg.Power < 0 || dg.Power > 100000 || dg.CooldownMs < 0 || dg.Accuracy < 0 || dg.Accuracy > 100)
                     {
                         errors.Add($"{m.Where}: downgraded power / cooldown_ms / accuracy out of range");
+                    }
+
+                    if (dg.EffectChance.HasValue)
+                    {
+                        if (m.Dto.Kind == "damage")
+                        {
+                            errors.Add($"{m.Where}: downgraded.effect_chance is not allowed when kind is 'damage'");
+                        }
+                        else if (dg.EffectChance < 1 || dg.EffectChance > 100)
+                        {
+                            errors.Add($"{m.Where}: downgraded.effect_chance must be 1..100");
+                        }
+                    }
+
+                    if (dg.SelfCostHpPercent.HasValue && (dg.SelfCostHpPercent < 1 || dg.SelfCostHpPercent > 50))
+                    {
+                        errors.Add($"{m.Where}: downgraded.self_cost_hp_percent must be 1..50");
                     }
 
                     if (dg.Effect != null)
@@ -424,6 +488,40 @@ namespace Cosmimera.GameData.Editor
                         || dg.EffectDurationMs > MaxDurationMs))
                     {
                         errors.Add($"{m.Where}: downgraded.effect_duration_ms needs a timed effect and 1..{MaxDurationMs}");
+                    }
+
+                    if (dg.SelfEffects != null)
+                    {
+                        if (m.Dto.SelfEffects == null || m.Dto.SelfEffects.Count == 0)
+                        {
+                            errors.Add($"{m.Where}: downgraded.self_effects needs self_effects on the full move");
+                        }
+                        else if (dg.SelfEffects.Count == 0 || dg.SelfEffects.Count > 2)
+                        {
+                            errors.Add($"{m.Where}: downgraded.self_effects must have 1..2 entries");
+                        }
+                        else
+                        {
+                            bool dgTimed = false;
+                            for (int i = 0; i < dg.SelfEffects.Count; i++)
+                            {
+                                CheckRule(m.Where, $"downgraded.self_effects[{i}]", dg.SelfEffects[i], EffectParams, errors);
+                                if (!IsInstantEffect(dg.SelfEffects[i]))
+                                {
+                                    dgTimed = true;
+                                }
+                            }
+                            if (dgTimed != hasTimedSelfEffect)
+                            {
+                                errors.Add($"{m.Where}: downgraded.self_effects must keep the move's instant / timed kind");
+                            }
+                        }
+                    }
+
+                    if (dg.SelfEffectDurationMs != null && (!hasTimedSelfEffect || dg.SelfEffectDurationMs < 1
+                        || dg.SelfEffectDurationMs > MaxDurationMs))
+                    {
+                        errors.Add($"{m.Where}: downgraded.self_effect_duration_ms needs a timed self_effect and 1..{MaxDurationMs}");
                     }
                 }
             }
@@ -686,6 +784,11 @@ namespace Cosmimera.GameData.Editor
                         errors.Add($"{entry.Where}: kind 'move' requires combat_move and forbids combat_trait");
                         continue;
                     }
+                    if (d.CombatMove.Star == 3)
+                    {
+                        errors.Add($"{entry.Where}: field utility skills cannot be 3-star");
+                        continue;
+                    }
 
                     moves.Add(new Sourced<MoveDto>(entry.Where, d.CombatMove));
                     bindings.Add((utility, d.CombatMove.Id, null));
@@ -695,6 +798,11 @@ namespace Cosmimera.GameData.Editor
                     if (d.CombatTrait == null || d.CombatMove != null)
                     {
                         errors.Add($"{entry.Where}: kind 'trait' requires combat_trait and forbids combat_move");
+                        continue;
+                    }
+                    if (d.CombatTrait.Star == 3)
+                    {
+                        errors.Add($"{entry.Where}: field utility skills cannot be 3-star");
                         continue;
                     }
 
@@ -806,11 +914,18 @@ namespace Cosmimera.GameData.Editor
                         d.Shape == "burst" ? ParseEnum<BurstOrigin>(d.Origin) : default);
                     moveDefs[d.Id].SetWindup(d.WindupMs);
                     moveDefs[d.Id].SetSkill(d.Star, d.Polarity != null ? ParseEnum<Polarity>(d.Polarity) : default);
+                    moveDefs[d.Id].SetExtended(
+                        d.EffectChance ?? 100,
+                        d.SelfCostHpPercent ?? 0,
+                        d.SelfEffects?.Select(ToEffect).ToList(),
+                        d.SelfEffectDurationMs ?? 0);
                     if (d.Downgraded != null)
                     {
                         MoveDowngradedDto g = d.Downgraded;
                         moveDefs[d.Id].SetDowngraded(g.Power ?? -1, g.CooldownMs ?? -1, g.Accuracy ?? -1,
-                            g.Effect != null ? ToEffect(g.Effect) : null, g.EffectDurationMs ?? -1);
+                            g.Effect != null ? ToEffect(g.Effect) : null, g.EffectDurationMs ?? -1,
+                            g.EffectChance ?? -1, g.SelfCostHpPercent ?? -1,
+                            g.SelfEffects?.Select(ToEffect).ToList(), g.SelfEffectDurationMs ?? -1);
                     }
                 }
 

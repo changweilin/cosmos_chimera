@@ -14,20 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: fire_slag_rake
   element: 3
-  kind: 2
-  power: 40
-  hasEffect: 1
+  kind: 0
+  power: 72
+  hasEffect: 0
   effect:
     type: 0
     anyElement: 0
-    element: 3
-    delta: -7
+    element: 0
+    delta: 0
     percent: 0
-    maxStacks: 5
+    maxStacks: 0
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 6000
+  effectDurationMs: 0
   fieldDurationMs: 0
   cooldownMs: 2500
   windupMs: 300
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1
