@@ -92,6 +92,15 @@
 <section>
 <h2>戰鬥與環境</h2>
 <div class="cards">
+<article id="Q-C78">
+  <header><a class="id" href="#Q-C78">Q-C78</a><span class="tag">P2-13</span><span class="tag">combat-feel.md</span></header>
+  <p><span class="label">問題</span>打擊感分級（<code>HitFeel.Classify</code>）仍用舊抗性刻度：<code>resist</code> 在 −100..100、<b>100 ＝ 免疫</b>（灰色「×0」）、<b>&lt; 0 ＝ 弱點</b>（重擊＋弱點色）。2026-11-20 的指數傷害公式（<code>b7442be6</code>，combat.md）改為：<b>100 ＝ 中性</b>、基礎範圍 25–175、有效值夾在 ±300、<b>沒有免疫</b>、<b>&lt; 100 ＝ 弱點</b>。<code>RunSession</code> 把新刻度直接傳給 <code>HitFeel</code>，打到抗性 &gt; 100 的目標就丟 <code>ContractException</code>（PlayMode <code>Real_tick_knockout_pays_xp</code>）。<br>
+  A：<b>弱點＝抗性 &lt; 100，取消「免疫 ×0」分級</b>（與 combat.md 一致；combat-feel.md 刪免疫列）。<br>
+  B：弱點＝抗性 &lt; 100；<b>保留「抗性 ≥ 某門檻（如 175）」顯示灰色減傷提示</b>，不叫免疫、不歸零。<br>
+  C：弱點門檻另訂（如抗性 ≤ 75 才算弱點，避免 99 也閃弱點色）。</p>
+  <p><span class="label">影響項目</span>P2-13 打擊回饋分級、<code>docs/design/combat-feel.md</code> 分級表、<code>HitFeel</code> 契約與 <code>HitFeelTests</code>；combat.md「有效抗性夾在 ±100」一句也與 <code>DamageModel.ResistClamp = 300</code> 不符。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：最少規則、與傷害公式一致）</p>
+</article>
 
 
 
@@ -127,6 +136,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-C78':[R('scale','弱點／免疫在新抗性刻度下怎麼判定',['A 弱點＝抗性<100，取消免疫分級','B 弱點＝抗性<100，高抗性顯示灰色減傷提示','C 另訂弱點門檻'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
