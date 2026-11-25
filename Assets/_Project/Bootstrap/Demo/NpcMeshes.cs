@@ -3948,13 +3948,19 @@ namespace Cosmimera.Bootstrap.Demo
             float3 backAt = r.Chest + new float3(0f, -0.08f * h, -r.TrunkZ * 1.5f);
             Color wood = Hex(0x7A5A3A);
             bool late = look.UpperEra == ArchEra.Future || look.UpperEra == ArchEra.Steampunk;
+            // REQ: everyday-objects.md#範圍 — kit objects take over the trade's hand tool; hats, aprons and armour stay.
+            bool held = Carry(b, glow, spec, r, ObjectKitTable.Shared, out bool shouldered);
             switch (spec.Role)
             {
                 case NpcRole.Farmer:
                     AppendGear(b, GearKind.Headwear, GearContext.Labor, spec, crown + new float3(0f, 0.12f * hr, 0f),
                         Quaternion.identity, hr * 4.5f);
-                    Pole(b, hand, h * 1.02f, wood);
-                    b.Slab(new float3(hand.x, h * 1.02f, hand.z), new float3(hand.x, h * 1.02f, hand.z + 0.16f * h), 0.07f * h, 0.012f * h, look.Metal);
+                    if (!held)
+                    {
+                        Pole(b, hand, h * 1.02f, wood);
+                        b.Slab(new float3(hand.x, h * 1.02f, hand.z), new float3(hand.x, h * 1.02f, hand.z + 0.16f * h), 0.07f * h, 0.012f * h, look.Metal);
+                    }
+
                     break;
                 case NpcRole.Forager:
                 {
@@ -3980,15 +3986,23 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRole.Miner:
                     b.Ball(crown, new float3(1.08f, 0.62f, 1.1f) * hr, look.Metal, 8, 4, -0.15f);
                     glow.Ball(crown + new float3(0f, 0.15f * hr, 1.05f * hr), new float3(0.2f, 0.2f, 0.1f) * hr, look.Glow, 6, 3);
-                    AppendGear(b, GearKind.Axe, GearContext.Labor, spec, hand - new float3(0f, 0.15f * h, 0f),
-                        Quaternion.Euler(35f, 0f, -12f), h * 0.65f);
+                    if (!held)
+                    {
+                        AppendGear(b, GearKind.Axe, GearContext.Labor, spec, hand - new float3(0f, 0.15f * h, 0f),
+                            Quaternion.Euler(35f, 0f, -12f), h * 0.65f);
+                    }
+
                     break;
                 case NpcRole.Artisan:
                     // Apron, and a hammer held where the work would be.
                     b.Slab(r.Chest + new float3(0f, -0.06f * h, r.TrunkZ * 1.35f), r.Hip + new float3(0f, -0.22f * h, r.TrunkZ * 1.5f),
                         r.TrunkX * 1.35f, 0.008f * h, look.Leather);
-                    AppendGear(b, GearKind.Mace, GearContext.Labor, spec, hand - new float3(0f, 0.05f * h, 0f),
-                        Quaternion.Euler(45f, 0f, -10f), h * 0.5f);
+                    if (!held)
+                    {
+                        AppendGear(b, GearKind.Mace, GearContext.Labor, spec, hand - new float3(0f, 0.05f * h, 0f),
+                            Quaternion.Euler(45f, 0f, -10f), h * 0.5f);
+                    }
+
                     break;
                 case NpcRole.Merchant:
                     // A pack taller than the shoulders with a bedroll on top: wares travel on the back.
@@ -4044,6 +4058,11 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case NpcRole.Laborer:
                 {
+                    if (shouldered)
+                    {
+                        break;
+                    }
+
                     float3 load = r.ShoulderR + new float3(0.02f * h, 0.09f * h, 0f);
                     b.Slab(load + new float3(0f, -0.06f * h, 0f), load + new float3(0f, 0.08f * h, 0f), 0.18f * h, 0.17f * h, Hex(0x9A7A4A));
                     b.Slab(load + new float3(0f, -0.005f * h, 0f), load + new float3(0f, 0.025f * h, 0f), 0.185f * h, 0.175f * h, Hex(0x6A5030));

@@ -21,7 +21,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Where the generated table lives.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const string TableAssetPath = KitDirectory + "/ObjectKitTable.asset";
+        public const string TableAssetPath = KitDirectory + "/Resources/" + ObjectKitTable.ResourceName + ".asset";
 
         /// <summary>Rebuilds the table from the manifest, enabling read/write on every kit FBX first.</summary>
         /// <remarks>

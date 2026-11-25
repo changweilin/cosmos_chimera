@@ -67,9 +67,36 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     public sealed class ObjectKitTable : ScriptableObject
     {
+        /// <summary>Resources name of the generated table.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const string ResourceName = "ObjectKitTable";
+
+        private static ObjectKitTable _shared;
+        private static bool _sharedLoaded;
+
         [SerializeField] private List<ObjectKitPart> _parts = new List<ObjectKitPart>();
 
         private Dictionary<long, ObjectKitPart> _index;
+
+        /// <summary>The generated table, or null when the forge kits have not been delivered.</summary>
+        /// <remarks>
+        /// Loaded from Resources rather than injected: the static builders that need it (NpcMeshes) are reached from
+        /// six composition paths (populace, trainers, beginner quest, trials, main-world NPCs, editor captures).
+        /// Pre: main thread. Post: the same instance on every call. Side effects: loads the asset on first call.
+        /// </remarks>
+        public static ObjectKitTable Shared
+        {
+            get
+            {
+                if (!_sharedLoaded)
+                {
+                    _shared = Resources.Load<ObjectKitTable>(ResourceName);
+                    _sharedLoaded = true;
+                }
+
+                return _shared;
+            }
+        }
 
         /// <summary>Every delivered part.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>

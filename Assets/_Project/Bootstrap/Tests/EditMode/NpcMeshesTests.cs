@@ -466,7 +466,12 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 NpcSpec plain = Spec(NpcRace.Human, NpcRole.None, ArchEra.Primal, seed: seed);
                 NpcSpec family = WithHeritage(plain, NpcHeritage.Pure.WithCulture(ArchRegion.Crystal, ArchEra.Future, 0.6f), seed);
-                plainLit += Build(plain).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
+                // A carried object may be an anachronism (everyday-objects.md#時代錯置: a rune console in a primal
+                // village); this test is about garments, so those residents only count for the family side.
+                bool carriesLight = false;
+                foreach (ObjectFunction fn in NpcMeshes.CarriedObjects(plain, ObjectKitTable.Shared))
+                    carriesLight |= NpcMeshes.CarriedLook(plain, fn).Anachronism != Anachronism.None;
+                if (!carriesLight) plainLit += Build(plain).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
                 lit += Build(family).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
             }
 

@@ -154,6 +154,30 @@ namespace Cosmimera.Bootstrap.Demo
             var col = new List<Color>();
             var body = new List<int>();
             var glow = new List<int>();
+            Assemble(spec, kit, pos, nrm, col, body, glow);
+
+            mesh = new Mesh { name = "Object_" + spec.Function };
+            if (pos.Count > 65535) mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(pos);
+            mesh.SetNormals(nrm);
+            mesh.SetColors(col);
+            mesh.subMeshCount = 2;
+            mesh.SetTriangles(body, BodySubmesh);
+            mesh.SetTriangles(glow, GlowSubmesh);
+            mesh.RecalculateBounds();
+            return true;
+        }
+
+        /// <summary>Appends the assembled object to caller-owned buffers (same geometry and colours as TryBuild).</summary>
+        /// <remarks>
+        /// Pre: CanBuild(spec, kit); buffers non-null, nrm may be null; body and glow index into pos.
+        /// Post: pos/col (and nrm) grow by the same count; triangle indices are offset by pos.Count at entry.
+        /// Side effects: appends to the buffers.
+        /// </remarks>
+        internal static void Assemble(ObjectLookSpec spec, ObjectKitTable kit, List<Vector3> pos, List<Vector3> nrm,
+            List<Color> col, List<int> body, List<int> glow)
+        {
+            Contract.Requires(CanBuild(spec, kit), "kit must hold the spec's FormEra delivery");
             var srcPos = new List<Vector3>();
             var srcNrm = new List<Vector3>();
             var srcCol = new List<Color>();
@@ -176,7 +200,7 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = 0; i < srcPos.Count; i++)
                 {
                     pos.Add(m.MultiplyPoint3x4(srcPos[i]));
-                    nrm.Add(i < srcNrm.Count ? n.MultiplyVector(srcNrm[i]).normalized : Vector3.up);
+                    nrm?.Add(i < srcNrm.Count ? n.MultiplyVector(srcNrm[i]).normalized : Vector3.up);
                 }
 
                 // Vertices shared between submeshes take the colour of the last submesh that owns them; the forge
@@ -199,17 +223,6 @@ namespace Cosmimera.Bootstrap.Demo
 
                 col.AddRange(vertexCol);
             }
-
-            mesh = new Mesh { name = "Object_" + spec.Function };
-            if (pos.Count > 65535) mesh.indexFormat = IndexFormat.UInt32;
-            mesh.SetVertices(pos);
-            mesh.SetNormals(nrm);
-            mesh.SetColors(col);
-            mesh.subMeshCount = 2;
-            mesh.SetTriangles(body, BodySubmesh);
-            mesh.SetTriangles(glow, GlowSubmesh);
-            mesh.RecalculateBounds();
-            return true;
         }
 
         private readonly struct ObjectColours

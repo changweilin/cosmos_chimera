@@ -6,7 +6,7 @@ NPC 職業道具、聚落擺設與地城擺設，由 seed 程序化組合。差�
 ## 範圍
 | 用途 | 呈現 | 旗標 |
 |---|---|---|
-| NPC 職業道具 | 取代 `NpcMeshes` 現行的職業道具；依職業從 `ObjectCatalog.CarriedBy` 抽 1–2 件，手持或背掛 | `Carried` |
+| NPC 職業道具 | 取代 `NpcMeshes` 現行的職業道具；依職業從 `ObjectCatalog.CarriedBy` 抽 1–2 件（只抽 8 個時代都已交付的功能；一件都沒有時保留舊道具）。手空的職業（農夫、礦工、工匠、商人、小孩）第一件拿在右手，長柄工具立地；其他柄具斜背、其他小件掛腰；容器扛在右肩（縮為 0.6 倍）。依身高 ÷ 1.72 m 縮放 | `Carried` |
 | 聚落擺設 | 戶外擺設點（見〈擺設點〉）；建築目前沒有室內 | `Scene` |
 | 地城與遺跡擺設 | 併入 `DungeonDressing.Props`：牆腳物件改從 `ObjectCatalog.StockFor(Dungeon)` 抽，風格取 `DungeonCulture` | `Dungeon` |
 

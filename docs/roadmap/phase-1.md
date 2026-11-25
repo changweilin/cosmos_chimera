@@ -23,7 +23,7 @@
 | P1-16 | 匯入美術模型與貼圖取代程序網格（第 6 項；`design/art-asset-pipeline.md`，3D 工具選型已移交其他專案） | 待定 | 人工 | 逐類資產驗收 | ⬜ |
 | P1-17 | 程序化器物外觀（`design/gear-looks.md`）：a 規則層 `GearLooks.Sample`；b 背包逐件實例＋外觀 seed 存檔遷移；c 佔位網格（NPC 穿戴、紙娃娃、虛擬大手、場景擺設）；d 格擋護盾特徵與宙獸飾品掛飾；e 手工部件庫（隨 P1-16） | OPUS | SOL | a 同 seed 同結果且各軸可辨的 EditMode 測試；c 起截圖驗收 | 🟦 |
 | P1-18 | 程序化地形與場景物件打磨：岩石造型擴充、樹種擴充、懸崖岩面、河床（卵石、沙洲、濕岸）。已做：樹種（樺、柳、松、棕櫚）、岩石造型（岩堆、板岩片、砂岩層、卵石堆、溶溝），河床（`../design/planet-world.md#河床`）、懸崖岩面（`#懸崖`） | Claude Opus | 人工 | 同 seed 同結果；測試台截圖由使用者挑選 | 🟨 |
-| P1-19 | 程序化生活器物（`design/everyday-objects.md`、ADR-0016）：a 規則層 `ObjectLooks.Sample`＋105 個功能槽目錄（已完成）；b forge 部件產生器先導：鋤、鎚、十字鎬、通訊器、遊戲機、時計、桶、罐、木箱 × 8 時代（已交付，待挑截圖）；c 執行期組裝與共用卡通材質（`ObjectKitTable`＋`ObjectMeshes`，已接線，待挑截圖 `Logs/objects-runtime-*.png`）；d NPC 職業道具取代 `NpcMeshes` 道具；e 聚落擺設點佈點；f `DungeonDressing.Props` 併入；g P3-17 載具與野外機械改用本系統外觀 | OPUS | SOL | a 同 seed 同結果、範圍與時代錯置不變式的 EditMode 測試＋快照；b 起截圖驗收 | 🟦 |
+| P1-19 | 程序化生活器物（`design/everyday-objects.md`、ADR-0016）：a 規則層 `ObjectLooks.Sample`＋105 個功能槽目錄（已完成）；b forge 部件產生器先導：鋤、鎚、十字鎬、通訊器、遊戲機、時計、桶、罐、木箱 × 8 時代（已交付，待挑截圖）；c 執行期組裝與共用卡通材質（`ObjectKitTable`＋`ObjectMeshes`，已接線，待挑截圖 `Logs/objects-runtime-*.png`）；d NPC 職業道具取代 `NpcMeshes` 道具（已接線：先導 9 件已交付者，其餘職業仍用舊道具；待挑截圖 `Logs/npc-roles-*.png`）；e 聚落擺設點佈點；f `DungeonDressing.Props` 併入；g P3-17 載具與野外機械改用本系統外觀 | OPUS | SOL | a 同 seed 同結果、範圍與時代錯置不變式的 EditMode 測試＋快照；b 起截圖驗收 | 🟦 |
 
 ## 未收尾紀錄
 [log/phase-1.md](log/phase-1.md)（partial／blocked 才寫；舊紀錄為封存）。
