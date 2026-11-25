@@ -544,7 +544,7 @@ namespace Cosmimera.Bootstrap.Demo
             float r = g.ArenaRadiusM;
             float2 c = g.ArenaCenterLocal;
             float2 gate = c + g.ArenaGateAxis * r;
-            float gap = RoomDungeonGeometry.ArenaGateOuterM + 0.6f;
+            float gap = g.ArenaGateOuterRadiusM + 0.6f;
             int n = math.max(12, (int)math.ceil(2f * math.PI * r / RingStepM));
             float h = PanelTopM + SinkM;
             float topScale = PanelTopHalfM / PanelFootHalfM;

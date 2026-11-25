@@ -135,7 +135,7 @@ namespace Cosmimera.Bootstrap.Demo
             float r = geometry.ArenaRadiusM;
             float2 centre = geometry.ArenaCenterLocal;
             float2 gate = centre + geometry.ArenaGateAxis * r;
-            float gap = RoomDungeonGeometry.ArenaGateOuterM + 0.6f;
+            float gap = geometry.ArenaGateOuterRadiusM + 0.6f;
             int n = math.max(12, (int)math.ceil(2f * math.PI * r / RingStepM));
             for (int i = 0; i < n; i += 2)
             {

@@ -313,8 +313,9 @@ namespace Cosmimera.Bootstrap.Demo
                 : PlanetLook.CreatureMaterial(_trial.SealShader, TrialSealColor, 0.05f);
             _trial.Owned.Add(mat);
             RoomDungeonGeometry g = _trial.Geometry;
-            _trial.ArenaSeal = BuildSeal("ArenaSeal", g.ArenaGate, RoomDungeonGeometry.ArenaGateOuterM, mat, parent);
-            if (_trial.Maze)
+            _trial.ArenaSeal = BuildSeal("ArenaSeal", g.ArenaGate, g.ArenaGateOuterRadiusM, mat, parent);
+            // A crater's one opening is both doors: the arena seal plays the outer door (SyncTrialSeals).
+            if (_trial.Maze && !g.Dungeon.IsCrater)
             {
                 _trial.OuterSeal = BuildSeal("OuterSeal", g.OuterGate, _surface.MazeOuterSealM, mat, parent);
             }
@@ -354,7 +355,15 @@ namespace Cosmimera.Bootstrap.Demo
         private void SyncTrialSeals()
         {
             bool arena = _trial.Progress.ArenaSealed;
-            if (_trial.Maze)
+            if (_trial.Maze && _trial.Geometry.Dungeon.IsCrater)
+            {
+                // REQ: planet-world.md#進階地形地城 (Q-W53 ④A) — the rim's opening stays sealed until the master leads the
+                // player in; the guard waits just inside it, so nothing else is sealed.
+                arena = _trial.Progress.Step == TrialStep.NotStarted;
+                _surface.MazeSealed = arena;
+                _surface.MazeOuterSealed = false;
+            }
+            else if (_trial.Maze)
             {
                 _surface.MazeSealed = arena;
                 // REQ: planet-world.md#進階地形地城 — the outer door stays sealed until the master leads the player in.

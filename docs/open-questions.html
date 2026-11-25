@@ -79,17 +79,6 @@
 <section>
 <h2>地形試煉與進階地城</h2>
 <div class="cards">
-<article id="Q-W53">
-  <header><a class="id" href="#Q-W53">Q-W53</a><span class="tag">planet-world.md#進階地形地城</span><span class="tag">火山口</span><span class="tag">LandmarkPlanner</span></header>
-  <p><span class="label">問題</span>已定：<b>火山不建迷宮，改為奇觀四周一圈 C 字形火山口緣（留一個開口），口內是 BOSS 競技場</b>（已寫入 planet-world.md）。實作會沿用現有迷宮中央的「競技場環牆＋一道閘門」（<code>WallRing</code>），只是不再長房間。還需決定：<br>
-  ① <b>適用尺寸</b>：A 所有尺寸的火山（外觀與流程一致）；B 只有衛星級，行星／超巨星仍是迷宮。<br>
-  ② <b>其他地表迷宮</b>（雨林、冰棚、迷宮型在非熔岩星放得下）：A 維持迷宮；B 也改成 C 字形坑。<br>
-  ③ <b>口緣外半徑</b>（決定選址保留圈；實測熔岩衛星每 400 個候選位置：60 m＝8–18、80 m＝1–8 可放）：A 約 50 m（口內可戰半徑約 35 m）；B 約 60 m；C 約 80 m（較寬但常放不下）。<br>
-  ④ <b>試煉步驟</b>：A 沿用：開口在與試煉主對話前封住，守關菁英守在開口內側，擊倒後進口內最終戰；B 不要守關菁英，對話後直接口內最終戰。<br>
-  ⑤ <b>口緣做法</b>：A 環牆（沿用地城牆與牆面裝飾，換火山岩外觀；一定擋得住）；B 地形隆起的火山口緣（高度場，較自然，但坡度可能被翻越）。</p>
-  <p><span class="label">影響項目</span><code>WorldGen/LandmarkPlanner</code>（GeneratorVersion 與快照）、<code>RoomDungeonPlanner</code>／<code>RoomDungeonGeometry</code>、<code>RunSession.PrepareSurfaceMaze</code>／試煉步驟、地城擺設、PlayMode <code>RunSessionTrialTests.A_surface_maze_trial…</code>。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（建議 ①A ②A ③A ④A ⑤A）</p>
-</article>
 </div>
 </section>
 
@@ -138,7 +127,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-W53':[R('size','① 適用尺寸',['A 所有尺寸的火山','B 只有衛星級']),R('others','② 其他地表迷宮',['A 維持迷宮','B 也改 C 字形坑']),R('radius','③ 口緣外半徑',['A 約 50 m','B 約 60 m','C 約 80 m']),R('steps','④ 試煉步驟',['A 沿用（封口、守關菁英守開口）','B 不要守關菁英']),R('rim','⑤ 口緣做法',['A 環牆','B 地形隆起'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

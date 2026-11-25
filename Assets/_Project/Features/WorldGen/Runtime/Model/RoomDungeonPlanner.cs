@@ -22,7 +22,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 2;
 
         /// <summary>Hand-made variants per module slot (shape or special role).</summary>
         /// <remarks>Pre: none. Post: constant &gt;= 1. Side effects: none.</remarks>
@@ -155,7 +155,7 @@ namespace Cosmimera.WorldGen
             }
 
             // The indoor generator lays every terrain on the indoor grid; the four surface mazes get their own styles
-            // only through GenerateSurfaceMaze (room-dungeon-v1.txt pins all ten terrains on this grid).
+            // only through GenerateSurfaceMaze (room-dungeon-v2.txt pins all ten terrains on this grid).
             RoomGridStyle style = spec.Form == AdvancedDungeonForm.Rooms ? AdvancedTerrains.GridStyle(spec) : AdvancedTerrains.IndoorGridStyle;
             return Finish(spec, style, ref rng, cell, width, height, xs, ys, doors, roles,
                 eliteAffixIds, 0, guard, boss, 0, 0);
@@ -199,16 +199,35 @@ namespace Cosmimera.WorldGen
             return side;
         }
 
+        /// <summary>Centre-line radius (m) of a crater's rim (Q-W53 ③: about 50 m to the rim's outer foot).</summary>
+        /// <remarks>Pre: none. Post: constant; + RoomDungeonGeometry.WallHalfWidthM == 50. Side effects: none.</remarks>
+        public const float CraterRimRadiusM = 46.5f;
+
+        /// <summary>Largest wonder footprint (m) a crater holds with room to fight round it.</summary>
+        /// <remarks>Pre: none. Post: ≤ RoomDungeonGeometry.ArenaRadiusM − 10 of any crater. Side effects: none.</remarks>
+        public const float CraterMaxWonderM = 24f;
+
+        // A crater lays a 5 × 5 grid over the rim's diameter: the 3 × 3 plaza (k = 1) and one guard cell at its edge.
+        private const int CraterSide = 5;
+
         /// <summary>Half the edge length (m) of the surface maze square, known before the room count is drawn.</summary>
         /// <remarks>
         /// Pre: spec is a SurfaceMaze terrain appearing on size; wonderFootprintM finite and ≥ 0.
         /// Post: == 0.5 × cell × SurfaceMazeSide(size, PlazaHalfCells(cell, wonderFootprintM)): the maze square of
-        ///       GenerateSurfaceMaze with that footprint has exactly this half edge. Side effects: none.
+        ///       GenerateSurfaceMaze with that footprint has exactly this half edge; CraterRimRadiusM for a crater
+        ///       (AdvancedTerrains.IsCrater). Side effects: none.
         /// </remarks>
         public static float SurfaceMazeHalfExtentM(in AdvancedTerrainSpec spec, PlanetSize size, float wonderFootprintM)
         {
             Contract.Requires(spec.Form == AdvancedDungeonForm.SurfaceMaze, "terrain is not a surface maze");
             Contract.Requires(AdvancedTerrains.AppearsOn(spec, size), "terrain does not appear on this planet size");
+            if (AdvancedTerrains.IsCrater(spec))
+            {
+                Contract.Requires(!float.IsNaN(wonderFootprintM) && !float.IsInfinity(wonderFootprintM) && wonderFootprintM >= 0f,
+                    "footprint must be >= 0");
+                return CraterRimRadiusM;
+            }
+
             float cell = AdvancedTerrains.GridStyle(spec).CellSizeM;
             return 0.5f * cell * SurfaceMazeSide(size, PlazaHalfCells(cell, wonderFootprintM));
         }
@@ -225,7 +244,8 @@ namespace Cosmimera.WorldGen
         /// Post: room 0 is the Boss plaza covering the (2k+1)² centre block, k == PlazaHalfCells(cell, footprint); its only
         ///       door leads to GuardRoom == 1; every room reachable; EntranceRoom sits on the grid edge with EntranceSide
         ///       pointing off the grid; other dead ends are Treasure; Width == Height == SurfaceMazeSide(size, k); room
-        ///       count ≥ BaseRoomCount(size). Same inputs → same maze.
+        ///       count ≥ BaseRoomCount(size). A crater terrain (AdvancedTerrains.IsCrater) instead returns GenerateCrater's
+        ///       result (footprint ≤ CraterMaxWonderM). Same inputs → same maze.
         /// Side effects: allocates.
         /// </remarks>
         public static RoomDungeon GenerateSurfaceMaze(ulong seed, string terrainId, PlanetSize size,
@@ -239,6 +259,11 @@ namespace Cosmimera.WorldGen
             foreach (string a in eliteAffixIds)
             {
                 Contract.Requires(!string.IsNullOrEmpty(a) && seen.Add(a), "elite affixes must be non-empty and distinct");
+            }
+
+            if (AdvancedTerrains.IsCrater(spec))
+            {
+                return GenerateCrater(seed, spec, eliteAffixIds, wonderFootprintM);
             }
 
             RoomGridStyle style = AdvancedTerrains.GridStyle(spec);
@@ -337,6 +362,47 @@ namespace Cosmimera.WorldGen
                 entranceSide);
         }
 
+        // REQ: planet-world.md#進階地形地城 (Q-W53) — a crater: the plaza (room 0, k = 1) fills the centre of a 5 × 5 grid
+        // spanning the rim; the guard cell (room 1) sits at one edge, and its outer side is the rim's only opening, so it
+        // is also the entrance. Same stream as the maze it replaces; the opening side is its only draw before Finish.
+        private static RoomDungeon GenerateCrater(ulong seed, in AdvancedTerrainSpec spec, IReadOnlyList<string> eliteAffixIds,
+            float wonderFootprintM)
+        {
+            Contract.Requires(!float.IsNaN(wonderFootprintM) && !float.IsInfinity(wonderFootprintM) &&
+                wonderFootprintM >= 0f && wonderFootprintM <= CraterMaxWonderM, "footprint must be 0..CraterMaxWonderM");
+            RoomGridStyle volcano = AdvancedTerrains.GridStyle(spec);
+            var style = new RoomGridStyle(2f * CraterRimRadiusM / CraterSide, volcano.DoorInnerM, 0, 0, false);
+            var rng = new Pcg32(seed, SurfaceStreamBase + (ulong)AdvancedTerrains.IndexOf(spec.Id));
+            int c = CraterSide / 2;
+            var cell = new int[CraterSide * CraterSide];
+            for (int i = 0; i < cell.Length; i++)
+            {
+                cell[i] = -1;
+            }
+
+            var xs = new List<int>(2);
+            var ys = new List<int>(2);
+            var doors = new List<int>(2);
+            var parent = new List<int>(2);
+            var depth = new List<int>(2);
+            AddRoom(cell, CraterSide, xs, ys, doors, parent, depth, c, c, -1, 0);
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    cell[(c + dy) * CraterSide + c + dx] = 0;
+                }
+            }
+
+            int opening = Sides[rng.NextUInt(4)];
+            doors[0] = opening;
+            AddRoom(cell, CraterSide, xs, ys, doors, parent, depth, c + RoomDungeon.DeltaX(opening) * 2,
+                c + RoomDungeon.DeltaY(opening) * 2, 0, RoomDungeon.Opposite(opening));
+            var roles = new[] { DungeonRoomRole.Boss, DungeonRoomRole.Guard };
+            return Finish(spec, style, ref rng, cell, CraterSide, CraterSide, xs, ys, doors, roles, eliteAffixIds, 1, 1, 0, 1,
+                opening, true);
+        }
+
         // Deepest room on the grid edge (ties: lowest index), excluding the plaza and the guard; −1 when none yet.
         private static int DeepestEdgeRoom(List<int> xs, List<int> ys, List<int> depth, int side)
         {
@@ -357,7 +423,8 @@ namespace Cosmimera.WorldGen
         // indoor order, so indoor dungeons are unchanged by the surface-maze generator.
         private static RoomDungeon Finish(in AdvancedTerrainSpec spec, RoomGridStyle style, ref Pcg32 rng, int[] cell,
             int width, int height, List<int> xs, List<int> ys, List<int> doors, DungeonRoomRole[] roles,
-            IReadOnlyList<string> eliteAffixIds, int entrance, int guard, int boss, int bossHalfCells, int entranceSide)
+            IReadOnlyList<string> eliteAffixIds, int entrance, int guard, int boss, int bossHalfCells, int entranceSide,
+            bool crater = false)
         {
             int openness = style.OpennessMin + (int)rng.NextUInt((uint)(style.OpennessMax - style.OpennessMin + 1));
             for (int y = 0; y < height; y++)
@@ -412,7 +479,7 @@ namespace Cosmimera.WorldGen
             }
 
             return new RoomDungeon(spec.Id, width, height, rooms, cell, entrance, guard, boss, style, bossHalfCells,
-                entranceSide);
+                entranceSide, crater);
         }
 
         /// <summary>Digest of everything a dungeon decides (snapshot tests and cross-host checks).</summary>
@@ -426,7 +493,7 @@ namespace Cosmimera.WorldGen
             Mix(ref h, dungeon.Height);
             Mix(ref h, dungeon.GuardRoom);
             Mix(ref h, dungeon.BossRoom);
-            // Surface mazes only, so indoor hashes (pinned by room-dungeon-v1.txt) are unchanged.
+            // Surface mazes only, so indoor hashes (pinned by room-dungeon-v2.txt) are unchanged.
             if (dungeon.BossHalfCells > 0)
             {
                 Mix(ref h, dungeon.BossHalfCells);

@@ -204,9 +204,9 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
-        public void Snapshot_matches_generator_version_1()
+        public void Snapshot_matches_generator_version_2()
         {
-            Assert.That(RoomDungeonPlanner.GeneratorVersion, Is.EqualTo(1), "bump the snapshot file with the version");
+            Assert.That(RoomDungeonPlanner.GeneratorVersion, Is.EqualTo(2), "bump the snapshot file with the version");
             var actualLines = new List<string>();
             foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
             {
@@ -218,10 +218,10 @@ namespace Cosmimera.WorldGen.Tests
                 }
             }
 
-            string snapPath = Path.Combine(Application.dataPath, "_Project/Features/WorldGen/Tests/Snapshots/room-dungeon-v1.txt");
+            string snapPath = Path.Combine(Application.dataPath, "_Project/Features/WorldGen/Tests/Snapshots/room-dungeon-v2.txt");
             if (!File.Exists(snapPath))
             {
-                string dump = Path.Combine(Application.dataPath, "../Logs/room-dungeon-v1.actual.txt");
+                string dump = Path.Combine(Application.dataPath, "../Logs/room-dungeon-v2.actual.txt");
                 Directory.CreateDirectory(Path.GetDirectoryName(dump));
                 File.WriteAllLines(dump, actualLines);
                 Assert.Fail($"snapshot missing; actual written to {dump}");

@@ -190,7 +190,7 @@ namespace Cosmimera.Bootstrap.Tests
         // REQ: planet-world.md#進階地形地城 (Q-W45) — the same trial on the planet surface: the maze stands around the
         // entrance wonder, its outer door opens when the master is talked to, the final battle is fought round the wonder.
         [UnityTest]
-        public IEnumerator A_surface_maze_trial_runs_round_the_wonder_without_leaving_the_planet()
+        public IEnumerator A_volcano_crater_trial_runs_round_the_wonder_without_leaving_the_planet()
         {
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
@@ -214,7 +214,7 @@ namespace Cosmimera.Bootstrap.Tests
                 }
             }
 
-            // Fire / earth moon: its entrance is the volcano (surface maze) or the mine (rooms).
+            // Fire / earth moon: its entrance is the volcano (a crater rim on the surface, Q-W53) or the mine (rooms).
             party.RemoveAll(c => c.Stage != CreatureStage.Adult);
             CreatureStage stage = CreatureStage.Adolescent;
             float radius = DemoGame.RadiusFor(BossDraw.SizeFor(stage));
@@ -245,8 +245,9 @@ namespace Cosmimera.Bootstrap.Tests
                 }
             }
 
-            Assert.That(s, Is.Not.Null, "a lava moon in seeds 11..40 opens a surface-maze trial");
+            Assert.That(s, Is.Not.Null, "a lava moon in seeds 11..40 opens a surface trial");
             Assert.That(s.TrialTerrainForTests, Is.EqualTo("volcano"));
+            Assert.That(s.TrialGeometryForTests.Dungeon.IsCrater, Is.True, "the volcano is a crater, not a maze");
             yield return WaitUntil(() => s.StartedForTests, 60f, "landing");
             s.SuspendCameraForTests();
             RoomDungeonGeometry g = s.TrialGeometryForTests;
@@ -275,8 +276,8 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.TrialStepForTests, Is.EqualTo(TrialStep.Guided));
             Assert.That(s.TrialInsideForTests, Is.False, "no scene swap for a surface maze");
             Assert.That(s.SurfaceTerrainActiveForTests, Is.True);
-            Assert.That(s.SurfaceBlockedForTests(g.OuterGate, 0.5f), Is.False, "outer door open");
-            Assert.That(s.SurfaceBlockedForTests(g.ArenaGate, 0.5f), Is.True, "arena still sealed");
+            // REQ: planet-world.md#進階地形地城 (Q-W53 ④A) — one opening; the guard waits just inside it, nothing else is sealed.
+            Assert.That(s.SurfaceBlockedForTests(g.OuterGate, 0.5f), Is.False, "the opening is open");
 
             // --- Guard elite, then the arena round the wonder ------------------------------------------------
             foreach (int id in s.TrialInteriorUnitsForTests)
