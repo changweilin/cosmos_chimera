@@ -600,6 +600,7 @@ namespace Cosmimera.Bootstrap.Demo
             posed = rig;
             Mark(body, glow, false);
             Flesh(body, glow, spec, traits, rig, look);
+            Ride(body, glow, RideHead);
             Head(body, glow, spec, traits, rig, look, ref rng);
             Mark(body, glow, true);
             Ride(body, glow, RideBody);
@@ -649,6 +650,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Rider tag: a sleeve, cuff or glove of the right arm.</summary>
         internal const byte RideArmRight = 3;
+
+        /// <summary>Rider tag: grown from the head (ears, horns, tusks, beard). The piece keeps its root on the skin of
+        /// whatever head wears it, which may be narrower or deeper than the one it was built on.</summary>
+        internal const byte RideHead = 4;
 
         private static void Ride(Fig body, Fig glow, byte rider)
         {
@@ -1879,9 +1884,27 @@ namespace Cosmimera.Bootstrap.Demo
                     float size = math.lerp(0.8f, 1.4f, hv.NextFloat());
                     (float up, float back, float outward) = style == 0 ? (0.35f, 0.15f, 1.1f) : style == 1 ? (-0.35f, 0.25f, 0.95f) : (0.95f, 0.35f, 0.55f);
                     Ears(b, c, hr, earSide, skin, up * size, back, outward * size, hv.NextUInt(5) == 0 ? 0.6f : 1f);
-                    float len = math.lerp(0.45f, 0.9f, hv.NextFloat()), droop = math.lerp(-0.15f, 0.3f, hv.NextFloat());
-                    b.Tube(c + new float3(0f, -0.1f * hr, 0.85f * hr), c + new float3(0f, (-0.1f - droop) * hr, (0.85f + len) * hr), 0.15f * hr, 0.03f,
-                        skin, Shade(skin, 0.9f), 5);
+                    float len = math.lerp(0.45f, 0.9f, hv.NextFloat()), droop = math.lerp(0.05f, 0.4f, hv.NextFloat());
+                    // A bridge that rises before the tip droops, and a bulb at the end with flared nostrils: a straight
+                    // cone read as a carrot stuck on the face.
+                    float3 bridge = c + new float3(0f, -0.04f, 0.8f) * hr;
+                    float3 tip = c + new float3(0f, -0.1f - droop, 0.85f + len) * hr;
+                    float3 arch = c + new float3(0f, -0.02f + 0.12f * len - 0.3f * droop, 0.85f + 0.55f * len) * hr;
+                    Color nose = Shade(skin, 1.03f), under = Shade(skin, 0.86f);
+                    b.Lock(bridge, arch, tip, c + new float3(0f, -2f, 0f) * hr, 0.13f * hr, 0.15f * hr, nose, under, 5, 7, 0.45f);
+                    float3 along = math.normalize(tip - arch);
+                    b.Ball(tip - along * (0.05f * hr), new float3(0.1f, 0.085f, 0.1f) * hr, Shade(skin, 0.97f), 7, 5);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        b.Ball(tip - along * (0.1f * hr) + new float3(s * 0.065f, -0.04f, 0f) * hr, new float3(0.045f, 0.04f, 0.05f) * hr, under, 5, 3);
+                    }
+
+                    if (hv.NextUInt(3) == 0)
+                    {
+                        // A wart on the bridge or the bulb.
+                        float3 at = math.lerp(arch, tip, hv.NextFloat()) + new float3(hv.NextUInt(2) == 0 ? -0.07f : 0.07f, 0.04f, 0f) * hr;
+                        b.Ball(at, new float3(0.035f, 0.035f, 0.035f) * hr, Shade(skin, 0.8f), 5, 3);
+                    }
                     if (hv.NextUInt(10) < 3)
                     {
                         b.Tube(c + new float3(0.15f, -0.48f, hs.Front(0.15f, -0.48f) - 0.02f) * hr, c + new float3(0.16f, -0.32f, hs.Front(0.16f, -0.32f) + 0.02f) * hr, 0.05f * hr, 0.01f * hr, look.Bone,
@@ -1900,10 +1923,8 @@ namespace Cosmimera.Bootstrap.Demo
                     int broken = hv.NextUInt(5) == 0 ? (hv.NextUInt(2) == 0 ? -1 : 1) : 0;
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        float l = len * (broken == s ? 0.45f : 1f);
-                        b.Tube(c + new float3(s * 0.32f * jaw, -0.55f, hs.Front(0.32f * jaw, -0.55f) - 0.04f) * hr,
-                            c + new float3(s * (0.34f * jaw + splay), -0.55f + l, hs.Front(0.32f * jaw, -0.55f) + 0.04f) * hr,
-                            0.08f * hr, broken == s ? 0.05f * hr : 0.02f, look.Bone, look.Bone, 5);
+                        Tusk(b, c + new float3(s * 0.32f * jaw, -0.55f, hs.Front(0.32f * jaw, -0.55f) - 0.04f) * hr, s, len, splay, 0.08f * hr, hr,
+                            look.Bone, broken == s);
                     }
 
                     if (hv.NextUInt(5) < 3)
@@ -2154,11 +2175,10 @@ namespace Cosmimera.Bootstrap.Demo
                     Ears(b, c, hr, earSide, skin, math.lerp(0.15f, 0.6f, hv.NextFloat()) * ear, 0.4f, 0.1f);
                     eye = Pick(VampireEyes, ref hv);
                     lit = true;
-                    float fang = math.lerp(0.12f, 0.22f, hv.NextFloat());
+                    float fang = math.lerp(0.09f, 0.16f, hv.NextFloat());
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        b.Tube(c + new float3(s * 0.14f, -0.42f, hs.Front(0.14f, -0.42f) - 0.02f) * hr, c + new float3(s * 0.14f, -0.42f - fang, hs.Front(0.14f, -0.42f) - 0.02f) * hr,
-                            0.035f * hr, 0.005f, Color.white, Color.white, 4);
+                        Fang(b, c + new float3(s * 0.14f, -0.39f, hs.Front(0.14f, -0.39f) - 0.03f) * hr, c, fang * hr, 0.04f * hr);
                     }
 
                     break;
@@ -2327,7 +2347,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (look.Beard)
             {
-                Beard(b, c, hr, look);
+                Beard(b, c, hr, look, spec.Seed);
             }
         }
 
@@ -2527,16 +2547,16 @@ namespace Cosmimera.Bootstrap.Demo
                     case NpcRace.Orc when own != NpcRace.Orc && own != NpcRace.Avian && own != NpcRace.Lizardfolk && own != NpcRace.Dragonkin && own != NpcRace.Werewolf:
                         for (int s = -1; s <= 1; s += 2)
                         {
-                            float3 at = c + new float3(s * 0.3f, -0.55f, skull.Front(0.3f, -0.55f) + 0.04f) * hr;
-                            b.Tube(at, at + new float3(s * 0.02f, 0.22f * k, 0.04f) * hr, 0.06f * k * hr, 0.015f, Hex(0xE8E2D0), Hex(0xE8E2D0), 5);
+                            float3 at = c + new float3(s * 0.3f, -0.55f, skull.Front(0.3f, -0.55f) - 0.02f) * hr;
+                            Tusk(b, at, s, 0.22f * k, 0.02f, 0.06f * k * hr, hr, Hex(0xE8E2D0), false);
                         }
 
                         break;
                     case NpcRace.Vampire when own != NpcRace.Vampire && own != NpcRace.Avian:
                         for (int s = -1; s <= 1; s += 2)
                         {
-                            float3 at = c + new float3(s * 0.13f, -0.42f, skull.Front(0.13f, -0.42f) + 0.02f) * hr;
-                            b.Tube(at, at - new float3(0f, 0.13f * k, 0f) * hr, 0.03f * hr, 0.005f, Color.white, Color.white, 4);
+                            float3 at = c + new float3(s * 0.13f, -0.42f, skull.Front(0.13f, -0.42f) - 0.01f) * hr;
+                            Fang(b, at, c, 0.13f * k * hr, 0.032f * hr);
                         }
 
                         break;
@@ -3001,17 +3021,38 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // 0 full, 1 close-trimmed, 2 goatee, 3 forked, 4 braided, 5 moustache.
-        private static void Beard(Fig b, float3 c, float hr, in Look look)
+        // A smooth loft read as a bib strapped to the chin. The mass stays, and on it hang clumps of three tones at
+        // uneven lengths (a ragged hem), sideburns tie it to the temples, and the moustache sweeps out from the
+        // philtrum in two locks, a quarter of them curled up at the ends.
+        private static void Beard(Fig b, float3 c, float hr, in Look look, ulong seed)
         {
-            Color hair = look.Hair, deep = Shade(look.Hair, 0.88f);
+            Color hair = look.Hair, deep = Shade(look.Hair, 0.86f), lit = Retint(look.Hair, 0f, 0.92f, 0.07f);
+            Color[] tones = { hair, deep, lit };
+            // Its own stream: how the clumps fall must not move any other draw of the same seed.
+            var bv = new Pcg32(Salt ^ seed, 0x42454152ul);
             float len = look.BeardLength;
             int style = look.BeardStyle;
-            if (style == 2 || style == 5 || style >= 3 && len < 1.2f)
+            // Every style wears one: with the mass starting below the lips, the moustache is what closes a full beard
+            // over the mouth without hiding it.
             {
-                // Moustache: two drooping strokes under the nose.
+                bool curl = bv.NextUInt(4) == 0;
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    b.Tube(c + new float3(s * 0.04f, -0.3f, 0.95f) * hr, c + new float3(s * 0.32f, -0.48f, 0.82f) * hr, 0.09f * hr, 0.04f * hr, hair, deep, 5);
+                    float3 from = c + new float3(s * 0.03f, -0.3f, 0.97f) * hr;
+                    float3 mid = c + new float3(s * 0.22f, -0.36f, 0.93f) * hr;
+                    float3 end = curl ? c + new float3(s * 0.42f, -0.3f, 0.78f) * hr : c + new float3(s * 0.34f, -0.52f, 0.82f) * hr;
+                    b.Lock(from, mid, end, c, 0.1f * hr, 0.05f * hr, hair, deep, 5, 6, 0.3f);
+                }
+            }
+
+            if (style == 0 || style == 1 || style == 3 || style == 4)
+            {
+                // Sideburns from in front of the ear down the jaw, where the beard's mass begins.
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float3 top = c + new float3(s * 0.8f, 0.05f, 0.18f) * hr;
+                    float3 jaw = c + new float3(s * 0.66f, -0.35f, 0.42f) * hr;
+                    b.Lock(top, (top + jaw) * 0.5f + new float3(s * 0.04f, 0f, 0f) * hr, jaw, c, 0.16f * hr, 0.06f * hr, deep, hair, 4, 6, 0.8f);
                 }
             }
 
@@ -3020,13 +3061,17 @@ namespace Cosmimera.Bootstrap.Demo
                 case 1:
                     b.Loft(new[]
                     {
-                        new Ring(c + new float3(0f, -0.25f * hr, 0.45f * hr), 0.74f * hr, 0.56f * hr, hair),
-                        new Ring(c + new float3(0f, -0.7f * hr, 0.5f * hr), 0.62f * hr, 0.5f * hr, deep),
+                        new Ring(c + new float3(0f, -0.48f * hr, 0.42f * hr), 0.72f * hr, 0.54f * hr, hair),
+                        new Ring(c + new float3(0f, -0.74f * hr, 0.5f * hr), 0.62f * hr, 0.5f * hr, deep),
                         new Ring(c + new float3(0f, -0.98f * hr, 0.58f * hr), 0.28f * hr, 0.25f * hr, deep),
-                    }, 7, false, true);
+                    }, 10, false, true);
+                    // A few short tufts under the chin break the trimmed outline.
+                    Fringe(b, c + new float3(0f, -0.82f, 0.56f) * hr, 0.45f * hr, 0.38f * hr, 5, 0.12f * hr, 0.06f * hr, hr, tones, ref bv);
                     break;
                 case 2:
-                    b.Ball(c + new float3(0f, -0.88f, 0.72f) * hr, new float3(0.2f, 0.28f + 0.1f * len, 0.16f) * hr, hair, 6, 4);
+                    b.Ball(c + new float3(0f, -0.88f, 0.72f) * hr, new float3(0.2f, 0.28f + 0.1f * len, 0.16f) * hr, hair, 7, 5);
+                    Fringe(b, c + new float3(0f, -1f - 0.08f * len, 0.74f) * hr, 0.12f * hr, 0.1f * hr, 3, (0.15f + 0.1f * len) * hr, 0.06f * hr, hr,
+                        tones, ref bv);
                     break;
                 case 5:
                     break;
@@ -3035,33 +3080,114 @@ namespace Cosmimera.Bootstrap.Demo
                     float body = style == 0 ? len : math.min(len, 0.7f);
                     b.Loft(new[]
                     {
-                        new Ring(c + new float3(0f, -0.25f * hr, 0.45f * hr), 0.72f * hr, 0.55f * hr, hair),
-                        new Ring(c + new float3(0f, -0.75f * hr, 0.55f * hr), 0.6f * hr, 0.45f * hr, Shade(hair, 0.93f)),
+                        new Ring(c + new float3(0f, -0.48f * hr, 0.42f * hr), 0.7f * hr, 0.53f * hr, hair),
+                        new Ring(c + new float3(0f, -0.78f * hr, 0.55f * hr), 0.6f * hr, 0.45f * hr, Shade(hair, 0.93f)),
                         new Ring(c + new float3(0f, -(0.75f + body) * hr, 0.6f * hr), style == 0 ? 0.12f * hr : 0.4f * hr, style == 0 ? 0.1f * hr : 0.3f * hr,
                             deep),
-                    }, 7, false, true);
+                    }, 10, false, true);
                     float3 from = c + new float3(0f, -(0.75f + body) * hr, 0.6f * hr);
-                    if (style == 3)
+                    float rest = len - body + 0.4f;
+                    if (style == 0)
                     {
+                        // Clumps over the long taper from the jaw down, so the front reads as hair falling, not a cone.
+                        Fringe(b, c + new float3(0f, -0.8f, 0.6f) * hr, 0.5f * hr, 0.4f * hr, 7, (0.4f + 0.6f * body) * hr, 0.12f * hr, hr, tones, ref bv);
+                    }
+                    else if (style == 3)
+                    {
+                        float3 back = from + new float3(0f, 0f, -hr);
                         for (int s = -1; s <= 1; s += 2)
                         {
-                            b.Tube(from + new float3(s * 0.18f * hr, 0f, 0f), from + new float3(s * 0.3f * hr, -(len - body + 0.4f) * hr, 0.1f * hr),
-                                0.16f * hr, 0.05f * hr, deep, deep, 5);
+                            float3 end = from + new float3(s * 0.3f, -rest, 0.1f) * hr;
+                            b.Lock(from + new float3(s * 0.18f, 0.05f, 0f) * hr, from + new float3(s * 0.2f, -0.5f * rest, 0.08f) * hr, end, back,
+                                0.17f * hr, 0.12f * hr, hair, deep, 5, 7, 0.3f);
+                            b.Lock(from + new float3(s * 0.1f, 0f, 0.05f) * hr, from + new float3(s * 0.16f, -0.4f * rest, 0.12f) * hr,
+                                end + new float3(-s * 0.06f, 0.12f, 0.04f) * hr, back, 0.09f * hr, 0.07f * hr, lit, hair, 4, 6);
                         }
+
+                        Fringe(b, from + new float3(0f, 0.25f * hr, 0f), 0.42f * hr, 0.32f * hr, 5, 0.3f * hr, 0.1f * hr, hr, tones, ref bv);
                     }
                     else if (style == 4)
                     {
-                        float3 end = from - new float3(0f, (len - body + 0.5f) * hr, -0.05f * hr);
-                        b.Tube(from, end, 0.2f * hr, 0.1f * hr, deep, deep, 5);
-                        for (int i = 1; i <= 2; i++)
+                        // A plait: alternating lobes down its length, bound by rings of the accent colour.
+                        float plait = len - body + 0.5f;
+                        float3 end = from - new float3(0f, plait * hr, -0.05f * hr);
+                        const int Lobes = 5;
+                        for (int k = 0; k < Lobes; k++)
                         {
-                            b.Hoop(math.lerp(from, end, i / 3f), (0.2f - 0.04f * i) * hr, 0.04f * hr, look.Accent);
+                            float t = (k + 0.5f) / Lobes;
+                            float w = math.lerp(0.2f, 0.1f, t) * hr;
+                            b.Ball(math.lerp(from, end, t) + new float3((k % 2 == 0 ? -0.35f : 0.35f) * w, 0f, 0f),
+                                new float3(w, 0.6f * plait / Lobes * hr, 0.8f * w), k % 2 == 0 ? hair : deep, 6, 4);
                         }
+
+                        b.Lock(end, end - new float3(0f, 0.12f, -0.02f) * hr, end - new float3(0f, 0.25f, -0.03f) * hr, end + new float3(0f, 0f, -hr),
+                            0.1f * hr, 0.08f * hr, hair, lit, 3, 6, 0.5f);
+                        for (int k = 1; k <= 2; k++)
+                        {
+                            b.Hoop(math.lerp(from, end, k / 3f), (0.2f - 0.04f * k) * hr, 0.04f * hr, look.Accent);
+                        }
+
+                        Fringe(b, from + new float3(0f, 0.25f * hr, 0f), 0.42f * hr, 0.32f * hr, 5, 0.28f * hr, 0.1f * hr, hr, tones, ref bv);
                     }
 
                     break;
                 }
             }
+        }
+
+        // `n` clumps hanging from the front half of an elliptical ring (rx, rz around `at`), each `drop` long give or take
+        // a third, in turns of the given tones: the ragged hem of a beard.
+        private static void Fringe(Fig b, float3 at, float rx, float rz, int n, float drop, float width, float hr, Color[] tones, ref Pcg32 rng)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float a = math.lerp(0.15f, 0.85f, (i + 0.5f) / n) * math.PI;
+                float3 dir = new float3(math.cos(a), 0f, math.sin(a));
+                float3 root = at + new float3(dir.x * rx, 0f, dir.z * rz) * 0.92f;
+                float d = drop * math.lerp(0.65f, 1.3f, rng.NextFloat());
+                float3 tip = root + dir * (0.06f * hr) + new float3(0f, -d, 0f);
+                float3 mid = (root + tip) * 0.5f + dir * (0.05f * hr);
+                Color tone = tones[(i + (int)rng.NextUInt(2)) % tones.Length];
+                b.Lock(root, mid, tip, at + new float3(0f, -0.5f * d, 0f), width, 0.5f * width, tone, Shade(tone, 0.9f), 4, 5);
+            }
+        }
+
+        // A tusk grows up out of the lower jaw and curves out and forward past the upper lip, as a boar's does; a straight
+        // cone read as a peg. Ivory yellows toward the root, where two growth rings mark it; a broken one is a short
+        // straight stump, darker at its flat end, without rings (level rings stand off a stump that leans).
+        private static void Tusk(Fig b, float3 root, int side, float len, float splay, float r, float hr, Color ivory, bool broken)
+        {
+            Color old = Color.Lerp(ivory, Hex(0xB89A5C), 0.35f), tipTone = Shade(ivory, 1.06f);
+            float l = len * (broken ? 0.5f : 1f);
+            float3 tip = root + new float3(side * (0.04f + splay), l, 0.1f + 0.1f * len) * hr;
+            float3 bend = root + new float3(side * 0.01f, 0.55f * l, 0.14f + 0.1f * len) * hr;
+            if (broken)
+            {
+                b.Tube(root, tip, r, 0.75f * r, old, Shade(ivory, 0.8f), 6);
+            }
+            else
+            {
+                b.Lock(root, bend, tip, root - new float3(side, 0f, 0f) * hr, r, 0.9f * r, old, tipTone, 6, 7);
+            }
+
+            if (broken)
+            {
+                return;
+            }
+
+            for (int i = 1; i <= 2; i++)
+            {
+                float t = 0.1f * i;
+                b.Hoop(Fig.Bezier(root, bend, tip, t), (1.02f - 0.04f * i) * r, 0.12f * r, Shade(old, 0.82f));
+            }
+        }
+
+        // A fang curves a little back toward the throat and narrows to a point, white at the tip and ivory at the gum.
+        private static void Fang(Fig b, float3 root, float3 head, float len, float r)
+        {
+            float3 tip = root + new float3(0f, -len, -0.15f * len);
+            float3 bend = root + new float3(0f, -0.55f * len, 0.12f * len);
+            b.Lock(root, bend, tip, head, r, 0.8f * r, Hex(0xEDE6D4), Color.white, 4, 6, 0.4f);
         }
 
         // `up` and `back` sweep the tip; `out` splays it: an elf's ear points back and up, a goblin's straight out. A right

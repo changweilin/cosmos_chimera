@@ -71,6 +71,52 @@ namespace Cosmimera.Bootstrap.Demo
         public float Glow { get; }
     }
 
+    /// <summary>One resident's skin marks: soft layers by strength, spots by which of the painted sites show.</summary>
+    /// <remarks>
+    /// REQ: docs/design/npc-uma-looks.md#臉部痕跡. Pre: built by NpcMeshes.FaceMarksOf. Post: immutable; every strength in
+    /// [0, 1] (0 = absent); Moles uses the low <see cref="MoleSites"/> bits, Acne the low <see cref="AcneSites"/> bits,
+    /// each bit one site of the face mark map (NpcFaceMarkMaps). Side effects: none.
+    /// </remarks>
+    internal readonly struct NpcFaceMarks
+    {
+        /// <summary>Mole sites painted on every face mark map.</summary>
+        public const int MoleSites = 12;
+
+        /// <summary>Acne sites painted on every face mark map.</summary>
+        public const int AcneSites = 20;
+
+        public NpcFaceMarks(float blush, float freckles, float bags, float circles, float crows, uint moles, uint acne)
+        {
+            Blush = blush;
+            Freckles = freckles;
+            Bags = bags;
+            Circles = circles;
+            Crows = crows;
+            Moles = moles;
+            Acne = acne;
+        }
+
+        public float Blush { get; }
+
+        public float Freckles { get; }
+
+        /// <summary>Crease under each eye.</summary>
+        public float Bags { get; }
+
+        /// <summary>Dark shade under each eye.</summary>
+        public float Circles { get; }
+
+        /// <summary>Crow's feet at the outer corners of the eyes.</summary>
+        public float Crows { get; }
+
+        public uint Moles { get; }
+
+        public uint Acne { get; }
+
+        /// <summary>Whether any mark shows.</summary>
+        public bool Any => Blush > 0f || Freckles > 0f || Bags > 0f || Circles > 0f || Crows > 0f || Moles != 0u || Acne != 0u;
+    }
+
     /// <summary>One resident's look as UMA would need it: DNA values, wardrobe slots and colours.</summary>
     /// <remarks>
     /// REQ: docs/design/npc-uma-looks.md, ADR-0015 decision 1 — the description is plain data so the gates can run in
@@ -86,7 +132,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: the properties return the arguments unchanged. Side effects: keeps the arrays (callers must not edit them).
         /// </remarks>
         public NpcUmaRecipe(NpcUmaBase umaBase, NpcSex sex, string headSlot, float[] dna, string hair, string beard,
-            string upper, string lower, string headwear, string piece, bool cane, bool bandaged, Color[] colours, NpcEyes eyes)
+            string upper, string lower, string headwear, string piece, bool cane, bool bandaged, Color[] colours, NpcEyes eyes,
+            NpcFaceMarks marks)
         {
             Contract.Requires(dna != null && dna.Length == NpcMeshes.UmaChannels.Count, "dna must cover every channel");
             Contract.Requires(colours != null && colours.Length == ColourNames.Length, "colours must cover every slot colour");
@@ -104,7 +151,12 @@ namespace Cosmimera.Bootstrap.Demo
             Bandaged = bandaged;
             _colours = colours;
             Eyes = eyes;
+            Marks = marks;
         }
+
+        /// <summary>Skin marks, passed to the skin shader.</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public NpcFaceMarks Marks { get; }
 
         /// <summary>Eye type, colours and sizes, passed to the eye shader.</summary>
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
@@ -202,6 +254,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             sb.Append('|').Append(Eyes.Type).Append(',').Append((int)math.round(1000f * Eyes.IrisScale)).Append(',')
                 .Append((int)math.round(1000f * Eyes.PupilScale)).Append(',').Append((int)math.round(1000f * Eyes.Glow));
+            sb.Append('|').Append((int)math.round(1000f * Marks.Blush)).Append(',').Append((int)math.round(1000f * Marks.Freckles)).Append(',')
+                .Append((int)math.round(1000f * Marks.Bags)).Append(',').Append((int)math.round(1000f * Marks.Circles)).Append(',')
+                .Append((int)math.round(1000f * Marks.Crows)).Append(',').Append(Marks.Moles).Append(',').Append(Marks.Acne);
 
             return sb.ToString();
         }
@@ -420,7 +475,79 @@ namespace Cosmimera.Bootstrap.Demo
             string piece = l.Piece ? "piece_" + l.PieceRegion : null;
             var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
             return new NpcUmaRecipe(race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : NpcUmaBase.Humanoid, s.Spec.Sex,
-                HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l));
+                HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
+                FaceMarksOf(s.Spec, l));
+        }
+
+        // Odds of each mark among those a marked face shows, in NpcFaceMarks order (blush, freckles, bags, circles, crow's
+        // feet, moles, acne); FaceMarksOf leans them by age, sex and skin.
+        private static readonly float[] MarkOdds = { 1f, 1f, 0.6f, 0.8f, 0.6f, 1.2f, 0.6f };
+
+        /// <summary>The skin marks of <paramref name="spec"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#臉部痕跡 — about half of all faces carry one to three marks beyond their
+        /// shape. Own stream, so adding marks reshuffled no earlier draw.
+        /// Pre: look drawn for spec. Post: deterministic; no marks on a beast head (HeadSlotOf) or a skeleton, or on one
+        /// face in two; otherwise one to three kinds, leaned by age (bags and crow's feet past middle age, acne in
+        /// youth), sex (blush) and skin (freckles on light skin), each at strength 0.45–1, 1–3 moles, 3–8 acne spots.
+        /// Side effects: none.
+        /// </remarks>
+        internal static NpcFaceMarks FaceMarksOf(in NpcSpec spec, in Look look)
+        {
+            var rng = new Pcg32(Salt ^ spec.Seed, 0x4D41524Bul);
+            if (spec.Race == NpcRace.Skeleton || HeadSlotOf(spec.Race) != null || rng.NextUInt(2) == 0)
+            {
+                return default;
+            }
+
+            float age = spec.Age01, old = math.smoothstep(0.4f, 0.8f, age), young = 1f - math.smoothstep(0.2f, 0.45f, age);
+            float light = math.saturate((look.Skin.r * 0.3f + look.Skin.g * 0.59f + look.Skin.b * 0.11f - 0.35f) / 0.45f);
+            var odds = (float[])MarkOdds.Clone();
+            odds[0] *= spec.Sex == NpcSex.Female ? 1.4f : 0.7f;
+            odds[1] *= 0.25f + light;
+            odds[2] *= 0.15f + 1.6f * old;
+            odds[4] *= 0.1f + 1.8f * old;
+            odds[6] *= 0.1f + 2f * young;
+            if (look.Child)
+            {
+                odds[2] = odds[4] = 0f;
+            }
+
+            var strength = new float[odds.Length];
+            int kinds = 1 + (int)rng.NextUInt(3);
+            for (int k = 0; k < kinds; k++)
+            {
+                int pick = Weighted(odds, ref rng);
+                strength[pick] = math.lerp(0.45f, 1f, rng.NextFloat());
+                odds[pick] = 0f;
+                if (odds.Sum() <= 0f)
+                {
+                    break;
+                }
+            }
+
+            uint moles = strength[5] > 0f ? Sites(NpcFaceMarks.MoleSites, 1 + (int)rng.NextUInt(3), ref rng) : 0u;
+            uint acne = strength[6] > 0f ? Sites(NpcFaceMarks.AcneSites, 3 + (int)rng.NextUInt(6), ref rng) : 0u;
+            return new NpcFaceMarks(strength[0], strength[1], strength[2], strength[3], strength[4], moles, acne);
+        }
+
+        // `count` distinct bits among the low `sites`.
+        private static uint Sites(int sites, int count, ref Pcg32 rng)
+        {
+            uint bits = 0u;
+            for (int placed = 0; placed < count;)
+            {
+                uint bit = 1u << (int)rng.NextUInt((uint)sites);
+                if ((bits & bit) != 0u)
+                {
+                    continue;
+                }
+
+                bits |= bit;
+                placed++;
+            }
+
+            return bits;
         }
 
         // REQ: npc-uma-looks.md#眼睛 — each race leans to its own pupil types; who gets which is drawn per resident.

@@ -19,10 +19,11 @@ namespace Cosmimera.EditorTools
         const int Height = 900;
 
         /// <summary>Writes Logs/npc-uma/&lt;id&gt;.png for every built race (left the procedural mesh, right the UMA
-        /// avatar) and &lt;id&gt;_tpose.png (the UMA avatar alone in its T bind pose, where its clothes are fitted).</summary>
+        /// avatar), &lt;id&gt;_tpose.png (the UMA avatar alone in its T bind pose, where its clothes are fitted) and
+        /// &lt;id&gt;_face.png (a close-up of that head).</summary>
         /// <remarks>
         /// Pre: tools/build-npc-races has run; a GPU is available (do not pass -nographics).
-        /// Post: two PNGs per race and sex; the resident is a typical adult (age 0.4, health 0.85, mean stature and bulk).
+        /// Post: three PNGs per race and sex; the resident is a typical adult (age 0.4, health 0.85, mean stature and bulk).
         /// The UMA side carries that resident's DNA (shape keys and bones) and colours, wears its race's hair wardrobe
         /// slot for the resident's style, and the procedural parts UMA has no slots for yet (NpcMeshes.BuildParts), skinned to its bones and fitted in the T pose: cloth inside the
         /// skin is pushed out and body triangles under tight cloth are hidden, as UMA wardrobe does. The comparison shot
@@ -30,6 +31,76 @@ namespace Cosmimera.EditorTools
         /// Side effects: opens a new unsaved scene; writes PNGs under Logs/npc-uma/.
         /// </remarks>
         public static void Capture()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
+                {
+                    if (race == NpcRace.Skeleton)
+                        continue;
+                    foreach (NpcSex sex in new[] { NpcSex.Male, NpcSex.Female })
+                    {
+                        string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                        var data = Race(id);
+                        if (data == null)
+                            continue;
+                        Shoot(cam, rt, before, wornMats, data, Sample(race, sex), Path.Combine(dir, id + ".png"), Path.Combine(dir, id + "_tpose.png"));
+                    }
+                }
+            });
+        }
+
+        /// <summary>Renders one face per skin mark at full strength, for reviewing the mark maps.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#臉部痕跡. Pre: as <see cref="Capture"/>. Post: Logs/npc-uma/marks_&lt;base&gt;_&lt;mark&gt;_face.png
+        /// for a human and an orc base of each sex, one with no marks and one per mark (all spot sites on).
+        /// Side effects: opens a new unsaved scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureMarks()
+        {
+            const uint AllMoles = (1u << NpcFaceMarks.MoleSites) - 1u, AllAcne = (1u << NpcFaceMarks.AcneSites) - 1u;
+            var kinds = new (string name, NpcFaceMarks marks)[]
+            {
+                ("none", default),
+                ("blush", new NpcFaceMarks(1f, 0f, 0f, 0f, 0f, 0u, 0u)),
+                ("freckles", new NpcFaceMarks(0f, 1f, 0f, 0f, 0f, 0u, 0u)),
+                ("bags", new NpcFaceMarks(0f, 0f, 1f, 0f, 0f, 0u, 0u)),
+                ("circles", new NpcFaceMarks(0f, 0f, 0f, 1f, 0f, 0u, 0u)),
+                ("crows", new NpcFaceMarks(0f, 0f, 0f, 0f, 1f, 0u, 0u)),
+                ("moles", new NpcFaceMarks(0f, 0f, 0f, 0f, 0f, AllMoles, 0u)),
+                ("acne", new NpcFaceMarks(0f, 0f, 0f, 0f, 0f, 0u, AllAcne)),
+            };
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                foreach (var (race, sex) in new[] { (NpcRace.Human, NpcSex.Female), (NpcRace.Human, NpcSex.Male), (NpcRace.Orc, NpcSex.Male) })
+                {
+                    string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                    var data = Race(id);
+                    if (data == null)
+                        continue;
+                    foreach (var (name, marks) in kinds)
+                    {
+                        string stem = Path.Combine(dir, $"marks_{id}_{name}");
+                        Shoot(cam, rt, before, wornMats, data, Sample(race, sex), stem + ".png", stem + "_tpose.png", marks);
+                    }
+                }
+            });
+        }
+
+        static RaceData Race(string id)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<RaceData>($"{NpcUmaRaces.RacesDir}/{id}/{id}.asset");
+            if (data == null)
+                Debug.LogError($"[NpcUmaCapture] {id}: no race; run tools/build-npc-races");
+            return data;
+        }
+
+        static NpcSpec Sample(NpcRace race, NpcSex sex) =>
+            new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, ArchEra.Agrarian,
+                ArchRegion.Verdant, ArchEra.Agrarian, 0f, 700ul + (ulong)race * 2 + (ulong)sex);
+
+        // Scene, light, camera and materials shared by every capture; `shoot` renders into them.
+        static void Session(System.Action<Camera, RenderTexture, Material[], Material[], string> shoot)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // The first render of a shader variant otherwise draws the cyan async-compile placeholder.
@@ -53,6 +124,17 @@ namespace Cosmimera.EditorTools
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 0f),
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 1.2f),
             };
+            // The parts worn on the UMA body take its cel shading and outline: lit like scenery they read flatter and
+            // greyer than the skin beside them (a goblin's nose, a vampire's fangs, a headband over the brow).
+            var worn = new Material(Shader.Find("Cosmimera/ToonOutlined"));
+            worn.SetFloat("_VertexColor", 1f);
+            // Warm and close to the lit side: a cool tint turned white tusks and fangs lavender against the skin.
+            worn.SetColor("_Shadow", new Color(1.2f, 1.12f, 1.08f, 1f));
+            worn.SetFloat("_Bands", 2f);
+            worn.SetFloat("_OutlineWidth", 0.0018f);
+            worn.SetColor("_OutlineColor", new Color(0.16f, 0.11f, 0.12f, 1f));
+            worn.SetFloat("_OutlineDepthBias", 0.006f);
+            Material[] wornMats = { worn, before[1] };
             string dir = Path.Combine(Application.dataPath, "..", "Logs", "npc-uma");
             Directory.CreateDirectory(dir);
 
@@ -64,24 +146,7 @@ namespace Cosmimera.EditorTools
             (gen.meshCombiner, gen.defaultRendererAsset, gen.textureMerge) = (combiner, settings, merge);
             try
             {
-                foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
-                {
-                    if (race == NpcRace.Skeleton)
-                        continue;
-                    foreach (NpcSex sex in new[] { NpcSex.Male, NpcSex.Female })
-                    {
-                        string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
-                        var data = AssetDatabase.LoadAssetAtPath<RaceData>($"{NpcUmaRaces.RacesDir}/{id}/{id}.asset");
-                        if (data == null)
-                        {
-                            Debug.LogError($"[NpcUmaCapture] {id}: no race; run tools/build-npc-races");
-                            continue;
-                        }
-                        var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, ArchEra.Agrarian,
-                            ArchRegion.Verdant, ArchEra.Agrarian, 0f, 700ul + (ulong)race * 2 + (ulong)sex);
-                        Shoot(cam, rt, before, data, spec, Path.Combine(dir, id + ".png"), Path.Combine(dir, id + "_tpose.png"));
-                    }
-                }
+                shoot(cam, rt, before, wornMats, dir);
             }
             finally
             {
@@ -89,10 +154,12 @@ namespace Cosmimera.EditorTools
                 Object.DestroyImmediate(combiner);
                 Object.DestroyImmediate(settings);
                 Object.DestroyImmediate(merge);
+                Object.DestroyImmediate(worn);
             }
         }
 
-        static void Shoot(Camera cam, RenderTexture rt, Material[] beforeMats, RaceData data, NpcSpec spec, string path, string tposePath)
+        static void Shoot(Camera cam, RenderTexture rt, Material[] beforeMats, Material[] wornMats, RaceData data, NpcSpec spec, string path, string tposePath,
+            NpcFaceMarks? marks = null)
         {
             // Side by side at one scale, turned a little toward the camera so both the face and the profile read.
             var turn = Quaternion.Euler(0f, 180f - 20f, 0f);
@@ -136,7 +203,7 @@ namespace Cosmimera.EditorTools
                     var c = NpcMeshes.UmaChannels[i];
                     data.DNACollection.dnaDictionary[c.Name].PostApply(uma, Mathf.Clamp01(c.Dna01(recipe.Dna(i))));
                 }
-                Colour(newGo, recipe);
+                Colour(newGo, recipe, marks ?? recipe.Marks);
                 parts = NpcMeshes.BuildParts(spec, out var rig);
                 var bones = newGo.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
                 var bind = newGo.GetComponentsInChildren<Transform>(true)
@@ -147,7 +214,7 @@ namespace Cosmimera.EditorTools
                 var body = Body.Sample(newGo.GetComponentsInChildren<SkinnedMeshRenderer>(), beast);
                 float umaTop = body.Top;
                 var segs = Retarget(parts, rig, bones, body);
-                var cloth = Bind(newGo, parts, segs, bones, beforeMats, rig.H);
+                var cloth = Bind(newGo, parts, segs, bones, wornMats, rig.H);
                 // Fit in the bind pose, where a wardrobe slot is authored; the posed shot then only moves bones.
                 foreach (var (t, pos, rot, scale) in bind)
                 {
@@ -162,7 +229,11 @@ namespace Cosmimera.EditorTools
                 oldGo.SetActive(false);
                 newGo.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
                 using (Freeze(newGo))
+                {
                     Render(cam, rt, newGo, tposePath);
+                    // The head fills a few dozen pixels of the whole-body shot; marks, tusks and beards need a close-up.
+                    RenderFace(cam, rt, bones["head"].position, body.HeadTop - body.Chin, tposePath.Replace("_tpose.png", "_face.png"));
+                }
                 oldGo.SetActive(true);
 
                 Pose(bones, rig);
@@ -226,6 +297,14 @@ namespace Cosmimera.EditorTools
             return frozen;
         }
 
+        // Frames a head of height `h` whose bone sits at `head` (facing the camera) and writes the view to `path`.
+        static void RenderFace(Camera cam, RenderTexture rt, Vector3 head, float h, string path)
+        {
+            cam.orthographicSize = 0.85f * h;
+            cam.transform.SetPositionAndRotation(new Vector3(head.x, head.y + 0.2f * h, -10f), Quaternion.identity);
+            Write(cam, rt, path);
+        }
+
         // Frames every active renderer (or only `only`'s) and writes the camera's view to `path`.
         static void Render(Camera cam, RenderTexture rt, GameObject only, string path)
         {
@@ -236,6 +315,11 @@ namespace Cosmimera.EditorTools
             float top = Mathf.Max(bounds.max.y, 0.5f);
             cam.orthographicSize = 0.54f * Mathf.Max(top, bounds.size.x * Height / Width);
             cam.transform.SetPositionAndRotation(new Vector3(bounds.center.x, top * 0.5f, -10f), Quaternion.identity);
+            Write(cam, rt, path);
+        }
+
+        static void Write(Camera cam, RenderTexture rt, string path)
+        {
             cam.Render();
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
@@ -259,7 +343,7 @@ namespace Cosmimera.EditorTools
             ("npc_hair", 1, Color.white),
         };
 
-        static void Colour(GameObject avatar, NpcUmaRecipe recipe)
+        static void Colour(GameObject avatar, NpcUmaRecipe recipe, NpcFaceMarks m)
         {
             var block = new MaterialPropertyBlock();
             int tinted = 0;
@@ -276,6 +360,14 @@ namespace Cosmimera.EditorTools
                         c.a = 1f;
                         block.Clear();
                         block.SetColor("_BaseColor", c);
+                        if (material == "skin_")
+                        {
+                            // Strengths and site bits of the marks painted in the base's maps (NpcFaceMarkMaps).
+                            block.SetVector("_MarkSoft", new Vector4(m.Blush, m.Freckles, m.Bags, m.Circles));
+                            block.SetFloat("_MarkLines", m.Crows);
+                            block.SetFloat("_MarkMoles", m.Moles);
+                            block.SetFloat("_MarkAcne", m.Acne);
+                        }
                         r.SetPropertyBlock(block, i);
                         tinted++;
                     }
@@ -322,8 +414,11 @@ namespace Cosmimera.EditorTools
         {
             public readonly List<Vector3> Points = new List<Vector3>();
             public readonly List<bool> OnHead = new List<bool>();
+            public readonly List<Vector3> Normals = new List<Vector3>();
             public float Top, Chin = float.MaxValue, HeadTop = float.MinValue;
             public Vector3 HeadCentre;
+            // Height of the drawn lips (NaN when the head has none, as on a beast whose UMA head folds away).
+            public float Mouth = float.NaN;
 
             public static Body Sample(SkinnedMeshRenderer[] renderers, bool beast)
             {
@@ -334,9 +429,13 @@ namespace Cosmimera.EditorTools
                     var mesh = new Mesh();
                     smr.BakeMesh(mesh, true);
                     var verts = mesh.vertices;
+                    var norms = mesh.normals;
                     var weights = smr.sharedMesh.boneWeights;
                     int head = System.Array.FindIndex(smr.bones, b => b != null && b.name == "head");
                     bool[] hair = HairVertices(smr);
+                    bool[] lips = MaterialVertices(smr, "mouth_");
+                    float lipSum = 0f;
+                    int lipCount = 0;
                     for (int i = 0; i < verts.Length; i++)
                     {
                         // Hair rides the head bone but is neither head nor skin: long hair would drag the chin down to the
@@ -344,10 +443,16 @@ namespace Cosmimera.EditorTools
                         if (hair[i])
                             continue;
                         Vector3 w = smr.transform.TransformPoint(verts[i]);
+                        if (lips[i])
+                        {
+                            lipSum += w.y;
+                            lipCount++;
+                        }
                         bool onHead = head >= 0 && i < weights.Length && weights[i].boneIndex0 == head && weights[i].weight0 > 0.5f;
                         body.Top = Mathf.Max(body.Top, w.y);
                         body.Points.Add(w);
                         body.OnHead.Add(onHead);
+                        body.Normals.Add(i < norms.Length ? smr.transform.TransformDirection(norms[i]).normalized : Vector3.zero);
                         if (onHead)
                         {
                             lo = Vector3.Min(lo, w);
@@ -355,6 +460,8 @@ namespace Cosmimera.EditorTools
                         }
                     }
                     Object.DestroyImmediate(mesh);
+                    if (lipCount > 0)
+                        body.Mouth = lipSum / lipCount;
                 }
                 body.Chin = lo.y;
                 body.HeadTop = hi.y;
@@ -368,6 +475,7 @@ namespace Cosmimera.EditorTools
                         {
                             body.Points.RemoveAt(i);
                             body.OnHead.RemoveAt(i);
+                            body.Normals.RemoveAt(i);
                         }
                     }
                 }
@@ -376,19 +484,22 @@ namespace Cosmimera.EditorTools
         }
 
         // Vertices of the hair wardrobe slot in UMA's combined mesh: the submeshes drawn with the hair material.
-        static bool[] HairVertices(SkinnedMeshRenderer smr)
+        static bool[] HairVertices(SkinnedMeshRenderer smr) => MaterialVertices(smr, "npc_hair");
+
+        // Vertices of the submeshes whose material name contains `key`.
+        static bool[] MaterialVertices(SkinnedMeshRenderer smr, string key)
         {
             var mesh = smr.sharedMesh;
-            var hair = new bool[mesh.vertexCount];
+            var found = new bool[mesh.vertexCount];
             var mats = smr.sharedMaterials;
             for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
             {
-                if (mats[sub] == null || !mats[sub].name.Contains("npc_hair"))
+                if (mats[sub] == null || !mats[sub].name.Contains(key))
                     continue;
                 foreach (int v in mesh.GetTriangles(sub))
-                    hair[v] = true;
+                    found[v] = true;
             }
-            return hair;
+            return found;
         }
 
         // The procedural rig's limbs hang or hold; the UMA body arrives in its T bind pose. Each limb bone turns so the
@@ -436,6 +547,10 @@ namespace Cosmimera.EditorTools
 
             // -1 the left arm, 1 the right arm, 0 elsewhere: which parts may ride it (NpcMeshes.Ride* tags).
             public int ArmSide;
+
+            // When set, parts turn from AxisFrom (procedural) to AxisTo (UMA) instead of from A→B to A2→B2.
+            public Vector3? AxisFrom;
+            public System.Func<Vector3> AxisTo;
 
             public bool Carries(int rider) => rider switch
             {
@@ -536,14 +651,21 @@ namespace Cosmimera.EditorTools
             // around, so a seam between sectors does not leave a sliver of skin showing).
             public Vector3 Clear(int i, Vector3 p, float t, float margin)
             {
-                var (row, sector, d) = Bin(i, p, t);
-                float skin = 0f;
-                for (int k = -1; k <= 1; k++)
-                    skin = Mathf.Max(skin, _r[i, row, (sector + k + Sectors) % Sectors]);
+                var (_, _, d) = Bin(i, p, t);
+                float skin = Skin(i, p, t);
                 if (skin <= 0f || d >= skin + margin || d < 1e-5f)
                     return p;
                 Vector3 c = Centre(i, t);
                 return c + (p - c) * ((skin + margin) / d);
+            }
+
+            float Skin(int i, Vector3 p, float t)
+            {
+                var (row, sector, _) = Bin(i, p, t);
+                float skin = 0f;
+                for (int k = -1; k <= 1; k++)
+                    skin = Mathf.Max(skin, _r[i, row, (sector + k + Sectors) % Sectors]);
+                return skin;
             }
         }
 
@@ -568,7 +690,14 @@ namespace Cosmimera.EditorTools
             var segs = new List<Segment>
             {
                 new Segment((Vector3)rig.Hip, (Vector3)rig.Chest, P("pelvis"), P("neck_01"), "spine_01"),
-                new Segment((Vector3)rig.Chest, (Vector3)rig.Neck, P("neck_01"), () => headBone.TransformPoint(throat), "neck_01"),
+                // The procedural chest point sits in front of the neck, so Chest→Neck leans far forward while the UMA neck
+                // stands upright: turned by that difference, a collar behind the neck swung up over the face. The neck
+                // turns by its own axis, base of the skull to the head's centre.
+                new Segment((Vector3)rig.Chest, (Vector3)rig.Neck, P("neck_01"), () => headBone.TransformPoint(throat), "neck_01")
+                {
+                    AxisFrom = (Vector3)(rig.Head - rig.Neck),
+                    AxisTo = () => headBone.position - bones["neck_01"].position,
+                },
                 new Segment(new Vector3(head.x, rig.Neck.y, head.z), head + Vector3.up * rig.HeadR,
                     () => headBone.TransformPoint(chin), () => headBone.TransformPoint(crown), "head", true),
             };
@@ -595,6 +724,11 @@ namespace Cosmimera.EditorTools
                 segs.Add(new Segment(ankle, toe, P(S("foot")), () => new Vector3(ball.position.x, 0f, ball.position.z), S("foot")));
             }
 
+            // Fangs and tusks hang from the procedural mouth line (head centre − 0.42 head radii, NpcMeshes.Head), and
+            // the UMA lips sit at their own height: mapped chin to crown alone they landed below the lips or on a cheek.
+            // So the head maps in two pieces, chin to mouth and mouth to crown.
+            float mouthFrom = (rig.Head.y - 0.42f * rig.HeadR - rig.Neck.y) / (rig.Head.y + rig.HeadR - rig.Neck.y);
+            float mouthTo = float.IsNaN(body.Mouth) ? mouthFrom : (body.Mouth - body.Chin) / (body.HeadTop - body.Chin);
             var verts = parts.vertices;
             var normals = parts.normals;
             var riders = Riders(parts);
@@ -603,9 +737,11 @@ namespace Cosmimera.EditorTools
                 int best = Nearest(segs, verts[v], false, out float t, riders[v]);
                 var s = segs[best];
                 Vector3 from = s.B - s.A, to = s.B2 - s.A2;
-                Quaternion turn = Quaternion.FromToRotation(from, to);
+                Quaternion turn = s.AxisFrom.HasValue ? Quaternion.FromToRotation(s.AxisFrom.Value, s.AxisTo()) : Quaternion.FromToRotation(from, to);
                 float k = s.Head ? to.magnitude / Mathf.Max(from.magnitude, 1e-5f) : 1f;
-                verts[v] = s.A2 + t * to + turn * (verts[v] - s.At(t, false)) * k;
+                float along = !s.Head || mouthFrom <= 0f || mouthFrom >= 1f ? t
+                    : t < mouthFrom ? t * mouthTo / mouthFrom : mouthTo + (t - mouthFrom) * (1f - mouthTo) / (1f - mouthFrom);
+                verts[v] = s.A2 + along * to + turn * (verts[v] - s.At(t, false)) * k;
                 if (normals.Length == verts.Length)
                     normals[v] = turn * normals[v];
             }
@@ -706,13 +842,40 @@ namespace Cosmimera.EditorTools
             var verts = baked.vertices;
             Object.DestroyImmediate(baked);
             var riders = Riders(mesh);
+            // The longest edge at each vertex. On the head every direction curves, so a flat face between two cleared
+            // vertices still dips into the skull by about L²/8R (a headband across a wide brow showed skin in stripes);
+            // limbs curve only around their axis, where long edges run straight.
+            var edge = new float[verts.Length];
+            var faces = mesh.triangles;
+            for (int i = 0; i + 2 < faces.Length; i += 3)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    int a = faces[i + k], b = faces[i + (k + 1) % 3];
+                    float l = (verts[a] - verts[b]).magnitude;
+                    edge[a] = Mathf.Max(edge[a], l);
+                    edge[b] = Mathf.Max(edge[b], l);
+                }
+            }
+            var world = verts.Select(cloth.transform.TransformPoint).ToArray();
+            var rooted = beast ? new bool[world.Length] : Seat(world, faces, riders, body, margin);
             for (int v = 0; v < verts.Length; v++)
             {
-                Vector3 p = cloth.transform.TransformPoint(verts[v]);
+                Vector3 p = world[v];
                 int best = Nearest(segs, p, true, out float t, riders[v]);
-                // A beast's procedural head is whole: nothing of the UMA head is left for it to clear.
-                if (!(segs[best].Head && beast))
-                    p = reach.Clear(best, p, t, margin);
+                // A beast's procedural head is whole: nothing of the UMA head is left for it to clear. A seated piece
+                // already sits on the skin; clearing by the binned radius would lift its root off again.
+                if (!(segs[best].Head && beast) && !rooted[v])
+                {
+                    float sag = 0f;
+                    if (segs[best].Head)
+                    {
+                        float r = Mathf.Max((p - (segs[best].A2 + segs[best].B2) * 0.5f).magnitude, 0.03f);
+                        // Capped: a face wider than the head's radius is a brim or a veil, not a band hugging the skull.
+                        sag = Mathf.Min(edge[v] * edge[v] / (8f * r), 0.25f * r);
+                    }
+                    p = reach.Clear(best, p, t, margin + sag);
+                }
                 verts[v] = cloth.transform.InverseTransformPoint(p);
             }
             mesh.vertices = verts;
@@ -783,6 +946,131 @@ namespace Cosmimera.EditorTools
                 Object.DestroyImmediate(colliderGo);
             }
             return hidden;
+        }
+
+        // The head parts are retargeted by the head's height alone, so on a UMA head narrower or shallower for its height
+        // than the procedural one (a goblin's), ears, tusks and beards were left hanging beside it. Each connected piece
+        // grown from the head (NpcMeshes.RideHead) moves whole until it rests on the head skin, its shape kept; a decal
+        // is laid on the skin `sink` clear. Returns which vertices belong to pieces seated on the head (they skip
+        // clearing).
+        static bool[] Seat(Vector3[] world, int[] faces, int[] riders, Body body, float sink)
+        {
+            // Facet splitting gives each face its own vertices; pieces are joined through shared positions.
+            var parent = Enumerable.Range(0, world.Length).ToArray();
+            int Root(int x)
+            {
+                while (parent[x] != x)
+                    x = parent[x] = parent[parent[x]];
+                return x;
+            }
+            var weld = new Dictionary<Vector3Int, int>();
+            for (int v = 0; v < world.Length; v++)
+            {
+                if (riders[v] != NpcMeshes.RideHead)
+                    continue;
+                var key = Vector3Int.RoundToInt(world[v] * 1e4f);
+                if (weld.TryGetValue(key, out int other))
+                    parent[Root(v)] = Root(other);
+                else
+                    weld[key] = v;
+            }
+            for (int i = 0; i + 2 < faces.Length; i += 3)
+            {
+                if (riders[faces[i]] != NpcMeshes.RideHead)
+                    continue;
+                parent[Root(faces[i + 1])] = Root(faces[i]);
+                parent[Root(faces[i + 2])] = Root(faces[i]);
+            }
+
+            // Per piece: the closest pair of its vertex and a head skin vertex. Binned skin (Reach) is too coarse here: a
+            // wedge of it reaches out to the cheek or jaw, and an ear root floating beside a narrow temple read as
+            // buried. A piece hanging below the chin (a beard onto the chest) is anchored there too and is left to
+            // clearing.
+            var head = Enumerable.Range(0, body.Points.Count).Where(i => body.OnHead[i]).ToArray();
+            var nearest = new int[world.Length];
+            var closest = new Dictionary<int, (float d, int v)>();
+            var offHead = new HashSet<int>();
+            for (int v = 0; v < world.Length; v++)
+            {
+                if (riders[v] != NpcMeshes.RideHead)
+                    continue;
+                int piece = Root(v);
+                // Below the chin, not by nearest segment: a goblin's ear tip stands nearer the shoulder than the head's axis.
+                if (world[v].y < body.Chin)
+                {
+                    offHead.Add(piece);
+                    continue;
+                }
+                float near = float.MaxValue;
+                foreach (int i in head)
+                {
+                    float d = (world[v] - body.Points[i]).sqrMagnitude;
+                    if (d < near)
+                        (near, nearest[v]) = (d, i);
+                }
+                if (!closest.TryGetValue(piece, out var best) || near < best.d)
+                    closest[piece] = (near, v);
+            }
+
+            var rooted = new bool[world.Length];
+            foreach (var (piece, (_, v)) in closest)
+            {
+                if (offHead.Contains(piece))
+                    continue;
+                // A piece lying on the face (war paint, a gaping mouth, a scar) is laid on it vertex by vertex, the whole
+                // margin clear so the skin cannot show through. Any other piece moves whole along the skin's normal:
+                // out until half of it clears the skin (a tusk the UMA face had swallowed stands out of it again, while
+                // a bulge meant to sit half sunk, a zombie's bared skull, stays so) or in until its nearest vertex
+                // touches it (an ear left beside a narrow temple). Pressing buried vertices onto the skin instead
+                // flattened tusks into decals; clearing the deepest vertex floated half-sunk bulges off the head.
+                // Flat means shallow off the skin for its width along it: a short tusk hugging the cheek is as close as
+                // paint, not as thin.
+                bool flat = Flatness(world, riders, piece, Root, body.Normals[nearest[v]]) < 0.3f;
+                var heights = new List<(float h, int u)>();
+                for (int u = 0; u < world.Length; u++)
+                {
+                    if (riders[u] == NpcMeshes.RideHead && Root(u) == piece)
+                        heights.Add((Vector3.Dot(world[u] - body.Points[nearest[u]], body.Normals[nearest[u]]), u));
+                }
+                heights.Sort((a, b) => a.h.CompareTo(b.h));
+                var (median, mid) = heights[heights.Count / 2];
+                Vector3 off = Vector3.zero;
+                if (!flat && median < 0f)
+                    off = body.Normals[nearest[mid]] * -median;
+                else if (!flat && heights[0].h > 0f)
+                    off = body.Points[nearest[v]] - world[v];
+                for (int u = 0; u < world.Length; u++)
+                {
+                    if (riders[u] != NpcMeshes.RideHead || Root(u) != piece)
+                        continue;
+                    rooted[u] = true;
+                    world[u] += off;
+                    if (!flat)
+                        continue;
+                    Vector3 n = body.Normals[nearest[u]];
+                    float h = Vector3.Dot(world[u] - body.Points[nearest[u]], n);
+                    if (h < sink)
+                        world[u] += n * (sink - h);
+                }
+            }
+            return rooted;
+        }
+
+        // Depth of a piece along the skin normal `n` over its widest extent across it.
+        static float Flatness(Vector3[] world, int[] riders, int piece, System.Func<int, int> root, Vector3 n)
+        {
+            Vector3 u = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized, w = Vector3.Cross(n, u);
+            float nLo = float.MaxValue, nHi = float.MinValue, uLo = float.MaxValue, uHi = float.MinValue, wLo = float.MaxValue, wHi = float.MinValue;
+            for (int v = 0; v < world.Length; v++)
+            {
+                if (riders[v] != NpcMeshes.RideHead || root(v) != piece)
+                    continue;
+                float a = Vector3.Dot(world[v], n), b = Vector3.Dot(world[v], u), c = Vector3.Dot(world[v], w);
+                (nLo, nHi) = (Mathf.Min(nLo, a), Mathf.Max(nHi, a));
+                (uLo, uHi) = (Mathf.Min(uLo, b), Mathf.Max(uHi, b));
+                (wLo, wHi) = (Mathf.Min(wLo, c), Mathf.Max(wHi, c));
+            }
+            return (nHi - nLo) / Mathf.Max(Mathf.Max(uHi - uLo, wHi - wLo), 1e-5f);
         }
 
         // The rig's left is negative x; the base's "_l" bones may face either way, so sides are matched by position.

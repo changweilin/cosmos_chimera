@@ -234,6 +234,65 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // REQ: npc-uma-looks.md#臉部痕跡 — about half the faces carry one to three skin marks; a beast head or a skeleton
+        // carries none; marks lean with age.
+        [Test]
+        public void FaceMarksShowOnAboutHalfTheFacesAndLeanWithAge()
+        {
+            int faces = 0, marked = 0, youngAcne = 0, young = 0, oldCrows = 0, old = 0;
+            for (ulong planet = 1; planet <= Planets; planet++)
+            {
+                foreach (NpcSpec spec in Residents(planet, PerPlanet))
+                {
+                    NpcFaceMarks m = NpcMeshes.UmaRecipeOf(spec).Marks;
+                    bool beast = spec.Race == NpcRace.Skeleton || NpcMeshes.UmaRecipeOf(spec).HeadSlot != null;
+                    if (beast)
+                    {
+                        Assert.That(m.Any, Is.False, $"{spec.Race} wears no face of its own");
+                        continue;
+                    }
+
+                    faces++;
+                    float[] soft = { m.Blush, m.Freckles, m.Bags, m.Circles, m.Crows };
+                    Assert.That(soft, Has.All.InRange(0f, 1f));
+                    int kinds = soft.Count(x => x > 0f) + (m.Moles != 0u ? 1 : 0) + (m.Acne != 0u ? 1 : 0);
+                    Assert.That(kinds, Is.InRange(0, 3));
+                    Assert.That(m.Moles >> NpcFaceMarks.MoleSites, Is.Zero, "mole bits stay inside the painted sites");
+                    Assert.That(m.Acne >> NpcFaceMarks.AcneSites, Is.Zero, "acne bits stay inside the painted sites");
+                    if (m.Moles != 0u)
+                        Assert.That(Bits(m.Moles), Is.InRange(1, 3));
+                    if (m.Acne != 0u)
+                        Assert.That(Bits(m.Acne), Is.InRange(3, 8));
+                    if (kinds > 0)
+                        marked++;
+                    if (spec.Age01 < 0.2f)
+                    {
+                        young++;
+                        youngAcne += m.Acne != 0u ? 1 : 0;
+                    }
+                    else if (spec.Age01 > 0.8f)
+                    {
+                        old++;
+                        oldCrows += m.Crows > 0f ? 1 : 0;
+                    }
+                }
+            }
+
+            Assert.That(marked / (float)faces, Is.InRange(0.45f, 0.55f), "about half the faces are marked");
+            Assert.That(youngAcne / (float)young, Is.GreaterThan(0.05f), "acne shows in youth");
+            Assert.That(oldCrows / (float)old, Is.GreaterThan(0.1f), "crow's feet show in old age");
+            var spec0 = Residents(1, 1).First();
+            Assert.That(NpcMeshes.UmaRecipeOf(spec0).Key(), Is.EqualTo(NpcMeshes.UmaRecipeOf(spec0).Key()), "same spec, same marks");
+        }
+
+        private static int Bits(uint x)
+        {
+            int n = 0;
+            for (; x != 0u; x &= x - 1u)
+                n++;
+            return n;
+        }
+
         // REQ: npc-uma-looks.md#眼睛 — eye type, size and colour differ between races and between residents of one race.
         [Test]
         public void EyesVaryWithinAndAcrossRaces()

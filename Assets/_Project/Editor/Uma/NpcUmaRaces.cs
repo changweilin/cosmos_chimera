@@ -308,6 +308,11 @@ namespace Cosmimera.EditorTools
                 var race = ModelToRaceBuilder.Build(plan).race;
                 UseEyeShader(id);
                 UseToonMaterials(id);
+                var skin = AssetDatabase.FindAssets("t:Material", new[] { $"{RacesDir}/{id}" }).Select(AssetDatabase.GUIDToAssetPath)
+                    .Where(p => Path.GetFileName(p).Contains("_skin_")).ToList();
+                if (skin.Count != 1)
+                    throw new InvalidOperationException($"{id}: expected one skin material, found {skin.Count}");
+                NpcFaceMarkMaps.Bake(id, fbxPath, AssetDatabase.LoadAssetAtPath<Material>(skin[0]));
                 return race;
             }
             finally
