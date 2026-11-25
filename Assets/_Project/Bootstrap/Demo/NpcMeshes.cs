@@ -2994,7 +2994,7 @@ namespace Cosmimera.Bootstrap.Demo
             // A tall, deep cranium over a small pointed chin and a faint nose and mouth.
             NpcRace.Starborn => new Face
             {
-                SkullH = 0.32f, SkullD = 0.28f, JawW = -0.2f, ChinW = -0.3f, NoseW = -0.4f, Bridge = -0.3f, LipUp = -0.3f, LipLow = -0.3f,
+                SkullH = 0.32f, SkullD = 0.28f, JawW = -0.2f, ChinW = -0.15f, NoseW = -0.4f, Bridge = -0.3f, LipUp = -0.3f, LipLow = -0.3f,
                 EyeSize = 0.25f, EyeTilt = 0.06f, BrowThick = -0.3f,
             },
             _ => default,

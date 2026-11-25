@@ -54,3 +54,4 @@
 - 2026-11-25 · Claude Opus · partial · ADR-0015 髮型骨鏈、戴帽壓髮、殭屍光頭進配方、鬍鬚 slot（見 npc-uma-looks.md#髮型、#鬍鬚）；獸頭族臉部痕跡改問 Q-A16 · 下一步：服裝／獸頭 slot、翼尾披風骨鏈、執行期配方接線（SpringBones、npc_hat、npc_beard_length 權重）
 - 2026-11-25 · Claude Opus · decision · Q-A16 定 C：獸頭族臉部痕跡等獸頭 slot，烘在 slot UV（見 npc-uma-looks.md#臉部痕跡） · 下一步：同上一行
 - 2026-11-25 · Claude Opus · partial · ADR-0015 獸頭 slot（鳥人、狼人、蜥蜴人、龍人、魚人，npc_snout／npc_ruff key）與獸頭族臉部痕跡（見 npc-uma-looks.md#獸頭、#臉部痕跡） · 下一步：服裝 slot、翼尾披風骨鏈、執行期配方接線（SpringBones、npc_hat、npc_beard_length、npc_snout、npc_ruff 權重）
+- 2026-11-26 · Claude Opus · partial · 十個新路人種族（猴人、天狗、牛頭、馬面、蝦兵、蟹將、星裔、螳人、仿生人、機械人；見 npc-world-races.md，Q-A20–22）：規則層 v3、程序化外觀、UMA 配方、race_bases.json、46 個人形基底與髮／鬍／獸頭 slot 已在 Editor 外產出 · 下一步：關掉主 checkout 的 Editor 後跑 EditMode（含 NpcMeshes 網格契約、RaceBaseTableIsCurrent、BakedKeysReachAndShowEveryResident）、tools/build-npc-races 建 46 族與新 head/hair recipe、NpcFaceMarkMaps 烘新獸頭、COSMIMERA_CAPTURE 並排截圖 25 族目視；機械人 UMA 種族（機殼剛性部件）未做
