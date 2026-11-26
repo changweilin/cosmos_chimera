@@ -757,10 +757,10 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int i = 0; i < patches; i++)
                     {
                         float x = (2f * av.NextFloat() - 1f) * r.TrunkX * 0.6f;
-                        float y = math.lerp(belly.y + 0.03f * r.H, r.Chest.y - 0.04f * r.H, av.NextFloat());
-                        float3 at = new float3(x, y, r.Chest.z + r.TrunkZ * 1.15f);
+                        float3 at = OnTorso(3, r, x, av.NextFloat(), true);
                         float w = (0.025f + 0.025f * av.NextFloat()) * r.H;
-                        b.Ball(at, new float3(w, w * 0.8f, 0.01f * r.H), (i & 1) == 0 ? trim : Shade(trim, 1.25f), 4, 2);
+                        // Square plates, not blobs: a four-sided flattened ball read as a lump of putty, not a repair.
+                        b.Slab(at - new float3(0f, w * 0.4f, 0f), at + new float3(0f, w * 0.4f, 0f), w * 1.2f, 0.012f * r.H, (i & 1) == 0 ? trim : Shade(trim, 1.25f));
                     }
 
                     for (int s = -1; s <= 1; s += 2)
@@ -846,11 +846,79 @@ namespace Cosmimera.Bootstrap.Demo
         // the chassis body, so adding them shifted no earlier draw.
         private static readonly int[] RustTones = { 0x8A4A26, 0x6A3A22, 0xA0603A };
 
+
+        // Where a decoration sits on an automaton's torso. The trappings were first placed on one flat plane in front of
+        // and behind the trunk, as if every chassis were the industrial box: on the sleek and scrap shells and the brass
+        // and wooden barrels they hung in the air beside narrow waists and curved flanks (user report 2026-11-26: 奇怪的色塊).
+        // Each chassis's plated torso is modelled as what its AutomatonBody draws: an ellipsoid (sleek, scrap), an elliptic
+        // barrel (brass, wood) or a box (industrial, stone). y01 runs over the plated span bottom to top; x is clamped
+        // inside the flank at that height; the point comes back just proud of the surface.
+        private static float3 OnTorso(int chassis, in Rig r, float x, float y01, bool front)
+        {
+            float lift = 0.004f * r.H;
+            float sign = front ? 1f : -1f;
+            switch (chassis)
+            {
+                case 2:
+                case 3:
+                {
+                    float3 c = r.Chest + new float3(0f, -0.04f * r.H, r.TrunkZ * 0.1f);
+                    float3 rad = chassis == 2 ? new float3(r.TrunkX * 1.02f, 0.11f * r.H, r.TrunkZ * 1.1f)
+                        : new float3(r.TrunkX * 1.08f, 0.12f * r.H, r.TrunkZ * 1.12f);
+                    float dy = math.lerp(-0.7f, 0.7f, math.saturate(y01));
+                    float ex = rad.x * math.sqrt(1f - dy * dy);
+                    x = math.clamp(x, -0.8f * ex, 0.8f * ex);
+                    float dz = math.sqrt(math.max(0f, 1f - dy * dy - (x / rad.x) * (x / rad.x)));
+                    return new float3(x, c.y + dy * rad.y, c.z + sign * (rad.z * dz + lift));
+                }
+                case 0:
+                case 4:
+                {
+                    float lo = chassis == 0 ? r.Hip.y + 0.03f * r.H : r.Waist.y;
+                    float hi = r.Chest.y - 0.05f * r.H;
+                    float y = math.lerp(lo, hi, math.saturate(y01));
+                    float t = math.saturate((y - r.Hip.y) / math.max(1e-4f, r.Chest.y - r.Hip.y));
+                    float rx = r.TrunkX * (chassis == 0 ? 1.05f : 1.0f), rz = r.TrunkZ * (chassis == 0 ? 1.25f : 1.12f);
+                    x = math.clamp(x, -0.8f * rx, 0.8f * rx);
+                    float dz = math.sqrt(math.max(0f, 1f - (x / rx) * (x / rx)));
+                    return new float3(x, y, math.lerp(r.Hip.z, r.Chest.z, t) + sign * (rz * dz + lift));
+                }
+                default:
+                {
+                    float lo = chassis == 1 ? r.Hip.y + 0.02f * r.H : r.Waist.y + 0.03f * r.H;
+                    float y = math.lerp(lo, r.Chest.y, math.saturate(y01));
+                    float t = math.saturate((y - r.Hip.y) / math.max(1e-4f, r.Chest.y - r.Hip.y));
+                    float hx = r.TrunkX * (chassis == 1 ? 1.25f : 1.3f);
+                    x = math.clamp(x, -0.85f * hx, 0.85f * hx);
+                    return new float3(x, y, math.lerp(r.Hip.z, r.Chest.z, t) + sign * (r.TrunkZ * 1.2f + lift));
+                }
+            }
+        }
+
+        // A painted or lit line laid along the torso surface in short pieces, so it follows a curved shell instead of
+        // cutting a chord through it or standing off it.
+        private static void TorsoLine(Fig f, int chassis, in Rig r, float x0, float y0, float x1, float y1, bool front, float width, Color tone)
+        {
+            const int Pieces = 4;
+            float3 prev = OnTorso(chassis, r, x0, y0, front);
+            bool across = math.abs(x1 - x0) > math.abs(y1 - y0) * r.TrunkX * 4f;
+            for (int i = 1; i <= Pieces; i++)
+            {
+                float t = i / (float)Pieces;
+                float3 next = OnTorso(chassis, r, math.lerp(x0, x1, t), math.lerp(y0, y1, t), front);
+                // Slab puts its width along X unless the piece itself runs along X; a line across the chest is then as
+                // tall as `width` and only paint-thin out of the surface.
+                if (across)
+                    f.Slab(prev, next, 0.005f * r.H, width, tone);
+                else
+                    f.Slab(prev, next, width, 0.005f * r.H, tone);
+                prev = next;
+            }
+        }
+
         private static void AutomatonTrappings(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 back, int chassis)
         {
             var tv = new Pcg32(Salt ^ spec.Seed, 0x54524150ul);
-            float zf = r.Chest.z + r.TrunkZ * (chassis == 0 ? 1.28f : 1.24f);
-            float zb = r.Chest.z - r.TrunkZ * (chassis == 1 || chassis == 5 ? 1.24f : 1.18f);
             int side = tv.NextUInt(2) == 0 ? -1 : 1;
             float3 shoulder = side < 0 ? r.ShoulderL : r.ShoulderR;
             Color light = AutomatonLight(spec);
@@ -865,7 +933,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     Ride(b, glow, RideBody);
                     float x = side * r.TrunkX * 0.5f;
-                    b.Slab(new float3(x, r.Waist.y + 0.03f * r.H, zf), new float3(x, r.Chest.y - 0.02f * r.H, zf), 0.02f * r.H, 0.006f * r.H, look.Accent);
+                    TorsoLine(b, chassis, r, x, 0.1f, x, 0.95f, true, 0.02f * r.H, look.Accent);
                     Ride(b, glow, RideFree);
                 }
             }
@@ -903,8 +971,8 @@ namespace Cosmimera.Bootstrap.Demo
                         Ride(b, glow, RideBody);
                         for (int i = 0; i < 3; i++)
                         {
-                            float y = r.Chest.y - (0.03f + 0.035f * i) * r.H;
-                            glow.Slab(new float3(-r.TrunkX * 0.5f, y, zb), new float3(r.TrunkX * 0.5f, y, zb), 0.008f * r.H, 0.008f * r.H, Hex(0xFF7A30));
+                            float y01 = 0.85f - 0.15f * i;
+                            TorsoLine(glow, chassis, r, -r.TrunkX * 0.5f, y01, r.TrunkX * 0.5f, y01, false, 0.008f * r.H, Hex(0xFF7A30));
                         }
 
                         Ride(b, glow, RideFree);
@@ -941,8 +1009,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Tube(foot, tip, 0.006f * r.H, 0.003f * r.H, Hex(0xB87333), Hex(0xB87333), 4);
                         glow.Ball(tip, new float3(0.01f * r.H), Hex(0xBFE8FF), 5, 3);
                         Ride(b, glow, RideBody);
-                        b.Slab(new float3(-side * r.TrunkX * 0.3f, r.Chest.y + 0.02f * r.H, zb), new float3(-side * r.TrunkX * 0.3f, r.Hip.y, zb),
-                            0.014f * r.H, 0.004f * r.H, Hex(0xB87333));
+                        TorsoLine(b, chassis, r, -side * r.TrunkX * 0.3f, 1f, -side * r.TrunkX * 0.3f, 0f, false, 0.014f * r.H, Hex(0xB87333));
                         Ride(b, glow, RideFree);
                         break;
                     }
@@ -955,7 +1022,7 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int i = 0; i < n; i++)
                         {
                             float3 at = i == 0 ? shoulder + new float3(0f, r.ArmR, 0f)
-                                : new float3((2f * tv.NextFloat() - 1f) * r.TrunkX * 0.7f, math.lerp(r.Waist.y, r.Chest.y, tv.NextFloat()), zb);
+                                : OnTorso(chassis, r, (2f * tv.NextFloat() - 1f) * r.TrunkX * 0.7f, tv.NextFloat(), false);
                             float3 grow = (i == 0 ? new float3(side * 0.3f, 1f, 0f) : new float3(0f, 0.4f, -1f)) * (0.08f + 0.06f * tv.NextFloat()) * r.H;
                             float w = 0.02f * r.H;
                             glow.Panel(at + new float3(-w, 0f, 0f), at + new float3(w, 0f, 0f), at + grow, shard);
@@ -984,7 +1051,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (tv.NextFloat() < 0.5f)
             {
                 Ride(b, glow, RideBody);
-                float3 chest = new float3(-side * r.TrunkX * 0.45f, r.Chest.y - 0.03f * r.H, zf);
+                float3 chest = OnTorso(chassis, r, -side * r.TrunkX * 0.45f, 0.8f, true);
                 switch (spec.Era)
                 {
                     case ArchEra.Primal:
@@ -992,14 +1059,15 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int i = 0; i < 7; i++)
                         {
                             float t = i / 6f;
-                            float3 at = new float3(math.lerp(-r.TrunkX * 0.7f, r.TrunkX * 0.7f, t), r.Chest.y + 0.01f * r.H - math.sin(t * math.PI) * 0.06f * r.H, zf);
+                            float3 at = OnTorso(chassis, r, math.lerp(-r.TrunkX * 0.7f, r.TrunkX * 0.7f, t), 1f - 0.35f * math.sin(t * math.PI), true);
                             b.Ball(at, new float3((i == 3 ? 0.014f : 0.008f) * r.H), look.Bone, 5, 3);
                         }
 
                         break;
                     case ArchEra.Agrarian:
                         // A cow bell at the throat, so the field hands hear it coming.
-                        b.Tube(new float3(0f, r.Chest.y + 0.02f * r.H, zf), new float3(0f, r.Chest.y - 0.02f * r.H, zf + 0.01f * r.H), 0.012f * r.H, 0.022f * r.H,
+                        float3 bell = OnTorso(chassis, r, 0f, 0.95f, true);
+                        b.Tube(bell + new float3(0f, 0.02f * r.H, 0f), bell + new float3(0f, -0.02f * r.H, 0.01f * r.H), 0.012f * r.H, 0.022f * r.H,
                             Hex(0xB8862A), Hex(0x8A6220), 6);
                         break;
                     case ArchEra.Mercantile:
@@ -1041,7 +1109,8 @@ namespace Cosmimera.Bootstrap.Demo
                         break;
                     default:
                         // Ancient: worn glyph bands, the colour gone to the stone's own.
-                        b.Hoop(math.lerp(r.Waist, r.Chest, 0.15f), r.TrunkX * 1.12f, 0.006f * r.H, Shade(Hex(ChassisTones[chassis][1]), 0.9f), r.TrunkZ * 1.26f);
+                        TorsoLine(b, chassis, r, -r.TrunkX, 0.4f, r.TrunkX, 0.4f, true, 0.012f * r.H, Shade(Hex(ChassisTones[chassis][1]), 0.9f));
+                        TorsoLine(b, chassis, r, -r.TrunkX, 0.4f, r.TrunkX, 0.4f, false, 0.012f * r.H, Shade(Hex(ChassisTones[chassis][1]), 0.9f));
                         break;
                 }
 
@@ -1055,7 +1124,7 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < patches; i++)
             {
                 bool front = tv.NextUInt(2) == 0;
-                float3 at = new float3((2f * tv.NextFloat() - 1f) * r.TrunkX * 0.8f, math.lerp(r.Hip.y + 0.03f * r.H, r.Chest.y, tv.NextFloat()), front ? zf : zb);
+                float3 at = OnTorso(chassis, r, (2f * tv.NextFloat() - 1f) * r.TrunkX * 0.8f, tv.NextFloat(), front);
                 float w = (0.012f + 0.02f * tv.NextFloat()) * r.H;
                 b.Ball(at, new float3(w, w * 0.7f, 0.004f * r.H), worn, 5, 2);
             }

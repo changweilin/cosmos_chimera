@@ -53,7 +53,7 @@ namespace Cosmimera.EditorTools
         /// <summary>Renders a line-up of the races UMA does not carry (NpcMeshes.UmaCarries), procedural only.</summary>
         /// <remarks>
         /// REQ: docs/design/npc-uma-looks.md#種族覆蓋. Pre: a GPU is available (do not pass -nographics); UMA need not be
-        /// built. Post: Logs/npc-uma/procedural_&lt;race&gt;.png (front three-quarter), _back.png and _side.png, twelve residents each,
+        /// built. Post: Logs/npc-uma/procedural_&lt;race&gt;.png (front three-quarter), _back.png and _side.png, twelve residents each, then each alone as _NN.png and _NN_back.png,
         /// males then females, varied seeds, regions, ages and health; automata show the six chassis in order for each sex. Side effects: opens a new unsaved
         /// scene; writes PNGs.
         /// </remarks>
@@ -94,6 +94,18 @@ namespace Cosmimera.EditorTools
                     foreach (Transform t in line.transform)
                         t.rotation = Quaternion.Euler(0f, -90f, 0f);
                     Render(cam, rt, line, stem + "_side.png");
+                    // One at a time, framed close, front and back: the line-up is too small to judge a detail by.
+                    var all = line.GetComponentsInChildren<MeshRenderer>(true);
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        foreach (var other in all)
+                            other.gameObject.SetActive(other == all[i]);
+                        all[i].transform.rotation = Quaternion.Euler(0f, 160f, 0f);
+                        Render(cam, rt, all[i].gameObject, $"{stem}_{i:00}.png");
+                        all[i].transform.rotation = Quaternion.Euler(0f, -20f, 0f);
+                        Render(cam, rt, all[i].gameObject, $"{stem}_{i:00}_back.png");
+                    }
+
                     foreach (var f in line.GetComponentsInChildren<MeshFilter>())
                         Object.DestroyImmediate(f.sharedMesh);
                     Object.DestroyImmediate(line);
