@@ -91,6 +91,7 @@ namespace Cosmimera.Combat
     public sealed class PlayerVitals
     {
         private readonly PlayerVitalsConfig _config;
+        private int _maxHp;
         private long _rollStartMs;
         private bool _hasRolled;
         private long _lastNowMs;
@@ -101,6 +102,7 @@ namespace Cosmimera.Combat
         {
             Contract.Requires(config.MaxHp >= 1, "config was default-constructed");
             _config = config;
+            _maxHp = config.MaxHp;
             Hp = config.MaxHp;
         }
 
@@ -108,9 +110,44 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..MaxHp. Side effects: none.</remarks>
         public int Hp { get; private set; }
 
-        /// <summary>Maximum HP.</summary>
+        /// <summary>Maximum HP (equals config MaxHp, or dynamically aggregated summoned creature MaxHP in Master mode).</summary>
         /// <remarks>Pre: none. Post: >= 1. Side effects: none.</remarks>
-        public int MaxHp => _config.MaxHp;
+        public int MaxHp => _maxHp;
+
+        /// <summary>Base un-summoned MaxHp from <see cref="PlayerVitalsConfig"/>.</summary>
+        /// <remarks>Pre: none. Post: >= 1. Side effects: none.</remarks>
+        public int BaseMaxHp => _config.MaxHp;
+
+        /// <summary>
+        /// Updates dynamic MaxHP (e.g. when summoned creatures enter or leave the field) while scaling current HP
+        /// proportionally so summoning/recalling never yields free healing.
+        /// </summary>
+        /// <remarks>
+        /// Pre: newMaxHp >= 1; nowMs in CombatTime and >= watermark.
+        /// Post: MaxHp == newMaxHp; Hp scaled proportionally (0 stays 0, alive stays >= 1).
+        /// Side effects: mutates MaxHp and Hp; advances watermark.
+        /// </remarks>
+        public void SetDynamicMaxHp(int newMaxHp, long nowMs)
+        {
+            Contract.Requires(newMaxHp >= 1, "newMaxHp must be >= 1");
+            AdvanceTime(nowMs);
+            if (newMaxHp == _maxHp)
+            {
+                return;
+            }
+
+            Hp = MasterStanceController.ScaleHpProportionally(Hp, _maxHp, newMaxHp);
+            _maxHp = newMaxHp;
+        }
+
+        /// <summary>Synchronizes HP from the player's master combatant (clamped to 0..MaxHp).</summary>
+        /// <remarks>Pre: 0 &lt;= newHp &lt;= MaxHp; nowMs in CombatTime and >= watermark. Post: Hp == newHp. Side effects: mutates Hp; advances watermark.</remarks>
+        internal void SyncHp(int newHp, long nowMs)
+        {
+            Contract.Requires(newHp >= 0 && newHp <= _maxHp, "newHp must be in 0..MaxHp");
+            AdvanceTime(nowMs);
+            Hp = newHp;
+        }
 
         /// <summary>True at 0 HP. What happens next (defeat, rescue in co-op) belongs to P3/P6.</summary>
         /// <remarks>Pre: none. Post: IsDowned iff Hp == 0. Side effects: none.</remarks>

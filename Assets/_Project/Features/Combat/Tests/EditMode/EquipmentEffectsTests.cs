@@ -47,7 +47,7 @@ namespace Cosmimera.Combat.Tests
         {
             var book = new EffectBook(); book.SetEquipmentEffects(new[] { Speed(4) });
             Assert.Throws<ContractException>(() => book.SetEquipmentEffects(null));
-            Assert.Throws<ContractException>(() => book.SetEquipmentEffects(new EffectSpec[33]));
+            Assert.Throws<ContractException>(() => book.SetEquipmentEffects(new EffectSpec[EffectBook.MaxEquipmentEffects + 1]));
             Assert.Throws<ContractException>(() => book.SetEquipmentEffects(new[] { default(EffectSpec) }));
             var heal = new EffectSpec(EffectType.HealPercentMaxHp, false, default, 0, 10, 1);
             Assert.Throws<ContractException>(() => book.SetEquipmentEffects(new[] { Speed(1), heal }));
@@ -57,9 +57,9 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void Equipment_allows_32_modifiers_and_uses_existing_multiplier_clamps()
+        public void Equipment_allows_128_modifiers_and_uses_existing_multiplier_clamps()
         {
-            var book = new EffectBook(); var effects = new EffectSpec[32];
+            var book = new EffectBook(); var effects = new EffectSpec[EffectBook.MaxEquipmentEffects];
             for (int i = 0; i < effects.Length; i++) effects[i] = Speed(100);
             book.SetEquipmentEffects(effects);
             var config = new EffectRulesConfig(10, 300, 1000);

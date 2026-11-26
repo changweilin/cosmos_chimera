@@ -27,33 +27,25 @@ namespace Cosmimera.Bootstrap.Demo
         private void UpdateDirectControlState()
         {
             bool direct = IsDirectControlling;
-            _encounter.SetDirectControl(direct);
+            _encounter.SetPlayerMasterMode(direct);
             if (_rig != null && _rig.Input != null)
             {
-                _rig.Input.SuppressCharacterInput = direct;
+                _rig.Input.SuppressCharacterInput = false;
             }
 
             if (direct)
             {
                 _combatInput?.Enable();
-                if (_rig != null && _rig.CameraRig != null && _views.TryGetValue(_mainId, out ICreatureView view))
-                {
-                    float eyeHeight = math.max(0.6f, _encounter.Units[_mainId].BodyRadiusM * 1.7f);
-                    _rig.CameraRig.SetTarget(view.Root, eyeHeight);
-                }
             }
             else
             {
                 _combatInput?.Disable();
-                if (_mainId >= 0 && _mainId < _encounter.Units.Count)
-                {
-                    _encounter.SetBlockHeld(_mainId, false, _nowMs);
-                }
+                _encounter.SetPlayerBlockHeld(false, _nowMs);
+            }
 
-                if (_rig != null && _rig.CameraRig != null && _rig.Character != null)
-                {
-                    _rig.CameraRig.SetTarget(_rig.Character.transform);
-                }
+            if (_rig != null && _rig.CameraRig != null && _rig.Character != null)
+            {
+                _rig.CameraRig.SetTarget(_rig.Character.transform);
             }
         }
 
@@ -141,14 +133,28 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_selectFirstAction.WasPressedThisFrame() && _team.Active.Count > 0)
             {
-                _mainId = _team.Active[0];
-                UpdateDirectControlState();
+                if (_encounter.TrySwitchPlayerMoveSet(_team.Active[0], _nowMs))
+                {
+                    _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                    if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                }
+                else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
+                {
+                    Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                }
             }
 
             if (_selectSecondAction.WasPressedThisFrame() && _team.Active.Count > 1)
             {
-                _mainId = _team.Active[1];
-                UpdateDirectControlState();
+                if (_encounter.TrySwitchPlayerMoveSet(_team.Active[1], _nowMs))
+                {
+                    _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                    if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                }
+                else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
+                {
+                    Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                }
             }
 
             if (_cycleTargetAction.WasPressedThisFrame())
@@ -173,21 +179,25 @@ namespace Cosmimera.Bootstrap.Demo
 
             bool blockHeld = _blockAction != null && _blockAction.IsPressed() &&
                 (!(_blockAction.activeControl?.device is Gamepad) || !_commandModifierAction.IsPressed());
-            _encounter.SetBlockHeld(_mainId, blockHeld, _nowMs);
+            _encounter.SetPlayerBlockHeld(blockHeld, _nowMs);
 
             if (!_quickWheelOpen && _castActions != null)
             {
                 int targetId = CurrentDirectTargetId();
+                float3 playerPos = PlayerPosition();
+                float3 playerFwd = _rig != null && _rig.Character != null
+                    ? (float3)_rig.Character.transform.forward
+                    : new float3(0f, 0f, 1f);
                 if (PressedWithoutCommand(_castActions[0]))
                 {
-                    _encounter.TryDirectCast(_mainId, 0, targetId, _nowMs);
+                    _encounter.TryPlayerCast(0, targetId, playerPos, playerFwd, _nowMs);
                 }
 
                 for (int s = 1; s < _castActions.Length; s++)
                 {
                     if (_castActions[s].WasPressedThisFrame())
                     {
-                        _encounter.TryDirectCast(_mainId, s, targetId, _nowMs);
+                        _encounter.TryPlayerCast(s, targetId, playerPos, playerFwd, _nowMs);
                     }
                 }
             }
@@ -422,13 +432,16 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             EncounterUnit main = _encounter.Units[_mainId];
-            float w = 460f;
+            float w = 500f;
             float h = 92f;
             var rect = new Rect((Screen.width - w) * 0.5f, Screen.height - h - 14f, w, h);
             GUI.Box(rect, GUIContent.none);
             GUILayout.BeginArea(new Rect(rect.x + 10, rect.y + 6, rect.width - 20, rect.height - 12));
-            GUILayout.Label($"<b>主控：{_copy.Name(main.Def.Id)}</b>  HP {main.Combatant.Hp}/{main.Combatant.MaxHp}  " +
-                $"架勢 {main.StanceGauge}/{_balance.Block.CapacityHp(main.Combatant.MaxHp)}  支援：{_encounter.SupportMode}",
+            long switchLockMs = _encounter.PlayerMasterMode ? _encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) : 0L;
+            string switchText = switchLockMs > 0 ? $"  切換CD({switchLockMs / 1000f:0.0}s)" : string.Empty;
+            int hp = _vitals != null ? _vitals.Hp : main.Combatant.Hp;
+            int maxHp = _vitals != null ? _vitals.MaxHp : main.Combatant.MaxHp;
+            GUILayout.Label($"<b>主控玩家（招式：{_copy.Name(main.Def.Id)}）</b>  HP {hp}/{maxHp}{switchText}  支援：{_encounter.SupportMode}",
                 new GUIStyle(_label) { fontSize = 14, richText = true });
 
             string[] keys = { "LMB/E", "R", "F", "T", "G" };
@@ -436,7 +449,9 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < main.Moves.Count && i < keys.Length; i++)
             {
                 CastMove m = main.Moves[i];
-                long cd = math.max(0L, main.Combatant.Cooldowns.ReadyAtMs(i) - _nowMs);
+                long cd = _encounter.PlayerMasterMode
+                    ? _encounter.PlayerMoveCooldownRemainingMs(_mainId, i, _nowMs)
+                    : math.max(0L, main.Combatant.Cooldowns.ReadyAtMs(i) - _nowMs);
                 string cdText = cd > 0 ? $"({cd / 1000f:0.0}s)" : "就緒";
                 movesLine += $"[{keys[i]}]{_copy.Name(m.Id)}:{cdText}  ";
             }

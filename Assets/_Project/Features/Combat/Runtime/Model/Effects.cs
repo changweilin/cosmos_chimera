@@ -491,6 +491,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const int MaxDurationMs = 600_000;
 
+        /// <summary>Maximum equipment modifier entries on one combatant (supports 7 player slots with up to 8 enchant slots).</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const int MaxEquipmentEffects = 128;
+
         private struct Slot
         {
             public string SourceId;
@@ -516,7 +520,7 @@ namespace Cosmimera.Combat
 
         /// <summary>Replaces departure equipment modifiers independently of innate and partner traits.</summary>
         /// <remarks>
-        /// Pre: simulation watermark is zero; effects non-null with 0..32 constructed, non-instant entries.
+        /// Pre: simulation watermark is zero; effects non-null with 0..MaxEquipmentEffects constructed, non-instant entries.
         /// Post: each supplied effect contributes once to Collect, including after Clear or innate-trait changes;
         ///       an empty list removes all equipment modifiers. Invalid input preserves the previous modifiers.
         /// Side effects: copies effects; does not consume partner-trait slots or change timed effects.
@@ -524,7 +528,8 @@ namespace Cosmimera.Combat
         public void SetEquipmentEffects(IReadOnlyList<EffectSpec> effects)
         {
             Contract.Requires(_watermarkMs == 0, "equipment must be assigned before simulation time advances");
-            Contract.Requires(effects != null && effects.Count <= 32, "equipment effects must contain 0..32 entries");
+            Contract.Requires(effects != null && effects.Count <= MaxEquipmentEffects,
+                "equipment effects must contain 0..MaxEquipmentEffects entries");
             var copy = new EffectSpec[effects.Count];
             for (int i = 0; i < effects.Count; i++)
             {
@@ -629,6 +634,50 @@ namespace Cosmimera.Combat
             _trigger = trigger;
             _traitEffects = next;
             _crossBelowSpent = false;
+        }
+
+        /// <summary>Clears the innate trait when switching to a source creature without a trait.</summary>
+        /// <remarks>Pre: none. Post: innate trait removed; partner traits and equipment preserved. Side effects: mutates innate trait fields.</remarks>
+        internal void ClearInnateTrait()
+        {
+            _traitId = null;
+            _trigger = default;
+            _traitEffects = System.Array.Empty<EffectSpec>();
+            _crossBelowSpent = false;
+        }
+
+        /// <summary>Clears all partner traits so master stance switches can mirror the active source's partner traits.</summary>
+        /// <remarks>Pre: none. Post: partner traits empty. Side effects: mutates _partnerTraits.</remarks>
+        internal void ClearPartnerTraits()
+        {
+            _partnerTraits.Clear();
+        }
+
+        /// <summary>Adds a partner trait at runtime (used when syncing a master's active stance to a creature).</summary>
+        /// <remarks>Pre: traitId/effects valid; fewer than 4 partner traits. Post: added if distinct. Side effects: allocates EffectBook.</remarks>
+        internal void AddPartnerTraitRuntime(string traitId, in TriggerSpec trigger, IReadOnlyList<EffectSpec> effects)
+        {
+            var book = new EffectBook(traitId, trigger, effects);
+            if (_traitId == traitId) return;
+            foreach (EffectBook existing in _partnerTraits) if (existing._traitId == traitId) return;
+            Contract.Requires(_partnerTraits.Count < 4, "at most four partner traits");
+            _partnerTraits.Add(book);
+        }
+
+        /// <summary>Replaces equipment effects at runtime (used for master stance updates).</summary>
+        /// <remarks>Pre: effects non-null with 0..MaxEquipmentEffects valid non-instant entries. Post: equipment updated. Side effects: copies array.</remarks>
+        internal void SetEquipmentEffectsRuntime(IReadOnlyList<EffectSpec> effects)
+        {
+            Contract.Requires(effects != null && effects.Count <= MaxEquipmentEffects,
+                "equipment effects must contain 0..MaxEquipmentEffects entries");
+            var copy = new EffectSpec[effects.Count];
+            for (int i = 0; i < effects.Count; i++)
+            {
+                Contract.Requires(!effects[i].IsInstant && effects[i].MaxStacks >= 1,
+                    "equipment needs constructed non-instant effects");
+                copy[i] = effects[i];
+            }
+            _equipmentEffects = copy;
         }
 
         /// <summary>

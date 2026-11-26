@@ -757,6 +757,29 @@ class CrossFileRules(unittest.TestCase):
         })
         self.assertNotIn("dangling_ref", self.codes(findings))
 
+    def test_character_anims_and_creature_grip_anims_rules(self):
+        chr_anims = json.loads((REPO / "Data/character-anims/character-anims.json").read_text(encoding="utf-8"))
+        cr_anims = json.loads((REPO / "Data/creature-grip-anims/creature-grip-anims.json").read_text(encoding="utf-8"))
+        self.assertEqual(3, len(chr_anims))
+        union_ids = {c["action_id"] for entry in chr_anims for c in entry["clips"]}
+        self.assertEqual(81, len(union_ids))
+        for entry in chr_anims:
+            socket_names = {s["name"] for s in entry["sockets"]}
+            self.assertIn("Socket_Head_Armor", socket_names)
+            self.assertIn("Socket_Hands_Armor", socket_names)
+        for entry in cr_anims:
+            cr_ids = {c["action_id"] for c in entry["clips"]}
+            for req in ("follow_idle", "follow_dash", "link_channel", "relay_enter", "boss_moveset_switch", "boss_summon_follower"):
+                self.assertIn(req, cr_ids)
+
+        bad_slot = json.loads(json.dumps(chr_anims))
+        bad_slot[0]["equipment_slots"].append("invalid_slot")
+        self.assertIn("schema", self.codes(self._with_valid({"character-anims/character-anims.json": json.dumps(bad_slot)})))
+
+        bad_socket = json.loads(json.dumps(chr_anims))
+        bad_socket[0]["clips"][0]["active_sockets"] = ["Socket_Fake"]
+        self.assertIn("schema", self.codes(self._with_valid({"character-anims/character-anims.json": json.dumps(bad_socket)})))
+
 
 if __name__ == "__main__":
     unittest.main()

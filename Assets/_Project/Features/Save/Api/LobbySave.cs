@@ -74,13 +74,15 @@ namespace Cosmimera.Save
     /// and <c>cosmetic_favorites</c>; formats 1–17 load with 0 gold and empty cosmetic overrides/favorites.
     /// Version 19 (creature-ecology.md#晝夜活動性): creature entries add <c>diel</c> (DielActivity + 1; 0 = not drawn);
     /// formats 1–18 load with Diel null until drawn once per individual by the ecology migration.
+    /// Version 20 (crafting.md#穿戴與數值): player-only 7-slot equipment (adds <c>head</c> and <c>hands</c>);
+    /// formats 7–19 return any creature-equipped items (<c>owner != 0</c>) back to <c>craft_stock</c> with their look.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 19;
+        public const int FormatVersion = 20;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -572,7 +574,7 @@ namespace Cosmimera.Save
             foreach (PartnerPair p in _partners) covered.Add(p.SubInstanceId);
 
             var equipment = new List<EquippedItem>();
-            foreach (EquippedItem e in _equipment.Snapshot()) if (covered.Contains(e.Owner)) equipment.Add(e);
+            foreach (EquippedItem e in _equipment.Snapshot()) if (e.Owner == 0) equipment.Add(e);
             var visuals = new List<VisualChoice>();
             foreach (int id in covered) if (id != 0) visuals.Add(new VisualChoice(id, Get(id).VisualVessel));
             _presets[slot] = new LoadoutPreset(name, _party, _partners, equipment, visuals);
@@ -660,18 +662,16 @@ namespace Cosmimera.Save
             covered.UnionWith(subs);
             foreach (EquippedItem e in c._equipment.Snapshot())
             {
-                if (covered.Contains(e.Owner) && !c._equipment.TryUnequip(e.Owner, e.Slot, c._craftStock))
+                if (e.Owner == 0 && !c._equipment.TryUnequip(e.Owner, e.Slot, c._craftStock))
                     return new PresetApplyResult(false, missingCreatures, 0);
             }
 
             foreach (EquippedItem e in preset.Equipment)
             {
-                if (e.Owner != 0 && !covered.Contains(e.Owner)) continue; // creature already counted as missing
-                IReadOnlyCollection<GripMode> grips = e.Owner == 0
-                    ? EquipmentRules.PlayerGrips : catalog.GripsOf(c.Get(e.Owner).SpeciesId);
+                if (e.Owner != 0) continue; // player-only equipment (legacy creature entries skipped)
                 // The preset remembers which copy was worn; fall back to the newest copy if that one is gone.
                 int copy = c._craftStock.Count(e.Item) > 0 ? c._craftStock.FindCopy(e.Item, e.Look) : -1;
-                if (!c._equipment.TryEquip(e.Owner, e.Item, e.Slot, grips, catalog, c._craftStock, copy)) missingItems++;
+                if (!c._equipment.TryEquip(0, e.Item, e.Slot, EquipmentRules.PlayerGrips, catalog, c._craftStock, copy)) missingItems++;
             }
 
             _craftStock.CopyFrom(c._craftStock);
@@ -1130,8 +1130,8 @@ namespace Cosmimera.Save
             for (int i = 0; i < equipment.Count; i++)
             {
                 EquippedItem item = equipment[i];
-                if (item.Owner != 0 && !_owned.Exists(o => o.InstanceId == item.Owner))
-                    throw new InvalidOperationException("Equipment owner is not owned");
+                if (item.Owner != 0)
+                    throw new InvalidOperationException("Equipment owner must be 0 (player-only)");
                 dto.equipment[i] = new EquipmentDto { owner = item.Owner, slot = item.Slot, item = item.Item, look = ToDto(item.Look) };
             }
             for (int i = 0; i < _eggs.Count; i++)
@@ -1347,7 +1347,15 @@ namespace Cosmimera.Save
                     string slot = dto.version >= 9 ? item.slot : EquipmentSlots.MigrateLegacy(item.slot);
                     Check(EquipmentSlots.IsValid(slot), "invalid equipment slot");
                     Check(CraftInventory.ValidId(item.item) && slots.Add(item.owner + ":" + slot), "invalid or duplicate equipment entry");
-                    entries.Add(EntryFromDto(dto.version, item.owner, slot, item.item, item.look));
+                    EquippedItem entry = EntryFromDto(dto.version, item.owner, slot, item.item, item.look);
+                    if (item.owner != 0)
+                    {
+                        Check(dto.version < 20, "creature equipment is disallowed in version 20+");
+                        // Return pre-v20 creature-equipped items back into stock with their look preserved.
+                        save._craftStock.TryMoveCopies(null, 0, new[] { new ItemCopy(entry.Item, entry.Look) }, out _);
+                        continue;
+                    }
+                    entries.Add(entry);
                 }
                 save._equipment.Restore(entries);
             }
@@ -1395,6 +1403,11 @@ namespace Cosmimera.Save
                         Check(e != null && (e.owner == 0 || mains.Contains(e.owner) || psubs.Contains(e.owner)), "preset equipment owner outside preset");
                         Check(EquipmentSlots.IsValid(e.slot) && CraftInventory.ValidId(e.item) && gearKeys.Add(e.owner + ":" + e.slot),
                             "invalid or duplicate preset equipment");
+                        if (e.owner != 0)
+                        {
+                            Check(dto.version < 20, "preset creature equipment is disallowed in version 20+");
+                            continue;
+                        }
                         gear.Add(EntryFromDto(dto.version, e.owner, e.slot, e.item, e.look));
                     }
 

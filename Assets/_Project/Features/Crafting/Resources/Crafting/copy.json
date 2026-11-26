@@ -169,6 +169,16 @@
     "en": "Iron guard",
     "ja": "鉄の鎧"
   },
+  "craft_iron_helm": {
+    "zh-TW": "鐵盔",
+    "en": "Iron helm",
+    "ja": "鉄の兜"
+  },
+  "craft_iron_gloves": {
+    "zh-TW": "鐵手套",
+    "en": "Iron gloves",
+    "ja": "鉄の小手"
+  },
   "craft_gem_pendant": {
     "zh-TW": "寶石墜飾",
     "en": "Gem pendant",
@@ -369,6 +379,16 @@
     "en": "Upper body",
     "ja": "上半身"
   },
+  "ui.craft.slot.head": {
+    "zh-TW": "頭盔",
+    "en": "Head",
+    "ja": "頭"
+  },
+  "ui.craft.slot.hands": {
+    "zh-TW": "手套",
+    "en": "Hands",
+    "ja": "手"
+  },
   "ui.craft.slot.lower": {
     "zh-TW": "下身",
     "en": "Lower body",
@@ -389,10 +409,20 @@
     "en": "Shield",
     "ja": "盾"
   },
+  "ui.craft.kind.Head": {
+    "zh-TW": "頭盔",
+    "en": "Helmet",
+    "ja": "兜"
+  },
   "ui.craft.kind.Upper": {
     "zh-TW": "上身防具",
     "en": "Upper-body armor",
     "ja": "上半身防具"
+  },
+  "ui.craft.kind.Hands": {
+    "zh-TW": "手套",
+    "en": "Gloves",
+    "ja": "小手"
   },
   "ui.craft.kind.Lower": {
     "zh-TW": "下身防具",

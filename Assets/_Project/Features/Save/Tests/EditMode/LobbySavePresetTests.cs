@@ -78,17 +78,32 @@ namespace Cosmimera.Save.Tests
         }
 
         [Test]
-        public void Uncovered_creature_keeps_its_gear()
+        public void Player_only_preset_round_trips_all_seven_slots()
         {
+            const string headJson = "{ \"id\": \"helm_a\", \"category\": \"equipment\", \"sources\": [], \"utility\": \"none\", \"quantity\": 1, \"season\": \"all\"," +
+                " \"equipment\": { \"kind\": \"head\", \"target\": \"player\", \"player\": { \"max_hp_percent\": 2, \"move_speed_percent\": 0, \"roll_cooldown_percent\": 0 }, \"creature_effects\": [] } }";
+            const string handsJson = "{ \"id\": \"glove_a\", \"category\": \"equipment\", \"sources\": [], \"utility\": \"none\", \"quantity\": 1, \"season\": \"all\"," +
+                " \"equipment\": { \"kind\": \"hands\", \"target\": \"player\", \"player\": { \"max_hp_percent\": 2, \"move_speed_percent\": 0, \"roll_cooldown_percent\": 0 }, \"creature_effects\": [] } }";
+            var catalog = new CraftCatalog("[" + Ring("ring_a") + "," + Ring("ring_b") + "," + headJson + "," + handsJson + "]", "[]");
+
             LobbySave s = Roster();
             s.SetParty(new[] { 1 });
-            s.SavePreset(0, "solo");
-            Stock(s, "ring_a");
-            Assert.That(s.Equipment.TryEquip(3, "ring_a", "accessory", EquipmentRules.PlayerGrips, Catalog, s.CraftStock), Is.True);
+            Stock(s, "ring_a"); Stock(s, "helm_a"); Stock(s, "glove_a");
+            Assert.That(s.Equipment.TryEquip(0, "ring_a", "accessory", EquipmentRules.PlayerGrips, catalog, s.CraftStock), Is.True);
+            Assert.That(s.Equipment.TryEquip(0, "helm_a", "head", EquipmentRules.PlayerGrips, catalog, s.CraftStock), Is.True);
+            Assert.That(s.Equipment.TryEquip(0, "glove_a", "hands", EquipmentRules.PlayerGrips, catalog, s.CraftStock), Is.True);
+            s.SavePreset(0, "seven_slots");
 
-            Assert.That(s.TryApplyPreset(0, Catalog).Applied, Is.True);
+            Stock(s, "ring_b");
+            Assert.That(s.Equipment.TryEquip(0, "ring_b", "accessory", EquipmentRules.PlayerGrips, catalog, s.CraftStock), Is.True);
+            Assert.That(s.Equipment.TryUnequip(0, "head", s.CraftStock), Is.True);
 
-            Assert.That(s.Equipment.ItemIn(3, "accessory"), Is.EqualTo("ring_a"));
+            PresetApplyResult res = s.TryApplyPreset(0, catalog);
+            Assert.That(res.Applied, Is.True);
+            Assert.That(s.Equipment.ItemIn(0, "accessory"), Is.EqualTo("ring_a"));
+            Assert.That(s.Equipment.ItemIn(0, "head"), Is.EqualTo("helm_a"));
+            Assert.That(s.Equipment.ItemIn(0, "hands"), Is.EqualTo("glove_a"));
+            Assert.That(s.CraftStock.Count("ring_b"), Is.EqualTo(1));
         }
 
         [Test]

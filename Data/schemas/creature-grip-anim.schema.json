@@ -47,14 +47,25 @@
       "pose_rules": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["idle_stance", "locomotion_rule", "guard_rule", "attack_rule", "ranged_rule", "virtual_hand_rule"],
+        "required": [
+          "idle_stance",
+          "locomotion_rule",
+          "guard_rule",
+          "attack_rule",
+          "ranged_rule",
+          "virtual_hand_rule",
+          "follower_rule",
+          "boss_master_rule"
+        ],
         "properties": {
           "idle_stance": { "type": "string", "minLength": 1 },
           "locomotion_rule": { "type": "string", "minLength": 1 },
           "guard_rule": { "type": "string", "minLength": 1 },
           "attack_rule": { "type": "string", "minLength": 1 },
           "ranged_rule": { "type": "string", "minLength": 1 },
-          "virtual_hand_rule": { "type": "string", "minLength": 1 }
+          "virtual_hand_rule": { "type": "string", "minLength": 1 },
+          "follower_rule": { "type": "string", "minLength": 1 },
+          "boss_master_rule": { "type": "string", "minLength": 1 }
         }
       },
       "weapon_types": {
@@ -104,7 +115,7 @@
           "properties": {
             "action_id": { "$ref": "common.schema.json#/$defs/id" },
             "description": { "type": "string", "minLength": 1 },
-            "category": { "enum": ["stance", "locomotion", "guard", "melee", "dash", "ranged"] },
+            "category": { "enum": ["stance", "locomotion", "guard", "melee", "dash", "ranged", "follower", "boss_master"] },
             "weapon_distance": { "enum": ["any", "melee", "ranged"] },
             "hand": { "enum": ["both", "right", "left", "off_shield", "none"] },
             "frames": { "$ref": "common.schema.json#/$defs/positiveInt" },
@@ -113,7 +124,16 @@
             "root_motion": { "type": "boolean" },
             "active_sockets": {
               "type": "array",
-              "items": { "enum": ["Socket_Weapon_R", "Socket_Weapon_L"] },
+              "items": {
+                "enum": [
+                  "Socket_Weapon_R",
+                  "Socket_Weapon_L",
+                  "Socket_Front",
+                  "Socket_Mouth",
+                  "Socket_Core_FX",
+                  "Socket_Ground_FX"
+                ]
+              },
               "uniqueItems": true
             },
             "events": {

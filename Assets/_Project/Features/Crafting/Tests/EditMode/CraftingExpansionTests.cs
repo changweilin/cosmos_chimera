@@ -129,10 +129,10 @@ namespace Cosmimera.Crafting.Tests
             SixStatBonus w2h3 = CraftingExpansionRules.ComputeWeaponSixStats(CraftMaterialTier.Tier3, true, WeaponPolarity.Yang);
             SixStatBonus a3 = CraftingExpansionRules.ComputeArmorSixStats(CraftMaterialTier.Tier3, WeaponPolarity.Yin);
 
-            Assert.That(w1.Total, Is.EqualTo(15));
-            Assert.That(w2h3.Total, Is.EqualTo(90));
+            Assert.That(w1.Total, Is.EqualTo(60));
+            Assert.That(w2h3.Total, Is.EqualTo(360));
             Assert.That(w2h3.YangAtk, Is.GreaterThan(w2h3.YinAtk));
-            Assert.That(a3.Total, Is.EqualTo(45));
+            Assert.That(a3.Total, Is.EqualTo(90));
             Assert.That(a3.YinDef, Is.GreaterThan(a3.YangDef));
 
             WeaponTypeSpec dagger = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.DaggerClaw);
@@ -165,11 +165,36 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(resRoll.Effects[2].Element, Is.Not.EqualTo(Element.Fire));
             Assert.That(resRoll.Effects[1].Element, Is.Not.EqualTo(resRoll.Effects[2].Element));
 
-            var gear = new EquipmentInstance("iron_armor", 50);
+            var gear = new EquipmentInstance("iron_armor", 50, CraftingExpansionRules.EnchantSlotCountFor(EquipmentKind.Head));
+            Assert.That(gear.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.ArmorEnchantSlotCount));
             gear.ApplyEnchant(0, elemRoll.Effects, elemRoll.ElementFloor100);
             gear.ApplyEnchant(0, resRoll.Effects, resRoll.ElementFloor100);
+            gear.ApplyEnchant(1, new[] { CraftingExpansionRules.RollArmorEnchant(88UL, CraftMaterialTier.Tier2, 1) });
             Assert.That(gear.EnchantSlot0.Count, Is.EqualTo(3));
             Assert.That(gear.FloorElement0, Is.Null);
+            Assert.That(gear.GetEnchantSlot(1).Count, Is.EqualTo(1));
+            Assert.That(gear.CollectAllEnchantEffects().Count, Is.EqualTo(4));
+
+            var weapon = new EquipmentInstance("iron_sword", 60, CraftingExpansionRules.EnchantSlotCountFor(EquipmentKind.OneHanded));
+            Assert.That(weapon.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.WeaponEnchantSlotCount));
+            for (int s = 0; s < weapon.EnchantSlotCount; s++)
+            {
+                weapon.ApplyEnchant(s, new[] { CraftingExpansionRules.RollWeaponEnchant(99UL, CraftMaterialTier.Tier3, Element.Fire, false, s) });
+            }
+            EffectSpec beforeSlot2 = weapon.GetEnchantSlot(2)[0];
+            weapon.ApplyEnchant(1, new[] { CraftingExpansionRules.RollWeaponEnchant(1000UL, CraftMaterialTier.Tier3, Element.Water, false, 1) });
+            Assert.That(weapon.GetEnchantSlot(2)[0], Is.EqualTo(beforeSlot2), "overwriting one affix leaves others intact");
+
+            var accessory = new EquipmentInstance("gem_ring", 40, CraftingExpansionRules.EnchantSlotCountFor(EquipmentKind.Accessory));
+            Assert.That(accessory.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.AccessoryEnchantSlotCount));
+            for (int s = 0; s < accessory.EnchantSlotCount; s++)
+            {
+                AccessoryEnchantResult acc = CraftingExpansionRules.RollAccessoryEnchant(77UL, s, Element.Thunder, forceElemental: s % 2 == 0);
+                accessory.ApplyEnchant(s, acc.Effects, acc.ElementFloor100);
+            }
+            Assert.That(accessory.GetFloorElement(0), Is.EqualTo(Element.Thunder));
+            Assert.That(accessory.GetFloorElement(1), Is.Null);
+            Assert.That(accessory.CollectAllEnchantEffects().Count, Is.EqualTo(4 * 1 + 4 * 3));
 
             Assert.Throws<ContractException>(() => gear.ApplyDye("dye_crimson"));
             gear.SetFashion("fashion_coat");

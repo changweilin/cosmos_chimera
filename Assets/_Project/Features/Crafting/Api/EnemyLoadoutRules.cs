@@ -61,7 +61,7 @@ namespace Cosmimera.Crafting
         public IReadOnlyList<TraitDef> PartnerTraits { get; }
 
         /// <summary>Combined equipment, enchantment, and magic-cube effects to apply via Book.SetEquipmentEffects.</summary>
-        /// <remarks>Pre: none. Post: non-null, at most 32 entries. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: non-null, at most EffectBook.MaxEquipmentEffects entries. Side effects: none.</remarks>
         public IReadOnlyList<EffectSpec> EquipmentEffects { get; }
 
         /// <summary>Weapon loadout for the main enemy unit.</summary>
@@ -210,36 +210,35 @@ namespace Cosmimera.Crafting
                     equipTier < 3 ? WeaponPolarity.Balanced : weapPol, default);
                 weapons = new WeaponLoadout(1, profile, default, 0, 0, hasShield: false);
 
-                // Base tier armor/accessory defensive/offensive stats scaled cleanly within the 32-effect cap.
+                // Base tier armor/accessory defensive/offensive stats scaled cleanly within the EffectBook.MaxEquipmentEffects cap.
                 int resistDelta = equipTier * 5;
-                if (equipEffects.Count < 32)
+                if (equipEffects.Count < EffectBook.MaxEquipmentEffects)
                 {
                     equipEffects.Add(new EffectSpec(EffectType.ResistMod, false, mainEl, resistDelta, 0, 1));
                 }
-                if (equipEffects.Count < 32)
+                if (equipEffects.Count < EffectBook.MaxEquipmentEffects)
                 {
                     equipEffects.Add(new EffectSpec(EffectType.MoveSpeedModPercent, false, default, equipTier * 5, 0, 1));
                 }
 
                 if (enchanted)
                 {
-                    if (equipEffects.Count < 32)
+                    for (int ws = 0; ws < CraftingExpansionRules.WeaponEnchantSlotCount && equipEffects.Count < EffectBook.MaxEquipmentEffects; ws++)
                     {
-                        equipEffects.Add(CraftingExpansionRules.RollWeaponEnchant(seed ^ 0x11UL, tier, mainEl, isTwoHanded: false));
+                        equipEffects.Add(CraftingExpansionRules.RollWeaponEnchant(seed ^ 0x11UL, tier, mainEl, isTwoHanded: false, ws));
                     }
-                    if (equipEffects.Count < 32)
+                    for (int aslot = 0; aslot < CraftingExpansionRules.ArmorEnchantSlotCount && equipEffects.Count < EffectBook.MaxEquipmentEffects; aslot++)
                     {
-                        equipEffects.Add(CraftingExpansionRules.RollArmorEnchant(seed ^ 0x22UL, tier));
+                        equipEffects.Add(CraftingExpansionRules.RollArmorEnchant(seed ^ 0x22UL, tier, aslot));
                     }
-                    AccessoryEnchantResult acc0 = CraftingExpansionRules.RollAccessoryEnchant(seed ^ 0x33UL, 0, mainEl, forceElemental: true);
-                    for (int k = 0; k < acc0.Effects.Count && equipEffects.Count < 32; k++)
+                    for (int accSlot = 0; accSlot < CraftingExpansionRules.AccessoryEnchantSlotCount; accSlot++)
                     {
-                        equipEffects.Add(acc0.Effects[k]);
-                    }
-                    AccessoryEnchantResult acc1 = CraftingExpansionRules.RollAccessoryEnchant(seed ^ 0x44UL, 1, mainEl, forceElemental: false);
-                    for (int k = 0; k < acc1.Effects.Count && equipEffects.Count < 32; k++)
-                    {
-                        equipEffects.Add(acc1.Effects[k]);
+                        AccessoryEnchantResult acc = CraftingExpansionRules.RollAccessoryEnchant(
+                            seed ^ (0x33UL + (ulong)accSlot * 0x11UL), accSlot, mainEl, forceElemental: accSlot % 2 == 0);
+                        for (int k = 0; k < acc.Effects.Count && equipEffects.Count < EffectBook.MaxEquipmentEffects; k++)
+                        {
+                            equipEffects.Add(acc.Effects[k]);
+                        }
                     }
                 }
 
@@ -339,7 +338,7 @@ namespace Cosmimera.Crafting
             var resists = new int[10];
             for (int e = 0; e < 10; e++) resists[e] = cubeDef.GetResist((Element)e);
             IReadOnlyList<EffectSpec> grant = CraftingExpansionRules.CubePartnerEffects(strongest.Element, resists);
-            for (int i = 0; i < grant.Count && target.Count < 32; i++)
+            for (int i = 0; i < grant.Count && target.Count < EffectBook.MaxEquipmentEffects; i++)
             {
                 target.Add(grant[i]);
             }

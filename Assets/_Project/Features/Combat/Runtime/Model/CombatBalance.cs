@@ -500,7 +500,7 @@ namespace Cosmimera.Combat
     public sealed class CombatBalance
     {
         private CombatBalance(DerivedStats stats, HitVolumeDefaults hit, EffectRulesConfig effects, AiTuning ai,
-            int switchCooldownMs, PlayerVitalsConfig player, int captureBasePercent, int captureBossPercent,
+            int switchCooldownMs, int moveSetSwitchCooldownMs, PlayerVitalsConfig player, int captureBasePercent, int captureBossPercent,
             int captureFriendlyBonusPercent,
             TerritoryTuning territory, CollisionTuning collision, HorizonRangeTuning horizon,
             BossEnrageTuning enrage, int bossWindupPermille, StaggerTuning stagger, BlockTuning block,
@@ -522,6 +522,7 @@ namespace Cosmimera.Combat
             Effects = effects;
             Ai = ai;
             SwitchCooldownMs = switchCooldownMs;
+            MoveSetSwitchCooldownMs = moveSetSwitchCooldownMs;
             Player = player;
             CaptureBasePercent = captureBasePercent;
             CaptureBossPercent = captureBossPercent;
@@ -592,6 +593,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
         public int SwitchCooldownMs { get; }
 
+        /// <summary>Move-set switch lockout in ms (team.moveset_switch_cooldown_ms, default 2000).</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int MoveSetSwitchCooldownMs { get; }
+
         /// <summary>Player-character HP and roll timings.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public PlayerVitalsConfig Player { get; }
@@ -650,6 +655,7 @@ namespace Cosmimera.Combat
             var player = new PlayerVitalsConfig(d.player.max_hp, d.player.roll_duration_ms, d.player.roll_invulnerable_ms,
                 d.player.roll_cooldown_ms);
             Contract.Requires(d.team.switch_cooldown_ms >= 0, "switch cooldown must be >= 0");
+            Contract.Requires(d.team.moveset_switch_cooldown_ms >= 0, "moveset switch cooldown must be >= 0");
             var territory = new TerritoryTuning(
                 d.ai.territory_mm.avoidant,
                 d.ai.territory_mm.vigilant,
@@ -691,7 +697,8 @@ namespace Cosmimera.Combat
             CreatureRollDto cr = d.creature_roll;
             var creatureRoll = new CreatureRollTuning(cr.duration_ms, cr.invulnerable_ms, cr.cooldown_ms, cr.perfect_dodge_ms,
                 cr.distance_height_permille);
-            return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, d.team.switch_cooldown_ms, player,
+            return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, d.team.switch_cooldown_ms,
+                d.team.moveset_switch_cooldown_ms, player,
                 d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
                 RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille);
@@ -743,7 +750,7 @@ namespace Cosmimera.Combat
         [Serializable] private sealed class SpeedDto { public int base_mm_s; public int gain_mm_s; public int half_stat; }
         [Serializable] private sealed class EvasionDto { public int cap_permille; public int half_stat; }
         [Serializable] private sealed class HitDto { public int floor_permille; }
-        [Serializable] private sealed class TeamDto { public int switch_cooldown_ms; }
+        [Serializable] private sealed class TeamDto { public int switch_cooldown_ms; public int moveset_switch_cooldown_ms = 2000; }
         [Serializable] private sealed class FieldDto { public int tick_ms; }
         [Serializable] private sealed class EffectsDto { public int multiplier_min_percent; public int multiplier_max_percent; }
         [Serializable] private sealed class CritDto { public int base_rate_permille; public int base_damage_percent; }

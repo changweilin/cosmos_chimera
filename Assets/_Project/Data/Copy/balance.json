@@ -21,7 +21,7 @@
     "target_cast_mid_mm": 12000,
     "target_cast_long_mm": 24000
   },
-  "team": {"switch_cooldown_ms": 3000},
+  "team": {"switch_cooldown_ms": 3000, "moveset_switch_cooldown_ms": 2000},
   "field": {"tick_ms": 1000},
   "effects": {"multiplier_min_percent": 10, "multiplier_max_percent": 300},
   "crit": {"base_rate_permille": 50, "base_damage_percent": 150},

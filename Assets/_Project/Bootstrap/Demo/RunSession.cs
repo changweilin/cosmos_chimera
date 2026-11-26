@@ -551,6 +551,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<ActiveFieldSnapshot> _activeFieldsBuffer = new List<ActiveFieldSnapshot>(8);
         private CombatFeedback _feedback;
         private HitFeelDirector _hitFeel;
+        private CharacterAnimatorDriver _characterAnimDriver;
 
         // One hitstop per cast (combat-feel.md): hits of a tick are grouped by (source, slot) and flushed after the event loop.
         private struct CastFeelBatch
@@ -1005,6 +1006,7 @@ namespace Cosmimera.Bootstrap.Demo
             // A planet is either an enclosed dungeon (setup.Dungeon) or has a surface maze, never both (PrepareSurfaceMaze).
             _rig = PlanetRig.Build(config, height, landingAt, terrainMaterial, templates,
                 setup.CharacterModelPrefab, walls ?? _mazeWalls);
+            _characterAnimDriver = _rig.Character != null ? _rig.Character.GetComponentInChildren<CharacterAnimatorDriver>() : null;
             _hitFeel = new HitFeelDirector(_rig.Camera, HitFeelTuning.Default);
             _portraits = setup.Portraits;
             if (setup.VolumeProfile != null)
@@ -1192,6 +1194,7 @@ namespace Cosmimera.Bootstrap.Demo
             _encounter.AttachPlayer(_vitals,
                 PlayerDefence.Compute(balance.PlayerBaseDefence, playerLevel, _playerEquipment.PlayerYinDefence),
                 PlayerDefence.Compute(balance.PlayerBaseDefence, playerLevel, _playerEquipment.PlayerYangDefence));
+            _encounter.SetPlayerEquipment(_playerEquipment.CreatureEffects, _playerEquipment.Weapons, _playerEquipment.PlayerHpPercent);
             _captureRng = new Pcg32(setup.Seed, 'K');
             // Own stream: drops must not shift capture or combat rolls, so the P2-12 XP regressions stay valid.
             _materialRng = new Pcg32(setup.Seed, 'D');
@@ -1232,12 +1235,12 @@ namespace Cosmimera.Bootstrap.Demo
                         WildIndividual buddyInd = WildIndividual.Draw(buddyDef, _habitatAt(buddyDir),
                             WildIndividual.KeyFor(setup.Seed, (ulong)(_plan.Spawns.Count + 1000)));
                         EnemyDeploymentLoadout buddyLoadout = BuildEnemyLoadout(buddyDef, (ulong)(s + 2) * 0x9E3779B97F4A7C15UL, size);
-                        EncounterUnit u2 = _encounter.AddBoss(buddyDef, buddyLoadout.PartnerMoves, buddyLoadout.PartnerTraits,
-                            buddyDir, level, buddyInd);
+                        EncounterUnit u2 = _encounter.AddBossFollower(u.Id, buddyDef, buddyLoadout.PartnerMoves, buddyLoadout.PartnerTraits,
+                            buddyDir, level, buddyInd, waveOrder: 0);
                         ApplyEnemyLoadout(u2, buddyLoadout, isStoryBoss: false);
                         _wild[u2.Id] = new WildInfo { Spawn = s, Level = level };
                         _bossUnitIds.Add(u2.Id);
-                        CreateView(u2, SpawnRole.Boss);
+                        CreateView(u2, SpawnRole.Normal);
                     }
                 }
                 else
@@ -1702,44 +1705,19 @@ namespace Cosmimera.Bootstrap.Demo
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             BeforeTickForTests?.Invoke();
 #endif
-            // REQ: combat.md (Q-C33 / P2-17) — Space / Gamepad West triggers player roll in exploration or main creature roll in direct combat.
+            // REQ: combat.md (Q-C33) — Space / Gamepad West triggers player roll.
             if (_rollRequested)
             {
                 _rollRequested = false;
-                if (IsDirectControlling)
-                {
-                    EncounterUnit mainU = _encounter.Units[_mainId];
-                    float3 mUp = _rig.Config.ToDirection(mainU.Position);
-                    float3 rollDir = ComputeDirectMoveTangent(mUp);
-                    if (math.lengthsq(rollDir) <= 1e-6f)
-                    {
-                        rollDir = -mainU.Forward;
-                    }
-
-                    _encounter.TryRoll(_mainId, _nowMs, rollDir);
-                }
-                else if (_vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs)) == RollResult.Ok)
+                if (_vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs)) == RollResult.Ok)
                 {
                     _lastRollAtMs = _nowMs;
                     NotifyBeginnerAdventureControl();
                 }
             }
 
-            if (IsDirectControlling)
-            {
-                EncounterUnit mainU = _encounter.Units[_mainId];
-                float3 mUp = _rig.Config.ToDirection(mainU.Position);
-                float3 moveTan = ComputeDirectMoveTangent(mUp);
-                float3 faceTan = math.lengthsq(moveTan) > 1e-6f ? math.normalize(moveTan) : float3.zero;
-                _encounter.SetDirectInput(moveTan, faceTan, CurrentDirectTargetId());
-                UpdateCharacterAutoFollow(player, mainU.Position);
-                StepMainJump(TickMs * 0.001f);
-            }
-            else
-            {
-                _mainJumpOffsetM = 0f;
-                _mainJumpVelMs = 0f;
-            }
+            _mainJumpOffsetM = 0f;
+            _mainJumpVelMs = 0f;
 
             // REQ: combat.md (Q-C12) — Overload command for the main Adult creature during combat.
             if (_overloadRequested)
@@ -1788,6 +1766,25 @@ namespace Cosmimera.Bootstrap.Demo
             }
             _encounter.SetPlayerMoveSpeedMs(math.length(velocity - playerUp * math.dot(velocity, playerUp)));
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
+            if (_encounter.PlayerMasterMode)
+            {
+                if (_encounter.ActivePlayerMoveSetUnitId >= 0)
+                {
+                    _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                }
+
+                if (_encounter.TryConsumePlayerDash(out float3 dashPos) && _rig != null && _rig.Character != null)
+                {
+                    _rig.Character.Teleport(new Vector3(dashPos.x, dashPos.y, dashPos.z));
+                    player = dashPos;
+                }
+            }
+
+            if (_characterAnimDriver != null)
+            {
+                _characterAnimDriver.SetCombatState(_encounter.PlayerMasterMode, _encounter.IsPlayerBlocking,
+                    _vitals.IsRolling(_nowMs), false, _encounter.IsPlayerGuardBroken(_nowMs));
+            }
             DrawStrikes(_rig.Config.ToDirection(player));
             DrawFires(player);
             DrawQuakes(player);
@@ -1812,9 +1809,30 @@ namespace Cosmimera.Bootstrap.Demo
                 DispatchCombatFeedback(ev, player);
                 if (ev.Kind == EncounterEventKind.Cast)
                 {
-                    EncounterUnit caster = _encounter.Units[ev.SourceId];
-                    if (math.distancesq(caster.Position, player) <= Encounter.DisengageRadiusM * Encounter.DisengageRadiusM)
-                        _outcome.Codex.Record(CodexEvent.SkillSeen, caster.Moves[ev.Slot].Id);
+                    if (ev.SourceId == Encounter.PlayerCharacterId)
+                    {
+                        if (_characterAnimDriver != null) _characterAnimDriver.TriggerAttack();
+                        if (_mainId >= 0 && _mainId < _encounter.Units.Count)
+                        {
+                            EncounterUnit activeSrc = _encounter.Units[_mainId];
+                            if (ev.Slot >= 0 && ev.Slot < activeSrc.Moves.Count)
+                                _outcome.Codex.Record(CodexEvent.SkillSeen, activeSrc.Moves[ev.Slot].Id);
+                        }
+                    }
+                    else if (ev.SourceId >= 0 && ev.SourceId < _encounter.Units.Count)
+                    {
+                        EncounterUnit caster = _encounter.Units[ev.SourceId];
+                        if (math.distancesq(caster.Position, player) <= Encounter.DisengageRadiusM * Encounter.DisengageRadiusM)
+                            _outcome.Codex.Record(CodexEvent.SkillSeen, caster.Moves[ev.Slot].Id);
+                    }
+                }
+                else if (ev.Kind == EncounterEventKind.MoveSetSwitched)
+                {
+                    if (ev.SourceId == Encounter.PlayerCharacterId && ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count)
+                    {
+                        _mainId = ev.TargetId;
+                        if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                    }
                 }
                 if (ev.Kind == EncounterEventKind.Faint)
                 {
@@ -3766,19 +3784,31 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            if (_feedback == null || ev.SourceId < 0 || ev.SourceId >= _encounter.Units.Count)
+            if (_feedback == null)
             {
                 return;
             }
 
-            EncounterUnit src = _encounter.Units[ev.SourceId];
-            MoveDef move = ev.Slot == 0 ? src.Def.SignatureMove : null;
+            bool playerSource = ev.SourceId == Encounter.PlayerCharacterId;
+            if (!playerSource && (ev.SourceId < 0 || ev.SourceId >= _encounter.Units.Count))
+            {
+                return;
+            }
+
+            EncounterUnit src = playerSource
+                ? (_mainId >= 0 && _mainId < _encounter.Units.Count ? _encounter.Units[_mainId] : null)
+                : _encounter.Units[ev.SourceId];
+            float3 srcPos = playerSource ? playerPos : src.Position;
+            float3 srcFwd = playerSource
+                ? (_rig.Character != null ? (float3)_rig.Character.transform.forward : new float3(0f, 0f, 1f))
+                : src.Forward;
+            MoveDef move = src != null && ev.Slot == 0 ? src.Def.SignatureMove : null;
             Color elemColor = move != null ? PlaceholderCreatureViewFactory.ColorOf(move.Element) : Color.white;
 
             if (ev.Kind == EncounterEventKind.Cast)
             {
-                float3 up = _rig.Config.ToDirection(src.Position);
-                _feedback.ShowCast(src.Position, src.Forward, up, move, elemColor);
+                float3 up = _rig.Config.ToDirection(srcPos);
+                _feedback.ShowCast(srcPos, srcFwd, up, move, elemColor);
                 _feelBatches[FeelBatchIndex(ev.SourceId, ev.Slot)].HadCast = true;
                 return;
             }
@@ -3789,7 +3819,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (ev.TargetId == Encounter.PlayerCharacterId)
             {
                 targetPos = playerPos;
-                targetFwd = _rig.Character != null ? (float3)_rig.Character.transform.forward : src.Forward;
+                targetFwd = _rig.Character != null ? (float3)_rig.Character.transform.forward : srcFwd;
                 targetRadius = _balance.Collision.CharacterMm * 0.001f;
             }
             else if (ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count)
@@ -3819,14 +3849,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 EncounterUnit dst = _encounter.Units[ev.TargetId];
-                CastMove hitMove = src.Moves[ev.Slot];
-                int resist = dst.Combatant.EffectiveResistPercent(hitMove.Element, _nowMs);
+                Element hitElement = src != null && ev.Slot >= 0 && ev.Slot < src.Moves.Count ? src.Moves[ev.Slot].Element : Element.Wood;
+                int resist = dst.Combatant.EffectiveResistPercent(hitElement, _nowMs);
                 bool knockedOut = dst.Combatant.IsFainted;
                 HitTier tier = HitFeel.Classify(_hitFeel != null ? _hitFeel.Tuning : HitFeelTuning.Default, ev.Amount,
                     dst.Combatant.MaxHp, resist, knockedOut);
                 _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor, tier,
                     HitFeel.IsWeakness(resist, ev.Amount));
-                AddFeelTarget(ev.SourceId, ev.Slot, ev.TargetId, tier, src.IsBoss || dst.IsBoss,
+                AddFeelTarget(ev.SourceId, ev.Slot, ev.TargetId, tier, (src != null && src.IsBoss) || dst.IsBoss,
                     math.distance(targetPos, playerPos));
                 if (knockedOut && dst.Side == EncounterSide.Wild)
                 {

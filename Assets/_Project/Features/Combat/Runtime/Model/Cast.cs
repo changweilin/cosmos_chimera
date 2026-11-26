@@ -215,10 +215,12 @@ namespace Cosmimera.Combat
 
         private readonly long[] _readyAt;
         private long _watermarkMs;
+        private bool _isFrozen;
+        private long _frozenAtMs;
 
         /// <summary>Creates <paramref name="slotCount"/> slots, all ready.</summary>
         /// <remarks>
-        /// Pre: 1 &lt;= slotCount &lt;= MaxSlots. Post: SlotCount == slotCount; every slot ready at 0.
+        /// Pre: 1 &lt;= slotCount &lt;= MaxSlots. Post: SlotCount == slotCount; every slot ready at 0; !IsFrozen.
         /// Side effects: allocates the slot array (construction only, never per frame).
         /// </remarks>
         public MoveCooldowns(int slotCount)
@@ -231,7 +233,11 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 1..MaxSlots. Side effects: none.</remarks>
         public int SlotCount => _readyAt.Length;
 
-        /// <summary>Earliest time the slot can be cast again.</summary>
+        /// <summary>Whether this cooldown set is currently frozen (e.g. inactive move-set creature after a switch).</summary>
+        /// <remarks>Pre: none. Post: true between Freeze and Unfreeze. Side effects: none.</remarks>
+        public bool IsFrozen => _isFrozen;
+
+        /// <summary>Earliest time the slot can be cast again (unfrozen effective timestamp).</summary>
         /// <remarks>Pre: 0 &lt;= slot &lt; SlotCount. Post: >= 0. Side effects: none.</remarks>
         public long ReadyAtMs(int slot)
         {
@@ -239,25 +245,91 @@ namespace Cosmimera.Combat
             return _readyAt[slot];
         }
 
+        /// <summary>Remaining cooldown in ms at <paramref name="nowMs"/> (remains constant while frozen).</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark.
+        /// Post: >= 0; 0 iff IsReady(slot, nowMs).
+        /// Side effects: none (does not move watermark).
+        /// </remarks>
+        public long RemainingMs(int slot, long nowMs)
+        {
+            RequireSlot(slot);
+            CombatTime.Require(nowMs, _watermarkMs);
+            long effectiveNow = _isFrozen ? _frozenAtMs : nowMs;
+            long rem = _readyAt[slot] - effectiveNow;
+            return rem > 0 ? rem : 0;
+        }
+
         /// <summary>Whether the slot can be cast at <paramref name="nowMs"/>.</summary>
         /// <remarks>
-        /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark. Post: true iff nowMs >= ReadyAtMs(slot)
-        /// (half-open cooldown [start, start + cd)). Side effects: none.
+        /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark. Post: true iff effective time >= ReadyAtMs(slot)
+        /// (half-open cooldown [start, start + cd); cooling slots stay not-ready while frozen). Side effects: none.
         /// </remarks>
         public bool IsReady(int slot, long nowMs)
         {
             RequireSlot(slot);
             CombatTime.Require(nowMs, _watermarkMs);
-            return nowMs >= _readyAt[slot];
+            long effectiveNow = _isFrozen ? _frozenAtMs : nowMs;
+            return effectiveNow >= _readyAt[slot];
+        }
+
+        /// <summary>Freezes all cooling slots at <paramref name="nowMs"/> so their remaining time pauses.</summary>
+        /// <remarks>
+        /// Pre: nowMs in CombatTime and >= watermark.
+        /// Post: IsFrozen == true; no-op if already frozen.
+        /// Side effects: records watermark and freeze timestamp.
+        /// </remarks>
+        public void Freeze(long nowMs)
+        {
+            CombatTime.Require(nowMs, _watermarkMs);
+            _watermarkMs = nowMs;
+            if (_isFrozen)
+            {
+                return;
+            }
+
+            _frozenAtMs = nowMs;
+            _isFrozen = true;
+        }
+
+        /// <summary>Unfreezes all cooling slots at <paramref name="nowMs"/>, resuming their remaining cooldowns.</summary>
+        /// <remarks>
+        /// Pre: nowMs in CombatTime and >= watermark.
+        /// Post: !IsFrozen; every cooling slot's ReadyAtMs shifts by nowMs − frozenAtMs so RemainingMs is preserved.
+        /// Side effects: updates _readyAt, records watermark, clears freeze flag.
+        /// </remarks>
+        public void Unfreeze(long nowMs)
+        {
+            CombatTime.Require(nowMs, _watermarkMs);
+            _watermarkMs = nowMs;
+            if (!_isFrozen)
+            {
+                return;
+            }
+
+            long delta = nowMs - _frozenAtMs;
+            if (delta > 0)
+            {
+                for (int i = 0; i < _readyAt.Length; i++)
+                {
+                    if (_readyAt[i] > _frozenAtMs)
+                    {
+                        _readyAt[i] += delta;
+                    }
+                }
+            }
+
+            _isFrozen = false;
         }
 
         /// <summary>Starts the slot's cooldown at <paramref name="nowMs"/>.</summary>
         /// <remarks>
-        /// Pre: IsReady(slot, nowMs); cooldownMs >= 0. Post: ReadyAtMs(slot) == nowMs + cooldownMs.
+        /// Pre: !IsFrozen; IsReady(slot, nowMs); cooldownMs >= 0. Post: ReadyAtMs(slot) == nowMs + cooldownMs.
         /// Side effects: records the watermark.
         /// </remarks>
         public void Start(int slot, long nowMs, int cooldownMs)
         {
+            Contract.Requires(!_isFrozen, "cannot start cooldown while frozen");
             Contract.Requires(IsReady(slot, nowMs), "slot is still cooling down");
             Contract.Requires(cooldownMs >= 0, "cooldownMs must be nonnegative");
             _watermarkMs = nowMs;
@@ -267,27 +339,30 @@ namespace Cosmimera.Combat
         /// <summary>Gives back a cooldown started by a cast that never resolved (combat.md#前搖: interrupted windup).</summary>
         /// <remarks>
         /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark.
-        /// Post: IsReady(slot, nowMs); a slot already ready is unchanged. Side effects: records the watermark.
+        /// Post: slot becomes ready even if frozen; a slot already ready is unchanged. Side effects: records the watermark.
         /// </remarks>
         public void Refund(int slot, long nowMs)
         {
             RequireSlot(slot);
             CombatTime.Require(nowMs, _watermarkMs);
             _watermarkMs = nowMs;
-            if (_readyAt[slot] > nowMs)
+            long effectiveNow = _isFrozen ? _frozenAtMs : nowMs;
+            if (_readyAt[slot] > effectiveNow)
             {
-                _readyAt[slot] = nowMs;
+                _readyAt[slot] = effectiveNow;
             }
         }
 
-        /// <summary>Makes every slot ready (start of a new combat).</summary>
+        /// <summary>Makes every slot ready (start of a new combat) and clears any freeze.</summary>
         /// <remarks>
-        /// Pre: nowMs in CombatTime and >= watermark. Post: every ReadyAtMs == 0. Side effects: records the watermark.
+        /// Pre: nowMs in CombatTime and >= watermark. Post: every ReadyAtMs == 0; !IsFrozen. Side effects: records the watermark.
         /// </remarks>
         public void Reset(long nowMs)
         {
             CombatTime.Require(nowMs, _watermarkMs);
             _watermarkMs = nowMs;
+            _isFrozen = false;
+            _frozenAtMs = 0;
             for (int i = 0; i < _readyAt.Length; i++)
             {
                 _readyAt[i] = 0;
@@ -653,6 +728,23 @@ namespace Cosmimera.Combat
             return EffectMath.EffectiveResist(_resist[(int)element], _totals.ResistDelta(element));
         }
 
+        /// <summary>Effective mastery (base or active stance plus active effects) for <paramref name="element"/> at <paramref name="nowMs"/>.</summary>
+        /// <remarks>
+        /// Pre: element is one of the 10 elements; nowMs &gt;= 0.
+        /// Post: 0..MaxMasteryPercent.
+        /// Side effects: refreshes internal modifier scratch only.
+        /// </remarks>
+        public int EffectiveMasteryPercent(Element element, long nowMs)
+        {
+            Contract.Requires((int)element >= 0 && (int)element < ElementCount, "element out of range");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            Book.Collect(nowMs, Hp, MaxHp, _totals);
+            Ailments.CollectModifiers(_totals, nowMs);
+            int m = EffectMath.EffectiveMastery(_mastery[(int)element], _totals.MasteryDelta(element));
+            if (_elementFloor100[(int)element] && m < 100) m = 100;
+            return m;
+        }
+
         /// <summary>Whether this combatant is currently in temporary combat overload (Q-C12).</summary>
         /// <remarks>Pre: none. Post: true between BeginOverload and EndOverload. Side effects: none.</remarks>
         public bool IsOverloaded { get; private set; }
@@ -808,9 +900,22 @@ namespace Cosmimera.Combat
         /// </remarks>
         public CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather, out CastContext context)
         {
+            return BeginCast(slot, move, nowMs, weather, Cooldowns, out context);
+        }
+
+        /// <summary>Starts casting <paramref name="move"/> in <paramref name="slot"/> using <paramref name="cooldownsOverride"/>.</summary>
+        /// <remarks>
+        /// Pre: cooldownsOverride non-null; remaining preconditions match <see cref="BeginCast(int, in CastMove, long, in WeatherProfile, out CastContext)"/>.
+        /// Post: starts cooldown on cooldownsOverride instead of this.Cooldowns.
+        /// Side effects: mutates Book, Hp (trait heal) and cooldownsOverride.
+        /// </remarks>
+        internal CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather,
+            MoveCooldowns cooldownsOverride, out CastContext context)
+        {
             Contract.Requires(move.Id != null, "move must come from the CastMove constructor");
+            Contract.Requires(cooldownsOverride != null, "cooldownsOverride must not be null");
             // Both checks run before any early return so a refused cast still enforces Pre (ARGON cast review K1).
-            bool ready = Cooldowns.IsReady(slot, nowMs);
+            bool ready = cooldownsOverride.IsReady(slot, nowMs);
             Book.RequireTime(nowMs);
             context = default;
             if (IsFainted)
@@ -885,7 +990,7 @@ namespace Cosmimera.Combat
                 cd = sped < floor ? floor : sped > int.MaxValue ? int.MaxValue : (int)sped;
             }
 
-            Cooldowns.Start(slot, nowMs, cd);
+            cooldownsOverride.Start(slot, nowMs, cd);
             int critRatePermille = (int)ClampLong(_rules.CritBaseRatePermille + (_totals.CritRateDelta + weaponCritRate) * 10,
                 0, DerivedStats.Permille);
             int critDamagePercent = (int)ClampLong(_rules.CritBaseDamagePercent + _totals.CritDamageDelta + weaponCritDmg,
@@ -952,6 +1057,59 @@ namespace Cosmimera.Combat
         public void SetElementMasteryFloor(Element element, bool enabled)
         {
             Contract.Requires(Book.WatermarkMs == 0, "element floors must be assigned before simulation time advances");
+            Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
+            _elementFloor100[(int)element] = enabled;
+        }
+
+        internal void SetAggregatedMaxHp(int newMaxHp)
+        {
+            Contract.Requires(newMaxHp >= 1, "newMaxHp must be >= 1");
+            if (newMaxHp == MaxHp)
+            {
+                return;
+            }
+
+            Hp = MasterStanceController.ScaleHpProportionally(Hp, MaxHp, newMaxHp);
+            MaxHp = newMaxHp;
+        }
+
+        internal void SyncHpExternal(int newHp, int newMaxHp)
+        {
+            Contract.Requires(newMaxHp >= 1, "newMaxHp must be >= 1");
+            Contract.Requires(newHp >= 0 && newHp <= newMaxHp, "newHp must be in 0..newMaxHp");
+            MaxHp = newMaxHp;
+            Hp = newHp;
+        }
+
+        internal void SetActiveStanceStats(int level, in CreatureStats core, IReadOnlyList<int> masteryByElement,
+            IReadOnlyList<int> resistByElement)
+        {
+            Contract.Requires(level >= 1 && level <= 100, "level must be 1..100");
+            RequireCore(core);
+            Contract.Requires(masteryByElement != null && masteryByElement.Count == ElementCount,
+                "masteryByElement needs one entry per Element");
+            Contract.Requires(resistByElement != null && resistByElement.Count == ElementCount,
+                "resistByElement needs one entry per Element");
+            _level = level;
+            _core = new CreatureStats(core.Hp, core.Speed, core.YangAtk, core.YinAtk, core.YangDef, core.YinDef);
+            for (int i = 0; i < ElementCount; i++)
+            {
+                _mastery[i] = masteryByElement[i];
+                _resist[i] = resistByElement[i];
+            }
+        }
+
+        internal int GetBaseMastery(Element e) => _mastery[(int)e];
+        internal int GetBaseResist(Element e) => _resist[(int)e];
+
+        internal void SetWeaponsRuntime(in WeaponLoadout loadout)
+        {
+            _weapons = loadout;
+            _acceptedCasts = 0;
+        }
+
+        internal void SetElementMasteryFloorRuntime(Element element, bool enabled)
+        {
             Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
             _elementFloor100[(int)element] = enabled;
         }

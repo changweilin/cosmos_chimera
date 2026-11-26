@@ -62,13 +62,20 @@ def test_recipe_cannot_consume_its_reusable_tool(crafting):
     assert any(f.code == "tool_consumed" for f in errors(crafting))
 
 
-def test_weapon_requires_profile_and_gives_player_nothing(crafting):
+def test_weapon_requires_profile_and_allows_player_target(crafting):
     def change(rows):
         blade = next(row for row in rows if row["id"] == "craft_iron_blade")
         del blade["equipment"]["weapon"]
-        blade["equipment"]["player"]["max_hp_percent"] = 5
     mutate(crafting, "craft-items", change)
-    assert len([f for f in errors(crafting) if f.code == "schema"]) >= 2
+    assert len([f for f in errors(crafting) if f.code == "schema"]) >= 1
+
+
+def test_head_and_hands_equipment_items_validate(crafting):
+    rows = json.loads((crafting / "craft-items" / "craft-items.json").read_text(encoding="utf-8"))
+    kinds = {row["id"]: row["equipment"]["kind"] for row in rows if row.get("category") == "equipment"}
+    assert kinds.get("craft_iron_helm") == "head"
+    assert kinds.get("craft_iron_gloves") == "hands"
+    assert errors(crafting) == []
 
 
 def test_non_weapon_cannot_carry_weapon_profile(crafting):

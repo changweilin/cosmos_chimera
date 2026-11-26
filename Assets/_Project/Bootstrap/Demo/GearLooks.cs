@@ -33,6 +33,7 @@ namespace Cosmimera.Bootstrap.Demo
         Lower = 18,
         Headwear = 19,
         Accessory = 20,
+        Gloves = 21,
     }
 
     /// <summary>Part layout shared by placeholder meshes and the hand-made part library.</summary>
@@ -312,7 +313,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// REQ: gear-looks.md#範圍.
         /// Pre: spec non-null; spec.WeaponType defined when spec.HasWeaponType.
         /// Post: the named weapon type's kind; a weapon without one draws as Sword (one-handed) or Greatsword (two-handed);
-        ///       Shield, Upper, Lower and Accessory map to the same-named kind. Side effects: none.
+        ///       Shield, Head, Upper, Hands, Lower and Accessory map to their matching gear kind. Side effects: none.
         /// </remarks>
         public static GearKind KindFor(EquipmentSpec spec)
         {
@@ -325,7 +326,9 @@ namespace Cosmimera.Bootstrap.Demo
                     Contract.Requires(Enum.IsDefined(typeof(WeaponType), spec.WeaponType), "weapon type defined");
                     return WeaponKinds[(int)spec.WeaponType];
                 case EquipmentKind.Shield: return GearKind.Shield;
+                case EquipmentKind.Head: return GearKind.Headwear;
                 case EquipmentKind.Upper: return GearKind.Upper;
+                case EquipmentKind.Hands: return GearKind.Gloves;
                 case EquipmentKind.Lower: return GearKind.Lower;
                 default: return GearKind.Accessory;
             }

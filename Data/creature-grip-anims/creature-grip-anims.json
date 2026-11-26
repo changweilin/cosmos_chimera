@@ -24,7 +24,9 @@
       "guard_rule": "雙前肢／軀幹微收後傾形成穩固防禦架勢（基礎 35% 格擋值），受擊時整體後仰緩衝。",
       "attack_rule": "技能由宙獸本體發出；本體做出明顯蓄力、重壓與收招動作（體現 +35% 雙手型節奏），與獨立雙手武器動畫同步。",
       "ranged_rule": "遠程技能由宙獸本體（口器／核心／前方發射點）發出；本體前傾瞄準、蓄能並隨發射出現沉穩後座力，不繪製弓杖。",
-      "virtual_hand_rule": "武器與盾牌由虛擬大手持握並執行另外設計的獨立對應動畫，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。"
+      "virtual_hand_rule": "裝備已全數改為角色專屬，宙獸不再穿戴個人裝備；本體專注於本體攻擊與追隨者／BOSS主控協同作戰。武器與盾牌的虛擬大手規格僅保留為遺留與特定 BOSS 演出參考，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。",
+      "follower_rule": "在場宙獸擔任玩家角色的獨立 AI 追隨者（最多 2 隻同場）；非戰鬥或切換補位時保持貼身護衛姿態（follow_idle／follow_dash），被玩家選用招式組與特性時以 link_channel 與玩家共鳴，車輪戰／後備上場時播 relay_enter 衝入戰場；全程維持無武器本體演出。",
+      "boss_master_rule": "BOSS 擔任主控角色並統御追隨者（第二隻同場或車輪戰後備）；切換本體與追隨者招式組時播放 boss_moveset_switch，號召或喚出追隨者上場時播放 boss_summon_follower（含 2 秒切換冷卻與冷卻凍結規則）。"
     },
     "clips": [
       {
@@ -440,6 +442,134 @@
           }
         ],
         "motion_notes": "本體仰首凝視目標蓄能後前撲壓低重心引導爆破（不繪製武器）。"
+      },
+      {
+        "action_id": "follow_idle",
+        "description": "追隨者待機（貼身護衛姿態）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 60,
+        "duration_ms": 2000,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX"
+        ],
+        "events": [],
+        "motion_notes": "2 秒追隨待機循環；維持警戒護衛姿態並面向主控方向（無武器）。"
+      },
+      {
+        "action_id": "follow_dash",
+        "description": "追隨者疾步跟進（跟隨主控趕路／補位）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 22,
+        "duration_ms": 733,
+        "loop": false,
+        "root_motion": true,
+        "active_sockets": [
+          "Socket_Ground_FX"
+        ],
+        "events": [],
+        "motion_notes": "root_motion 疾步跟進；縮短與主控距離並確保不與主控穿模（無武器）。"
+      },
+      {
+        "action_id": "link_channel",
+        "description": "共鳴供招（作為主控當前招式組來源時微光呼應）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 40,
+        "duration_ms": 1333,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          }
+        ],
+        "motion_notes": "40 幀循環；胸口或核心處呈現低調共鳴微光呼應玩家主控施招（無武器）。"
+      },
+      {
+        "action_id": "relay_enter",
+        "description": "車輪戰輪替上場（替補追隨者衝入戰場）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 32,
+        "duration_ms": 1067,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Ground_FX",
+          "Socket_Core_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 14,
+            "time_ms": 467
+          }
+        ],
+        "motion_notes": "32 幀；車輪戰替補追隨者突入陣位，第 14 幀落地揚塵／光效（無武器）。"
+      },
+      {
+        "action_id": "boss_moveset_switch",
+        "description": "BOSS 主控切換招式組（切換本體／追隨者招式）",
+        "category": "boss_master",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 26,
+        "duration_ms": 867,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX",
+          "Socket_Front"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 18,
+            "time_ms": 600
+          }
+        ],
+        "motion_notes": "26 幀；BOSS 切換主控招式組，肩頸聚能變陣，第 10 幀出切換光環、第 18 幀解鎖硬直（無武器）。"
+      },
+      {
+        "action_id": "boss_summon_follower",
+        "description": "BOSS 號召／喚出追隨者（第二隻或車輪戰替補）",
+        "category": "boss_master",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 36,
+        "duration_ms": 1200,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Front",
+          "Socket_Ground_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 16,
+            "time_ms": 533
+          }
+        ],
+        "motion_notes": "36 幀；BOSS 號召第二隻追隨者或車輪戰後備登場，第 16 幀釋放召喚衝擊波（無武器）。"
       }
     ],
     "weapon_types": {
@@ -482,7 +612,9 @@
       "guard_rule": "前軀微縮、雙前肢或雙翼交叉護於身前形成架勢（基礎 35% 格擋值），完美格擋時做出向外彈開的身形動作。",
       "attack_rule": "技能由宙獸本體發出；配合雙持 +25% 攻速與左右輪流規則（從右手側開始），近戰與突進依 _r / _l 提供左右交替身形扭轉與前探節奏。",
       "ranged_rule": "遠程技能由宙獸本體發出；依 _r / _l 交替進行左右側身甩動、前探與後座回彈，與獨立雙持遠程武器動畫同步，不繪製武器。",
-      "virtual_hand_rule": "武器與盾牌由虛擬大手持握並執行另外設計的獨立對應動畫，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。"
+      "virtual_hand_rule": "裝備已全數改為角色專屬，宙獸不再穿戴個人裝備；本體專注於本體攻擊與追隨者／BOSS主控協同作戰。武器與盾牌的虛擬大手規格僅保留為遺留與特定 BOSS 演出參考，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。",
+      "follower_rule": "在場宙獸擔任玩家角色的獨立 AI 追隨者（最多 2 隻同場）；非戰鬥或切換補位時保持貼身護衛姿態（follow_idle／follow_dash），被玩家選用招式組與特性時以 link_channel 與玩家共鳴，車輪戰／後備上場時播 relay_enter 衝入戰場；全程維持無武器本體演出。",
+      "boss_master_rule": "BOSS 擔任主控角色並統御追隨者（第二隻同場或車輪戰後備）；切換本體與追隨者招式組時播放 boss_moveset_switch，號召或喚出追隨者上場時播放 boss_summon_follower（含 2 秒切換冷卻與冷卻凍結規則）。"
     },
     "clips": [
       {
@@ -1054,6 +1186,134 @@
           }
         ],
         "motion_notes": "本體低伏蓄力後猛然抬身展開，引導遠方目標點爆破（不繪製武器）。"
+      },
+      {
+        "action_id": "follow_idle",
+        "description": "追隨者待機（貼身護衛姿態）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 60,
+        "duration_ms": 2000,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX"
+        ],
+        "events": [],
+        "motion_notes": "2 秒追隨待機循環；維持警戒護衛姿態並面向主控方向（無武器）。"
+      },
+      {
+        "action_id": "follow_dash",
+        "description": "追隨者疾步跟進（跟隨主控趕路／補位）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 22,
+        "duration_ms": 733,
+        "loop": false,
+        "root_motion": true,
+        "active_sockets": [
+          "Socket_Ground_FX"
+        ],
+        "events": [],
+        "motion_notes": "root_motion 疾步跟進；縮短與主控距離並確保不與主控穿模（無武器）。"
+      },
+      {
+        "action_id": "link_channel",
+        "description": "共鳴供招（作為主控當前招式組來源時微光呼應）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 40,
+        "duration_ms": 1333,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          }
+        ],
+        "motion_notes": "40 幀循環；胸口或核心處呈現低調共鳴微光呼應玩家主控施招（無武器）。"
+      },
+      {
+        "action_id": "relay_enter",
+        "description": "車輪戰輪替上場（替補追隨者衝入戰場）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 32,
+        "duration_ms": 1067,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Ground_FX",
+          "Socket_Core_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 14,
+            "time_ms": 467
+          }
+        ],
+        "motion_notes": "32 幀；車輪戰替補追隨者突入陣位，第 14 幀落地揚塵／光效（無武器）。"
+      },
+      {
+        "action_id": "boss_moveset_switch",
+        "description": "BOSS 主控切換招式組（切換本體／追隨者招式）",
+        "category": "boss_master",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 26,
+        "duration_ms": 867,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX",
+          "Socket_Front"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 18,
+            "time_ms": 600
+          }
+        ],
+        "motion_notes": "26 幀；BOSS 切換主控招式組，肩頸聚能變陣，第 10 幀出切換光環、第 18 幀解鎖硬直（無武器）。"
+      },
+      {
+        "action_id": "boss_summon_follower",
+        "description": "BOSS 號召／喚出追隨者（第二隻或車輪戰替補）",
+        "category": "boss_master",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 36,
+        "duration_ms": 1200,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Front",
+          "Socket_Ground_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 16,
+            "time_ms": 533
+          }
+        ],
+        "motion_notes": "36 幀；BOSS 號召第二隻追隨者或車輪戰後備登場，第 16 幀釋放召喚衝擊波（無武器）。"
       }
     ],
     "weapon_types": {
@@ -1096,7 +1356,9 @@
       "guard_rule": "以左側身形與前肢／肩部前頂形成堅實防線（配合獨立盾牌 75% 格擋值），完美格擋時做出前衝頂撞的反制身姿。",
       "attack_rule": "技能由宙獸本體發出；本體向右前側俐落扭轉發力，同時左側維持穩固防禦重心，與獨立武器盾牌動畫協調。",
       "ranged_rule": "遠程技能由宙獸本體發出；左側維持穩健防禦重心、右側微探發力並帶出射擊後座回彈，不繪製武器與盾牌。",
-      "virtual_hand_rule": "武器與盾牌由虛擬大手持握並執行另外設計的獨立對應動畫，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。"
+      "virtual_hand_rule": "裝備已全數改為角色專屬，宙獸不再穿戴個人裝備；本體專注於本體攻擊與追隨者／BOSS主控協同作戰。武器與盾牌的虛擬大手規格僅保留為遺留與特定 BOSS 演出參考，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。",
+      "follower_rule": "在場宙獸擔任玩家角色的獨立 AI 追隨者（最多 2 隻同場）；非戰鬥或切換補位時保持貼身護衛姿態（follow_idle／follow_dash），被玩家選用招式組與特性時以 link_channel 與玩家共鳴，車輪戰／後備上場時播 relay_enter 衝入戰場；全程維持無武器本體演出。",
+      "boss_master_rule": "BOSS 擔任主控角色並統御追隨者（第二隻同場或車輪戰後備）；切換本體與追隨者招式組時播放 boss_moveset_switch，號召或喚出追隨者上場時播放 boss_summon_follower（含 2 秒切換冷卻與冷卻凍結規則）。"
     },
     "clips": [
       {
@@ -1510,6 +1772,134 @@
           }
         ],
         "motion_notes": "本體前壓定住重心，右側發力引導目標點爆破、左側穩固前護（不繪製武器與盾牌）。"
+      },
+      {
+        "action_id": "follow_idle",
+        "description": "追隨者待機（貼身護衛姿態）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 60,
+        "duration_ms": 2000,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX"
+        ],
+        "events": [],
+        "motion_notes": "2 秒追隨待機循環；維持警戒護衛姿態並面向主控方向（無武器）。"
+      },
+      {
+        "action_id": "follow_dash",
+        "description": "追隨者疾步跟進（跟隨主控趕路／補位）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 22,
+        "duration_ms": 733,
+        "loop": false,
+        "root_motion": true,
+        "active_sockets": [
+          "Socket_Ground_FX"
+        ],
+        "events": [],
+        "motion_notes": "root_motion 疾步跟進；縮短與主控距離並確保不與主控穿模（無武器）。"
+      },
+      {
+        "action_id": "link_channel",
+        "description": "共鳴供招（作為主控當前招式組來源時微光呼應）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 40,
+        "duration_ms": 1333,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          }
+        ],
+        "motion_notes": "40 幀循環；胸口或核心處呈現低調共鳴微光呼應玩家主控施招（無武器）。"
+      },
+      {
+        "action_id": "relay_enter",
+        "description": "車輪戰輪替上場（替補追隨者衝入戰場）",
+        "category": "follower",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 32,
+        "duration_ms": 1067,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Ground_FX",
+          "Socket_Core_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 14,
+            "time_ms": 467
+          }
+        ],
+        "motion_notes": "32 幀；車輪戰替補追隨者突入陣位，第 14 幀落地揚塵／光效（無武器）。"
+      },
+      {
+        "action_id": "boss_moveset_switch",
+        "description": "BOSS 主控切換招式組（切換本體／追隨者招式）",
+        "category": "boss_master",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 26,
+        "duration_ms": 867,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Core_FX",
+          "Socket_Front"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 18,
+            "time_ms": 600
+          }
+        ],
+        "motion_notes": "26 幀；BOSS 切換主控招式組，肩頸聚能變陣，第 10 幀出切換光環、第 18 幀解鎖硬直（無武器）。"
+      },
+      {
+        "action_id": "boss_summon_follower",
+        "description": "BOSS 號召／喚出追隨者（第二隻或車輪戰替補）",
+        "category": "boss_master",
+        "weapon_distance": "any",
+        "hand": "none",
+        "frames": 36,
+        "duration_ms": 1200,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Front",
+          "Socket_Ground_FX"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 16,
+            "time_ms": 533
+          }
+        ],
+        "motion_notes": "36 幀；BOSS 號召第二隻追隨者或車輪戰後備登場，第 16 幀釋放召喚衝擊波（無武器）。"
       }
     ],
     "weapon_types": {

@@ -6,8 +6,8 @@
 | 出現處 | 呈現 |
 |---|---|
 | 路人 NPC 穿戴與職業道具 | 取代 `NpcMeshes` 現行服裝與道具網格；抽樣規則沿用 [characters.md#路人-npc](characters.md#路人-npc) 的剪裁／混搭，五軸由本文件補上 |
-| 玩家角色裝備 | **紙娃娃**換裝：上身、下身、頭飾、飾品換掉角色對應部位外觀；武器與盾掛 `Socket_HandR_Prop`／`Socket_HandL_Prop`（大廳預覽 `PaperdollPreview`） |
-| 宙獸裝備 | 武器與盾由**虛擬大手**持握（[art-asset-pipeline.md#武器持有動作格式](art-asset-pipeline.md#武器持有動作格式)，`Socket_Weapon_R`／`_L`）；宙獸本體不畫防具，**上身／下身防具只在格擋護盾特效出現時顯示其特徵**；飾品為小型掛飾，掛在 `Socket_Head` 或 `Socket_Core_FX` |
+| 玩家角色裝備（唯一可穿戴對象） | **紙娃娃**七槽換裝：頭盔（`head`）、上身（`upper`）、手套（`hands`）、下身（`lower`）、飾品套用於角色骨架；武器與盾掛 `Socket_HandR_Prop`／`Socket_HandL_Prop`（大廳預覽 `PaperdollPreview`） |
+| 宙獸追隨者 | 已取消宙獸穿戴裝備；追隨者僅保留既有純外觀預覽/BOSS 外觀或本體格擋護盾特效，不持玩家裝備 |
 | 場景擺設 | 遺跡兵器架、戰場殘骸、武器展示等，依所在聚落／遺跡取軸 |
 
 不在範圍：戰利品／寶箱掉落與商店貨品（經濟系統另議）。

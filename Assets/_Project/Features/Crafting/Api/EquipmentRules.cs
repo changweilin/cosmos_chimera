@@ -27,15 +27,15 @@ namespace Cosmimera.Crafting
         /// <remarks>Pre: none. Post: -90..500. Side effects: none.</remarks>
         public int PlayerRollPercent { get; }
         /// <summary>Combined player yin defence points from shield and armor (combat.md#玩家角色的守).</summary>
-        /// <remarks>Pre: none. Post: 0..5 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0..7 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
         public int PlayerYinDefence { get; }
         /// <summary>Combined player yang defence points from shield and armor (combat.md#玩家角色的守).</summary>
-        /// <remarks>Pre: none. Post: 0..5 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0..7 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
         public int PlayerYangDefence { get; }
-        /// <summary>Creature effects to apply without using partner slots.</summary>
-        /// <remarks>Pre: constructed modifiers. Post: immutable, at most 32 entries. Side effects: none.</remarks>
+        /// <summary>Combat modifiers applied to the player master combatant from equipped gear.</summary>
+        /// <remarks>Pre: constructed modifiers. Post: immutable, at most EffectBook.MaxEquipmentEffects entries. Side effects: none.</remarks>
         public IReadOnlyList<EffectSpec> CreatureEffects { get; }
-        /// <summary>Weapons and shield for a creature wearer; unarmed (default) for the player or invalid hands.</summary>
+        /// <summary>Weapons and shield for the player wearer; unarmed (default) for non-player owners or invalid hands.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public WeaponLoadout Weapons { get; }
         /// <summary>False when the held hands no longer match the wearer's grips (e.g. after evolving); those hands then give nothing.</summary>
@@ -108,7 +108,7 @@ namespace Cosmimera.Crafting
             }
 
             GripMode[] required = RequiredGrips(main?.Kind, off?.Kind);
-            bool handsValid = owner == 0 || required == null || Allowed(required, wearerGrips);
+            bool handsValid = required == null || Allowed(required, wearerGrips);
             int hp = 0, speed = 0, roll = 0, yinDef = 0, yangDef = 0;
             var effects = new List<EffectSpec>();
             foreach ((string slot, EquipmentSpec spec) in known)
@@ -117,10 +117,11 @@ namespace Cosmimera.Crafting
                 if (hand && !handsValid) continue;
                 hp += spec.PlayerHpPercent; speed += spec.PlayerSpeedPercent; roll += spec.PlayerRollPercent;
                 yinDef += spec.PlayerYinDefence; yangDef += spec.PlayerYangDefence;
-                if (owner != 0) effects.AddRange(spec.CreatureEffects);
+                if (owner == 0) effects.AddRange(spec.CreatureEffects);
             }
-            if (effects.Count > 32) throw new InvalidDataException("Combined equipment has more than 32 effects");
-            WeaponLoadout weapons = owner == 0 || !handsValid ? default : BuildWeapons(main, off, tuning);
+            if (effects.Count > EffectBook.MaxEquipmentEffects)
+                throw new InvalidDataException($"Combined equipment has more than {EffectBook.MaxEquipmentEffects} effects");
+            WeaponLoadout weapons = owner != 0 || !handsValid ? default : BuildWeapons(main, off, tuning);
             return new EquipmentModifiers(hp, Math.Max(-90, speed), Math.Max(-90, roll), yinDef, yangDef, effects, weapons,
                 handsValid);
         }

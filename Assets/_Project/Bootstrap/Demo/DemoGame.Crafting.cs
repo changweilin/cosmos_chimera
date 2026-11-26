@@ -38,10 +38,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void DrawEquipment(AdventurePanel ui)
         {
-            if (_equipmentOwner != 0 && !ContainsParty(_equipmentOwner) && !IsSub(_equipmentOwner))
-            {
-                _equipmentOwner = 0;
-            }
+            _equipmentOwner = 0;
 
             ui.Heading(_copy.Ui("ui.paperdoll.title"));
             ui.Label(_copy.Ui("ui.craft.gear_preview"));
@@ -63,9 +60,11 @@ namespace Cosmimera.Bootstrap.Demo
             DrawPaperdollViewport(ui);
             DrawPaperdollSlot(ui, EquipmentSlots.MainHand);
             DrawPaperdollSlot(ui, EquipmentSlots.OffHand);
-            DrawPaperdollSlot(ui, EquipmentSlots.Accessory);
+            DrawPaperdollSlot(ui, EquipmentSlots.Head);
             DrawPaperdollSlot(ui, EquipmentSlots.Upper);
+            DrawPaperdollSlot(ui, EquipmentSlots.Hands);
             DrawPaperdollSlot(ui, EquipmentSlots.Lower);
+            DrawPaperdollSlot(ui, EquipmentSlots.Accessory);
             DrawWearerBonusSummary(ui, grips);
 
             ui.Heading(_copy.Ui("ui.paperdoll.available_gear"));
@@ -333,12 +332,7 @@ namespace Cosmimera.Bootstrap.Demo
                 : _copy.Ui("ui.craft.player");
 
             ui.BeginRow();
-            if (ui.Button((_equipmentOwner == 0 ? "● " : "") + _copy.Ui("ui.craft.player") + " (" + playerName + ")"))
-            {
-                _equipmentOwner = 0;
-                ui.EndRow();
-                GUIUtility.ExitGUI();
-            }
+            ui.Button("● " + _copy.Ui("ui.craft.player") + " (" + playerName + ")");
             if (ui.Button(_copy.Ui("ui.paperdoll.manage_partners")))
             {
                 ui.SetPage(AdventurePanel.Page.Partners);
@@ -346,27 +340,6 @@ namespace Cosmimera.Bootstrap.Demo
                 GUIUtility.ExitGUI();
             }
             ui.EndRow();
-
-            foreach (int mainId in _save.Party)
-            {
-                if (ui.Button((_equipmentOwner == mainId ? "● " : "") + "★ " + PartyLabel(_save.Get(mainId))))
-                {
-                    _equipmentOwner = mainId;
-                    GUIUtility.ExitGUI();
-                }
-
-                foreach (PartnerPair pair in _save.Partners)
-                {
-                    if (pair.MainInstanceId != mainId) continue;
-                    OwnedCreature sub = _save.Get(pair.SubInstanceId);
-                    if (ui.Button((_equipmentOwner == sub.InstanceId ? "● " : "") + "  └ "
-                        + _copy.Ui("ui.paperdoll.sub_prefix") + " " + PartyLabel(sub)))
-                    {
-                        _equipmentOwner = sub.InstanceId;
-                        GUIUtility.ExitGUI();
-                    }
-                }
-            }
         }
 
         private void DrawPaperdollViewport(AdventurePanel ui)
@@ -436,7 +409,8 @@ namespace Cosmimera.Bootstrap.Demo
                     .Replace("{speed}", mods.PlayerSpeedPercent.ToString("+0;-0;0"))
                     .Replace("{roll}", mods.PlayerRollPercent.ToString("+0;-0;0")));
             }
-            else if (mods.CreatureEffects.Count == 0)
+
+            if (mods.CreatureEffects.Count == 0 && _equipmentOwner != 0)
             {
                 ui.Label(_copy.Ui("ui.paperdoll.empty_slot"));
             }
@@ -472,7 +446,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static readonly string[] PaperdollSlots =
         {
-            EquipmentSlots.MainHand, EquipmentSlots.OffHand, EquipmentSlots.Upper, EquipmentSlots.Lower, EquipmentSlots.Accessory,
+            EquipmentSlots.MainHand, EquipmentSlots.OffHand, EquipmentSlots.Head, EquipmentSlots.Upper,
+            EquipmentSlots.Hands, EquipmentSlots.Lower, EquipmentSlots.Accessory,
         };
 
         private readonly StringBuilder _gearKeyBuilder = new StringBuilder();

@@ -105,9 +105,7 @@ namespace Cosmimera.Bootstrap.Demo
             EncounterUnit unit = _encounter.AddEquippedCreature(mainDef, moves, traits, StartAnchorDirection(),
                 _progression.LevelOf(_partyExp[slot]), mainFieldMove, partnerFieldMoves, mainFieldTrait, partnerFieldTraits);
             _encounter.SetHarvestUtilities(unit.Id, HarvestUtilitiesOf(slot));
-            EquipmentModifiers equipment = EquipmentRules.Collect(_setup.PartyIds[slot],
-                _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog, GripsAtDeparture(_setup.PartyIds[slot]), _balance.Grips);
-            var combinedEffects = new List<EffectSpec>(equipment.CreatureEffects);
+            var combinedEffects = new List<EffectSpec>();
             var cubeFloors = new List<Element>();
             if (_setup.Partners != null)
             {
@@ -123,27 +121,13 @@ namespace Cosmimera.Bootstrap.Demo
                     var resists = new int[10];
                     for (int e = 0; e < 10; e++) resists[e] = cubeDef.GetResist((Element)e);
                     IReadOnlyList<EffectSpec> grant = CraftingExpansionRules.CubePartnerEffects(strongest.Element, resists);
-                    if (combinedEffects.Count + grant.Count > 32) continue;
+                    if (combinedEffects.Count + grant.Count > EffectBook.MaxEquipmentEffects) continue;
                     combinedEffects.AddRange(grant);
                     cubeFloors.Add(strongest.Element);
-                }
-                foreach (int subId in _setup.Partners.SubsOf(_setup.PartyIds[slot]))
-                {
-                    // REQ: crafting.md#穿戴與數值 — only the sub's effect rows reach the main; its weapons stay with it.
-                    EquipmentModifiers subEquipment = EquipmentRules.Collect(subId,
-                        _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog, GripsAtDeparture(subId), _balance.Grips);
-                    foreach (EffectSpec effect in subEquipment.CreatureEffects)
-                    {
-                        if (combinedEffects.Count < 32)
-                        {
-                            combinedEffects.Add(EquipmentRules.ScalePartner(effect));
-                        }
-                    }
                 }
             }
             unit.Combatant.Book.SetEquipmentEffects(combinedEffects);
             foreach (Element floorElement in cubeFloors) unit.Combatant.SetElementMasteryFloor(floorElement, true);
-            unit.Combatant.SetWeapons(equipment.Weapons);
             if (_setup.PartyIds != null && slot < _setup.PartyIds.Count)
             {
                 _unitSaveIds[unit.Id] = _setup.PartyIds[slot];

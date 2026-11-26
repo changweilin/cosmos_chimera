@@ -100,6 +100,7 @@ namespace Cosmimera.Bootstrap.Demo
                 GearKind.Upper => 0.7f,
                 GearKind.Lower => 0.95f,
                 GearKind.Headwear => 0.3f,
+                GearKind.Gloves => 0.22f,
                 _ => 0.14f,
             };
         }
@@ -217,6 +218,9 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case GearKind.Headwear:
                     BuildHeadwear(g);
+                    break;
+                case GearKind.Gloves:
+                    BuildGloves(g);
                     break;
                 default:
                     BuildCharm(g);

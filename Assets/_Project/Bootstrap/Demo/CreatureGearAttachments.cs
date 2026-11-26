@@ -16,7 +16,8 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private static readonly string[] AllSlots =
         {
-            EquipmentSlots.MainHand, EquipmentSlots.OffHand, EquipmentSlots.Upper, EquipmentSlots.Lower, EquipmentSlots.Accessory,
+            EquipmentSlots.MainHand, EquipmentSlots.OffHand, EquipmentSlots.Head, EquipmentSlots.Upper,
+            EquipmentSlots.Hands, EquipmentSlots.Lower, EquipmentSlots.Accessory,
         };
 
         /// <summary>Collects the <see cref="PaperdollGear"/> entries equipped by <paramref name="owner"/>.</summary>
@@ -62,13 +63,14 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>
-        /// Attaches a creature's held weapon/shield (with virtual big hands) and front accessory charm under
-        /// <paramref name="gearRoot"/>. Armour slots (Upper/Lower) are skipped per gear-looks.md#範圍.
+        /// Attaches a held weapon/shield (with virtual big hands) and front accessory charm under
+        /// <paramref name="gearRoot"/>. Armour slots (Head/Upper/Hands/Lower) are skipped per gear-looks.md#範圍.
         /// </summary>
         internal static void AttachCreatureGear(Transform modelRoot, Transform gearRoot, in PaperdollGear gear,
             Material gearMat, Material handMat, Bounds body, List<Mesh> ownedMeshes)
         {
-            if (gear.Slot == EquipmentSlots.Upper || gear.Slot == EquipmentSlots.Lower) return;
+            if (gear.Slot == EquipmentSlots.Head || gear.Slot == EquipmentSlots.Upper ||
+                gear.Slot == EquipmentSlots.Hands || gear.Slot == EquipmentSlots.Lower) return;
             float height = Mathf.Max(0.3f, body.size.y);
             GearLookSpec spec = gear.Spec;
             if (gear.Slot == EquipmentSlots.Accessory)
