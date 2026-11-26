@@ -184,8 +184,9 @@ namespace Cosmimera.Combat
             }
 
             Combatant c = _units[selId].Combatant;
-            int dealt = amount < c.Hp ? amount : c.Hp;
-            c.SyncHpExternal(c.Hp - dealt, c.MaxHp);
+            int hpBefore = c.Hp;
+            int dealt = amount < hpBefore ? amount : hpBefore;
+            c.SyncHpExternal(hpBefore - dealt, c.MaxHp);
             if (c.IsFainted)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, selId, 0, 0));
@@ -194,6 +195,10 @@ namespace Cosmimera.Combat
                     long refreshMs = _lastTickMs > nowMs ? _lastTickMs : nowMs;
                     RefreshPlayerMasterState(refreshMs, emitSwitchEvent: true);
                 }
+            }
+            else if (dealt > 0)
+            {
+                NotifyPoolHpChanged(c, hpBefore, nowMs);
             }
 
             return dealt;
@@ -208,14 +213,16 @@ namespace Cosmimera.Combat
             }
 
             Combatant c = _units[selId].Combatant;
-            int missing = c.MaxHp - c.Hp;
+            int hpBefore = c.Hp;
+            int missing = c.MaxHp - hpBefore;
             if (missing <= 0)
             {
                 return 0;
             }
 
             int restored = amount < missing ? amount : missing;
-            c.SyncHpExternal(c.Hp + restored, c.MaxHp);
+            c.SyncHpExternal(hpBefore + restored, c.MaxHp);
+            NotifyPoolHpChanged(c, hpBefore, nowMs);
             return restored;
         }
 
@@ -293,6 +300,7 @@ namespace Cosmimera.Combat
             {
                 if (sel != null)
                 {
+                    int hpBefore = sel.Combatant.Hp;
                     bool wasAlive = !sel.Combatant.IsFainted;
                     int clamped = Math.Clamp(_playerCombatant.Hp, 0, sel.Combatant.MaxHp);
                     sel.Combatant.SyncHpExternal(clamped, sel.Combatant.MaxHp);
@@ -305,12 +313,26 @@ namespace Cosmimera.Combat
                             RefreshPlayerMasterState(refreshMs, emitSwitchEvent: true);
                         }
                     }
+                    else if (!sel.Combatant.IsFainted && sel.Combatant.Hp != hpBefore)
+                    {
+                        NotifyPoolHpChanged(sel.Combatant, hpBefore, nowMs);
+                    }
                 }
 
                 return;
             }
 
             _player.SyncHp(_playerCombatant.Hp, nowMs);
+        }
+
+        private static void NotifyPoolHpChanged(Combatant c, int hpBefore, long nowMs)
+        {
+            long t = nowMs >= c.Book.WatermarkMs ? nowMs : c.Book.WatermarkMs;
+            c.Book.NotifyHpChanged(hpBefore, c.Hp, c.MaxHp, t, out int crossHeal);
+            if (crossHeal > 0)
+            {
+                c.HealByPercent(crossHeal, t);
+            }
         }
 
         private bool IsAliveInPool(int unitId, bool requireFielded)

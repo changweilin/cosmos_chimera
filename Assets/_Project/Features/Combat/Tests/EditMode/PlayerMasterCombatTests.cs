@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Combat;
+using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
@@ -307,6 +308,132 @@ namespace Cosmimera.Combat.Tests
 
             Assert.That(master.Combatant.MaxHp, Is.EqualTo(c0.Combatant.MaxHp));
             Assert.That(master.Combatant.Core.Speed, Is.EqualTo(c0.Combatant.Core.Speed));
+        }
+
+        [Test]
+        public void Player_master_perfect_dodge_emits_event_and_staggers_attacker_within_window_only()
+        {
+            MoveDef m = MakeMove("pd_m", Element.Fire, 30, 1000);
+            CreatureDef d = MakeCreature("pd_c", 100, 100, 100, m, null);
+            CreatureDef foeDef = MakeCreature("pd_foe", 150, 100, 100, m, null);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 106UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            EncounterUnit u = enc.AddCreature(EncounterSide.Player, d, null, dir, 10);
+            enc.Field(u.Id, dir, false, 0);
+            enc.SetPlayerMasterMode(true);
+
+            EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.002f, 1f, 0f)), 10);
+            Assert.That(foe.Combatant.BeginCast(0, foe.Moves[0], 1000, out CastContext ctx), Is.EqualTo(CastResult.Accepted));
+
+            int windowMs = _balance.CreatureRoll.PerfectDodgeMs;
+            Assert.That(vitals.TryRoll(1000), Is.EqualTo(RollResult.Ok));
+            Assert.That(vitals.IsPerfectDodge(1000, windowMs), Is.True);
+            Assert.That(vitals.IsPerfectDodge(1000 + windowMs - 1, windowMs), Is.True);
+            Assert.That(vitals.IsPerfectDodge(1000 + windowMs, windowMs), Is.False);
+            Assert.Throws<ContractException>(() => vitals.IsPerfectDodge(1000, -1));
+
+            int hpBefore = vitals.Hp;
+            enc.HitPlayerMaster(foe.Id, 0, ctx, 1000 + windowMs - 10);
+            Assert.That(vitals.Hp, Is.EqualTo(hpBefore));
+            Assert.That(foe.IsStaggered(1000 + windowMs - 10), Is.True, "perfect dodge must stagger the attacker");
+            bool sawPerfectDodge = false;
+            for (int i = 0; i < enc.Events.Count; i++)
+            {
+                if (enc.Events[i].Kind == EncounterEventKind.PerfectDodge &&
+                    enc.Events[i].SourceId == foe.Id &&
+                    enc.Events[i].TargetId == Encounter.PlayerCharacterId)
+                {
+                    sawPerfectDodge = true;
+                }
+            }
+            Assert.That(sawPerfectDodge, Is.True);
+
+            // Outside the perfect-dodge window but still inside roll i-frames: no damage, no stagger, no PerfectDodge.
+            EncounterUnit foe2 = enc.AddWildT(foeDef, null, math.normalize(new float3(-0.002f, 1f, 0f)), 10);
+            Assert.That(foe2.Combatant.BeginCast(0, foe2.Moves[0], 1000, out CastContext ctx2), Is.EqualTo(CastResult.Accepted));
+            long lateRollMs = 1000 + windowMs + 50;
+            Assert.That(vitals.IsInvulnerable(lateRollMs), Is.True);
+            enc.HitPlayerMaster(foe2.Id, 0, ctx2, lateRollMs);
+            Assert.That(vitals.Hp, Is.EqualTo(hpBefore));
+            Assert.That(foe2.IsStaggered(lateRollMs), Is.False, "late i-frame dodge must not stagger attacker");
+        }
+
+        [Test]
+        public void Player_master_roll_cancels_active_windup_and_refunds_cooldown()
+        {
+            MoveDef m = MakeMove("wu_m", Element.Fire, 30, 4000);
+            m.SetWindup(500);
+            CreatureDef d = MakeCreature("wu_c", 100, 100, 100, m, null);
+            CreatureDef foeDef = MakeCreature("wu_foe", 150, 100, 100, m, null);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 107UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 pos = _planet.ToWorld(dir, 0f);
+            EncounterUnit u = enc.AddCreature(EncounterSide.Player, d, null, dir, 10);
+            enc.Field(u.Id, dir, false, 0);
+            enc.SetPlayerMasterMode(true);
+            EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.002f, 1f, 0f)), 10);
+
+            Assert.That(enc.TryPlayerCast(0, foe.Id, pos, new float3(1f, 0f, 0f), 1000), Is.True);
+            Assert.That(enc.PlayerMoveCooldownRemainingMs(u.Id, 0, 1000), Is.GreaterThan(0));
+
+            Assert.That(vitals.TryRoll(1100), Is.EqualTo(RollResult.Ok));
+            enc.Tick(1150, 50, pos, Free, u.Id);
+
+            Assert.That(enc.PlayerMoveCooldownRemainingMs(u.Id, 0, 1150), Is.EqualTo(0),
+                "rolling during windup must cancel windup and refund cooldown");
+            bool sawInterrupted = false;
+            for (int i = 0; i < enc.Events.Count; i++)
+            {
+                if (enc.Events[i].Kind == EncounterEventKind.Interrupted &&
+                    enc.Events[i].SourceId == Encounter.PlayerCharacterId)
+                {
+                    sawInterrupted = true;
+                }
+            }
+            Assert.That(sawInterrupted, Is.True);
+        }
+
+        [Test]
+        public void Trainer_master_refreshes_max_hp_on_inactive_follower_faint_and_switches_when_active_on_cd()
+        {
+            MoveDef m1 = MakeMove("tms1", Element.Earth, 20, 4000);
+            MoveDef m2 = MakeMove("tms2", Element.Thunder, 25, 3000);
+            CreatureDef trainerAvatar = MakeCreature("trainer_av2", 100, 100, 100, m1, null);
+            CreatureDef d0 = MakeCreature("tfs0", 120, 85, 95, m1, null);
+            CreatureDef d1 = MakeCreature("tfs1", 160, 140, 130, m2, null);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 108UL);
+            float3 playerDir = math.normalize(new float3(0f, 1f, 0f));
+            float3 playerPos = _planet.ToWorld(playerDir, 0f);
+            float3 foeDir = math.normalize(new float3(0.004f, 1f, 0f));
+            EncounterUnit pUnit = enc.AddCreature(EncounterSide.Player, trainerAvatar, null, playerDir, 10);
+            enc.Field(pUnit.Id, playerDir, false, 1000);
+
+            int tid = enc.RegisterTrainer();
+            EncounterUnit master = enc.AddTrainerMaster(tid, trainerAvatar, foeDir, 10);
+            EncounterUnit c0 = enc.AddTrainerCreature(d0, null, foeDir, 10, tid, 0);
+            EncounterUnit c1 = enc.AddTrainerCreature(d1, null, foeDir, 10, tid, 1);
+
+            Assert.That(enc.StartTrainerBattle(tid), Is.True);
+            Assert.That(master.MasterStance.ActiveSourceUnitId, Is.EqualTo(c0.Id));
+
+            // Put active source c0's move on cooldown while c1 has a ready move: trainer master voluntarily switches to c1.
+            master.MasterStance.GetCooldowns(c0.Id).Start(0, 1000, 4000);
+            enc.Tick(1050, 50, playerPos, Free, pUnit.Id);
+            Assert.That(master.MasterStance.ActiveSourceUnitId, Is.EqualTo(c1.Id),
+                "trainer master should voluntarily switch to alternate follower with ready move");
+
+            // Knock out inactive follower c0 (no reserve left): master MaxHP must still drop to c1's MaxHP.
+            KnockOutUnit(enc, c0.Id, 1100);
+            enc.Tick(1150, 50, playerPos, Free, pUnit.Id);
+            Assert.That(master.Combatant.MaxHp, Is.EqualTo(c1.Combatant.MaxHp),
+                "trainer master MaxHP must refresh even when a non-active follower faints with no reserves left");
         }
     }
 }

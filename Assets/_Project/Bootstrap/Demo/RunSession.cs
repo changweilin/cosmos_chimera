@@ -645,8 +645,6 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _returnedToPlayer;
         private bool _quickWheelOpen;
         private int _quickWheelIndex;
-        private float _mainJumpOffsetM;
-        private float _mainJumpVelMs;
         private int _activeWanderingTrainerIndex = -1;
         private int _activeEncounterTrainerId = -1;
         private readonly List<int> _activeTrainerUnitIds = new List<int>();
@@ -1716,9 +1714,6 @@ namespace Cosmimera.Bootstrap.Demo
                     NotifyBeginnerAdventureControl();
                 }
             }
-
-            _mainJumpOffsetM = 0f;
-            _mainJumpVelMs = 0f;
 
             // REQ: combat.md (Q-C12) — Overload command for the main Adult creature during combat.
             if (_overloadRequested)
@@ -3606,9 +3601,7 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                float3 viewPos = u.Id == _mainId && _mainJumpOffsetM > 0f
-                    ? u.Position + up * _mainJumpOffsetM
-                    : u.Position;
+                float3 viewPos = u.Position;
                 bool overloaded = u.Combatant.IsOverloaded && u.Def == u.BaseDef;
                 if (!_viewSynced[u.Id] ||
                     math.distancesq(_viewLastPos[u.Id], viewPos) > 1e-10f ||
@@ -3806,7 +3799,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 srcFwd = playerSource
                 ? (_rig.Character != null ? (float3)_rig.Character.transform.forward : new float3(0f, 0f, 1f))
                 : src.Forward;
-            MoveDef move = src != null && ev.Slot == 0 ? src.Def.SignatureMove : null;
+            MoveDef move = src != null && ev.Slot >= 0 && ev.Slot < src.Moves.Count ? src.MoveDefAt(ev.Slot) : null;
             Color elemColor = move != null ? PlaceholderCreatureViewFactory.ColorOf(move.Element) : Color.white;
 
             if (ev.Kind == EncounterEventKind.Cast)

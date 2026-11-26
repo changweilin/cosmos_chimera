@@ -372,6 +372,14 @@ namespace Cosmimera.Combat
 
         internal MoveDef[] MoveDefs { get; set; }
 
+        /// <summary>Returns the <see cref="MoveDef"/> backing <paramref name="slot"/> (0 = signature, 1..4 = partner moves).</summary>
+        /// <remarks>Pre: 0 &lt;= slot &lt; Moves.Count. Post: non-null MoveDef. Side effects: none.</remarks>
+        public MoveDef MoveDefAt(int slot)
+        {
+            Contract.Requires(slot >= 0 && slot < MoveDefs.Length, "slot out of range");
+            return MoveDefs[slot];
+        }
+
         /// <summary>HP, cooldowns and effects.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public Combatant Combatant { get; }
@@ -1896,7 +1904,6 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            bool fieldedAny = false;
             while (fielded < TrainerFieldCap && FieldNextTrainerReserve(trainerId, out EncounterUnit nextFollower))
             {
                 if (firstActiveFollower == null) firstActiveFollower = nextFollower;
@@ -1905,23 +1912,33 @@ namespace Cosmimera.Combat
                     trainerMaster.MasterStance.RegisterSource(nextFollower.Id, nextFollower.Moves.Count, nowMs);
                 }
                 fielded++;
-                fieldedAny = true;
             }
 
             if (trainerMaster != null)
             {
-                if (fieldedAny)
-                {
-                    RefreshMasterUnitMaxHp(trainerMaster);
-                }
+                RefreshMasterUnitMaxHp(trainerMaster);
 
                 int activeSrc = trainerMaster.MasterStance.ActiveSourceUnitId;
                 bool activeValid = activeSrc >= 0 && activeSrc < _units.Count && _units[activeSrc].IsActive &&
                     _units[activeSrc].TrainerId == trainerId && !_units[activeSrc].IsTrainerMaster;
                 if (!activeValid && firstActiveFollower != null)
                 {
-                    RefreshMasterUnitMaxHp(trainerMaster);
                     TrySwitchMasterMoveSetInternal(trainerMaster, firstActiveFollower, nowMs, forced: true);
+                }
+                else if (activeValid && trainerMaster.WindupSlot == EncounterUnit.NoWindup &&
+                    trainerMaster.MasterStance.SwitchLockoutRemainingMs(nowMs) == 0 &&
+                    !HasAnyReadyMove(trainerMaster, _units[activeSrc], nowMs))
+                {
+                    for (int i = 0; i < _units.Count; i++)
+                    {
+                        EncounterUnit alt = _units[i];
+                        if (alt.TrainerId == trainerId && !alt.IsTrainerMaster && alt.Id != activeSrc && alt.IsActive &&
+                            HasAnyReadyMove(trainerMaster, alt, nowMs))
+                        {
+                            TrySwitchMasterMoveSetInternal(trainerMaster, alt, nowMs, forced: false);
+                            break;
+                        }
+                    }
                 }
             }
         }

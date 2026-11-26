@@ -660,7 +660,7 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            if (_player == null || _player.IsDowned || _playerCombatant.Ailments.IsFrozen(nowMs))
+            if (_player == null || _player.IsDowned || _player.IsRolling(nowMs) || _playerCombatant.Ailments.IsFrozen(nowMs))
             {
                 CancelPlayerWindup(nowMs);
                 return;
@@ -779,6 +779,7 @@ namespace Cosmimera.Combat
         {
             EncounterUnit hpUnit = BeginPlayerHp();
             bool invulnerable = _player.IsInvulnerable(nowMs);
+            bool perfectDodge = invulnerable && _player.IsPerfectDodge(nowMs, _balance.CreatureRoll.PerfectDodgeMs);
             bool perfectBlock = !_playerIsBlocking && !IsPlayerGuardBroken(nowMs) &&
                 nowMs - _playerBlockReleasedAtMs <= _balance.Block.PerfectWindowMs;
             bool blocked = _playerIsBlocking || perfectBlock;
@@ -795,6 +796,11 @@ namespace Cosmimera.Combat
             bool hit = r.Outcome == HitOutcome.Hit;
             _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
                 casterId, PlayerCharacterId, slot, r.Damage));
+            if (perfectDodge)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.PerfectDodge, casterId, PlayerCharacterId, slot, 0));
+                StaggerAttacker(casterId, PlayerCharacterId, nowMs);
+            }
 
             if (hit && blocked)
             {

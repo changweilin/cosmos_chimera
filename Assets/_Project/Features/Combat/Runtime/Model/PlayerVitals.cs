@@ -243,6 +243,18 @@ namespace Cosmimera.Combat
         /// </remarks>
         public bool IsInvulnerable(long nowMs) => InWindow(nowMs, _config.RollInvulnerableMs);
 
+        /// <summary>Whether a hit at <paramref name="nowMs"/> lands inside the perfect-dodge window of an active roll.</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= nowMs &lt;= CombatTime.MaxMs; nowMs >= the time watermark; perfectDodgeMs >= 0.
+        /// Post: true iff IsInvulnerable(nowMs) and a roll started at s with s &lt;= nowMs &lt; s + perfectDodgeMs.
+        /// Side effects: none (does not move the watermark).
+        /// </remarks>
+        public bool IsPerfectDodge(long nowMs, int perfectDodgeMs)
+        {
+            Contract.Requires(perfectDodgeMs >= 0, "perfectDodgeMs must be >= 0");
+            return IsInvulnerable(nowMs) && InWindow(nowMs, perfectDodgeMs);
+        }
+
         /// <summary>Applies damage that already passed the hit test.</summary>
         /// <remarks>
         /// Pre: amount >= 0 (DamageModel output); 0 &lt;= nowMs &lt;= CombatTime.MaxMs; nowMs >= the time watermark.

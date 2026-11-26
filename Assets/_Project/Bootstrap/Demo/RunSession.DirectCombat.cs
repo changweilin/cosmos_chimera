@@ -10,11 +10,6 @@ namespace Cosmimera.Bootstrap.Demo
 {
     public sealed partial class RunSession
     {
-        private const float CharacterHeightM = 1.7f;
-        private const float CharacterJumpM = 1.2f;
-        private const float CreatureJumpGravity = 22f;
-        private const float CharacterFollowDistanceM = 2.6f;
-
         private bool IsDirectControlling =>
             _team != null && _team.InCombat && !_returnedToPlayer &&
             _mainId >= 0 && _mainId < _encounter.Units.Count && _encounter.Units[_mainId].IsActive;
@@ -46,81 +41,6 @@ namespace Cosmimera.Bootstrap.Demo
             if (_rig != null && _rig.CameraRig != null && _rig.Character != null)
             {
                 _rig.CameraRig.SetTarget(_rig.Character.transform);
-            }
-        }
-
-        private float3 ComputeDirectMoveTangent(float3 up)
-        {
-            if (_rig == null || _rig.Input == null || _rig.CameraRig == null)
-            {
-                return float3.zero;
-            }
-
-            Vector2 move = _rig.Input.MoveInput;
-            if (move.sqrMagnitude <= 1e-4f)
-            {
-                return float3.zero;
-            }
-
-            float3 heading = _rig.CameraRig.Heading;
-            heading = heading - up * math.dot(up, heading);
-            if (math.lengthsq(heading) < 1e-6f)
-            {
-                return float3.zero;
-            }
-
-            heading = math.normalize(heading);
-            float3 right = math.normalize(math.cross(up, heading));
-            float3 combined = heading * move.y + right * move.x;
-            float len = math.length(combined);
-            return len > 1f ? combined / len : combined;
-        }
-
-        private void UpdateCharacterAutoFollow(float3 playerPos, float3 mainPos)
-        {
-            if (_rig == null || _rig.Character == null || _rig.CameraRig == null)
-            {
-                return;
-            }
-
-            float3 delta = mainPos - playerPos;
-            float3 up = _rig.Config.ToDirection(playerPos);
-            float3 tangent = delta - up * math.dot(up, delta);
-            float dist = math.length(tangent);
-            if (dist <= CharacterFollowDistanceM)
-            {
-                _rig.Character.SetInput(Vector2.zero, _rig.CameraRig.Heading, false, false);
-                return;
-            }
-
-            float3 dir = tangent / dist;
-            float3 heading = _rig.CameraRig.Heading;
-            heading = math.normalize(heading - up * math.dot(up, heading));
-            float3 right = math.normalize(math.cross(up, heading));
-            Vector2 move2D = new Vector2(math.dot(dir, right), math.dot(dir, heading));
-            _rig.Character.SetInput(move2D, heading, dist > CharacterFollowDistanceM * 2f, false);
-        }
-
-        private void StepMainJump(float dt)
-        {
-            if (_rig != null && _rig.Input != null && _rig.Input.JumpPressedThisFrame &&
-                _mainJumpOffsetM <= 0.001f && _mainId >= 0 && _mainId < _encounter.Units.Count)
-            {
-                // REQ: combat.md#完美閃避 (Q-C58) — creature jump height scales with height / 1.7 m.
-                float heightM = _encounter.Units[_mainId].BodyRadiusM * 2f;
-                float jumpM = CharacterJumpM * (heightM / CharacterHeightM);
-                _mainJumpVelMs = math.sqrt(2f * CreatureJumpGravity * math.max(0.2f, jumpM));
-            }
-
-            if (_mainJumpOffsetM > 0f || _mainJumpVelMs > 0f)
-            {
-                _mainJumpOffsetM += _mainJumpVelMs * dt;
-                _mainJumpVelMs -= CreatureJumpGravity * dt;
-                if (_mainJumpOffsetM <= 0f)
-                {
-                    _mainJumpOffsetM = 0f;
-                    _mainJumpVelMs = 0f;
-                }
             }
         }
 
@@ -246,7 +166,7 @@ namespace Cosmimera.Bootstrap.Demo
             _mainId = CombatAi.NoTarget;
             _returnedToPlayer = true;
             UpdateDirectControlState();
-            Toast("已回到角色（可自由行動，投擲收服需等脫戰）");
+            Toast("已收回追隨者（可自由行動，投擲收服需等脫戰）");
         }
 
         private void ReadQuickWheelInput()
@@ -457,7 +377,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             GUILayout.Label(movesLine, new GUIStyle(_label) { fontSize = 13 });
-            GUILayout.Label("[RMB/B]格擋  [Space/Y]翻滾  [X]支援模式  [C]快捷輪盤  [H]回到角色",
+            GUILayout.Label("[RMB/B]格擋  [Space/Y]翻滾  [X]支援模式  [C]快捷輪盤  [H]收回追隨者",
                 new GUIStyle(_label) { fontSize = 12 });
             GUILayout.EndArea();
 

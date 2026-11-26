@@ -82,14 +82,14 @@ namespace Cosmimera.Combat.Tests
             return m;
         }
 
-        private CreatureDef MakeCreature(string id, int hp, int speed, int atk, MoveDef sig, Habit habit = Habit.Tolerant, AiStyle aiStyle = AiStyle.Hold)
+        private CreatureDef MakeCreature(string id, int hp, int speed, int atk, MoveDef sig, Habit habit = Habit.Tolerant, AiStyle aiStyle = AiStyle.Hold, TraitDef trait = null)
         {
             var c = ScriptableObject.CreateInstance<CreatureDef>();
             _created.Add(c);
             c.SetId(id);
             TestWild.WithHabit(c, habit).Set("line_" + id, CreatureStage.Juvenile, CreatureSizeClass.M, aiStyle, null, null, 0,
                 new List<EvolutionMaterial>(), new int[10], new List<ElementValue> { new ElementValue(Element.Fire, 20) },
-                new CreatureStats(hp, speed, atk, atk, 50, 50), sig, null, "{}", false);
+                new CreatureStats(hp, speed, atk, atk, 50, 50), sig, trait, "{}", false);
             return c;
         }
 
@@ -478,6 +478,33 @@ namespace Cosmimera.Combat.Tests
             enc.SetPlayerHpPool(new[] { u0.Id });
             Assert.Throws<ContractException>(() => vitals.SetDynamicMaxHp(500, 10));
             Assert.Throws<ContractException>(() => vitals.SyncHp(50, 10));
+        }
+
+        [Test]
+        public void Pooled_damage_notifies_selected_unit_on_hp_cross_below_trait()
+        {
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 21);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+
+            MoveDef m = MakeMove("m_cross", Element.Fire, 20, 1000);
+            var trait = ScriptableObject.CreateInstance<TraitDef>();
+            _created.Add(trait);
+            trait.SetId("t_cross_50");
+            trait.Set(new TriggerDef(TriggerType.OnHpCrossBelow, false, Element.Fire, 50, 5000),
+                new List<EffectDef> { new EffectDef(EffectType.MasteryMod, false, Element.Fire, 25, 0, 1) });
+
+            CreatureDef c0 = MakeCreature("c_cross", 200, 100, 100, m, trait: trait);
+            EncounterUnit u0 = enc.AddCreature(EncounterSide.Player, c0, null, Dir(0f), 10);
+            enc.SetPlayerHpPool(new[] { u0.Id });
+
+            int baseMastery = u0.Combatant.EffectiveMasteryPercent(Element.Fire, 100);
+            int drop = u0.Combatant.MaxHp / 2 + 1;
+            vitals.ApplyDamage(drop, 100);
+
+            Assert.That(u0.Combatant.IsFainted, Is.False);
+            Assert.That(u0.Combatant.EffectiveMasteryPercent(Element.Fire, 100), Is.EqualTo(baseMastery + 25),
+                "pooled player damage crossing below 50% must fire the selected unit's on_hp_cross_below trait");
         }
     }
 }
