@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Cosmimera.Bootstrap.Demo;
@@ -59,32 +59,6 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(problems, Is.Empty, string.Join("\n", problems));
-        }
-
-        // REQ: npc-world-races.md#uma-承載 (Q-A23 A) — the automaton races wear the human base's skeleton, so they share its
-        // animations and clothing, and carry every channel's DNA (bone channels move the rigid frame).
-        [TestCase(NpcSex.Male)]
-        [TestCase(NpcSex.Female)]
-        public void AutomatonRaceStandsOnTheHumanSkeleton(NpcSex sex)
-        {
-            string id = UmaRaceBaseTests.BaseId(NpcRace.Automaton, sex);
-            RaceData data = RaceOf(id);
-            RaceData human = RaceOf(UmaRaceBaseTests.BaseId(NpcRace.Human, sex));
-            if (data == null || human == null)
-            {
-                Assert.Ignore(id + ": no race; run tools/build-npc-races");
-            }
-
-            data.TPose.DeSerialize();
-            human.TPose.DeSerialize();
-            Assert.That(data.TPose.boneInfo.Select(b => b.name), Is.EquivalentTo(human.TPose.boneInfo.Select(b => b.name)));
-            Assert.That(data.TPose.humanInfo.Select(h => h.boneName + "=" + h.humanName),
-                Is.EquivalentTo(human.TPose.humanInfo.Select(h => h.boneName + "=" + h.humanName)));
-            data.DNACollection.LoadDictionary();
-            foreach (NpcMeshes.UmaChannel c in NpcMeshes.UmaChannels)
-            {
-                Assert.That(data.DNACollection.HasDNA(c.Name), $"{id}: no DNA {c.Name}");
-            }
         }
 
         // The DNA default is the race mean, so a fresh avatar is the base body with every key at zero, and each resident's
@@ -151,120 +125,6 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(problems.Take(40), Is.Empty, $"{problems.Count} problems:\n" + string.Join("\n", problems.Take(40)));
-        }
-
-        // REQ: npc-uma-looks.md#骨骼通道 — the height DNA scales the whole skeleton; the automaton frame, borrowed from
-        // the human base, rides it the same way.
-        [TestCase(NpcRace.Human)]
-        [TestCase(NpcRace.Automaton)]
-        public void HeightDnaScalesTheSkeleton(NpcRace race)
-        {
-            string id = UmaRaceBaseTests.BaseId(race, NpcSex.Male);
-            RaceData data = RaceOf(id);
-            if (data == null)
-            {
-                Assert.Ignore(id + ": no race; run tools/build-npc-races");
-            }
-
-            NpcMeshes.UmaChannel height = NpcMeshes.UmaChannels.First(c => c.Name == "body.height");
-            float short_ = HeadHeight(data, Mathf.Clamp01(height.Dna01(1.5f)));
-            float tall = HeadHeight(data, Mathf.Clamp01(height.Dna01(2.0f)));
-            Assert.That(tall / short_, Is.EqualTo(2.0f / 1.5f).Within(0.03f), $"{id}: head at {short_:0.000} and {tall:0.000} m");
-        }
-
-        // Every channel of `resident` set as NpcUmaCapture sets it: the skeleton carries the head where the drawn rig
-        // does. The head bone, not the top of the skin: the automaton's head is its helm, a per-resident part, so its
-        // body slot ends at the neck.
-        [TestCase(NpcRace.Human, 11ul)]
-        [TestCase(NpcRace.Automaton, 11ul)]
-        [TestCase(NpcRace.Automaton, 12ul)]
-        public void GeneratedResidentCarriesItsHeadAtTheDrawnNeck(NpcRace race, ulong stream)
-        {
-            string id = UmaRaceBaseTests.BaseId(race, NpcSex.Male);
-            RaceData data = RaceOf(id);
-            if (data == null)
-            {
-                Assert.Ignore(id + ": no race; run tools/build-npc-races");
-            }
-
-            var rng = new Pcg32(0x48454947ul, stream);
-            NpcSpec spec = UmaRaceBaseTests.SpecOf(ref rng, race, NpcSex.Male, true);
-            NpcUmaRecipe resident = NpcMeshes.UmaRecipeOf(spec);
-            Object.DestroyImmediate(NpcMeshes.BuildParts(spec, out NpcMeshes.Rig rig));
-            float head = 0f;
-            Generate(data, i => Mathf.Clamp01(NpcMeshes.UmaChannels[i].Dna01(resident.Dna(i))),
-                go => head = go.GetComponentsInChildren<Transform>(true).First(t => t.name == "head").position.y);
-            // 暫定: the humanoid bases' heads sit within a few per cent of the drawn rig (NpcUmaCapture before/after).
-            Assert.That(head / rig.Neck.y, Is.EqualTo(1f).Within(0.08f), $"{id}: drawn neck {rig.Neck.y:0.00} m, head bone {head:0.00} m");
-        }
-
-        // World height of the head bone of an avatar generated on `data` with every DNA at its default but the height.
-        private static float HeadHeight(RaceData data, float heightDna)
-        {
-            int heightIndex = NpcMeshes.UmaChannels.ToList().FindIndex(c => c.Name == "body.height");
-            float y = 0f;
-            Generate(data, i => i == heightIndex ? heightDna : (float?)null,
-                go => y = go.GetComponentsInChildren<Transform>(true).First(t => t.name == "head").position.y);
-            return y;
-        }
-
-        // Generates an avatar on `data` with each channel at dna(i) (null keeps the default), applies them as
-        // NpcUmaCapture does, and hands it to `inspect` before destroying it.
-        private static void Generate(RaceData data, System.Func<int, float?> dna, System.Action<GameObject> inspect)
-        {
-            var go = new GameObject("npc dna test");
-            var gen = UMAAssetIndexer.Instance.Generator;
-            var settings = ScriptableObject.CreateInstance<UMARendererAsset>();
-            var textureMerge = ScriptableObject.CreateInstance<TextureMerge>();
-            var oldCombiner = gen.meshCombiner;
-            var oldRenderer = gen.defaultRendererAsset;
-            var oldMerge = gen.textureMerge;
-            var combiner = gen.gameObject.AddComponent<UMADefaultMeshCombiner>();
-            gen.meshCombiner = combiner;
-            gen.defaultRendererAsset = settings;
-            gen.textureMerge = textureMerge;
-            try
-            {
-                var uma = go.AddComponent<UMAData>();
-                uma.defaultRendererAsset = settings;
-                uma.umaRecipe = new UMAData.UMARecipe();
-                uma.umaRecipe.SetRace(data);
-                data.baseRaceRecipe.Load(uma.umaRecipe);
-                uma.umaRecipe.dnaInstanceCollection = data.DNACollection.GetDefaultDNA(data);
-                var values = uma.umaRecipe.dnaInstanceCollection.ToDictionary();
-                for (int i = 0; i < NpcMeshes.UmaChannels.Count; i++)
-                {
-                    float? v = dna(i);
-                    if (v.HasValue)
-                    {
-                        values[NpcMeshes.UmaChannels[i].Name].Value = v.Value;
-                    }
-                }
-
-                uma.isMeshDirty = uma.isTextureDirty = uma.isShapeDirty = true;
-                Assert.That(gen.GenerateSingleUMA(uma, false), data.name + " did not generate");
-                data.DNACollection.LoadDictionary();
-                for (int i = 0; i < NpcMeshes.UmaChannels.Count; i++)
-                {
-                    float? v = dna(i);
-                    if (v.HasValue)
-                    {
-                        data.DNACollection.dnaDictionary[NpcMeshes.UmaChannels[i].Name].PostApply(uma, v.Value);
-                    }
-                }
-
-                inspect(go);
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-                gen.meshCombiner = oldCombiner;
-                gen.defaultRendererAsset = oldRenderer;
-                gen.textureMerge = oldMerge;
-                Object.DestroyImmediate(combiner);
-                Object.DestroyImmediate(textureMerge);
-                Object.DestroyImmediate(settings);
-            }
         }
 
         // Generating through UMA proves the slots carry the keys onto the combined mesh and the DNA reaches them; one

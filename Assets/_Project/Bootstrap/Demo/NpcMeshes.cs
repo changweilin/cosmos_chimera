@@ -581,7 +581,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);
 
-        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride) => Build(spec, root, out stride, Keep.All, out _);
+        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride) => Build(spec, root, out stride, false, out _);
 
         /// <summary>Builds only what a UMA body and its hair slot do not carry: beard, clothes, race parts, wings, tail, props.</summary>
         /// <remarks>
@@ -589,25 +589,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// Pre: main thread. Post: the triangles of Build(spec) that are not body or (plain-faced) face, at the same
         /// positions; <paramref name="rig"/> is the pose they were built around. Side effects: allocates a Mesh the caller owns.
         /// </remarks>
-        internal static Mesh BuildParts(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, Keep.Parts, out rig);
+        internal static Mesh BuildParts(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, true, out rig);
 
-        /// <summary>Builds only the body that <see cref="BuildParts"/> leaves out: flesh, frame and (plain-faced) face.</summary>
-        /// <remarks>
-        /// REQ: docs/design/npc-world-races.md#uma-承載 — the automaton's UMA body slot is its procedural frame.
-        /// Pre: main thread. Post: every triangle of Build(spec) that BuildParts drops, at the same positions, so the two
-        /// partition Build(spec); <paramref name="rig"/> is the pose they were built around. Side effects: allocates a Mesh
-        /// the caller owns.
-        /// </remarks>
-        internal static Mesh BuildBody(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, Keep.Body, out rig);
-
-        private enum Keep
-        {
-            All,
-            Parts,
-            Body,
-        }
-
-        private static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, Keep keep, out Rig posed)
+        private static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, bool partsOnly, out Rig posed)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
@@ -622,7 +606,11 @@ namespace Cosmimera.Bootstrap.Demo
             Head(body, glow, spec, traits, rig, look, ref rng);
             Mark(body, glow, true);
             Ride(body, glow, RideBody);
-            Dress(body, glow, spec, rig, look, ref rng);
+            if (Clothed(spec.Race))
+            {
+                Dress(body, glow, spec, rig, look, ref rng);
+            }
+
             Ride(body, glow, RideFree);
             Trade(body, glow, spec, rig, look);
             Ailments(body, spec, rig, look, ref rng);
@@ -630,10 +618,10 @@ namespace Cosmimera.Bootstrap.Demo
             float top = HeightM(spec) + 1.4f;
             Confine(body, top);
             Confine(glow, top);
-            if (keep != Keep.All)
+            if (partsOnly)
             {
-                body.KeepOnly(keep == Keep.Parts);
-                glow.KeepOnly(keep == Keep.Parts);
+                body.KeepPartsOnly();
+                glow.KeepPartsOnly();
             }
 
             var data = new SceneryMeshes.MeshData(SubMeshCount);
@@ -643,13 +631,17 @@ namespace Cosmimera.Bootstrap.Demo
             stride = root == null ? null : new ResidentStride(root, mesh, rig.HipL, rig.HipR, rig.KneeL, rig.KneeR, rig.AnkleL, rig.AnkleR, spec);
             // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader; a parts
             // mesh keeps it as the rider tag its consumer reads.
-            if (keep != Keep.Parts)
+            if (!partsOnly)
             {
                 mesh.SetUVs(1, Array.Empty<Vector2>());
             }
 
             return mesh;
         }
+
+        // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — a machine and bare bones wear nothing, hats included; an
+        // android passes for a person and dresses like one.
+        private static bool Clothed(NpcRace race) => race != NpcRace.Skeleton && race != NpcRace.Automaton;
 
         private static void Mark(Fig body, Fig glow, bool part)
         {
@@ -2339,8 +2331,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Blood(b, spec, c, hr, hs, earSide, skin, ear, ref eye, out Color odd, ref hv);
-            // An automaton's lights are set in its chassis helm, a part, so they ride with it (npc-world-races.md#uma-承載).
-            Mark(b, glow, spec.Race == NpcRace.Automaton);
+            Mark(b, glow, false);
             if (plainFace)
             {
                 float fl = f.FaceLen;
@@ -4326,10 +4317,9 @@ namespace Cosmimera.Bootstrap.Demo
                 _runRider.Add(_rider);
             }
 
-            // Keeps the triangles made of part geometry alone (parts) or the rest (!parts), so the two calls partition
-            // the mesh; vertices stay, so indices remain valid. Writes each vertex's rider to its construction tag
-            // (UV1.x), which facet splitting carries to the mesh.
-            public void KeepOnly(bool parts)
+            // Drops every triangle that touches body geometry (vertices stay, so indices remain valid) and writes each
+            // vertex's rider to its construction tag (UV1.x), which facet splitting carries to the mesh.
+            public void KeepPartsOnly()
             {
                 var isPart = new bool[Part.P.Count];
                 for (int run = 0; run < _runStart.Count; run++)
@@ -4345,7 +4335,7 @@ namespace Cosmimera.Bootstrap.Demo
                 var kept = new List<int>(Part.T.Count);
                 for (int t = 0; t + 2 < Part.T.Count; t += 3)
                 {
-                    if ((isPart[Part.T[t]] && isPart[Part.T[t + 1]] && isPart[Part.T[t + 2]]) == parts)
+                    if (isPart[Part.T[t]] && isPart[Part.T[t + 1]] && isPart[Part.T[t + 2]])
                     {
                         kept.Add(Part.T[t]);
                         kept.Add(Part.T[t + 1]);

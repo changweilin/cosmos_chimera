@@ -835,6 +835,15 @@ namespace Cosmimera.Bootstrap.Demo
         private static Color Jitter(Color c, ref Pcg32 rng) =>
             Retint(c, 0.03f * (2f * rng.NextFloat() - 1f), 1f, 0.12f * (2f * rng.NextFloat() - 1f));
 
+        /// <summary>Whether a UMA race carries <paramref name="race"/>; otherwise its procedural figure is its look for good.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#種族覆蓋 (Q-A23) — UMA has no fitting resources for a plated machine or bare
+        /// bones, and its crab carapace lies flat off the back where the procedural one hunches the whole torso.
+        /// Pre: none. Post: false for Skeleton, Automaton and Crabfolk only. Side effects: none.
+        /// </remarks>
+        internal static bool UmaCarries(NpcRace race) =>
+            race != NpcRace.Skeleton && race != NpcRace.Automaton && race != NpcRace.Crabfolk;
+
         // REQ: npc-uma-looks.md#種族覆蓋 — beasts whose whole face is reshaped get a head of their own.
         internal static string HeadSlotOf(NpcRace race) => race switch
         {

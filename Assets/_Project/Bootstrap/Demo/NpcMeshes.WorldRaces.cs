@@ -36,6 +36,13 @@ namespace Cosmimera.Bootstrap.Demo
             new[] { 0x8A5A3A, 0x6A7068, 0x2A2420 },
         };
 
+        // The automaton's eyes, chest lights and seams share one colour, drawn on their own stream.
+        private static Color AutomatonLight(in NpcSpec spec)
+        {
+            var rng = new Pcg32(Salt ^ spec.Seed, 0x4C494748ul);
+            return Pick(AutomatonEyes, ref rng);
+        }
+
         private static bool Construct(NpcRace race) => race == NpcRace.Android || race == NpcRace.Automaton;
 
         // Undead and machines neither carry nor give blood (characters.md 混血; npc-world-races.md 混血).
@@ -398,7 +405,8 @@ namespace Cosmimera.Bootstrap.Demo
                         case 1:
                             // Industrial: a squared helm with a slot visor and warning stripes.
                             b.Ellipsoid(c, new float3(0.95f, 0f, 0f) * hr, new float3(0f, 0.9f * tall, 0f) * hr, new float3(0f, 0f, 0.95f) * hr, plate, 4, 3);
-                            b.Slab(c + new float3(-0.6f, 0.05f, 0.85f) * hr, c + new float3(0.6f, 0.05f, 0.85f) * hr, 0.2f * hr, 0.1f * hr, visor);
+                            // The visor stands proud of the helm front (0.95 head radii), or the helm swallows it.
+                            b.Slab(c + new float3(-0.6f, 0.05f, 0.93f) * hr, c + new float3(0.6f, 0.05f, 0.93f) * hr, 0.24f * hr, 0.16f * hr, visor);
                             b.Slab(c + new float3(-0.5f, 0.8f * tall, 0.3f) * hr, c + new float3(0.5f, 0.8f * tall, 0.3f) * hr, 0.12f * hr, 0.08f * hr, trim);
                             break;
                         case 2:
@@ -415,12 +423,12 @@ namespace Cosmimera.Bootstrap.Demo
                             break;
                     }
 
-                    eye = Pick(AutomatonEyes, ref hv);
+                    eye = AutomatonLight(spec);
                     lit = true;
                     if (chassis == 2)
                     {
-                        // The band is the eye.
-                        glow.Hoop(c + new float3(0f, 0.12f * hr, 0f), 0.93f * hr, 0.07f * hr, eye);
+                        // The band is the eye; it rides outside the egg (0.85 by 0.92 head radii), not through it.
+                        glow.Hoop(c + new float3(0f, 0.12f * hr, 0f), 0.9f * hr, 0.08f * hr, eye, 0.99f * hr);
                         eyes = false;
                     }
                     else if (chassis == 0)
@@ -547,37 +555,172 @@ namespace Cosmimera.Bootstrap.Demo
 
                     break;
                 case NpcRace.Automaton:
+                    AutomatonBody(b, glow, spec, r, back);
+                    break;
+            }
+        }
+
+        // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — unclothed, so the chassis itself must read from across a
+        // square: each of the four builds gets its own torso silhouette and one signature the others lack (brass barrel,
+        // gear and key; industrial cab, pistons and stacks; sleek lit core and seams; scrap patches and loose wiring).
+        private static void AutomatonBody(Fig b, Fig glow, in NpcSpec spec, in Rig r, float3 back)
+        {
+            var av = new Pcg32(Salt ^ spec.Seed, 0x41555442ul);
+            int chassis = ChassisOf(spec);
+            int[] tones = ChassisTones[chassis];
+            Color plate = Hex(tones[0]), trim = Hex(tones[1]), dark = Hex(tones[2]), light = AutomatonLight(spec);
+            float3 front = r.Chest + new float3(0f, -0.05f * r.H, r.TrunkZ);
+            float3 belly = math.lerp(r.Waist, r.Chest, 0.3f);
+            Ride(b, glow, RideBody);
+            switch (chassis)
+            {
+                case 0:
                 {
-                    int[] tones = ChassisTones[ChassisOf(spec)];
-                    Color plate = Hex(tones[0]), trim = Hex(tones[1]);
-                    Ride(b, glow, RideBody);
-                    b.Ball(r.Chest + new float3(0f, -0.02f * r.H, r.TrunkZ * 0.15f), new float3(r.TrunkX * 1.05f, 0.1f * r.H, r.TrunkZ * 1.05f), plate, 8, 4);
-                    for (int s = -1; s <= 1; s += 2)
+                    // A riveted brass barrel from hip to collar, banded twice, with the mainspring's gear behind a window.
+                    b.Loft(new[]
                     {
-                        float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR;
-                        b.Ball(shoulder + new float3(0f, 0.015f * r.H, 0f), new float3(r.ArmR * 1.9f, r.ArmR * 1.2f, r.ArmR * 1.7f), trim, 7, 4, 0f);
+                        new Ring(r.Hip, r.TrunkX * 0.85f, r.TrunkZ * 1.05f, trim),
+                        new Ring(belly, r.TrunkX * 1.05f, r.TrunkZ * 1.25f, plate),
+                        new Ring(r.Chest - new float3(0f, 0.04f * r.H, 0f), r.TrunkX * 1.08f, r.TrunkZ * 1.25f, plate),
+                        new Ring(r.Chest + new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 0.7f, r.TrunkZ * 0.8f, trim),
+                    }, 10, true, true);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float3 at = math.lerp(belly, r.Chest - new float3(0f, 0.04f * r.H, 0f), 0.15f + 0.7f * i);
+                        b.Hoop(at, r.TrunkX * 1.08f, 0.008f * r.H, trim, r.TrunkZ * 1.28f);
                     }
 
-                    Ride(b, glow, RideFree);
-                    // Joints read as ball bearings at elbows and knees.
-                    for (int s = -1; s <= 1; s += 2)
+                    float3 gear = new float3(0f, math.lerp(belly.y, front.y, 0.6f), r.Chest.z + r.TrunkZ * 1.22f);
+                    float g = 0.05f * r.H * math.lerp(0.85f, 1.15f, av.NextFloat());
+                    b.Ball(gear, new float3(g * 1.25f, g * 1.25f, 0.01f * r.H), dark, 10, 3);
+                    b.Ball(gear + new float3(0f, 0f, 0.008f * r.H), new float3(g, g, 0.012f * r.H), trim, 8, 3);
+                    for (int k = 0; k < 8; k++)
                     {
-                        b.Ball(s < 0 ? r.ElbowL : r.ElbowR, new float3(r.ElbowRad * 1.35f), trim, 6, 4);
-                        b.Leg = s;
-                        b.Ball(s < 0 ? r.KneeL : r.KneeR, new float3(r.KneeRad * 1.35f), trim, 6, 4);
-                        b.Leg = 0;
+                        float a = k * math.PI / 4f;
+                        b.Ball(gear + new float3(math.cos(a) * g, math.sin(a) * g, 0.01f * r.H), new float3(0.22f * g, 0.22f * g, 0.012f * r.H), trim, 4, 2);
                     }
 
-                    if (ChassisOf(spec) == 0)
+                    glow.Ball(gear + new float3(0f, 0f, 0.02f * r.H), new float3(0.25f * g), light, 6, 3);
+                    float3 key = back + new float3(0f, 0f, -0.07f * r.H);
+                    b.Tube(back, key, 0.012f * r.H, 0.012f * r.H, trim, trim, 5);
+                    // The bow stands in the shaft's plane, as a real key's does, so the profile shows its figure eight.
+                    for (int s = -1; s <= 1; s += 2)
                     {
-                        // The winding key in the back of a clockwork body.
-                        float3 key = back + new float3(0f, 0f, -0.03f * r.H);
-                        b.Tube(back, key, 0.01f * r.H, 0.01f * r.H, trim, trim, 4);
-                        b.Panel(key + new float3(-0.05f * r.H, 0f, 0f), key + new float3(0.05f * r.H, 0f, 0f), key + new float3(0f, 0.04f * r.H, 0f), plate);
+                        b.Ball(key + new float3(0f, s * 0.035f * r.H, -0.015f * r.H), new float3(0.008f * r.H, 0.03f * r.H, 0.028f * r.H), trim, 8, 4);
+                    }
+                    break;
+                }
+                case 1:
+                {
+                    // A square cab of a torso with hazard stripes across the belly and exhaust stacks over the back.
+                    b.Slab(r.Hip, r.Chest + new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 2.5f, r.TrunkZ * 2.4f, plate);
+                    b.Slab(r.Hip - new float3(0f, 0.03f * r.H, 0f), r.Hip + new float3(0f, 0.04f * r.H, 0f), r.TrunkX * 2.6f, r.TrunkZ * 2.5f, trim);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = (i - 1.5f) * r.TrunkX * 0.55f;
+                        float3 at = new float3(r.Waist.x + x, r.Waist.y, r.Waist.z + r.TrunkZ * 1.22f);
+                        b.Panel(at + new float3(-0.1f * r.TrunkX, -0.03f * r.H, 0f), at + new float3(0.12f * r.TrunkX, -0.03f * r.H, 0f),
+                            at + new float3(0.2f * r.TrunkX, 0.03f * r.H, 0f), dark);
+                    }
+
+                    float3 grille = new float3(0f, front.y + 0.02f * r.H, r.Chest.z + r.TrunkZ * 1.22f);
+                    b.Slab(grille - new float3(r.TrunkX * 0.5f, 0f, 0f), grille + new float3(r.TrunkX * 0.5f, 0f, 0f), 0.035f * r.H, 0.01f * r.H, dark);
+                    glow.Slab(grille + new float3(-r.TrunkX * 0.35f, 0f, 0.006f * r.H), grille + new float3(r.TrunkX * 0.35f, 0f, 0.006f * r.H),
+                        0.012f * r.H, 0.006f * r.H, light);
+                    int stacks = 1 + (int)av.NextUInt(2);
+                    for (int i = 0; i < stacks; i++)
+                    {
+                        float x = stacks == 1 ? 0f : (i == 0 ? -0.45f : 0.45f) * r.TrunkX;
+                        float3 at = new float3(x, back.y - 0.05f * r.H, r.Chest.z - r.TrunkZ * 1.25f);
+                        b.Tube(at, at + new float3(0f, 0.2f * r.H, -0.01f * r.H), 0.018f * r.H, 0.022f * r.H, trim, dark, 6);
                     }
 
                     break;
                 }
+                case 2:
+                {
+                    // A narrow-waisted shell: chest and hip plates with the waist left as a lit seam, and a core in the chest.
+                    b.Ball(r.Chest + new float3(0f, -0.04f * r.H, r.TrunkZ * 0.1f), new float3(r.TrunkX * 1.02f, 0.11f * r.H, r.TrunkZ * 1.1f), plate, 12, 6);
+                    b.Ball(r.Hip + new float3(0f, 0.01f * r.H, 0f), new float3(r.TrunkX * 0.9f, 0.06f * r.H, r.TrunkZ * 1.05f), plate, 12, 5);
+                    glow.Hoop(math.lerp(r.Hip, r.Chest, 0.45f), r.TrunkX * 0.85f, 0.006f * r.H, light, r.TrunkZ * 0.95f);
+                    float3 core = r.Chest + new float3(0f, -0.03f * r.H, r.TrunkZ * 1.2f);
+                    b.Ball(core, new float3(0.045f * r.H, 0.045f * r.H, 0.012f * r.H), trim, 10, 3);
+                    glow.Ball(core + new float3(0f, 0f, 0.008f * r.H), new float3(0.032f * r.H, 0.032f * r.H, 0.012f * r.H), light, 10, 3);
+                    break;
+                }
+                default:
+                {
+                    // Scrap: a dented drum patched with plates of other machines, wiring hanging loose across the belly.
+                    b.Ball(r.Chest + new float3(0f, -0.04f * r.H, r.TrunkZ * 0.1f), new float3(r.TrunkX * 1.08f, 0.12f * r.H, r.TrunkZ * 1.12f), plate, 7, 4);
+                    b.Ball(belly, new float3(r.TrunkX * 0.9f, 0.08f * r.H, r.TrunkZ * 1.05f), Shade(plate, 0.85f), 6, 3);
+                    int patches = 2 + (int)av.NextUInt(3);
+                    for (int i = 0; i < patches; i++)
+                    {
+                        float x = (2f * av.NextFloat() - 1f) * r.TrunkX * 0.6f;
+                        float y = math.lerp(belly.y + 0.03f * r.H, r.Chest.y - 0.04f * r.H, av.NextFloat());
+                        float3 at = new float3(x, y, r.Chest.z + r.TrunkZ * 1.15f);
+                        float w = (0.025f + 0.025f * av.NextFloat()) * r.H;
+                        b.Ball(at, new float3(w, w * 0.8f, 0.01f * r.H), (i & 1) == 0 ? trim : Shade(trim, 1.25f), 4, 2);
+                    }
+
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 a = belly + new float3(s * r.TrunkX * 0.5f, 0.02f * r.H, r.TrunkZ * 1.0f);
+                        float3 e = r.Hip + new float3(s * r.TrunkX * 0.2f, 0.02f * r.H, r.TrunkZ * 1.0f);
+                        b.Lock(a, math.lerp(a, e, 0.5f) + new float3(0f, -0.04f * r.H, 0.05f * r.H), e, a + new float3(1f, 0f, 0f),
+                            0.006f * r.H, 0.006f * r.H, s < 0 ? Hex(0xB83A2A) : Hex(0x2A5AB8), dark, 3, 5);
+                    }
+
+                    glow.Ball(r.Chest + new float3(r.TrunkX * 0.45f, 0.01f * r.H, r.TrunkZ * 1.2f), new float3(0.008f * r.H), light, 5, 3);
+                    break;
+                }
+            }
+
+            // Shoulder caps: industrial ones are pauldrons, scrap ones never match.
+            int odd = av.NextUInt(2) == 0 ? -1 : 1;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR;
+                bool mismatched = chassis == 3 && s == odd;
+                float k = chassis == 1 ? 2.6f : chassis == 2 ? 1.5f : mismatched ? 2.5f : 1.9f;
+                Color cap = chassis == 1 || mismatched ? plate : trim;
+                b.Ball(shoulder + new float3(s * 0.01f * r.H, 0.02f * r.H, 0f), new float3(r.ArmR * k, r.ArmR * k * 0.65f, r.ArmR * k * 0.9f), cap, 8, 4, 0f);
+            }
+
+            Ride(b, glow, RideFree);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
+                float3 hip = s < 0 ? r.HipL : r.HipR, knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
+                int sides = chassis == 2 ? 10 : 6;
+                // Ball bearings at the joints and a plate over each limb segment; between them the frame shows.
+                b.Ball(elbow, new float3(r.ElbowRad * 1.35f), trim, 6, 4);
+                float fore = chassis == 1 ? 1.5f : chassis == 3 && s == odd ? 1.6f : 1.2f;
+                b.Tube(math.lerp(elbow, hand, 0.2f), math.lerp(elbow, hand, 0.8f), r.ForeR * fore, r.WristR * fore, plate, plate, sides);
+                if (chassis == 1)
+                {
+                    // A hydraulic ram along the outside of the arm, shoulder to forearm.
+                    float3 side = new float3(s * r.ForeR * 1.4f, 0f, 0f);
+                    b.Tube(math.lerp(shoulder, elbow, 0.3f) + side, math.lerp(elbow, hand, 0.4f) + side, r.ForeR * 0.3f, r.ForeR * 0.3f, dark, dark, 5);
+                }
+
+                if (chassis == 2)
+                {
+                    glow.Hoop(math.lerp(elbow, hand, 0.84f), r.WristR * 1.3f, 0.004f * r.H, light);
+                }
+
+                b.Leg = s;
+                b.Ball(knee, new float3(r.KneeRad * 1.35f), trim, 6, 4);
+                float shin = chassis == 1 ? 1.45f : 1.2f;
+                b.Tube(math.lerp(knee, ankle, 0.15f), math.lerp(knee, ankle, 0.85f), r.CalfR * shin, r.AnkleRad * shin, plate, plate, sides);
+                b.Tube(math.lerp(hip, knee, 0.15f), math.lerp(hip, knee, 0.8f), r.ThighR * 1.1f, r.ThighMidR * 1.1f, chassis == 0 ? trim : plate, plate, sides);
+                if (chassis == 1)
+                {
+                    float3 side = new float3(s * r.CalfR * 1.3f, 0f, r.CalfR * 0.4f);
+                    b.Tube(math.lerp(knee, ankle, 0.1f) + side, math.lerp(knee, ankle, 0.75f) + side, r.CalfR * 0.3f, r.CalfR * 0.3f, dark, dark, 5);
+                }
+
+                b.Leg = 0;
             }
         }
     }

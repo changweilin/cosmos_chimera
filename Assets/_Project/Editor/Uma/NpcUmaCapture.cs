@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Cosmimera.Bootstrap.Demo;
@@ -36,7 +36,7 @@ namespace Cosmimera.EditorTools
             {
                 foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
                 {
-                    if (race == NpcRace.Skeleton)
+                    if (!NpcMeshes.UmaCarries(race))
                         continue;
                     foreach (NpcSex sex in new[] { NpcSex.Male, NpcSex.Female })
                     {
@@ -45,12 +45,51 @@ namespace Cosmimera.EditorTools
                         if (data == null)
                             continue;
                         Shoot(cam, rt, before, wornMats, data, Sample(race, sex), Path.Combine(dir, id + ".png"), Path.Combine(dir, id + "_tpose.png"));
-                        // One shot per chassis: the four shells differ more than the two frames.
-                        if (race == NpcRace.Automaton)
-                            foreach (NpcSpec spec in ChassisSamples(sex))
-                                Shoot(cam, rt, before, wornMats, data, spec, Path.Combine(dir, $"{id}_chassis{NpcMeshes.ChassisOf(spec)}.png"),
-                                    Path.Combine(dir, $"{id}_chassis{NpcMeshes.ChassisOf(spec)}_tpose.png"));
                     }
+                }
+            });
+        }
+
+        /// <summary>Renders a line-up of the races UMA does not carry (NpcMeshes.UmaCarries), procedural only.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#種族覆蓋. Pre: a GPU is available (do not pass -nographics); UMA need not be
+        /// built. Post: Logs/npc-uma/procedural_&lt;race&gt;.png (front three-quarter), _back.png and _side.png, eight residents each,
+        /// males then females, varied seeds, eras cycling so each automaton chassis shows. Side effects: opens a new unsaved
+        /// scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureProcedural()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                var eras = new[] { ArchEra.Steampunk, ArchEra.Industrial, ArchEra.Future, ArchEra.Wasteland };
+                foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
+                {
+                    if (NpcMeshes.UmaCarries(race))
+                        continue;
+                    var line = new GameObject("line");
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var sex = i < 4 ? NpcSex.Male : NpcSex.Female;
+                        var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, eras[i % 4],
+                            ArchRegion.Verdant, eras[i % 4], 0f, 900ul + (ulong)race * 16 + (ulong)i);
+                        var go = new GameObject("resident");
+                        go.transform.SetParent(line.transform);
+                        go.transform.SetPositionAndRotation(new Vector3(i * 0.9f, 0f, 0f), Quaternion.Euler(0f, 160f, 0f));
+                        go.AddComponent<MeshFilter>().sharedMesh = NpcMeshes.Build(spec);
+                        go.AddComponent<MeshRenderer>().sharedMaterials = before;
+                        Debug.Log($"[NpcUmaCapture] procedural {race} {i} chassis={NpcMeshes.ChassisOf(spec)}");
+                    }
+                    string stem = Path.Combine(dir, "procedural_" + race.ToString().ToLowerInvariant());
+                    Render(cam, rt, line, stem + ".png");
+                    foreach (Transform t in line.transform)
+                        t.rotation = Quaternion.Euler(0f, -20f, 0f);
+                    Render(cam, rt, line, stem + "_back.png");
+                    foreach (Transform t in line.transform)
+                        t.rotation = Quaternion.Euler(0f, -90f, 0f);
+                    Render(cam, rt, line, stem + "_side.png");
+                    foreach (var f in line.GetComponentsInChildren<MeshFilter>())
+                        Object.DestroyImmediate(f.sharedMesh);
+                    Object.DestroyImmediate(line);
                 }
             });
         }
@@ -214,23 +253,6 @@ namespace Cosmimera.EditorTools
             return data;
         }
 
-        // The first sample of each chassis, by seed, in the era that favours it (NpcMeshes.ChassisOf).
-        static IEnumerable<NpcSpec> ChassisSamples(NpcSex sex)
-        {
-            var found = new Dictionary<int, NpcSpec>();
-            ArchEra[] eras = { ArchEra.Steampunk, ArchEra.Industrial, ArchEra.Future, ArchEra.Wasteland };
-            for (ulong seed = 1; found.Count < 4 && seed < 4000; seed++)
-            {
-                ArchEra era = eras[seed % 4];
-                var spec = new NpcSpec(NpcRace.Automaton, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, era,
-                    ArchRegion.Verdant, era, 0f, 9100ul + seed);
-                int chassis = NpcMeshes.ChassisOf(spec);
-                if (!found.ContainsKey(chassis))
-                    found[chassis] = spec;
-            }
-            return found.OrderBy(kv => kv.Key).Select(kv => kv.Value);
-        }
-
         static NpcSpec Sample(NpcRace race, NpcSex sex) =>
             new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, ArchEra.Agrarian,
                 ArchRegion.Verdant, ArchEra.Agrarian, 0f, 700ul + (ulong)race * 2 + (ulong)sex);
@@ -369,13 +391,11 @@ namespace Cosmimera.EditorTools
                 var bind = newGo.GetComponentsInChildren<Transform>(true)
                     .Select(t => (t, t.localPosition, t.localRotation, t.localScale)).ToList();
                 bool beast = recipe.HeadSlot != null;
-                bool rigidHead = recipe.Base == NpcUmaBase.Automaton;
-                var headFrom = rigidHead ? NpcUmaRaces.ChassisHead(spec.Sex) : ((Vector3, Vector3, Vector3)?)null;
                 // Place the parts where the procedural rig wears them: on the skeleton posed like that rig.
                 Pose(bones, rig);
                 var body = Body.Sample(newGo.GetComponentsInChildren<SkinnedMeshRenderer>());
                 float umaTop = body.Top;
-                var segs = Retarget(parts, rig, bones, body, beast, headFrom);
+                var segs = Retarget(parts, rig, bones, body, beast);
                 var cloth = Bind(newGo, parts, segs, bones, wornMats, rig.H);
                 // Fit in the bind pose, where a wardrobe slot is authored; the posed shot then only moves bones.
                 foreach (var (t, pos, rot, scale) in bind)
@@ -394,8 +414,7 @@ namespace Cosmimera.EditorTools
                 {
                     Render(cam, rt, newGo, tposePath);
                     // The head fills a few dozen pixels of the whole-body shot; marks, tusks and beards need a close-up.
-                    float face = rigidHead ? 2f * rig.HeadR : body.HeadTop - body.Chin;
-                    RenderFace(cam, rt, bones["head"].position, face, tposePath.Replace("_tpose.png", "_face.png"));
+                    RenderFace(cam, rt, bones["head"].position, body.HeadTop - body.Chin, tposePath.Replace("_tpose.png", "_face.png"));
                 }
                 oldGo.SetActive(true);
 
@@ -725,7 +744,7 @@ namespace Cosmimera.EditorTools
         }
 
         // The posed UMA body as world points: every vertex, which ones the head bone carries most, and the head's extent.
-        internal sealed class Body
+        sealed class Body
         {
             public readonly List<Vector3> Points = new List<Vector3>();
             public readonly List<bool> OnHead = new List<bool>();
@@ -825,7 +844,7 @@ namespace Cosmimera.EditorTools
         // The procedural rig's limbs hang or hold; the UMA body arrives in its T bind pose. Each limb bone turns so the
         // segment to its child points where the rig's does (left limbs are the ones at negative x in both). Fingers curl
         // first, while the palms still face down: a flat spread hand reads thin next to a sleeve.
-        internal static void Pose(Dictionary<string, Transform> bones, NpcMeshes.Rig rig)
+        static void Pose(Dictionary<string, Transform> bones, NpcMeshes.Rig rig)
         {
             foreach (var s in new[] { "_l", "_r" })
             {
@@ -855,7 +874,7 @@ namespace Cosmimera.EditorTools
 
         // One bone segment of the procedural rig (A to B) and the same segment on the UMA skeleton, read from its bones
         // whenever asked so it follows the skeleton between the procedural pose and the bind pose.
-        internal sealed class Segment
+        sealed class Segment
         {
             public readonly Vector3 A, B;
             public readonly bool Head;
@@ -993,19 +1012,7 @@ namespace Cosmimera.EditorTools
         // skeleton: same fraction along it, same offset from it, turned with it. The head maps chin to crown onto the UMA
         // head's own chin to crown and scales as a whole, so hair, hats and beast heads keep their size relative to the face
         // they replace. Returns the segments, which keep reading the UMA bones.
-        // Chin, crown and throat of a body's head in its head bone's space. The head does not move between the poses, so
-        // it is measured once.
-        internal static (Vector3 chin, Vector3 crown, Vector3 throat) HeadExtent(Transform headBone, Body body) =>
-        (
-            headBone.InverseTransformPoint(new Vector3(body.HeadCentre.x, body.Chin, body.HeadCentre.z)),
-            headBone.InverseTransformPoint(new Vector3(body.HeadCentre.x, body.HeadTop, body.HeadCentre.z)),
-            headBone.InverseTransformPoint(new Vector3(body.HeadCentre.x, body.Chin, headBone.position.z))
-        );
-
-        // `headFrom` replaces the head measured on `body`: the automaton's body has none (its helm and lights are parts),
-        // so it takes the human head its frame was fitted to (NpcUmaRaces.ChassisHead).
-        internal static List<Segment> Retarget(Mesh parts, NpcMeshes.Rig rig, Dictionary<string, Transform> bones, Body body, bool beast,
-            (Vector3 chin, Vector3 crown, Vector3 throat)? headFrom = null)
+        static List<Segment> Retarget(Mesh parts, NpcMeshes.Rig rig, Dictionary<string, Transform> bones, Body body, bool beast)
         {
             System.Func<Vector3> P(string name)
             {
@@ -1014,7 +1021,10 @@ namespace Cosmimera.EditorTools
             }
 
             var headBone = bones["head"];
-            var (chin, crown, throat) = headFrom ?? HeadExtent(headBone, body);
+            // The head does not move between the poses; its extent is measured once, relative to the head bone.
+            Vector3 chin = headBone.InverseTransformPoint(new Vector3(body.HeadCentre.x, body.Chin, body.HeadCentre.z));
+            Vector3 crown = headBone.InverseTransformPoint(new Vector3(body.HeadCentre.x, body.HeadTop, body.HeadCentre.z));
+            Vector3 throat = headBone.InverseTransformPoint(new Vector3(body.HeadCentre.x, body.Chin, headBone.position.z));
             Vector3 head = (Vector3)rig.Head;
             var segs = new List<Segment>
             {
@@ -1065,7 +1075,7 @@ namespace Cosmimera.EditorTools
             float[] knotTo = { 0f, To(body.Mouth, knotFrom[1]), To(body.Nose, knotFrom[2]), To(body.Eyes, knotFrom[3]), 1f };
             // A beast head slot is the procedural beast head's layout, chin to crown; its nose and eyes are not the plain
             // face's knots.
-            bool knotted = !beast && headFrom == null;
+            bool knotted = !beast;
             for (int i = 1; i < knotFrom.Length; i++)
                 knotted &= knotFrom[i] > knotFrom[i - 1] && knotTo[i] > knotTo[i - 1];
             var verts = parts.vertices;
@@ -1113,7 +1123,7 @@ namespace Cosmimera.EditorTools
         // Skins the placed parts to the UMA skeleton as it stands: each vertex follows the bone of its nearest segment,
         // blended with the second nearest where the two are within a few centimetres (shoulders, elbows, hips, knees), so
         // a sleeve bends with the arm instead of tearing at the joint.
-        internal static SkinnedMeshRenderer Bind(GameObject avatar, Mesh parts, List<Segment> segs, Dictionary<string, Transform> bones,
+        static SkinnedMeshRenderer Bind(GameObject avatar, Mesh parts, List<Segment> segs, Dictionary<string, Transform> bones,
             Material[] mats, float height)
         {
             var go = new GameObject("parts");
@@ -1183,8 +1193,6 @@ namespace Cosmimera.EditorTools
             var bodies = avatar.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r => r != cloth).ToArray();
             var body = Body.Sample(bodies);
             var reach = new Reach(segs, body);
-            // Neck skin of a headless body falls in the head's bins and would push a rigid helm out of shape.
-            bool headless = !body.OnHead.Any(x => x);
             var mesh = cloth.sharedMesh;
             var baked = new Mesh();
             cloth.BakeMesh(baked, true);
@@ -1213,7 +1221,7 @@ namespace Cosmimera.EditorTools
                 Vector3 p = world[v];
                 int best = Nearest(segs, p, true, out float t, riders[v]);
                 // A seated piece already sits on the skin; clearing by the binned radius would lift its root off again.
-                if (!rooted[v] && !(headless && segs[best].Head))
+                if (!rooted[v])
                 {
                     float sag = 0f;
                     if (segs[best].Head)
@@ -1338,9 +1346,6 @@ namespace Cosmimera.EditorTools
             // buried. A piece hanging below the chin (a beard onto the chest) is anchored there too and is left to
             // clearing.
             var head = Enumerable.Range(0, body.Points.Count).Where(i => body.OnHead[i]).ToArray();
-            // A body with no head (the automaton's, whose helm is a part) has no skin to seat on; its head parts stay rigid.
-            if (head.Length == 0)
-                return new bool[world.Length];
             var nearest = new int[world.Length];
             var closest = new Dictionary<int, (float d, int v)>();
             var offHead = new HashSet<int>();

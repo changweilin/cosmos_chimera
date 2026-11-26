@@ -84,25 +84,6 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        // The automaton UMA body slot is BuildBody and its shells ride as BuildParts: together they must be the whole
-        // procedural resident, each triangle in exactly one.
-        [TestCase(NpcRace.Automaton, 3ul)]
-        [TestCase(NpcRace.Automaton, 17ul)]
-        [TestCase(NpcRace.Human, 5ul)]
-        public void Body_and_parts_partition_the_resident(NpcRace race, ulong seed)
-        {
-            NpcSpec spec = Spec(race, ArchEra.Industrial, seed: seed);
-            Mesh whole = NpcMeshes.Build(spec);
-            Mesh body = NpcMeshes.BuildBody(spec, out _);
-            Mesh parts = NpcMeshes.BuildParts(spec, out _);
-            _meshes.Add(whole);
-            _meshes.Add(body);
-            _meshes.Add(parts);
-            Assert.That(body.triangles.Length, Is.GreaterThan(0), "body");
-            Assert.That(parts.triangles.Length, Is.GreaterThan(0), "parts");
-            Assert.That(body.triangles.Length + parts.triangles.Length, Is.EqualTo(whole.triangles.Length));
-        }
-
         [Test]
         public void An_automaton_chassis_follows_the_era_and_every_chassis_occurs()
         {

@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 namespace Cosmimera.EditorTools
 {
     /// <summary>Builds the NPC UMA races from the per-race base FBX (ADR-0015, docs/design/npc-uma-looks.md#種族基底).</summary>
-    public static partial class NpcUmaRaces
+    public static class NpcUmaRaces
     {
         /// <summary>Folder holding the race tables, the base FBX and the generated races.</summary>
         public const string Root = "Assets/_Project/Art/Characters/_UMA/Npc";
@@ -94,8 +94,7 @@ namespace Cosmimera.EditorTools
                 ? Directory.GetFiles(dir, "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToArray()
                 : new string[0];
 
-        /// <summary>Rebuilds one UMA race per base FBX, plus the two automaton races (BuildChassisRace), with one DNA per
-        /// channel of NpcMeshes.UmaChannels.</summary>
+        /// <summary>Rebuilds one UMA race per base FBX, with one DNA per channel of NpcMeshes.UmaChannels.</summary>
         /// <remarks>
         /// Pre: Configure() has run; race_bases.json and race_keys.json are current (UmaRaceBaseTests pass).
         /// Post: Races/&lt;id&gt;/ holds race &lt;id&gt; (body slots carrying every baked key, TPose, base recipe) and
@@ -103,8 +102,6 @@ namespace Cosmimera.EditorTools
         /// (value − mean) / per; a race that grows hair also holds one hair wardrobe recipe per style (HairRecipePath),
         /// and its male base one beard wardrobe recipe per style (BeardRecipePath); a race with a head slot holds that
         /// head's wardrobe recipe (HeadRecipePath), which hides the base's face parts and, by a MeshHideAsset, its head skin.
-        /// Races/npc_automaton_&lt;sex&gt;/ holds the automaton race: the human base's skeleton wearing the reference
-        /// automaton's procedural frame (ChassisReference), bone DNA only.
         /// The UMA Global Library is rebuilt. Logs every channel that drives nothing.
         /// Side effects: deletes and recreates Races/ (asset GUIDs change); rewrites the UMA asset index.
         /// Throws when a base fails UMA's import checks, a race that grows hair has no hair FBX (or, male, no beard FBX), or a
@@ -117,27 +114,28 @@ namespace Cosmimera.EditorTools
             if (AssetDatabase.IsValidFolder(RacesDir))
                 AssetDatabase.DeleteAsset(RacesDir);
             AssetDatabase.CreateFolder(Root, "Races");
-            var built = new List<(string id, RaceData race, JObject row, JObject baked, string rig)>();
+            var built = new List<(string id, RaceData race)>();
             foreach (var path in BasePaths())
             {
                 string id = Path.GetFileNameWithoutExtension(path);
+                // The forge still bakes a base for every humanoid race; those left procedural build no race.
+                if (!NpcMeshes.UmaCarries((NpcRace)Enum.Parse(typeof(NpcRace), id.Split('_')[1], true)))
+                    continue;
                 if (bases[id] == null || keys[id] == null)
                     throw new InvalidOperationException($"{id}: missing from race_bases.json or race_keys.json");
-                built.Add((id, BuildRace(path, id), (JObject)bases[id], (JObject)keys[id], path));
+                built.Add((id, BuildRace(path, id)));
             }
-            foreach (var sex in new[] { NpcSex.Male, NpcSex.Female })
-                built.Add(BuildChassisRace(sex, bases));
             AssetDatabase.SaveAssets();
             // The base recipe names its slots; they resolve only once the library indexes them, and AddDna re-saves it.
             UmaLibrary.Rebuild();
-            foreach (var (id, race, row, baked, rig) in built)
+            foreach (var (id, race) in built)
             {
-                var unused = AddDna(race, id, row, baked, rig);
+                var unused = AddDna(race, id, (JObject)bases[id], (JObject)keys[id], $"{BasesDir}/{id}.fbx");
                 Debug.Log($"[NpcUmaRaces] {id} slots={((UMATextRecipe)race.baseRaceRecipe).PackedLoad().slotsV3.Count(s => !string.IsNullOrEmpty(s.id))} " +
                           $"dna={NpcMeshes.UmaChannels.Count} inert={string.Join(",", unused)}");
             }
             var gradient = HairGradient();
-            foreach (var (id, race, _, _, _) in built)
+            foreach (var (id, race) in built)
             {
                 BuildWorn(id, race, gradient, HairDir, "Hair", "hair_", "npc_bases.py hair");
                 var raceEnum = (NpcRace)Enum.Parse(typeof(NpcRace), id.Split('_')[1], true);

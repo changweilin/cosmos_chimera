@@ -28,7 +28,7 @@ namespace Cosmimera.Bootstrap.Tests
         private static string NpcDir => Path.Combine(Application.dataPath, "_Project", "Art", "Characters", "_UMA", "Npc");
 
         internal static IEnumerable<NpcRace> Races() =>
-            Enum.GetValues(typeof(NpcRace)).Cast<NpcRace>().Where(r => r != NpcRace.Skeleton && r != NpcRace.Automaton);
+            Enum.GetValues(typeof(NpcRace)).Cast<NpcRace>().Where(NpcMeshes.UmaCarries);
 
         internal static string BaseId(NpcRace race, NpcSex sex) =>
             "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
