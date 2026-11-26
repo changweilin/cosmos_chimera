@@ -507,6 +507,8 @@ namespace Cosmimera.Bootstrap.Demo
         private Color _shallowWater;
         private Color _deepWater;
         private bool _wasUnderwater;
+        private VolumetricAtmosphere _volumetric;
+        private FogMedium _medium = FogMedium.Clear;
 
         private static readonly int PlanetId = Shader.PropertyToID("_CosmiPlanet");
         private static readonly int PoleAxisId = Shader.PropertyToID("_CosmiPoleAxis");
@@ -661,6 +663,47 @@ namespace Cosmimera.Bootstrap.Demo
             _deepWater = deep;
         }
 
+        /// <summary>Sets the air the height fog and light shafts are drawn in (P1-14).</summary>
+        /// <remarks>
+        /// REQ: vision.md#美術投資 第 4 項. Pre: none. Post: applied from the next LateUpdate (Clear until first set).
+        /// Side effects: none until then.
+        /// </remarks>
+        public void SetFogMedium(in FogMedium medium)
+        {
+            _medium = medium;
+        }
+
+        /// <summary>The volumetric budget in use (default: from the active quality level's name).</summary>
+        /// <remarks>
+        /// Pre: Configure has run before setting. Post: the shaft pass follows the new tier from the next frame.
+        /// Side effects: setting replaces the tier.
+        /// </remarks>
+        public VolumetricTier VolumetricTier
+        {
+            get => _volumetric != null ? _volumetric.Tier : VolumetricTier.Off;
+            set
+            {
+                Contract.Requires(_volumetric != null, "Configure must run first");
+                _volumetric.Tier = value;
+            }
+        }
+
+        /// <summary>Toon bands of the light shafts (0 = soft), for the screenshot review.</summary>
+        /// <remarks>Pre: Configure has run; value ≥ 0. Post: applied from the next LateUpdate. Side effects: none until then.</remarks>
+        public float ShaftBands
+        {
+            get => _volumetric != null ? _volumetric.ShaftBands : 0f;
+            set
+            {
+                Contract.Requires(_volumetric != null && value >= 0f, "Configure must run first; bands >= 0");
+                _volumetric.ShaftBands = value;
+            }
+        }
+
+        /// <summary>Whether the light-shaft pass is armed for the next frame.</summary>
+        /// <remarks>Pre: none. Post: false before Configure. Side effects: none.</remarks>
+        public bool DrawingShafts => _volumetric != null && _volumetric.DrawingShafts;
+
         /// <summary>Fog start on planets of R ≥ 640 m, where it was tuned.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float FogStartM = 40f;
@@ -714,6 +757,9 @@ namespace Cosmimera.Bootstrap.Demo
             _baseFogEndM = RenderSettings.fogEndDistance;
             _weatherFogStartM = _baseFogStartM;
             _weatherFogEndM = _baseFogEndM;
+            _volumetric?.Dispose();
+            _volumetric = new VolumetricAtmosphere(camera,
+                VolumetricQuality.TierForQualityLevel(QualitySettings.names[QualitySettings.GetQualityLevel()]));
         }
 
         private void LateUpdate()
@@ -762,6 +808,8 @@ namespace Cosmimera.Bootstrap.Demo
             horizon = Color.Lerp(horizon, flashColor, 0.85f * _flash);
             zenith = Color.Lerp(zenith, flashColor * 0.9f, 0.85f * _flash);
             sky = Color.Lerp(sky, flashColor, 0.7f * _flash);
+            // A sandstorm or ash fall veils the sky band too, so the distance fog and the horizon stay one colour.
+            horizon = VolumetricAtmosphere.VeiledHorizon(_medium, horizon);
             _camera.backgroundColor = horizon;
             RenderSettings.fogColor = horizon;
             RenderSettings.ambientLight = sky * 0.6f;
@@ -779,6 +827,7 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalFloat(VortexCountId, _vortexCount);
             _sun.intensity = math.saturate(e * 4f + 0.3f) * 1.2f * dim;
             ApplyUnderwater(day);
+            _volumetric?.Publish(_medium, horizon, day, _underwaterDepthM > 0f);
         }
 
         private void ApplyUnderwater(float day)
@@ -813,6 +862,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            _volumetric?.Dispose();
+            _volumetric = null;
             // A run's short weather cap must not carry over into the lobby after its atmosphere is gone.
             if (_baseFogEndM > 0f)
             {

@@ -310,7 +310,9 @@ half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
     return lerp(fogColor, fogColor * 0.6 + _CosmiSunColor.rgb * 0.5, toSun * 0.3 * _CosmiSkyHorizon.a);
 }
 
-// Aerial perspective then the scene's linear fog. The exponential term tints from the first metre (layered depth,
+#include "CosmiVolumetric.hlsl"
+
+// Aerial perspective, the height fog (P1-14) and then the scene's linear fog. The exponential term tints from the first metre (layered depth,
 // BotW-style空氣透視); the linear term (RenderSettings, tuned to the horizon by AtmosphereDriver) hides the far LOD.
 half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 sunDir)
 {
@@ -320,6 +322,7 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     half3 fogColor = CosmiFogColor(viewDir, unity_FogColor.rgb, sunDir);
     float haze = (1.0 - exp(-dist * 0.0028)) * 0.28 * _CosmiSkyHorizon.a;
     color = lerp(color, fogColor, haze);
+    color = CosmiVolFogApply(color, positionWS, viewDir, fogColor, sunDir);
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
     color = lerp(fogColor, color, ComputeFogIntensity(fogFactor));
 #endif

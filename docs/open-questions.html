@@ -110,6 +110,16 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
+<article id="Q-V2">
+  <header><a class="id" href="#Q-V2">Q-V2</a><span class="tag">P1-14</span></header>
+  <p><span class="label">問題</span>體積霧目前只跟著規則層的<b>有效</b>天氣走（霧 ≥ 75 才生效，<code>weather.md#生效</code>）：低於門檻時畫面只有一層很淡的晴天空氣。規則層清晨本來就有「輻射霧」傾向（霧 +25），常停在 50～74 之間，畫面看不出來。<br>
+  A：<b>維持現狀</b>：畫面只顯示規則承認的霧，畫面與規則視野一致。<br>
+  B：<b>門檻下的霧畫成谷地薄霧</b>：霧值 50～74 時在低地鋪一層薄霧（純表現、不縮規則視野、不給潛行），清晨山谷常會起霧。代價：畫面看起來有霧但規則視野不變。<br>
+  C：<b>只在清晨（不看霧值）</b>加谷地薄霧，白天消散。</p>
+  <p><span class="label">影響項目</span>P1-14 清晨畫面；<code>FogMedium.FromWeather</code> 需讀未過門檻的霧值（<code>WeatherService</code> 目前只給有效值）。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（照 A 實作中）</p>
+</article>
+
 </div>
 </section>
 
@@ -126,6 +136,7 @@ const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit})
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
   'Q-A26':[R('split','時代對剪裁形狀的差異放在哪',['A 剪裁 × 袖長 slot＋鬆份／衣襬 blendshape＋泡袖／寬袖口／靴子／光帶獨立小 slot（約 15 上衣＋5 下身）','B 每個剪裁 × 時代各一件（49 上衣＋約 28 下身，建置產物約 8 GB 以上）','C 剪裁 slot 不分時代，時代只改附加 slot（袖長與褲裙形狀全族統一，程序化的時代差異縮小）'])],
+  'Q-V2':[R('way','門檻下的霧',['A 維持現狀，只畫有效霧','B 霧值 50～74 畫谷地薄霧（純表現）','C 只在清晨加谷地薄霧'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

@@ -577,6 +577,18 @@ namespace Cosmimera.Bootstrap.Demo
             _nowMs += deltaMs;
         }
 
+        /// <summary>Forces the fog medium the atmosphere draws, or null to follow the local weather again (P1-14 captures).</summary>
+        /// <remarks>Pre: none. Post: applied from the next environment tick. Side effects: overrides the weather's medium.</remarks>
+        internal FogMedium? FogMediumForTests
+        {
+            get => _fogMediumForTests;
+            set => _fogMediumForTests = value;
+        }
+
+        /// <summary>The atmosphere driver of this run.</summary>
+        /// <remarks>Pre: Configure ran. Post: non-null. Side effects: none.</remarks>
+        internal AtmosphereDriver AtmosphereForTests => _atmosphere;
+
         /// <summary>Queues a unit faint to be settled on the next Update tick.</summary>
         /// <remarks>Pre: Configure ran; id indexes _encounter.Units and unit is fainted. Post: queued for OnFaint. Side effects: _injectedFaints.</remarks>
         internal void QueueFaintForTests(int id)

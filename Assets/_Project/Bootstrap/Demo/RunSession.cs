@@ -500,6 +500,8 @@ namespace Cosmimera.Bootstrap.Demo
         private TerrainProfile _playerTerrain;
         private WeatherProfile _playerWeather = WeatherProfiles.Clear;
         private AtmosphereDriver _atmosphere;
+        // P1-14 screenshot review only (VolumetricCaptureTests): a weather medium the local rules are not producing.
+        private FogMedium? _fogMediumForTests;
         private LocalWeatherView _weatherView;
         private VortexView _vortexView;
         private readonly List<WindVortex> _vortexScratch = new List<WindVortex>();
@@ -1724,6 +1726,8 @@ namespace Cosmimera.Bootstrap.Demo
             _stormDarkness = TrialInside ? 0f : math.saturate(math.max(math.max(state.RainPermille, state.ThunderPermille) / 1000f,
                 cyclone * 0.7f));
             _atmosphere.SetSimulationTime(_nowMs);
+            // REQ: vision.md#美術投資 第 4 項 — indoors the dungeon keeps its own air (DungeonAtmosphere): no height fog, no shafts.
+            _atmosphere.SetFogMedium(_fogMediumForTests ?? (TrialInside ? FogMedium.None : FogMedium.FromWeather(state)));
             ApplyPlayerEnvironment();
             _atmosphere.SetVisibilityRadius(_playerWeather.PlayerVisibilityRadiusM);
         }
