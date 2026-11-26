@@ -363,7 +363,7 @@ namespace Cosmimera.Combat
 
         private void ScorchPlayer(int permille, long nowMs)
         {
-            int amount = (int)(((long)_player.MaxHp * permille + 500) / 1000);
+            int amount = (int)(((long)PlayerDamageBasisMaxHp() * permille + 500) / 1000);
             int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
             _events.Add(new EncounterEvent(EncounterEventKind.Scorched, NoSource, PlayerCharacterId, 0, dealt));
             if (_player.IsDowned)

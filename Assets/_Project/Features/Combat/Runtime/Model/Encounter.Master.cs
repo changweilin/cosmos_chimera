@@ -142,6 +142,14 @@ namespace Cosmimera.Combat
             _playerCombatant.Book.SetEquipmentEffectsRuntime(_playerGearEffects);
             _playerCombatant.SetWeaponsRuntime(_playerWeapons);
 
+            if (_playerHpPool != null)
+            {
+                for (int i = 0; i < _playerHpPool.Count; i++)
+                {
+                    _units[_playerHpPool[i]].Combatant.SetGearHpBonus(_playerGearFlatHp, _playerGearHpBonusPercent);
+                }
+            }
+
             if (_playerMasterMode)
             {
                 long nowMs = _lastTickMs >= 0 ? _lastTickMs : 0;
@@ -290,7 +298,7 @@ namespace Cosmimera.Combat
                 forward = TangentToward(_playerCenter, TargetPosition(resolvedTarget), forward);
             }
 
-            _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+            EncounterUnit hpUnit = BeginPlayerHp();
             MoveCooldowns cds = _playerMaster.GetCooldowns(activeId);
             CastMove move = source.Moves[slot];
             WeatherProfile weather = WeatherAt(up, nowMs);
@@ -299,7 +307,7 @@ namespace Cosmimera.Combat
                 return false;
             }
 
-            _player.SyncHp(_playerCombatant.Hp, nowMs);
+            CommitPlayerHp(hpUnit, nowMs);
             _events.Add(new EncounterEvent(EncounterEventKind.Cast, PlayerCharacterId, resolvedTarget, slot, 0));
             int windupMs = source.MoveDefs[slot].WindupMs;
             if (_playerCombatant.Ailments.IsActive(Ailment.Shock, nowMs))
@@ -497,9 +505,12 @@ namespace Cosmimera.Combat
 
             if (_masterHpScratch.Count > 0)
             {
-                int aggMax = MasterStanceController.ComputeAggregatedMaxHp(_masterHpScratch, _playerGearFlatHp, _playerGearHpBonusPercent);
-                _player.SetDynamicMaxHp(aggMax, nowMs);
-                _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+                if (_playerHpPool == null)
+                {
+                    int aggMax = MasterStanceController.ComputeAggregatedMaxHp(_masterHpScratch, _playerGearFlatHp, _playerGearHpBonusPercent);
+                    _player.SetDynamicMaxHp(aggMax, nowMs);
+                    _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+                }
 
                 int currentId = _playerMaster.ActiveSourceUnitId;
                 if (currentId < 0 || currentId >= _units.Count || !_units[currentId].IsActive)
@@ -524,9 +535,12 @@ namespace Cosmimera.Combat
             {
                 _playerMaster.ClearActiveSource(nowMs);
                 CancelPlayerWindup(nowMs);
-                int fallbackMax = MasterStanceController.ComputeAggregatedMaxHp(new[] { _player.BaseMaxHp }, _playerGearFlatHp, _playerGearHpBonusPercent);
-                _player.SetDynamicMaxHp(fallbackMax, nowMs);
-                _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+                if (_playerHpPool == null)
+                {
+                    int fallbackMax = MasterStanceController.ComputeAggregatedMaxHp(new[] { _player.BaseMaxHp }, _playerGearFlatHp, _playerGearHpBonusPercent);
+                    _player.SetDynamicMaxHp(fallbackMax, nowMs);
+                    _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+                }
                 var neutralResist = new int[10];
                 for (int i = 0; i < 10; i++) neutralResist[i] = DamageModel.NeutralStat;
                 int armorYin = math.max(0, _playerYinDefence - _balance.PlayerBaseDefence);
@@ -690,9 +704,9 @@ namespace Cosmimera.Combat
 
             if (volume.Kind == HitVolumeKind.Caster)
             {
-                _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+                EncounterUnit hpUnit = BeginPlayerHp();
                 HitReport r = _playerCombatant.ReceiveSupport(ctx, nowMs);
-                _player.SyncHp(_playerCombatant.Hp, nowMs);
+                CommitPlayerHp(hpUnit, nowMs);
                 _events.Add(new EncounterEvent(EncounterEventKind.Support, PlayerCharacterId, PlayerCharacterId, slot, r.Healed));
                 if (_player.IsDowned)
                 {
@@ -763,7 +777,7 @@ namespace Cosmimera.Combat
 
         internal void HitPlayerMaster(int casterId, int slot, in CastContext ctx, long nowMs)
         {
-            _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
+            EncounterUnit hpUnit = BeginPlayerHp();
             bool invulnerable = _player.IsInvulnerable(nowMs);
             bool perfectBlock = !_playerIsBlocking && !IsPlayerGuardBroken(nowMs) &&
                 nowMs - _playerBlockReleasedAtMs <= _balance.Block.PerfectWindowMs;
@@ -777,7 +791,7 @@ namespace Cosmimera.Combat
             }
 
             HitReport r = _playerCombatant.ReceiveHostile(ctx, true, ref _rng, nowMs, 0, math.min(1000, blockTotal), invulnerable);
-            _player.SyncHp(_playerCombatant.Hp, nowMs);
+            CommitPlayerHp(hpUnit, nowMs);
             bool hit = r.Outcome == HitOutcome.Hit;
             _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
                 casterId, PlayerCharacterId, slot, r.Damage));

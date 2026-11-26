@@ -206,7 +206,7 @@ namespace Cosmimera.Combat
             if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
                 SurfaceDistanceM(_playerCenter, strike.Direction) <= reachM + PlayerBodyRadiusM)
             {
-                int amount = (int)(((long)_player.MaxHp * LightningSchedule.DamagePermilleOfMaxHp + 500) / 1000);
+                int amount = (int)(((long)PlayerDamageBasisMaxHp() * LightningSchedule.DamagePermilleOfMaxHp + 500) / 1000);
                 int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
                 _events.Add(new EncounterEvent(EncounterEventKind.Struck, NoSource, PlayerCharacterId, 0, dealt));
                 if (_player.IsDowned)

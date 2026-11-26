@@ -584,6 +584,8 @@ namespace Cosmimera.Combat
         private readonly int[] _resist = new int[ElementCount];
         private readonly ModifierTotals _totals = new ModifierTotals();
         private int _hpMultiplier = 1;
+        private int _gearHpPoints;
+        private int _gearHpPercent;
         private int _level = 100;
         private int _preOverloadMaxHp;
         private CreatureStats _preOverloadCore;
@@ -677,11 +679,23 @@ namespace Cosmimera.Combat
         ///       mastery/resist unchanged.
         /// Side effects: mutates this combatant.
         /// </remarks>
+        private int DeriveMaxHp(int hpPoints)
+        {
+            long baseHp = (long)_stats.MaxHpFromPoints(hpPoints + _gearHpPoints) * _hpMultiplier;
+            long scaled = baseHp * (100L + _gearHpPercent) / 100L;
+            if (scaled < 1)
+            {
+                return 1;
+            }
+
+            return scaled > int.MaxValue ? int.MaxValue : (int)scaled;
+        }
+
         internal void Rescale(in CreatureStats core)
         {
             Contract.Requires(!IsFainted, "a fainted combatant cannot level up");
             RequireCore(core);
-            int maxHp = (int)System.Math.Min(int.MaxValue, (long)_stats.MaxHpFromPoints(core.Hp) * _hpMultiplier);
+            int maxHp = DeriveMaxHp(core.Hp);
             Contract.Requires(maxHp >= MaxHp, "a level-up never lowers MaxHp");
             Hp += maxHp - MaxHp;
             MaxHp = maxHp;
@@ -805,7 +819,7 @@ namespace Cosmimera.Combat
                 _resist[i] = resistByElement[i];
             }
 
-            int newMaxHp = (int)System.Math.Min(int.MaxValue, (long)_stats.MaxHpFromPoints(core.Hp) * _hpMultiplier);
+            int newMaxHp = DeriveMaxHp(core.Hp);
             int delta = newMaxHp - MaxHp;
             MaxHp = newMaxHp;
             if (delta > 0)
@@ -1059,6 +1073,36 @@ namespace Cosmimera.Combat
             Contract.Requires(Book.WatermarkMs == 0, "element floors must be assigned before simulation time advances");
             Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
             _elementFloor100[(int)element] = enabled;
+        }
+
+        internal void SetGearHpBonus(int flatPoints, int percent)
+        {
+            Contract.Requires(flatPoints >= 0 && percent >= 0, "gear HP bonuses must be >= 0");
+            Contract.Requires(!IsOverloaded, "cannot change gear HP bonus while overloaded");
+            if (_gearHpPoints == flatPoints && _gearHpPercent == percent)
+            {
+                return;
+            }
+
+            _gearHpPoints = flatPoints;
+            _gearHpPercent = percent;
+            int newMaxHp = DeriveMaxHp(_core.Hp);
+            int delta = newMaxHp - MaxHp;
+            MaxHp = newMaxHp;
+            if (Hp > 0)
+            {
+                long nextHp = (long)Hp + delta;
+                if (nextHp < 1)
+                {
+                    nextHp = 1;
+                }
+                else if (nextHp > MaxHp)
+                {
+                    nextHp = MaxHp;
+                }
+
+                Hp = (int)nextHp;
+            }
         }
 
         internal void SetAggregatedMaxHp(int newMaxHp)

@@ -1290,6 +1290,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _team = new TeamState(roster, balance.SwitchCooldownMs);
                 _team.SetPool(roster.GetRange(0, math.min(roster.Count, 4)));
+                _encounter.SetPlayerHpPool(_team.Pool);
             }
             ConfigureJournal();
             ConfigureBeginnerQuest();
@@ -1916,7 +1917,10 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     _team.Faint(unitId);
                 }
-                _encounter.Unfield(unitId);
+                if (u.Fielded)
+                {
+                    _encounter.Unfield(unitId);
+                }
                 if (_mainId == unitId)
                 {
                     _mainId = _team != null && _team.Active.Count > 0 ? _team.Active[0] : CombatAi.NoTarget;

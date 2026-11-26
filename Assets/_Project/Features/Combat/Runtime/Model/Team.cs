@@ -361,16 +361,16 @@ namespace Cosmimera.Combat
             return TeamResult.Ok;
         }
 
-        /// <summary>Removes a fainted field member; it may not return during this combat.</summary>
+        /// <summary>Removes a fainted pool member (active or reserve); it may not return during this combat.</summary>
         /// <remarks>
-        /// Pre: InCombat; id is Active (the HP owner reports each faint once, for a member it knows is on the field).
+        /// Pre: InCombat; id is in Pool and not already Retired.
         /// Post: id not Active; IsRetired(id). Cooldown untouched, so the refill summon is free unless a cooldown runs.
         /// Side effects: mutates Active and retired set.
         /// </remarks>
         public void Faint(int id)
         {
             Contract.Requires(InCombat, "faint outside combat has no defined rule yet");
-            Contract.Requires(_active.Contains(id), "only a field member can faint");
+            Contract.Requires(_pool.Contains(id) && !_retired.Contains(id), "only a non-retired pool member can faint");
             _active.Remove(id);
             _retired.Add(id);
         }

@@ -1049,6 +1049,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _team = new TeamState(roster, _balance.SwitchCooldownMs);
             _team.SetPool(roster.GetRange(0, math.min(roster.Count, 4)));
+            _encounter.SetPlayerHpPool(_team.Pool);
 
             foreach (CreatureDef creature in _setup.Party)
             {

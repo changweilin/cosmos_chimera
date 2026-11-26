@@ -1275,6 +1275,7 @@ namespace Cosmimera.Bootstrap.Demo
             var roster = new List<int> { unit.Id };
             _team = new TeamState(roster, _balance.SwitchCooldownMs);
             _team.SetPool(roster);
+            _encounter.SetPlayerHpPool(_team.Pool);
 
             if (chosen.FieldUtility != FieldUtility.None) _utilities.Add(chosen.FieldUtility);
             foreach (ElementValue mastery in chosen.Mastery) _partyElements.Add(mastery.Element);

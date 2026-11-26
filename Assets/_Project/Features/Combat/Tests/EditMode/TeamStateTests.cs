@@ -231,11 +231,14 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void Faint_preconditions()
         {
-            var t = new TeamState(new[] { 1, 2 }, Cd);
+            var t = new TeamState(new[] { 1, 2, 3 }, Cd);
             t.SetPool(new[] { 1, 2 });
             t.Summon(1, 0);
             Assert.Throws<ContractException>(() => t.Faint(1));
             t.BeginCombat();
+            Assert.Throws<ContractException>(() => t.Faint(3));
+            t.Faint(2);
+            Assert.IsTrue(t.IsRetired(2));
             Assert.Throws<ContractException>(() => t.Faint(2));
         }
 

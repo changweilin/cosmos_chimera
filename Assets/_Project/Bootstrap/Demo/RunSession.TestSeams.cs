@@ -218,15 +218,24 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: >= 1. Side effects: none.</remarks>
         internal int PlayerMaxHpForTests => _vitals.MaxHp;
 
-        /// <summary>Lowers the player character to <paramref name="hp"/> outside any Tick, so the next real hit downs it.</summary>
+        /// <summary>Selected pool unit id that currently absorbs player damage, or <see cref="CombatAi.NoTarget"/>.</summary>
+        /// <remarks>Pre: Configure ran. Post: CombatAi.NoTarget or active selected Player unit id. Side effects: none.</remarks>
+        internal int PlayerSelectedUnitForTests => _encounter.PlayerSelectedUnitId;
+
+        /// <summary>Lowers the selected pool unit to <paramref name="hp"/> outside any Tick, so the next real hit downs it.</summary>
         /// <remarks>
-        /// Pre: Configure ran; 1 &lt;= hp &lt;= current Hp. Post: PlayerHpForTests == hp; no PlayerDowned event is raised.
-        /// Side effects: player HP; advances the vitals time watermark to NowMsForTests.
+        /// Pre: Configure ran; PlayerSelectedUnitForTests >= 0; 1 &lt;= hp &lt;= selected unit HP.
+        /// Post: selected unit HP == hp; no PlayerDowned or Faint event is raised.
+        /// Side effects: mutates selected unit HP via ApplyDamage; advances the vitals time watermark to NowMsForTests.
         /// </remarks>
         internal void WoundPlayerForTests(int hp)
         {
-            Contract.Requires(_vitals != null && hp >= 1 && hp <= _vitals.Hp, "1 <= hp <= current player HP");
-            _vitals.ApplyDamage(_vitals.Hp - hp, _nowMs);
+            Contract.Requires(_vitals != null && _encounter != null, "Configure must run first");
+            int selId = _encounter.PlayerSelectedUnitId;
+            Contract.Requires(selId >= 0, "an alive selected pool unit is required");
+            int current = _encounter.Units[selId].Combatant.Hp;
+            Contract.Requires(hp >= 1 && hp <= current, "1 <= hp <= selected unit HP");
+            _vitals.ApplyDamage(current - hp, _nowMs);
         }
 
         /// <summary>Copies the active team ids.</summary>
