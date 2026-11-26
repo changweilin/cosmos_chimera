@@ -82,5 +82,61 @@
         "ja": "暮光の下の"
       }
     ]
+  },
+  {
+    "planet_type": "ocean_planet",
+    "epithets": [
+      {
+        "ja": "潮汐の"
+      },
+      {
+        "ja": "珊瑚巡る"
+      },
+      {
+        "ja": "季風の"
+      }
+    ]
+  },
+  {
+    "planet_type": "gale_planet",
+    "epithets": [
+      {
+        "ja": "疾風の"
+      },
+      {
+        "ja": "砂塵舞う"
+      },
+      {
+        "ja": "草原の"
+      }
+    ]
+  },
+  {
+    "planet_type": "radiant_planet",
+    "epithets": [
+      {
+        "ja": "日冕の"
+      },
+      {
+        "ja": "金輝の"
+      },
+      {
+        "ja": "烈陽の"
+      }
+    ]
+  },
+  {
+    "planet_type": "metal_planet",
+    "epithets": [
+      {
+        "ja": "鋼骨の"
+      },
+      {
+        "ja": "星環の"
+      },
+      {
+        "ja": "合金の"
+      }
+    ]
   }
 ]

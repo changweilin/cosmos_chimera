@@ -153,6 +153,10 @@ namespace Cosmimera.WorldGen
             "storm_planet" => ById["plateau"],
             "mineral_planet" => ById["canyon"],
             "twilight_planet" => ById["eternal_night"],
+            "ocean_planet" => ById["archipelago"],
+            "gale_planet" => ById["desert"],
+            "radiant_planet" => ById["eternal_day"],
+            "metal_planet" => ById["mountain"],
             _ => DefaultProfile,
         };
 

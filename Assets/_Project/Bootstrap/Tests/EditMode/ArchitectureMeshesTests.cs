@@ -296,6 +296,24 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(ArchitectureMeshes.RegionFor("metal_planet"), Is.EqualTo(ArchRegion.Ice));
         }
 
+        // REQ: planet-world.md#十星球 — the four newer planet types have their own palette, not verdant's fallback.
+        [Test]
+        public void Every_planet_type_has_its_own_sky()
+        {
+            var skies = new HashSet<(Color, Color, Color)>();
+            foreach (string id in new[]
+                     {
+                         "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet", "mineral_planet",
+                         "twilight_planet", "ocean_planet", "gale_planet", "radiant_planet", "metal_planet",
+                     })
+            {
+                Assert.That(skies.Add(PlanetLook.Sky(id)), Is.True, id);
+            }
+
+            Assert.That(PlanetLook.Scenery("metal_planet").grassDensity,
+                Is.LessThan(PlanetLook.Scenery("ocean_planet").grassDensity), "the alloy world is almost bare");
+        }
+
         // REQ: settlement-structures.md#建築造型 — 星球類型為主、區域主題微調。
         [Test]
         public void The_mix_of_a_settlement_follows_the_planet_and_is_nudged_by_its_theme()

@@ -23,6 +23,22 @@
     "zh-TW": "晨昏星",
     "en": "Twilight Planet"
   },
+  "planet.ocean_planet": {
+    "zh-TW": "海洋星",
+    "en": "Ocean Planet"
+  },
+  "planet.gale_planet": {
+    "zh-TW": "疾風星",
+    "en": "Gale Planet"
+  },
+  "planet.radiant_planet": {
+    "zh-TW": "日耀星",
+    "en": "Radiant Planet"
+  },
+  "planet.metal_planet": {
+    "zh-TW": "鋼鐵星",
+    "en": "Steel Planet"
+  },
   "element.metal": {
     "zh-TW": "金",
     "en": "Metal"
@@ -2990,5 +3006,37 @@
   "ui.trial.victory_first": {
     "zh-TW": "{terrain}試煉完成！獲得試煉章",
     "en": "{terrain} trial cleared! Trial badge earned"
+  },
+  "ui.object.bucket": {
+    "zh-TW": "水桶",
+    "en": "Bucket"
+  },
+  "ui.object.basket": {
+    "zh-TW": "籃子",
+    "en": "Basket"
+  },
+  "ui.object.pot": {
+    "zh-TW": "鍋",
+    "en": "Pot"
+  },
+  "ui.object.strongbox": {
+    "zh-TW": "錢箱",
+    "en": "Strongbox"
+  },
+  "ui.object.med_kit": {
+    "zh-TW": "藥箱",
+    "en": "Medicine Kit"
+  },
+  "ui.object.mortar": {
+    "zh-TW": "研缽",
+    "en": "Mortar"
+  },
+  "ui.object.creel": {
+    "zh-TW": "魚簍",
+    "en": "Creel"
+  },
+  "ui.object.bell": {
+    "zh-TW": "鈴",
+    "en": "Bell"
   }
 }

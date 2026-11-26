@@ -15,8 +15,12 @@
 | `lava_planet` | 熔岩星 | Lava Planet | 溶岩星 | `small` | `["fire", "earth"]` | `["volcano", "rift_valley"]` |
 | `ice_crystal_planet` | 冰晶星 | Ice Crystal Planet | 氷晶星 | `medium` | `["ice", "water"]` | `["ice_field", "fjord"]` |
 | `storm_planet` | 風暴星 | Storm Planet | 嵐星 | `large` | `["thunder", "wind"]` | `["plateau", "archipelago"]` |
-| `mineral_planet` | 晶礦星 | Mineral Planet | 晶鉱星 | `small` | `["metal", "earth"]` | `["canyon", "cave"]` |
-| `twilight_planet` | 晨昏星 | Twilight Planet | 晨昏星 | `large` | `["light", "shadow"]` | `["eternal_day", "eternal_night"]` |
+| `mineral_planet` | 晶礦星 | Mineral Planet | 晶鉱星 | `small` | `["earth", "metal"]` | `["canyon", "cave"]` |
+| `twilight_planet` | 晨昏星 | Twilight Planet | 晨昏星 | `large` | `["shadow", "light"]` | `["eternal_day", "eternal_night"]` |
+| `ocean_planet` | 海洋星 | Ocean Planet | 海洋星 | — | `["water", "wood"]` | `["archipelago", "swamp"]` |
+| `gale_planet` | 疾風星 | Gale Planet | 疾風星 | — | `["wind", "earth"]` | `["desert", "plateau"]` |
+| `radiant_planet` | 日耀星 | Radiant Planet | 日耀星 | — | `["light", "fire"]` | `["eternal_day", "river_valley"]` |
+| `metal_planet` | 鋼鐵星 | Steel Planet | 鋼鉄星 | — | `["metal", "thunder"]` | `["mountain", "granite_domes"]` |
 
 ---
 

@@ -20,6 +20,10 @@ namespace Cosmimera.WorldGen
         private static readonly int[] Storm = { 70, 15, 55, 45, 0, 0, 50, 10 };
         private static readonly int[] Mineral = { 30, 15, 35, 5, 0, 40, 10, 25 };
         private static readonly int[] Twilight = { 50, 45, 20, 20, 15, 0, 25, 0 };
+        private static readonly int[] Ocean = { 55, 25, 30, 55, 0, 0, 25, 20 };
+        private static readonly int[] Gale = { 30, 5, 65, 10, 0, 35, 10, 35 };
+        private static readonly int[] Radiant = { 25, 10, 20, 20, 0, 5, 15, 55 };
+        private static readonly int[] Metal = { 35, 20, 30, 10, 5, 10, 25, 15 };
         private static readonly int[] OtherPlanet = { 35, 15, 25, 25, 0, 0, 10, 10 };
         private static readonly int[] Wet = { 10, 25, 0, 20, 0, 0, 0, 0 };
         private static readonly int[] Dry = { -15, 0, 10, -20, 0, 40, 0, 25 };
@@ -47,6 +51,10 @@ namespace Cosmimera.WorldGen
             "storm_planet" => Storm,
             "mineral_planet" => Mineral,
             "twilight_planet" => Twilight,
+            "ocean_planet" => Ocean,
+            "gale_planet" => Gale,
+            "radiant_planet" => Radiant,
+            "metal_planet" => Metal,
             _ => OtherPlanet,
         };
 

@@ -17,6 +17,18 @@
   "planet.twilight_planet": {
     "ja": "晨昏星"
   },
+  "planet.ocean_planet": {
+    "ja": "海洋星"
+  },
+  "planet.gale_planet": {
+    "ja": "疾風星"
+  },
+  "planet.radiant_planet": {
+    "ja": "日耀星"
+  },
+  "planet.metal_planet": {
+    "ja": "鋼鉄星"
+  },
   "element.metal": {
     "ja": "金"
   },
@@ -2242,5 +2254,29 @@
   },
   "ui.trial.victory_first": {
     "ja": "{terrain}の試練を突破！試練章を獲得"
+  },
+  "ui.object.bucket": {
+    "ja": "バケツ"
+  },
+  "ui.object.basket": {
+    "ja": "かご"
+  },
+  "ui.object.pot": {
+    "ja": "鍋"
+  },
+  "ui.object.strongbox": {
+    "ja": "金庫"
+  },
+  "ui.object.med_kit": {
+    "ja": "薬箱"
+  },
+  "ui.object.mortar": {
+    "ja": "すり鉢"
+  },
+  "ui.object.creel": {
+    "ja": "魚籠"
+  },
+  "ui.object.bell": {
+    "ja": "鐘"
   }
 }

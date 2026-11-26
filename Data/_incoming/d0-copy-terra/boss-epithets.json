@@ -100,5 +100,73 @@
         "en": "Gloaming"
       }
     ]
+  },
+  {
+    "planet_type": "ocean_planet",
+    "epithets": [
+      {
+        "zh-TW": "潮汐的",
+        "en": "Tidebound"
+      },
+      {
+        "zh-TW": "珊瑚環繞的",
+        "en": "Coral-Ringed"
+      },
+      {
+        "zh-TW": "季風的",
+        "en": "Monsoon-Born"
+      }
+    ]
+  },
+  {
+    "planet_type": "gale_planet",
+    "epithets": [
+      {
+        "zh-TW": "疾風的",
+        "en": "Galeborn"
+      },
+      {
+        "zh-TW": "沙塵捲起的",
+        "en": "Dust-Raised"
+      },
+      {
+        "zh-TW": "草原的",
+        "en": "Savanna-Striding"
+      }
+    ]
+  },
+  {
+    "planet_type": "radiant_planet",
+    "epithets": [
+      {
+        "zh-TW": "日冕的",
+        "en": "Sun-Crowned"
+      },
+      {
+        "zh-TW": "金輝的",
+        "en": "Goldshine"
+      },
+      {
+        "zh-TW": "烈陽的",
+        "en": "Blazing-Sun"
+      }
+    ]
+  },
+  {
+    "planet_type": "metal_planet",
+    "epithets": [
+      {
+        "zh-TW": "鋼骨的",
+        "en": "Steel-Boned"
+      },
+      {
+        "zh-TW": "星環的",
+        "en": "Star-Ringed"
+      },
+      {
+        "zh-TW": "合金的",
+        "en": "Alloyed"
+      }
+    ]
   }
 ]

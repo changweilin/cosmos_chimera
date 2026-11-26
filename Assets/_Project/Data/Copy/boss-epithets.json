@@ -118,5 +118,85 @@
         "ja": "暮光の下の"
       }
     ]
+  },
+  {
+    "planet_type": "ocean_planet",
+    "epithets": [
+      {
+        "zh-TW": "潮汐的",
+        "en": "Tidebound",
+        "ja": "潮汐の"
+      },
+      {
+        "zh-TW": "珊瑚環繞的",
+        "en": "Coral-Ringed",
+        "ja": "珊瑚巡る"
+      },
+      {
+        "zh-TW": "季風的",
+        "en": "Monsoon-Born",
+        "ja": "季風の"
+      }
+    ]
+  },
+  {
+    "planet_type": "gale_planet",
+    "epithets": [
+      {
+        "zh-TW": "疾風的",
+        "en": "Galeborn",
+        "ja": "疾風の"
+      },
+      {
+        "zh-TW": "沙塵捲起的",
+        "en": "Dust-Raised",
+        "ja": "砂塵舞う"
+      },
+      {
+        "zh-TW": "草原的",
+        "en": "Savanna-Striding",
+        "ja": "草原の"
+      }
+    ]
+  },
+  {
+    "planet_type": "radiant_planet",
+    "epithets": [
+      {
+        "zh-TW": "日冕的",
+        "en": "Sun-Crowned",
+        "ja": "日冕の"
+      },
+      {
+        "zh-TW": "金輝的",
+        "en": "Goldshine",
+        "ja": "金輝の"
+      },
+      {
+        "zh-TW": "烈陽的",
+        "en": "Blazing-Sun",
+        "ja": "烈陽の"
+      }
+    ]
+  },
+  {
+    "planet_type": "metal_planet",
+    "epithets": [
+      {
+        "zh-TW": "鋼骨的",
+        "en": "Steel-Boned",
+        "ja": "鋼骨の"
+      },
+      {
+        "zh-TW": "星環的",
+        "en": "Star-Ringed",
+        "ja": "星環の"
+      },
+      {
+        "zh-TW": "合金的",
+        "en": "Alloyed",
+        "ja": "合金の"
+      }
+    ]
   }
 ]

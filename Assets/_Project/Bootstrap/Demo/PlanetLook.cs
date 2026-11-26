@@ -81,6 +81,38 @@ namespace Cosmimera.Bootstrap.Demo
                 Grass = 0.7f, Cloud = 0.5f, Wind = 0.7f,
                 Meadow = 0.8f, Blooms = new[] { Hex(0xE050C0), Hex(0xF0A0D8), Hex(0xF4F0FF), Hex(0x70E0E8) },
             },
+            ["ocean_planet"] = new Palette
+            {
+                Deep = Hex(0x0E4A6E), Shallow = Hex(0x2FC4B8), Shore = Hex(0xF2E8C8), Low = Hex(0x3E9A48), Mid = Hex(0x2E7A3A),
+                High = Hex(0x6A7A50), Rock = Hex(0x5A6660), Snow = Hex(0xF2F6FF), Day = Hex(0x88D0F0), Dusk = Hex(0xF0A880),
+                Night = Hex(0x08183A),
+                Grass = 1f, GrassHeight = 1.1f, Cloud = 0.6f, Wind = 1.1f,
+                Meadow = 0.3f, Blooms = new[] { Hex(0xE8403A), Hex(0xF8F0D8), Hex(0xC860D0), Hex(0xF0C840) },
+            },
+            ["gale_planet"] = new Palette
+            {
+                Deep = Hex(0x2A4A6A), Shallow = Hex(0x4A8AA0), Shore = Hex(0xD8B880), Low = Hex(0xC8A050), Mid = Hex(0xA86A3A),
+                High = Hex(0x8A5A3A), Rock = Hex(0x6A4A38), Snow = Hex(0xF0E8D8), Day = Hex(0xA8D0F0), Dusk = Hex(0xF09050),
+                Night = Hex(0x10101E), SnowLine = 1.1f,
+                Grass = 0.55f, GrassHeight = 1.3f, Patch = new Color(1.14f, 1.06f, 0.86f), Cloud = 0.2f, Wind = 2f,
+                Meadow = 0.25f, Blooms = new[] { Hex(0xF0C030), Hex(0xE06A30), Hex(0xF0E0C0), Hex(0xC04040) },
+            },
+            ["radiant_planet"] = new Palette
+            {
+                Deep = Hex(0x1A4A7A), Shallow = Hex(0x2A9AB8), Shore = Hex(0xF0DCA8), Low = Hex(0x8AB840), Mid = Hex(0x5A9038),
+                High = Hex(0xB0905A), Rock = Hex(0x9A7A5A), Snow = Hex(0xFFF8E8), Day = Hex(0xF8E8B0), Dusk = Hex(0xF0A040),
+                Night = Hex(0x14102A),
+                Grass = 0.85f, Patch = new Color(1.18f, 1.12f, 0.84f), Cloud = 0.3f, Wind = 0.8f,
+                Meadow = 1f, Blooms = new[] { Hex(0xF0A020), Hex(0x1A8AA8), Hex(0xF07A1A), Hex(0xFFF4E0) },
+            },
+            ["metal_planet"] = new Palette
+            {
+                // Bare alloy ground: almost no turf, cool grey with verdigris on the heights.
+                Deep = Hex(0x1E2A38), Shallow = Hex(0x3A5A6A), Shore = Hex(0x8A8A88), Low = Hex(0x6A7074), Mid = Hex(0x5A6266),
+                High = Hex(0x5E8A7C), Rock = Hex(0x4A5054), Snow = Hex(0xE8ECF0), Day = Hex(0xA8B4C0), Dusk = Hex(0xB08A70),
+                Night = Hex(0x080C14), SnowLine = 0.9f,
+                Grass = 0.08f, GrassHeight = 0.6f, Patch = new Color(1.08f, 1.08f, 1.1f), Cloud = 0.4f,
+            },
         };
 
         /// <summary>Toon terrain material for a planet type.</summary>

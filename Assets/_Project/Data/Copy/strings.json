@@ -239,6 +239,26 @@
     "en": "Twilight Planet",
     "ja": "晨昏星"
   },
+  "planet.ocean_planet": {
+    "zh-TW": "海洋星",
+    "en": "Ocean Planet",
+    "ja": "海洋星"
+  },
+  "planet.gale_planet": {
+    "zh-TW": "疾風星",
+    "en": "Gale Planet",
+    "ja": "疾風星"
+  },
+  "planet.radiant_planet": {
+    "zh-TW": "日耀星",
+    "en": "Radiant Planet",
+    "ja": "日耀星"
+  },
+  "planet.metal_planet": {
+    "zh-TW": "鋼鐵星",
+    "en": "Steel Planet",
+    "ja": "鋼鉄星"
+  },
   "element.metal": {
     "zh-TW": "金",
     "en": "Metal",
@@ -3779,46 +3799,6 @@
     "en": "Jar",
     "ja": "壺"
   },
-  "ui.object.bucket": {
-    "zh-TW": "水桶",
-    "en": "Bucket",
-    "ja": "バケツ"
-  },
-  "ui.object.basket": {
-    "zh-TW": "籃子",
-    "en": "Basket",
-    "ja": "かご"
-  },
-  "ui.object.pot": {
-    "zh-TW": "鍋",
-    "en": "Pot",
-    "ja": "鍋"
-  },
-  "ui.object.strongbox": {
-    "zh-TW": "錢箱",
-    "en": "Strongbox",
-    "ja": "金庫"
-  },
-  "ui.object.med_kit": {
-    "zh-TW": "藥箱",
-    "en": "Medicine Kit",
-    "ja": "薬箱"
-  },
-  "ui.object.mortar": {
-    "zh-TW": "研缽",
-    "en": "Mortar",
-    "ja": "すり鉢"
-  },
-  "ui.object.creel": {
-    "zh-TW": "魚簍",
-    "en": "Creel",
-    "ja": "魚籠"
-  },
-  "ui.object.bell": {
-    "zh-TW": "鈴",
-    "en": "Bell",
-    "ja": "鐘"
-  },
   "ui.object.heather": {
     "zh-TW": "石南",
     "en": "Heather",
@@ -3988,5 +3968,45 @@
     "zh-TW": "{terrain}試煉完成！獲得試煉章",
     "en": "{terrain} trial cleared! Trial badge earned",
     "ja": "{terrain}の試練を突破！試練章を獲得"
+  },
+  "ui.object.bucket": {
+    "zh-TW": "水桶",
+    "en": "Bucket",
+    "ja": "バケツ"
+  },
+  "ui.object.basket": {
+    "zh-TW": "籃子",
+    "en": "Basket",
+    "ja": "かご"
+  },
+  "ui.object.pot": {
+    "zh-TW": "鍋",
+    "en": "Pot",
+    "ja": "鍋"
+  },
+  "ui.object.strongbox": {
+    "zh-TW": "錢箱",
+    "en": "Strongbox",
+    "ja": "金庫"
+  },
+  "ui.object.med_kit": {
+    "zh-TW": "藥箱",
+    "en": "Medicine Kit",
+    "ja": "薬箱"
+  },
+  "ui.object.mortar": {
+    "zh-TW": "研缽",
+    "en": "Mortar",
+    "ja": "すり鉢"
+  },
+  "ui.object.creel": {
+    "zh-TW": "魚簍",
+    "en": "Creel",
+    "ja": "魚籠"
+  },
+  "ui.object.bell": {
+    "zh-TW": "鈴",
+    "en": "Bell",
+    "ja": "鐘"
   }
 }
