@@ -2,6 +2,7 @@ using System;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
+using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -244,6 +245,19 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (_trial != null && _trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss &&
+                _trial.RegularBossUnitId >= 0 &&
+                _wild.TryGetValue(_trial.RegularBossUnitId, out WildInfo dInfo) && !dInfo.Gone)
+            {
+                EncounterUnit dBoss = _encounter.Units[_trial.RegularBossUnitId];
+                if (_trial.Inside || dBoss.Engaged || (_trial.Maze && _trial.Geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition())) == _trial.Geometry.Dungeon.BossRoom))
+                {
+                    string dTitle = TrialTerrainName + " · " + _copy.Name(dBoss.Def.Id);
+                    DrawBossBar(dBoss, dTitle, dInfo.Level, null, 0, 0);
+                    return;
+                }
+            }
+
             int bossId = BossUnit();
             if (bossId < 0 || !_wild.TryGetValue(bossId, out WildInfo info) || info.Gone)
             {
@@ -251,7 +265,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             EncounterUnit boss = _encounter.Units[bossId];
-            if (_region != _plan.BossRegion && !boss.Engaged)
+            if (RegionOf(info) != _region && !boss.Engaged)
             {
                 return;
             }

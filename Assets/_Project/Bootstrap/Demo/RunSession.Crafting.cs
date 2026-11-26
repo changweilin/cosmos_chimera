@@ -164,13 +164,27 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private bool TryConsumeCraftedVessel(out int bonus)
+        private bool TryConsumeCraftedVessel(out int bonus) =>
+            TryConsumeCraftedVessel(out bonus, out _);
+
+        private bool TryConsumeCraftedVessel(out int bonus, out CraftCaptureSpec captureSpec)
         {
             bonus = 0;
+            captureSpec = null;
             if (_craftedVessel == null) return true;
-            if (_craftedVessel != CraftedVesselId(_vessel) || !_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) ||
-                !_craftInventory.TryExchange(new[] { new CraftStack(_craftedVessel, 1) }, Array.Empty<CraftStack>())) return false;
+            if (!_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) ||
+                !_craftInventory.TryExchange(new[] { new CraftStack(_craftedVessel, 1) }, Array.Empty<CraftStack>()))
+            {
+                return false;
+            }
+
+            if (item.Capture == null && _craftedVessel != CraftedVesselId(_vessel))
+            {
+                return false;
+            }
+
             bonus = item.CaptureBonusPercent;
+            captureSpec = item.Capture;
             _craftedVessel = null;
             return true;
         }

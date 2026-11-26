@@ -63,6 +63,7 @@ namespace Cosmimera.Bootstrap.Demo
             public bool HintShown;
             public bool ExitHintShown;
             public int GuardUnit = -1;
+            public int RegularBossUnitId = -1;
             public int TrainerId = -1;
             public int PendingTrainerId = -1;
             public int ActiveDungeonTrainerIndex = -1;
@@ -176,15 +177,16 @@ namespace Cosmimera.Bootstrap.Demo
 
             RunLandmark gate = _landmarks.Landmarks[_landmarks.EntranceIndex];
             float radius = _rig.Config.Radius;
+            bool storyDone = HasDepartureBadge(spec.Id);
             var trial = new TrialRun
             {
                 Spec = spec,
                 Plan = plan,
-                Progress = new TrialProgress(plan),
+                Progress = new TrialProgress(plan, storyDone),
                 TerrainMaterial = terrainMaterial,
                 Region = gate.Region,
                 Tier = maxTier,
-                BadgeHeld = HasDepartureBadge(spec.Id),
+                BadgeHeld = storyDone,
                 Maze = maze,
                 SealShader = propsShader ?? toonShader,
                 SealShaderIsProps = propsShader != null,
@@ -214,7 +216,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _trial = trial;
             AttachTrialProps();
-            if (toonShader != null)
+            if (toonShader != null && !storyDone)
             {
                 BuildTrialMaster(toonShader);
             }
@@ -249,7 +251,6 @@ namespace Cosmimera.Bootstrap.Demo
                 maxTier = math.max(maxTier, _plan.Regions[r].Tier);
             }
 
-            int level = _progression.WildLevel(D0Difficulty, maxTier, SpawnRole.Boss);
             float radius = _rig.Config.Radius;
             for (int i = 0; i < _landmarks.Entrances.Count; i++)
             {
@@ -259,25 +260,28 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                // Supergiant size allows all 10 advanced terrains to plan their full trial roster.
-                if (!TrialPlanner.TryPlan(_setup.Seed, spec.Id, PlanetSize.Supergiant, pool, level, out TerrainTrialPlan plan))
+                // REQ: docs/design/lobby-meta.md#地球大廳 — Mother Planet's 10 dungeons match their tier:
+                // 3號城市 5 座 (Moon LV28), 7號城市 3 座 (Planet LV48), 8號部落 2 座 (Supergiant LV68).
+                int level = LobbyPlanet.BossLevelForSize(spec.MinSize);
+                if (!TrialPlanner.TryPlan(_setup.Seed, spec.Id, spec.MinSize, pool, level, out TerrainTrialPlan plan))
                 {
                     continue;
                 }
 
                 RunLandmark gate = _landmarks.Landmarks[entry.LandmarkIndex];
-                RoomDungeon dungeon = RoomDungeonPlanner.Generate(_setup.Seed, spec.Id, PlanetSize.Supergiant, _copy.GenericAffixIds);
+                RoomDungeon dungeon = RoomDungeonPlanner.Generate(_setup.Seed, spec.Id, spec.MinSize, _copy.GenericAffixIds);
                 float3 rawMaster = math.normalize(gate.Direction * radius + gate.Facing * (gate.FootprintRadiusM + TrialMasterGapM));
                 float3 rawReturn = math.normalize(gate.Direction * radius + gate.Facing * (gate.FootprintRadiusM + TrialReturnGapM));
+                bool storyDone = HasDepartureBadge(spec.Id);
                 var trial = new TrialRun
                 {
                     Spec = spec,
                     Plan = plan,
-                    Progress = new TrialProgress(plan),
+                    Progress = new TrialProgress(plan, storyDone),
                     TerrainMaterial = terrainMaterial,
                     Region = gate.Region,
                     Tier = maxTier,
-                    BadgeHeld = HasDepartureBadge(spec.Id),
+                    BadgeHeld = storyDone,
                     Maze = false,
                     SealShader = propsShader ?? toonShader,
                     SealShaderIsProps = propsShader != null,
@@ -289,7 +293,7 @@ namespace Cosmimera.Bootstrap.Demo
                 trial.Walls = trial.Geometry.BuildWalls(_rig.Config);
                 _trial = trial;
                 AttachTrialProps();
-                if (toonShader != null)
+                if (toonShader != null && !storyDone)
                 {
                     BuildTrialMaster(toonShader);
                 }
@@ -502,7 +506,14 @@ namespace Cosmimera.Bootstrap.Demo
                 if (toMaster <= TrialHintRadiusM && !_trial.HintShown)
                 {
                     _trial.HintShown = true;
-                    Toast(TrialLine(_trial.Progress.Step == TrialStep.Won ? "ui.trial.done" : "ui.trial.hint"));
+                    if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss)
+                    {
+                        Toast($"[{BindingLabel(_interactAction)}] 進入 {TrialTerrainName}（一般地城 BOSS）");
+                    }
+                    else
+                    {
+                        Toast(TrialLine(_trial.Progress.Step == TrialStep.Won ? "ui.trial.done" : "ui.trial.hint"));
+                    }
                 }
                 else if (toMaster > 2f * TrialHintRadiusM)
                 {
@@ -532,6 +543,16 @@ namespace Cosmimera.Bootstrap.Demo
                 _trial.Progress.OnGuardDefeated())
             {
                 Toast(TrialLine("ui.trial.guard_down"));
+            }
+
+            if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss &&
+                _trial.Progress.Step == TrialStep.FinalBattle &&
+                _trial.RegularBossUnitId >= 0 &&
+                _encounter.Units[_trial.RegularBossUnitId].Combatant.IsFainted &&
+                _trial.Progress.OnRegularBossDefeated())
+            {
+                _dungeonBossDefeated = true;
+                Toast($"{TrialTerrainName} 地城 BOSS 已擊倒！可投擲器皿收服（同屬性進階器皿必定收服）。");
             }
 
             SyncTrialSeals();
@@ -575,7 +596,11 @@ namespace Cosmimera.Bootstrap.Demo
                     return false;
                 }
 
-                if (_trial.Progress.Step == TrialStep.Won)
+                if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss)
+                {
+                    Toast($"{TrialTerrainName} 入口已開啟，可進入挑戰一般地城 BOSS。");
+                }
+                else if (_trial.Progress.Step == TrialStep.Won)
                 {
                     Toast(TrialLine("ui.trial.done"));
                 }
@@ -611,11 +636,18 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_trial.Progress.Step == TrialStep.Won)
             {
-                Toast(TrialLine("ui.trial.done"));
-                return true;
+                if (_setup.IsLobbyPlanet && _trial.BadgeHeld)
+                {
+                    ResetTrialForRegularReentry();
+                }
+                else
+                {
+                    Toast(TrialLine("ui.trial.done"));
+                    return true;
+                }
             }
 
-            if (_trial.Progress.Talk())
+            if (_trial.Progress.Mode == DungeonBossMode.StoryTrial && _trial.Progress.Talk())
             {
                 Toast(TrialLine("ui.trial.talk"));
             }
@@ -625,8 +657,46 @@ namespace Cosmimera.Bootstrap.Demo
                 ? SaveCheckpointKind.RandomWonderPreDungeon
                 : SaveCheckpointKind.OverworldAuto);
             EnterInterior();
-            Toast(TrialLine("ui.trial.enter"));
+            Toast(_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss
+                ? $"進入 {TrialTerrainName}（一般地城 BOSS）"
+                : TrialLine("ui.trial.enter"));
             return true;
+        }
+
+        private void ResetTrialForRegularReentry()
+        {
+            if (!_trial.Progress.ResetAsRegularDungeon())
+            {
+                return;
+            }
+
+            if (_trial.MasterRoot != null)
+            {
+                Destroy(_trial.MasterRoot);
+                _trial.MasterRoot = null;
+            }
+
+            foreach (int id in _trial.InteriorUnits)
+            {
+                if (_lockedTarget == id) _lockedTarget = -1;
+                _encounter.Remove(id);
+                _wild.Remove(id);
+                _bossUnitIds.Remove(id);
+                if (_views.TryGetValue(id, out ICreatureView view))
+                {
+                    view.Dispose();
+                    _views.Remove(id);
+                    _viewDefs.Remove(id);
+                    _viewRoles.Remove(id);
+                }
+            }
+
+            _trial.InteriorUnits.Clear();
+            _trial.Parked.Clear();
+            _trial.DungeonTrainers.Clear();
+            _trial.GuardUnit = -1;
+            _trial.RegularBossUnitId = -1;
+            _trial.Spawned = false;
         }
 
         private void EnterInterior()
@@ -960,10 +1030,11 @@ namespace Cosmimera.Bootstrap.Demo
         private void SpawnInterior()
         {
             _trial.Spawned = true;
+            CreatureStage maxStage = _setup.IsLobbyPlanet ? _trial.Plan.Stage : _setup.BossStage;
             var candidates = new List<CreatureDef>();
             foreach (CreatureDef c in _wildPool)
             {
-                if (c.Stage <= _setup.BossStage && RunPlanner.MainElement(c) == _trial.Spec.Element)
+                if (c.Stage <= maxStage && RunPlanner.MainElement(c) == _trial.Spec.Element)
                 {
                     candidates.Add(c);
                 }
@@ -974,7 +1045,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 foreach (CreatureDef c in _wildPool)
                 {
-                    if (c.Stage <= _setup.BossStage)
+                    if (c.Stage <= maxStage)
                     {
                         candidates.Add(c);
                     }
@@ -1115,6 +1186,52 @@ namespace Cosmimera.Bootstrap.Demo
             TryEmitCheckpoint(SaveCheckpointKind.RandomPreDungeonBoss);
             float3 player = PlayerPosition();
             RefillField(player);
+
+            if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss)
+            {
+                if (_trial.RegularBossUnitId < 0)
+                {
+                    TerrainTrialPlan plan = _trial.Plan;
+                    RoomDungeonGeometry g = _trial.Geometry;
+                    int bossRoom = g.Dungeon.BossRoom;
+                    CreatureDef bossDef = FindForm(_wildPool, plan.BossCreatureId);
+                    WildIndividual bossInd = WildIndividual.Draw(bossDef, _habitatAt(g.Anchor),
+                        WildIndividual.KeyFor(_setup.Seed, TrialIndividualKeyBase - 1));
+                    int first = _trial.Maze ? 1 : 0;
+                    PlanetSize trialSize = _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize();
+                    EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(bossDef, (ulong)(TrialIndividualKeyBase + 1), trialSize);
+                    EncounterUnit bossUnit = _encounter.AddBoss(bossDef, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits,
+                        g.SpawnPoint(bossRoom, first), plan.Level, bossInd);
+                    ApplyEnemyLoadout(bossUnit, bossLoadout, isStoryBoss: false);
+                    if (plan.BossOverloads)
+                    {
+                        _overloadUnlocked.Add(bossUnit.Id);
+                    }
+
+                    int groupId = 100 + (int)_trial.Spec.Element;
+                    _wild[bossUnit.Id] = new WildInfo
+                    {
+                        Spawn = -1,
+                        TreasureRegion = _trial.Region,
+                        Level = plan.Level,
+                        IsBoss = true,
+                        BossGroupId = groupId,
+                        IsDungeonBoss = true,
+                        DungeonElement = _trial.Spec.Element,
+                        DungeonBossStage = plan.Stage,
+                    };
+                    _bossUnitIds.Add(bossUnit.Id);
+                    _trial.InteriorUnits.Add(bossUnit.Id);
+                    _trial.RegularBossUnitId = bossUnit.Id;
+                    CreateView(bossUnit, SpawnRole.Boss);
+                }
+
+                _trial.Progress.OnArenaReached();
+                RecordAppearances();
+                Toast($"{TrialTerrainName} · 一般地城 BOSS「{_copy.Name(_trial.Plan.BossCreatureId)}」出現！");
+                return;
+            }
+
             if (_trial.PendingTrainerId < 0)
             {
                 // Built once per attempt: a refused start (below) retries with the same idle trainer on a later tick.

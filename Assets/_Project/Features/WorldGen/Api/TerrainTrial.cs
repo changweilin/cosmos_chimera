@@ -52,6 +52,16 @@ namespace Cosmimera.WorldGen
         public ulong MasterLookSeed { get; }
     }
 
+    /// <summary>Whether an advanced terrain dungeon runs as a story trial or a post-story regular dungeon BOSS.</summary>
+    /// <remarks>Pre: none. Post: stable values. Side effects: none.</remarks>
+    public enum DungeonBossMode
+    {
+        /// <summary>First-time or incomplete story trial: trial master guides in and teams up with the boss.</summary>
+        StoryTrial = 0,
+        /// <summary>Post-story regular dungeon: no trial master, no immunity waiver, standalone wild dungeon BOSS.</summary>
+        RegularDungeonBoss = 1,
+    }
+
     /// <summary>Steps of one terrain trial within a run (trainer-battles.md#地形試煉).</summary>
     /// <remarks>Pre: none. Post: stable values; numeric order is progress order. Side effects: none.</remarks>
     public enum TrialStep
@@ -94,23 +104,35 @@ namespace Cosmimera.WorldGen
 
     /// <summary>
     /// Progress of one terrain trial during a run: talk → guided in → guard elite → arena → final battle → won, with a
-    /// loss sending the player back to the entrance while keeping completed steps.
+    /// loss sending the player back to the entrance while keeping completed steps. When the terrain's story trial is already
+    /// completed, runs in <see cref="DungeonBossMode.RegularDungeonBoss"/> without a trial master.
     /// REQ: docs/design/trainer-battles.md#地形試煉.
     /// </summary>
     /// <remarks>Pre: none. Post: Step only moves as documented per method. Side effects: per method.</remarks>
     public sealed class TrialProgress
     {
-        /// <summary>Starts a trial for <paramref name="plan"/> at <see cref="TrialStep.NotStarted"/>.</summary>
-        /// <remarks>Pre: plan non-null. Post: Step == NotStarted; BossCaptured false. Side effects: allocates.</remarks>
-        public TrialProgress(TerrainTrialPlan plan)
+        /// <summary>Starts a trial or regular dungeon run for <paramref name="plan"/>.</summary>
+        /// <remarks>
+        /// Pre: plan non-null.
+        /// Post: when storyCompleted is false, Mode == StoryTrial, Step == NotStarted;
+        ///       when storyCompleted is true, Mode == RegularDungeonBoss, Step == Guided (entrance open); BossCaptured false.
+        /// Side effects: allocates.
+        /// </remarks>
+        public TrialProgress(TerrainTrialPlan plan, bool storyCompleted = false)
         {
             Contract.Requires(plan != null, "plan must not be null");
             Plan = plan;
+            Mode = storyCompleted ? DungeonBossMode.RegularDungeonBoss : DungeonBossMode.StoryTrial;
+            Step = storyCompleted ? TrialStep.Guided : TrialStep.NotStarted;
         }
 
         /// <summary>The trial being run.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public TerrainTrialPlan Plan { get; }
+
+        /// <summary>Whether this dungeon runs as a story trial or a post-story regular dungeon BOSS.</summary>
+        /// <remarks>Pre: none. Post: defined value. Side effects: none.</remarks>
+        public DungeonBossMode Mode { get; private set; }
 
         /// <summary>Current step.</summary>
         /// <remarks>Pre: none. Post: defined value. Side effects: none.</remarks>
@@ -125,11 +147,12 @@ namespace Cosmimera.WorldGen
         public int Losses { get; private set; }
 
         /// <summary>
-        /// Whether the party may enter the terrain without its immunity: only while the master leads the trial.
+        /// Whether the party may enter the terrain without its immunity: only while the master leads a story trial.
         /// REQ: planet-world.md#進階地形與通行限制 (exception), trainer-battles.md#地形試煉 (試煉外仍需免疫).
         /// </summary>
-        /// <remarks>Pre: none. Post: true iff Guided &lt;= Step &lt;= FinalBattle. Side effects: none.</remarks>
-        public bool WaivesImmunity => Step >= TrialStep.Guided && Step <= TrialStep.FinalBattle;
+        /// <remarks>Pre: none. Post: true iff Mode == StoryTrial &amp;&amp; Guided &lt;= Step &lt;= FinalBattle. Side effects: none.</remarks>
+        public bool WaivesImmunity =>
+            Mode == DungeonBossMode.StoryTrial && Step >= TrialStep.Guided && Step <= TrialStep.FinalBattle;
 
         /// <summary>Whether the guard elite still seals the arena.</summary>
         /// <remarks>Pre: none. Post: true iff Step &lt;= Guided. Side effects: none.</remarks>
@@ -219,6 +242,42 @@ namespace Cosmimera.WorldGen
             }
 
             BossCaptured = true;
+            return true;
+        }
+
+        /// <summary>Marks a standalone regular dungeon BOSS as defeated without granting a story trial badge.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: true and Step == Won iff Mode == RegularDungeonBoss &amp;&amp; Step == FinalBattle; otherwise false.
+        /// Side effects: mutates Step.
+        /// </remarks>
+        public bool OnRegularBossDefeated()
+        {
+            if (Mode != DungeonBossMode.RegularDungeonBoss || Step != TrialStep.FinalBattle)
+            {
+                return false;
+            }
+
+            Step = TrialStep.Won;
+            return true;
+        }
+
+        /// <summary>Transitions a completed trial or regular dungeon run into a fresh regular dungeon BOSS run.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: true and Mode == RegularDungeonBoss, Step == Guided, BossCaptured == false iff Step == Won; otherwise false.
+        /// Side effects: mutates Mode, Step, and BossCaptured.
+        /// </remarks>
+        public bool ResetAsRegularDungeon()
+        {
+            if (Step != TrialStep.Won)
+            {
+                return false;
+            }
+
+            Mode = DungeonBossMode.RegularDungeonBoss;
+            Step = TrialStep.Guided;
+            BossCaptured = false;
             return true;
         }
     }

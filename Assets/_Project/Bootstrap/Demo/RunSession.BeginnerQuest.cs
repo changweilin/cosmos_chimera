@@ -849,7 +849,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private bool TryRecoverLobbyWipeout()
         {
-            if (!_setup.IsLobbyPlanet)
+            if (!_setup.IsLobbyPlanet && !IsOverworldCradle)
             {
                 return false;
             }
@@ -867,8 +867,33 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            RecoverLobbyAtNearestTown();
+            RecoverOverworldAtSafeAnchor();
             return true;
+        }
+
+        private void RecoverOverworldAtSafeAnchor()
+        {
+            if (_trial != null && _trial.Inside)
+            {
+                ExitInterior();
+            }
+
+            if (_setup.IsLobbyPlanet)
+            {
+                RecoverLobbyAtNearestTown();
+                return;
+            }
+
+            RestoreBeginnerParty();
+            float3 recoveryDir = StartAnchorDirection();
+            float recoveryAlt = _surface.GroundAltitude(recoveryDir) + 0.3f;
+            if (_rig != null && _rig.Character != null)
+            {
+                RelocatePlayerAndParty(recoveryDir, recoveryAlt);
+            }
+
+            RefillField(PlayerPosition());
+            Toast("全隊倒下，已返回降落營地回復。");
         }
 
         private void RecoverLobbyAtNearestTown()

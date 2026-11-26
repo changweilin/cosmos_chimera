@@ -405,6 +405,230 @@ namespace Cosmimera.WorldGen
             return new LandmarkLayout(placed.ToArray(), radius, entrances.ToArray());
         }
 
+        private readonly struct WildBossRingDef
+        {
+            public readonly int HubSettlementIndex;
+            public readonly PlanetSize TierSize;
+            public readonly CreatureStage Stage;
+            public readonly bool Overloaded;
+
+            public WildBossRingDef(int hubSettlementIndex, PlanetSize tierSize, CreatureStage stage, bool overloaded)
+            {
+                HubSettlementIndex = hubSettlementIndex;
+                TierSize = tierSize;
+                Stage = stage;
+                Overloaded = overloaded;
+            }
+        }
+
+        private static readonly WildBossRingDef[] WildBossRings =
+        {
+            new WildBossRingDef(1, PlanetSize.Asteroid, CreatureStage.Juvenile, false),    // #1–2 圈層：幼年階 LV14 單打
+            new WildBossRingDef(2, PlanetSize.Moon, CreatureStage.Adolescent, false),      // #3–4 圈層：少年階 LV28 單打
+            new WildBossRingDef(4, PlanetSize.Planet, CreatureStage.Adult, false),         // #5–7 圈層：成年階 LV48 雙打
+            new WildBossRingDef(7, PlanetSize.Supergiant, CreatureStage.Adult, true),      // #8 圈層：超載成年階 LV68 雙打
+        };
+
+        /// <summary>
+        /// Places the 4 tiered fixed wild BOSS lairs across the Mother Planet's ecological rings
+        /// (Juvenile LV14, Adolescent LV28, Adult LV48 double, Overload LV68 double), outside settlements on dry land.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#地球大廳.
+        /// Pre: config valid; plan and layout non-null; wildPool non-null and non-empty (no null entries); isLand null or deterministic.
+        /// Post: returns 4 LobbyWildBossSpec entries (indices 0..3) in distinct regions outside settlements;
+        ///       IsDoubleBattle iff TierSize &gt;= PlanetSize.Planet; same inputs → same output.
+        /// Side effects: allocates; calls isLand if provided.
+        /// </remarks>
+        public static IReadOnlyList<LobbyWildBossSpec> BuildWildBosses(in PlanetConfig config, RunPlan plan, RunLayout layout,
+            IReadOnlyList<CreatureDef> wildPool, Func<float3, bool> isLand, ulong seed = LobbyPlanet.Seed)
+        {
+            Contract.Requires(config.IsValid, "config must be valid");
+            Contract.Requires(plan != null, "plan must not be null");
+            Contract.Requires(layout != null, "layout must not be null");
+            Contract.Requires(wildPool != null && wildPool.Count > 0, "wildPool must be non-empty");
+            for (int i = 0; i < wildPool.Count; i++)
+            {
+                Contract.Requires(wildPool[i] != null, "wildPool must not contain null");
+            }
+
+            var rng = new Pcg32(seed, 0x4C4F4242UL); // "LOBB"
+            float radius = config.Radius;
+            IReadOnlyList<RunRegion> regions = plan.Regions;
+            var clearance = new LayoutClearance(config, layout, 0f);
+
+            var townRegionSet = new HashSet<int>();
+            for (int i = 0; i < layout.Settlements.Count; i++)
+            {
+                townRegionSet.Add(layout.Settlements[i].Region);
+            }
+
+            var usedRegions = new HashSet<int>();
+            var specs = new LobbyWildBossSpec[WildBossRings.Length];
+            for (int tier = 0; tier < WildBossRings.Length; tier++)
+            {
+                WildBossRingDef ring = WildBossRings[tier];
+                int hubIdx = ring.HubSettlementIndex < layout.Settlements.Count
+                    ? ring.HubSettlementIndex
+                    : 0;
+                float3 hubCenter = layout.Settlements.Count > 0
+                    ? layout.Settlements[hubIdx].Center
+                    : regions[0].Center;
+
+                int chosenRegion = PickWildBossRegion(regions, hubCenter, townRegionSet, usedRegions);
+                usedRegions.Add(chosenRegion);
+
+                float3 spawnDir = FindWildBossSpot(regions[chosenRegion].Center, radius, clearance, isLand, ref rng);
+                PickBossCreatures(wildPool, ring.Stage, ring.TierSize >= PlanetSize.Planet, ref rng,
+                    out string creatureId, out string buddyCreatureId);
+
+                specs[tier] = new LobbyWildBossSpec(
+                    tier,
+                    chosenRegion,
+                    hubIdx,
+                    ring.TierSize,
+                    ring.Stage,
+                    ring.Overloaded,
+                    LobbyPlanet.BossLevelForSize(ring.TierSize),
+                    ring.TierSize >= PlanetSize.Planet,
+                    spawnDir,
+                    creatureId,
+                    buddyCreatureId);
+            }
+
+            return specs;
+        }
+
+        private static int PickWildBossRegion(IReadOnlyList<RunRegion> regions, float3 hubCenter,
+            HashSet<int> townRegions, HashSet<int> usedRegions)
+        {
+            int bestNonTown = -1;
+            float bestNonTownDot = -2f;
+            int bestAnyUnused = -1;
+            float bestAnyDot = -2f;
+
+            for (int r = 0; r < regions.Count; r++)
+            {
+                if (usedRegions.Contains(r))
+                {
+                    continue;
+                }
+
+                float d = math.dot(regions[r].Center, hubCenter);
+                if (!townRegions.Contains(r) && d > bestNonTownDot)
+                {
+                    bestNonTownDot = d;
+                    bestNonTown = r;
+                }
+
+                if (d > bestAnyDot)
+                {
+                    bestAnyDot = d;
+                    bestAnyUnused = r;
+                }
+            }
+
+            if (bestNonTown >= 0) return bestNonTown;
+            if (bestAnyUnused >= 0) return bestAnyUnused;
+            return 0;
+        }
+
+        private static float3 FindWildBossSpot(float3 regionCenter, float radius, LayoutClearance clearance,
+            Func<float3, bool> isLand, ref Pcg32 rng)
+        {
+            bool IsGood(float3 d) =>
+                (isLand == null || isLand(d)) && !clearance.IsInsideSettlement(d, 4f);
+
+            if (IsGood(regionCenter))
+            {
+                return regionCenter;
+            }
+
+            PlanetFrame frame = PlanetFrame.FromUp(regionCenter);
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                float distM = 20f + rng.NextFloat() * 140f;
+                float angle = rng.NextFloat() * 2f * math.PI;
+                float3 cand = math.normalize(regionCenter + (frame.East * math.cos(angle) + frame.North * math.sin(angle)) * (distM / radius));
+                if (IsGood(cand))
+                {
+                    return cand;
+                }
+            }
+
+            for (float distM = 20f; distM <= 300f; distM += 20f)
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = i * (2f * math.PI / 16f);
+                    float3 cand = math.normalize(regionCenter + (frame.East * math.cos(a) + frame.North * math.sin(a)) * (distM / radius));
+                    if (IsGood(cand))
+                    {
+                        return cand;
+                    }
+                }
+            }
+
+            return regionCenter;
+        }
+
+        private static void PickBossCreatures(IReadOnlyList<CreatureDef> wildPool, CreatureStage targetStage,
+            bool needBuddy, ref Pcg32 rng, out string creatureId, out string buddyCreatureId)
+        {
+            var candidates = new List<CreatureDef>();
+            for (int i = 0; i < wildPool.Count; i++)
+            {
+                if (wildPool[i].Stage == targetStage)
+                {
+                    candidates.Add(wildPool[i]);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                CreatureStage bestStage = CreatureStage.Juvenile;
+                for (int i = 0; i < wildPool.Count; i++)
+                {
+                    if (wildPool[i].Stage <= targetStage && wildPool[i].Stage > bestStage)
+                    {
+                        bestStage = wildPool[i].Stage;
+                    }
+                }
+
+                for (int i = 0; i < wildPool.Count; i++)
+                {
+                    if (wildPool[i].Stage == bestStage)
+                    {
+                        candidates.Add(wildPool[i]);
+                    }
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                candidates.AddRange(wildPool);
+            }
+
+            candidates.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            int firstIdx = (int)rng.NextUInt((uint)candidates.Count);
+            creatureId = candidates[firstIdx].Id;
+
+            if (!needBuddy)
+            {
+                buddyCreatureId = null;
+                return;
+            }
+
+            if (candidates.Count == 1)
+            {
+                buddyCreatureId = creatureId;
+                return;
+            }
+
+            int offset = 1 + (int)rng.NextUInt((uint)(candidates.Count - 1));
+            buddyCreatureId = candidates[(firstIdx + offset) % candidates.Count].Id;
+        }
+
         private static int NearestHubIndex(float3 dir, RunLayout layout, float3 fallback)
         {
             float3 hub3 = layout.Settlements.Count > 2 ? layout.Settlements[2].Center : fallback;

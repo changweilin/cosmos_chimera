@@ -438,6 +438,8 @@ namespace Cosmimera.Bootstrap.Demo
         internal bool HasTrialForTests => _trial != null;
 
         internal string TrialTerrainForTests => _trial?.Spec.Id;
+        internal DungeonBossMode TrialModeForTests => _trial.Progress.Mode;
+        internal int TrialRegularBossUnitForTests => _trial?.RegularBossUnitId ?? -1;
         internal TrialStep TrialStepForTests => _trial.Progress.Step;
         internal bool TrialInsideForTests => TrialInside;
         internal bool TrialTransitPendingForTests => _trial.TransitPending;
