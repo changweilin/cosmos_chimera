@@ -98,6 +98,16 @@
 <section>
 <h2>路人 NPC / 自然生物</h2>
 <div class="cards">
+<article id="Q-A23">
+  <header><a class="id" href="#Q-A23">Q-A23</a><span class="tag">P3-18</span><span class="tag">npc-world-races.md#uma-承載</span><span class="tag">ADR-0015</span></header>
+  <p><span class="label">問題</span>機械人（與骷髏）的「獨立 UMA 種族」要怎麼建？規格只寫「同骷髏另立 UMA 種族，機殼為剛性部件掛骨」，但骷髏種族本身也還沒做，沒有可照抄的流程。其他 46 族都是 forge MakeHuman 基底 FBX → <code>NpcUmaRaces.Build</code>；機殼與骨頭沒有皮膚，MakeHuman 的 shape key（體脂、臉型）用不上。服裝 slot 也還沒做，機器人／骷髏目前照常穿衣。<br>
+  A <b>借人類骨架、Unity 端組裝</b>：用人類男／女基底的骨架（骨名、比例同族共用動作與服裝），種族只有剛性部件，每塊 100 % 綁一根骨；部件由 <code>NpcMeshes</code> 程序化網格在建置時產生（ADR-0015 第 3 點的連續形狀保留），四種機殼各一組。骨骼 DNA（身高、四肢長、肩寬）照用，皮膚形變 DNA 不作用。不用 Blender。<br>
+  B <b>forge 建模</b>：在 Blender 以 MPFB <code>game_engine</code> 骨架為四種機殼 × 兩性別做 8 個基底 FBX（含粗細 shape key），照現有流程建種族。外形較精緻，但形狀離散成 4 型。<br>
+  C <b>延後</b>：機械人與骷髏維持程序化 <code>NpcMeshes</code>，等服裝 slot 與執行期配方接線完成再決定。</p>
+  <p><span class="label">附帶</span>機器人與骷髏要不要穿衣服（影響服裝 slot 是否要適配機殼）？</p>
+  <p><span class="label">影響項目</span><code>NpcUmaRaces.Build</code>、<code>tools/build-npc-races</code>、<code>NpcUmaCapture</code>（目前跳過骷髏、機械人）、<code>UmaRaceBaseTests</code>、forge <code>npc_bases.py</code>（B 才動）。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：骷髏可共用同一流程，形狀保持連續，不新增 Blender 工作）</p>
+</article>
 </div>
 </section>
 
@@ -120,6 +130,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+ 'Q-A23':[R('build','機械人／骷髏 UMA 種族建法',['A 借人類骨架、Unity 端組裝','B forge 建模 4 機殼×2 性別','C 延後，維持程序化']),R('clothes','機器人與骷髏穿衣服嗎',['穿（服裝 slot 要適配）','不穿','依職業／機殼而定（補充）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
