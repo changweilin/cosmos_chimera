@@ -1398,12 +1398,18 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void Flesh(Fig b, Fig glow, in NpcSpec spec, in Traits t, in Rig r, in Look look)
         {
-            Color skin = spec.Race == NpcRace.Skeleton ? look.Bone : look.Skin;
+            Color skin = spec.Race == NpcRace.Skeleton ? BoneTone(spec, look) : look.Skin;
             Color dark = Shade(skin, 0.86f);
             bool bones = spec.Race == NpcRace.Skeleton;
             float foot = r.LegR * 1.15f;
             for (int s = -1; s <= 1; s += 2)
             {
+                if (bones)
+                {
+                    BoneLimbs(b, spec, r, look, s, skin);
+                    continue;
+                }
+
                 float3 hip = s < 0 ? r.HipL : r.HipR, knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
                 b.Leg = s;
                 float3 thigh = math.lerp(hip, knee, 0.32f), calf = math.lerp(knee, ankle, 0.3f);
@@ -1411,10 +1417,6 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Tube(thigh, knee, r.ThighMidR, r.KneeRad, skin, dark, 7);
                 b.Tube(knee, calf, r.KneeRad, r.CalfR, dark, dark, 7);
                 b.Tube(calf, ankle, r.CalfR, r.AnkleRad, dark, skin, 7);
-                if (bones)
-                {
-                    b.Ball(knee, new float3(r.LegR * 1.5f), skin, 6, 4);
-                }
 
                 // Digitigrade races stand on a longer foot; everyone gets a wedge that reads as a shoe from above.
                 float len = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Avian || spec.Race == NpcRace.Lizardfolk ||
@@ -1432,26 +1434,17 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Tube(upper, elbow, r.UpperMidR, r.ElbowRad, skin, dark, 6);
                 b.Tube(elbow, fore, r.ElbowRad, r.ForeR, dark, dark, 6);
                 b.Tube(fore, hand, r.ForeR, r.WristR, dark, skin, 6);
-                Hand(b, spec, r, look, hand, fore, s, skin, (s < 0 ? r.Left : r.Right) == ArmPose.Hang);
+                // A crabfolk's pincers (CrabBody) close round the wrist; fingers inside them only spend the vertex budget.
+                if (spec.Race != NpcRace.Crabfolk)
+                {
+                    Hand(b, spec, r, look, hand, fore, s, skin, (s < 0 ? r.Left : r.Right) == ArmPose.Hang);
+                }
                 b.Ball(shoulder, new float3(r.ArmR * 1.3f), skin, 6, 4);
             }
 
             if (bones)
             {
-                // Spine, a rib basket of four hoops, and a pelvis: gaps are what make it read as a skeleton.
-                b.Tube(r.Hip, r.Neck, r.ArmR * 0.9f, r.ArmR * 0.8f, skin, skin, 6);
-                for (int i = 0; i < 4; i++)
-                {
-                    float3 c = math.lerp(r.Waist, r.Chest, 0.25f + 0.25f * i);
-                    float w = r.TrunkX * (0.75f + 0.08f * i);
-                    b.Loft(new[]
-                    {
-                        new Ring(c - new float3(0f, 0.012f * r.H, 0f), w, r.TrunkZ * 1.5f, dark),
-                        new Ring(c + new float3(0f, 0.012f * r.H, 0f), w, r.TrunkZ * 1.5f, skin),
-                    }, 8, true, true);
-                }
-
-                b.Ball(r.Hip, new float3(r.TrunkX * 0.8f, 0.035f * r.H, r.TrunkZ * 1.3f), skin, 7, 4);
+                Bones(b, spec, r, skin);
             }
             else
             {
@@ -1465,7 +1458,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }, 8, true, true);
             }
 
-            b.Tube(r.Chest, r.Head, r.NeckR, r.NeckR * 0.9f, dark, skin, 6);
+            if (!bones)
+            {
+                b.Tube(r.Chest, r.Head, r.NeckR, r.NeckR * 0.9f, dark, skin, 6);
+            }
+
             Mark(b, glow, true);
             // Wings and tails grow from the back: they ride the trunk, never the arm hanging beside them.
             Ride(b, glow, RideBody);
@@ -1902,7 +1899,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float3 c = r.Head;
             float hr = r.HeadR;
-            Color skin = spec.Race == NpcRace.Skeleton ? look.Bone : look.Skin;
+            Color skin = spec.Race == NpcRace.Skeleton ? BoneTone(spec, look) : look.Skin;
             var hv = HeadStream(spec, look, out Face f, out float ear, out Color eye);
             var hs = new HeadShape(f);
             // The skull, and below the face and eyes, are the UMA head's own (a beast's head slot carries skull, snout,
@@ -2220,18 +2217,18 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Skeleton:
                 {
                     bool open = hv.NextUInt(10) < 4;
-                    b.Ball(c + new float3(0f, open ? -0.67f : -0.55f, 0.25f) * hr, new float3(0.55f, 0.35f, 0.6f) * hr, Shade(skin, 0.92f), 7, 4);
+                    SkullFace(b, c, hr, f, skin, open);
                     for (int s = -1; s <= 1; s += 2)
                     {
                         b.Ball(c + new float3(s * 0.38f * hr, 0.05f * hr, 0.8f * hr), new float3(0.24f, 0.26f, 0.16f) * hr, Hex(0x1A1618), 6, 4);
                     }
 
-                    b.Ball(c + new float3(0f, -0.25f * hr, 0.9f * hr), new float3(0.1f, 0.14f, 0.08f) * hr, Hex(0x1A1618), 5, 3);
                     if (hv.NextUInt(10) < 4)
                     {
-                        float3 at = c + new float3(math.lerp(-0.4f, 0.4f, hv.NextFloat()), 0.75f, 0.45f) * hr;
-                        b.Slab(at, at + new float3(0.12f, -0.3f, 0.2f) * hr, 0.03f * hr, 0.03f * hr, Hex(0x3A3430));
+                        SkullCrack(b, c, hr, f, math.lerp(-0.4f, 0.4f, hv.NextFloat()));
                     }
+
+                    SkeletonHeadTrappings(b, glow, spec, r, look, c, hr, f);
 
                     eye = Color.Lerp(Pick(BoneGlow, ref hv), look.Glow, 0.25f);
                     eyes = hv.NextUInt(7) != 0;

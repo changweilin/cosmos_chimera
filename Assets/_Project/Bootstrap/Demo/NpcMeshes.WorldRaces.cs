@@ -545,39 +545,8 @@ namespace Cosmimera.Bootstrap.Demo
                     Ride(b, glow, RideFree);
                     break;
                 case NpcRace.Crabfolk:
-                {
-                    float wide = math.lerp(1f, 1.3f, pv.NextFloat());
-                    Color shell = Shade(look.Skin, 1.05f);
-                    Ride(b, glow, RideBody);
-                    b.Ball(back + new float3(0f, 0.04f * r.H, -0.02f * r.H), new float3(r.TrunkX * 1.15f * wide, 0.12f * r.H, r.TrunkZ * 0.9f), shell, 10, 5, 0f);
-                    if (pv.NextUInt(3) == 0)
-                    {
-                        for (int i = -1; i <= 1; i++)
-                        {
-                            float3 at = back + new float3(i * r.TrunkX * 0.5f, 0.1f * r.H, -r.TrunkZ * 0.6f);
-                            b.Tube(at, at + new float3(0f, 0.03f * r.H, -0.03f * r.H), 0.012f * r.H, 0.002f, shell, Shade(shell, 0.8f), 4);
-                        }
-                    }
-
-                    Ride(b, glow, RideFree);
-                    // One great pincer, on the right two times in three, the other hand a small one.
-                    int big = pv.NextUInt(3) == 0 ? -1 : 1;
-                    float size = math.lerp(0.8f, 1.2f, pv.NextFloat());
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        float3 hand = s < 0 ? r.HandL : r.HandR, elbow = s < 0 ? r.ElbowL : r.ElbowR;
-                        float3 along = math.normalizesafe(hand - elbow, new float3(0f, -1f, 0f));
-                        float k = (s == big ? 0.11f * size : 0.06f) * r.H;
-                        float3 palm = hand + along * (0.4f * k);
-                        b.Ball(palm, new float3(0.45f * k, 0.6f * k, 0.45f * k), shell, 7, 4);
-                        b.Lock(palm, palm + along * (0.6f * k) + new float3(0f, 0f, 0.2f * k), palm + along * (1.1f * k), palm + new float3(1f, 0f, 0f),
-                            0.28f * k, 0.28f * k, shell, Shade(shell, 0.7f), 4, 5);
-                        b.Lock(palm, palm + along * (0.5f * k) + new float3(0f, 0f, -0.25f * k), palm + along * (0.9f * k), palm + new float3(1f, 0f, 0f),
-                            0.2f * k, 0.2f * k, shell, Shade(shell, 0.7f), 4, 5);
-                    }
-
+                    CrabBody(b, glow, spec, r, look, ref pv);
                     break;
-                }
                 case NpcRace.Mantid:
                     // Folded forearm blades: the silhouette of a mantis without a second pair of arms.
                     for (int s = -1; s <= 1; s += 2)
@@ -591,6 +560,9 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case NpcRace.Automaton:
                     AutomatonBody(b, glow, spec, r, look, back);
+                    break;
+                case NpcRace.Skeleton:
+                    SkeletonTrappings(b, glow, spec, r, look);
                     break;
             }
         }
