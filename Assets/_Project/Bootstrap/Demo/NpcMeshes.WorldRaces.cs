@@ -590,7 +590,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     break;
                 case NpcRace.Automaton:
-                    AutomatonBody(b, glow, spec, r, back);
+                    AutomatonBody(b, glow, spec, r, look, back);
                     break;
             }
         }
@@ -599,7 +599,7 @@ namespace Cosmimera.Bootstrap.Demo
         // square: each of the six builds gets its own torso silhouette and one signature the others lack (brass barrel,
         // gear and key; industrial cab, pistons and stacks; sleek lit core and seams; scrap patches and loose wiring;
         // wooden slats, cog hatch and crank; stone blocks, rune line and moss).
-        private static void AutomatonBody(Fig b, Fig glow, in NpcSpec spec, in Rig r, float3 back)
+        private static void AutomatonBody(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 back)
         {
             var av = new Pcg32(Salt ^ spec.Seed, 0x41555442ul);
             int chassis = ChassisOf(spec);
@@ -836,6 +836,238 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 b.Leg = 0;
+            }
+
+            AutomatonTrappings(b, glow, spec, r, look, back, chassis);
+        }
+
+        // REQ: docs/design/npc-world-races.md#機械人 (user 2026-11-26: 細節加更多地區／時代等隨機抽樣特徵) — the chassis
+        // says how a machine was built; these say where it lives, when, and how long it has run. Own stream, drawn after
+        // the chassis body, so adding them shifted no earlier draw.
+        private static readonly int[] RustTones = { 0x8A4A26, 0x6A3A22, 0xA0603A };
+
+        private static void AutomatonTrappings(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 back, int chassis)
+        {
+            var tv = new Pcg32(Salt ^ spec.Seed, 0x54524150ul);
+            float zf = r.Chest.z + r.TrunkZ * (chassis == 0 ? 1.28f : 1.24f);
+            float zb = r.Chest.z - r.TrunkZ * (chassis == 1 || chassis == 5 ? 1.24f : 1.18f);
+            int side = tv.NextUInt(2) == 0 ? -1 : 1;
+            float3 shoulder = side < 0 ? r.ShoulderL : r.ShoulderR;
+            Color light = AutomatonLight(spec);
+
+            // Town colour (聚落文化色): a painted band round one upper arm, sometimes a stripe down the chest as well.
+            Ride(b, glow, RideFree);
+            if (tv.NextFloat() < 0.65f)
+            {
+                float3 elbow = side < 0 ? r.ElbowL : r.ElbowR;
+                b.Tube(math.lerp(shoulder, elbow, 0.35f), math.lerp(shoulder, elbow, 0.55f), r.UpperR * 1.28f, r.UpperMidR * 1.28f, look.Accent, look.Accent, 8);
+                if (tv.NextFloat() < 0.4f)
+                {
+                    Ride(b, glow, RideBody);
+                    float x = side * r.TrunkX * 0.5f;
+                    b.Slab(new float3(x, r.Waist.y + 0.03f * r.H, zf), new float3(x, r.Chest.y - 0.02f * r.H, zf), 0.02f * r.H, 0.006f * r.H, look.Accent);
+                    Ride(b, glow, RideFree);
+                }
+            }
+
+            // Region fitting (地區), as a townsperson wears the region's signature piece: seven in ten.
+            if (tv.NextFloat() < 0.7f)
+            {
+                switch (look.PieceRegion)
+                {
+                    case ArchRegion.Verdant:
+                    {
+                        // A vine grown up one leg and round the hip: it stood still long enough.
+                        float3 hip = side < 0 ? r.HipL : r.HipR, knee = side < 0 ? r.KneeL : r.KneeR, ankle = side < 0 ? r.AnkleL : r.AnkleR;
+                        Color vine = Hex(0x4A7A2E), leaf = Hex(0x6A9A3A);
+                        b.Leg = side;
+                        float3 prev = ankle + new float3(0f, 0.02f * r.H, 0f);
+                        for (int i = 1; i <= 6; i++)
+                        {
+                            float t = i / 6f;
+                            float a = t * math.PI * 3f;
+                            float3 axis = t < 0.5f ? math.lerp(ankle, knee, t * 2f) : math.lerp(knee, hip, t * 2f - 1f);
+                            float rad = (t < 0.5f ? r.CalfR : r.ThighR) * 1.35f;
+                            float3 at = axis + new float3(math.cos(a) * rad, 0f, math.sin(a) * rad);
+                            b.Tube(prev, at, 0.005f * r.H, 0.005f * r.H, vine, vine, 4);
+                            b.Panel(at, at + new float3(side * 0.03f * r.H, 0.012f * r.H, 0f), at + new float3(side * 0.015f * r.H, 0.03f * r.H, 0.01f * r.H), leaf);
+                            prev = at;
+                        }
+
+                        b.Leg = 0;
+                        break;
+                    }
+                    case ArchRegion.Lava:
+                    {
+                        // Heat vents across the back, glowing, and soot up both shins from walking on cinders.
+                        Ride(b, glow, RideBody);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float y = r.Chest.y - (0.03f + 0.035f * i) * r.H;
+                            glow.Slab(new float3(-r.TrunkX * 0.5f, y, zb), new float3(r.TrunkX * 0.5f, y, zb), 0.008f * r.H, 0.008f * r.H, Hex(0xFF7A30));
+                        }
+
+                        Ride(b, glow, RideFree);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
+                            b.Leg = s;
+                            b.Tube(math.lerp(knee, ankle, 0.55f), math.lerp(knee, ankle, 0.95f), r.CalfR * 1.5f, r.AnkleRad * 1.5f, Hex(0x2A2420), Hex(0x1A1614), 6);
+                            b.Leg = 0;
+                        }
+
+                        break;
+                    }
+                    case ArchRegion.Ice:
+                    {
+                        // A fur ruff round the neck against the cold, and rime on the shoulders.
+                        Ride(b, glow, RideBody);
+                        b.Hoop(r.Neck - new float3(0f, 0.015f * r.H, 0f), r.NeckR * 2.6f, r.NeckR * 1.1f, Hex(0xE8E4DA));
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
+                            b.Ball(sh + new float3(0f, r.ArmR * 1.2f, 0f), new float3(r.ArmR * 1.4f, r.ArmR * 0.3f, r.ArmR * 1.3f), Hex(0xE6F2FA), 6, 3, 0f);
+                        }
+
+                        Ride(b, glow, RideFree);
+                        break;
+                    }
+                    case ArchRegion.Storm:
+                    {
+                        // A lightning rod off the back of the head, earthed by a copper strap down the back.
+                        Ride(b, glow, RideHead);
+                        float3 foot = r.Head + new float3(-side * 0.5f, 0.3f, -0.7f) * r.HeadR;
+                        float3 tip = foot + new float3(0f, 0.12f * r.H, -0.01f * r.H);
+                        b.Tube(foot, tip, 0.006f * r.H, 0.003f * r.H, Hex(0xB87333), Hex(0xB87333), 4);
+                        glow.Ball(tip, new float3(0.01f * r.H), Hex(0xBFE8FF), 5, 3);
+                        Ride(b, glow, RideBody);
+                        b.Slab(new float3(-side * r.TrunkX * 0.3f, r.Chest.y + 0.02f * r.H, zb), new float3(-side * r.TrunkX * 0.3f, r.Hip.y, zb),
+                            0.014f * r.H, 0.004f * r.H, Hex(0xB87333));
+                        Ride(b, glow, RideFree);
+                        break;
+                    }
+                    case ArchRegion.Crystal:
+                    {
+                        // Crystals grown through the plating at one shoulder and the back, lit from within.
+                        Ride(b, glow, RideBody);
+                        Color shard = Hex(RegionGlow[(int)ArchRegion.Crystal]);
+                        int n = 2 + (int)tv.NextUInt(3);
+                        for (int i = 0; i < n; i++)
+                        {
+                            float3 at = i == 0 ? shoulder + new float3(0f, r.ArmR, 0f)
+                                : new float3((2f * tv.NextFloat() - 1f) * r.TrunkX * 0.7f, math.lerp(r.Waist.y, r.Chest.y, tv.NextFloat()), zb);
+                            float3 grow = (i == 0 ? new float3(side * 0.3f, 1f, 0f) : new float3(0f, 0.4f, -1f)) * (0.08f + 0.06f * tv.NextFloat()) * r.H;
+                            float w = 0.02f * r.H;
+                            glow.Panel(at + new float3(-w, 0f, 0f), at + new float3(w, 0f, 0f), at + grow, shard);
+                            glow.Panel(at + new float3(0f, 0f, -w), at + new float3(0f, 0f, w), at + grow, Shade(shard, 0.85f));
+                        }
+
+                        Ride(b, glow, RideFree);
+                        break;
+                    }
+                    default:
+                    {
+                        // Twilight: a paper lantern hung from the hip for the long dusk.
+                        float3 hip = side < 0 ? r.HipL : r.HipR;
+                        float3 hook = hip + new float3(side * r.TrunkX * 0.4f, 0f, r.TrunkZ * 0.6f);
+                        float3 lamp = hook - new float3(0f, 0.08f * r.H, 0f);
+                        b.Tube(hook, lamp, 0.002f * r.H, 0.002f * r.H, Hex(0x2A2020), Hex(0x2A2020), 3);
+                        glow.Ball(lamp - new float3(0f, 0.03f * r.H, 0f), new float3(0.025f * r.H, 0.035f * r.H, 0.025f * r.H), Hex(RegionGlow[(int)ArchRegion.Twilight]), 8, 5);
+                        b.Hoop(lamp, 0.018f * r.H, 0.003f * r.H, Hex(0x7A1E28));
+                        b.Hoop(lamp - new float3(0f, 0.06f * r.H, 0f), 0.018f * r.H, 0.003f * r.H, Hex(0x7A1E28));
+                        break;
+                    }
+                }
+            }
+
+            // Era fitting (時代): what the town's own age bolts on, whatever the chassis. One in two.
+            if (tv.NextFloat() < 0.5f)
+            {
+                Ride(b, glow, RideBody);
+                float3 chest = new float3(-side * r.TrunkX * 0.45f, r.Chest.y - 0.03f * r.H, zf);
+                switch (spec.Era)
+                {
+                    case ArchEra.Primal:
+                        // A charm string of bone beads across the chest.
+                        for (int i = 0; i < 7; i++)
+                        {
+                            float t = i / 6f;
+                            float3 at = new float3(math.lerp(-r.TrunkX * 0.7f, r.TrunkX * 0.7f, t), r.Chest.y + 0.01f * r.H - math.sin(t * math.PI) * 0.06f * r.H, zf);
+                            b.Ball(at, new float3((i == 3 ? 0.014f : 0.008f) * r.H), look.Bone, 5, 3);
+                        }
+
+                        break;
+                    case ArchEra.Agrarian:
+                        // A cow bell at the throat, so the field hands hear it coming.
+                        b.Tube(new float3(0f, r.Chest.y + 0.02f * r.H, zf), new float3(0f, r.Chest.y - 0.02f * r.H, zf + 0.01f * r.H), 0.012f * r.H, 0.022f * r.H,
+                            Hex(0xB8862A), Hex(0x8A6220), 6);
+                        break;
+                    case ArchEra.Mercantile:
+                        // A guild licence plate riveted over the heart.
+                        b.Slab(chest - new float3(0.025f * r.H, 0f, 0f), chest + new float3(0.025f * r.H, 0f, 0f), 0.035f * r.H, 0.006f * r.H, Hex(0xC8A040));
+                        break;
+                    case ArchEra.Industrial:
+                        // A serial plate and hazard paint on one knee.
+                        b.Slab(chest - new float3(0.03f * r.H, 0f, 0f), chest + new float3(0.03f * r.H, 0f, 0f), 0.018f * r.H, 0.006f * r.H, Hex(0xD8D8D0));
+                        Ride(b, glow, RideFree);
+                        b.Leg = side;
+                        b.Ball(side < 0 ? r.KneeL : r.KneeR, new float3(r.KneeRad * 1.45f, r.KneeRad * 0.6f, r.KneeRad * 1.45f), Hex(0xE0B030), 8, 3);
+                        b.Leg = 0;
+                        break;
+                    case ArchEra.Steampunk:
+                    {
+                        // A pressure gauge on the chest, needle set by the stream, and a valve wheel on one shoulder.
+                        b.Ball(chest, new float3(0.022f * r.H, 0.022f * r.H, 0.008f * r.H), Hex(0xB8862A), 10, 3);
+                        b.Ball(chest + new float3(0f, 0f, 0.005f * r.H), new float3(0.018f * r.H, 0.018f * r.H, 0.006f * r.H), Hex(0xF0E8D0), 10, 3);
+                        float a = math.lerp(0.3f, 2.8f, tv.NextFloat());
+                        b.Slab(chest + new float3(0f, 0f, 0.011f * r.H), chest + new float3(math.cos(a), math.sin(a), 0f) * 0.015f * r.H + new float3(0f, 0f, 0.011f * r.H),
+                            0.003f * r.H, 0.002f * r.H, Hex(0xB83A2A));
+                        b.Hoop(shoulder + new float3(0f, r.ArmR * 1.4f, 0f), r.ArmR * 0.8f, r.ArmR * 0.15f, Hex(0xB83A2A));
+                        break;
+                    }
+                    case ArchEra.Future:
+                        // A floating sensor ring above the head.
+                        Ride(b, glow, RideHead);
+                        glow.Hoop(r.Head + new float3(0f, 1.35f, 0f) * r.HeadR, 0.7f * r.HeadR, 0.04f * r.HeadR, light);
+                        break;
+                    case ArchEra.Wasteland:
+                        // Scavenged spikes bolted along one shoulder.
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float3 at = shoulder + new float3(side * r.ArmR * (0.6f * i - 0.4f), r.ArmR * 1.1f, (i - 1) * r.ArmR * 0.6f);
+                            b.Tube(at, at + new float3(side * 0.01f * r.H, 0.05f * r.H, 0f), r.ArmR * 0.3f, 0.001f, Hex(0x5A5A58), Hex(0x8A8A86), 4);
+                        }
+
+                        break;
+                    default:
+                        // Ancient: worn glyph bands, the colour gone to the stone's own.
+                        b.Hoop(math.lerp(r.Waist, r.Chest, 0.15f), r.TrunkX * 1.12f, 0.006f * r.H, Shade(Hex(ChassisTones[chassis][1]), 0.9f), r.TrunkZ * 1.26f);
+                        break;
+                }
+
+                Ride(b, glow, RideFree);
+            }
+
+            // Years in service (出廠年數) and upkeep: rust or lichen patches, and past repairs that never matched.
+            Ride(b, glow, RideBody);
+            int patches = (int)math.round(spec.Age01 * 3f + (1f - spec.Health01) * 3f + tv.NextFloat());
+            Color worn = chassis == 4 ? Hex(0x5A4A2E) : chassis == 5 ? Hex(0x5A7A3A) : Pick(RustTones, ref tv);
+            for (int i = 0; i < patches; i++)
+            {
+                bool front = tv.NextUInt(2) == 0;
+                float3 at = new float3((2f * tv.NextFloat() - 1f) * r.TrunkX * 0.8f, math.lerp(r.Hip.y + 0.03f * r.H, r.Chest.y, tv.NextFloat()), front ? zf : zb);
+                float w = (0.012f + 0.02f * tv.NextFloat()) * r.H;
+                b.Ball(at, new float3(w, w * 0.7f, 0.004f * r.H), worn, 5, 2);
+            }
+
+            Ride(b, glow, RideFree);
+            if (spec.Health01 < 0.5f && tv.NextFloat() < 0.6f)
+            {
+                // One forearm replaced from another make of machine.
+                int other = (chassis + 1 + (int)tv.NextUInt(ChassisCount - 1)) % ChassisCount;
+                int arm = tv.NextUInt(2) == 0 ? -1 : 1;
+                float3 elbow = arm < 0 ? r.ElbowL : r.ElbowR, hand = arm < 0 ? r.HandL : r.HandR;
+                b.Tube(math.lerp(elbow, hand, 0.15f), math.lerp(elbow, hand, 0.82f), r.ForeR * 1.55f, r.WristR * 1.55f, Hex(ChassisTones[other][0]), Hex(ChassisTones[other][1]), 6);
             }
         }
     }
