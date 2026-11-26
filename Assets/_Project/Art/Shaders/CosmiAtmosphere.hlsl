@@ -246,10 +246,14 @@ float CosmiCaustics(float3 positionWS, float3 normalWS)
 
     float3 up = rel / max(r, 1e-4);
     float t = _Time.y;
-    float3 q = positionWS * 0.7;
+    // P1-13: the web rides the wind sea. It drifts down the longest swell by the CPU's foam drift (continuous through
+    // a wind shift, so it never jumps), and a rough sea scatters the focus into wider, fainter lines. With no sea
+    // driven (direction and wind 0) this is the P3-23 web unchanged.
+    float rough = saturate(_CosmiSea.x);
+    float3 q = positionWS * 0.7 - _CosmiWaveDir[0].xyz * (_CosmiWaveAnchor.w * 0.7);
     float a = CosmiNoise(q + float3(t * 0.35, 0.0, t * 0.27));
     float b = CosmiNoise(q * 1.31 + float3(5.0, -t * 0.3, t * 0.21));
-    float web = smoothstep(0.88, 0.94, 1.0 - abs(a - b) * 3.0);
+    float web = smoothstep(0.88 - 0.08 * rough, 0.94, 1.0 - abs(a - b) * 3.0) * (1.0 - 0.45 * rough);
     float reach = exp(min(altitude, 0.0) * 0.09) * smoothstep(0.05, -0.15, altitude);
     return web * reach * saturate(dot(normalWS, up) + 0.2) * _CosmiSunColor.a;
 }
@@ -261,7 +265,7 @@ half3 CosmiToonLit(half3 albedo, float3 normalWS, float3 positionWS, half3 light
     float ramp = CosmiRamp(saturate(dot(normalWS, lightDir)) * shadow * cloudLight, bands);
     half3 shade = lerp(shadowTint * 0.6, shadowTint * 0.8 + _CosmiSkyZenith.rgb * 0.08, _CosmiSkyHorizon.a);
     return albedo * lerp(shade, lightColor, ramp) + albedo * ambient * 0.25
-        + lightColor * (CosmiCaustics(positionWS, normalWS) * 0.55 * shadow);
+        + lightColor * (CosmiCaustics(positionWS, normalWS) * 0.55 * shadow * cloudLight); // focused sun only: none under cloud shadow
 }
 
 // Diffuse cel lighting. `shadowTint` is the colour of unlit surfaces; it is pulled toward the zenith colour so

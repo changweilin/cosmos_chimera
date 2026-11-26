@@ -2,6 +2,8 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Planet;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -20,6 +22,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const int Sectors = 96;
         // Ring spacing grows e⁵ ≈ 150× from the centre to the rim: ~3 m rings underfoot, coarse ones in the fog.
         private const float RingGrowth = 5f;
+        private static readonly int RefractId = Shader.PropertyToID("_CosmiRefract");
 
         private GameObject _root;
         private Mesh _mesh;
@@ -49,6 +52,46 @@ namespace Cosmimera.Bootstrap.Demo
             r.sharedMaterial = material;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+        }
+
+        /// <summary>Whether ToonWater can refract for this camera (P1-13): it gets both the depth and the opaque texture.</summary>
+        /// <remarks>
+        /// Pre: camera non-null. Post: false without a URP asset; otherwise the camera's own overrides, falling back to
+        ///      the asset's (the Steam Deck asset has neither, so the Deck draws the unbent translucent sheet).
+        /// Side effects: none (does not add a UniversalAdditionalCameraData).
+        /// </remarks>
+        public static bool CanRefract(Camera camera)
+        {
+            Contract.Requires(camera != null, "camera required");
+            UniversalRenderPipelineAsset asset = UniversalRenderPipeline.asset;
+            if (asset == null)
+            {
+                return false;
+            }
+
+            if (camera.TryGetComponent(out UniversalAdditionalCameraData data))
+            {
+                return data.requiresDepthTexture && data.requiresColorTexture;
+            }
+
+            return asset.supportsCameraDepthTexture && asset.supportsCameraOpaqueTexture;
+        }
+
+        private void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+        }
+
+        private void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
+            Shader.SetGlobalFloat(RefractId, 0f);
+        }
+
+        // Per camera, not per frame: the scene view, a capture camera and the game camera may differ in textures.
+        private static void OnBeginCamera(ScriptableRenderContext context, Camera camera)
+        {
+            Shader.SetGlobalFloat(RefractId, CanRefract(camera) ? 1f : 0f);
         }
 
         private void OnDestroy()

@@ -53,7 +53,13 @@ Shader "Cosmimera/ToonWater"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "CosmiBiome.hlsl"
+
+            // P1-13: 1 while the camera being drawn has both the depth and the opaque texture (WaterSurface sets it per
+            // camera). A shader cannot tell an unbound _CameraOpaqueTexture from a real one, and the stale copy of the
+            // previous camera would refract the wrong picture, so the switch comes from the CPU.
+            float _CosmiRefract;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; }; // uv = (distance m, bearing rad)
             struct Varyings
@@ -216,7 +222,28 @@ Shader "Cosmimera/ToonWater"
                 // Shallows let the bottom show through, so a beach shelves into the sea instead of meeting a sheet.
                 float clear = lerp(0.45, 1.0, saturate(depth / 1.5));
                 float alpha = lerp(_WaterTint.a * clear, 1.0, saturate(fresnel + _WaterGlow + foam));
-                return half4(CosmiAtmosphere(col, i.positionWS, i.fog, light.direction), alpha);
+                half3 surface = CosmiAtmosphere(col, i.positionWS, i.fog, light.direction);
+
+                // REQ: vision.md#美術投資 第 3 項 折射 — the bed seen through the swells sways with them. The opaque copy is
+                // fetched at a pixel shifted by the surface's tilt, by as much as the water is deep (none at the
+                // waterline, so the shore never tears), then blended exactly as the hardware blend would have. Without
+                // the textures (Steam Deck asset) the plain blend below draws the same sheet unbent.
+                if (_CosmiRefract > 0.5 && _WaterGlow < 0.001 && alongView > 0.0)
+                {
+                    float3 tiltVS = mul((float3x3)UNITY_MATRIX_V, n - up * dot(n, up));
+                    // ~4x the physical shift (n = 1.33 bends a 0.2 tilt by ~0.05 rad): true to scale, the sway was
+                    // lost in the caustic web at 1 m. Capped at 3 m so deep water does not smear.
+                    float bendM = min(depth, 3.0);
+                    float2 shift = float2(tiltVS.x * UNITY_MATRIX_P._m00, tiltVS.y * UNITY_MATRIX_P._m11)
+                        * (0.5 * bendM / max(surfaceEye, 0.5));
+                    float2 bent = screen + shift;
+                    // Something nearer than the surface at the shifted pixel (a rock above the water, the player) must
+                    // not be dragged in under the sea: keep the straight view there.
+                    bent = LinearEyeDepth(SampleSceneDepth(bent), _ZBufferParams) > surfaceEye ? bent : screen;
+                    return half4(lerp(SampleSceneColor(bent), surface, alpha), 1.0);
+                }
+
+                return half4(surface, alpha);
             }
             ENDHLSL
         }

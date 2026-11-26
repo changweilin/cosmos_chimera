@@ -4,12 +4,16 @@ using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Planet;
 using NUnit.Framework;
 using Unity.Mathematics;
+using Cosmimera.Core.Contracts;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 
 namespace Cosmimera.Bootstrap.Tests
 {
-    // Visual proof for planet-world.md#海浪: the same beach and sea cliff under a calm breeze and under a gale.
+    // Visual proof for planet-world.md#海浪: the same beach and sea cliff under a calm breeze and under a gale; and for
+    // vision.md#美術投資 第 3 項: refraction and caustics over shallows, shore and deep water, per planet water colour,
+    // and with / without the depth and opaque textures (the Steam Deck path).
     public sealed class SeaCaptureTests
     {
         private const float Radius = 8000f;
@@ -24,17 +28,34 @@ namespace Cosmimera.Bootstrap.Tests
             Shader.SetGlobalVector("_CosmiPlanet", Vector4.zero);
             Shader.SetGlobalColor("_CosmiSkyHorizon", Color.clear);
             Shader.SetGlobalColor("_CosmiSkyZenith", Color.clear);
+            Shader.SetGlobalColor("_CosmiSunColor", Color.clear);
+            Shader.SetGlobalVector("_CosmiUnderwater", Vector4.zero);
         }
 
-        // Beach rising toward −x out of a sea at +x, and a sea cliff wall along z ≈ 25.
-        private static float Ground(float3 local)
+        [Test]
+        public void Refraction_needs_both_the_depth_and_the_opaque_texture()
         {
-            if (local.z > 22f && local.z < 28f && local.x < 16f) return 6f;
-            return -0.12f - local.x * 0.08f;
+            var camera = new GameObject("refract-camera").AddComponent<Camera>();
+            _owned.Add(camera.gameObject);
+            var data = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            data.requiresDepthOption = CameraOverrideOption.On;
+            data.requiresColorOption = CameraOverrideOption.On;
+            Assert.That(WaterSurface.CanRefract(camera), Is.True);
+            data.requiresColorOption = CameraOverrideOption.Off;
+            Assert.That(WaterSurface.CanRefract(camera), Is.False, "no opaque copy: nothing to bend");
+            data.requiresColorOption = CameraOverrideOption.On;
+            data.requiresDepthOption = CameraOverrideOption.Off;
+            Assert.That(WaterSurface.CanRefract(camera), Is.False, "no depth (Steam Deck): no water thickness to bend by");
+        }
+
+        [Test]
+        public void Refraction_check_rejects_a_missing_camera()
+        {
+            Assert.Throws<ContractException>(() => WaterSurface.CanRefract(null));
         }
 
         [UnityTest]
-        public IEnumerator Capture_calm_and_gale_seas()
+        public IEnumerator Capture_refraction_and_caustics()
         {
             if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
             {
@@ -42,6 +63,93 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             var planet = new PlanetConfig(Radius, new float3(0f, -Radius, 0f));
+            GameObject stage = BuildStage(out Camera camera);
+            // A drop-off past the beach's end (x = 60, 4.9 m deep) to a shelf 14 m down: deep water and its edge.
+            Material bed = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"), new Color(0.7f, 0.66f, 0.52f), Color.white, 0f, 0f, 0f, 0f);
+            _owned.Add(bed);
+            GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            shelf.transform.SetParent(stage.transform, false);
+            shelf.transform.position = new Vector3(160f, -15f, 0f);
+            shelf.transform.localScale = new Vector3(200f, 2f, 200f);
+            shelf.GetComponent<Renderer>().sharedMaterial = bed;
+            var water = stage.AddComponent<WaterSurface>();
+            water.Configure(planet, PlanetLook.WaterMaterial(Shader.Find("Cosmimera/ToonWater"), "verdant_planet", planet, 30f), 400f);
+            _owned.Add(water.Root);
+            Renderer waterRenderer = water.Root.GetComponent<Renderer>();
+            Material verdant = waterRenderer.sharedMaterial;
+            var sea = new SeaWaves();
+            var spray = new SeaSprayView(stage.transform);
+            UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
+            float3 player = new float3(-4f, 0f, 0f);
+            float3 downwind = math.normalize(new float3(-1f, 0f, 0.35f));
+            float3 up = planet.ToDirection(player);
+            System.Func<float3, float> ground = d => Ground(planet.ToWorld(d, 0f));
+            string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
+            var shots = new[]
+            {
+                ("shallows", new Vector3(3f, 2.6f, -6f), new Vector3(15f, -1.2f, 4f)),
+                ("shore", new Vector3(-12f, 3.2f, -6f), new Vector3(3f, -0.2f, 3f)),
+                ("deep", new Vector3(48f, 7f, -12f), new Vector3(68f, -4f, 6f)),
+            };
+            // "" = PC asset; -norefract = depth but no opaque copy (PC before P1-13); -nodepth = the Steam Deck asset.
+            var modes = new[]
+            {
+                ("", CameraOverrideOption.On, CameraOverrideOption.On),
+                ("-norefract", CameraOverrideOption.On, CameraOverrideOption.Off),
+                ("-nodepth", CameraOverrideOption.Off, CameraOverrideOption.Off),
+            };
+            try
+            {
+                yield return Run(sea, spray, planet, player, up, downwind, ground, 0.3f, 0f, 40);
+                foreach ((string suffix, CameraOverrideOption depth, CameraOverrideOption color) in modes)
+                {
+                    data.requiresDepthOption = depth;
+                    data.requiresColorOption = color;
+                    foreach ((string name, Vector3 at, Vector3 look) in shots)
+                    {
+                        camera.transform.position = at;
+                        camera.transform.LookAt(look);
+                        ShootLit(camera, System.IO.Path.Combine(dir, "sea-" + name + suffix + ".png"));
+                    }
+                }
+
+                data.requiresDepthOption = CameraOverrideOption.On;
+                data.requiresColorOption = CameraOverrideOption.On;
+                camera.transform.position = shots[0].Item2;
+                camera.transform.LookAt(shots[0].Item3);
+                foreach (string id in new[] { "verdant_planet", "ice_crystal_planet", "storm_planet", "mineral_planet", "twilight_planet" })
+                {
+                    Material m = PlanetLook.WaterMaterial(Shader.Find("Cosmimera/ToonWater"), id, planet, 30f);
+                    _owned.Add(m);
+                    waterRenderer.sharedMaterial = m;
+                    ShootLit(camera, System.IO.Path.Combine(dir, "sea-water-" + id.Replace("_planet", "") + ".png"));
+                }
+
+                // Gale over the same shallows: the caustic web widens and dims, the bed sways harder.
+                waterRenderer.sharedMaterial = verdant;
+                yield return Run(sea, spray, planet, player, up, downwind, ground, 0.92f, 0.6f, 60);
+                ShootLit(camera, System.IO.Path.Combine(dir, "sea-shallows-gale.png"));
+            }
+            finally
+            {
+                waterRenderer.sharedMaterial = verdant; // WaterSurface destroys the material it was configured with
+                spray.Dispose();
+            }
+        }
+
+        // Pinned right before each shot: a run left alive by an earlier failing test keeps rewriting these globals
+        // every frame (its own sea radius, its own time of day) and can switch the caustics off.
+        private static void ShootLit(Camera camera, string path)
+        {
+            Shader.SetGlobalVector("_CosmiPlanet", new Vector4(0f, -Radius, 0f, Radius));
+            Shader.SetGlobalVector("_CosmiUnderwater", new Vector4(0f, 0f, Radius + PlanetLook.SeaLevelM, 0f));
+            Shader.SetGlobalColor("_CosmiSunColor", new Color(1f, 0.96f, 0.88f, 1f));
+            Shader.SetGlobalVector("_CosmiCloud", Vector4.zero);
+            ScatterFieldTests.Shoot(camera, path);
+        }
+
+        private GameObject BuildStage(out Camera camera)
+        {
             var stage = new GameObject("sea-stage");
             _owned.Add(stage);
             Material sand = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"), new Color(0.86f, 0.8f, 0.6f), Color.white, 0f, 0f, 0f, 0f);
@@ -70,17 +178,37 @@ namespace Cosmimera.Bootstrap.Tests
             Shader.SetGlobalColor("_CosmiSkyHorizon", new Color(0.72f, 0.84f, 0.93f, 1f));
             Shader.SetGlobalColor("_CosmiSkyZenith", new Color(0.25f, 0.45f, 0.8f, 1f));
 
-            var water = stage.AddComponent<WaterSurface>();
-            water.Configure(planet, PlanetLook.WaterMaterial(Shader.Find("Cosmimera/ToonWater"), "verdant_planet", planet, 30f), 400f);
-            _owned.Add(water.Root);
-            var sea = new SeaWaves();
-            var spray = new SeaSprayView(stage.transform);
-            var camera = new GameObject("camera").AddComponent<Camera>();
+            camera = new GameObject("camera").AddComponent<Camera>();
             camera.transform.SetParent(stage.transform, false);
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.72f, 0.84f, 0.93f);
             camera.fieldOfView = 55f;
             camera.farClipPlane = 1000f;
+            return stage;
+        }
+
+        // Beach rising toward −x out of a sea at +x, and a sea cliff wall along z ≈ 25.
+        private static float Ground(float3 local)
+        {
+            if (local.z > 22f && local.z < 28f && local.x < 16f) return 6f;
+            return -0.12f - local.x * 0.08f;
+        }
+
+        [UnityTest]
+        public IEnumerator Capture_calm_and_gale_seas()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+            {
+                Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
+            }
+
+            var planet = new PlanetConfig(Radius, new float3(0f, -Radius, 0f));
+            GameObject stage = BuildStage(out Camera camera);
+            var water = stage.AddComponent<WaterSurface>();
+            water.Configure(planet, PlanetLook.WaterMaterial(Shader.Find("Cosmimera/ToonWater"), "verdant_planet", planet, 30f), 400f);
+            _owned.Add(water.Root);
+            var sea = new SeaWaves();
+            var spray = new SeaSprayView(stage.transform);
             camera.transform.position = new Vector3(-16f, 8f, -14f);
             camera.transform.LookAt(new Vector3(14f, 0f, 12f));
             float3 player = new float3(-8f, 0f, -2f);
