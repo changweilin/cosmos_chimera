@@ -71,11 +71,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>
         /// Draws the carried objects. Returns true when one is held in the right hand; <paramref name="shouldered"/> is
-        /// true when a vessel rides the right shoulder. Trade then skips its own prop in that place.
+        /// true when a vessel rides the right shoulder, <paramref name="backed"/> when a backpack is worn. Trade then
+        /// skips its own prop in that place.
         /// </summary>
-        private static bool Carry(Fig b, Fig glow, in NpcSpec spec, in Rig r, ObjectKitTable kit, out bool shouldered)
+        private static bool Carry(Fig b, Fig glow, in NpcSpec spec, in Rig r, ObjectKitTable kit, int maxCarried, out bool shouldered,
+            out bool backed)
         {
             shouldered = false;
+            backed = false;
             List<ObjectFunction> carried = CarriedObjects(spec, kit);
             if (carried.Count == 0) return false;
 
@@ -87,7 +90,7 @@ namespace Cosmimera.Bootstrap.Demo
             var col = new List<Color>();
             var body = new List<int>();
             var lit = new List<int>();
-            for (int i = 0; i < carried.Count; i++)
+            for (int i = 0; i < carried.Count && i < maxCarried; i++)
             {
                 ObjectLookSpec look = CarriedLook(spec, carried[i]);
                 if (!ObjectMeshes.CanBuild(look, kit)) continue;
@@ -101,13 +104,21 @@ namespace Cosmimera.Bootstrap.Demo
                 height *= kitScale;
 
                 ObjectFamily family = ObjectCatalog.Get(carried[i]).Family;
-                bool hafted = family == ObjectFamily.Hafted;
+                // A banner is a pole first: it stands through the hand or is slung like a long tool, never hip-hung.
+                bool hafted = family == ObjectFamily.Hafted || carried[i] == ObjectFunction.Banner;
                 // Kits face −Z; residents face +Z.
                 Quaternion turn = Quaternion.Euler(0f, 180f, 0f);
                 float3 at;
                 Quaternion rot;
                 float scale = kitScale;
-                if (family == ObjectFamily.Vessel && !shouldered)
+                if (carried[i] == ObjectFunction.Backpack)
+                {
+                    // The kit hangs from its haul loop with the bag behind the straps: hook it under the nape.
+                    backed = true;
+                    at = r.Chest + new float3(0f, 0.12f * h, -r.TrunkZ * 1.15f);
+                    rot = turn;
+                }
+                else if (family == ObjectFamily.Vessel && !shouldered)
                 {
                     // Boxes and casks ride the shoulder like the porter's load they replace; never on the hip, where a
                     // stall-sized crate would stand in front of the legs.

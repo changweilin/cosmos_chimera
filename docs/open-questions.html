@@ -104,6 +104,12 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
+<article id="Q-A25">
+  <header><a class="id" href="#Q-A25">Q-A25</a><span class="tag">P1-19</span><span class="tag">everyday-objects.md#抽樣</span></header>
+  <p><span class="label">問題</span>器物的發光亮度依「分組 × 形制時代」：燈具恆亮；機械／3C／學術／載具只有未來、遠古（1）、蒸汽（0.5）、廢土（0.3）會亮；其他分組（家具、炊具、文件…）恆為 0。第三批交付的鍛爐、窯、蒸餾器在原始～工業時代的爐火，以及炊具分組的爐灶（任何時代），因此只有橘色、不發光；家具的未來／遠古發光部件（全息桌面、符文槽）與工業霓虹招牌也不亮。</p>
+  <p><span class="label">影響項目</span><code>ObjectLooks.Sample</code> 的 Glow 規則（改動需升 <code>GeneratorVersion</code> 與快照 <code>object-looks-v1</code>）、聚落與地城夜景。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：火與爐火視為光源，跟燈具一樣恆亮；其他維持分組規則）</p>
+</article>
 
 </div>
 </section>
@@ -120,6 +126,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-A25':[R('glow','器物發光規則',['A 爐火恆亮，其他照分組','B 爐火恆亮，家具的未來／遠古部件也依形制時代發光','C 維持現狀（只靠顏色）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

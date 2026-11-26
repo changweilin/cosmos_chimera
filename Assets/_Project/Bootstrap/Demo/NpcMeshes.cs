@@ -314,6 +314,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float MaxReachM = 2.6f;
 
+        /// <summary>Vertices a resident mesh stays under by dropping carried objects (a crowd must stay cheap).</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const int VertexBudget = 30000;
+
         private const ulong Salt = 0x4E50C3A11ul;
         // Rounded limbs shade smooth across their 6–8 sides (≥ 0.62 between neighbours); box edges stay hard.
         private const float FacetCos = 0.5f;
@@ -576,7 +580,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// Pre: main thread.
         /// Post: a new mesh with normals and colours and exactly <see cref="SubMeshCount"/> sub-meshes; the same spec
         ///       always gives the same vertices; nothing reaches below the origin, above HeightM + 1.4 m (hats, horns,
-        ///       halos, carried poles) or farther than <see cref="MaxReachM"/> from the vertical axis.
+        ///       halos, carried poles) or farther than <see cref="MaxReachM"/> from the vertical axis; carried objects
+        ///       are dropped, last first, while the mesh would reach <see cref="VertexBudget"/> vertices.
         /// Side effects: allocates a Mesh the caller owns (and must destroy).
         /// </remarks>
         public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);
@@ -592,6 +597,30 @@ namespace Cosmimera.Bootstrap.Demo
         internal static Mesh BuildParts(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, true, out rig);
 
         private static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, bool partsOnly, out Rig posed)
+        {
+            // REQ: Q-A24 A (everyday-objects.md#範圍) — over budget, carried objects go (last first), not the budget.
+            // Rebuilding is exact (facet splitting decides the count) and rare; the stride is made only for the kept mesh.
+            int carried = CarriedObjects(spec, ObjectKitTable.Shared).Count;
+            Mesh mesh = BuildFigures(spec, partsOnly, carried, out posed);
+            while (mesh.vertexCount >= VertexBudget && carried > 0)
+            {
+                carried--;
+                CreatureGearAttachments.DestroyObject(mesh);
+                mesh = BuildFigures(spec, partsOnly, carried, out posed);
+            }
+
+            stride = root == null ? null : new ResidentStride(root, mesh, posed.HipL, posed.HipR, posed.KneeL, posed.KneeR, posed.AnkleL, posed.AnkleR, spec);
+            // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader; a parts
+            // mesh keeps it as the rider tag its consumer reads.
+            if (!partsOnly)
+            {
+                mesh.SetUVs(1, Array.Empty<Vector2>());
+            }
+
+            return mesh;
+        }
+
+        private static Mesh BuildFigures(in NpcSpec spec, bool partsOnly, int maxCarried, out Rig posed)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
@@ -612,7 +641,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Ride(body, glow, RideFree);
-            Trade(body, glow, spec, rig, look);
+            Trade(body, glow, spec, rig, look, maxCarried);
             Ailments(body, spec, rig, look, ref rng);
 
             float top = HeightM(spec) + 1.4f;
@@ -627,16 +656,7 @@ namespace Cosmimera.Bootstrap.Demo
             var data = new SceneryMeshes.MeshData(SubMeshCount);
             data.EmitFaceted(body.Part, BodySubMesh, FacetCos, null);
             data.EmitFaceted(glow.Part, GlowSubMesh, FacetCos, null);
-            Mesh mesh = data.ToMesh("Npc_" + spec.Race + "_" + spec.Role);
-            stride = root == null ? null : new ResidentStride(root, mesh, rig.HipL, rig.HipR, rig.KneeL, rig.KneeR, rig.AnkleL, rig.AnkleR, spec);
-            // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader; a parts
-            // mesh keeps it as the rider tag its consumer reads.
-            if (!partsOnly)
-            {
-                mesh.SetUVs(1, Array.Empty<Vector2>());
-            }
-
-            return mesh;
+            return data.ToMesh("Npc_" + spec.Race + "_" + spec.Role);
         }
 
         // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — a machine and bare bones wear nothing, hats included; an
@@ -4022,7 +4042,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         // ---- trades --------------------------------------------------------------------------------------------
 
-        private static void Trade(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look)
+        private static void Trade(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, int maxCarried)
         {
             float h = r.H, hr = r.HeadR;
             float3 hand = r.HandR, crown = r.Head + new float3(0f, 0.55f * hr, -0.05f * hr);
@@ -4030,7 +4050,7 @@ namespace Cosmimera.Bootstrap.Demo
             Color wood = Hex(0x7A5A3A);
             bool late = look.UpperEra == ArchEra.Future || look.UpperEra == ArchEra.Steampunk;
             // REQ: everyday-objects.md#範圍 — kit objects take over the trade's hand tool; hats, aprons and armour stay.
-            bool held = Carry(b, glow, spec, r, ObjectKitTable.Shared, out bool shouldered);
+            bool held = Carry(b, glow, spec, r, ObjectKitTable.Shared, maxCarried, out bool shouldered, out bool backed);
             switch (spec.Role)
             {
                 case NpcRole.Farmer:
@@ -4087,6 +4107,12 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case NpcRole.Merchant:
                     // A pack taller than the shoulders with a bedroll on top: wares travel on the back.
+                    if (backed)
+                    {
+                        b.Ball(r.HipR + new float3(r.TrunkX * 0.4f, -0.03f * h, r.TrunkZ * 0.6f), new float3(0.03f, 0.04f, 0.03f) * h, look.Cloth2, 6, 4);
+                        break;
+                    }
+
                     b.Slab(backAt + new float3(0f, -0.2f * h, -0.06f * h), backAt + new float3(0f, 0.16f * h, -0.06f * h), 0.2f * h, 0.13f * h,
                         look.Leather);
                     b.Tube(backAt + new float3(-0.13f * h, 0.2f * h, -0.06f * h), backAt + new float3(0.13f * h, 0.2f * h, -0.06f * h), 0.05f * h,

@@ -70,7 +70,13 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Farmer_with_kit_hoe_stays_inside_the_envelope()
         {
+            // The farmer's pool grows with every kit batch, so look for a resident who drew the hoe.
             NpcSpec spec = Spec(NpcRole.Farmer, 5);
+            for (ulong seed = 5; seed < 200 && !NpcMeshes.CarriedObjects(spec, ObjectKitTable.Shared).Contains(ObjectFunction.Hoe); seed++)
+            {
+                spec = Spec(NpcRole.Farmer, seed);
+            }
+
             Mesh mesh = NpcMeshes.Build(spec);
             try
             {

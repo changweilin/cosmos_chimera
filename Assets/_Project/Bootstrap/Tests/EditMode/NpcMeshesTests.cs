@@ -566,7 +566,8 @@ namespace Cosmimera.Bootstrap.Tests
                 Color[] c = mesh.colors;
                 for (int i = 0; i < v.Length; i++)
                 {
-                    if (v[i].y < h * 0.82f || v[i].z <= 0f)
+                    // Stay inside the head: a carried kite or banner held up at the hand shares the whites' paint.
+                    if (v[i].y < h * 0.82f || v[i].y > h || v[i].z <= 0f || math.abs(v[i].x) > 0.1f * h)
                     {
                         continue;
                     }
