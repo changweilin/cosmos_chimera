@@ -27,14 +27,19 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int[] AndroidLights = { 0x40D8FF, 0x6AFFB0, 0xFF6AB8, 0xFFD040 };
         private static readonly int[] AutomatonEyes = { 0x9FF0FF, 0xFF9A40, 0xFF4030, 0x9FFF9F };
 
-        // Brass clockwork, industrial heavy, sleek composite, scrap: plate, trim and visor of each chassis.
+        // Brass clockwork, industrial heavy, sleek composite, scrap, wooden mechanism, stone temple: plate, trim and visor
+        // of each chassis.
         private static readonly int[][] ChassisTones =
         {
             new[] { 0xC89A40, 0x8A5A2A, 0x2A2018 },
             new[] { 0xE0B030, 0x3A3A40, 0x1A1A20 },
             new[] { 0xF0F2F4, 0x8A9AA8, 0x10202A },
             new[] { 0x8A5A3A, 0x6A7068, 0x2A2420 },
+            new[] { 0xB8844A, 0x6A2A1E, 0x2A1A12 },
+            new[] { 0x9A968A, 0x6E6A60, 0x2A2A28 },
         };
+
+        private const int ChassisCount = 6;
 
         // The automaton's eyes, chest lights and seams share one colour, drawn on their own stream.
         private static Color AutomatonLight(in NpcSpec spec)
@@ -48,10 +53,11 @@ namespace Cosmimera.Bootstrap.Demo
         // Undead and machines neither carry nor give blood (characters.md 混血; npc-world-races.md 混血).
         private static bool Bloodless(NpcRace race) => Undead(race) || Construct(race);
 
-        /// <summary>Which chassis an automaton is built on (0 brass, 1 industrial, 2 sleek, 3 scrap).</summary>
+        /// <summary>Which chassis an automaton is built on (0 brass, 1 industrial, 2 sleek, 3 scrap, 4 wooden mechanism,
+        /// 5 stone temple).</summary>
         /// <remarks>
-        /// REQ: docs/design/npc-world-races.md (機械人機殼). Own stream, so the chassis never shifts another draw; the era of
-        /// the resident's clothes is preferred ×3. Pre: none. Post: in [0, 3]; deterministic per spec. Side effects: none.
+        /// REQ: docs/design/npc-world-races.md (機械人機殼). Own stream, so the chassis never shifts another draw; the chassis
+        /// of the resident's era is preferred ×3. Pre: none. Post: in [0, 5]; deterministic per spec. Side effects: none.
         /// </remarks>
         internal static int ChassisOf(in NpcSpec spec)
         {
@@ -61,12 +67,14 @@ namespace Cosmimera.Bootstrap.Demo
                 ArchEra.Industrial => 1,
                 ArchEra.Future => 2,
                 ArchEra.Wasteland => 3,
+                ArchEra.Agrarian or ArchEra.Mercantile => 4,
+                ArchEra.Primal or ArchEra.Ancient => 5,
                 _ => -1,
             };
             var rng = new Pcg32(Salt ^ spec.Seed, 0x43484153ul);
-            int total = favoured >= 0 ? 6 : 4;
+            int total = favoured >= 0 ? ChassisCount + 2 : ChassisCount;
             int roll = (int)rng.NextUInt((uint)total);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < ChassisCount; i++)
             {
                 roll -= i == favoured ? 3 : 1;
                 if (roll < 0)
@@ -413,6 +421,28 @@ namespace Cosmimera.Bootstrap.Demo
                             // Sleek: an egg with a wraparound light band.
                             b.Ball(c + new float3(0f, 0.08f * hr, 0f), new float3(0.85f, 1.05f * tall, 0.92f) * hr, plate, 12, 7);
                             break;
+                        case 4:
+                        {
+                            // Wooden mechanism: a turned wooden ball of a head, a lacquered cap band, a top peg and ear pegs
+                            // where the head turns on its dowel.
+                            b.Ball(c, new float3(0.92f, 0.95f * tall, 0.92f) * hr, plate, 10, 6);
+                            b.Ball(c + new float3(0f, 0.45f * tall, -0.05f) * hr, new float3(0.96f, 0.6f * tall, 0.96f) * hr, trim, 10, 4, 0f);
+                            b.Ball(c + new float3(0f, 1.0f * tall, 0f) * hr, new float3(0.18f, 0.14f, 0.18f) * hr, trim, 6, 3);
+                            for (int s = -1; s <= 1; s += 2)
+                            {
+                                b.Ball(c + new float3(s * 0.92f, -0.05f, 0f) * hr, new float3(0.12f, 0.16f, 0.16f) * hr, trim, 6, 3);
+                            }
+
+                            break;
+                        }
+                        case 5:
+                        {
+                            // Stone temple: a squared block of a head under a lintel, a lit rune on the brow.
+                            b.Slab(c - new float3(0f, 0.9f * tall, 0f) * hr, c + new float3(0f, 0.8f * tall, 0f) * hr, 1.8f * hr, 1.8f * hr, plate);
+                            b.Slab(c + new float3(-0.95f, 0.85f * tall, 0f) * hr, c + new float3(0.95f, 0.85f * tall, 0f) * hr, 1.1f * hr, 0.22f * hr, trim);
+                            glow.Ball(c + new float3(0f, 0.5f * tall, 0.97f) * hr, new float3(0.1f, 0.16f, 0.05f) * hr, AutomatonLight(spec), 4, 2);
+                            break;
+                        }
                         default:
                             // Scrap: patched plates and a bent antenna.
                             b.Ellipsoid(c, new float3(0.9f, 0f, 0.1f) * hr, new float3(0f, 0.85f * tall, 0f) * hr, new float3(-0.1f, 0f, 0.9f) * hr, plate, 6, 4);
@@ -435,6 +465,11 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         eyeX = 0f;
                         eyeSize = 0.2f;
+                    }
+                    else if (chassis == 5)
+                    {
+                        // Deep-set slits in the block, not round lenses.
+                        eyeSize = 0.16f;
                     }
 
                     eyeZ = 0.92f;
@@ -561,8 +596,9 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — unclothed, so the chassis itself must read from across a
-        // square: each of the four builds gets its own torso silhouette and one signature the others lack (brass barrel,
-        // gear and key; industrial cab, pistons and stacks; sleek lit core and seams; scrap patches and loose wiring).
+        // square: each of the six builds gets its own torso silhouette and one signature the others lack (brass barrel,
+        // gear and key; industrial cab, pistons and stacks; sleek lit core and seams; scrap patches and loose wiring;
+        // wooden slats, cog hatch and crank; stone blocks, rune line and moss).
         private static void AutomatonBody(Fig b, Fig glow, in NpcSpec spec, in Rig r, float3 back)
         {
             var av = new Pcg32(Salt ^ spec.Seed, 0x41555442ul);
@@ -648,6 +684,70 @@ namespace Cosmimera.Bootstrap.Demo
                     glow.Ball(core + new float3(0f, 0f, 0.008f * r.H), new float3(0.032f * r.H, 0.032f * r.H, 0.012f * r.H), light, 10, 3);
                     break;
                 }
+                case 4:
+                {
+                    // Wooden mechanism (からくり): a carved trunk of stacked blocks, lacquered slats over the ribs, the cog
+                    // that drives it showing through an open chest hatch, and a crank handle in the back.
+                    b.Loft(new[]
+                    {
+                        new Ring(r.Hip - new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 0.95f, r.TrunkZ * 1.1f, trim),
+                        new Ring(r.Waist, r.TrunkX * 0.92f, r.TrunkZ * 1.1f, plate),
+                        new Ring(r.Chest - new float3(0f, 0.05f * r.H, 0f), r.TrunkX * 1.15f, r.TrunkZ * 1.25f, plate),
+                        new Ring(r.Chest + new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 0.85f, r.TrunkZ * 0.95f, plate),
+                    }, 6, true, true);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float y = math.lerp(belly.y, r.Chest.y - 0.05f * r.H, i / 2f);
+                        float w = r.TrunkX * (0.8f + 0.1f * i);
+                        b.Slab(new float3(-w, y, r.Chest.z + r.TrunkZ * 1.2f), new float3(w, y, r.Chest.z + r.TrunkZ * 1.2f), 0.012f * r.H, 0.014f * r.H, trim);
+                    }
+
+                    float3 hatch = new float3(r.TrunkX * 0.35f, math.lerp(belly.y, r.Chest.y, 0.55f), r.Chest.z + r.TrunkZ * 1.25f);
+                    float g = 0.035f * r.H * math.lerp(0.85f, 1.15f, av.NextFloat());
+                    b.Ball(hatch, new float3(g * 1.3f, g * 1.3f, 0.008f * r.H), dark, 4, 2);
+                    for (int k = 0; k < 6; k++)
+                    {
+                        float a = k * math.PI / 3f;
+                        b.Slab(hatch, hatch + new float3(math.cos(a) * g, math.sin(a) * g, 0.006f * r.H), 0.012f * r.H, 0.012f * r.H, plate);
+                    }
+
+                    float3 crank = back + new float3(0f, -0.04f * r.H, -0.04f * r.H);
+                    b.Tube(back + new float3(0f, -0.04f * r.H, 0f), crank, 0.01f * r.H, 0.01f * r.H, trim, trim, 5);
+                    b.Slab(crank, crank + new float3(0.06f * r.H, 0f, 0f), 0.014f * r.H, 0.014f * r.H, trim);
+                    b.Tube(crank + new float3(0.06f * r.H, 0f, 0f), crank + new float3(0.06f * r.H, 0f, -0.04f * r.H), 0.012f * r.H, 0.012f * r.H, plate, plate, 5);
+                    break;
+                }
+                case 5:
+                {
+                    // Stone temple guardian: a hewn block of a chest over a narrower belly block, a lit rune line down the
+                    // front, a chipped corner and moss where rain sits.
+                    b.Slab(r.Waist + new float3(0f, 0.02f * r.H, 0f), r.Chest + new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 2.6f, r.TrunkZ * 2.4f, plate);
+                    b.Slab(r.Hip - new float3(0f, 0.02f * r.H, 0f), r.Waist + new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 1.9f, r.TrunkZ * 2f, Shade(plate, 0.9f));
+                    float zf = r.Chest.z + r.TrunkZ * 1.21f;
+                    // A lit diamond with a line falling from it: a glyph of no real script or faith.
+                    float3 rune = new float3(0f, r.Chest.y - 0.06f * r.H, zf);
+                    float rx = 0.045f * r.H, ry = 0.06f * r.H;
+                    var corners = new[] { new float3(0f, ry, 0f), new float3(rx, 0f, 0f), new float3(0f, -ry, 0f), new float3(-rx, 0f, 0f) };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        glow.Slab(rune + corners[k], rune + corners[(k + 1) & 3], 0.01f * r.H, 0.005f * r.H, light);
+                    }
+
+                    glow.Slab(rune - new float3(0f, ry, 0f), new float3(0f, r.Waist.y + 0.04f * r.H, zf), 0.01f * r.H, 0.005f * r.H, light);
+                    int chip = av.NextUInt(2) == 0 ? -1 : 1;
+                    b.Ball(new float3(chip * r.TrunkX * 1.25f, r.Chest.y, r.Chest.z + r.TrunkZ * 1.15f), new float3(0.025f * r.H), Shade(plate, 0.75f), 4, 2);
+                    Color moss = Hex(0x5A7A3A);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        if (av.NextUInt(2) == 0)
+                        {
+                            float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
+                            b.Ball(sh + new float3(0f, r.ArmR * 1.6f, 0f), new float3(r.ArmR * 1.6f, r.ArmR * 0.4f, r.ArmR * 1.5f), moss, 6, 3, 0f);
+                        }
+                    }
+
+                    break;
+                }
                 default:
                 {
                     // Scrap: a dented drum patched with plates of other machines, wiring hanging loose across the belly.
@@ -682,7 +782,15 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR;
                 bool mismatched = chassis == 3 && s == odd;
-                float k = chassis == 1 ? 2.6f : chassis == 2 ? 1.5f : mismatched ? 2.5f : 1.9f;
+                if (chassis == 5)
+                {
+                    // A dressed stone block on each shoulder, not a rounded cap.
+                    b.Slab(shoulder + new float3(s * 0.01f * r.H, -r.ArmR * 0.6f, 0f), shoulder + new float3(s * 0.01f * r.H, r.ArmR * 1.4f, 0f),
+                        r.ArmR * 3.6f, r.ArmR * 3.2f, plate);
+                    continue;
+                }
+
+                float k = chassis == 1 ? 2.6f : chassis == 2 ? 1.5f : mismatched ? 2.5f : chassis == 4 ? 1.6f : 1.9f;
                 Color cap = chassis == 1 || mismatched ? plate : trim;
                 b.Ball(shoulder + new float3(s * 0.01f * r.H, 0.02f * r.H, 0f), new float3(r.ArmR * k, r.ArmR * k * 0.65f, r.ArmR * k * 0.9f), cap, 8, 4, 0f);
             }
@@ -692,10 +800,17 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                 float3 hip = s < 0 ? r.HipL : r.HipR, knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
-                int sides = chassis == 2 ? 10 : 6;
+                // Turned wood and composite are round, hewn stone is square.
+                int sides = chassis == 2 ? 10 : chassis == 5 ? 4 : 6;
                 // Ball bearings at the joints and a plate over each limb segment; between them the frame shows.
                 b.Ball(elbow, new float3(r.ElbowRad * 1.35f), trim, 6, 4);
-                float fore = chassis == 1 ? 1.5f : chassis == 3 && s == odd ? 1.6f : 1.2f;
+                float fore = chassis == 1 || chassis == 5 ? 1.5f : chassis == 3 && s == odd ? 1.6f : 1.2f;
+                if (chassis >= 4)
+                {
+                    // Carved and hewn limbs are the material all the way up: no metal frame shows at the upper arm.
+                    b.Tube(math.lerp(shoulder, elbow, 0.2f), math.lerp(shoulder, elbow, 0.85f), r.UpperR * 1.2f, r.UpperMidR * 1.2f, plate, plate, sides);
+                }
+
                 b.Tube(math.lerp(elbow, hand, 0.2f), math.lerp(elbow, hand, 0.8f), r.ForeR * fore, r.WristR * fore, plate, plate, sides);
                 if (chassis == 1)
                 {
@@ -711,7 +826,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                 b.Leg = s;
                 b.Ball(knee, new float3(r.KneeRad * 1.35f), trim, 6, 4);
-                float shin = chassis == 1 ? 1.45f : 1.2f;
+                float shin = chassis == 1 || chassis == 5 ? 1.45f : 1.2f;
                 b.Tube(math.lerp(knee, ankle, 0.15f), math.lerp(knee, ankle, 0.85f), r.CalfR * shin, r.AnkleRad * shin, plate, plate, sides);
                 b.Tube(math.lerp(hip, knee, 0.15f), math.lerp(hip, knee, 0.8f), r.ThighR * 1.1f, r.ThighMidR * 1.1f, chassis == 0 ? trim : plate, plate, sides);
                 if (chassis == 1)

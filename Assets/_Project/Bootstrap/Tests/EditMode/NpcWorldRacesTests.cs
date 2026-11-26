@@ -92,16 +92,16 @@ namespace Cosmimera.Bootstrap.Tests
             const int N = 600;
             for (ulong seed = 1; seed <= N; seed++)
             {
-                int c = NpcMeshes.ChassisOf(Spec(NpcRace.Automaton, ArchEra.Agrarian, seed: seed));
-                Assert.That(c, Is.InRange(0, 3));
-                Assert.That(NpcMeshes.ChassisOf(Spec(NpcRace.Automaton, ArchEra.Agrarian, seed: seed)), Is.EqualTo(c), "deterministic");
+                int c = NpcMeshes.ChassisOf(Spec(NpcRace.Automaton, ArchEra.Future, seed: seed));
+                Assert.That(c, Is.InRange(0, 5));
+                Assert.That(NpcMeshes.ChassisOf(Spec(NpcRace.Automaton, ArchEra.Future, seed: seed)), Is.EqualTo(c), "deterministic");
                 seen.Add(c);
                 steamBrass += NpcMeshes.ChassisOf(Spec(NpcRace.Automaton, ArchEra.Steampunk, seed: seed)) == 0 ? 1 : 0;
             }
 
-            Assert.That(seen.Count, Is.EqualTo(4));
-            // Favoured ×3 among four: 3/6 = 50 %, against 25 % without a favourite.
-            Assert.That(steamBrass / (float)N, Is.EqualTo(0.5f).Within(0.07f));
+            Assert.That(seen.Count, Is.EqualTo(6));
+            // Favoured ×3 among six: 3/8 = 37.5 %, against 1/6 without a favourite.
+            Assert.That(steamBrass / (float)N, Is.EqualTo(0.375f).Within(0.07f));
         }
 
         [Test]

@@ -53,25 +53,29 @@ namespace Cosmimera.EditorTools
         /// <summary>Renders a line-up of the races UMA does not carry (NpcMeshes.UmaCarries), procedural only.</summary>
         /// <remarks>
         /// REQ: docs/design/npc-uma-looks.md#種族覆蓋. Pre: a GPU is available (do not pass -nographics); UMA need not be
-        /// built. Post: Logs/npc-uma/procedural_&lt;race&gt;.png (front three-quarter), _back.png and _side.png, eight residents each,
-        /// males then females, varied seeds, eras cycling so each automaton chassis shows. Side effects: opens a new unsaved
+        /// built. Post: Logs/npc-uma/procedural_&lt;race&gt;.png (front three-quarter), _back.png and _side.png, twelve residents each,
+        /// males then females, varied seeds; automata show the six chassis in order for each sex. Side effects: opens a new unsaved
         /// scene; writes PNGs.
         /// </remarks>
         public static void CaptureProcedural()
         {
             Session((cam, rt, before, wornMats, dir) =>
             {
-                var eras = new[] { ArchEra.Steampunk, ArchEra.Industrial, ArchEra.Future, ArchEra.Wasteland };
+                var eras = new[] { ArchEra.Steampunk, ArchEra.Industrial, ArchEra.Future, ArchEra.Wasteland, ArchEra.Mercantile, ArchEra.Ancient };
                 foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
                 {
                     if (NpcMeshes.UmaCarries(race))
                         continue;
                     var line = new GameObject("line");
-                    for (int i = 0; i < 8; i++)
+                    for (int i = 0; i < 12; i++)
                     {
-                        var sex = i < 4 ? NpcSex.Male : NpcSex.Female;
-                        var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, eras[i % 4],
-                            ArchRegion.Verdant, eras[i % 4], 0f, 900ul + (ulong)race * 16 + (ulong)i);
+                        var sex = i < 6 ? NpcSex.Male : NpcSex.Female;
+                        var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, eras[i % 6],
+                            ArchRegion.Verdant, eras[i % 6], 0f, 900ul + (ulong)race * 16 + (ulong)i);
+                        // Automata: step the seed until the line-up shows every chassis, in order, once per sex.
+                        for (ulong next = spec.Seed; race == NpcRace.Automaton && NpcMeshes.ChassisOf(spec) != i % 6; next += 97)
+                            spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, eras[i % 6],
+                                ArchRegion.Verdant, eras[i % 6], 0f, next);
                         var go = new GameObject("resident");
                         go.transform.SetParent(line.transform);
                         go.transform.SetPositionAndRotation(new Vector3(i * 0.9f, 0f, 0f), Quaternion.Euler(0f, 160f, 0f));
