@@ -1532,6 +1532,15 @@ namespace Cosmimera.Combat
                 _confrontations[u.ConfrontationId].State == ConfrontationState.Standoff;
         }
 
+        /// <summary>True when <paramref name="unitId"/> belongs to a confrontation not yet resolved (standoff or active).</summary>
+        /// <remarks>Pre: valid unitId. Post: false for units never in a confrontation. Side effects: none.</remarks>
+        public bool IsInOpenConfrontation(int unitId)
+        {
+            EncounterUnit u = Get(unitId);
+            return u.ConfrontationId >= 0 && u.ConfrontationId < _confrontations.Count &&
+                _confrontations[u.ConfrontationId].State != ConfrontationState.Resolved;
+        }
+
         /// <summary>Joins <paramref name="unitId"/>'s side in a standoff confrontation, starting the 1+1 vs 2 relay fight.</summary>
         /// <remarks>
         /// Pre: unitId valid; unit is in a Standoff confrontation.

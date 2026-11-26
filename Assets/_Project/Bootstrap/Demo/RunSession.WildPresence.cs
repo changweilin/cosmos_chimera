@@ -29,8 +29,9 @@ namespace Cosmimera.Bootstrap.Demo
                 WildInfo w = kv.Value;
                 EncounterUnit u = _encounter.Units[kv.Key];
                 // Off the map for another reason (suspended indoors, a confrontation reserve): not ours to toggle.
-                // Confrontation members wait for the open question on how a standoff handles hiding.
-                if (w.Gone || u.Individual == null || u.ConfrontationId >= 0 || (!u.IsHidden && !u.Fielded))
+                // REQ: creature-ecology.md#晝夜活動性 (Q-W54 A) — a standoff is one scene; hiding one side would leave
+                // the player nothing to join, so members stay until it resolves, then follow the normal rule.
+                if (w.Gone || u.Individual == null || _encounter.IsInOpenConfrontation(kv.Key) || (!u.IsHidden && !u.Fielded))
                 {
                     continue;
                 }
