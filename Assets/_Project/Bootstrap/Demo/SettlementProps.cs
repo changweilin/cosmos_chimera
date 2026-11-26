@@ -158,7 +158,9 @@ namespace Cosmimera.Bootstrap.Demo
             return fn switch
             {
                 ObjectFunction.Jar => machineAge ? "glass" : "stone",
-                ObjectFunction.Pot or ObjectFunction.Mortar => machineAge ? "metal" : "stone",
+                ObjectFunction.Pot or ObjectFunction.Mortar or ObjectFunction.Teaset or ObjectFunction.Tableware =>
+                    machineAge ? "metal" : "stone",
+                ObjectFunction.AlchemySet => machineAge ? "glass" : "stone",
                 ObjectFunction.Bell => "metal",
                 ObjectFunction.Hammer or ObjectFunction.Hoe or ObjectFunction.Pickaxe => "metal",
                 _ => machineAge ? "metal" : "wood",

@@ -461,7 +461,7 @@ namespace Cosmimera.Bootstrap.Tests
         public void A_family_culture_dresses_some_garments_in_its_own_era()
         {
             // Future light bands are the one garment trace a primal village never makes on its own.
-            int lit = 0, plainLit = 0;
+            int lit = 0, plainLit = 0, familyCounted = 0;
             const int Count = 40;
             for (ulong seed = 1; seed <= Count; seed++)
             {
@@ -473,11 +473,25 @@ namespace Cosmimera.Bootstrap.Tests
                 foreach (ObjectFunction fn in NpcMeshes.CarriedObjects(plain, ObjectKitTable.Shared))
                     carriesLight |= NpcMeshes.CarriedLook(plain, fn).Anachronism != Anachronism.None;
                 if (!carriesLight) plainLit += Build(plain).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
+                // A family child may carry a toy of the borrowed future craft (a projection music box) whose glow parts
+                // land in the glow submesh whatever their brightness: not a garment.
+                bool familyCarriesLight = false;
+                foreach (ObjectFunction fn in NpcMeshes.CarriedObjects(family, ObjectKitTable.Shared))
+                {
+                    var glowTris = new List<int>();
+                    ObjectMeshes.Assemble(NpcMeshes.CarriedLook(family, fn), ObjectKitTable.Shared, new List<Vector3>(), null,
+                        new List<Color>(), new List<int>(), glowTris);
+                    familyCarriesLight |= glowTris.Count > 0;
+                }
+
+                if (familyCarriesLight) continue;
+                familyCounted++;
                 lit += Build(family).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
             }
 
             Assert.That(plainLit, Is.Zero);
-            Assert.That(lit, Is.InRange(Count / 5, Count - 1), "some garments, not the whole wardrobe");
+            Assert.That(familyCounted, Is.GreaterThanOrEqualTo(Count / 2), "enough residents left to judge garments");
+            Assert.That(lit, Is.InRange(familyCounted / 5, familyCounted - 1), "some garments, not the whole wardrobe");
         }
 
         [Test]

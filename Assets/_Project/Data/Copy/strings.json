@@ -4008,5 +4008,30 @@
     "zh-TW": "鈴",
     "en": "Bell",
     "ja": "鐘"
+  },
+  "ui.object.sewing_kit": {
+    "zh-TW": "針線包",
+    "en": "Sewing Kit",
+    "ja": "裁縫箱"
+  },
+  "ui.object.alchemy_set": {
+    "zh-TW": "實驗器材",
+    "en": "Alchemy Set",
+    "ja": "実験器具"
+  },
+  "ui.object.quiver": {
+    "zh-TW": "箭筒",
+    "en": "Quiver",
+    "ja": "矢筒"
+  },
+  "ui.object.teaset": {
+    "zh-TW": "茶具",
+    "en": "Tea Set",
+    "ja": "茶器"
+  },
+  "ui.object.tableware": {
+    "zh-TW": "碗盤",
+    "en": "Tableware",
+    "ja": "食器"
   }
 }

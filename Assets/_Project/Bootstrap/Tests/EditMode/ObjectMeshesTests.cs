@@ -69,7 +69,10 @@ namespace Cosmimera.Bootstrap.Tests
         {
             ObjectKitTable kit = Kit();
             JObject manifest = Manifest();
-            int budget = (int)manifest["budget"][(string)manifest["functions"][name]["size"]];
+            string size = (string)manifest["functions"][name]["size"];
+            int budget = (int)manifest["budget"][size];
+            // Field machines and vehicles (windpump, crane, airship) stand 3-5 m before the 1.25 size draw.
+            float maxDiagonal = size == "machine" ? 9f : 6f;
             var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), name);
             foreach (ArchEra era in Enum.GetValues(typeof(ArchEra)))
             {
@@ -84,7 +87,7 @@ namespace Cosmimera.Bootstrap.Tests
                         int tris = (mesh.GetTriangles(0).Length + mesh.GetTriangles(1).Length) / 3;
                         // Budget is per unscaled kit; Size only scales, so the count is the kit's own.
                         Assert.That(tris, Is.InRange(1, budget), $"{name}/{spec.FormEra}");
-                        Assert.That(mesh.bounds.size.magnitude, Is.InRange(0.05f, 6f), $"{name}/{spec.FormEra}: life size in metres");
+                        Assert.That(mesh.bounds.size.magnitude, Is.InRange(0.05f, maxDiagonal), $"{name}/{spec.FormEra}: life size in metres");
                         Assert.That(mesh.colors.All(c => c.a == 1f), Is.True, "alpha 1 = no ToonScenery accent mask");
                     }
                     finally
@@ -164,13 +167,19 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Missing_kit_is_reported_not_faked()
         {
-            ObjectKitTable kit = Kit();
-            ObjectFunction undelivered = Enum.GetValues(typeof(ObjectFunction)).Cast<ObjectFunction>()
-                .First(f => !kit.Has(f, ArchEra.Agrarian));
-            ObjectLookSpec spec = ObjectLooks.Sample(undelivered, ArchRegion.Verdant, ArchEra.Agrarian,
-                ArchMix.Pure(ArchRegion.Verdant, ArchEra.Agrarian), 1);
-            Assert.That(ObjectMeshes.TryBuild(spec, kit, out Mesh mesh), Is.False);
-            Assert.That(mesh, Is.Null);
+            // Every catalogue function is delivered now, so an empty table stands in for a missing kit.
+            ObjectKitTable kit = ScriptableObject.CreateInstance<ObjectKitTable>();
+            try
+            {
+                ObjectLookSpec spec = ObjectLooks.Sample(ObjectFunction.Hoe, ArchRegion.Verdant, ArchEra.Agrarian,
+                    ArchMix.Pure(ArchRegion.Verdant, ArchEra.Agrarian), 1);
+                Assert.That(ObjectMeshes.TryBuild(spec, kit, out Mesh mesh), Is.False);
+                Assert.That(mesh, Is.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(kit);
+            }
         }
 
         [Test]
