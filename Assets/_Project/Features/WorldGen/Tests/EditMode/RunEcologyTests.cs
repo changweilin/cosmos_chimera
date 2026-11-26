@@ -14,7 +14,7 @@ namespace Cosmimera.WorldGen.Tests
     {
         // Pinned digest of RunEcology.Hash for seed 12345 on the fixture below; update only with a
         // RunEcology.GeneratorVersion bump (testing.md).
-        private const ulong SnapshotSeed12345V1 = 11313807179483107622UL;
+        private const ulong SnapshotSeed12345V4 = 13164999376809776213UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -342,7 +342,60 @@ namespace Cosmimera.WorldGen.Tests
             ulong a = RunEcology.Hash(Ecology(12345));
             Assert.That(RunEcology.Hash(Ecology(12345)), Is.EqualTo(a));
             Assert.That(RunEcology.Hash(Ecology(12346)), Is.Not.EqualTo(a));
-            Assert.That(RunEcology.GeneratorVersion, Is.EqualTo(3));
+            Assert.That(RunEcology.GeneratorVersion, Is.EqualTo(4));
+            Assert.That(a, Is.EqualTo(SnapshotSeed12345V4), "re-pin only with a RunEcology.GeneratorVersion bump");
+        }
+
+        // REQ: planet-world.md#自然生物 — every spawn carries its look from its own stream; bosses and elites never injured.
+        [Test]
+        public void Apply_draws_each_look_on_its_own_stream_and_never_injures_bosses_or_elites()
+        {
+            int injured = 0, normal = 0, exempt = 0;
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                RunPlan eco = Ecology(seed);
+                for (int i = 0; i < eco.Spawns.Count; i++)
+                {
+                    RunSpawn s = eco.Spawns[i];
+                    WildIndividual ind = s.Individual;
+                    bool eligible = s.Role == SpawnRole.Normal;
+                    Assert.That(ind.Look, Is.EqualTo(WildIndividual.DrawLook(ind.StreamKey, eligible)));
+                    if (eligible)
+                    {
+                        normal++;
+                        injured += ind.Injured ? 1 : 0;
+                    }
+                    else
+                    {
+                        exempt++;
+                        Assert.That(ind.Injured, Is.False, s.Role + " must never be injured");
+                    }
+                }
+            }
+
+            Assert.That(exempt, Is.GreaterThan(0), "fixture must contain bosses/elites");
+            Assert.That(injured, Is.GreaterThan(0));
+            Assert.That(injured, Is.LessThan(normal * 25 / 100), "injury stays a minority (12 %)");
+        }
+
+        [Test]
+        public void Apply_look_does_not_shift_niche_habit_means_or_diel()
+        {
+            RunPlan raw = RunPlanner.Generate(new PlanetConfig(Radius, float3.zero), 7, _type, CreatureStage.Adult, _pool, _vocab, null);
+            RunPlan eco = RunEcology.Apply(raw, _pool, Radius, Habitat, null);
+            for (int i = 0; i < raw.Spawns.Count; i++)
+            {
+                WildIndividual got = eco.Spawns[i].Individual;
+                WildIndividual plain = WildIndividual.Draw(_pool.Find(c => c.Id == raw.Spawns[i].CreatureId),
+                    Habitat(raw.Spawns[i].Direction), WildIndividual.KeyFor(raw.Seed, (ulong)i));
+                Assert.That(got.Niche, Is.SameAs(plain.Niche));
+                Assert.That(got.Habit, Is.EqualTo(plain.Habit));
+                Assert.That(got.Diel, Is.EqualTo(plain.Diel));
+                Assert.That(got.SpeedPermilleMean, Is.EqualTo(plain.SpeedPermilleMean));
+                Assert.That(got.MoveMsMean, Is.EqualTo(plain.MoveMsMean));
+                Assert.That(got.PauseMsMean, Is.EqualTo(plain.PauseMsMean));
+                Assert.That(got.StreamKey, Is.EqualTo(plain.StreamKey));
+            }
         }
 
         [Test]

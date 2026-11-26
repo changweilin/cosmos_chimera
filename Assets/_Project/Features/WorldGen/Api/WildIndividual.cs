@@ -51,6 +51,19 @@ namespace Cosmimera.WorldGen
         private const ulong NicheStream = 'N';
         private const ulong IndividualStream = 'I';
         private const ulong DielStream = 'D';
+        private const ulong LookStream = 'L';
+
+        // ±8 % are the bounds (planet-world.md#自然生物); sd puts them at 2σ so the clamp only trims the tails (~4.6 %).
+        private const int SizeSdPermille = 40;
+        private const int ShadeSdPermille = 60;
+
+        /// <summary>Chance (%) that an eligible (non-boss, non-elite) wild individual is injured.</summary>
+        /// <remarks>Pre: none. Post: constant (planet-world.md#自然生物). Side effects: none.</remarks>
+        public const int InjuredPercent = 12;
+
+        /// <summary>Starting HP (‰ of MaxHp) of an injured wild unit: −20 %.</summary>
+        /// <remarks>Pre: none. Post: constant (planet-world.md#自然生物). Side effects: none.</remarks>
+        public const int InjuredStartHpPermille = 800;
 
         /// <summary>Multiplier on the nocturnal (shadow) or diurnal (light) weight by the form's main element.</summary>
         /// <remarks>Pre: none. Post: constant (creature-ecology.md#晝夜活動性). Side effects: none.</remarks>
@@ -60,11 +73,24 @@ namespace Cosmimera.WorldGen
         /// <remarks>
         /// Pre: niche non-null; habit is one of niche.Habits; diel is one of niche.Diels, or niche.Diels is empty (test
         ///      fixtures); each mean inside its niche distribution's [Min, Max].
-        /// Post: properties as given. Side effects: allocates.
+        /// Post: properties as given; Look == IndividualLook.Neutral (not injured). Side effects: allocates.
         /// </remarks>
         public WildIndividual(NicheDef niche, Habit habit, DielActivity diel, int speedPermilleMean, int moveMsMean,
             int pauseMsMean, ulong streamKey)
+            : this(niche, habit, diel, speedPermilleMean, moveMsMean, pauseMsMean, streamKey, IndividualLook.Neutral)
         {
+        }
+
+        /// <summary>Creates an individual from already-drawn values including its look.</summary>
+        /// <remarks>
+        /// Pre: as the seven-argument constructor; look constructed (SizePermille in range).
+        /// Post: properties as given. Side effects: allocates.
+        /// </remarks>
+        public WildIndividual(NicheDef niche, Habit habit, DielActivity diel, int speedPermilleMean, int moveMsMean,
+            int pauseMsMean, ulong streamKey, IndividualLook look)
+        {
+            Contract.Requires(IndividualLook.IsValid(look.SizePermille, look.ShadePermille, look.Marks),
+                "look must be a constructed IndividualLook");
             Contract.Requires(niche != null, "niche must not be null");
             Contract.Requires(Allows(niche, habit), "habit must be allowed by the niche");
             Contract.Requires(niche.Diels.Count == 0 || Allows(niche, diel), "diel activity must be allowed by the niche");
@@ -77,6 +103,52 @@ namespace Cosmimera.WorldGen
             MoveMsMean = moveMsMean;
             PauseMsMean = pauseMsMean;
             StreamKey = streamKey;
+            Look = look;
+        }
+
+        /// <summary>Cosmetic traits (size, coat shade, injury marks). REQ: planet-world.md#自然生物.</summary>
+        /// <remarks>Pre: none. Post: a constructed look. Side effects: none.</remarks>
+        public IndividualLook Look { get; }
+
+        /// <summary>Whether this wild individual is injured (starts a fight at <see cref="InjuredStartHpPermille"/> HP).</summary>
+        /// <remarks>
+        /// Pre: none. Post: true iff Look.Marks != None — marks are drawn only for injured individuals, so the two cannot
+        ///       disagree; a captured creature keeps the marks but is an OwnedCreature, never a WildIndividual.
+        /// Side effects: none.
+        /// </remarks>
+        public bool Injured => Look.Marks != InjuryMarks.None;
+
+        /// <summary>The same individual with <paramref name="look"/>.</summary>
+        /// <remarks>
+        /// Pre: look constructed. Post: every other property unchanged; Look == look. Side effects: allocates.
+        /// </remarks>
+        public WildIndividual WithLook(IndividualLook look)
+            => new WildIndividual(Niche, Habit, Diel, SpeedPermilleMean, MoveMsMean, PauseMsMean, StreamKey, look);
+
+        /// <summary>
+        /// Draws an individual's size, coat shade and (when <paramref name="mayBeInjured"/>) injury on its own look stream.
+        /// REQ: planet-world.md#自然生物.
+        /// </summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: same inputs → same look; size and shade bounded-normal inside the IndividualLook bounds; Marks != None
+        ///       with probability InjuredPercent % when mayBeInjured, never otherwise. Size and shade do not depend on
+        ///       mayBeInjured, and every call consumes the same numbers, so the exemption never shifts other draws.
+        ///       Independent of Draw's niche/habit/means/diel streams.
+        /// Side effects: none.
+        /// </remarks>
+        public static IndividualLook DrawLook(ulong streamKey, bool mayBeInjured)
+        {
+            var rng = new Pcg32(streamKey, LookStream);
+            int size = BoundedNormal.Sample(ref rng, 1000, SizeSdPermille, IndividualLook.MinSizePermille,
+                IndividualLook.MaxSizePermille);
+            int shade = BoundedNormal.Sample(ref rng, 0, ShadeSdPermille, -IndividualLook.MaxShadePermille,
+                IndividualLook.MaxShadePermille);
+            uint injuryRoll = rng.NextUInt() % 100u;
+            // 1..3 = scar, chipped horn, or both.
+            var marks = (InjuryMarks)(1 + (int)(rng.NextUInt() % 3u));
+            bool injured = mayBeInjured && injuryRoll < InjuredPercent;
+            return new IndividualLook(size, shade, injured ? marks : InjuryMarks.None);
         }
 
         /// <summary>The individual's niche.</summary>

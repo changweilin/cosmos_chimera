@@ -78,13 +78,16 @@ namespace Cosmimera.Save
     /// formats 7–19 return any creature-equipped items (<c>owner != 0</c>) back to <c>craft_stock</c> with their look.
     /// Version 21 (creature-eggs.md, Q-M8): egg entries add <c>species_id</c>, fixed when the egg is acquired; formats
     /// 6–20 load eggs with SpeciesId null until drawn once at hatch (<c>IncubatingEgg.DrawLegacySpecies</c>).
+    /// Version 22 (planet-world.md#自然生物): creature entries add <c>look_size</c> (‰; 0 = not drawn), <c>look_shade</c>
+    /// (‰) and <c>look_marks</c> (InjuryMarks) — cosmetic only, no HP penalty is stored (a capture heals). Formats 1–21
+    /// load with Look null until drawn once per individual by the look migration.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 21;
+        public const int FormatVersion = 22;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -656,7 +659,7 @@ namespace Cosmimera.Save
                 int i = c._owned.FindIndex(o => o.InstanceId == v.InstanceId);
                 if (i < 0) { missingCreatures++; continue; }
                 OwnedCreature o = c._owned[i];
-                c._owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, v.Vessel, o.NicheId, o.Habit, o.Diel);
+                c._owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, v.Vessel, o.NicheId, o.Habit, o.Diel, o.Look);
             }
 
             var covered = new HashSet<int> { 0 };
@@ -882,14 +885,16 @@ namespace Cosmimera.Save
 
         /// <summary>Adds a captured creature with its individual ecology; it joins the party if there is room.</summary>
         /// <remarks>
-        /// Pre: speciesId non-empty; vessel defined; exp &gt;= 0; habit is a defined Habit; diel null (not drawn) or defined.
-        /// Post: one more owned creature with a fresh InstanceId, that exp, and that niche/habit/diel; in Party iff Party had &lt; 6 before.
+        /// Pre: speciesId non-empty; vessel defined; exp &gt;= 0; habit is a defined Habit; diel null (not drawn) or defined;
+        ///      look null (not drawn) or constructed.
+        /// Post: one more owned creature with a fresh InstanceId, that exp, and that niche/habit/diel/look; in Party iff
+        ///       Party had &lt; 6 before.
         ///       <see cref="InvalidOperationException"/> in every build, with the save unchanged, once instance ids are
         ///       exhausted.
         /// Side effects: mutates this save.
         /// </remarks>
         public OwnedCreature Add(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit,
-            DielActivity? diel = null)
+            DielActivity? diel = null, IndividualLook? look = null)
         {
             // Checked before any mutation: incrementing first would overflow the cursor and write a save FromJson rejects
             // (SOL P2-12 R4).
@@ -898,7 +903,7 @@ namespace Cosmimera.Save
                 throw new InvalidOperationException("lobby save: creature instance ids are exhausted");
             }
 
-            var c = new OwnedCreature(_nextInstanceId, speciesId, vessel, exp, vessel, nicheId, habit, diel);
+            var c = new OwnedCreature(_nextInstanceId, speciesId, vessel, exp, vessel, nicheId, habit, diel, look);
             _nextInstanceId++;
             _owned.Add(c);
             Codex.Record(CodexEvent.Capture, speciesId);
@@ -944,7 +949,7 @@ namespace Cosmimera.Save
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
             OwnedCreature o = _owned[i];
-            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, exp, o.VisualVessel, o.NicheId, o.Habit, o.Diel);
+            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, exp, o.VisualVessel, o.NicheId, o.Habit, o.Diel, o.Look);
         }
 
         /// <summary>Replaces an owned creature's form after a successful lobby evolution.</summary>
@@ -993,6 +998,19 @@ namespace Cosmimera.Save
             _owned[i] = _owned[i].WithEcology(nicheId, habit, diel);
         }
 
+        /// <summary>Assigns an owned creature's cosmetic look (one-time legacy save migration).</summary>
+        /// <remarks>
+        /// Pre: instanceId owned; look constructed.
+        /// Post: Get(instanceId).Look == look; all other fields unchanged.
+        /// Side effects: mutates this save.
+        /// </remarks>
+        public void SetLook(int instanceId, IndividualLook look)
+        {
+            int i = _owned.FindIndex(o => o.InstanceId == instanceId);
+            Contract.Requires(i >= 0, "instance id is not owned");
+            _owned[i] = _owned[i].WithLook(look);
+        }
+
         /// <summary>Replaces an owned creature's functional capture-item category without changing its appearance (Q-C13).</summary>
         /// <remarks>
         /// Pre: instanceId owned; vessel is a defined VesselKind.
@@ -1018,7 +1036,7 @@ namespace Cosmimera.Save
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
             OwnedCreature o = _owned[i];
-            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, vessel, o.NicheId, o.Habit, o.Diel);
+            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, vessel, o.NicheId, o.Habit, o.Diel, o.Look);
         }
 
         /// <summary>Owned creature by instance id.</summary>
@@ -1172,6 +1190,9 @@ namespace Cosmimera.Save
                     visual_vessel = (int)o.VisualVessel, exp = o.Exp,
                     niche_id = o.NicheId ?? string.Empty, habit = (int)o.Habit,
                     diel = o.Diel.HasValue ? (int)o.Diel.Value + 1 : 0,
+                    look_size = o.Look.HasValue ? o.Look.Value.SizePermille : 0,
+                    look_shade = o.Look.HasValue ? o.Look.Value.ShadePermille : 0,
+                    look_marks = o.Look.HasValue ? (int)o.Look.Value.Marks : 0,
                 };
             }
 
@@ -1194,6 +1215,7 @@ namespace Cosmimera.Save
         ///       materials field is ignored); formats 1–3 load with PlayerExp 0. PlayerExp above
         ///       progression.PlayerMaxExp is clipped.
         ///       Format 5 refuses unowned/non-party mains, unowned/party subs, duplicate subs, and overfull assignments.
+        ///       Format 22 refuses a drawn creature look (look_size != 0) outside the IndividualLook bounds.
         /// Side effects: allocates.
         /// </remarks>
         public static LobbySave FromJson(string json, Progression progression, Func<string, CreatureStage?> stageOf)
@@ -1252,8 +1274,16 @@ namespace Cosmimera.Save
                     diel = (DielActivity)(c.diel - 1);
                 }
 
+                IndividualLook? look = null;
+                if (dto.version >= 22 && c.look_size != 0)
+                {
+                    Check(IndividualLook.IsValid(c.look_size, c.look_shade, (InjuryMarks)c.look_marks),
+                        "creature entry has an out-of-range look");
+                    look = new IndividualLook(c.look_size, c.look_shade, (InjuryMarks)c.look_marks);
+                }
+
                 save._owned.Add(new OwnedCreature(c.instance_id, c.species_id, vessel,
-                    Math.Min(exp, progression.MaxExp), visualVessel, nicheId, habit, diel));
+                    Math.Min(exp, progression.MaxExp), visualVessel, nicheId, habit, diel, look));
             }
 
             // Party is the XP settlement roster, so a duplicate would be paid twice (SOL P2-12 R3). An owned roster always
@@ -1870,6 +1900,10 @@ namespace Cosmimera.Save
             public int habit;
             // DielActivity + 1 so JsonUtility's default 0 reads as "not drawn" rather than Diurnal.
             public int diel;
+            // 0 (below IndividualLook.MinSizePermille) = look not drawn; shade/marks are ignored then.
+            public int look_size;
+            public int look_shade;
+            public int look_marks;
         }
 #pragma warning restore 0649, IDE1006
     }

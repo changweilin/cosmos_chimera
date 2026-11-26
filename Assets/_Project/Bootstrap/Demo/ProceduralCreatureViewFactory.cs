@@ -32,7 +32,7 @@ namespace Cosmimera.Bootstrap.Demo
             float diameter = PlaceholderCreatureViewFactory.Scale(request);
             float r = diameter * 0.5f;
             Element element = RunPlanner.MainElement(request.Def);
-            Color primary = PlaceholderCreatureViewFactory.ColorOf(request.Def);
+            Color primary = PlaceholderCreatureViewFactory.CoatColor(request);
             Color accent = Color.Lerp(primary, Color.white, 0.35f);
             Color dark = Color.Lerp(primary, Color.black, 0.55f);
 
@@ -47,6 +47,8 @@ namespace Cosmimera.Bootstrap.Demo
             float torsoY = legH + r * 0.55f;
             bool winged = element == Element.Wind || element == Element.Light || element == Element.Fire;
             bool horned = request.Def.Stage >= CreatureStage.Adolescent || element == Element.Metal || element == Element.Earth || element == Element.Thunder;
+            // REQ: planet-world.md#自然生物 — a chipped individual loses the tip of its left horn (or a notch of its left ear).
+            float chipL = (request.Look.Marks & InjuryMarks.ChippedHorn) != 0 ? 0.55f : 1f;
 
             // Torso
             AddPart(root.transform, "Torso", PrimitiveType.Capsule, bodyMat,
@@ -78,9 +80,9 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float hornH = headScale * (request.Def.Stage == CreatureStage.Adult ? 0.65f : 0.45f);
                 AddPart(root.transform, "HornL", PrimitiveType.Cylinder, accentMat,
-                    new Vector3(-headScale * 0.26f, headY + headScale * 0.48f, headZ),
+                    new Vector3(-headScale * 0.26f, headY + headScale * (0.48f - 0.5f * (1f - chipL) * hornH / headScale), headZ),
                     Quaternion.Euler(-15f, 0f, 18f),
-                    new Vector3(headScale * 0.16f, hornH * 0.5f, headScale * 0.16f));
+                    new Vector3(headScale * 0.16f, hornH * 0.5f * chipL, headScale * 0.16f));
                 AddPart(root.transform, "HornR", PrimitiveType.Cylinder, accentMat,
                     new Vector3(headScale * 0.26f, headY + headScale * 0.48f, headZ),
                     Quaternion.Euler(-15f, 0f, -18f),
@@ -91,7 +93,7 @@ namespace Cosmimera.Bootstrap.Demo
                 AddPart(root.transform, "EarL", PrimitiveType.Capsule, accentMat,
                     new Vector3(-headScale * 0.34f, headY + headScale * 0.42f, headZ - headScale * 0.05f),
                     Quaternion.Euler(0f, 0f, 25f),
-                    new Vector3(headScale * 0.22f, headScale * 0.28f, headScale * 0.18f));
+                    new Vector3(headScale * 0.22f, headScale * 0.28f * chipL, headScale * 0.18f));
                 AddPart(root.transform, "EarR", PrimitiveType.Capsule, accentMat,
                     new Vector3(headScale * 0.34f, headY + headScale * 0.42f, headZ - headScale * 0.05f),
                     Quaternion.Euler(0f, 0f, -25f),
@@ -130,6 +132,20 @@ namespace Cosmimera.Bootstrap.Demo
                     new Vector3(r * 0.78f, torsoY + r * 0.35f, -r * 0.05f),
                     Quaternion.Euler(10f, 0f, -35f),
                     new Vector3(r * 0.85f, r * 0.08f, r * 0.55f));
+            }
+
+            if ((request.Look.Marks & InjuryMarks.Scar) != 0)
+            {
+                Material scarMat = CreateMaterial(Color.Lerp(dark, Color.black, 0.4f), 0f, materials);
+                // Diagonal slash on the right flank and a short one over the right eye.
+                AddPart(root.transform, "ScarFlank", PrimitiveType.Cube, scarMat,
+                    new Vector3(r * 0.56f, torsoY + r * 0.05f, r * 0.05f),
+                    Quaternion.Euler(0f, 0f, 40f),
+                    new Vector3(r * 0.06f, r * 0.55f, r * 0.08f));
+                AddPart(root.transform, "ScarFace", PrimitiveType.Cube, scarMat,
+                    new Vector3(headScale * 0.3f, headY + headScale * 0.22f, headZ + headScale * 0.38f),
+                    Quaternion.Euler(0f, 0f, -30f),
+                    new Vector3(headScale * 0.05f, headScale * 0.32f, headScale * 0.05f));
             }
 
             // Role / Ally markers

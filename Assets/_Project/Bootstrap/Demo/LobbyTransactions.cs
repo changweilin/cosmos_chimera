@@ -124,16 +124,19 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>
-        /// One-time migration for legacy saves whose owned creatures have no drawn niche/habit or diel activity yet.
-        /// REQ: docs/design/creature-ecology.md#戰鬥、障礙與重現性, #晝夜活動性.
+        /// One-time migration for legacy saves whose owned creatures have no drawn niche/habit, diel activity or look yet.
+        /// REQ: docs/design/creature-ecology.md#戰鬥、障礙與重現性, #晝夜活動性; planet-world.md#自然生物.
         /// </summary>
         /// <remarks>
         /// Pre: live and defOf non-null; path non-empty.
-        /// Post: Committed with next == live (no disk write) when every owned creature already has ecology and diel, or
-        ///       lacks niche candidates; otherwise next has the missing part drawn deterministically from each creature's
+        /// Post: Committed with next == live (no disk write) when every owned creature already has a look and either has
+        ///       ecology and diel or lacks niche candidates; otherwise next has the missing part drawn deterministically
+        ///       from each creature's
         ///       InstanceId (no habitat filter) and persisted to path: no ecology → niche, habit and diel; ecology without
         ///       diel (formats 11–18) → diel only, from the kept niche, which is never redrawn. An individual whose kept
-        ///       niche its form no longer offers keeps Diel null (nothing to draw from). WriteFailed leaves next == live
+        ///       niche its form no longer offers keeps Diel null (nothing to draw from). No look (formats 1–21, or a
+        ///       starter/hatchling saved without one) → size and coat shade from the same InstanceId key, never injury
+        ///       marks (the creature was not caught injured), whatever its species. WriteFailed leaves next == live
         ///       and sets error.
         /// Side effects: writes path only when at least one creature is migrated.
         /// </remarks>
@@ -147,6 +150,15 @@ namespace Cosmimera.Bootstrap.Demo
             LobbySave candidate = null;
             foreach (OwnedCreature o in live.Owned)
             {
+                // One key per individual for every migrated part, so an individual migrated in several steps gets what a
+                // one-step migration would have drawn.
+                ulong key = WildIndividual.KeyFor(0x4D494752UL, (ulong)o.InstanceId);
+                if (!o.Look.HasValue)
+                {
+                    candidate ??= live.Clone();
+                    candidate.SetLook(o.InstanceId, WildIndividual.DrawLook(key, false));
+                }
+
                 if (o.HasEcology && o.Diel.HasValue)
                 {
                     continue;
@@ -158,9 +170,6 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                // Same key as the niche/habit migration, so an individual migrated in two steps gets the diel a one-step
-                // migration would have drawn.
-                ulong key = WildIndividual.KeyFor(0x4D494752UL, (ulong)o.InstanceId);
                 if (!o.HasEcology)
                 {
                     candidate ??= live.Clone();
@@ -286,10 +295,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             try
             {
-                foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel)
-                         in outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel,
+                             IndividualLook? look) in outcome.Captured)
                 {
-                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel);
+                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel, look);
                 }
 
                 hatched = ApplyHatchery(candidate, outcome.EggProgressPpm, hatch);

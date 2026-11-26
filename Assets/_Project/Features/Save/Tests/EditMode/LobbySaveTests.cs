@@ -289,5 +289,42 @@ namespace Cosmimera.Save.Tests
             string badDiel = "{\"version\":" + LobbySave.FormatVersion + ",\"next_instance_id\":2,\"party\":[1],\"owned\":[{\"instance_id\":1,\"species_id\":\"a\",\"vessel\":1,\"visual_vessel\":1,\"exp\":10,\"niche_id\":\"niche_x\",\"habit\":1,\"diel\":9}]}";
             Assert.Throws<InvalidDataException>(() => Parse(badDiel));
         }
+
+        // REQ: planet-world.md#自然生物 — a capture heals but keeps its look; format 22 stores the cosmetic traits only.
+        [Test]
+        public void Individual_look_round_trips_survives_evolution_and_older_formats_load_it_as_not_drawn()
+        {
+            var scarred = new IndividualLook(925, -110, InjuryMarks.Scar | InjuryMarks.ChippedHorn);
+            var s = new LobbySave();
+            s.Add("a", VesselKind.TalismanCard, 42, "niche_patrol_hunter", Habit.Territorial, DielActivity.Diurnal, scarred);
+            s.Add("b", VesselKind.TalismanCard, 42, "niche_patrol_hunter", Habit.Territorial);
+            string json = s.ToJson();
+            LobbySave roundTrip = Parse(json);
+            Assert.That(roundTrip.Get(1).Look, Is.EqualTo(scarred));
+            Assert.That(roundTrip.Get(2).Look, Is.Null);
+
+            s.SetExp(1, 50);
+            s.SetVessel(1, VesselKind.MagicCube);
+            s.SetVisualVessel(1, VesselKind.GlassBead);
+            s.SetSpecies(1, "a_1");
+            s.SetEcology(1, "niche_edge_browser", Habit.Avoidant, DielActivity.Nocturnal);
+            s.SetSpecies(1, "a_2", "niche_edge_browser", Habit.Avoidant, DielActivity.Nocturnal);
+            Assert.That(s.Get(1).Look, Is.EqualTo(scarred), "kept through every change, evolution included");
+            Assert.That(Parse(s.ToJson()).Get(1).Look, Is.EqualTo(scarred));
+
+            s.SetLook(2, IndividualLook.Neutral);
+            Assert.That(s.Get(2).Look, Is.EqualTo(IndividualLook.Neutral));
+            Assert.That(s.Get(2).NicheId, Is.EqualTo("niche_patrol_hunter"));
+
+            const string v21 = "{\"version\":21,\"next_instance_id\":2,\"party\":[1],\"owned\":[{\"instance_id\":1,\"species_id\":\"a\",\"vessel\":1,\"visual_vessel\":1,\"exp\":10,\"niche_id\":\"niche_x\",\"habit\":1,\"diel\":2,\"look_size\":1000,\"look_shade\":0,\"look_marks\":1}],\"codex\":[]}";
+            LobbySave legacy = Parse(v21);
+            Assert.That(legacy.Get(1).Look, Is.Null, "formats before 22 never carry a look");
+            Assert.That(legacy.Get(1).Diel, Is.EqualTo(DielActivity.Nocturnal));
+
+            string badLook = "{\"version\":" + LobbySave.FormatVersion + ",\"next_instance_id\":2,\"party\":[1],\"owned\":[{\"instance_id\":1,\"species_id\":\"a\",\"vessel\":1,\"visual_vessel\":1,\"exp\":10,\"niche_id\":\"niche_x\",\"habit\":1,\"look_size\":1200,\"look_shade\":0,\"look_marks\":0}]}";
+            Assert.Throws<InvalidDataException>(() => Parse(badLook));
+            string badMarks = badLook.Replace("1200", "1000").Replace("\"look_marks\":0", "\"look_marks\":8");
+            Assert.Throws<InvalidDataException>(() => Parse(badMarks));
+        }
     }
 }

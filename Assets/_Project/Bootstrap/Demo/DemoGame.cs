@@ -986,7 +986,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_outcome.Captured.Count > 0)
             {
                 string capBody = string.Empty;
-                foreach ((string speciesId, VesselKind vessel, int exp, _, _, _) in _outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, _, _, _, _) in _outcome.Captured)
                 {
                     capBody += $"· {_copy.Name(speciesId)} LV{_progression.LevelOf(exp)} ({_copy.Ui("ui.vessel." + VesselKey(vessel))})\n";
                 }

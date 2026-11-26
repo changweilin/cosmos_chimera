@@ -329,7 +329,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             _outcome.Captured.Add((_bqBossDef.Id, _vessel, _progression.XpThreshold(_bqBossLevel),
                 _bqBossIndividual != null ? _bqBossIndividual.Niche.Id : null,
-                _bqBossIndividual != null ? _bqBossIndividual.Habit : Habit.Tolerant, _bqBossIndividual?.Diel));
+                _bqBossIndividual != null ? _bqBossIndividual.Habit : Habit.Tolerant, _bqBossIndividual?.Diel,
+                _bqBossIndividual?.Look));
             EncyclopediaCatalog.RecordOwned(_outcome.Codex, _bqBossDef);
             _quest.OnCaptured();
         }

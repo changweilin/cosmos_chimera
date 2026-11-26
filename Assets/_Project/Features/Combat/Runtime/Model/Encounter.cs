@@ -1491,14 +1491,28 @@ namespace Cosmimera.Combat
         /// <summary>Adds a wild creature with its individual ecology (habit sets territory, niche sets wander).</summary>
         /// <remarks>
         /// Pre: as AddCreature; individual non-null. REQ: creature-ecology.md, combat.md#野生領域.
-        /// Post: as AddCreature with side Wild; Individual == individual; Home is the ground point under direction.
+        /// Post: as AddCreature with side Wild; Individual == individual; Home is the ground point under direction;
+        ///       Hp == max(1, MaxHp × WildIndividual.InjuredStartHpPermille / 1000) when individual.Injured, else MaxHp
+        ///       (planet-world.md#自然生物).
         /// Side effects: allocates the unit and seeds its own wander stream from individual.StreamKey.
         /// </remarks>
         public EncounterUnit AddWild(CreatureDef def, MoveDef partnerMove, float3 direction, int level,
             WildIndividual individual)
         {
             Contract.Requires(individual != null, "wild units need an individual");
-            return AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, false, null, individual);
+            EncounterUnit u = AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, false, null, individual);
+            ApplyInjury(u);
+            return u;
+        }
+
+        // REQ: planet-world.md#自然生物 — only plain wild units start injured. Bosses (AddBoss), trial bosses and trainer
+        // creatures never reach here, and generation never marks an elite injured (RunEcology).
+        private static void ApplyInjury(EncounterUnit u)
+        {
+            if (u.Individual.Injured)
+            {
+                u.Combatant.StartInjured(WildIndividual.InjuredStartHpPermille);
+            }
         }
 
         /// <summary>Registers a wild confrontation from <see cref="RunPlan.Confrontations"/>.</summary>
@@ -1518,7 +1532,7 @@ namespace Cosmimera.Combat
         /// <summary>Adds a wild unit participating in a registered confrontation (order 0..1 fielded in standoff; 2+ wait as reserves).</summary>
         /// <remarks>
         /// Pre: as AddWild; confrontationId valid; side 0 or 1; order >= 0.
-        /// Post: unit added with confrontation metadata; Fielded iff order < 2.
+        /// Post: unit added with confrontation metadata; Fielded iff order < 2; starting HP as AddWild (injury).
         /// Side effects: allocates the unit.
         /// </remarks>
         public EncounterUnit AddWildInConfrontation(CreatureDef def, MoveDef partnerMove, float3 direction, int level,
@@ -1529,6 +1543,7 @@ namespace Cosmimera.Combat
             Contract.Requires(side == 0 || side == 1, "side must be 0 or 1");
             Contract.Requires(order >= 0, "order must be >= 0");
             EncounterUnit u = AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, false, null, individual);
+            ApplyInjury(u);
             u.ConfrontationId = confrontationId;
             u.ConfrontationSide = side;
             u.ConfrontationOrder = order;

@@ -719,6 +719,20 @@ namespace Cosmimera.Combat
             Hp = MaxHp;
         }
 
+        /// <summary>Lowers starting HP of an injured wild unit (planet-world.md#自然生物); MaxHp is unchanged.</summary>
+        /// <remarks>
+        /// Pre: called right after construction/MultiplyMaxHp, before any damage (Hp == MaxHp); 1 &lt;= hpPermille &lt;= 1000.
+        /// Post: Hp == max(1, MaxHp × hpPermille / 1000) (floor); MaxHp unchanged.
+        /// Side effects: mutates Hp. No Book notification: nothing has observed this combatant's HP yet.
+        /// </remarks>
+        internal void StartInjured(int hpPermille)
+        {
+            Contract.Requires(hpPermille >= 1 && hpPermille <= 1000, "hpPermille must be 1..1000");
+            Contract.Requires(Hp == MaxHp, "set starting HP before any damage");
+            long hp = (long)MaxHp * hpPermille / 1000;
+            Hp = hp < 1 ? 1 : (int)hp;
+        }
+
         /// <summary>Current HP.</summary>
         /// <remarks>Pre: none. Post: 0..MaxHp. Side effects: none.</remarks>
         public int Hp { get; private set; }

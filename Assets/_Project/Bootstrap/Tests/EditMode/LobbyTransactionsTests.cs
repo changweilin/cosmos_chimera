@@ -8,6 +8,7 @@ using Cosmimera.Creatures;
 using Cosmimera.Crafting;
 using Cosmimera.GameData;
 using Cosmimera.Save;
+using Cosmimera.WorldGen;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -181,7 +182,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             var o = new RunOutcome();
             o.PartyExp.Add(partyExp);
-            o.Captured.Add(("b", VesselKind.GlassBead, 50, null, Habit.Tolerant, null));
+            o.Captured.Add(("b", VesselKind.GlassBead, 50, null, Habit.Tolerant, null, null));
             o.Materials.AddRange(materials);
             return o;
         }
@@ -345,7 +346,7 @@ namespace Cosmimera.Bootstrap.Tests
 
                 // Capture keeps its drawn niche, habit and diel through settlement.
                 RunOutcome outcome = Outcome(migrated.Get(1).Exp);
-                outcome.Captured.Add(("a", VesselKind.MagicCube, 0, "niche_b", Habit.Aggressive, DielActivity.Nocturnal));
+                outcome.Captured.Add(("a", VesselKind.MagicCube, 0, "niche_b", Habit.Aggressive, DielActivity.Nocturnal, null));
                 Assert.That(LobbyTransactions.Settle(migrated, new[] { 1 }, outcome, P, _path, out LobbySave settled,
                     out _, out _), Is.EqualTo(CommitStatus.Committed));
                 Assert.That(settled.Get(3).NicheId, Is.EqualTo("niche_b"));
@@ -372,6 +373,7 @@ namespace Cosmimera.Bootstrap.Tests
                 // A kept niche the form no longer offers has nothing to draw from: nothing is rewritten.
                 LobbySave drifted = Ready();
                 drifted.SetEcology(1, "niche_retired", Habit.Territorial);
+                drifted.SetLook(1, IndividualLook.Neutral);
                 Assert.That(LobbyTransactions.MigrateEcology(drifted, id => id == "a" ? defA : null, _path,
                     out LobbySave untouched, out _), Is.EqualTo(CommitStatus.Committed));
                 Assert.That(untouched, Is.SameAs(drifted));
@@ -384,6 +386,37 @@ namespace Cosmimera.Bootstrap.Tests
                 UnityEngine.Object.DestroyImmediate(defA);
                 UnityEngine.Object.DestroyImmediate(defB);
             }
+        }
+
+        // REQ: planet-world.md#自然生物, creature-ecology.md — legacy individuals get a look once, by stable instance id;
+        // a capture keeps its scars (healed: no HP is stored) through settlement and evolution.
+        [Test]
+        public void MigrateEcology_draws_a_missing_look_once_by_instance_id_and_captures_keep_their_scars()
+        {
+            LobbySave live = Ready();
+            Assert.That(live.Get(1).Look, Is.Null);
+            Assert.That(LobbyTransactions.MigrateEcology(live, id => null, _path, out LobbySave migrated, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            IndividualLook drawn = migrated.Get(1).Look.Value;
+            Assert.That(drawn, Is.EqualTo(WildIndividual.DrawLook(WildIndividual.KeyFor(0x4D494752UL, 1UL), false)),
+                "keyed by the stable instance id, independent of species data");
+            Assert.That(drawn.Marks, Is.EqualTo(InjuryMarks.None), "a legacy creature was never caught injured");
+            Assert.That(live.Get(1).Look, Is.Null, "the live save is not mutated");
+            string written = File.ReadAllText(_path);
+            Assert.That(LobbyTransactions.MigrateEcology(migrated, id => null, _path, out LobbySave noop, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            Assert.That(noop, Is.SameAs(migrated), "drawn once, never redrawn on later loads");
+            Assert.That(File.ReadAllText(_path), Is.EqualTo(written));
+
+            var scarred = new IndividualLook(1040, 30, InjuryMarks.Scar);
+            RunOutcome outcome = Outcome(migrated.Get(1).Exp);
+            outcome.Captured.Add(("a", VesselKind.MagicCube, 0, null, Habit.Tolerant, null, scarred));
+            Assert.That(LobbyTransactions.Settle(migrated, new[] { 1 }, outcome, P, _path, out LobbySave settled,
+                out _, out _), Is.EqualTo(CommitStatus.Committed));
+            Assert.That(settled.Get(3).Look, Is.EqualTo(scarred));
+            Assert.That(LobbyTransactions.MigrateEcology(settled, id => null, _path, out LobbySave again, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            Assert.That(again.Get(3).Look, Is.EqualTo(scarred), "a captured look is never replaced by the migration");
         }
 
         [Test]

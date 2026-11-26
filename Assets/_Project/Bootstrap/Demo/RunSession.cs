@@ -40,10 +40,13 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool Abandoned;
 
-        /// <summary>Captured (species id, vessel, cumulative XP = T(encounter level), niche id, habit, diel) in capture order.</summary>
-        /// <remarks>Pre: none. Post: non-null; exp &gt;= 0; diel null only when the form has no ecology. Side effects: none.</remarks>
-        public readonly List<(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel)> Captured =
-            new List<(string, VesselKind, int, string, Habit, DielActivity?)>();
+        /// <summary>Captured (species id, vessel, cumulative XP = T(encounter level), niche id, habit, diel, look) in capture order.</summary>
+        /// <remarks>
+        /// Pre: none. Post: non-null; exp &gt;= 0; diel null only when the form has no ecology; look null only without an
+        ///       individual (a capture heals: only the cosmetic look is kept, planet-world.md#自然生物). Side effects: none.
+        /// </remarks>
+        public readonly List<(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel,
+            IndividualLook? look)> Captured = new List<(string, VesselKind, int, string, Habit, DielActivity?, IndividualLook?)>();
 
         /// <summary>Cumulative XP of each party slot when the run ended (same order as RunSetup.Party).</summary>
         /// <remarks>Pre: none. Post: one entry per party slot, each &gt;= its starting value and &lt;= MaxExp. Side effects: none.</remarks>
@@ -2649,7 +2652,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // A capture keeps its form, level and individual ecology (creature-ecology.md); it joins the reward roster only in the lobby.
                 WildIndividual ind = _encounter.Units[best].Individual;
                 _outcome.Captured.Add((creatureId, _vessel, _progression.XpThreshold(w.Level),
-                    ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel));
+                    ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look));
                 EncyclopediaCatalog.RecordOwned(_outcome.Codex, _encounter.Units[best].Def);
                 HashSet<int> battle = w.AppearedAtKnockout ?? new HashSet<int>();
                 Reward(XpSource.Capture, w.Level, false, battle);
@@ -3513,7 +3516,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             // REQ: art-asset-pipeline.md#佔位模型 — the factory is the model-replacement seam; D0 uses placeholders.
             ICreatureView view = _viewFactory.Create(
-                new CreatureViewRequest(u.Def, u.Side == EncounterSide.Player, role, u.BodyRadiusM));
+                new CreatureViewRequest(u.Def, u.Side == EncounterSide.Player, role, u.BodyRadiusM, LookOf(u)));
             _views[u.Id] = view;
             _viewDefs[u.Id] = u.Def;
             _viewRoles[u.Id] = role;
@@ -3523,6 +3526,28 @@ namespace Cosmimera.Bootstrap.Demo
             // Combat can attach the camera before the first render-frame pose update.
             view.Root.position = u.Position;
             view.Root.gameObject.SetActive(u.Fielded);
+        }
+
+        // REQ: planet-world.md#自然生物 — wild units show their drawn look, party creatures the look kept from capture.
+        private IndividualLook LookOf(EncounterUnit u)
+        {
+            if (u.Individual != null)
+            {
+                return u.Individual.Look;
+            }
+
+            if (_setup.Owned != null && _unitSaveIds.TryGetValue(u.Id, out int saveId))
+            {
+                foreach (OwnedCreature o in _setup.Owned)
+                {
+                    if (o.InstanceId == saveId && o.Look.HasValue)
+                    {
+                        return o.Look.Value;
+                    }
+                }
+            }
+
+            return IndividualLook.Neutral;
         }
 
         // REQ: gear-looks.md#範圍, #宙獸格擋護盾 — party creatures carry their equipped weapons/shields in virtual big
