@@ -169,10 +169,12 @@ namespace Cosmimera.Bootstrap.Demo
     /// <remarks>Pre: built by <see cref="ArchitectureMeshes.PlanetStyleFor"/>. Post: immutable. Side effects: none.</remarks>
     public readonly struct ArchPlanetStyle
     {
-        internal ArchPlanetStyle(ArchRegion region, ArchEra era, ArchRegion secondaryRegion, ArchEra secondaryEra, float weight)
+        internal ArchPlanetStyle(ArchRegion region, ArchEra era, ArchRegion secondaryRegion, ArchEra secondaryEra, float weight,
+            WorldEra worldEra)
         {
             Region = region;
             Era = era;
+            WorldEra = worldEra;
             SecondaryRegion = secondaryRegion;
             SecondaryEra = secondaryEra;
             Weight = weight;
@@ -185,6 +187,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Era of every inhabited settlement on the planet.</summary>
         /// <remarks>Pre: none. Post: defined, never Ancient. Side effects: none.</remarks>
         public ArchEra Era { get; }
+
+        /// <summary>The planet's era among the 15 timelines; <see cref="Era"/> is the look it borrows.</summary>
+        /// <remarks>Pre: none. Post: defined; ArchitectureMeshes.EraLook(WorldEra) == Era. Side effects: none.</remarks>
+        public WorldEra WorldEra { get; }
 
         /// <summary>Secondary tradition.</summary>
         /// <remarks>Pre: none. Post: defined, != Region. Side effects: none.</remarks>
@@ -378,8 +384,33 @@ namespace Cosmimera.Bootstrap.Demo
             "storm_planet" => ArchRegion.Storm,
             "mineral_planet" => ArchRegion.Crystal,
             "twilight_planet" => ArchRegion.Twilight,
+            // The four newer planet types borrow a tradition until they get their own (settlement-structures.md#建築造型).
+            "ocean_planet" => ArchRegion.Storm,
+            "gale_planet" => ArchRegion.Lava,
+            "radiant_planet" => ArchRegion.Crystal,
+            "metal_planet" => ArchRegion.Ice,
             _ => ArchRegion.Verdant,
         };
+
+        /// <summary>The building era whose look <paramref name="era"/> borrows.</summary>
+        /// <remarks>
+        /// REQ: settlement-structures.md#建築造型 (15 時代借用 7 種造型時代).
+        /// Pre: era defined. Post: an inhabited era (never Ancient). Side effects: none.
+        /// </remarks>
+        public static ArchEra EraLook(WorldEra era)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(WorldEra), era), "era must be defined");
+            return era switch
+            {
+                WorldEra.MythicDawn or WorldEra.StoneTotem => ArchEra.Primal,
+                WorldEra.BronzeHeroic or WorldEra.ClassicalEmpire => ArchEra.Agrarian,
+                WorldEra.MedievalHighFantasy or WorldEra.AgeOfSail => ArchEra.Mercantile,
+                WorldEra.AetherSteam => ArchEra.Steampunk,
+                WorldEra.DieselIron or WorldEra.ElectricNeon => ArchEra.Industrial,
+                WorldEra.PostApocalypse => ArchEra.Wasteland,
+                _ => ArchEra.Future,
+            };
+        }
 
         private static readonly ArchEra[] InhabitedEras =
         {
@@ -417,7 +448,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>
         /// REQ: settlement-structures.md#建築造型 (整顆星球同一時代，由 seed 獨立抽).
         /// Pre: none (unknown or null ids read as verdant). Post: same arguments, same style on every client; Era and
-        /// SecondaryEra are never Ancient and SecondaryEra != Era; SecondaryRegion != Region; Weight in [0.15, 0.55]. Side effects: none.
+        /// SecondaryEra are never Ancient and SecondaryEra != Era; SecondaryRegion != Region; Weight in [0.15, 0.55];
+        /// EraLook(WorldEra) == Era. Side effects: none.
         /// </remarks>
         public static ArchPlanetStyle PlanetStyleFor(string planetTypeId, ulong seed)
         {
@@ -429,7 +461,26 @@ namespace Cosmimera.Bootstrap.Demo
             var secondary = (ArchRegion)(((int)region + 1 + (int)rng.NextUInt(5)) % 6);
             // Any of the six other inhabited eras can be the planet's secondary era, giving 7 x 6 = 42 era pairs.
             int secondaryEraIndex = (eraIndex + 1 + (int)rng.NextUInt((uint)(InhabitedEras.Length - 1))) % InhabitedEras.Length;
-            return new ArchPlanetStyle(region, era, secondary, InhabitedEras[secondaryEraIndex], 0.15f + 0.40f * rng.NextFloat());
+            float weight = 0.15f + 0.40f * rng.NextFloat();
+            // The timeline is drawn last and within the look, so every seed keeps the buildings and gear it had before
+            // the eras grew from 8 to 15; only the people (PopulacePlanner) read the timeline itself.
+            WorldEra[] timelines = TimelinesOf(era);
+            WorldEra worldEra = timelines[rng.NextUInt((uint)timelines.Length)];
+            return new ArchPlanetStyle(region, era, secondary, InhabitedEras[secondaryEraIndex], weight, worldEra);
+        }
+
+        private static WorldEra[] TimelinesOf(ArchEra look)
+        {
+            var list = new List<WorldEra>(5);
+            for (int i = 0; i < WorldEras.Count; i++)
+            {
+                if (EraLook((WorldEra)i) == look)
+                {
+                    list.Add((WorldEra)i);
+                }
+            }
+
+            return list.ToArray();
         }
 
         /// <summary>Era a settlement of <paramref name="kind"/> is drawn in on a planet of <paramref name="planet"/>.</summary>

@@ -933,7 +933,7 @@ namespace Cosmimera.Bootstrap.Demo
                 surface.IsOffWalls(d) && !landmarks.IsBlocked(d, 0.5f) &&
                 math.distancesq(d, landingAt) > landingGap * landingGap;
             _populace = PopulacePlanner.Generate(config, _plan, _layout,
-                NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Era), standable);
+                NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).WorldEra), standable);
             surface.Populace = _populace;
             // REQ: everyday-objects.md#擺設點 (Q-A17) — props stand where people live, so they are planned from the
             // populace and residents walk round them; what fills a spot is limited to the delivered kits.

@@ -478,6 +478,21 @@ PlanetSeed + PlanetType + GeneratorVersion
 | 晨昏星 | 半永晝/半永夜 | 光、影 |
 （暫定，數值與清單以 `Data/planet-types/` 為準。尺寸改由 BOSS 決定，見〈BOSS 決定星球尺寸〉；`planet-types` 的 `size` 欄已於 D0-B2 退役。）
 
+<a id="十星球"></a>**十種星球類型**：每種對應一個屬性與 forge 文化地區（`catalog.js` 的 `CULTURE_REGIONS`；人數最少的四個地區兩兩併入一顆星球）。後四種已進入種族規則與建築地區對照，但尚未開放選擇：地貌、天氣、季節、外觀與名稱文案設計完成後才加入 `Data/planet-types/`。
+
+| 屬性 | 星球類型（id） | 文化地區 | 建築傳統 |
+|---|---|---|---|
+| 木 | 翠綠星（`verdant_planet`） | 歐洲 | 本身 |
+| 火 | 熔岩星（`lava_planet`） | 美洲 | 本身 |
+| 冰 | 冰晶星（`ice_crystal_planet`） | 極地＋中亞/北亞 | 本身 |
+| 雷 | 風暴星（`storm_planet`） | 大洋洲 | 本身 |
+| 土 | 晶礦星（`mineral_planet`） | 西亞/中東 | 本身 |
+| 影 | 晨昏星（`twilight_planet`） | 東亞 | 本身 |
+| 水 | 海洋星（`ocean_planet`，未開放） | 東南亞 | 借風暴 |
+| 風 | 疾風星（`gale_planet`，未開放） | 非洲 | 借熔岩 |
+| 光 | 日耀星（`radiant_planet`，未開放） | 南亞 | 借晶礦 |
+| 金 | 鋼鐵星（`metal_planet`，未開放） | 多元交融/世界都市＋星際宙域 | 借冰晶 |
+
 ### <a id="星球屬性"></a>星球屬性（主／副屬性與比例）
 每顆星球依 `seed` 與星球尺寸（`Pcg32(seed, 'E')`，`WorldGen.PlanetElementDraw`）抽出主屬性與副屬性及其百分比（總和 100%，每個出現的屬性至少佔 1%）：
 

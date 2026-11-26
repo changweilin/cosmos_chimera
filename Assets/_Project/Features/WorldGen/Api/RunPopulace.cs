@@ -195,7 +195,24 @@ namespace Cosmimera.WorldGen
             AgeShiftPermille = ageShiftPermille;
             HealthShiftPermille = healthShiftPermille;
             TechTier = techTier;
+            Era = null;
         }
+
+        /// <summary>Describes an era's pull on age and health; the era also sets the tech tier and the era group's peoples.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (覆蓋規則：星球類型 × 時代組).
+        /// Pre: both shifts in [−200, 200] (permille); era defined.
+        /// Post: Era == era; TechTier == WorldEras.TechTier(era). Side effects: none.
+        /// </remarks>
+        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille, WorldEra era)
+            : this(ageShiftPermille, healthShiftPermille, WorldEras.TechTier(era))
+        {
+            Era = era;
+        }
+
+        /// <summary>The planet's era, or null when the caller gave only a tech tier (no era group favours).</summary>
+        /// <remarks>Pre: none. Post: null or defined; when set, TechTier == WorldEras.TechTier(Era). Side effects: none.</remarks>
+        public WorldEra? Era { get; }
 
         /// <summary>Highest technology tier: 0 before machines, 1 the age of steam and factories, 2 spacefaring.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>

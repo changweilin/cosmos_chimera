@@ -657,6 +657,13 @@ namespace Cosmimera.Bootstrap.Tests
                 Is.LessThan(NpcMeshes.TemperFor(ArchEra.Future).HealthShiftPermille));
             Assert.That(NpcMeshes.TemperFor(ArchEra.Agrarian).AgeShiftPermille, Is.Zero);
             Assert.That(NpcMeshes.TemperFor(ArchEra.Ancient).HealthShiftPermille, Is.Zero);
+            for (int i = 0; i < WorldEras.Count; i++)
+            {
+                var era = (WorldEra)i;
+                PopulaceTemper look = NpcMeshes.TemperFor(ArchitectureMeshes.EraLook(era)), t = NpcMeshes.TemperFor(era);
+                Assert.That((t.AgeShiftPermille, t.HealthShiftPermille, t.TechTier, t.Era),
+                    Is.EqualTo((look.AgeShiftPermille, look.HealthShiftPermille, look.TechTier, (WorldEra?)era)), era.ToString());
+            }
         }
 
         [Test]

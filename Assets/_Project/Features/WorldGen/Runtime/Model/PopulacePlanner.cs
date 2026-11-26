@@ -24,7 +24,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 4;
 
         /// <summary>Radius of the circle a resident blocks (m).</summary>
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>
@@ -236,6 +236,31 @@ namespace Cosmimera.WorldGen
                     Favour(NpcRace.Elf, 2);
                     Favour(NpcRace.Oxhead, 2);
                     Favour(NpcRace.Horseface, 2);
+                    Favour(NpcRace.Tengu, 2);
+                    break;
+                case "ocean_planet":
+                    Favour(NpcRace.Merfolk, 3);
+                    Favour(NpcRace.Simian, 2);
+                    Favour(NpcRace.Shrimpfolk, 2);
+                    Favour(NpcRace.Crabfolk, 2);
+                    break;
+                case "gale_planet":
+                    Favour(NpcRace.Avian, 3);
+                    Favour(NpcRace.Orc, 2);
+                    Favour(NpcRace.Lizardfolk, 2);
+                    break;
+                case "radiant_planet":
+                    Favour(NpcRace.Angel, 3);
+                    Favour(NpcRace.Simian, 2);
+                    Favour(NpcRace.Lizardfolk, 2);
+                    Favour(NpcRace.Avian, 2);
+                    break;
+                case "metal_planet":
+                    Favour(NpcRace.Automaton, 3);
+                    Favour(NpcRace.Dwarf, 2);
+                    Favour(NpcRace.Goblin, 2);
+                    Favour(NpcRace.Android, 2);
+                    Favour(NpcRace.Starborn, 2);
                     break;
             }
 
@@ -256,6 +281,72 @@ namespace Cosmimera.WorldGen
             return w;
         }
 
+        /// <summary>Relative odds of each race being a planet's people, by planet type and the planet's era.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (覆蓋規則：每個星球類型 × 時代組至少一個主要種族).
+        /// Pre: era defined (unknown or null planet ids get the base odds for the era's tech tier).
+        /// Post: RaceWeights(planetTypeId, WorldEras.TechTier(era)) with the era group's main race multiplied; on the ten
+        ///       planet types that race has the highest non-human weight and at least the human weight. A new array each call.
+        /// Side effects: allocates.
+        /// </remarks>
+        public static int[] RaceWeights(string planetTypeId, WorldEra era)
+        {
+            int[] w = RaceWeights(planetTypeId, WorldEras.TechTier(era));
+            (NpcRace race, int times) main = GroupMain(planetTypeId, WorldEras.Group(era));
+            w[(int)main.race] *= main.times;
+            return w;
+        }
+
+        /// <summary>The people an era group of a planet type is known for (主要種族), or null for unknown planet ids.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (覆蓋規則).
+        /// Pre: eraGroup in [0, WorldEras.GroupCount). Post: null or a non-human race. Side effects: none.
+        /// </remarks>
+        public static NpcRace? MainRace(string planetTypeId, int eraGroup)
+        {
+            Contract.Requires(eraGroup >= 0 && eraGroup < WorldEras.GroupCount, "eraGroup must be in [0, GroupCount)");
+            (NpcRace race, int times) main = GroupMain(planetTypeId, eraGroup);
+            return main.times > 1 ? main.race : (NpcRace?)null;
+        }
+
+        // Each planet type stands for one element and one culture region of the forge catalogue (characters.md#路人-npc);
+        // every era group names the people that region's tales put first in that age. The multiplier lifts that people
+        // above humans and above the planet's other favourites at every tech tier the group spans.
+        private static (NpcRace race, int times) GroupMain(string planetTypeId, int eraGroup) => (planetTypeId, eraGroup) switch
+        {
+            ("verdant_planet", 0) => (NpcRace.Elf, 2),
+            ("verdant_planet", 1) => (NpcRace.Werewolf, 3),
+            ("verdant_planet", _) => (NpcRace.Elf, 2),
+            ("lava_planet", 0) => (NpcRace.Lizardfolk, 2),
+            ("lava_planet", 1) => (NpcRace.Orc, 2),
+            ("lava_planet", _) => (NpcRace.Dragonkin, 2),
+            ("ice_crystal_planet", 0) => (NpcRace.Werewolf, 3),
+            ("ice_crystal_planet", 1) => (NpcRace.Dwarf, 2),
+            ("ice_crystal_planet", _) => (NpcRace.Android, 3),
+            ("storm_planet", 0) => (NpcRace.Avian, 2),
+            ("storm_planet", 1) => (NpcRace.Merfolk, 2),
+            ("storm_planet", _) => (NpcRace.Angel, 3),
+            ("mineral_planet", 0) => (NpcRace.Dwarf, 2),
+            ("mineral_planet", 1) => (NpcRace.Goblin, 2),
+            ("mineral_planet", _) => (NpcRace.Mantid, 3),
+            ("twilight_planet", 0) => (NpcRace.Tengu, 4),
+            ("twilight_planet", 1) => (NpcRace.Vampire, 3),
+            ("twilight_planet", _) => (NpcRace.Starborn, 3),
+            ("ocean_planet", 0) => (NpcRace.Simian, 3),
+            ("ocean_planet", 1) => (NpcRace.Crabfolk, 4),
+            ("ocean_planet", _) => (NpcRace.Merfolk, 2),
+            ("gale_planet", 0) => (NpcRace.Avian, 2),
+            ("gale_planet", 1) => (NpcRace.Orc, 2),
+            ("gale_planet", _) => (NpcRace.Starborn, 3),
+            ("radiant_planet", 0) => (NpcRace.Simian, 3),
+            ("radiant_planet", 1) => (NpcRace.Angel, 3),
+            ("radiant_planet", _) => (NpcRace.Android, 3),
+            ("metal_planet", 0) => (NpcRace.Dwarf, 2),
+            ("metal_planet", 1) => (NpcRace.Goblin, 2),
+            ("metal_planet", _) => (NpcRace.Automaton, 2),
+            _ => (NpcRace.Human, 1),
+        };
+
         /// <summary>Peoples every inhabited settlement of <paramref name="layout"/>.</summary>
         /// <remarks>
         /// Pre: planet valid; plan and layout non-null and layout generated from plan; isStandable null (anywhere) or a
@@ -264,7 +355,8 @@ namespace Cosmimera.WorldGen
         ///       MaxPerSettlement residents, every one standing outside all building footprints, on isStandable ground,
         ///       at least 1 m from its neighbours, in front of a building of its own settlement. Residents are drawn
         ///       around their settlement's race mix, mean age and mean health with bounded normals; every Child has
-        ///       role None. Races are drawn with RaceWeights(plan.PlanetTypeId, temper.TechTier). Same inputs → same populace.
+        ///       role None. Races are drawn with RaceWeights(plan.PlanetTypeId, temper.Era) when the temper has an era, else
+        ///       RaceWeights(plan.PlanetTypeId, temper.TechTier). Same inputs → same populace.
         /// Side effects: allocates; calls isStandable.
         /// </remarks>
         public static RunPopulace Generate(in PlanetConfig planet, RunPlan plan, RunLayout layout, in PopulaceTemper temper,
@@ -273,7 +365,7 @@ namespace Cosmimera.WorldGen
             Contract.Requires(planet.IsValid, "planet must be valid");
             Contract.Requires(plan != null && layout != null, "plan and layout must not be null");
             var rng = new Pcg32(plan.Seed, 'N');
-            int[] weights = RaceWeights(plan.PlanetTypeId, temper.TechTier);
+            int[] weights = temper.Era is WorldEra era ? RaceWeights(plan.PlanetTypeId, era) : RaceWeights(plan.PlanetTypeId, temper.TechTier);
             NpcRace primary = Pick(weights, -1, ref rng);
             NpcRace secondary = Pick(weights, (int)primary, ref rng);
             int planetSecondary = 100 + (int)rng.NextUInt(301);

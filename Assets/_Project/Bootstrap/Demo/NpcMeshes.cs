@@ -339,6 +339,18 @@ namespace Cosmimera.Bootstrap.Demo
             _ => new PopulaceTemper(0, 0),
         };
 
+        /// <summary>How a planet's era shifts age and health (as its borrowed look) and which peoples it favours.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (覆蓋規則：星球類型 × 時代組).
+        /// Pre: era defined. Post: Era == era; shifts and tech tier equal TemperFor(ArchitectureMeshes.EraLook(era)).
+        /// Side effects: none.
+        /// </remarks>
+        public static PopulaceTemper TemperFor(WorldEra era)
+        {
+            PopulaceTemper look = TemperFor(ArchitectureMeshes.EraLook(era));
+            return new PopulaceTemper(look.AgeShiftPermille, look.HealthShiftPermille, era);
+        }
+
         /// <summary>The mesh spec of <paramref name="resident"/> living in a settlement of the given style.</summary>
         /// <remarks>
         /// Pre: defined region and era; mix built by ArchitectureMeshes.MixFor or the ArchMix constructor.

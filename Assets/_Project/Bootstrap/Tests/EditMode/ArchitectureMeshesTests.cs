@@ -262,6 +262,40 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(eraPairs.Count, Is.GreaterThanOrEqualTo(35), "planet primary/secondary era pairs are diverse, not limited to adjacent eras");
         }
 
+        // REQ: settlement-structures.md#建築造型 — 15 時代借用 7 種造型時代。
+        [Test]
+        public void Planet_timeline_matches_its_borrowed_look_and_every_timeline_turns_up()
+        {
+            var timelines = new HashSet<WorldEra>();
+            for (ulong seed = 0; seed < 600; seed++)
+            {
+                ArchPlanetStyle a = ArchitectureMeshes.PlanetStyleFor("lava_planet", seed);
+                Assert.That(Enum.IsDefined(typeof(WorldEra), a.WorldEra), Is.True);
+                Assert.That(ArchitectureMeshes.EraLook(a.WorldEra), Is.EqualTo(a.Era), $"seed {seed}");
+                Assert.That(ArchitectureMeshes.PlanetStyleFor("lava_planet", seed).WorldEra, Is.EqualTo(a.WorldEra));
+                timelines.Add(a.WorldEra);
+            }
+
+            Assert.That(timelines.Count, Is.EqualTo(WorldEras.Count));
+            for (int i = 0; i < WorldEras.Count; i++)
+            {
+                ArchEra look = ArchitectureMeshes.EraLook((WorldEra)i);
+                Assert.That(look, Is.Not.EqualTo(ArchEra.Ancient));
+                Assert.That(NpcMeshes.TemperFor(look).TechTier, Is.EqualTo(WorldEras.TechTier((WorldEra)i)), ((WorldEra)i).ToString());
+            }
+
+            Assert.Throws<ContractException>(() => ArchitectureMeshes.EraLook((WorldEra)15));
+        }
+
+        [Test]
+        public void Newer_planet_types_borrow_a_tradition()
+        {
+            Assert.That(ArchitectureMeshes.RegionFor("ocean_planet"), Is.EqualTo(ArchRegion.Storm));
+            Assert.That(ArchitectureMeshes.RegionFor("gale_planet"), Is.EqualTo(ArchRegion.Lava));
+            Assert.That(ArchitectureMeshes.RegionFor("radiant_planet"), Is.EqualTo(ArchRegion.Crystal));
+            Assert.That(ArchitectureMeshes.RegionFor("metal_planet"), Is.EqualTo(ArchRegion.Ice));
+        }
+
         // REQ: settlement-structures.md#建築造型 — 星球類型為主、區域主題微調。
         [Test]
         public void The_mix_of_a_settlement_follows_the_planet_and_is_nudged_by_its_theme()
