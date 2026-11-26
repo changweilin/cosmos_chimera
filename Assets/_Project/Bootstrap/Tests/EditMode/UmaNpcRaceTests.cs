@@ -61,6 +61,53 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(problems, Is.Empty, string.Join("\n", problems));
         }
 
+        // REQ: npc-uma-looks.md#服裝 — every region piece and era trim a recipe names is a built wardrobe recipe on that
+        // base (path as NpcUmaRaces.OutfitRecipePath; the editor assembly is not referenced here).
+        [Test]
+        public void EveryPieceAndTrimARecipeNamesIsBuilt()
+        {
+            if (!Directory.Exists($"{Root}/Races"))
+            {
+                Assert.Ignore("NPC UMA races not built; run tools/build-npc-races");
+            }
+            var problems = new SortedSet<string>();
+            int worn = 0;
+            foreach ((NpcRace race, NpcSex sex) in Bases())
+            {
+                string id = UmaRaceBaseTests.BaseId(race, sex);
+                foreach (ArchRegion region in System.Enum.GetValues(typeof(ArchRegion)))
+                {
+                    foreach (ArchEra era in System.Enum.GetValues(typeof(ArchEra)))
+                    {
+                        for (ulong seed = 1; seed <= 4; seed++)
+                        {
+                            var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, region, era, region, era, 0f, seed);
+                            NpcUmaRecipe recipe = NpcMeshes.UmaRecipeOf(spec);
+                            foreach (string slot in new[] { recipe.Piece, recipe.Trim })
+                            {
+                                if (slot == null)
+                                {
+                                    continue;
+                                }
+
+                                string folder = slot.StartsWith("piece_") ? "Piece" : "Trim";
+                                string style = slot.Substring(slot.IndexOf('_') + 1);
+                                string path = $"{Root}/Races/{id}/{folder}/{style}/{id}/{id}_{style}_Wardrobe.asset";
+                                worn++;
+                                if (AssetDatabase.LoadAssetAtPath<UMA.CharacterSystem.UMAWardrobeRecipe>(path) == null)
+                                {
+                                    problems.Add(path);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Assert.That(worn, Is.GreaterThan(0));
+            Assert.That(problems, Is.Empty, string.Join("\n", problems));
+        }
+
         // The DNA default is the race mean, so a fresh avatar is the base body with every key at zero, and each resident's
         // DNA value lands each key at the weight the bake measured for it.
         [Test]

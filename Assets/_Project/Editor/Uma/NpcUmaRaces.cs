@@ -34,6 +34,9 @@ namespace Cosmimera.EditorTools
         /// <summary>Folder of the beast head FBX (forge npc_bases.py head): one per base of a race with a head slot.</summary>
         public const string HeadDir = Root + "/Head";
 
+        /// <summary>Folder of the region piece and era trim FBX (forge npc_bases.py outfit): one per base.</summary>
+        public const string OutfitDir = Root + "/Outfit";
+
         // UMA reserves "Root" for the avatar container it creates above "Global"; the MPFB game_engine rig names its
         // top bone Root as well, so the import renames it. Nothing in the bases is weighted to it.
         /// <summary>Name the bases' top bone takes inside UMA.</summary>
@@ -44,14 +47,15 @@ namespace Cosmimera.EditorTools
                 ? Directory.GetFiles(BasesDir, "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToArray()
                 : new string[0];
 
-        /// <summary>Sets every base FBX to a readable Humanoid model built from its own bind pose, and every hair, beard and
-        /// beast head FBX to a readable model with its shape keys.</summary>
+        /// <summary>Sets every base FBX to a readable Humanoid model built from its own bind pose, and every hair, beard,
+        /// beast head and outfit FBX to a readable model with its shape keys.</summary>
         /// <remarks>
         /// Pre: base FBX files sit in _UMA/Npc/Bases (forge npc_bases.py bake), hair FBX in _UMA/Npc/Hair (npc_bases.py hair),
-        /// beard FBX in _UMA/Npc/Beard (npc_bases.py beard), beast head FBX in _UMA/Npc/Head (npc_bases.py head).
+        /// beard FBX in _UMA/Npc/Beard (npc_bases.py beard), beast head FBX in _UMA/Npc/Head (npc_bases.py head), outfit
+        /// FBX in _UMA/Npc/Outfit (npc_bases.py outfit).
         /// Post: each base imports with AnimationType.Human, CreateFromThisModel, Read/Write and shape keys on, no
-        /// animation; logs avatar validity. Each hair, beard and head FBX imports Generic, Read/Write and shape keys on, no
-        /// animation.
+        /// animation; logs avatar validity. Each hair, beard, head and outfit FBX imports Generic, Read/Write and shape keys
+        /// on, no animation.
         /// Side effects: rewrites the FBX .meta files and reimports them.
         /// </remarks>
         public static void Configure()
@@ -73,7 +77,7 @@ namespace Cosmimera.EditorTools
                 var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(path);
                 Debug.Log($"[NpcUmaRaces] {Path.GetFileNameWithoutExtension(path)} avatar valid={avatar != null && avatar.isValid} human={avatar != null && avatar.isHuman}");
             }
-            foreach (var path in WornPaths(HairDir).Concat(WornPaths(BeardDir)).Concat(WornPaths(HeadDir)))
+            foreach (var path in WornPaths(HairDir).Concat(WornPaths(BeardDir)).Concat(WornPaths(HeadDir)).Concat(WornPaths(OutfitDir)))
             {
                 if (AssetImporter.GetAtPath(path) is not ModelImporter mi)
                 {
@@ -101,7 +105,9 @@ namespace Cosmimera.EditorTools
         /// &lt;id&gt;_DNA, whose DNA default to the race mean and drive each "&lt;channel&gt;+"/"-" key at weight
         /// (value − mean) / per; a race that grows hair also holds one hair wardrobe recipe per style (HairRecipePath),
         /// and its male base one beard wardrobe recipe per style (BeardRecipePath); a race with a head slot holds that
-        /// head's wardrobe recipe (HeadRecipePath), which hides the base's face parts and, by a MeshHideAsset, its head skin.
+        /// head's wardrobe recipe (HeadRecipePath), which hides the base's face parts and, by a MeshHideAsset, its head skin;
+        /// every race holds one wardrobe recipe per region piece and era trim (OutfitRecipePath), in the wardrobe regions
+        /// "Piece" and "Trim" it gains.
         /// The UMA Global Library is rebuilt. Logs every channel that drives nothing.
         /// Side effects: deletes and recreates Races/ (asset GUIDs change); rewrites the UMA asset index.
         /// Throws when a base fails UMA's import checks, a race that grows hair has no hair FBX (or, male, no beard FBX), or a
@@ -142,6 +148,7 @@ namespace Cosmimera.EditorTools
                 if (id.EndsWith("_male", StringComparison.Ordinal) && NpcMeshes.GrowsBeard(raceEnum))
                     BuildWorn(id, race, gradient, BeardDir, "Beard", "beard_", "npc_bases.py beard");
                 BuildHead(id, race);
+                BuildOutfit(id, race);
             }
             AssetDatabase.SaveAssets();
             UmaLibrary.Rebuild();
@@ -202,6 +209,107 @@ namespace Cosmimera.EditorTools
         {
             string style = slot.Substring("hair_".Length);
             return $"{RacesDir}/{id}/Hair/{style}/{id}/{id}_{style}_Wardrobe.asset";
+        }
+
+        /// <summary>Where the wardrobe recipe of one region piece or era trim on one base lives once Build has run.</summary>
+        /// <remarks>
+        /// Pre: id is a base id of a race UMA carries ("npc_human_female"); slot is NpcUmaRecipe.Piece ("piece_Ice") or
+        /// NpcUmaRecipe.Trim ("trim_Future"). Post: the asset path. Side effects: none.
+        /// </remarks>
+        public static string OutfitRecipePath(string id, string slot)
+        {
+            string region = slot.StartsWith("piece_", StringComparison.Ordinal) ? "Piece" : "Trim";
+            string style = slot.Substring(slot.IndexOf('_') + 1);
+            return $"{RacesDir}/{id}/{region}/{style}/{id}/{id}_{style}_Wardrobe.asset";
+        }
+
+        /// <summary>The recipe colour an outfit slot material takes (forge npc_outfit.py OUTFIT_ROLES, material
+        /// "npc_wear_&lt;role&gt;") and the factor on it; fixed tones (fur, dark) take none.</summary>
+        /// <remarks>
+        /// Pre: material is not null. Post: true with colour an index of NpcUmaRecipe.ColourNames when the material is a
+        /// tinted outfit role; false otherwise. Side effects: none.
+        /// </remarks>
+        public static bool OutfitTint(string material, out int colour, out float scale)
+        {
+            (colour, scale) = (-1, 1f);
+            int at = material.IndexOf("npc_wear_", StringComparison.Ordinal);
+            if (at < 0)
+                return false;
+            string role = new string(material.Substring(at + "npc_wear_".Length).TakeWhile(char.IsLetter).ToArray());
+            // NpcMeshes.Signature shades the cape lining and the hood below the accent and lightens the ice gloves'
+            // leather by 1.25.
+            (colour, scale) = role switch
+            {
+                "accent" => (4, 1f),
+                "accentdark" => (4, 0.75f),
+                "leather" => (5, 1f),
+                "leatherlight" => (5, 1.25f),
+                "metal" => (6, 1f),
+                "glow" => (7, 1f),
+                "bone" => (8, 1f),
+                _ => (-1, 1f),
+            };
+            return colour >= 0;
+        }
+
+        // REQ: npc-uma-looks.md#服裝 (row 17) — the region pieces and era trims of every race, built from that base's own
+        // outfit FBX (forge npc_outfit.py) so each sits on that race's and sex's body; their keys share the body keys'
+        // names, so the race DNA reshapes them with the body. Regions of their own, so a resident wears a cut, a piece and
+        // a trim at once.
+        static void BuildOutfit(string id, RaceData race)
+        {
+            string fbx = $"{OutfitDir}/{id}.fbx";
+            if (!File.Exists(fbx))
+                throw new InvalidOperationException($"{id}: no {fbx}; run forge npc_bases.py outfit, then Configure");
+            foreach (string region in new[] { "Piece", "Trim" })
+                if (!race.wardrobeSlots.Contains(region))
+                    race.wardrobeSlots.Add(region);
+            EditorUtility.SetDirty(race);
+            var source = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            source.hideFlags = HideFlags.HideAndDontSave;
+            source.name = id;
+            try
+            {
+                foreach (var t in source.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "Root" && t != source.transform)
+                        t.name = RigRoot;
+                foreach (var (prefix, region) in new[] { ("piece_", "Piece"), ("trim_", "Trim") })
+                {
+                    var slots = source.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name)
+                        .Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+                    if (slots.Count == 0)
+                        throw new InvalidOperationException($"{id}: {fbx} has no {prefix}* mesh");
+                    AssetDatabase.CreateFolder($"{RacesDir}/{id}", region);
+                    foreach (string slot in slots)
+                        BuildWornStyle(id, race, source, region, prefix, slot.Substring(prefix.Length), PaintOutfit);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(source);
+            }
+        }
+
+        // Toon and outlined like the body; light parts glow as the procedural glow mesh does (ToonScenery, no outline).
+        // Tinted roles stay white and take the resident's colour per renderer (OutfitTint); fixed tones are set here.
+        static void PaintOutfit(Material mat)
+        {
+            if (mat.name.Contains("npc_wear_glow"))
+            {
+                mat.shader = Shader.Find("Cosmimera/ToonScenery") ?? throw new InvalidOperationException("Cosmimera/ToonScenery shader not found");
+                mat.SetColor("_BaseColor", Color.white);
+                mat.SetFloat("_Glow", 1.2f);
+                return;
+            }
+            mat.shader = Shader.Find("Cosmimera/ToonOutlined") ?? throw new InvalidOperationException("Cosmimera/ToonOutlined shader not found");
+            // NpcMeshes.Signature: the ice fur collar EFEBE2; NpcMeshes.Dress: the wasteland shoulder pad 3A3632.
+            mat.SetColor("_BaseColor", mat.name.Contains("npc_wear_fur") ? new Color32(0xEF, 0xEB, 0xE2, 0xFF)
+                : mat.name.Contains("npc_wear_dark") ? new Color32(0x3A, 0x36, 0x32, 0xFF) : Color.white);
+            mat.SetColor("_Shadow", new Color(0.78f, 0.74f, 0.86f, 1f));
+            mat.SetFloat("_Bands", 2f);
+            mat.SetFloat("_OutlineWidth", 0.0018f);
+            mat.SetColor("_OutlineColor", new Color(0.16f, 0.11f, 0.12f, 1f));
+            mat.SetFloat("_OutlineDepthBias", 0.006f);
         }
 
         // The strands' UV0.x runs root to tip (forge npc_hair.py); a grey ramp under the per-resident _BaseColor darkens

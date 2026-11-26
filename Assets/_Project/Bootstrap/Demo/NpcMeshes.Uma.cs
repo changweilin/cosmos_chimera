@@ -165,7 +165,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: the properties return the arguments unchanged. Side effects: keeps the arrays (callers must not edit them).
         /// </remarks>
         public NpcUmaRecipe(NpcUmaBase umaBase, NpcSex sex, string headSlot, float[] dna, string hair, string beard,
-            string upper, string lower, string headwear, string piece, bool cane, bool bandaged, Color[] colours, NpcEyes eyes,
+            string upper, string lower, string headwear, string piece, string trim, bool cane, bool bandaged, Color[] colours, NpcEyes eyes,
             NpcFaceMarks marks, bool hatted, NpcBeastHead beast)
         {
             Contract.Requires(dna != null && dna.Length == NpcMeshes.UmaChannels.Count, "dna must cover every channel");
@@ -180,6 +180,7 @@ namespace Cosmimera.Bootstrap.Demo
             Lower = lower;
             Headwear = headwear;
             Piece = piece;
+            Trim = trim;
             Cane = cane;
             Bandaged = bandaged;
             _colours = colours;
@@ -249,6 +250,11 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
         public string Piece { get; }
 
+        /// <summary>Era trim slot ("trim_&lt;era&gt;": bone beads, buttons, a brass pauldron, a light plate, a scarf); null
+        /// for an era whose dress has none (agrarian, mercantile).</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
+        public string Trim { get; }
+
         /// <summary>Carries a cane (procedural, held in the hand).</summary>
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
         public bool Cane { get; }
@@ -284,7 +290,7 @@ namespace Cosmimera.Bootstrap.Demo
             var sb = new StringBuilder(512);
             sb.Append(Base).Append('|').Append(Sex).Append('|').Append(HeadSlot).Append('|').Append(Hair).Append('|')
                 .Append(Beard).Append('|').Append(Upper).Append('|').Append(Lower).Append('|').Append(Headwear).Append('|')
-                .Append(Piece).Append('|').Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0).Append(Hatted ? 1 : 0);
+                .Append(Piece).Append('|').Append(Trim).Append('|').Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0).Append(Hatted ? 1 : 0);
             for (int i = 0; i < _dna.Length; i++)
             {
                 sb.Append(',').Append(NpcMeshes.UmaChannels[i].Permille(_dna[i]));
@@ -568,12 +574,25 @@ namespace Cosmimera.Bootstrap.Demo
             string lower = l.Skirt ? "skirt_" + l.Cut + "_" + l.LowerEra : "legs_" + l.LowerEra;
             string headwear = l.Hat ? "hat_" + l.HeadEra : null;
             string piece = l.Piece ? "piece_" + l.PieceRegion : null;
+            string trim = TrimSlotOf(l.UpperEra);
             var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
             NpcUmaBase frame = race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : race == NpcRace.Automaton ? NpcUmaBase.Automaton : NpcUmaBase.Humanoid;
             return new NpcUmaRecipe(frame, s.Spec.Sex,
-                HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
+                HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, trim, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
                 FaceMarksOf(s.Spec, l), Hatted(s.Spec, l), BeastHeadOf(s));
         }
+
+        /// <summary>The era trim slot of a worn era: what NpcMeshes.Dress adds over the cut in that era.</summary>
+        /// <remarks>
+        /// REQ: npc-uma-looks.md#服裝 (row 17, 時代附加 slot). Pre: none. Post: "trim_&lt;era&gt;" for primal, industrial,
+        /// steampunk, future and wasteland; null for agrarian and mercantile, whose dress adds nothing over the cut.
+        /// Side effects: none.
+        /// </remarks>
+        internal static string TrimSlotOf(ArchEra era) => era switch
+        {
+            ArchEra.Primal or ArchEra.Industrial or ArchEra.Steampunk or ArchEra.Future or ArchEra.Wasteland => "trim_" + era,
+            _ => null,
+        };
 
         // Snout lengths (head radii) at the head slot's "npc_snout" weight 0 and 1, and the werewolf ruff size at "npc_ruff"
         // 0 and 1: forge npc/beast_heads.json min/max, which spans the draws of WolfDraws and ReptileSnout.

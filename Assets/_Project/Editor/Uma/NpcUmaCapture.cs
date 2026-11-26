@@ -262,6 +262,53 @@ namespace Cosmimera.EditorTools
             });
         }
 
+        /// <summary>Renders every region piece and era trim slot on a few bases, each beside the procedural resident it
+        /// replaces.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#服裝. Pre: as <see cref="Capture"/>. Post: Logs/npc-uma/outfit_&lt;base&gt;_&lt;slot&gt;.png,
+        /// _tpose.png and _face.png for human male and female, dwarf female, goblin male and werewolf male; a piece is shown
+        /// in an agrarian town (no trim), a trim without a piece. Logs a slot no seed below 4000 draws. Side effects: opens a
+        /// new unsaved scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureOutfit()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                var bases = new[] { (NpcRace.Human, NpcSex.Male), (NpcRace.Human, NpcSex.Female), (NpcRace.Dwarf, NpcSex.Female),
+                    (NpcRace.Goblin, NpcSex.Male), (NpcRace.Werewolf, NpcSex.Male) };
+                var regions = new[] { ArchRegion.Verdant, ArchRegion.Lava, ArchRegion.Ice, ArchRegion.Storm, ArchRegion.Crystal, ArchRegion.Twilight };
+                var eras = new[] { ArchEra.Primal, ArchEra.Industrial, ArchEra.Steampunk, ArchEra.Future, ArchEra.Wasteland };
+                foreach (var (race, sex) in bases)
+                {
+                    string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                    var data = Race(id);
+                    if (data == null)
+                        continue;
+                    var wanted = regions.Select(r => ("piece_" + r, r, ArchEra.Agrarian))
+                        .Concat(eras.Select(e => ("trim_" + e, ArchRegion.Verdant, e)));
+                    foreach (var (slot, region, era) in wanted)
+                    {
+                        NpcSpec? found = null;
+                        for (ulong seed = 1; seed < 4000 && found == null; seed++)
+                        {
+                            var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, region, era, region, era, 0f, seed);
+                            NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
+                            bool piece = slot.StartsWith("piece_", System.StringComparison.Ordinal);
+                            if (piece ? r.Piece == slot && r.Trim == null : r.Trim == slot && r.Piece == null)
+                                found = spec;
+                        }
+                        if (found == null)
+                        {
+                            Debug.LogError($"[NpcUmaCapture] {id}: no seed draws {slot}");
+                            continue;
+                        }
+                        string stem = Path.Combine(dir, $"outfit_{id}_{slot}");
+                        Shoot(cam, rt, before, wornMats, data, found.Value, stem + ".png", stem + "_tpose.png");
+                    }
+                }
+            });
+        }
+
         static readonly int BeardChannel = Enumerable.Range(0, NpcMeshes.UmaChannels.Count).First(i => NpcMeshes.UmaChannels[i].Name == "beard.length");
 
         static RaceData Race(string id)
@@ -372,6 +419,17 @@ namespace Cosmimera.EditorTools
                                 ?? throw new System.InvalidOperationException($"{beardPath} missing; run tools/build-npc-races");
                     var worn = new UMAData.UMARecipe();
                     beard.Load(worn);
+                    uma.umaRecipe.Merge(worn, false, true, false);
+                }
+                foreach (string slot in new[] { recipe.Piece, recipe.Trim })
+                {
+                    if (slot == null)
+                        continue;
+                    string outfitPath = NpcUmaRaces.OutfitRecipePath(data.name, slot);
+                    var outfit = AssetDatabase.LoadAssetAtPath<UMAWardrobeRecipe>(outfitPath)
+                                 ?? throw new System.InvalidOperationException($"{outfitPath} missing; run tools/build-npc-races");
+                    var worn = new UMAData.UMARecipe();
+                    outfit.Load(worn);
                     uma.umaRecipe.Merge(worn, false, true, false);
                 }
                 if (recipe.HeadSlot != null)
@@ -699,6 +757,22 @@ namespace Cosmimera.EditorTools
                         r.SetPropertyBlock(block, i);
                         tinted++;
                     }
+                }
+            }
+            // Region pieces and era trims (forge npc_outfit.py): each material by the recipe colour of its role.
+            foreach (var r in avatar.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !NpcUmaRaces.OutfitTint(mats[i].name, out int colour, out float scale))
+                        continue;
+                    Color c = recipe.Colour(colour) * scale;
+                    c.a = 1f;
+                    block.Clear();
+                    block.SetColor("_BaseColor", c);
+                    r.SetPropertyBlock(block, i);
+                    tinted++;
                 }
             }
             // A beast head's own materials (forge npc_beast_head.py): muzzle and pale parts by the recipe, the nose dark.

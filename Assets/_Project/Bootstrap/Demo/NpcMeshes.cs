@@ -3697,6 +3697,9 @@ namespace Cosmimera.Bootstrap.Demo
             Ride(b, glow, RideBody);
             Overgarment(b, spec, r, look, fit, hem);
             float3 front = r.Chest + new float3(0f, -0.07f * h, r.TrunkZ * 1.1f * fit);
+            // The era trim is a UMA wardrobe slot now (npc-uma-looks.md#服裝, "trim_<era>"): tagged body, so BuildParts
+            // leaves it out like the hair.
+            Mark(b, glow, false);
             switch (look.UpperEra)
             {
                 case ArchEra.Primal:
@@ -3733,6 +3736,7 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
+            Mark(b, glow, true);
             if (look.Piece)
             {
                 Signature(b, glow, spec, r, look, fit);
@@ -3820,6 +3824,9 @@ namespace Cosmimera.Bootstrap.Demo
         private static void Signature(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float fit)
         {
             float h = r.H, hr = r.HeadR;
+            // What is worn on the body is a UMA wardrobe slot now (npc-uma-looks.md#服裝, "piece_<region>"), so BuildParts
+            // leaves it out; what is worn on the head (the lava brow band, the crystal brow gem) stays a part, as the headwear.
+            Mark(b, glow, false);
             switch (look.PieceRegion)
             {
                 case ArchRegion.Verdant:
@@ -3837,6 +3844,7 @@ namespace Cosmimera.Bootstrap.Demo
                     // A sash from shoulder to hip and a brow band, both the colour of the forge.
                     b.Tube(r.ShoulderL + new float3(0.02f * h, 0.01f * h, 0f), r.HipR + new float3(0.01f * h, 0.02f * h, r.TrunkZ * 0.6f),
                         0.03f * h, 0.03f * h, look.Accent, Shade(look.Accent, 0.85f), 5);
+                    Mark(b, glow, true);
                     b.Hoop(r.Head + new float3(0f, 0.35f * hr, 0f), hr * 0.97f, 0.012f * h, look.Accent);
                     break;
                 case ArchRegion.Ice:
@@ -3857,6 +3865,7 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Hoop(math.lerp(r.Hip, r.Waist, 0.6f), r.TrunkX * 0.93f * fit, 0.024f * h, look.Accent, r.TrunkZ * 1.12f * fit);
                     b.Tube(r.HipL + new float3(0f, 0.03f * h, r.TrunkZ * fit), r.HipL + new float3(-0.01f * h, -0.2f * h, r.TrunkZ * fit),
                         0.022f * h, 0.03f * h, look.Accent, Shade(look.Accent, 0.85f), 5);
+                    Mark(b, glow, true);
                     glow.Ball(r.Head + new float3(0f, 0.42f * hr, 0.9f * hr), new float3(0.11f, 0.13f, 0.06f) * hr, look.Glow, 5, 3);
                     break;
                 default:
@@ -3867,6 +3876,8 @@ namespace Cosmimera.Bootstrap.Demo
                     glow.Ball(hang - new float3(0f, 0.1f * h, 0f), new float3(0.03f, 0.04f, 0.03f) * h, look.Glow, 6, 4);
                     break;
             }
+
+            Mark(b, glow, true);
         }
 
         private static void Cape(Fig b, in Rig r, Color outer, Color lining, float fall, bool collar)
