@@ -2,6 +2,7 @@ using System;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
+using Cosmimera.Player;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
@@ -111,14 +112,14 @@ namespace Cosmimera.Bootstrap.Demo
                     : new float3(0f, 0f, 1f);
                 if (PressedWithoutCommand(_castActions[0]))
                 {
-                    _encounter.TryPlayerCast(0, targetId, playerPos, playerFwd, _nowMs);
+                    TriggerPlayerCast(0, targetId, playerPos, playerFwd);
                 }
 
                 for (int s = 1; s < _castActions.Length; s++)
                 {
                     if (_castActions[s].WasPressedThisFrame())
                     {
-                        _encounter.TryPlayerCast(s, targetId, playerPos, playerFwd, _nowMs);
+                        TriggerPlayerCast(s, targetId, playerPos, playerFwd);
                     }
                 }
             }
@@ -155,9 +156,25 @@ namespace Cosmimera.Bootstrap.Demo
             Toast($"支援模式：{label}");
         }
 
+        private void TriggerPlayerCast(int slot, int targetId, float3 playerPos, float3 playerFwd)
+        {
+            if (_rig != null && _rig.Character != null &&
+                _rig.Character.PrepareActionFromCrouch(PostureActionKind.Attack, _nowMs))
+            {
+                _characterAnimDriver?.TriggerStandUp();
+                _pendingCastSlot = slot;
+                _pendingCastTargetId = targetId;
+                return;
+            }
+
+            _encounter.TryPlayerCast(slot, targetId, playerPos, playerFwd, _nowMs);
+        }
+
         private void ReturnToPlayerInCombat()
         {
             _quickWheelOpen = false;
+            _pendingCastSlot = -1;
+            _pendingCaptureAfterStandUp = false;
             for (int i = _team.Active.Count - 1; i >= 0; i--)
             {
                 _encounter.Unfield(_team.Active[i]);

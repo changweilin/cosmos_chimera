@@ -492,6 +492,9 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _rollRequested;
         private long _lastRollAtMs = -1_000_000;
         private bool _overloadRequested;
+        private int _pendingCastSlot = -1;
+        private int _pendingCastTargetId = CombatAi.NoTarget;
+        private bool _pendingCaptureAfterStandUp;
         private RunSetup _setup;
         private Func<float3, TerrainProfile> _terrainAt;
         private TerrainProfile _playerTerrain;
@@ -1842,6 +1845,24 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             _encounter.SetPlayerMoveSpeedMs(math.length(velocity - playerUp * math.dot(velocity, playerUp)));
+            if (_rig != null && _rig.Character != null &&
+                _rig.Character.TickStandUpAction(_nowMs, out PostureActionKind readyAction))
+            {
+                if (readyAction == PostureActionKind.Attack && _pendingCastSlot >= 0)
+                {
+                    int slot = _pendingCastSlot;
+                    int targetId = _pendingCastTargetId;
+                    _pendingCastSlot = -1;
+                    float3 fwd = (float3)_rig.Character.transform.forward;
+                    _encounter.TryPlayerCast(slot, targetId, player, fwd, _nowMs);
+                }
+                else if (readyAction == PostureActionKind.Capture && _pendingCaptureAfterStandUp)
+                {
+                    _pendingCaptureAfterStandUp = false;
+                    TryCapture();
+                }
+            }
+
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
             if (_encounter.PlayerMasterMode)
             {
@@ -2719,6 +2740,14 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (_rig != null && _rig.Character != null &&
+                _rig.Character.PrepareActionFromCrouch(PostureActionKind.Capture, _nowMs))
+            {
+                _characterAnimDriver?.TriggerStandUp();
+                _pendingCaptureAfterStandUp = true;
+                return;
+            }
+
             int best = FindCaptureTarget(CaptureReachM);
             if (best < 0)
             {
@@ -2740,6 +2769,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Toast(_copy.Ui("craft.result.MissingMaterials"));
                 return;
             }
+            _characterAnimDriver?.TriggerThrowCapture();
             int region = RegionOf(w);
             string creatureId = _encounter.Units[best].Def.Id;
             bool bounty = region >= 0 && region < _plan.Regions.Count && _plan.Regions[region].AffixId == "affix_bounty";

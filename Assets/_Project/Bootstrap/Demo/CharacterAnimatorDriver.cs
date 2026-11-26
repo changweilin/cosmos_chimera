@@ -13,6 +13,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int GroundedHash = Animator.StringToHash("IsGrounded");
+        private static readonly int CrouchingHash = Animator.StringToHash("IsCrouching");
         private static readonly int InCombatHash = Animator.StringToHash("InCombat");
         private static readonly int BlockingHash = Animator.StringToHash("IsBlocking");
         private static readonly int RollingHash = Animator.StringToHash("IsRolling");
@@ -20,9 +21,14 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int GuardBrokenHash = Animator.StringToHash("IsGuardBroken");
         private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
         private static readonly int SwitchTriggerHash = Animator.StringToHash("MoveSetSwitch");
+        private static readonly int StandUpTriggerHash = Animator.StringToHash("StandUp");
+        private static readonly int CrouchJumpTriggerHash = Animator.StringToHash("CrouchJump");
+        private static readonly int UseItemTriggerHash = Animator.StringToHash("UseItem");
+        private static readonly int ThrowCaptureTriggerHash = Animator.StringToHash("ThrowCapture");
 
         private SphericalCharacter _character;
         private Animator _animator;
+        private bool _hasCrouching;
         private bool _hasInCombat;
         private bool _hasBlocking;
         private bool _hasRolling;
@@ -30,6 +36,11 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _hasGuardBroken;
         private bool _hasAttackTrigger;
         private bool _hasSwitchTrigger;
+        private bool _hasStandUpTrigger;
+        private bool _hasCrouchJumpTrigger;
+        private bool _hasUseItemTrigger;
+        private bool _hasThrowCaptureTrigger;
+        private bool _wasGrounded;
 
         /// <summary>Binds the driver to <paramref name="character"/> and <paramref name="animator"/>.</summary>
         /// <remarks>
@@ -43,6 +54,7 @@ namespace Cosmimera.Bootstrap.Demo
                 "character and animator are required");
             _character = character;
             _animator = animator;
+            _hasCrouching = false;
             _hasInCombat = false;
             _hasBlocking = false;
             _hasRolling = false;
@@ -50,17 +62,27 @@ namespace Cosmimera.Bootstrap.Demo
             _hasGuardBroken = false;
             _hasAttackTrigger = false;
             _hasSwitchTrigger = false;
+            _hasStandUpTrigger = false;
+            _hasCrouchJumpTrigger = false;
+            _hasUseItemTrigger = false;
+            _hasThrowCaptureTrigger = false;
+            _wasGrounded = character.IsGrounded;
             AnimatorControllerParameter[] parameters = animator.parameters;
             for (int i = 0; i < parameters.Length; i++)
             {
                 int hash = parameters[i].nameHash;
-                if (hash == InCombatHash) _hasInCombat = true;
+                if (hash == CrouchingHash) _hasCrouching = true;
+                else if (hash == InCombatHash) _hasInCombat = true;
                 else if (hash == BlockingHash) _hasBlocking = true;
                 else if (hash == RollingHash) _hasRolling = true;
                 else if (hash == StaggeredHash) _hasStaggered = true;
                 else if (hash == GuardBrokenHash) _hasGuardBroken = true;
                 else if (hash == AttackTriggerHash) _hasAttackTrigger = true;
                 else if (hash == SwitchTriggerHash) _hasSwitchTrigger = true;
+                else if (hash == StandUpTriggerHash) _hasStandUpTrigger = true;
+                else if (hash == CrouchJumpTriggerHash) _hasCrouchJumpTrigger = true;
+                else if (hash == UseItemTriggerHash) _hasUseItemTrigger = true;
+                else if (hash == ThrowCaptureTriggerHash) _hasThrowCaptureTrigger = true;
             }
         }
 
@@ -90,6 +112,27 @@ namespace Cosmimera.Bootstrap.Demo
             if (_animator != null && _hasSwitchTrigger) _animator.SetTrigger(SwitchTriggerHash);
         }
 
+        /// <summary>Fires the optional stand-up transition trigger when rising from crouch before an action.</summary>
+        /// <remarks>Pre: none. Post: trigger set if present. Side effects: mutates Animator trigger.</remarks>
+        public void TriggerStandUp()
+        {
+            if (_animator != null && _hasStandUpTrigger) _animator.SetTrigger(StandUpTriggerHash);
+        }
+
+        /// <summary>Fires the optional item-use trigger (played from standing posture).</summary>
+        /// <remarks>Pre: none. Post: trigger set if present. Side effects: mutates Animator trigger.</remarks>
+        public void TriggerUseItem()
+        {
+            if (_animator != null && _hasUseItemTrigger) _animator.SetTrigger(UseItemTriggerHash);
+        }
+
+        /// <summary>Fires the optional capture-vessel throw trigger (played from standing posture).</summary>
+        /// <remarks>Pre: none. Post: trigger set if present. Side effects: mutates Animator trigger.</remarks>
+        public void TriggerThrowCapture()
+        {
+            if (_animator != null && _hasThrowCaptureTrigger) _animator.SetTrigger(ThrowCaptureTriggerHash);
+        }
+
         private void Update()
         {
             if (_character == null || _animator == null)
@@ -100,7 +143,15 @@ namespace Cosmimera.Bootstrap.Demo
             // Project onto the local tangent plane using transform.up (planet up) rather than Vector3.up.
             Vector3 tangentVelocity = Vector3.ProjectOnPlane(_character.Velocity, transform.up);
             _animator.SetFloat(SpeedHash, tangentVelocity.magnitude);
-            _animator.SetBool(GroundedHash, _character.IsGrounded);
+            bool grounded = _character.IsGrounded;
+            _animator.SetBool(GroundedHash, grounded);
+            if (_hasCrouching) _animator.SetBool(CrouchingHash, _character.IsCrouching);
+            if (_wasGrounded && !grounded && _character.IsCrouching && _hasCrouchJumpTrigger)
+            {
+                _animator.SetTrigger(CrouchJumpTriggerHash);
+            }
+
+            _wasGrounded = grounded;
         }
     }
 }

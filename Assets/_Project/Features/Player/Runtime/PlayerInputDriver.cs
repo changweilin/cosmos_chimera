@@ -108,8 +108,17 @@ namespace Cosmimera.Player
 
             if (!SuppressCharacterInput)
             {
+                bool padCommand = _commandModifier != null && _commandModifier.IsPressed();
+                if (_crouch != null && _crouch.WasPressedThisFrame() &&
+                    (!(_crouch.activeControl?.device is Gamepad) || !padCommand))
+                {
+                    _character.ToggleCrouch();
+                }
+
                 _character.SetInput(_move.ReadValue<Vector2>(), _rig.Heading, _sprint.IsPressed(), _jump.WasPressedThisFrame());
-                float vertical = (_jump.IsPressed() ? 1f : 0f) - (_crouch != null && _crouch.IsPressed() ? 1f : 0f);
+                bool crouchHeld = _crouch != null && _crouch.IsPressed() &&
+                    (!(_crouch.activeControl?.device is Gamepad) || !padCommand);
+                float vertical = (_jump.IsPressed() ? 1f : 0f) - (crouchHeld ? 1f : 0f);
                 _character.SetVerticalInput(vertical);
             }
         }

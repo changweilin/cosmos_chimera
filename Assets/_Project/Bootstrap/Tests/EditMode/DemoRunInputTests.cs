@@ -48,5 +48,41 @@ namespace Cosmimera.Bootstrap.Tests
                 }
             }
         }
+
+        [Test]
+        public void Player_crouch_supports_pc_and_gamepad_without_conflicting_with_capture_interact_or_cast()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(
+                "Assets/_Project/Settings/Input/InputSystem_Actions.inputactions");
+            InputAction crouch = asset.FindAction("Player/Crouch", throwIfNotFound: false);
+            Assert.That(crouch, Is.Not.Null);
+
+            bool hasKeyboardLeftCtrl = false;
+            bool hasGamepadSelect = false;
+            for (int i = 0; i < crouch.bindings.Count; i++)
+            {
+                InputBinding b = crouch.bindings[i];
+                if (b.effectivePath == "<Keyboard>/leftCtrl" && b.groups.Contains("Keyboard&Mouse"))
+                    hasKeyboardLeftCtrl = true;
+                if (b.effectivePath == "<Gamepad>/select" && b.groups.Contains("Gamepad"))
+                    hasGamepadSelect = true;
+            }
+
+            Assert.That(hasKeyboardLeftCtrl, Is.True, "Player/Crouch must bind Left Ctrl for Keyboard&Mouse");
+            Assert.That(hasGamepadSelect, Is.True, "Player/Crouch must bind Select/View/- for Gamepad");
+
+            string[] conflictingActions = { "DemoRun/Capture", "DemoRun/Interact", "DemoCombat/Cast1", "DemoCombat/Block", "DemoCombat/QuickWheel" };
+            foreach (string actionPath in conflictingActions)
+            {
+                InputAction other = asset.FindAction(actionPath, throwIfNotFound: true);
+                for (int i = 0; i < other.bindings.Count; i++)
+                {
+                    Assert.That(other.bindings[i].effectivePath, Is.Not.EqualTo("<Keyboard>/leftCtrl"),
+                        $"{actionPath} collides with Player/Crouch Left Ctrl");
+                    Assert.That(other.bindings[i].effectivePath, Is.Not.EqualTo("<Gamepad>/select"),
+                        $"{actionPath} collides with Player/Crouch Select");
+                }
+            }
+        }
     }
 }

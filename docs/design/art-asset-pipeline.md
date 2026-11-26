@@ -105,12 +105,13 @@ Steam Deck 是效能下限（`vision.md`），面數上限以 4 人 × 2 隻宙�
 - 宙獸：`Socket_Mouth`、`Socket_Head`、`Socket_Core_FX`、`Socket_Front`（射擊出口）、`Socket_PetTouch`（被撫摸點）、`Socket_Ground_FX`、`Socket_Weapon_R`／`Socket_Weapon_L`（預留空掛點，不繪製武器或虛擬大手網格）
 
 ## 動作
-clip ID、幀數、迴圈與事件的唯一來源是 `../cosmos_chimera_forge/catalog.js`（v2.12.0）的 `ACTIONS`（含擴充後的角色 81 支主控戰鬥／格擋／武器／招式組切換動作與宙獸 63 支追隨者／共鳴供招／車輪戰／BOSS 主控動作）；改動時同步 bump catalog 版本（見 `tools/prompt-forge/README.md`）。
+clip ID、幀數、迴圈與事件的唯一來源是 `../cosmos_chimera_forge/catalog.js`（v2.15.0）的 `ACTIONS`（含擴充後的角色 85 支主控戰鬥／格擋／武器／招式組切換／蹲下動作與宙獸 68 支追隨者／共鳴供招／車輪戰／BOSS 主控／蹲下動作）；改動時同步 bump catalog 版本（見 `tools/prompt-forge/README.md`）。
 - 事件名：`ev_hit`（傷害判定幀）、`ev_spawn_fx`、`ev_release`（投擲離手）、`ev_footstep`、`ev_end_lock`（可接下一動作）。
 - 撫摸：角色依宙獸 `size_class` 播 `chr_pet_xs|s|m|l|xl`（XS：托在掌心輕撫）；宙獸播對應的 `cr_<stage>_petted`，兩者以 `Socket_PetTouch` 對位。
 - 攻擊動作依 `combat.md#主動技形狀` 分類命名。
+- **蹲下動作與起身銜接規範**：角色與宙獸於蹲下狀態僅各自提供 `crouch_move`、`crouch_roll`、`crouch_jump`、`crouch_block` 四支低姿動作（保留角色 7 槽裝備與宙獸空掛點安全間距）；蹲下時發動攻擊、使用道具、投擲或捕獲等動作，**須先站立回歸站姿再執行標準站立 clip**，不另製作獨立蹲下攻擊／道具／投擲／捕獲動畫（規範寫入 `pose_rules.crouch_rule`）。
 - **角色主控與武器持有動作格式（角色 GLB 生成動作動畫用）**：全部 7 個裝備槽位由玩家角色穿戴與持握，支援全持握模式或依 `grip_mode`（`two_handed`／`dual_wield`／`one_hand_shield`）過濾 `_r`/`_l` 與通用攻擊 clip，規格與動作清單定義於 `Data/character-anims/character-anims.json`（schema：`Data/schemas/character-anim.schema.json`、`cosmimera-character-anim/1`）。
-- <a id="武器持有動作格式"></a>**宙獸本體、追隨者／BOSS 主控與武器持有動作格式（宙獸 GLB 生成動作動畫用）**：每隻宙獸維持對應持有模式節奏（`two_handed`／`dual_wield`／`one_hand_shield`），三種模式各自的空掛點規則、追隨者供招／車輪戰／BOSS 主控規範（`follower_rule`、`boss_master_rule`）與 63 支動作 clip 格式定義於 `Data/creature-grip-anims/creature-grip-anims.json`（schema：`Data/schemas/creature-grip-anim.schema.json`、`cosmimera-creature-grip-anim/1`）：
+- <a id="武器持有動作格式"></a>**宙獸本體、追隨者／BOSS 主控與武器持有動作格式（宙獸 GLB 生成動作動畫用）**：每隻宙獸維持對應持有模式節奏（`two_handed`／`dual_wield`／`one_hand_shield`），三種模式各自的空掛點規則、追隨者供招／車輪戰／BOSS 主控規範（`follower_rule`、`boss_master_rule`）與含 4 支蹲下／追隨者／BOSS 動作之 clip 格式定義於 `Data/creature-grip-anims/creature-grip-anims.json`（schema：`Data/schemas/creature-grip-anim.schema.json`、`cosmimera-creature-grip-anim/1`）：
   - **純粹本體作戰鐵則（`virtual_hand_rule`）**：裝備改為角色專屬，玩家於 `Socket_HandR_Prop`／`Socket_HandL_Prop` 持握武器與盾牌，宙獸無個人裝備改為純粹本體追隨與 BOSS 主控作戰；技能一律由宙獸本體發出（`Socket_Front`／`Socket_Mouth`／`Socket_Core_FX`）。**宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手**；`Socket_Weapon_R`／`Socket_Weapon_L` 僅作為空掛點預留。
   - **組合追蹤**：生成單一宙獸動作時依其 `grip_mode`（及可用武器距離 `weapon_distance`）過濾 clip，只產出該宙獸允許組合的動作，避免設計無用動作。
   - `two_handed`：`Socket_Weapon_R`（主手）與 `Socket_Weapon_L`（雙手輔助）共同承托；支援雙手近攻（重型前搖／橫掃／突進）與雙手遠攻（`atk_ranged_line`／`cone`／`arc`／`atk_burst_target`）。

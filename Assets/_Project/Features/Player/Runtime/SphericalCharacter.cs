@@ -177,6 +177,10 @@ namespace Cosmimera.Player
         private float _jumpHeightScale = 1f;
         private TraversalEnvelope _traversal;
         private float _verticalInput;
+        private CrouchPosture _crouch;
+        private float _standingCapsuleHeight = 1.8f;
+        private float _standingCapsuleCenterY = 0.9f;
+        private bool _inWaterTraversal;
         private float3 _lastSafeSurfaceDir;
         private float3 _pendingLaunch;
         private float _pendingLaunchUp;
@@ -185,6 +189,16 @@ namespace Cosmimera.Player
         private bool _wasUnderCeiling;
         private float3 _lastUnboundedDir;
         private bool _hasUnboundedDir;
+
+        /// <summary>True while the character is crouched on the ground.</summary>
+        /// <remarks>Pre: none. Post: false when airborne/waterborne or standing up for an action. Side effects: none.</remarks>
+        public bool IsCrouching => _crouch.IsCrouching;
+
+        /// <summary>True while the character is transitioning from crouch to standing to execute a queued action.</summary>
+        /// <remarks>Pre: none. Post: cleared once <see cref="TickStandUpAction"/> completes. Side effects: none.</remarks>
+        public bool IsStandingUpForAction => _crouch.IsStandingUpForAction;
+
+        private bool CanGroundCrouch => !_traversal.AerialActive && !_inWaterTraversal;
 
         /// <summary>Current radial altitude above <see cref="PlanetConfig.Radius"/> (m).</summary>
         /// <remarks>Pre: none. Post: finite altitude after Configure; 0 before Configure. Side effects: none.</remarks>
@@ -284,11 +298,87 @@ namespace Cosmimera.Player
             }
         }
 
+        /// <summary>Toggles ground crouch posture when allowed (grounded and neither flying nor swimming).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: returns updated <see cref="IsCrouching"/> state; always false when flying or swimming.
+        /// Side effects: updates capsule collider height and motor walk speed when configured.
+        /// </remarks>
+        public bool ToggleCrouch()
+        {
+            _crouch.TryToggle(CanGroundCrouch);
+            ApplyPostureState();
+            return _crouch.IsCrouching;
+        }
+
+        /// <summary>Explicitly sets ground crouch posture, standing up immediately if disallowed.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: <see cref="IsCrouching"/> equals <paramref name="crouching"/> &amp;&amp; ground crouch permitted.
+        /// Side effects: updates capsule collider height and motor walk speed when configured.
+        /// </remarks>
+        public void SetCrouching(bool crouching)
+        {
+            _crouch.SetCrouching(crouching, CanGroundCrouch);
+            ApplyPostureState();
+        }
+
+        /// <summary>
+        /// Checks whether <paramref name="action"/> requires standing up from crouch; if so, exits crouch and queues stand-up.
+        /// </summary>
+        /// <remarks>
+        /// Pre: <paramref name="nowMs"/> &gt;= 0.
+        /// Post: returns true iff the character was crouched and <paramref name="action"/> requires standing first.
+        /// Side effects: clears crouch posture and updates collider/speed when returning true.
+        /// </remarks>
+        public bool PrepareActionFromCrouch(PostureActionKind action, long nowMs)
+        {
+            bool startedStandUp = _crouch.OnActionRequested(action, nowMs);
+            if (startedStandUp)
+            {
+                ApplyPostureState();
+            }
+
+            return startedStandUp;
+        }
+
+        /// <summary>Polls whether a queued stand-up transition has finished at <paramref name="nowMs"/>.</summary>
+        /// <remarks>
+        /// Pre: <paramref name="nowMs"/> &gt;= 0.
+        /// Post: returns true and outputs <paramref name="readyAction"/> when the stand-up transition completes.
+        /// Side effects: clears pending stand-up state on completion.
+        /// </remarks>
+        public bool TickStandUpAction(long nowMs, out PostureActionKind readyAction) =>
+            _crouch.TickStandUp(nowMs, out readyAction);
+
+        private void ApplyPostureState()
+        {
+            if (!_configured)
+            {
+                return;
+            }
+
+            if (_capsule != null)
+            {
+                float footY = _standingCapsuleCenterY - _standingCapsuleHeight * 0.5f;
+                float targetHeight = _crouch.IsCrouching
+                    ? math.max(_capsule.radius * 2f, _standingCapsuleHeight * CrouchPosture.DefaultCapsuleHeightScale)
+                    : _standingCapsuleHeight;
+                _capsule.height = targetHeight;
+                Vector3 center = _capsule.center;
+                center.y = footY + targetHeight * 0.5f;
+                _capsule.center = center;
+            }
+
+            ApplyMotorSettings();
+        }
+
         private void ApplyMotorSettings()
         {
             MotorSettings baseSettings = MotorSettings.Default;
             _settings = baseSettings;
-            _settings.WalkSpeed = math.min(MotorSettings.MaxSpeed, _walkSpeed * _terrainMoveSpeedScale);
+            float crouchScale = CrouchPosture.ResolveSpeedMultiplier(_crouch.IsCrouching);
+            _settings.WalkSpeed = math.min(MotorSettings.MaxSpeed, _walkSpeed * _terrainMoveSpeedScale * crouchScale);
             _settings.SprintSpeed = math.clamp(_sprintSpeed * _terrainSprintSpeedScale, _settings.WalkSpeed, MotorSettings.MaxSpeed);
             _settings.GroundAcceleration = math.min(MotorSettings.MaxAcceleration, baseSettings.GroundAcceleration * _terrainGroundAccelScale);
             _settings.JumpHeight = _jumpHeight * _jumpHeightScale;
@@ -310,6 +400,10 @@ namespace Cosmimera.Player
             _planet = planet;
             _body = GetComponent<Rigidbody>();
             _capsule = GetComponent<CapsuleCollider>();
+            _standingCapsuleHeight = _capsule.height;
+            _standingCapsuleCenterY = _capsule.center.y;
+            _crouch = default;
+            _inWaterTraversal = false;
             _body.useGravity = false;
             _body.freezeRotation = true;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -341,6 +435,10 @@ namespace Cosmimera.Player
             _input.Move = math.lengthsq((float2)move) > 1f ? math.normalize((float2)move) : (float2)move;
             _input.ViewForward = viewForward;
             _input.Sprint = sprint;
+            if (sprint && math.lengthsq((float2)move) > 1e-4f && _crouch.IsCrouching)
+            {
+                SetCrouching(false);
+            }
             if (jumpPressed)
             {
                 _jump.Press(Time.time);
@@ -404,6 +502,8 @@ namespace Cosmimera.Player
 
             if (_traversal.AerialActive)
             {
+                _inWaterTraversal = false;
+                if (_crouch.IsCrouching) SetCrouching(false);
                 StepAerial(position, up, ground, ceiling, blockedInward);
                 return;
             }
@@ -415,6 +515,8 @@ namespace Cosmimera.Player
 
                 if (_traversal.CanDive && depth > 0.05f && (_verticalInput < 0f || depth > 0.35f))
                 {
+                    _inWaterTraversal = true;
+                    if (_crouch.IsCrouching) SetCrouching(false);
                     StepUnderwaterSwim(up, ground, altitude, depth);
                     return;
                 }
@@ -423,28 +525,35 @@ namespace Cosmimera.Player
                 {
                     if (ground.Hit && altitude - ground.Distance >= _traversal.SeaLevelM - 0.15f && _verticalInput >= 0f)
                     {
+                        _inWaterTraversal = false;
                         _lastSafeSurfaceDir = up;
                         _hasSafeSurfaceDir = true;
                         StepGroundMotor(up, ground, ceiling, blockedInward);
                         return;
                     }
 
+                    _inWaterTraversal = true;
+                    if (_crouch.IsCrouching) SetCrouching(false);
                     StepSurfaceSwim(up, altitude, depth);
                     return;
                 }
 
                 if (depth <= _traversal.MaxShallowDepthM)
                 {
+                    _inWaterTraversal = false;
                     _lastSafeSurfaceDir = up;
                     _hasSafeSurfaceDir = true;
                     StepGroundMotor(up, ground, ceiling, blockedInward);
                     return;
                 }
 
+                _inWaterTraversal = true;
+                if (_crouch.IsCrouching) SetCrouching(false);
                 ClampDeepWaterEntry(up);
                 return;
             }
 
+            _inWaterTraversal = false;
             StepGroundMotor(up, ground, ceiling, blockedInward);
         }
 

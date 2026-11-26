@@ -8,6 +8,7 @@ using Cosmimera.Crafting;
 using Cosmimera.Food;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
+using Cosmimera.Player;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
@@ -431,6 +432,12 @@ namespace Cosmimera.Bootstrap.Demo
                 _foodInventory, _vitals, main, _nowMs, out ConsumeOutcome outcome);
             if (reason == ConsumeRefusalReason.None)
             {
+                if (_rig != null && _rig.Character != null &&
+                    _rig.Character.PrepareActionFromCrouch(PostureActionKind.UseItem, _nowMs))
+                {
+                    _characterAnimDriver?.TriggerStandUp();
+                }
+                _characterAnimDriver?.TriggerUseItem();
                 NotifyBeginnerHealUsed();
             }
             ConsumptionMessage(reason, outcome);
@@ -457,6 +464,12 @@ namespace Cosmimera.Bootstrap.Demo
                 if (qualities != null && qualities.Count > 0) qualities.Dequeue();
                 foreach (int id in before)
                     if (!_encounter.Units[id].Combatant.IsFainted) _team.TryClearRetired(id);
+                if (_rig != null && _rig.Character != null &&
+                    _rig.Character.PrepareActionFromCrouch(PostureActionKind.UseItem, _nowMs))
+                {
+                    _characterAnimDriver?.TriggerStandUp();
+                }
+                _characterAnimDriver?.TriggerUseItem();
                 NotifyBeginnerHealUsed();
             }
             ConsumptionMessage(reason, outcome);
