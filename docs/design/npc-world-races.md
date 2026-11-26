@@ -77,7 +77,7 @@
 | 星裔 | 人形身體＋DNA＋blendshape（同精靈、天使一組；大顱以頭顱寬高深 key 與基底的族平均承載）＋剛性部件（額頭光點） |
 | 仿生人 | 人形身體＋DNA＋髮型 slot（同長髮種族）＋剛性部件（接縫、太陽穴燈、外露面板） |
 | 猴人、天狗、牛頭、馬面、蝦兵、蟹將、螳人 | 人形身體＋種族頭部 slot（`head_<race>`；吻部、頭骨、眼位照程序化頭部）＋剛性部件（喙、角、鼻環、鬃毛、額角、觸鬚、眼柄、大顎、背甲、螯、尾、翼） |
-| 機械人 | 獨立 UMA 種族（同骷髏的處理：不走 MakeHuman 基底），機殼為剛性部件掛骨；四種機殼各一組部件。建法與是否穿衣未決，見 `../open-questions.html` Q-A23 |
+| 機械人 | 獨立 UMA 種族 `npc_automaton_<性別>`，不走 MakeHuman 基底：借人類男／女基底的骨架（骨名、比例同人類，共用動作與服裝），身體 slot 是參考住民（`NpcUmaRaces.ChassisReference`）的程序化機身（`NpcMeshes.BuildBody`），在 Unity 端照部件的方式依骨段重定位、綁骨後回到 T pose（`NpcUmaRaces.Chassis`）。只有骨骼 DNA 作用（身高、四肢長、肩寬等以人類骨架為零點；粗細、軀幹寬以參考住民為零點，因機身半徑取自參考住民）。四種機殼、頭盔、面罩、眼燈、發條鑰、天線仍是每人程序化的剛性部件（`BuildParts`），形狀連續；機身 slot 因此沒有頭，放頭部部件時以機身當初對位的人類頭部（下巴到頭頂，頭骨空間）為準（`NpcUmaRaces.ChassisHead`）。是否穿衣見 `../open-questions.html` Q-A23 |
 
 - 人形基底：九族各兩性別，新增 18 個（共 46 個）；`race_bases.json` 照原流程由 `UmaRaceBaseTests.ExportRaceBases` 產生。
 - 髮型 slot：仿生人兩性別各一組（共 20 組）；仿生人不帶血統，不長鬍子。

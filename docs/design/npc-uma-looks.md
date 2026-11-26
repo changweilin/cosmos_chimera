@@ -15,10 +15,10 @@
 | 鳥人、狼人、蜥蜴人、龍人、魚人 | 人形身體＋種族頭部 slot（吻長、頭鰭等 blendshape） |
 | 殭屍 | 人形身體＋貼花（外露頭骨、縫線）＋blendshape（下顎鬆脫、缺耳） |
 | 骷髏 | 獨立 UMA 種族（顱骨＋獨立下顎、張口、裂痕、眼火） |
-| 猴人、天狗、牛頭、馬面、蝦兵、蟹將、螳人、星裔、仿生人、機械人 | 見 [npc-world-races.md](npc-world-races.md#uma-承載)（機械人同骷髏另立 UMA 種族） |
+| 猴人、天狗、牛頭、馬面、蝦兵、蟹將、螳人、星裔、仿生人、機械人 | 見 [npc-world-races.md](npc-world-races.md#uma-承載)（機械人另立 UMA 種族，借人類骨架） |
 
 ## <a id="種族基底"></a>種族基底
-- **每族每性別一個基底**（骷髏與機械人另立 UMA 種族，共 46 個人形基底），基底身體就放在該族該性別的典型位置：純血成年（壽命 25–60 %）的 DNA 平均。DNA 只承載個人與族平均的差距，shape key 的可調範圍以族平均為中心，不會先被種族特徵用掉。
+- **每族每性別一個基底**（骷髏與機械人另立 UMA 種族，共 46 個人形基底；機械人兩族借人類基底骨架，見 npc-world-races.md#uma-承載），基底身體就放在該族該性別的典型位置：純血成年（壽命 25–60 %）的 DNA 平均。DNA 只承載個人與族平均的差距，shape key 的可調範圍以族平均為中心，不會先被種族特徵用掉。
 - 基底不取自任何主角。起點是 forge 的 `tools/acg-character/npc/template.json`：MPFB 巨觀取成年中間值、人種三等分、不帶個人 target、`acg_face` 預設值，日系比例只取共通項（細頸、手腳略小、畫上去的眼）。人類基底就是這個起點，放在人類平均的身高與頭身比。
 - 其他種族的基底是起點加上「該族平均減人類平均」，換算成 MakeHuman target 權重與 spec 值。換算用的係數由人類男性基底實測。頭身比依程序化頭部換算：頭頂到下巴約 1.98 個頭半徑，人類約 5.9 頭身。
 - 單一真實來源：`Assets/_Project/Art/Characters/_UMA/Npc/race_bases.json` 由 EditMode `UmaRaceBaseTests.ExportRaceBases` 自抽樣規則產生（各族各性別：典型平均，以及全年齡、含混血的最小、最大與標準差）。`RaceBaseTableIsCurrent` 擋住過期的表。`npc_bases.py` 由此寫出 `npc/bases/<id>.json`，`race.py` 在每個基底上烘 DNA key。

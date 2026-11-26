@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# Builds the 28 NPC UMA races (gitignored, ~1.6 GB) from the base FBX in Assets/_Project/Art/Characters/_UMA/Npc/Bases
+# Builds the NPC UMA races (gitignored) from the base FBX in Assets/_Project/Art/Characters/_UMA/Npc/Bases, plus the two
+# automaton races on the human bases' skeletons
 # (Q-A14, ADR-0015). Run after a fresh clone (after tools/install-uma) and after every re-bake of the bases.
 # Usage: tools/build-npc-races        (Unity Editor must NOT have this project open)
 #        UNITY=/path/to/Unity.exe tools/build-npc-races
@@ -28,5 +29,5 @@ echo "building races (~5 min; log: Logs/build-npc-races.log)"
 "$UNITY" -batchmode -nographics -projectPath "$ROOT" \
   -executeMethod Cosmimera.EditorTools.NpcUmaRaces.Build -quit -logFile "$ROOT/Logs/build-npc-races.log"
 
-BUILT="$(grep '^\[NpcUmaRaces\] npc_' "$ROOT/Logs/build-npc-races.log" | grep -vEc ' (hair|beard|face|head)[= ]' || true)"
+BUILT="$(grep '^\[NpcUmaRaces\] npc_' "$ROOT/Logs/build-npc-races.log" | grep -vEc ' (hair|beard|face|head|frame)[= ]' || true)"
 echo "done: $BUILT races"

@@ -581,7 +581,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);
 
-        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride) => Build(spec, root, out stride, false, out _);
+        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride) => Build(spec, root, out stride, Keep.All, out _);
 
         /// <summary>Builds only what a UMA body and its hair slot do not carry: beard, clothes, race parts, wings, tail, props.</summary>
         /// <remarks>
@@ -589,9 +589,25 @@ namespace Cosmimera.Bootstrap.Demo
         /// Pre: main thread. Post: the triangles of Build(spec) that are not body or (plain-faced) face, at the same
         /// positions; <paramref name="rig"/> is the pose they were built around. Side effects: allocates a Mesh the caller owns.
         /// </remarks>
-        internal static Mesh BuildParts(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, true, out rig);
+        internal static Mesh BuildParts(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, Keep.Parts, out rig);
 
-        private static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, bool partsOnly, out Rig posed)
+        /// <summary>Builds only the body that <see cref="BuildParts"/> leaves out: flesh, frame and (plain-faced) face.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-world-races.md#uma-承載 — the automaton's UMA body slot is its procedural frame.
+        /// Pre: main thread. Post: every triangle of Build(spec) that BuildParts drops, at the same positions, so the two
+        /// partition Build(spec); <paramref name="rig"/> is the pose they were built around. Side effects: allocates a Mesh
+        /// the caller owns.
+        /// </remarks>
+        internal static Mesh BuildBody(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, Keep.Body, out rig);
+
+        private enum Keep
+        {
+            All,
+            Parts,
+            Body,
+        }
+
+        private static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, Keep keep, out Rig posed)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
@@ -614,10 +630,10 @@ namespace Cosmimera.Bootstrap.Demo
             float top = HeightM(spec) + 1.4f;
             Confine(body, top);
             Confine(glow, top);
-            if (partsOnly)
+            if (keep != Keep.All)
             {
-                body.KeepPartsOnly();
-                glow.KeepPartsOnly();
+                body.KeepOnly(keep == Keep.Parts);
+                glow.KeepOnly(keep == Keep.Parts);
             }
 
             var data = new SceneryMeshes.MeshData(SubMeshCount);
@@ -627,7 +643,7 @@ namespace Cosmimera.Bootstrap.Demo
             stride = root == null ? null : new ResidentStride(root, mesh, rig.HipL, rig.HipR, rig.KneeL, rig.KneeR, rig.AnkleL, rig.AnkleR, spec);
             // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader; a parts
             // mesh keeps it as the rider tag its consumer reads.
-            if (!partsOnly)
+            if (keep != Keep.Parts)
             {
                 mesh.SetUVs(1, Array.Empty<Vector2>());
             }
@@ -2323,7 +2339,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Blood(b, spec, c, hr, hs, earSide, skin, ear, ref eye, out Color odd, ref hv);
-            Mark(b, glow, false);
+            // An automaton's lights are set in its chassis helm, a part, so they ride with it (npc-world-races.md#uma-承載).
+            Mark(b, glow, spec.Race == NpcRace.Automaton);
             if (plainFace)
             {
                 float fl = f.FaceLen;
@@ -4309,9 +4326,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _runRider.Add(_rider);
             }
 
-            // Drops every triangle that touches body geometry (vertices stay, so indices remain valid) and writes each
-            // vertex's rider to its construction tag (UV1.x), which facet splitting carries to the mesh.
-            public void KeepPartsOnly()
+            // Keeps the triangles made of part geometry alone (parts) or the rest (!parts), so the two calls partition
+            // the mesh; vertices stay, so indices remain valid. Writes each vertex's rider to its construction tag
+            // (UV1.x), which facet splitting carries to the mesh.
+            public void KeepOnly(bool parts)
             {
                 var isPart = new bool[Part.P.Count];
                 for (int run = 0; run < _runStart.Count; run++)
@@ -4327,7 +4345,7 @@ namespace Cosmimera.Bootstrap.Demo
                 var kept = new List<int>(Part.T.Count);
                 for (int t = 0; t + 2 < Part.T.Count; t += 3)
                 {
-                    if (isPart[Part.T[t]] && isPart[Part.T[t + 1]] && isPart[Part.T[t + 2]])
+                    if ((isPart[Part.T[t]] && isPart[Part.T[t + 1]] && isPart[Part.T[t + 2]]) == parts)
                     {
                         kept.Add(Part.T[t]);
                         kept.Add(Part.T[t + 1]);
