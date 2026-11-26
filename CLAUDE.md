@@ -46,6 +46,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | 新手任務（選角、好友／宿敵、御三家、初戰、首次 BOSS） | `docs/design/beginner-quest.md` |
 | 地形試煉（道館式）、戰鬥旅人、訓練家對戰 | `docs/design/trainer-battles.md` |
 | 大廳、星海選星、圖鑑、收服/取蛋 | `docs/design/lobby-meta.md` |
+| 宙獸形體（body plan）、蛋外觀、孵化中與破蛋 3D 演出 | `docs/design/creature-eggs.md` → `creature-eggs-catalog.md` |
 | 連線、同步、存檔 | `docs/design/multiplayer.md` + `docs/architecture/netcode.md` |
 | AI 批次設計宙獸概念 | `docs/design/creature-concept-pipeline.md` |
 | 角色設計概念、角色動作 | `docs/design/characters.md` |

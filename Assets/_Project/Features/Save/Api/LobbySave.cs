@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Capture;
@@ -76,13 +76,15 @@ namespace Cosmimera.Save
     /// formats 1–18 load with Diel null until drawn once per individual by the ecology migration.
     /// Version 20 (crafting.md#穿戴與數值): player-only 7-slot equipment (adds <c>head</c> and <c>hands</c>);
     /// formats 7–19 return any creature-equipped items (<c>owner != 0</c>) back to <c>craft_stock</c> with their look.
+    /// Version 21 (creature-eggs.md, Q-M8): egg entries add <c>species_id</c>, fixed when the egg is acquired; formats
+    /// 6–20 load eggs with SpeciesId null until drawn once at hatch (<c>IncubatingEgg.DrawLegacySpecies</c>).
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 20;
+        public const int FormatVersion = 21;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -697,7 +699,7 @@ namespace Cosmimera.Save
             Contract.Requires(eggs != null, "eggs are required");
             Contract.Requires(eggs.Count <= HatchConfig.DefaultCapacity, "too many eggs for the hatchery");
             var copy = new List<IncubatingEgg>(eggs.Count);
-            foreach (IncubatingEgg e in eggs) copy.Add(new IncubatingEgg(e.EggId, e.Vessel, e.ProgressPpm));
+            foreach (IncubatingEgg e in eggs) copy.Add(new IncubatingEgg(e.EggId, e.SpeciesId, e.Vessel, e.ProgressPpm));
             _eggs.Clear();
             _eggs.AddRange(copy);
         }
@@ -817,7 +819,7 @@ namespace Cosmimera.Save
             c._owned.AddRange(_owned);
             c._party.AddRange(_party);
             c._partners.AddRange(_partners);
-            foreach (IncubatingEgg e in _eggs) c._eggs.Add(new IncubatingEgg(e.EggId, e.Vessel, e.ProgressPpm));
+            foreach (IncubatingEgg e in _eggs) c._eggs.Add(new IncubatingEgg(e.EggId, e.SpeciesId, e.Vessel, e.ProgressPpm));
             foreach (MaterialStack m in _materials.Snapshot())
             {
                 c._materials.Add(m.Key, m.Qty);
@@ -1136,7 +1138,11 @@ namespace Cosmimera.Save
             }
             for (int i = 0; i < _eggs.Count; i++)
             {
-                dto.eggs[i] = new EggDto { egg_id = _eggs[i].EggId, vessel = _eggs[i].Vessel, progress_ppm = _eggs[i].ProgressPpm };
+                dto.eggs[i] = new EggDto
+                {
+                    egg_id = _eggs[i].EggId, species_id = _eggs[i].SpeciesId ?? string.Empty, vessel = _eggs[i].Vessel,
+                    progress_ppm = _eggs[i].ProgressPpm,
+                };
             }
             for (int i = 0; i < _partners.Count; i++)
             {
@@ -1271,7 +1277,10 @@ namespace Cosmimera.Save
                     Check(egg != null && !string.IsNullOrEmpty(egg.egg_id), "egg entry has no id");
                     Check(Enum.IsDefined(typeof(VesselKind), egg.vessel), "egg entry has an unknown vessel");
                     Check(egg.progress_ppm >= 0 && egg.progress_ppm <= HatchConfig.FullProgressPpm, "egg progress out of range");
-                    save._eggs.Add(new IncubatingEgg(egg.egg_id, egg.vessel, egg.progress_ppm));
+                    // REQ: creature-eggs.md (Q-M8) — formats 6–20 drew the species at hatch, so their eggs load undrawn;
+                    // an empty species_id is such an egg saved again before it hatched.
+                    save._eggs.Add(new IncubatingEgg(egg.egg_id, dto.version >= 21 ? egg.species_id : null, egg.vessel,
+                        egg.progress_ppm));
                 }
             }
             if (dto.version >= 5)
@@ -1832,6 +1841,7 @@ namespace Cosmimera.Save
         [Serializable] private sealed class EggDto
         {
             public string egg_id;
+            public string species_id;
             public int vessel;
             public long progress_ppm;
         }

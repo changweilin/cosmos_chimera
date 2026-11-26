@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 1
   sizeClass: 1
   aiStyle: 3
+  bodyPlan: 7
   niches:
   - niche: {fileID: 11400000, guid: ef7eeb9258091344fa4e98200f1821aa, type: 2}
     weight: 3

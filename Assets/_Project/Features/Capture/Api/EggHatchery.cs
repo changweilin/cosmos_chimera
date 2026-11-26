@@ -136,6 +136,15 @@ namespace Cosmimera.Capture
         /// <summary>Definition id.</summary>
         public string EggId { get; }
 
+        /// <summary>Species the egg will hatch into, fixed when the egg is acquired (Q-M8); null only for an egg restored
+        /// from save formats 6–20 that has not been through <see cref="DrawLegacySpecies"/> yet.</summary>
+        /// <remarks>Pre: none. Post: null or non-empty. Side effects: none.</remarks>
+        public string SpeciesId { get; private set; }
+
+        /// <summary>True once the hatchling's species is fixed.</summary>
+        /// <remarks>Pre: none. Post: SpeciesId != null. Side effects: none.</remarks>
+        public bool HasSpecies => SpeciesId != null;
+
         /// <summary>Parent's vessel (<c>VesselKind</c> value) inherited by the hatchling.</summary>
         public int Vessel { get; }
 
@@ -148,15 +157,46 @@ namespace Cosmimera.Capture
         public bool IsReady => ProgressPpm >= HatchConfig.FullProgressPpm;
 
         /// <summary>Creates an egg at the given progress (0 for a new egg; nonzero when restoring a save).</summary>
-        /// <remarks>Pre: eggId non-empty; vessel &gt;= 0; 0 &lt;= progressPpm &lt;= FullProgressPpm. Post: fields set. Side effects: none.</remarks>
-        public IncubatingEgg(string eggId, int vessel, long progressPpm = 0)
+        /// <remarks>
+        /// Pre: eggId non-empty; speciesId null (legacy restore only) or non-empty; vessel &gt;= 0;
+        /// 0 &lt;= progressPpm &lt;= FullProgressPpm.
+        /// Post: fields set; an empty speciesId is stored as null. Side effects: none.
+        /// </remarks>
+        public IncubatingEgg(string eggId, string speciesId, int vessel, long progressPpm = 0)
         {
             Contract.Requires(!string.IsNullOrEmpty(eggId), "eggId required");
             Contract.Requires(vessel >= 0, "vessel must be >= 0");
             Contract.Requires(progressPpm >= 0 && progressPpm <= HatchConfig.FullProgressPpm, "progress out of range");
             EggId = eggId;
+            SpeciesId = string.IsNullOrEmpty(speciesId) ? null : speciesId;
             Vessel = vessel;
             ProgressPpm = progressPpm;
+        }
+
+        /// <summary>Creates a newly acquired egg whose hatchling species is drawn now.</summary>
+        /// <remarks>
+        /// REQ: creature-eggs.md#形體軸 (Q-M8) — the shell shows the hatchling's body plan, so the species must be known
+        /// from the moment the egg exists.
+        /// Pre: def non-null; vessel &gt;= 0; rng seeded by the caller so peers draw identically.
+        /// Post: EggId == def.Id; SpeciesId drawn by weight from def; ProgressPpm == 0.
+        /// Side effects: advances rng by exactly one draw.
+        /// </remarks>
+        public static IncubatingEgg Acquire(EggDef def, int vessel, ref Pcg32 rng)
+        {
+            Contract.Requires(def != null, "def required");
+            return new IncubatingEgg(def.Id, def.Roll(ref rng), vessel);
+        }
+
+        /// <summary>One-time migration: fixes the species of an egg restored from save formats 6–20.</summary>
+        /// <remarks>
+        /// Pre: !HasSpecies; def non-null with def.Id == EggId; rng seeded.
+        /// Post: HasSpecies; SpeciesId drawn by weight from def. Side effects: mutates this egg; advances rng by one draw.
+        /// </remarks>
+        public void DrawLegacySpecies(EggDef def, ref Pcg32 rng)
+        {
+            Contract.Requires(!HasSpecies, "species already fixed");
+            Contract.Requires(def != null && def.Id == EggId, "definition does not match egg");
+            SpeciesId = def.Roll(ref rng);
         }
     }
 
@@ -282,18 +322,18 @@ namespace Cosmimera.Capture
 
         /// <summary>Hatches an egg that reached 100%.</summary>
         /// <remarks>
-        /// Pre: egg is placed here, IsReady, and its definition's id equals EggId; rng seeded.
-        /// Post: egg removed from the hatchery; result species drawn by weight; vessel inherited.
-        /// Side effects: removes the egg; advances rng by exactly one draw.
+        /// Pre: egg is placed here, IsReady and HasSpecies.
+        /// Post: egg removed from the hatchery; result species is the egg's fixed species; vessel inherited.
+        /// Side effects: removes the egg.
         /// </remarks>
-        public HatchResult Hatch(IncubatingEgg egg, EggDef def, ref Pcg32 rng)
+        public HatchResult Hatch(IncubatingEgg egg)
         {
-            Contract.Requires(egg != null && def != null, "egg and def required");
+            Contract.Requires(egg != null, "egg required");
             Contract.Requires(_eggs.Contains(egg), "egg not in this hatchery");
             Contract.Requires(egg.IsReady, "egg is not ready");
-            Contract.Requires(def.Id == egg.EggId, "definition does not match egg");
+            Contract.Requires(egg.HasSpecies, "egg species not drawn");
             _eggs.Remove(egg);
-            return new HatchResult(def.Roll(ref rng), egg.Vessel);
+            return new HatchResult(egg.SpeciesId, egg.Vessel);
         }
 
         private void Gain(long ppm)

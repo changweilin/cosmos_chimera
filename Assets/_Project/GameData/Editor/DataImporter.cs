@@ -646,6 +646,7 @@ namespace Cosmimera.GameData.Editor
                     errors.Add($"{c.Where}: size_class '{d.SizeClass}' must be XS, S, M, L or XL");
                 }
                 RequireEnum<AiStyle>(c.Where, "ai_style", d.AiStyle);
+                RequireEnum<BodyPlan>(c.Where, "body_plan", d.BodyPlan);
                 foreach (NicheCandidateDto nc in d.Niches)
                 {
                     RequireRef(c.Where, "niches.niche", nc.Niche, "niche");
@@ -997,6 +998,7 @@ namespace Cosmimera.GameData.Editor
                         mastery, new CreatureStats(d.Stats.Hp, d.Stats.Speed, d.Stats.YinAtk, d.Stats.YangAtk, d.Stats.YinDef, d.Stats.YangDef),
                         moveDefs[d.SignatureMove], traitDefs[d.Trait], fieldUtility, d.Concept.ToString(Formatting.None),
                         sensitivity == "review");
+                    def.SetBodyPlan(ParseEnum<BodyPlan>(d.BodyPlan));
                     def.SetOverloadLinks(
                         d.OverloadOf != null ? creatureDefs[d.OverloadOf] : null,
                         overloadFormByAdult.TryGetValue(d.Id, out CreatureDef ovForm) ? ovForm : null);

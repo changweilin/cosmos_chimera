@@ -135,7 +135,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         /// <summary>Bumped whenever the same inputs would sample a different look (invalidates the snapshot).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 2;
 
         /// <summary>Base shapes per part slot in every kit.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -257,7 +257,7 @@ namespace Cosmimera.Bootstrap.Demo
             float damageMean = mix.DamageMean + (kind == Anachronism.Relic ? RelicDamageAdd : 0f);
             float age = ageMean > 0f ? math.saturate(ageMean + AgeSigma * ageGauss) : 0f;
             float damage = damageMean > 0f ? math.saturate(damageMean + DamageSigma * damageGauss) : 0f;
-            float glow = GlowFor(entry.Group, formEra, damage);
+            float glow = GlowFor(function, entry.Group, formEra, damage);
 
             return new ObjectLookSpec(function, formEra, kind, palette, motif, parts, variants, size, proportion,
                 roundness, ornament, hue, value, age, damage, glow);
@@ -333,11 +333,11 @@ namespace Cosmimera.Bootstrap.Demo
             _ => 0.1f,
         };
 
-        // REQ: everyday-objects.md#抽樣 — lights always glow; mechanisms glow only once their era powers them; barrels,
-        // books and furniture never do, even in an Ancient ruin.
-        private static float GlowFor(ObjectGroup group, ArchEra formEra, float damage)
+        // REQ: everyday-objects.md#抽樣 — lights and open fires always glow; mechanisms glow only once their era powers
+        // them; barrels, books and furniture never do, even in an Ancient ruin.
+        private static float GlowFor(ObjectFunction function, ObjectGroup group, ArchEra formEra, float damage)
         {
-            if (group == ObjectGroup.Light) return 1f - 0.8f * damage;
+            if (group == ObjectGroup.Light || IsFire(function)) return 1f - 0.8f * damage;
             bool powered = group == ObjectGroup.Device || group == ObjectGroup.Science || group == ObjectGroup.Machine
                 || group == ObjectGroup.Vehicle;
             if (!powered) return 0f;
@@ -351,6 +351,11 @@ namespace Cosmimera.Bootstrap.Demo
             };
             return lit * (1f - 0.8f * damage);
         }
+
+        // REQ: everyday-objects.md#抽樣 — a hearth's fire is a light source in every era, unlike powered mechanisms.
+        private static bool IsFire(ObjectFunction function) =>
+            function == ObjectFunction.Forge || function == ObjectFunction.Kiln || function == ObjectFunction.Still
+            || function == ObjectFunction.Stove;
 
         private static GearStyle Borrow(GearStyle primary, in ArchMix mix, float share, ref Pcg32 rng)
         {

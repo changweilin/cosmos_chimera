@@ -108,6 +108,7 @@ namespace Cosmimera.GameData.Editor
         [JsonProperty("overload_of")] public string OverloadOf;
         [JsonProperty("size_class", Required = Required.Always)] public string SizeClass;
         [JsonProperty("ai_style", Required = Required.Always)] public string AiStyle;
+        [JsonProperty("body_plan", Required = Required.Always)] public string BodyPlan;
         [JsonProperty("niches", Required = Required.Always)] public List<NicheCandidateDto> Niches;
         [JsonProperty("evolves_to", Required = Required.AllowNull)] public string EvolvesTo;
         [JsonProperty("evolution", Required = Required.AllowNull)] public EvolutionDto Evolution;

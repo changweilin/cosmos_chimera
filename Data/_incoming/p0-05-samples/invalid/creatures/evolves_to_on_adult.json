@@ -30,6 +30,7 @@
     },
     "ai_style": "keep_distance",
     "niches": [{"niche": "niche_sample_generalist", "weight": 1}],
-    "size_class": "L"
+    "size_class": "L",
+    "body_plan": "beast"
   }
 ]

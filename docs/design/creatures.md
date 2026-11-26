@@ -6,6 +6,7 @@
 | `id` | 全域唯一 snake_case |
 | `line_id` / `stage` | 進化線 ID；資料契約目前為 `juvenile` 幼年 / `adolescent` 少年 / `adult` 成年；超載見〈超載〉（待 P2-05 接線） |
 | `size_class` | 體型級距 `XS` / `S` / `M` / `L` / `XL`（見〈體型級距〉） |
+| `body_plan` | 形體（必填，21 種封閉清單），決定蛋殼型與破蛋演出；同一進化線各型態可不同。定義見 [creature-eggs.md#形體軸](creature-eggs.md#形體軸) |
 | `ai_style` | 戰鬥 AI 走位風格 `keep_distance` / `flank` / `charge` / `hold`，逐階必填（Q-C21，見 [combat.md#戰鬥 AI](combat.md)） |
 | `niches` | 生態棲位：每個形態提供候選棲位與正整數權重（`[{niche, weight}]`）；個體依出生環境選棲位，再抽習性。候選地貌聯集須涵蓋全部地貌。規格見 [creature-ecology.md](creature-ecology.md) |
 | 習性（個體） | 不是物種欄位：生成時由棲位抽出，決定野生領域距離，見 [creature-ecology.md#習性](creature-ecology.md#習性) |

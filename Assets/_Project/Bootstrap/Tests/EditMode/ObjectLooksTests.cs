@@ -14,7 +14,7 @@ namespace Cosmimera.Bootstrap.Tests
     // slot and an occasional anachronism, identically on every client.
     public sealed class ObjectLooksTests
     {
-        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/object-looks-v1.txt";
+        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/object-looks-v2.txt";
         private const int Seeds = 400;
 
         private static ArchMix Mixed() =>
@@ -189,6 +189,23 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Hearth_fires_glow_in_every_era()
+        {
+            ArchMix mix = ArchMix.Pure(ArchRegion.Verdant, ArchEra.Primal);
+            for (ulong seed = 0; seed < Seeds; seed++)
+            {
+                foreach (ObjectFunction fn in new[] { ObjectFunction.Forge, ObjectFunction.Kiln, ObjectFunction.Still, ObjectFunction.Stove })
+                {
+                    ObjectLookSpec s = ObjectLooks.Sample(fn, ArchRegion.Verdant, ArchEra.Primal, mix, seed);
+                    Assert.That(s.Glow, Is.GreaterThan(0f), fn.ToString());
+                }
+
+                ObjectLookSpec pot = ObjectLooks.Sample(ObjectFunction.Pot, ArchRegion.Verdant, ArchEra.Primal, mix, seed);
+                Assert.That(pot.Glow, Is.Zero);
+            }
+        }
+
+        [Test]
         public void Different_seeds_vary_the_look()
         {
             ArchMix mix = Mixed();
@@ -200,7 +217,7 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Snapshot_matches_generator_version()
         {
-            Assert.That(ObjectLooks.GeneratorVersion, Is.EqualTo(1), "bump the snapshot file name with GeneratorVersion");
+            Assert.That(ObjectLooks.GeneratorVersion, Is.EqualTo(2), "bump the snapshot file name with GeneratorVersion");
             ArchMix mix = Mixed();
             var actual = new List<string>();
             foreach (ObjectFunction fn in Enum.GetValues(typeof(ObjectFunction)))
@@ -212,7 +229,7 @@ namespace Cosmimera.Bootstrap.Tests
             string path = Path.Combine(Application.dataPath, SnapshotPath);
             if (!File.Exists(path))
             {
-                string dump = Path.Combine(Application.dataPath, "../Logs/object-looks-v1.actual.txt");
+                string dump = Path.Combine(Application.dataPath, "../Logs/object-looks-v2.actual.txt");
                 File.WriteAllLines(dump, actual);
                 Assert.Fail($"snapshot missing; actual written to {dump}");
             }

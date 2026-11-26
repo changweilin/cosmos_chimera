@@ -30,10 +30,11 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     internal sealed class HatchSettlement
     {
-        /// <summary>Egg definitions; an egg whose id is missing stays incubating (retired id never breaks a save).</summary>
+        /// <summary>Egg definitions, needed only to draw the species of eggs restored from save formats 6–20; such an egg
+        /// whose id is missing stays incubating (retired id never breaks a save).</summary>
         public EggCatalog Catalog;
 
-        /// <summary>Seed of the hatch roll; the same save, outcome and seed always hatch the same species.</summary>
+        /// <summary>Seed of the legacy species draw; the same save, outcome and seed always hatch the same species.</summary>
         public ulong Seed;
 
         /// <summary>Eggs hatched by the last Committed settlement, in hatch order.</summary>
@@ -376,12 +377,24 @@ namespace Cosmimera.Bootstrap.Demo
                 var rng = new Pcg32(hatch.Seed, 'H');
                 foreach (IncubatingEgg egg in new List<IncubatingEgg>(hatchery.Eggs))
                 {
-                    if (!egg.IsReady || !hatch.Catalog.TryGet(egg.EggId, out EggDef def))
+                    if (!egg.IsReady)
                     {
                         continue;
                     }
 
-                    HatchResult result = hatchery.Hatch(egg, def, ref rng);
+                    // REQ: creature-eggs.md (Q-M8) — formats 6–20 stored no species; draw it once, here, from the
+                    // same seeded stream. A retired egg id cannot be drawn, so that egg keeps incubating.
+                    if (!egg.HasSpecies)
+                    {
+                        if (!hatch.Catalog.TryGet(egg.EggId, out EggDef def))
+                        {
+                            continue;
+                        }
+
+                        egg.DrawLegacySpecies(def, ref rng);
+                    }
+
+                    HatchResult result = hatchery.Hatch(egg);
                     candidate.Add(result.SpeciesId, (VesselKind)result.Vessel, 0);
                     hatched.Add((egg.EggId, result.SpeciesId));
                 }
