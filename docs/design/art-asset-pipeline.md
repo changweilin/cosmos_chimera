@@ -16,7 +16,7 @@ Claude Code：「驗收 Art/_incoming/<task_id>」→ tools/validate-art 檢查 
 人工定稿 → 搬入 Assets/_Project/Art/…（概念 JSON 進 Data/_incoming/<task_id>/）
 ```
 
-驗收工具（P5-09）：`tools/validate-art Art/_incoming/<task_id>` 輸出報告（`--json` 給機器讀）；人工定稿後 `--apply` 一鍵搬移（先 `--dry-run` 看計畫）。只有完全合規才搬，任何目的地已存在就整包不動。圖片尺寸只報告，僅 `kind: texture` 強制正方 1024/2048。`model-rig`、`animation-set`、`move-vfx` 與無階段的宙獸總覽圖（lineup/scale）在〈放置位置〉沒有足以決定資料夾的規則，工具拒絕自動搬移、需手動放置。
+驗收工具（P5-09）：`tools/validate-art Art/_incoming/<task_id>` 輸出報告（`--json` 給機器讀）；人工定稿後 `--apply` 一鍵搬移（先 `--dry-run` 看計畫）。只有完全合規才搬，任何目的地已存在就整包不動。圖片尺寸只報告，僅 `kind: texture` 強制正方 1024/2048。`model-rig`、`animation-set`、`move-vfx`、`passive-vfx` 與無階段的宙獸總覽圖（lineup/scale）在〈放置位置〉沒有足以決定資料夾的規則，工具拒絕自動搬移、需手動放置。
 
 ## 任務類型
 | 任務 ID | 內容 | 建議平台 | 依賴 |
@@ -26,6 +26,7 @@ Claude Code：「驗收 Art/_incoming/<task_id>」→ tools/validate-art 檢查 
 | `model-rig` | 單一管線：image-to-3D → Blender 清理 → 綁骨 → 骨架動作（建模參考圖、骨架/動作規格、Blender 腳本；L2：GLB/FBX 模型與動畫）。輸入/輸出走雲端硬碟，可批次（見下） | Gemini Argon | 雲端硬碟上的立繪包 |
 | ~~`animation-set`~~ | 已併入 `model-rig@2`，forge 不再產生；驗收工具仍接受舊包 | — | — |
 | `move-vfx` | 主動技特效分鏡、flipbook 序列圖、Unity 參數表；主動技是獨立圖鑑條目（`move_id`），宙獸只作示範施放者 | ChatGPT | 可選示範宙獸 |
+| `passive-vfx` | 被動技效果提示動畫分鏡、圖層拆解、flipbook 序列圖與 Unity 參數表；僅於被動效果發揮影響力時短暫提示，不影響戰鬥系統、不連續重疊（`combat-feel.md#被動技效果視覺提示`） | ChatGPT | 可選示範宙獸 |
 | `capture-vessel` | 三類收服道具外觀、圖示、投擲/收服分鏡與特效 | ChatGPT | — |
 | `culture-research` | 文化原型考據（意象、敏感度、來源） | Gemini Argon | — |
 
@@ -41,6 +42,7 @@ Claude Code：「驗收 Art/_incoming/<task_id>」→ tools/validate-art 檢查 
 | 角色定稿 | `Assets/_Project/Art/Characters/<char_id>/{Concept,Model,Anim}/` | LFS |
 | 宙獸定稿 | `Assets/_Project/Art/Creatures/<line_id>/<stage>/{Concept,Model,Anim}/` | LFS |
 | 主動技特效 | `Assets/_Project/Art/VFX/<element>/<move_id>/` | LFS |
+| 被動技特效 | `Assets/_Project/Art/VFX/Passives/<element>/<trait_id>/` | LFS |
 | 收服道具 | `Assets/_Project/Art/Vessels/<vessel_id>/` | LFS |
 | 概念/考據 JSON | `Data/_incoming/<task_id>/` → 驗證後進 `Data/` | 提交 |
 
@@ -79,10 +81,11 @@ zip 內頂層必須是 `<task_id>/` 資料夾；若 AI 打包時少了這層，�
 若平台無法把生成的圖片放進 zip：zip 只含文字檔，`manifest.files` 照樣列出完整檔名，使用者手動以該檔名存入 `images/`。
 
 ## 命名
-全部小寫 snake_case，前綴：角色 `chr_`、宙獸 `cr_`、特效 `fx_`、道具 `vsl_`。
+全部小寫 snake_case，前綴：角色 `chr_`、宙獸 `cr_`、主動技特效 `fx_`、被動技特效 `pfx_`、道具 `vsl_`。
 - 圖：`cr_<line_id>_<stage>_<view>.png`，`view ∈ main | front | side | back | three_quarter | lineup | scale`
 - 動作 clip：`chr_<action>`、`cr_<stage>_<action>`
-- 特效：`fx_<element>_<shape>_<tier>_<phase>.png`
+- 主動技特效：`fx_<element>_<shape>_<tier>_<phase>.png`
+- 被動技特效：`pfx_<element>_<impact_moment>_<style>_<phase>.png`
 
 ## 技術規格
 | 項目 | 角色 | 宙獸 |
