@@ -309,6 +309,51 @@ namespace Cosmimera.EditorTools
             });
         }
 
+        /// <summary>Renders every cut slot (top by cut and sleeve, skirt, trousers, boots and the small sleeve slots) on a
+        /// few bases, each beside the procedural resident it replaces.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#服裝 (Q-A26 = A). Pre: as <see cref="Capture"/>. Post:
+        /// Logs/npc-uma/cut_&lt;base&gt;_&lt;slot&gt;.png and _tpose.png for human male and female, dwarf female, goblin male
+        /// and werewolf male, each slot on the first drawn resident who wears it (searched over roles None and Laborer,
+        /// every region and era, seeds below 64); logs a slot none draws. Side effects: opens a new unsaved scene; writes PNGs.
+        /// </remarks>
+        public static void CaptureCuts()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                var bases = new[] { (NpcRace.Human, NpcSex.Male), (NpcRace.Human, NpcSex.Female), (NpcRace.Dwarf, NpcSex.Female),
+                    (NpcRace.Goblin, NpcSex.Male), (NpcRace.Werewolf, NpcSex.Male) };
+                var regions = (ArchRegion[])System.Enum.GetValues(typeof(ArchRegion));
+                var eras = (ArchEra[])System.Enum.GetValues(typeof(ArchEra));
+                foreach (var (race, sex) in bases)
+                {
+                    string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                    var data = Race(id);
+                    if (data == null)
+                        continue;
+                    var first = new SortedDictionary<string, NpcSpec>(System.StringComparer.Ordinal);
+                    foreach (var role in new[] { NpcRole.None, NpcRole.Laborer })
+                        foreach (var region in regions)
+                            foreach (var era in eras)
+                                for (ulong seed = 1; seed < 64; seed++)
+                                {
+                                    var spec = new NpcSpec(race, role, sex, 0.4f, 0.85f, 0f, 0f, region, era, region, era, 0f, seed);
+                                    NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
+                                    foreach (string slot in new[] { r.Upper, r.Lower }.Concat(r.Extras))
+                                        if (slot != null && !first.ContainsKey(slot))
+                                            first[slot] = spec;
+                                }
+                    foreach (string slot in NpcMeshes.CutSlotNames.Where(n => !first.ContainsKey(n)))
+                        Debug.LogError($"[NpcUmaCapture] {id}: no seed draws {slot}");
+                    foreach (var (slot, spec) in first)
+                    {
+                        string stem = Path.Combine(dir, $"cut_{id}_{slot}");
+                        Shoot(cam, rt, before, wornMats, data, spec, stem + ".png", stem + "_tpose.png");
+                    }
+                }
+            });
+        }
+
         static readonly int BeardChannel = Enumerable.Range(0, NpcMeshes.UmaChannels.Count).First(i => NpcMeshes.UmaChannels[i].Name == "beard.length");
 
         static RaceData Race(string id)
@@ -421,7 +466,7 @@ namespace Cosmimera.EditorTools
                     beard.Load(worn);
                     uma.umaRecipe.Merge(worn, false, true, false);
                 }
-                foreach (string slot in new[] { recipe.Piece, recipe.Trim })
+                foreach (string slot in new[] { recipe.Piece, recipe.Trim, recipe.Upper, recipe.Lower }.Concat(recipe.Extras))
                 {
                     if (slot == null)
                         continue;
@@ -459,6 +504,11 @@ namespace Cosmimera.EditorTools
                     uma.SetBlendShape(NpcUmaRaces.SnoutKey, recipe.Beast.Snout);
                     uma.SetBlendShape(NpcUmaRaces.RuffKey, recipe.Beast.Ruff);
                 }
+                // Cut slot keys (npc-uma-looks.md#服裝); a weight of 0 is also what a slot without that key needs.
+                foreach (var (key, weight) in new[] { (NpcUmaRaces.HemKey, recipe.Fit.Hem), (NpcUmaRaces.EaseKey, recipe.Fit.Ease),
+                             (NpcUmaRaces.FallKey, recipe.Fit.Fall), (NpcUmaRaces.FlareKey, recipe.Fit.Flare) })
+                    if (weight > 0f)
+                        uma.SetBlendShape(key, weight);
                 if (beardSlot != null)
                     uma.SetBlendShape(NpcUmaRaces.BeardLengthKey,
                         Mathf.InverseLerp(NpcUmaRaces.BeardShortest, NpcUmaRaces.BeardLongest, beardLength ?? recipe.Dna(BeardChannel)));

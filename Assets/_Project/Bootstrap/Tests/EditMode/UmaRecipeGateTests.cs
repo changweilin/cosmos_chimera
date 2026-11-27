@@ -290,6 +290,80 @@ namespace Cosmimera.Bootstrap.Tests
 
         // REQ: npc-uma-looks.md#獸頭 — the snout and ruff keys carry the procedural head's continuous draws: every weight
         // lies in [0, 1] and spans most of it; races without the key leave it at 0, and humanoids carry no beast head.
+        // REQ: npc-uma-looks.md#服裝 (Q-A26 = A) — every cut slot a resident draws is one the forge builds, every built one
+        // is drawn, and the hem, ease, skirt length and flare weights stay on their keys and reach both ends.
+        [Test]
+        public void CutSlotsAreBuiltAndTheirKeysSpan()
+        {
+            var built = new HashSet<string>(NpcMeshes.CutSlotNames);
+            Assert.That(built.Count, Is.EqualTo(NpcMeshes.CutSlotNames.Count), "names unique");
+            var drawn = new HashSet<string>();
+            var unknown = new SortedSet<string>();
+            float hemLo = 1f, hemHi = 0f, easeLo = 1f, easeHi = 0f, fallLo = 1f, fallHi = 0f, flareLo = 1f, flareHi = 0f;
+            for (ulong planet = 900; planet < 900 + Planets; planet++)
+            {
+                foreach (NpcSpec spec in Residents(planet, PerPlanet))
+                {
+                    NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
+                    NpcMeshes.Look l = NpcMeshes.UmaSampleOf(spec).Look;
+                    foreach (string slot in new[] { r.Upper, r.Lower }.Concat(r.Extras))
+                    {
+                        if (slot == null)
+                        {
+                            continue;
+                        }
+
+                        drawn.Add(slot);
+                        if (!built.Contains(slot))
+                        {
+                            unknown.Add(slot);
+                        }
+                    }
+
+                    Assert.That(r.Upper, Is.Not.Null);
+                    Assert.That(r.Lower == null, Is.EqualTo(!l.Skirt && l.LowerEra == ArchEra.Primal), "bare legs only for primal trousers");
+                    Assert.That(r.Extras.Distinct().Count(), Is.EqualTo(r.Extras.Count));
+                    NpcGarmentFit f = r.Fit;
+                    foreach (float w in new[] { f.Hem, f.Ease, f.Fall, f.Flare })
+                    {
+                        Assert.That(w, Is.InRange(0f, 1f));
+                    }
+
+                    if (!l.Skirt)
+                    {
+                        Assert.That(f.Fall + f.Flare, Is.EqualTo(0f));
+                    }
+
+                    if (l.Cut == NpcMeshes.Cut.Tunic)
+                    {
+                        hemLo = Math.Min(hemLo, f.Hem);
+                        hemHi = Math.Max(hemHi, f.Hem);
+                        easeLo = Math.Min(easeLo, f.Ease);
+                        easeHi = Math.Max(easeHi, f.Ease);
+                    }
+
+                    if (l.Cut == NpcMeshes.Cut.Dress)
+                    {
+                        fallLo = Math.Min(fallLo, f.Fall);
+                        fallHi = Math.Max(fallHi, f.Fall);
+                        flareLo = Math.Min(flareLo, f.Flare);
+                        flareHi = Math.Max(flareHi, f.Flare);
+                    }
+                }
+            }
+
+            Assert.That(unknown, Is.Empty, "slots the forge does not build: " + string.Join(", ", unknown));
+            Assert.That(built.Except(drawn), Is.Empty, "built slots nobody draws");
+            Assert.That(hemLo, Is.LessThan(0.1f));
+            Assert.That(hemHi, Is.GreaterThan(0.75f));
+            Assert.That(easeLo, Is.LessThan(0.1f));
+            Assert.That(easeHi, Is.GreaterThan(0.9f));
+            Assert.That(fallLo, Is.LessThan(0.1f));
+            Assert.That(fallHi, Is.GreaterThan(0.9f));
+            Assert.That(flareLo, Is.LessThan(0.1f));
+            Assert.That(flareHi, Is.GreaterThan(0.9f));
+        }
+
         [Test]
         public void BeastHeadWeightsSpanTheirKeys()
         {

@@ -102,6 +102,34 @@ namespace Cosmimera.Bootstrap.Demo
         public Color Pale { get; }
     }
 
+    /// <summary>One resident's cut slot shape key weights: the top's hem and ease, the skirt's length and flare.</summary>
+    /// <remarks>
+    /// REQ: docs/design/npc-uma-looks.md#服裝 (Q-A26 = A). Pre: built by NpcMeshes.GarmentFitOf. Post: immutable; every
+    /// weight in [0, 1], 0 where the worn slot has no such key (a robe's or wrap's fixed hem, no skirt). Side effects: none.
+    /// </remarks>
+    internal readonly struct NpcGarmentFit
+    {
+        public NpcGarmentFit(float hem, float ease, float fall, float flare)
+        {
+            Hem = hem;
+            Ease = ease;
+            Fall = fall;
+            Flare = flare;
+        }
+
+        /// <summary>Weight of the top slot's "npc_hem" key: 0 the cut's shortest hem, 1 its longest.</summary>
+        public float Hem { get; }
+
+        /// <summary>Weight of the top slot's "npc_ease" key: 0 the cut's closest fit, 1 its loosest.</summary>
+        public float Ease { get; }
+
+        /// <summary>Weight of the skirt slot's "npc_fall" key: 0 the cut's shortest skirt, 1 its longest.</summary>
+        public float Fall { get; }
+
+        /// <summary>Weight of the skirt slot's "npc_flare" key: 0 the narrowest flare, 1 the widest.</summary>
+        public float Flare { get; }
+    }
+
     /// <summary>One resident's skin marks: soft layers by strength, spots by which of the painted sites show.</summary>
     /// <remarks>
     /// REQ: docs/design/npc-uma-looks.md#臉部痕跡. Pre: built by NpcMeshes.FaceMarksOf. Post: immutable; every strength in
@@ -165,11 +193,12 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: the properties return the arguments unchanged. Side effects: keeps the arrays (callers must not edit them).
         /// </remarks>
         public NpcUmaRecipe(NpcUmaBase umaBase, NpcSex sex, string headSlot, float[] dna, string hair, string beard,
-            string upper, string lower, string headwear, string piece, string trim, bool cane, bool bandaged, Color[] colours, NpcEyes eyes,
-            NpcFaceMarks marks, bool hatted, NpcBeastHead beast)
+            string upper, string lower, string headwear, string piece, string trim, string[] extras, NpcGarmentFit fit, bool cane,
+            bool bandaged, Color[] colours, NpcEyes eyes, NpcFaceMarks marks, bool hatted, NpcBeastHead beast)
         {
             Contract.Requires(dna != null && dna.Length == NpcMeshes.UmaChannels.Count, "dna must cover every channel");
             Contract.Requires(colours != null && colours.Length == ColourNames.Length, "colours must cover every slot colour");
+            Contract.Requires(extras != null, "extras must not be null (empty when none)");
             Base = umaBase;
             Sex = sex;
             HeadSlot = headSlot;
@@ -181,6 +210,8 @@ namespace Cosmimera.Bootstrap.Demo
             Headwear = headwear;
             Piece = piece;
             Trim = trim;
+            _extras = extras;
+            Fit = fit;
             Cane = cane;
             Bandaged = bandaged;
             _colours = colours;
@@ -213,6 +244,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly float[] _dna;
         private readonly Color[] _colours;
+        private readonly string[] _extras;
 
         /// <summary>UMA race to assemble on.</summary>
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
@@ -234,13 +266,24 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
         public string Beard { get; }
 
-        /// <summary>Top slot, named by cut and era.</summary>
-        /// <remarks>Pre: none. Post: as constructed, never null. Side effects: none.</remarks>
+        /// <summary>Top slot, "top_&lt;cut&gt;_&lt;sleeve&gt;" (sleeve Bare, Short or Long); its hem and ease are
+        /// <see cref="Fit"/> weights.</summary>
+        /// <remarks>Pre: none. Post: as constructed, never null. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
         public string Upper { get; }
 
-        /// <summary>Skirt or legwear slot, named by cut (skirts) and era.</summary>
-        /// <remarks>Pre: none. Post: as constructed, never null. Side effects: none.</remarks>
+        /// <summary>Skirt ("skirt_&lt;cut&gt;", length and flare as <see cref="Fit"/> weights) or trousers ("legs_Tight",
+        /// "legs_Loose"); null for bare legs (a primal resident not in a skirt).</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
         public string Lower { get; }
+
+        /// <summary>Small slots worn with the cut, each in a wardrobe region of its own: boots ("boots_&lt;era&gt;"), puffed
+        /// shoulders, wide cuffs, sleeve light bands, the wasteland right sleeve.</summary>
+        /// <remarks>Pre: none. Post: as constructed, never null, in a fixed order. Side effects: none.</remarks>
+        public IReadOnlyList<string> Extras => _extras;
+
+        /// <summary>Shape key weights of the top and skirt slots.</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public NpcGarmentFit Fit { get; }
 
         /// <summary>Era headwear slot; null when bareheaded.</summary>
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
@@ -290,7 +333,10 @@ namespace Cosmimera.Bootstrap.Demo
             var sb = new StringBuilder(512);
             sb.Append(Base).Append('|').Append(Sex).Append('|').Append(HeadSlot).Append('|').Append(Hair).Append('|')
                 .Append(Beard).Append('|').Append(Upper).Append('|').Append(Lower).Append('|').Append(Headwear).Append('|')
-                .Append(Piece).Append('|').Append(Trim).Append('|').Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0).Append(Hatted ? 1 : 0);
+                .Append(Piece).Append('|').Append(Trim).Append('|').Append(string.Join("+", _extras)).Append('|')
+                .Append((int)math.round(1000f * Fit.Hem)).Append(',').Append((int)math.round(1000f * Fit.Ease)).Append(',')
+                .Append((int)math.round(1000f * Fit.Fall)).Append(',').Append((int)math.round(1000f * Fit.Flare)).Append('|')
+                .Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0).Append(Hatted ? 1 : 0);
             for (int i = 0; i < _dna.Length; i++)
             {
                 sb.Append(',').Append(NpcMeshes.UmaChannels[i].Permille(_dna[i]));
@@ -569,16 +615,15 @@ namespace Cosmimera.Bootstrap.Demo
             // Fur, feathers, scales and bone grow no head hair (Traits.Furred), as in the procedural head; nor do bald zombies.
             string hair = s.Traits.Furred || ZombieBald(s.Spec) ? null : HairSlots[l.HairStyle];
             string beard = l.Beard ? BeardSlots[l.BeardStyle] : null;
-            string upper = "top_" + l.Cut + "_" + l.UpperEra;
-            // Robes, dresses and wraps hang from the waist as one piece with the top; the rest wear legwear of their own era.
-            string lower = l.Skirt ? "skirt_" + l.Cut + "_" + l.LowerEra : "legs_" + l.LowerEra;
+            (string upper, string lower, string[] extras) = CutSlotsOf(s.Spec, l);
             string headwear = l.Hat ? "hat_" + l.HeadEra : null;
             string piece = l.Piece ? "piece_" + l.PieceRegion : null;
             string trim = TrimSlotOf(l.UpperEra);
             var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
             NpcUmaBase frame = race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : race == NpcRace.Automaton ? NpcUmaBase.Automaton : NpcUmaBase.Humanoid;
             return new NpcUmaRecipe(frame, s.Spec.Sex,
-                HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, trim, l.Cane, l.Bandaged, colours, EyesOf(s.Spec, l),
+                HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, trim, extras, GarmentFitOf(s.Spec, l), l.Cane, l.Bandaged,
+                colours, EyesOf(s.Spec, l),
                 FaceMarksOf(s.Spec, l), Hatted(s.Spec, l), BeastHeadOf(s));
         }
 
@@ -593,6 +638,105 @@ namespace Cosmimera.Bootstrap.Demo
             ArchEra.Primal or ArchEra.Industrial or ArchEra.Steampunk or ArchEra.Future or ArchEra.Wasteland => "trim_" + era,
             _ => null,
         };
+
+        private static readonly string[] SleeveNames = { "Bare", "Short", "Long" };
+
+        /// <summary>Every cut slot the forge builds on each base (npc/outfit_slots.json "cuts" and npc_cut.py's small slots):
+        /// what CutSlotsOf may name.</summary>
+        /// <remarks>Pre: none. Post: constant, names unique. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
+        internal static readonly IReadOnlyList<string> CutSlotNames = new[]
+        {
+            "top_Tunic_Bare", "top_Tunic_Short", "top_Tunic_Long", "top_Robe_Long", "top_Dress_Bare", "top_Dress_Short", "top_Dress_Long",
+            "top_Coat_Bare", "top_Coat_Long", "top_Mantle_Bare", "top_Mantle_Short", "top_Mantle_Long", "top_Vest_Bare", "top_Vest_Short",
+            "top_Vest_Long", "top_Wrap_Bare", "top_Wrap_Short",
+            "skirt_Robe", "skirt_Dress", "skirt_Wrap", "legs_Tight", "legs_Loose",
+            "boots_Agrarian", "boots_Mercantile", "boots_Industrial", "boots_Steampunk", "boots_Future", "boots_Wasteland",
+            "puff_Mercantile", "cuff_Twilight", "band_Future", "sleeve_Wasteland",
+        };
+
+        /// <summary>The cut slots a resident wears: the top by cut and sleeve, the skirt or trousers, and the small slots
+        /// that carry what NpcMeshes.Dress adds by era or region (boots, puffed shoulders, wide cuffs, light bands, the
+        /// wasteland right sleeve).</summary>
+        /// <remarks>
+        /// REQ: npc-uma-looks.md#服裝 (Q-A26 = A); forge npc/outfit_slots.json "cuts" lists the built slots. Pre: look drawn
+        /// for spec. Post: upper never null; lower null only for bare legs; extras never null, each name once, in the
+        /// order boots, puff, cuff, band, sleeve. Side effects: allocates.
+        /// </remarks>
+        internal static (string upper, string lower, string[] extras) CutSlotsOf(in NpcSpec spec, in Look l)
+        {
+            int sleeve = UpperCutOf(spec, l).sleeve;
+            string upper = "top_" + l.Cut + "_" + SleeveNames[sleeve];
+            string lower = l.Skirt ? "skirt_" + l.Cut
+                : l.LowerEra == ArchEra.Primal ? null
+                : TrouserEaseOf(l.LowerEra) < 1.2f ? "legs_Tight" : "legs_Loose";
+            var extras = new List<string>(3);
+            if (BootOf(l.LowerEra) > 0f)
+            {
+                // Ancient feet wear the industrial pair: Dress gives every era it does not name the same 0.15 boot.
+                extras.Add("boots_" + (l.LowerEra == ArchEra.Ancient ? ArchEra.Industrial : l.LowerEra));
+            }
+
+            if (l.UpperEra == ArchEra.Mercantile && sleeve >= 1)
+            {
+                extras.Add("puff_Mercantile");
+            }
+
+            // Dress widens the cuff of a long sleeve under a twilight piece; on one long right sleeve only (wasteland
+            // over a short top) the recipe leaves it off rather than build a one-armed cuff slot.
+            if (l.Piece && l.PieceRegion == ArchRegion.Twilight && sleeve == 2)
+            {
+                extras.Add("cuff_Twilight");
+            }
+
+            if (l.UpperEra == ArchEra.Future && sleeve == 2)
+            {
+                extras.Add("band_Future");
+            }
+
+            if (l.UpperEra == ArchEra.Wasteland && sleeve < 2)
+            {
+                extras.Add("sleeve_Wasteland");
+            }
+
+            return (upper, lower, extras.ToArray());
+        }
+
+        // Low and high ends of the cut slots' shape keys: forge npc/outfit_slots.json "cuts" (change both). The robe's top
+        // stops at 0.12 over its skirt there (Dress hangs it to 0.9), so its hem has no key; nor has the wrap's.
+        private static (float lo, float hi) HemRange(Cut cut) => cut switch
+        {
+            Cut.Dress => (0.04f, 0.2f),
+            Cut.Coat => (0.72f, 0.92f),
+            Cut.Vest => (0.04f, 0.12f),
+            Cut.Robe or Cut.Wrap => (0f, 0f),
+            _ => (0.04f, 0.92f),
+        };
+
+        private static (float lo, float hi) EaseRange(Cut cut) => cut == Cut.Coat ? (1.17f, 1.2f) : (1.07f, 1.2f);
+
+        private static (float lo, float hi) FallRange(Cut cut) => cut switch
+        {
+            Cut.Dress => (0.5f, 0.92f),
+            Cut.Wrap => (0.3f, 0.45f),
+            _ => (0f, 0f),
+        };
+
+        private static (float lo, float hi) FlareRange(Cut cut) => cut == Cut.Dress || cut == Cut.Robe ? (1.2f, 2f) : (0f, 0f);
+
+        private static float KeyWeight(float v, (float lo, float hi) r) => r.hi > r.lo ? math.saturate((v - r.lo) / (r.hi - r.lo)) : 0f;
+
+        /// <summary>The cut slots' shape key weights of a resident.</summary>
+        /// <remarks>
+        /// REQ: npc-uma-looks.md#服裝 — hem and ease (top), length and flare (skirt) are keys, not slots (Q-A26 = A).
+        /// Pre: look drawn for spec. Post: every weight in [0, 1]; Fall and Flare 0 without a skirt. Side effects: none.
+        /// </remarks>
+        internal static NpcGarmentFit GarmentFitOf(in NpcSpec spec, in Look l)
+        {
+            (float hem, _, float fit) = UpperCutOf(spec, l);
+            float fall = l.Skirt ? KeyWeight(l.Fall, FallRange(l.Cut)) : 0f;
+            float flare = l.Skirt ? KeyWeight(SkirtFlareOf(l), FlareRange(l.Cut)) : 0f;
+            return new NpcGarmentFit(KeyWeight(hem, HemRange(l.Cut)), KeyWeight(fit, EaseRange(l.Cut)), fall, flare);
+        }
 
         // Snout lengths (head radii) at the head slot's "npc_snout" weight 0 and 1, and the werewolf ruff size at "npc_ruff"
         // 0 and 1: forge npc/beast_heads.json min/max, which spans the draws of WolfDraws and ReptileSnout.

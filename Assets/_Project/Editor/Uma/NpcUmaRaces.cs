@@ -106,8 +106,8 @@ namespace Cosmimera.EditorTools
         /// (value − mean) / per; a race that grows hair also holds one hair wardrobe recipe per style (HairRecipePath),
         /// and its male base one beard wardrobe recipe per style (BeardRecipePath); a race with a head slot holds that
         /// head's wardrobe recipe (HeadRecipePath), which hides the base's face parts and, by a MeshHideAsset, its head skin;
-        /// every race holds one wardrobe recipe per region piece and era trim (OutfitRecipePath), in the wardrobe regions
-        /// "Piece" and "Trim" it gains.
+        /// every race holds one wardrobe recipe per region piece, era trim and cut slot (OutfitRecipePath), in the wardrobe
+        /// regions of OutfitRegions it gains.
         /// The UMA Global Library is rebuilt. Logs every channel that drives nothing.
         /// Side effects: deletes and recreates Races/ (asset GUIDs change); rewrites the UMA asset index.
         /// Throws when a base fails UMA's import checks, a race that grows hair has no hair FBX (or, male, no beard FBX), or a
@@ -211,15 +211,32 @@ namespace Cosmimera.EditorTools
             return $"{RacesDir}/{id}/Hair/{style}/{id}/{id}_{style}_Wardrobe.asset";
         }
 
-        /// <summary>Where the wardrobe recipe of one region piece or era trim on one base lives once Build has run.</summary>
+        /// <summary>Outfit slot name prefixes (forge npc_outfit.py, npc_cut.py) and the wardrobe region each is worn in;
+        /// skirts and trousers share "Bottom", so one replaces the other.</summary>
+        /// <remarks>Pre: none. Post: constant; every prefix ends in '_'. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
+        public static readonly (string prefix, string region)[] OutfitRegions =
+        {
+            ("piece_", "Piece"), ("trim_", "Trim"), ("top_", "Top"), ("skirt_", "Bottom"), ("legs_", "Bottom"), ("boots_", "Boots"),
+            ("puff_", "Puff"), ("cuff_", "Cuff"), ("band_", "Band"), ("sleeve_", "Sleeve"),
+        };
+
+        /// <summary>Shape keys on the cut slots (forge npc_cut.py KEYS): the top's hem and ease, the skirt's length and
+        /// flare; weights NpcUmaRecipe.Fit.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
+        public const string HemKey = "npc_hem", EaseKey = "npc_ease", FallKey = "npc_fall", FlareKey = "npc_flare";
+
+        /// <summary>Where the wardrobe recipe of one outfit slot on one base lives once Build has run.</summary>
         /// <remarks>
-        /// Pre: id is a base id of a race UMA carries ("npc_human_female"); slot is NpcUmaRecipe.Piece ("piece_Ice") or
-        /// NpcUmaRecipe.Trim ("trim_Future"). Post: the asset path. Side effects: none.
+        /// Pre: id is a base id of a race UMA carries ("npc_human_female"); slot starts with an OutfitRegions prefix
+        /// (NpcUmaRecipe.Piece, Trim, Upper, Lower or one of Extras: "piece_Ice", "top_Coat_Long", "legs_Tight").
+        /// Post: the asset path. Side effects: none.
         /// </remarks>
         public static string OutfitRecipePath(string id, string slot)
         {
-            string region = slot.StartsWith("piece_", StringComparison.Ordinal) ? "Piece" : "Trim";
-            string style = slot.Substring(slot.IndexOf('_') + 1);
+            var (prefix, region) = OutfitRegions.FirstOrDefault(r => slot.StartsWith(r.prefix, StringComparison.Ordinal));
+            if (prefix == null)
+                throw new ArgumentException($"{slot}: not an outfit slot", nameof(slot));
+            string style = slot.Substring(prefix.Length);
             return $"{RacesDir}/{id}/{region}/{style}/{id}/{id}_{style}_Wardrobe.asset";
         }
 
@@ -235,11 +252,19 @@ namespace Cosmimera.EditorTools
             int at = material.IndexOf("npc_wear_", StringComparison.Ordinal);
             if (at < 0)
                 return false;
-            string role = new string(material.Substring(at + "npc_wear_".Length).TakeWhile(char.IsLetter).ToArray());
+            string role = new string(material.Substring(at + "npc_wear_".Length).TakeWhile(char.IsLetterOrDigit).ToArray());
             // NpcMeshes.Signature shades the cape lining and the hood below the accent and lightens the ice gloves'
-            // leather by 1.25.
+            // leather by 1.25; Dress shades the cloth below the hip (0.88), the vest fronts (0.8), the future boots (0.9)
+            // and the coat's open front (0.6), and blends the hem braid toward the accent.
             (colour, scale) = role switch
             {
+                "cloth" => (2, 1f),
+                "clothlow" => (2, 0.88f),
+                "clothdark" => (2, 0.8f),
+                "cloth2" => (3, 1f),
+                "cloth2shade" => (3, 0.9f),
+                "cloth2dark" => (3, 0.6f),
+                "braid" => (4, 0.8f),
                 "accent" => (4, 1f),
                 "accentdark" => (4, 0.75f),
                 "leather" => (5, 1f),
@@ -252,16 +277,49 @@ namespace Cosmimera.EditorTools
             return colour >= 0;
         }
 
-        // REQ: npc-uma-looks.md#服裝 (row 17) — the region pieces and era trims of every race, built from that base's own
-        // outfit FBX (forge npc_outfit.py) so each sits on that race's and sex's body; their keys share the body keys'
-        // names, so the race DNA reshapes them with the body. Regions of their own, so a resident wears a cut, a piece and
-        // a trim at once.
+        /// <summary>Rebuilds only the outfit wardrobe recipes (pieces, trims, cut slots) of races Build already made, from
+        /// the current outfit FBX: a re-bake of npc_bases.py outfit without the ~90 min full Build.</summary>
+        /// <remarks>
+        /// Pre: Build has run since the bases last changed; Configure has run since the outfit FBX changed. Environment
+        /// COSMIMERA_NPC_ONLY, when set, is a comma-separated list of base ids to rebuild (default: every built race).
+        /// Post: each chosen race's OutfitRegions folders hold the FBX's slots; the UMA Global Library is rebuilt.
+        /// Side effects: deletes and recreates those folders (asset GUIDs change); rewrites the UMA asset index.
+        /// </remarks>
+        public static void BuildOutfits()
+        {
+            string only = Environment.GetEnvironmentVariable("COSMIMERA_NPC_ONLY");
+            var wanted = string.IsNullOrWhiteSpace(only) ? null : new HashSet<string>(only.Split(',').Select(x => x.Trim()));
+            int done = 0;
+            foreach (string folder in AssetDatabase.GetSubFolders(RacesDir))
+            {
+                string id = Path.GetFileName(folder);
+                if (wanted != null && !wanted.Contains(id))
+                    continue;
+                var race = AssetDatabase.LoadAssetAtPath<RaceData>($"{folder}/{id}.asset");
+                if (race == null)
+                    continue;
+                foreach (string region in OutfitRegions.Select(r => r.region).Distinct())
+                    if (AssetDatabase.IsValidFolder($"{folder}/{region}"))
+                        AssetDatabase.DeleteAsset($"{folder}/{region}");
+                BuildOutfit(id, race);
+                done++;
+            }
+            if (done == 0)
+                throw new InvalidOperationException($"no built race matches COSMIMERA_NPC_ONLY={only}; run Build first");
+            AssetDatabase.SaveAssets();
+            UmaLibrary.Rebuild();
+        }
+
+        // REQ: npc-uma-looks.md#服裝 (row 17) — the region pieces, era trims and cut slots of every race, built from that
+        // base's own outfit FBX (forge npc_outfit.py, npc_cut.py) so each sits on that race's and sex's body; their keys
+        // share the body keys' names, so the race DNA reshapes them with the body. Regions of their own (OutfitRegions), so
+        // a resident wears a top, a skirt or trousers, boots, a piece and a trim at once.
         static void BuildOutfit(string id, RaceData race)
         {
             string fbx = $"{OutfitDir}/{id}.fbx";
             if (!File.Exists(fbx))
                 throw new InvalidOperationException($"{id}: no {fbx}; run forge npc_bases.py outfit, then Configure");
-            foreach (string region in new[] { "Piece", "Trim" })
+            foreach (string region in OutfitRegions.Select(r => r.region).Distinct())
                 if (!race.wardrobeSlots.Contains(region))
                     race.wardrobeSlots.Add(region);
             EditorUtility.SetDirty(race);
@@ -273,13 +331,14 @@ namespace Cosmimera.EditorTools
                 foreach (var t in source.GetComponentsInChildren<Transform>(true))
                     if (t.name == "Root" && t != source.transform)
                         t.name = RigRoot;
-                foreach (var (prefix, region) in new[] { ("piece_", "Piece"), ("trim_", "Trim") })
+                foreach (var (prefix, region) in OutfitRegions)
                 {
                     var slots = source.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name)
                         .Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).ToList();
                     if (slots.Count == 0)
-                        throw new InvalidOperationException($"{id}: {fbx} has no {prefix}* mesh");
-                    AssetDatabase.CreateFolder($"{RacesDir}/{id}", region);
+                        throw new InvalidOperationException($"{id}: {fbx} has no {prefix}* mesh; re-run forge npc_bases.py outfit");
+                    if (!AssetDatabase.IsValidFolder($"{RacesDir}/{id}/{region}"))
+                        AssetDatabase.CreateFolder($"{RacesDir}/{id}", region);
                     foreach (string slot in slots)
                         BuildWornStyle(id, race, source, region, prefix, slot.Substring(prefix.Length), PaintOutfit);
                 }

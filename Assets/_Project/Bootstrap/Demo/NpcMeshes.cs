@@ -3527,14 +3527,15 @@ namespace Cosmimera.Bootstrap.Demo
 
         // ---- clothes -------------------------------------------------------------------------------------------
 
-        private static void Dress(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, ref Pcg32 rng)
+        /// <summary>The upper garment a resident wears: how far it falls below the hips (share of the leg), how much arm it
+        /// covers (0 bare, 1 short, 2 long) and its ease over the trunk.</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#服裝 — Dress and the UMA recipe (top slot by cut and sleeve, hem and ease as
+        /// shape key weights) read the same numbers. Pre: look drawn for spec. Post: hem in [0.02, 0.92]; sleeve in 0..2;
+        /// fit in [1.07, 1.2]; a robe or coat has sleeve 2 unless a labourer; a wrap at most 1. Side effects: none.
+        /// </remarks>
+        internal static (float hem, int sleeve, float fit) UpperCutOf(in NpcSpec spec, in Look look)
         {
-            float h = r.H;
-            Color cloth = look.Cloth, cloth2 = look.Cloth2;
-            bool robed = look.Cut == Cut.Robe;
-            float legLen = r.Hip.y;
-
-            // Upper garment: how far it falls below the hips (share of the leg) and how much arm it covers.
             (float hem, int sleeve, float fit) = look.UpperEra switch
             {
                 ArchEra.Primal => (0.4f, 0, 1.12f),
@@ -3546,8 +3547,6 @@ namespace Cosmimera.Bootstrap.Demo
                 _ => (0.5f, 1, 1.2f),
             };
             hem *= math.lerp(0.78f, 1.14f, spec.Textile01);
-            // Under a vest the arms show the shirt, not the vest's cloth.
-            Color sleeveCloth = cloth;
             switch (look.Cut)
             {
                 case Cut.Robe:
@@ -3564,7 +3563,6 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case Cut.Vest:
                     hem = math.min(hem, 0.12f);
-                    sleeveCloth = cloth2;
                     break;
                 case Cut.Wrap:
                     hem = 0.02f;
@@ -3577,20 +3575,51 @@ namespace Cosmimera.Bootstrap.Demo
                 sleeve = 0;
             }
 
+            return (hem, sleeve, fit);
+        }
+
+        /// <summary>Boot height of a lower era as the share of ankle to knee / 1.6; 0 barefoot.</summary>
+        /// <remarks>Pre: none. Post: in [0, 0.5]; 0 only for primal. Side effects: none.</remarks>
+        internal static float BootOf(ArchEra low) => low switch
+        {
+            ArchEra.Primal => 0f,
+            ArchEra.Agrarian => 0.12f,
+            ArchEra.Mercantile => 0.5f,
+            ArchEra.Steampunk => 0.5f,
+            ArchEra.Future => 0.3f,
+            ArchEra.Wasteland => 0.4f,
+            _ => 0.15f,
+        };
+
+        /// <summary>Trouser ease over the leg in a lower era.</summary>
+        /// <remarks>Pre: none. Post: 1.08 (mercantile, future) or 1.3. Side effects: none.</remarks>
+        internal static float TrouserEaseOf(ArchEra low) => low == ArchEra.Mercantile || low == ArchEra.Future ? 1.08f : 1.3f;
+
+        /// <summary>How far a skirt widens toward its hem.</summary>
+        /// <remarks>Pre: look.Skirt. Post: 0.6 for a wrap; 1.2, 1.6 or 2 by the lower era otherwise. Side effects: none.</remarks>
+        internal static float SkirtFlareOf(in Look look) =>
+            look.Cut == Cut.Wrap ? 0.6f : look.LowerEra == ArchEra.Industrial ? 2f : look.LowerEra == ArchEra.Future ? 1.2f : 1.6f;
+
+        private static void Dress(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, ref Pcg32 rng)
+        {
+            float h = r.H;
+            Color cloth = look.Cloth, cloth2 = look.Cloth2;
+            bool robed = look.Cut == Cut.Robe;
+            float legLen = r.Hip.y;
+
+            (float hem, int sleeve, float fit) = UpperCutOf(spec, look);
+            // The cut (top, skirt or trousers, boots, sleeves and their era and region extras) is a set of UMA wardrobe
+            // slots now (npc-uma-looks.md#服裝, CutSlotsOf): tagged body, so BuildParts leaves it out like the hair. The
+            // trim and piece below re-mark what stays a part (the head-worn bits); the vampire cape and the headwear stay.
+            Mark(b, glow, false);
+            // Under a vest the arms show the shirt, not the vest's cloth.
+            Color sleeveCloth = look.Cut == Cut.Vest ? cloth2 : cloth;
+
             // Lower garment first, so the upper one overlaps its waistband.
             ArchEra low = look.LowerEra;
             bool bareLegs = low == ArchEra.Primal && !look.Skirt;
             Color legCloth = low == ArchEra.Future ? cloth : cloth2;
-            float boot = low switch
-            {
-                ArchEra.Primal => 0f,
-                ArchEra.Agrarian => 0.12f,
-                ArchEra.Mercantile => 0.5f,
-                ArchEra.Steampunk => 0.5f,
-                ArchEra.Future => 0.3f,
-                ArchEra.Wasteland => 0.4f,
-                _ => 0.15f,
-            };
+            float boot = BootOf(low);
             Color bootTone = low == ArchEra.Future ? Shade(cloth2, 0.9f) : look.Leather;
             for (int s = -1; s <= 1; s += 2)
             {
@@ -3598,7 +3627,7 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Leg = s;
                 if (!bareLegs && !look.Skirt)
                 {
-                    float loose = low == ArchEra.Mercantile || low == ArchEra.Future ? 1.08f : 1.3f;
+                    float loose = TrouserEaseOf(low);
                     // Same nodes as the leg beneath (Flesh), each scaled by the cut's ease, so cloth clears flesh everywhere.
                     float3 thigh = math.lerp(hip, knee, 0.32f), calf = math.lerp(knee, ankle, 0.3f), cuffAt = math.lerp(knee, ankle, 0.9f);
                     float kneeCloth = math.max(r.KneeRad, r.CalfR) * loose;
@@ -3631,7 +3660,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (look.Skirt)
             {
                 float fall = look.Fall;
-                float flare = look.Cut == Cut.Wrap ? 0.6f : low == ArchEra.Industrial ? 2f : low == ArchEra.Future ? 1.2f : 1.6f;
+                float flare = SkirtFlareOf(look);
                 Color skirt = robed ? cloth : look.Cut == Cut.Wrap ? look.Accent : cloth2;
                 float skirtX = math.abs(r.HipR.x) + math.max(r.LegR * 1.5f, r.ThighR * 1.2f), skirtZ = math.max(r.TrunkZ * 1.1f, math.max(r.LegR * 1.6f, r.ThighR * 1.3f));
                 b.Loft(new[]
@@ -3697,9 +3726,7 @@ namespace Cosmimera.Bootstrap.Demo
             Ride(b, glow, RideBody);
             Overgarment(b, spec, r, look, fit, hem);
             float3 front = r.Chest + new float3(0f, -0.07f * h, r.TrunkZ * 1.1f * fit);
-            // The era trim is a UMA wardrobe slot now (npc-uma-looks.md#服裝, "trim_<era>"): tagged body, so BuildParts
-            // leaves it out like the hair.
-            Mark(b, glow, false);
+            // The era trim is a UMA wardrobe slot too ("trim_<era>").
             switch (look.UpperEra)
             {
                 case ArchEra.Primal:

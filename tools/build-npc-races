@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Builds the 44 NPC UMA races (gitignored, ~2.6 GB; races left procedural, NpcMeshes.UmaCarries, are skipped) from the base FBX in Assets/_Project/Art/Characters/_UMA/Npc/Bases
+# Builds the 44 NPC UMA races (gitignored, ~6 GB; races left procedural, NpcMeshes.UmaCarries, are skipped) from the base FBX in Assets/_Project/Art/Characters/_UMA/Npc/Bases
 # (Q-A14, ADR-0015). Run after a fresh clone (after tools/install-uma) and after every re-bake of the bases.
 # Usage: tools/build-npc-races        (Unity Editor must NOT have this project open)
 #        UNITY=/path/to/Unity.exe tools/build-npc-races
@@ -24,9 +24,9 @@ echo "configuring base FBX imports (log: Logs/build-npc-races-configure.log)"
 "$UNITY" -batchmode -nographics -projectPath "$ROOT" \
   -executeMethod Cosmimera.EditorTools.NpcUmaRaces.Configure -quit -logFile "$ROOT/Logs/build-npc-races-configure.log"
 
-echo "building races (~5 min; log: Logs/build-npc-races.log)"
+echo "building races (~90 min; log: Logs/build-npc-races.log)"
 "$UNITY" -batchmode -nographics -projectPath "$ROOT" \
   -executeMethod Cosmimera.EditorTools.NpcUmaRaces.Build -quit -logFile "$ROOT/Logs/build-npc-races.log"
 
-BUILT="$(grep '^\[NpcUmaRaces\] npc_' "$ROOT/Logs/build-npc-races.log" | grep -vEc ' (hair|beard|face|head|piece|trim)[= ]' || true)"
+BUILT="$(grep '^\[NpcUmaRaces\] npc_' "$ROOT/Logs/build-npc-races.log" | grep -vEc ' (hair|beard|face|head|piece|trim|top|bottom|boots|puff|cuff|band|sleeve)[= ]' || true)"
 echo "done: $BUILT races"

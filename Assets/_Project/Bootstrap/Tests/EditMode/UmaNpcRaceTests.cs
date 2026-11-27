@@ -61,10 +61,17 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(problems, Is.Empty, string.Join("\n", problems));
         }
 
-        // REQ: npc-uma-looks.md#服裝 — every region piece and era trim a recipe names is a built wardrobe recipe on that
-        // base (path as NpcUmaRaces.OutfitRecipePath; the editor assembly is not referenced here).
+        // NpcUmaRaces.OutfitRegions (the editor assembly is not referenced here).
+        private static readonly (string prefix, string region)[] OutfitRegions =
+        {
+            ("piece_", "Piece"), ("trim_", "Trim"), ("top_", "Top"), ("skirt_", "Bottom"), ("legs_", "Bottom"), ("boots_", "Boots"),
+            ("puff_", "Puff"), ("cuff_", "Cuff"), ("band_", "Band"), ("sleeve_", "Sleeve"),
+        };
+
+        // REQ: npc-uma-looks.md#服裝 — every outfit slot a recipe names (piece, trim, top, skirt or trousers, the small cut
+        // slots) is a built wardrobe recipe on that base, at NpcUmaRaces.OutfitRecipePath.
         [Test]
-        public void EveryPieceAndTrimARecipeNamesIsBuilt()
+        public void EveryOutfitSlotARecipeNamesIsBuilt()
         {
             if (!Directory.Exists($"{Root}/Races"))
             {
@@ -81,17 +88,19 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         for (ulong seed = 1; seed <= 4; seed++)
                         {
-                            var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, region, era, region, era, 0f, seed);
+                            // Labourers go bare-armed even in a coat.
+                            NpcRole role = seed == 4 ? NpcRole.Laborer : NpcRole.None;
+                            var spec = new NpcSpec(race, role, sex, 0.4f, 0.85f, 0f, 0f, region, era, region, era, 0f, seed);
                             NpcUmaRecipe recipe = NpcMeshes.UmaRecipeOf(spec);
-                            foreach (string slot in new[] { recipe.Piece, recipe.Trim })
+                            foreach (string slot in new[] { recipe.Piece, recipe.Trim, recipe.Upper, recipe.Lower }.Concat(recipe.Extras))
                             {
                                 if (slot == null)
                                 {
                                     continue;
                                 }
 
-                                string folder = slot.StartsWith("piece_") ? "Piece" : "Trim";
-                                string style = slot.Substring(slot.IndexOf('_') + 1);
+                                (string prefix, string folder) = OutfitRegions.First(r => slot.StartsWith(r.prefix));
+                                string style = slot.Substring(prefix.Length);
                                 string path = $"{Root}/Races/{id}/{folder}/{style}/{id}/{id}_{style}_Wardrobe.asset";
                                 worn++;
                                 if (AssetDatabase.LoadAssetAtPath<UMA.CharacterSystem.UMAWardrobeRecipe>(path) == null)
@@ -178,6 +187,9 @@ namespace Cosmimera.Bootstrap.Tests
         // humanoid-headed and one beast-headed base keep the run short (each body mesh holds about 70 keys).
         [TestCase(NpcRace.Human, NpcSex.Female)]
         [TestCase(NpcRace.Werewolf, NpcSex.Male)]
+        // The first case loads UMA's asset index (every race and wardrobe recipe, ~1900 more since the cut slots): 211 s
+        // measured, past the runner's 180 s default; later cases take under a second.
+        [Timeout(600000)]
         public void GeneratedAvatarShowsTheResidentsKeys(NpcRace race, NpcSex sex)
         {
             string id = UmaRaceBaseTests.BaseId(race, sex);
