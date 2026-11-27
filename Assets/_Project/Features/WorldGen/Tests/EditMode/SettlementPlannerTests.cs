@@ -10,8 +10,9 @@ namespace Cosmimera.WorldGen.Tests
 {
     public sealed class SettlementPlannerTests
     {
-        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v4).
-        private const ulong SnapshotSeed12345V4 = 11360243014706446998UL;
+        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v7: walls,
+        // factories). Not yet re-pinned: the first EditMode run after v7 prints the actual value to pin here.
+        private const ulong SnapshotSeed12345V7 = 0UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -543,13 +544,209 @@ namespace Cosmimera.WorldGen.Tests
             }
         }
 
+        private RunPlan BigPlan(ulong seed, out PlanetConfig planet)
+        {
+            planet = new PlanetConfig(1280f, float3.zero);
+            return RunPlanner.Generate(planet, seed, _type, CreatureStage.Adult, _pool, _vocab, null);
+        }
+
+        private static float SegmentDistanceM(float3 p, float3 a, float3 b, float radius)
+        {
+            float3 ab = b - a;
+            float t = math.saturate(math.dot(p - a, ab) / math.max(math.lengthsq(ab), 1e-12f));
+            return math.distance(p, a + ab * t) * radius;
+        }
+
+        [Test]
+        public void Walls_ring_the_walled_settlements_outside_every_building()
+        {
+            for (ulong seed = 0; seed < 12; seed++)
+            {
+                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
+                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                var walled = new HashSet<int>();
+                foreach (RunWall w in layout.Walls)
+                {
+                    RunSettlement s = layout.Settlements[w.Settlement];
+                    Assert.That(SettlementPlanner.TryWallKind(s.Kind, out WallKind kind), Is.True, $"seed {seed}: {s.Kind} has no wall");
+                    Assert.That(w.Kind, Is.EqualTo(kind));
+                    Assert.That(s.Domain, Is.EqualTo(SettlementDomain.Land));
+                    Assert.That(w.ThicknessM, Is.EqualTo(SettlementPlanner.WallThicknessM(kind)));
+                    Assert.That(math.length(w.A), Is.EqualTo(1f).Within(1e-4f));
+                    Assert.That(math.distance(w.A, w.B) * planet.Radius, Is.InRange(0.3f, 2.2f), "short segments");
+                    switch (kind)
+                    {
+                        case WallKind.Stone: Assert.That(w.HeightM, Is.InRange(3f, 10f)); break;
+                        case WallKind.Palisade: Assert.That(w.HeightM, Is.InRange(2f, 3f)); break;
+                        case WallKind.Hedge: Assert.That(w.HeightM, Is.EqualTo(1.6f).Within(1e-4f)); break;
+                        default: Assert.That(w.HeightM, Is.InRange(0.9f, 10f)); break;
+                    }
+
+                    walled.Add(w.Settlement);
+                    for (int i = s.FirstBuilding; i < s.FirstBuilding + s.BuildingCount; i++)
+                    {
+                        RunBuilding b = layout.Buildings[i];
+                        float halfDiagonal = 0.5f * math.sqrt(b.WidthM * b.WidthM + b.DepthM * b.DepthM);
+                        Assert.That(SegmentDistanceM(b.Direction, w.A, w.B, planet.Radius),
+                            Is.GreaterThan(halfDiagonal + SettlementPlanner.WallClearM - 0.5f), $"seed {seed}: wall through a building");
+                    }
+                }
+
+                foreach (RunSettlement s in layout.Settlements)
+                {
+                    bool expect = s.Domain == SettlementDomain.Land && s.BuildingCount > 0 &&
+                                  SettlementPlanner.TryWallKind(s.Kind, out _);
+                    Assert.That(walled.Contains(s.Index), Is.EqualTo(expect), $"seed {seed}: {s.Kind} #{s.Index}");
+                }
+            }
+        }
+
+        [Test]
+        public void Every_road_leaves_a_walled_settlement_through_a_gate()
+        {
+            for (ulong seed = 0; seed < 6; seed++)
+            {
+                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
+                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                Assert.That(layout.Gates.Count, Is.GreaterThan(0), $"seed {seed}");
+                foreach (RunGate g in layout.Gates)
+                {
+                    Assert.That(math.abs(math.dot(g.Along, g.Direction)), Is.LessThan(1e-3f));
+                    Assert.That(g.WidthM, Is.GreaterThanOrEqualTo(SettlementPlanner.TrailWidthM + 2f * SettlementPlanner.GateMarginM - 0.05f));
+                }
+
+                // Walk each road in 1 m steps: no wall segment may stand on the paved width.
+                foreach (RunRoad road in layout.Roads)
+                {
+                    for (int i = 0; i + 1 < road.Points.Count; i++)
+                    {
+                        int steps = math.max(1, (int)math.ceil(math.distance(road.Points[i], road.Points[i + 1]) * planet.Radius));
+                        for (int k = 0; k < steps; k++)
+                        {
+                            float3 p = math.normalize(math.lerp(road.Points[i], road.Points[i + 1], k / (float)steps));
+                            foreach (RunWall w in layout.Walls)
+                            {
+                                if (math.distance(p, w.A) * planet.Radius > 6f) continue;
+                                Assert.That(SegmentDistanceM(p, w.A, w.B, planet.Radius),
+                                    Is.GreaterThan(road.WidthM * 0.5f + w.ThicknessM * 0.5f),
+                                    $"seed {seed}: {w.Kind} wall of #{w.Settlement} across a road");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Ruin_walls_are_broken_and_kept_walls_are_whole()
+        {
+            int ruins = 0;
+            for (ulong seed = 0; seed < 20; seed++)
+            {
+                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
+                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                var segments = new Dictionary<int, int>();
+                var heights = new Dictionary<int, HashSet<float>>();
+                var ring = new Dictionary<int, float>();
+                foreach (RunWall w in layout.Walls)
+                {
+                    segments[w.Settlement] = segments.TryGetValue(w.Settlement, out int n) ? n + 1 : 1;
+                    if (!heights.TryGetValue(w.Settlement, out HashSet<float> set)) heights[w.Settlement] = set = new HashSet<float>();
+                    set.Add(w.HeightM);
+                    float d = math.distance(layout.Settlements[w.Settlement].Center, w.A) * planet.Radius;
+                    ring[w.Settlement] = ring.TryGetValue(w.Settlement, out float r) ? math.max(r, d) : d;
+                }
+
+                foreach (KeyValuePair<int, int> kv in segments)
+                {
+                    RunSettlement s = layout.Settlements[kv.Key];
+                    SettlementPlanner.TryWallKind(s.Kind, out WallKind kind);
+                    int full = (int)math.ceil(2f * math.PI * ring[kv.Key] / SettlementPlanner.WallSegmentM(kind));
+                    if (kind == WallKind.Ruin)
+                    {
+                        ruins++;
+                        Assert.That(heights[kv.Key].Count, Is.GreaterThan(1), $"seed {seed}: ruin heights vary per segment");
+                        // Gaps take at least 10 % of the ring.
+                        Assert.That(kv.Value, Is.LessThanOrEqualTo(full * 0.92f), $"seed {seed}");
+                    }
+                    else
+                    {
+                        Assert.That(heights[kv.Key].Count, Is.EqualTo(1), $"seed {seed}: one height per {kind}");
+                        Assert.That(kv.Value, Is.GreaterThan(full * 0.5f), $"seed {seed}: {kind} only opens at its gates");
+                    }
+                }
+            }
+
+            Assert.That(ruins, Is.GreaterThan(5));
+        }
+
+        [Test]
+        public void Cities_and_some_ruins_hold_one_factory_and_nothing_else_does()
+        {
+            int cityFactories = 0, cities = 0, ruinFactories = 0, ruins = 0;
+            for (ulong seed = 0; seed < 40; seed++)
+            {
+                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
+                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                foreach (RunSettlement s in layout.Settlements)
+                {
+                    int factories = 0;
+                    for (int i = s.FirstBuilding; i < s.FirstBuilding + s.BuildingCount; i++)
+                    {
+                        RunBuilding b = layout.Buildings[i];
+                        if (b.Kind != BuildingKind.Factory) continue;
+                        factories++;
+                        Assert.That(b.WidthM, Is.EqualTo(20f));
+                        Assert.That(b.DepthM, Is.EqualTo(14f));
+                        Assert.That(b.Storeys, Is.EqualTo(2));
+                    }
+
+                    Assert.That(factories, Is.LessThanOrEqualTo(1), $"seed {seed}");
+                    if (s.Kind == SettlementKind.City || s.Kind == SettlementKind.CityState)
+                    {
+                        cities++;
+                        cityFactories += factories;
+                    }
+                    else if (s.Kind == SettlementKind.Ruins)
+                    {
+                        ruins++;
+                        ruinFactories += factories;
+                    }
+                    else
+                    {
+                        Assert.That(factories, Is.Zero, $"seed {seed}: factory in a {s.Kind}");
+                    }
+                }
+            }
+
+            Assert.That(cities, Is.GreaterThan(5));
+            Assert.That(cityFactories, Is.EqualTo(cities), "with no land or ground test every city finds a lot");
+            Assert.That(ruinFactories, Is.InRange(ruins / 8, ruins / 2), "about 30 % of ruins");
+        }
+
+        [Test]
+        public void Walls_and_factories_repeat_for_the_same_seed()
+        {
+            RunPlan plan = BigPlan(9, out PlanetConfig planet);
+            RunLayout a = SettlementPlanner.Generate(planet, plan, null);
+            RunLayout b = SettlementPlanner.Generate(planet, plan, null);
+            Assert.That(b.Walls.Count, Is.EqualTo(a.Walls.Count));
+            Assert.That(b.Gates.Count, Is.EqualTo(a.Gates.Count));
+            for (int i = 0; i < a.Walls.Count; i++)
+            {
+                Assert.That(b.Walls[i].A, Is.EqualTo(a.Walls[i].A));
+                Assert.That(b.Walls[i].HeightM, Is.EqualTo(a.Walls[i].HeightM));
+            }
+
+            Assert.That(SettlementPlanner.Hash(b), Is.EqualTo(SettlementPlanner.Hash(a)));
+        }
+
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            // Version 6 only changes the terrain-aware overload; without a ground function the v4 digest holds.
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(6), "bump the pin with the version");
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(7), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V4), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V7), "actual " + h);
         }
     }
 }

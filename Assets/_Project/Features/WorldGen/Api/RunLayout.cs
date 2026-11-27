@@ -69,6 +69,90 @@ namespace Cosmimera.WorldGen
         Tower = 3,
         /// <summary>Free-standing pillar.</summary>
         Pillar = 4,
+        /// <summary>Factory (settlement-structures.md#工廠): one per City / CityState, 30 % of Ruins; 20 × 14 m, 2 storeys.</summary>
+        Factory = 5,
+    }
+
+    /// <summary>Kind of settlement wall (settlement-structures.md#城牆); decides thickness and the drawn look.</summary>
+    /// <remarks>Pre: none. Post: stable values. Side effects: none.</remarks>
+    public enum WallKind
+    {
+        /// <summary>City-state stone wall, 1.5 m thick.</summary>
+        Stone = 0,
+        /// <summary>Town palisade, 0.4 m thick.</summary>
+        Palisade = 1,
+        /// <summary>Village hedge fence, 0.2 m thick.</summary>
+        Hedge = 2,
+        /// <summary>Broken stone wall of a ruin, 1.5 m thick, with gaps and uneven heights.</summary>
+        Ruin = 3,
+    }
+
+    /// <summary>One straight wall segment between two ring vertices; blocks and breaks on its own.</summary>
+    /// <remarks>Pre: produced by SettlementPlanner. Post: immutable. Side effects: none.</remarks>
+    public readonly struct RunWall
+    {
+        internal RunWall(int settlement, WallKind kind, float3 a, float3 b, float heightM, float thicknessM)
+        {
+            Settlement = settlement;
+            Kind = kind;
+            A = a;
+            B = b;
+            HeightM = heightM;
+            ThicknessM = thicknessM;
+        }
+
+        /// <summary>Index of the walled settlement in RunLayout.Settlements.</summary>
+        /// <remarks>Pre: none. Post: valid index. Side effects: none.</remarks>
+        public int Settlement { get; }
+
+        /// <summary>Wall kind.</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public WallKind Kind { get; }
+
+        /// <summary>Segment start (unit direction), on the settlement's wall ring.</summary>
+        /// <remarks>Pre: none. Post: unit length. Side effects: none.</remarks>
+        public float3 A { get; }
+
+        /// <summary>Segment end (unit direction), on the ring, counter-clockwise from A seen from outside the planet.</summary>
+        /// <remarks>Pre: none. Post: unit length; A != B. Side effects: none.</remarks>
+        public float3 B { get; }
+
+        /// <summary>Height above the ground (m), a multiple of 0.01 m.</summary>
+        /// <remarks>Pre: none. Post: Stone 3–10, Palisade 2–3, Hedge 1.6, Ruin ≥ 0.9. Side effects: none.</remarks>
+        public float HeightM { get; }
+
+        /// <summary>Thickness (m) across the ring.</summary>
+        /// <remarks>Pre: none. Post: Stone/Ruin 1.5, Palisade 0.4, Hedge 0.2. Side effects: none.</remarks>
+        public float ThicknessM { get; }
+    }
+
+    /// <summary>A gate: where a road crosses a settlement wall the ring is left open.</summary>
+    /// <remarks>Pre: produced by SettlementPlanner. Post: immutable. Side effects: none.</remarks>
+    public readonly struct RunGate
+    {
+        internal RunGate(int settlement, float3 direction, float3 along, float widthM)
+        {
+            Settlement = settlement;
+            Direction = direction;
+            Along = along;
+            WidthM = widthM;
+        }
+
+        /// <summary>Index of the walled settlement in RunLayout.Settlements.</summary>
+        /// <remarks>Pre: none. Post: valid index. Side effects: none.</remarks>
+        public int Settlement { get; }
+
+        /// <summary>Centre of the opening (unit direction), on the ring.</summary>
+        /// <remarks>Pre: none. Post: unit length. Side effects: none.</remarks>
+        public float3 Direction { get; }
+
+        /// <summary>Unit tangent along the ring at Direction (the opening runs across the road).</summary>
+        /// <remarks>Pre: none. Post: unit length; ⟂ Direction. Side effects: none.</remarks>
+        public float3 Along { get; }
+
+        /// <summary>Clear width of the opening along the ring (m); no wall segment reaches into it.</summary>
+        /// <remarks>Pre: none. Post: ≥ road width + 3 m. Side effects: none.</remarks>
+        public float WidthM { get; }
     }
 
     /// <summary>One road: a polyline on the unit sphere between two region sites.</summary>
@@ -219,11 +303,14 @@ namespace Cosmimera.WorldGen
     /// </remarks>
     public sealed class RunLayout
     {
-        internal RunLayout(RunRoad[] roads, RunSettlement[] settlements, RunBuilding[] buildings)
+        internal RunLayout(RunRoad[] roads, RunSettlement[] settlements, RunBuilding[] buildings, RunWall[] walls = null,
+            RunGate[] gates = null)
         {
             Roads = roads;
             Settlements = settlements;
             Buildings = buildings;
+            Walls = walls ?? System.Array.Empty<RunWall>();
+            Gates = gates ?? System.Array.Empty<RunGate>();
         }
 
         /// <summary>Main roads in route order, then trails in ascending ToRegion order, then loop roads.</summary>
@@ -240,5 +327,16 @@ namespace Cosmimera.WorldGen
         /// <summary>All building footprints, grouped by settlement in settlement order.</summary>
         /// <remarks>Pre: none. Post: every entry's Settlement is valid. Side effects: none.</remarks>
         public IReadOnlyList<RunBuilding> Buildings { get; }
+
+        /// <summary>Wall segments of the walled settlements (CityState, Town, Village, Ruins on land), in settlement order, ring order within one.</summary>
+        /// <remarks>
+        /// Pre: none. Post: every entry's Settlement is valid; segments of one settlement lie on one ring enclosing all
+        ///      its buildings and never reach into one of its Gates. Side effects: none.
+        /// </remarks>
+        public IReadOnlyList<RunWall> Walls { get; }
+
+        /// <summary>Gates in settlement order, ring order within one: one per road crossing of a ring (overlapping ones merged).</summary>
+        /// <remarks>Pre: none. Post: every entry's Settlement is valid. Side effects: none.</remarks>
+        public IReadOnlyList<RunGate> Gates { get; }
     }
 }

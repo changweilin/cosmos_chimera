@@ -67,6 +67,12 @@ namespace Cosmimera.WorldGen
         private readonly bool[] _settlementIsSurface;
         private readonly float _radius;
         private readonly float _marginM;
+
+        // Wall segments are grouped by settlement in RunLayout order; one bounding cap per walled settlement.
+        private readonly Segment[] _walls;
+        private readonly int[] _wallFirst;
+        private readonly float3[] _wallCenters;
+        private readonly float[] _wallReachM;
         private bool[] _removed;
 
         /// <summary>Clearance ring added around the farthest building corner of an inhabited settlement (m).</summary>
@@ -218,13 +224,38 @@ namespace Cosmimera.WorldGen
 
                 _settlementRadiiM[s] = reachM;
             }
+
+            _walls = new Segment[layout.Walls.Count];
+            var firsts = new List<int>();
+            var centers = new List<float3>();
+            var reaches = new List<float>();
+            for (int i = 0; i < _walls.Length; i++)
+            {
+                RunWall w = layout.Walls[i];
+                _walls[i] = new Segment(w.A, w.B, 0.5f * w.ThicknessM);
+                if (i == 0 || layout.Walls[i - 1].Settlement != w.Settlement)
+                {
+                    firsts.Add(i);
+                    centers.Add(layout.Settlements[w.Settlement].Center);
+                    reaches.Add(0f);
+                }
+
+                int c = centers.Count - 1;
+                reaches[c] = math.max(reaches[c], math.distance(centers[c], w.B) * _radius + w.ThicknessM);
+            }
+
+            firsts.Add(_walls.Length);
+            _wallFirst = firsts.ToArray();
+            _wallCenters = centers.ToArray();
+            _wallReachM = reaches.ToArray();
         }
 
         /// <summary>True when <paramref name="direction"/> is farther than the margin from every road and building.</summary>
         /// <remarks>
         /// Pre: direction finite and non-zero (normalized internally).
-        /// Post: false iff the point lies within (half road width + margin) of a road's centre line, or inside a building
-        ///       footprint grown by the margin on every side. Bridge vertices count as road (the deck still needs room).
+        /// Post: false iff the point lies within (half road width + margin) of a road's centre line, inside a building
+        ///       footprint grown by the margin on every side, or within (half wall thickness + margin) of a wall segment
+        ///       (settlement-structures.md#城牆). Bridge vertices count as road (the deck still needs room).
         /// Side effects: none.
         /// </remarks>
         public bool IsClear(float3 direction)
@@ -237,7 +268,29 @@ namespace Cosmimera.WorldGen
                 return false;
             }
 
-            return !OnRoad(p, _marginM);
+            return !OnRoad(p, _marginM) && !OnWall(p, _marginM);
+        }
+
+        private bool OnWall(float3 p, float marginM)
+        {
+            for (int c = 0; c < _wallCenters.Length; c++)
+            {
+                if (math.distance(p, _wallCenters[c]) * _radius > _wallReachM[c] + marginM)
+                {
+                    continue;
+                }
+
+                for (int i = _wallFirst[c]; i < _wallFirst[c + 1]; i++)
+                {
+                    Segment w = _walls[i];
+                    if (DistanceToSegment(p, w.A, w.B) * _radius <= w.HalfWidthM + marginM)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>True when <paramref name="direction"/> lies within (half road width + <paramref name="marginM"/>) of a road's centre line.</summary>
