@@ -102,19 +102,21 @@ namespace Cosmimera.Bootstrap.Demo
         public Color Pale { get; }
     }
 
-    /// <summary>One resident's cut slot shape key weights: the top's hem and ease, the skirt's length and flare.</summary>
+    /// <summary>One resident's cut slot shape key weights: the top's hem and ease, the skirt's length and flare, and
+    /// the braid band's width.</summary>
     /// <remarks>
     /// REQ: docs/design/npc-uma-looks.md#服裝 (Q-A26 = A). Pre: built by NpcMeshes.GarmentFitOf. Post: immutable; every
     /// weight in [0, 1], 0 where the worn slot has no such key (a robe's or wrap's fixed hem, no skirt). Side effects: none.
     /// </remarks>
     internal readonly struct NpcGarmentFit
     {
-        public NpcGarmentFit(float hem, float ease, float fall, float flare)
+        public NpcGarmentFit(float hem, float ease, float fall, float flare, float border)
         {
             Hem = hem;
             Ease = ease;
             Fall = fall;
             Flare = flare;
+            Border = border;
         }
 
         /// <summary>Weight of the top slot's "npc_hem" key: 0 the cut's shortest hem, 1 its longest.</summary>
@@ -128,6 +130,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Weight of the skirt slot's "npc_flare" key: 0 the narrowest flare, 1 the widest.</summary>
         public float Flare { get; }
+
+        /// <summary>Weight of the "npc_border" key (the top's braid band, or the robe skirt's): 0 the thinnest band, 1 the
+        /// widest.</summary>
+        public float Border { get; }
     }
 
     /// <summary>One resident's skin marks: soft layers by strength, spots by which of the painted sites show.</summary>
@@ -336,7 +342,8 @@ namespace Cosmimera.Bootstrap.Demo
                 .Append(Beard).Append('|').Append(Upper).Append('|').Append(Lower).Append('|').Append(Headwear).Append('|')
                 .Append(Piece).Append('|').Append(Trim).Append('|').Append(string.Join("+", _extras)).Append('|')
                 .Append((int)math.round(1000f * Fit.Hem)).Append(',').Append((int)math.round(1000f * Fit.Ease)).Append(',')
-                .Append((int)math.round(1000f * Fit.Fall)).Append(',').Append((int)math.round(1000f * Fit.Flare)).Append('|')
+                .Append((int)math.round(1000f * Fit.Fall)).Append(',').Append((int)math.round(1000f * Fit.Flare))
+                .Append(',').Append((int)math.round(1000f * Fit.Border)).Append('|')
                 .Append(Cane ? 1 : 0).Append(Bandaged ? 1 : 0).Append(Hatted ? 1 : 0);
             for (int i = 0; i < _dna.Length; i++)
             {
@@ -761,15 +768,20 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>The cut slots' shape key weights of a resident.</summary>
         /// <remarks>
-        /// REQ: npc-uma-looks.md#服裝 — hem and ease (top), length and flare (skirt) are keys, not slots (Q-A26 = A).
-        /// Pre: look drawn for spec. Post: every weight in [0, 1]; Fall and Flare 0 without a skirt. Side effects: none.
+        /// REQ: npc-uma-looks.md#服裝 — hem and ease (top), length and flare (skirt) and the braid band's width are keys,
+        /// not slots (Q-A26 = A).
+        /// Pre: look drawn for spec. Post: every weight in [0, 1]; Fall and Flare 0 without a skirt; Border is Textile01
+        /// (the band is lerp(0.07, 0.32, Textile01) of the hem's drop at both key ends, forge npc/outfit_slots.json
+        /// "border"), 0 only on a robe without its skirt, the one outfit with no braid band. Side effects: none.
         /// </remarks>
         internal static NpcGarmentFit GarmentFitOf(in NpcSpec spec, in Look l)
         {
             (float hem, _, float fit) = UpperCutOf(spec, l);
             float fall = l.Skirt ? KeyWeight(l.Fall, FallRange(l.Cut)) : 0f;
             float flare = l.Skirt ? KeyWeight(SkirtFlareOf(l), FlareRange(l.Cut)) : 0f;
-            return new NpcGarmentFit(KeyWeight(hem, HemRange(l.Cut)), KeyWeight(fit, EaseRange(l.Cut)), fall, flare);
+            // The robe's top band is plain cloth; its skirt carries the braid (npc_cut.py).
+            float border = l.Cut != Cut.Robe || l.Skirt ? math.saturate(spec.Textile01) : 0f;
+            return new NpcGarmentFit(KeyWeight(hem, HemRange(l.Cut)), KeyWeight(fit, EaseRange(l.Cut)), fall, flare, border);
         }
 
         // Snout lengths (head radii) at the head slot's "npc_snout" weight 0 and 1, and the werewolf ruff size at "npc_ruff"

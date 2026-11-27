@@ -315,7 +315,8 @@ namespace Cosmimera.Bootstrap.Tests
         // REQ: npc-uma-looks.md#獸頭 — the snout and ruff keys carry the procedural head's continuous draws: every weight
         // lies in [0, 1] and spans most of it; races without the key leave it at 0, and humanoids carry no beast head.
         // REQ: npc-uma-looks.md#服裝 (Q-A26 = A) — every cut slot a resident draws is one the forge builds, every built one
-        // is drawn, and the hem, ease, skirt length and flare weights stay on their keys and reach both ends.
+        // is drawn, and the hem, ease, skirt length and flare weights stay on their keys and reach both ends; the braid band
+        // width follows the textile on every outfit that has a band.
         [Test]
         public void CutSlotsAreBuiltAndTheirKeysSpan()
         {
@@ -349,7 +350,7 @@ namespace Cosmimera.Bootstrap.Tests
                     Assert.That(r.Lower == null, Is.EqualTo(!l.Skirt && l.LowerEra == ArchEra.Primal), "bare legs only for primal trousers");
                     Assert.That(r.Extras.Distinct().Count(), Is.EqualTo(r.Extras.Count));
                     NpcGarmentFit f = r.Fit;
-                    foreach (float w in new[] { f.Hem, f.Ease, f.Fall, f.Flare })
+                    foreach (float w in new[] { f.Hem, f.Ease, f.Fall, f.Flare, f.Border })
                     {
                         Assert.That(w, Is.InRange(0f, 1f));
                     }
@@ -357,6 +358,11 @@ namespace Cosmimera.Bootstrap.Tests
                     if (!l.Skirt)
                     {
                         Assert.That(f.Fall + f.Flare, Is.EqualTo(0f));
+                    }
+
+                    if (l.Cut != NpcMeshes.Cut.Robe || l.Skirt)
+                    {
+                        Assert.That(f.Border, Is.EqualTo(spec.Textile01).Within(1e-6f), "the braid band follows the textile");
                     }
 
                     if (l.Cut == NpcMeshes.Cut.Tunic)

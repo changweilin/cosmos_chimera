@@ -229,9 +229,10 @@ namespace Cosmimera.EditorTools
         };
 
         /// <summary>Shape keys on the cut slots (forge npc_cut.py KEYS): the top's hem and ease, the skirt's length and
-        /// flare; weights NpcUmaRecipe.Fit.</summary>
+        /// flare, the braid band's width; weights NpcUmaRecipe.Fit.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
-        public const string HemKey = "npc_hem", EaseKey = "npc_ease", FallKey = "npc_fall", FlareKey = "npc_flare";
+        public const string HemKey = "npc_hem", EaseKey = "npc_ease", FallKey = "npc_fall", FlareKey = "npc_flare",
+            BorderKey = "npc_border";
 
         /// <summary>Where the wardrobe recipe of one outfit slot on one base lives once Build has run.</summary>
         /// <remarks>

@@ -80,9 +80,9 @@
   - **靴**（區域 `Boots`）：`boots_<下身時代>`，高度照程序化（腳踝到膝 × 高度 × 1.6），以凸包環量腳與小腿，腳趾合成一個鞋頭；遠古穿工業款，原始赤腳；未來款與褲同色調、不帶光帶。
   - **袖上小 slot**（各自區域）：`puff_Mercantile`（商貿有袖時的泡肩）、`cuff_Twilight`（晨昏配件＋長袖的寬袖口）、`sleeve_Wasteland`（廢土上衣非長袖時，右臂長袖）。單臂寬袖口（廢土右長袖＋晨昏）不做。
   - 配方：`NpcUmaRecipe.Upper`、`Lower`、`Extras`、`Fit`（`NpcMeshes.CutSlotsOf`、`GarmentFitOf`；袖長、衣襬、鬆份由 `UpperCutOf` 與程序化 `Dress` 共用）。權重：髖以下的布（長衣襬、裙）最多一半骨骼權重取骨盆，跨步時不被兩腿撕開。
-  - 顏色角色：cloth、clothlow（cloth × 0.88，髖以下）、clothdark（× 0.8，背心前襟）、cloth2、cloth2shade（× 0.9，未來靴）、cloth2dark（× 0.6，外套開衩）、braid（織邊：髖下布色往 accent 內插，Textile01 0→1 為 32–85 %，與程序化共用 `NpcMeshes.HemBraidOf`，配方色 `braid`）。與程序化不同處：織邊寬度固定（程序化隨 Textile01 為衣身 7–32 %）、未來褲用 cloth2（程序化為 cloth）、廢土下擺不換 cloth2。
+  - 顏色角色：cloth、clothlow（cloth × 0.88，髖以下）、clothdark（× 0.8，背心前襟）、cloth2、cloth2shade（× 0.9，未來靴）、cloth2dark（× 0.6，外套開衩）、braid（織邊：髖下布色往 accent 內插，Textile01 0→1 為 32–85 %，與程序化共用 `NpcMeshes.HemBraidOf`，配方色 `braid`）。織邊寬度：key `npc_border`（衣襬下垂量的 7–32 %，同程序化 `border`），權重＝Textile01；長袍上衣不帶，改在 `skirt_Robe` 裙擺（帶寬換算成程序化長袍 0.9 腿長的下垂量，上一圈環隨之上移）。與程序化不同處：未來褲用 cloth2（程序化為 cloth）、廢土下擺不換 cloth2。
   - 檢視：`NpcUmaCapture.CaptureCuts` 輸出人類男女、矮人女、哥布林男、狼人男的每個剪裁 slot（`Logs/npc-uma/cut_<基底>_<slot>.png`）。
-- **未做**：織邊寬度隨 Textile01（需 forge 加 shape key）、帽子 slot、執行期配方接線。
+- **未做**：帽子 slot、執行期配方接線。
 
 ## <a id="翼尾披風"></a>翼尾披風
 - **slot**（多樣性對照第 15 項）：`wings_<種族>`（天使、鳥人、天狗：收折羽翼；惡魔、龍人：三指膜翼）、`tail_<種族>`（蜥蜴人、龍人、狼人、惡魔、鳥人、猴人、牛頭、馬面、蝦兵）、`cape_Vampire`（吸血鬼立領披風），各佔 UMA wardrobe 區域 `Wings`、`Tail`、`Cape`，只建在該族的兩個基底上；配方名帶區域（`<基底>_WingsDemon_Wardrobe`、`TailDemon`），因為 UMA 依名稱索引配方，同族的翼與尾同名會互相遮蔽。配方列在 `NpcUmaRecipe.Extras` 的剪裁小 slot 之後（`NpcMeshes.AppendageSlotsOf`）。魚人的四肢鰭不是尾巴，仍是程序化部件；天使光環仍是掛頭骨的剛性部件；領袖職業的披風隨職業道具（第 20 項）。

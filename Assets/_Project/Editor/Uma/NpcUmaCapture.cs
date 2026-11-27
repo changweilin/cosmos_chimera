@@ -538,7 +538,8 @@ namespace Cosmimera.EditorTools
                 }
                 // Cut slot keys (npc-uma-looks.md#服裝); a weight of 0 is also what a slot without that key needs.
                 foreach (var (key, weight) in new[] { (NpcUmaRaces.HemKey, recipe.Fit.Hem), (NpcUmaRaces.EaseKey, recipe.Fit.Ease),
-                             (NpcUmaRaces.FallKey, recipe.Fit.Fall), (NpcUmaRaces.FlareKey, recipe.Fit.Flare) })
+                             (NpcUmaRaces.FallKey, recipe.Fit.Fall), (NpcUmaRaces.FlareKey, recipe.Fit.Flare),
+                             (NpcUmaRaces.BorderKey, recipe.Fit.Border) })
                     if (weight > 0f)
                         uma.SetBlendShape(key, weight);
                 if (beardSlot != null)
