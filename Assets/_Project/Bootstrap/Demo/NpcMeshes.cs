@@ -2937,12 +2937,28 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: defined; same spec, same shape. Side effects: none.</remarks>
         internal static FaceShape ShapeOf(in NpcSpec spec) => FaceOf(spec).Shape;
 
+        /// <summary>The era each garment of <paramref name="spec"/> is cut in (what Build dresses it in).</summary>
+        /// <remarks>
+        /// Pre: none. Post: same spec, same eras; a resident without family culture or borrowed share wears Worn(spec.Era)
+        /// throughout. Side effects: none.
+        /// </remarks>
+        internal static (ArchEra upper, ArchEra lower, ArchEra head) GarmentErasOf(in NpcSpec spec)
+        {
+            Look look = LookOf(spec);
+            return (look.UpperEra, look.LowerEra, look.HeadEra);
+        }
+
+        // Replays Build's main stream through the look.
+        private static Look LookOf(in NpcSpec spec)
+        {
+            var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
+            return Look.Draw(spec, TraitsOf(spec), ref rng);
+        }
+
         // Replays Build's draws up to the face: the main stream through the look, then the head stream's first draws.
         private static Face FaceOf(in NpcSpec spec)
         {
-            var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
-            Traits traits = TraitsOf(spec);
-            Look look = Look.Draw(spec, traits, ref rng);
+            Look look = LookOf(spec);
             var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);
             bool ageless = Ageless(spec.Race);
             return Face.Draw(spec, look, ageless, ref hv);
