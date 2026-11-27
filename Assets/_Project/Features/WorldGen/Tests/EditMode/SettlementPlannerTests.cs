@@ -11,8 +11,8 @@ namespace Cosmimera.WorldGen.Tests
     public sealed class SettlementPlannerTests
     {
         // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v7: walls,
-        // factories). Not yet re-pinned: the first EditMode run after v7 prints the actual value to pin here.
-        private const ulong SnapshotSeed12345V7 = 0UL;
+        // factories), pinned from the first EditMode run after v7.
+        private const ulong SnapshotSeed12345V7 = 6264774023859118826UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -780,8 +780,18 @@ namespace Cosmimera.WorldGen.Tests
                                 p = math.normalize(p + math.normalize(aim - p * math.dot(aim, p)) * (0.3f / planet.Radius));
                                 foreach (RunWall w in walls)
                                 {
-                                    Assert.That(SegmentDistanceM(p, w.A, w.B, planet.Radius), Is.GreaterThan(w.ThicknessM * 0.5f + 0.4f),
-                                        $"seed {seed}: walker through the {w.Kind} wall of #{s.Index}");
+                                    float wallM = SegmentDistanceM(p, w.A, w.B, planet.Radius);
+                                    if (wallM > w.ThicknessM * 0.5f + 0.4f) continue;
+                                    var gates = new List<string>();
+                                    foreach (RunGate g in layout.Gates)
+                                    {
+                                        if (g.Settlement == s.Index) gates.Add($"{math.distance(p, g.Direction) * planet.Radius:F1}m/w{g.WidthM:F1}");
+                                    }
+
+                                    Assert.Fail($"seed {seed}: walker through the {w.Kind} wall of #{s.Index} ({s.Kind}): {wallM:F2} m, " +
+                                                $"{(from.Equals(s.Center) ? "out" : "in")}bound k {k} step {steps}, " +
+                                                $"from centre {math.distance(p, s.Center) * planet.Radius:F2} of ring {ring:F1}, " +
+                                                $"aim from centre {math.distance(routes.Via(p, to), s.Center) * planet.Radius:F2}, gates [{string.Join(", ", gates)}]");
                                 }
                             }
                         }

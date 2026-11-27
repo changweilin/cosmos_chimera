@@ -429,7 +429,12 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(objects.TryGet(first, out DestructibleCandidate seg), Is.True);
             int slot = table.Register(first, seg.Composition, seg.VolumeL, seg.Center);
-            table.ApplyHit(slot, Element.Earth, 10_000_000, 0, 0);
+            // An 18 m³ stone segment outlasts one hit at the power cap; keep hitting it until it falls.
+            for (int hit = 0; hit < 1000 && !objects.IsWallDestroyed(0); hit++)
+            {
+                table.ApplyHit(slot, Element.Earth, DamageModel.MaxPower, 0, 0);
+            }
+
             Assert.That(objects.IsWallDestroyed(0) && !objects.IsWallDestroyed(1), Is.True);
             Assert.That(objects.IsBlocked(math.normalize(mid0 - (b - a) * 0.2f), 0.2f), Is.False, "the broken stretch opens");
             Assert.That(objects.IsBlocked(mid1, 0.3f), Is.True, "its neighbour still stands");

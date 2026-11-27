@@ -104,6 +104,15 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
+<article id="Q-W63">
+  <header><a class="id" href="#Q-W63">Q-W63</a><span class="tag">settlement-structures.md#城牆</span><span class="tag">P3-14</span></header>
+  <p><span class="label">問題</span><b>沒有道路經過的有牆聚落要不要開城門？</b>城門目前只在「道路穿過牆」處開。EditMode 夜測發現 seed 3 的城邦 #0 沒有任何道路碰到牆，於是整圈石牆<b>完全封閉、零座城門</b>：角色與宙獸都進不去（<code>WallRoutes</code> 會略過沒有城門的牆圈，所以宙獸直接撞牆）。<br>
+  A <b>補一座城門</b>：朝最近的道路（或星球出生點）的方向開一座，寬度比照一般城門<br>
+  B <b>不築牆</b>：沒有道路碰到的聚落就不築牆<br>
+  C <b>維持封閉</b>：只能飛越或打破牆進入（當成隱藏要塞）</p>
+  <p><span class="label">影響項目</span><code>SettlementPlanner.Walls</code>（A／B 會改變牆與城門的產生結果：要升 <code>GeneratorVersion</code>、重新記錄快照值）、<code>WallRoutes</code>、<code>SettlementPlannerTests.Walkers_come_and_go_through_the_gates_without_touching_a_wall</code>（目前失敗）。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：城邦本來就應該能進出，且只是在牆上補開口）</p>
+</article>
 </div>
 </section>
 
@@ -119,6 +128,7 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+ 'Q-W63':[R('ok','沒有道路經過的有牆聚落',['A 補一座城門','B 不築牆','C 維持封閉','改（補充）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

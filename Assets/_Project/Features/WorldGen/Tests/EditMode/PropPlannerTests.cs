@@ -12,9 +12,8 @@ namespace Cosmimera.WorldGen.Tests
     public sealed class PropPlannerTests
     {
         // Pinned digest of seed 12345 on the PopulacePlannerTests fixture, every spot stocked (PropPlanner v3: furniture
-        // corners and street lamps, Q-A29; home doorsteps and workshop machines, Q-A31). PENDING: re-pin from the first
-        // Unity run (the failure message prints it).
-        private const ulong SnapshotSeed12345V3 = 0UL;
+        // corners and street lamps, Q-A29; home doorsteps and workshop machines, Q-A31), on SettlementPlanner v7 layouts.
+        private const ulong SnapshotSeed12345V3 = 8419406914472127884UL;
 
         private readonly List<Object> _created = new List<Object>();
         private List<CreatureDef> _pool;

@@ -1395,7 +1395,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             float doorT = hall ? 0f : (rng.NextFloat() < 0.5f ? -1f : 1f) * rng.NextFloat() * math.max(0f, hx - 1.3f);
             float frontDist = HalfAt(fnd + 1f).y;
-            Door(g, FaceNormal[0], FaceRight[0], frontDist, doorT, fnd + lift, doorW, doorH);
+            Door(g, FaceNormal[0], FaceRight[0], frontDist, doorT, fnd + lift, doorW, doorH, step: !st.Stilts);
             if (st.Stilts)
             {
                 Stair(g[TrimSubMesh], doorT, doorW, frontDist, fnd + lift);
@@ -2324,11 +2324,16 @@ namespace Cosmimera.Bootstrap.Demo
 
         // ---- parts ---------------------------------------------------------------------------------------------
 
-        private static void Door(Geo[] g, float3 n, float3 r, float dist, float t, float y, float w, float h)
+        // step false: a raised door is reached by its Stair; a doorstep under it would hang in the air.
+        private static void Door(Geo[] g, float3 n, float3 r, float dist, float t, float y, float w, float h, bool step = true)
         {
             Panel(g[TrimSubMesh], n, r, dist, t, y, w + 0.3f, h + 0.16f, -0.03f, 0.09f, 0.88f, 1f);
             Panel(g[TrimSubMesh], n, r, dist, t, y, w, h, 0.02f, 0.13f, 0.5f, 0.62f);
-            Panel(g[WallSubMesh], n, r, dist, t, y - 0.5f, w + 0.6f, 0.5f, 0f, 0.55f, 0.6f, 0.8f);
+            if (step)
+            {
+                Panel(g[WallSubMesh], n, r, dist, t, y - 0.5f, w + 0.6f, 0.5f, 0f, 0.55f, 0.6f, 0.8f);
+            }
+
             // A lamp over every door: at night a village is a string of lights along its road.
             Panel(g[TrimSubMesh], n, r, dist, t, y + h + 0.38f, 0.1f, 0.1f, 0f, 0.3f, 0.8f, 0.8f);
             Panel(g[GlowSubMesh], n, r, dist, t, y + h + 0.18f, 0.2f, 0.22f, 0.16f, 0.36f, 0.95f, 1.1f);

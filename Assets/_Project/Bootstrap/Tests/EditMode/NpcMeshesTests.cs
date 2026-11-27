@@ -698,7 +698,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => Spec(NpcRace.Human, NpcRole.None, ArchEra.Agrarian, borrow: 1.5f));
             ArchMix pure = ArchMix.Pure(ArchRegion.Ice, ArchEra.Agrarian);
             Assert.Throws<ContractException>(() => pure.WithTertiary(ArchRegion.Lava, ArchEra.Future, 0.6f));
-            Assert.Throws<ContractException>(() => pure.WithTertiary((ArchRegion)9, ArchEra.Future, 0.2f));
+            Assert.Throws<ContractException>(() => pure.WithTertiary((ArchRegion)99, ArchEra.Future, 0.2f));
         }
 
         [Test]

@@ -47,6 +47,8 @@ namespace Cosmimera.Combat.Tests
             new Composition(new[] { Stone, Metal }, new[] { 4, 3 }),
             new Composition(new[] { Stone, Crystal }, new[] { 4, 1 }),
             new Composition(new[] { Stone, Metal, Chip }, new[] { 5, 2, 1 }),
+            new Composition(new[] { Wood, Stone, Metal }, new[] { 2, 2, 1 }),
+            new Composition(new[] { Metal, Stone, Glass, Chip }, new[] { 8, 4, 2, 2 }),
         };
 
         private static EnvMaterials Env(int shadowCap = 500) => new EnvMaterials(100, 250, 150, 5000, 200, 150, 200,

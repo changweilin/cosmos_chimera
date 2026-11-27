@@ -37,13 +37,15 @@ namespace Cosmimera.Bootstrap.Demo
                             9, 0f, i => 0.85f + 0.05f * i, null, null);
                     }
 
+                    // A shallow lot (depth <= 4 m) would collapse the rail to zero length, and Beam normalizes it to NaN.
+                    float rackInset = math.min(2f, hz * 0.5f);
                     for (int k = 0; k < 4; k++)
                     {
-                        float z = -hz + 2f + k * (spec.DepthM - 4f) / 3f;
+                        float z = -hz + rackInset + k * (spec.DepthM - 2f * rackInset) / 3f;
                         Beam(trim, new float3(hx + 0.6f, fnd, z), new float3(hx + 0.6f, fnd + 2.1f, z), 0.14f, 0.14f, new float3(1f, 0f, 0f), 0.8f, 0.9f);
                     }
 
-                    Beam(trim, new float3(hx + 0.6f, fnd + 1.9f, -hz + 2f), new float3(hx + 0.6f, fnd + 1.9f, hz - 2f), 0.1f, 0.1f,
+                    Beam(trim, new float3(hx + 0.6f, fnd + 1.9f, -hz + rackInset), new float3(hx + 0.6f, fnd + 1.9f, hz - rackInset), 0.1f, 0.1f,
                         new float3(0f, 1f, 0f), 0.9f, 0.9f);
                     break;
                 case ArchEra.Agrarian:
