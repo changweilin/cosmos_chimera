@@ -24,7 +24,7 @@ namespace Cosmimera.EditorTools
             // resolves several races to null until the library is rebuilt (seen with V3.1.5).
             var indexer = UMAAssetIndexer.Instance;
             // The shipped index only takes slots, overlays, recipes and UMA materials from under Assets/UMA; the project's
-            // own UMA assets (NPC races, wardrobe) live outside it.
+            // own UMA assets (wardrobe) live outside it.
             foreach (string type in indexer.TypeFolderSearch.Keys.ToList())
                 indexer.AddSearchFolder(type, ProjectFolder);
             indexer.Clear(false);

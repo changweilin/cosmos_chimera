@@ -10,19 +10,8 @@ Shader "Cosmimera/ToonOutlined"
         _OutlineColor ("Outline Color", Color) = (0.08, 0.06, 0.1, 1)
         _OutlineWidth ("Outline Width (m)", Float) = 0.025
         _OutlineDepthBias ("Outline Depth Bias (m)", Float) = 0
-        // 1 multiplies albedo by the vertex colour: procedural parts worn on a UMA body carry their colours per vertex.
+        // 1 multiplies albedo by the vertex colour (meshes that carry their colours per vertex).
         _VertexColor ("Use Vertex Colour", Float) = 0
-        // NPC skin marks (npc-uma-looks.md#臉部痕跡): two maps baked per base in its face UV (NpcFaceMarkMaps), strengths
-        // and site bits set per resident. Off by keyword, so every other toon material skips the samples.
-        [Toggle(_FACE_MARKS)] _FaceMarks ("Face Marks", Float) = 0
-        [NoScaleOffset] _MarkMap ("Marks (blush, circles, bags, crow's feet)", 2D) = "black" {}
-        [NoScaleOffset] _SpotMap ("Spots (freckles, site id, site cover)", 2D) = "black" {}
-        _MarkSoft ("Blush, Freckles, Bags, Circles", Vector) = (0, 0, 0, 0)
-        _MarkLines ("Crow's Feet", Float) = 0
-        _MarkMoles ("Mole Sites (bits)", Float) = 0
-        _MarkAcne ("Acne Sites (bits)", Float) = 0
-        // A beast head's dark eye patch rides the circles channel, much darker than a human's under-eye shade.
-        _MarkCircleTint ("Circles Tint", Color) = (0.8, 0.74, 0.84, 1)
     }
 
     SubShader
@@ -41,11 +30,6 @@ Shader "Cosmimera/ToonOutlined"
             float _OutlineWidth;
             float _OutlineDepthBias;
             float _VertexColor;
-            half4 _MarkSoft;
-            float _MarkLines;
-            float _MarkMoles;
-            float _MarkAcne;
-            half4 _MarkCircleTint;
         CBUFFER_END
         // Optional albedo texture (ACG character hair strands, irises); the default white leaves untextured users unchanged.
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -64,7 +48,6 @@ Shader "Cosmimera/ToonOutlined"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma shader_feature_local_fragment _FACE_MARKS
             #include "CosmiAtmosphere.hlsl"
             struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float fog : TEXCOORD1; float3 positionWS : TEXCOORD2; float2 uv : TEXCOORD3; half4 color : COLOR; };
             Varyings Vert(Attributes i)
@@ -82,32 +65,6 @@ Shader "Cosmimera/ToonOutlined"
                 o.color = lerp(half4(1, 1, 1, 1), half4(SRGBToLinear(i.color.rgb), i.color.a), _VertexColor);
                 return o;
             }
-            #if defined(_FACE_MARKS)
-            TEXTURE2D(_MarkMap); TEXTURE2D(_SpotMap); SAMPLER(sampler_linear_clamp);
-
-            // Bit `id` of a site mask held in a float (exact below 2^24, and there are at most 20 sites).
-            float SiteOn(float mask, float id) { return fmod(floor(mask * exp2(-id) + 1e-3), 2.0); }
-
-            // Marks multiply the albedo, so they darken or redden whatever skin tone they sit on.
-            half3 FaceMarks(half3 albedo, float2 uv)
-            {
-                half4 m = SAMPLE_TEXTURE2D(_MarkMap, sampler_linear_clamp, uv);
-                half4 p = SAMPLE_TEXTURE2D(_SpotMap, sampler_linear_clamp, uv);
-                albedo *= lerp(half3(1, 1, 1), half3(1.0, 0.7, 0.72), m.r * _MarkSoft.x);
-                albedo *= lerp(half3(1, 1, 1), half3(0.62, 0.46, 0.38), p.r * _MarkSoft.y);
-                albedo *= lerp(half3(1, 1, 1), half3(0.78, 0.7, 0.72), m.b * _MarkSoft.z);
-                albedo *= lerp(half3(1, 1, 1), _MarkCircleTint.rgb, m.g * _MarkSoft.w);
-                albedo *= lerp(half3(1, 1, 1), half3(0.6, 0.5, 0.5), m.a * _MarkLines);
-                // Site ids are stored nearest-site everywhere, so filtering never mixes two ids where a spot shows.
-                float id = round(p.g * 31.0);
-                float mole = id < 12.0 ? SiteOn(_MarkMoles, id) : 0.0;
-                float acne = id >= 12.0 ? SiteOn(_MarkAcne, id - 12.0) : 0.0;
-                albedo = lerp(albedo, albedo * half3(0.36, 0.25, 0.22), p.b * mole);
-                albedo = lerp(albedo, albedo * half3(0.95, 0.48, 0.44), p.b * acne);
-                return albedo;
-            }
-            #endif
-
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
@@ -115,9 +72,6 @@ Shader "Cosmimera/ToonOutlined"
                 // Same light, cloud shadow and haze as the ground they stand on (CosmiAtmosphere.hlsl), so props and
                 // creatures sit in the scene instead of on top of it.
                 half3 albedo = _BaseColor.rgb * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * i.color.rgb;
-                #if defined(_FACE_MARKS)
-                albedo = FaceMarks(albedo, i.uv);
-                #endif
                 half3 lit = CosmiToon(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
                     _Shadow.rgb, _Bands, SampleSH(n));
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS);

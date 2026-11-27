@@ -48,16 +48,11 @@ namespace Cosmimera.Player
 
         // First matching prefix wins; others use the defaults above. Hair keeps its sculpted shape (anime
         // hair sways rather than hanging like rope); a skirt keeps its flare, or gravity folds it onto the legs.
-        // An NPC's folded wings are held, not hung (they only give a little); a tail is carried off the ground and
-        // sways; a cape hangs and trails (npc-uma-looks.md#翼尾披風; tuned by eye on the capture stage only).
         [SerializeField]
         private ChainSettings[] _overrides =
         {
             new ChainSettings { Prefix = BonePrefix + "hair_", Stiffness = 0.2f, Drag = 0.2f },
             new ChainSettings { Prefix = BonePrefix + "skirt", Stiffness = 0.3f, Drag = 0.15f },
-            new ChainSettings { Prefix = BonePrefix + "wing_", Stiffness = 0.6f, Drag = 0.3f },
-            new ChainSettings { Prefix = BonePrefix + "tail_", Stiffness = 0.3f, Drag = 0.2f },
-            new ChainSettings { Prefix = BonePrefix + "cape", Stiffness = 0.08f, Drag = 0.15f },
         };
 
         // Body capsules written at import (AcgSpringImport) from the body mesh: bone pairs and radii.

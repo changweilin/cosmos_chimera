@@ -1,7 +1,7 @@
 # ADR-0015：路人 NPC 改用日系 UMA 自訂種族，保留程序化多樣性
 
 ## 狀態
-已採納（2026-11-23 定案 Q-A10）；2026-11-26 修訂第 2、6 點（見文末）。補充 ADR-0014（NPC 也使用同一組日系 UMA 種族）。規格與多樣性對照見 `docs/design/npc-uma-looks.md`。
+**已撤回**（2026-11-27，使用者決定路人 NPC 全面改回程序化生成）。原為已採納（2026-11-23 定案 Q-A10），2026-11-26 修訂第 2、6 點。撤回後路人、訓練家與任務 NPC 一律由 `NpcMeshes` 程序化生成；NPC 用的 UMA 對照器、種族基底、slot 與建置工具已自兩個 repo 刪除（歷史見 git）。主角與玩家角色的 ADR-0014 不受影響。
 
 ## 背景
 - 路人 NPC（P3-18）目前由 `Bootstrap/Demo/NpcMeshes` 直接以程式生成網格，`characters.md` 定位為基底模型到位前的佔位。
@@ -38,3 +38,8 @@
 - 第 2 點：骷髏、機械人、蟹將不用 UMA，維持 `NpcMeshes` 程序化生成（`NpcMeshes.UmaCarries`）。判準：UMA 沒有對應資源（機殼、骨架），或並排截圖中生成外觀沒有比較好（蟹將的背甲平貼在背後）。其他獸頭族的 UMA 頭部截圖不比程序化差，照原決定。
 - 第 6 點：門檻通過後只移除 UMA 承載種族的程序化人體與頭部；上述三族整套保留。替代方案「獸型種族留在 NpcMeshes」原以同聚落兩種畫風否決，這三族接受此代價。
 - 已試做的機械人 UMA 種族（人類骨架＋程序化機身）撤回。
+
+## 撤回（2026-11-27）
+- 決定：路人 NPC 不換成 UMA，全面維持程序化生成。
+- 刪除：`NpcMeshes.Uma.cs`（配方對照器）、`Editor/Uma` 的 NPC 種族建置與截圖工具、門檻測試、`_UMA/Npc`（基底 FBX、種族表、建置出的種族）、`tools/build-npc-races`、`Cosmimera/NpcEye` 與 `ToonOutlined` 的臉部痕跡、`SpringBones` 的翼尾披風預設；forge 的 NPC 腳本（`npc_*.py`、`npc/`）另行刪除；`docs/design/npc-uma-looks.md` 一併刪除。
+- 保留：程序化 `NpcMeshes` 的抽樣與外觀不變（為配方拆出的獨立亂數串流照舊，既有路人外觀不變）；`UmaLibrary` 與 UMA 安裝屬 ADR-0012／0014。

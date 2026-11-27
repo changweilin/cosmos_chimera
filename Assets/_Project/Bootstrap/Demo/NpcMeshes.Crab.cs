@@ -52,7 +52,6 @@ namespace Cosmimera.Bootstrap.Demo
             float wide = math.lerp(1f, 1.3f, pv.NextFloat());
             Color shell = Shade(look.Skin, 1.05f), rim = Shade(shell, 0.62f), groove = Shade(shell, 0.6f), pale = Shade(shell, 1.15f);
             var cp = new Carapace(r.Chest + new float3(0f, -0.05f * h, -r.TrunkZ * 0.7f), new float3(r.TrunkX * 1.2f * wide, 0.14f * h, r.TrunkZ * 0.8f));
-            Ride(b, glow, RideBody);
             b.Ball(cp.C, cp.R, shell, 12, 6);
             b.Ball(cp.C + new float3(0f, -0.006f * h, 0.12f * cp.R.z), cp.R * new float3(1.03f, 1.03f, 0.55f), rim, 12, 5);
 
@@ -106,7 +105,6 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             CrabTrappings(b, glow, spec, r, look, cp, shell);
-            Ride(b, glow, RideFree);
 
             // One great pincer, on the right two times in three, the other a small one. The fingers open sideways so the
             // gap reads from the front; dark tips and a row of teeth on each inner edge.

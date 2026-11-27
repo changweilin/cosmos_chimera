@@ -9,7 +9,7 @@ namespace Cosmimera.Bootstrap.Demo
     // parts that stand off their bodies. REQ: docs/design/npc-world-races.md.
     public static partial class NpcMeshes
     {
-        // Snout lengths in head radii, spanning forge npc/beast_heads.json min..max for each head slot with a muzzle.
+        // Snout lengths in head radii of the muzzled heads.
         private const float SimianSnoutMin = 0.3f, SimianSnoutMax = 0.5f;
         private const float OxSnoutMin = 0.55f, OxSnoutMax = 0.8f;
         private const float HorseSnoutMin = 1f, HorseSnoutMax = 1.35f;
@@ -86,8 +86,8 @@ namespace Cosmimera.Bootstrap.Demo
             return 3;
         }
 
-        // First draw of the head stream after HeadStream for the muzzled head slots, so the UMA recipe (UmaSampleOf)
-        // replays the same length the procedural head draws.
+        // First draw of the head stream after HeadStream for the muzzled heads: kept in that place so existing residents
+        // keep their snouts.
         private static float WorldSnout(NpcRace race, ref Pcg32 hv)
         {
             float t = hv.NextFloat();
@@ -102,7 +102,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static bool Muzzled(NpcRace race) => race == NpcRace.Simian || race == NpcRace.Oxhead || race == NpcRace.Horseface;
 
-        // The second head-stream draw of a simian: the bare face's colour, which its head slot's muzzle material takes.
+        // The second head-stream draw of a simian: the bare face's colour.
         private static Color SimianFace(ref Pcg32 hv) => Pick(SimianFaces, ref hv);
 
         private static void WorldHead(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 c, float hr, in HeadShape hs,
@@ -116,11 +116,8 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Simian:
                 {
                     Color face = SimianFace(ref hv);
-                    // Muzzle and the bare face around the eyes are the head slot's (forge npc_beast_head.py).
-                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.05f * hr, snout * hr), 0.42f * hr, 0.3f * hr, face, Shade(face, 0.92f), 7);
                     b.Ball(c + new float3(0f, 0.08f * hr, 0.55f * hr), new float3(0.62f, 0.38f, 0.4f) * hr, face, 7, 4);
-                    Mark(b, glow, true);
                     // Round ears set low and wide, the first thing that tells a monkey from a dog-headed man.
                     float size = math.lerp(0.8f, 1.2f, hv.NextFloat()) * ear;
                     for (int s = -1; s <= 1; s += 2)
@@ -179,10 +176,8 @@ namespace Cosmimera.Bootstrap.Demo
                 case NpcRace.Oxhead:
                 {
                     Color pale = Shade(skin, BeastPale);
-                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.1f * hr, snout * hr), 0.55f * hr, 0.42f * hr, skin, pale, 7);
                     b.Ball(muzzle + new float3(0f, -0.1f * hr, snout * hr), new float3(0.42f, 0.3f, 0.12f) * hr, Shade(pale, 0.9f), 6, 4);
-                    Mark(b, glow, true);
                     Color horn = Pick(OxHorns, ref hv);
                     uint style = hv.NextUInt(3);
                     float size = math.lerp(0.8f, 1.3f, hv.NextFloat());
@@ -220,10 +215,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case NpcRace.Horseface:
                 {
-                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.2f * hr, snout * hr), 0.45f * hr, 0.3f * hr, skin, Shade(skin, 0.9f), 7);
                     b.Ball(muzzle + new float3(0f, -0.25f * hr, snout * hr), new float3(0.3f, 0.22f, 0.12f) * hr, Hex(0x2A2226), 6, 3);
-                    Mark(b, glow, true);
                     float earSize = math.lerp(0.8f, 1.2f, hv.NextFloat());
                     for (int s = -1; s <= 1; s += 2)
                     {
@@ -318,14 +311,12 @@ namespace Cosmimera.Bootstrap.Demo
                     if (hv.NextUInt(2) == 0)
                     {
                         int lights = 3 + (int)hv.NextUInt(3);
-                        Mark(b, glow, false);
                         for (int i = 0; i < lights; i++)
                         {
                             float x = (i - (lights - 1) * 0.5f) * 0.16f, y = 0.55f + 0.08f * math.abs(i - (lights - 1) * 0.5f);
                             glow.Ball(c + new float3(x, y, hs.Front(x, y) + 0.01f) * hr, new float3(0.045f * hr), Shade(look.Accent, 1.25f), 5, 3);
                         }
 
-                        Mark(b, glow, true);
                     }
 
                     eye = Pick(StarbornEyes, ref hv);
@@ -362,9 +353,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case NpcRace.Android:
                 {
-                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f * ear);
-                    Mark(b, glow, true);
                     // Seams are drawn on the skin like a zombie's stitches; a temple light marks the machine.
                     Color seam = Shade(skin, 0.6f);
                     if (hv.NextUInt(2) == 0)
@@ -535,14 +524,12 @@ namespace Cosmimera.Bootstrap.Demo
             switch (spec.Race)
             {
                 case NpcRace.Shrimpfolk:
-                    Ride(b, glow, RideBody);
                     for (int i = 0; i < 5; i++)
                     {
                         float3 at = math.lerp(back + new float3(0f, 0.04f * r.H, 0f), r.Hip + new float3(0f, 0f, -r.TrunkZ * 0.9f), i / 4f);
                         b.Ball(at, new float3(r.TrunkX * 0.85f, 0.025f * r.H, r.TrunkZ * 0.45f), Shade(look.Skin, (i & 1) == 0 ? 1f : 0.9f), 7, 3, 0f);
                     }
 
-                    Ride(b, glow, RideFree);
                     break;
                 case NpcRace.Crabfolk:
                     CrabBody(b, glow, spec, r, look, ref pv);
@@ -579,7 +566,6 @@ namespace Cosmimera.Bootstrap.Demo
             Color plate = Hex(tones[0]), trim = Hex(tones[1]), dark = Hex(tones[2]), light = AutomatonLight(spec);
             float3 front = r.Chest + new float3(0f, -0.05f * r.H, r.TrunkZ);
             float3 belly = math.lerp(r.Waist, r.Chest, 0.3f);
-            Ride(b, glow, RideBody);
             switch (chassis)
             {
                 case 0:
@@ -770,7 +756,6 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Ball(shoulder + new float3(s * 0.01f * r.H, 0.02f * r.H, 0f), new float3(r.ArmR * k, r.ArmR * k * 0.65f, r.ArmR * k * 0.9f), cap, 8, 4, 0f);
             }
 
-            Ride(b, glow, RideFree);
             for (int s = -1; s <= 1; s += 2)
             {
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
@@ -944,7 +929,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Town colour (聚落文化色): a painted band with dark edge trims round one upper arm; some also carry the town's
             // roundel on the chest (ring, field, boss), which reads as an insignia where a bare stripe read as a smear.
-            Ride(b, glow, RideFree);
             if (tv.NextFloat() < 0.65f)
             {
                 float3 elbow = side < 0 ? r.ElbowL : r.ElbowR;
@@ -955,14 +939,12 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Tube(math.lerp(a, e, 0.92f), math.lerp(a, e, 1.06f), r.UpperMidR * 1.34f, r.UpperMidR * 1.34f, edge, edge, 8);
                 if (tv.NextFloat() < 0.4f)
                 {
-                    Ride(b, glow, RideBody);
                     float3 at = OnTorso(chassis, r, side * r.TrunkX * 0.4f, 0.75f, true);
                     float rr = 0.03f * h;
                     b.Ball(at, new float3(rr * 1.15f, rr * 1.15f, 0.004f * h), edge, 12, 2);
                     b.Ball(at + new float3(0f, 0f, 0.003f * h), new float3(rr, rr, 0.004f * h), look.Accent, 12, 2);
                     b.Ball(at + new float3(0f, 0f, 0.006f * h), new float3(rr * 0.6f, rr * 0.6f, 0.004f * h), look.Cloth2, 10, 2);
                     b.Ball(at + new float3(0f, 0f, 0.009f * h), new float3(rr * 0.25f, rr * 0.25f, 0.004f * h), look.Accent, 8, 2);
-                    Ride(b, glow, RideFree);
                 }
             }
 
@@ -1006,7 +988,6 @@ namespace Cosmimera.Bootstrap.Demo
                     case ArchRegion.Lava:
                     {
                         // Heat vents across the back: a dark louvre frame, the glowing slot set into it, a hood over each.
-                        Ride(b, glow, RideBody);
                         for (int i = 0; i < 3; i++)
                         {
                             float y01 = 0.85f - 0.16f * i;
@@ -1016,7 +997,6 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         // Soot climbing both shins, its top edge licked into tongues by the heat.
-                        Ride(b, glow, RideFree);
                         Color soot = Hex(0x2A2420);
                         for (int s = -1; s <= 1; s += 2)
                         {
@@ -1041,7 +1021,6 @@ namespace Cosmimera.Bootstrap.Demo
                     case ArchRegion.Ice:
                     {
                         // A ruff of fur tufts round the neck, and icicles hanging from both shoulder caps.
-                        Ride(b, glow, RideBody);
                         float3 neck = r.Neck - new float3(0f, 0.015f * h, 0f);
                         for (int k = 0; k < 12; k++)
                         {
@@ -1065,14 +1044,12 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
-                        Ride(b, glow, RideFree);
                         break;
                     }
                     case ArchRegion.Storm:
                     {
                         // A lightning rod behind the head on two white insulators, a lit tip, and a copper earth strap
                         // clamped to the back at both ends.
-                        Ride(b, glow, RideHead);
                         Color copper = Hex(0xB87333), porcelain = Hex(0xF0EEE8);
                         float3 foot = r.Head + new float3(-side * 0.5f, 0.3f, -0.7f) * r.HeadR;
                         float3 tip = foot + new float3(0f, 0.14f * h, -0.01f * h);
@@ -1084,7 +1061,6 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         glow.Ball(tip, new float3(0.011f * h), Hex(0xBFE8FF), 6, 4);
-                        Ride(b, glow, RideBody);
                         float x = -side * r.TrunkX * 0.3f;
                         // The strap runs from the rod's foot down the neck to the back, so the rod is visibly earthed.
                         float3 top = OnTorso(chassis, r, x, 1f, false);
@@ -1092,14 +1068,12 @@ namespace Cosmimera.Bootstrap.Demo
                         TorsoLine(b, chassis, r, x, 1f, x, 0f, false, 0.014f * h, copper);
                         Plate(b, OnTorso(chassis, r, x, 0.95f, false, 0.004f * h), 0.026f * h, 0.016f * h, h, Hex(0x6A6A70), false);
                         Plate(b, OnTorso(chassis, r, x, 0.05f, false, 0.004f * h), 0.026f * h, 0.016f * h, h, Hex(0x6A6A70), false);
-                        Ride(b, glow, RideFree);
                         break;
                     }
                     case ArchRegion.Crystal:
                     {
                         // Crystal clusters grown through the plating at one shoulder and on the back: faceted, lit, each
                         // from a foot of rock.
-                        Ride(b, glow, RideBody);
                         Color shard = Hex(RegionGlow[(int)ArchRegion.Crystal]);
                         int n = 2 + (int)tv.NextUInt(3);
                         for (int i = 0; i < n; i++)
@@ -1115,7 +1089,6 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
-                        Ride(b, glow, RideFree);
                         break;
                     }
                     case ArchRegion.Ocean:
@@ -1138,9 +1111,7 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         b.Leg = 0;
-                        Ride(b, glow, RideBody);
                         Starfish(b, OnTorso(chassis, r, side * r.TrunkX * 0.35f, 0.6f, true, 0.004f * h), new float3(0f, 0f, 1f), 0.035f * h, Hex(0xE0703A));
-                        Ride(b, glow, RideFree);
                         break;
                     }
                     case ArchRegion.Gale:
@@ -1168,7 +1139,6 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         // Two solar wings on a short mast at the upper back: a pale frame, dark cells behind it ruled into a
                         // grid, each wing on its own strut.
-                        Ride(b, glow, RideBody);
                         Color frame = Hex(0xC8CCD0), cell = Hex(0x1E3A6A);
                         float3 mast = OnTorso(chassis, r, 0f, 0.85f, false, 0.01f * h);
                         float3 top = mast + new float3(0f, 0.06f * h, -0.02f * h);
@@ -1190,14 +1160,12 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Slab(cx + new float3(-0.046f * h, 0f, -0.0102f * h), cx + new float3(0.046f * h, 0f, -0.0102f * h), 0.001f * h, 0.0015f * h, frame);
                         }
 
-                        Ride(b, glow, RideFree);
                         break;
                     }
                     case ArchRegion.Metropolis:
                     {
                         // Neon piping down both sides of the chest plating in a dark channel, and a serial plate on the back
                         // with a barcode stamped on it.
-                        Ride(b, glow, RideBody);
                         Color neon = Hex(RegionGlow[(int)ArchRegion.Metropolis]);
                         for (int s = -1; s <= 1; s += 2)
                         {
@@ -1215,7 +1183,6 @@ namespace Cosmimera.Bootstrap.Demo
                                 k % 3 == 0 ? 0.0025f * h : 0.0013f * h, 0.001f * h, Hex(0x1E2026));
                         }
 
-                        Ride(b, glow, RideFree);
                         break;
                     }
                     case ArchRegion.Twilight:
@@ -1246,7 +1213,6 @@ namespace Cosmimera.Bootstrap.Demo
             // Era fitting (時代): what the town's own age bolts on, whatever the chassis. One in two.
             if (tv.NextFloat() < 0.5f)
             {
-                Ride(b, glow, RideBody);
                 float3 chest = OnTorso(chassis, r, -side * r.TrunkX * 0.4f, 0.8f, true, 0.004f * h);
                 switch (spec.Era)
                 {
@@ -1313,7 +1279,6 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
-                        Ride(b, glow, RideFree);
                         b.Leg = side;
                         float3 knee = side < 0 ? r.KneeL : r.KneeR;
                         for (int k = 0; k < 4; k++)
@@ -1359,7 +1324,6 @@ namespace Cosmimera.Bootstrap.Demo
                     case ArchEra.Future:
                     {
                         // A sensor ring floating over the head: the ring, three emitter nodes on it, a fainter inner ring.
-                        Ride(b, glow, RideHead);
                         float3 c = r.Head + new float3(0f, 1.35f, 0f) * r.HeadR;
                         glow.Hoop(c, 0.72f * r.HeadR, 0.04f * r.HeadR, light);
                         glow.Hoop(c, 0.45f * r.HeadR, 0.02f * r.HeadR, Shade(light, 0.7f));
@@ -1405,12 +1369,10 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
-                Ride(b, glow, RideFree);
             }
 
             // Years in service (出廠年數) and upkeep. Rust: a ragged blotch, a darker pitted core and a streak run down
             // from it. Wood: a dark water stain with grain lines through it. Stone: lichen, a cluster of pale-rimmed spots.
-            Ride(b, glow, RideBody);
             int patches = (int)math.round(spec.Age01 * 3f + (1f - spec.Health01) * 3f + tv.NextFloat());
             Color worn = chassis == 4 ? Hex(0x5A4A2E) : chassis == 5 ? Hex(0x5A7A3A) : Pick(RustTones, ref tv);
             for (int i = 0; i < patches; i++)
@@ -1453,7 +1415,6 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            Ride(b, glow, RideFree);
             if (spec.Health01 < 0.5f && tv.NextFloat() < 0.6f)
             {
                 // One forearm replaced from another make of machine, fitted with a bolted collar at the elbow.

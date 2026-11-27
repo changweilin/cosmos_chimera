@@ -103,48 +103,5 @@ namespace Cosmimera.Bootstrap.Tests
             // Favoured ×3 among six: 3/8 = 37.5 %, against 1/6 without a favourite.
             Assert.That(steamBrass / (float)N, Is.EqualTo(0.375f).Within(0.07f));
         }
-
-        [Test]
-        public void Uma_recipes_carry_each_world_race_on_its_own_base_and_head()
-        {
-            for (ulong seed = 1; seed <= 20; seed++)
-            {
-                foreach (NpcRace race in WorldRaces)
-                {
-                    NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(Spec(race, seed: seed, sex: (NpcSex)(seed & 1)));
-                    Assert.That(r.Base, Is.EqualTo(race == NpcRace.Automaton ? NpcUmaBase.Automaton : NpcUmaBase.Humanoid), $"{race}");
-                    bool headed = race != NpcRace.Starborn && race != NpcRace.Android && race != NpcRace.Automaton;
-                    Assert.That(r.HeadSlot, headed ? Is.EqualTo("head_" + race.ToString().ToLowerInvariant()) : Is.Null, $"{race}");
-                    if (race == NpcRace.Android)
-                    {
-                        Assert.That(NpcMeshes.GrowsHair(race), Is.True);
-                    }
-                    else
-                    {
-                        Assert.That(r.Hair, Is.Null, $"{race} grows no head hair");
-                    }
-
-                    Assert.That(r.Beast.Snout, Is.InRange(0f, 1f));
-                }
-            }
-        }
-
-        [Test]
-        public void Muzzled_heads_span_their_whole_snout_key()
-        {
-            foreach (NpcRace race in new[] { NpcRace.Simian, NpcRace.Oxhead, NpcRace.Horseface })
-            {
-                float lo = 1f, hi = 0f;
-                for (ulong seed = 1; seed <= 200; seed++)
-                {
-                    float w = NpcMeshes.UmaRecipeOf(Spec(race, seed: seed)).Beast.Snout;
-                    lo = Mathf.Min(lo, w);
-                    hi = Mathf.Max(hi, w);
-                }
-
-                Assert.That(lo, Is.LessThan(0.05f), $"{race}");
-                Assert.That(hi, Is.GreaterThan(0.95f), $"{race}");
-            }
-        }
     }
 }

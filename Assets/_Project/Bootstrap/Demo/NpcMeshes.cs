@@ -598,41 +598,27 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);
 
-        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride) => Build(spec, root, out stride, false, out _);
-
-        /// <summary>Builds only what a UMA body and its hair slot do not carry: beard, clothes, race parts, wings, tail, props.</summary>
-        /// <remarks>
-        /// REQ: docs/design/npc-uma-looks.md#多樣性對照 (items 11–13, 15, 17, 20; head hair, item 10, is a wardrobe slot). Beast races keep their whole procedural head.
-        /// Pre: main thread. Post: the triangles of Build(spec) that are not body or (plain-faced) face, at the same
-        /// positions; <paramref name="rig"/> is the pose they were built around. Side effects: allocates a Mesh the caller owns.
-        /// </remarks>
-        internal static Mesh BuildParts(in NpcSpec spec, out Rig rig) => Build(spec, null, out _, true, out rig);
-
-        private static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, bool partsOnly, out Rig posed)
+        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride)
         {
             // REQ: Q-A24 A (everyday-objects.md#範圍) — over budget, carried objects go (last first), not the budget.
             // Rebuilding is exact (facet splitting decides the count) and rare; the stride is made only for the kept mesh.
             int carried = CarriedObjects(spec, ObjectKitTable.Shared).Count;
-            Mesh mesh = BuildFigures(spec, partsOnly, carried, out posed);
+            Mesh mesh = BuildFigures(spec, carried, out Rig posed);
             while (mesh.vertexCount >= VertexBudget && carried > 0)
             {
                 carried--;
                 CreatureGearAttachments.DestroyObject(mesh);
-                mesh = BuildFigures(spec, partsOnly, carried, out posed);
+                mesh = BuildFigures(spec, carried, out posed);
             }
 
             stride = root == null ? null : new ResidentStride(root, mesh, posed.HipL, posed.HipR, posed.KneeL, posed.KneeR, posed.AnkleL, posed.AnkleR, spec);
-            // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader; a parts
-            // mesh keeps it as the rider tag its consumer reads.
-            if (!partsOnly)
-            {
-                mesh.SetUVs(1, Array.Empty<Vector2>());
-            }
+            // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader.
+            mesh.SetUVs(1, Array.Empty<Vector2>());
 
             return mesh;
         }
 
-        private static Mesh BuildFigures(in NpcSpec spec, bool partsOnly, int maxCarried, out Rig posed)
+        private static Mesh BuildFigures(in NpcSpec spec, int maxCarried, out Rig posed)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
@@ -641,29 +627,19 @@ namespace Cosmimera.Bootstrap.Demo
             Look look = Look.Draw(spec, traits, ref rng);
             Rig rig = Rig.Pose(spec, traits, look, ref rng);
             posed = rig;
-            Mark(body, glow, false);
             Flesh(body, glow, spec, traits, rig, look);
-            Ride(body, glow, RideHead);
             Head(body, glow, spec, traits, rig, look, ref rng);
-            Mark(body, glow, true);
-            Ride(body, glow, RideBody);
             if (Clothed(spec.Race))
             {
                 Dress(body, glow, spec, rig, look, ref rng);
             }
 
-            Ride(body, glow, RideFree);
             Trade(body, glow, spec, rig, look, maxCarried);
             Ailments(body, spec, rig, look, ref rng);
 
             float top = HeightM(spec) + 1.4f;
             Confine(body, top);
             Confine(glow, top);
-            if (partsOnly)
-            {
-                body.KeepPartsOnly();
-                glow.KeepPartsOnly();
-            }
 
             var data = new SceneryMeshes.MeshData(SubMeshCount);
             data.EmitFaceted(body.Part, BodySubMesh, FacetCos, null);
@@ -674,34 +650,6 @@ namespace Cosmimera.Bootstrap.Demo
         // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — a machine and bare bones wear nothing, hats included; an
         // android passes for a person and dresses like one.
         private static bool Clothed(NpcRace race) => race != NpcRace.Skeleton && race != NpcRace.Automaton;
-
-        private static void Mark(Fig body, Fig glow, bool part)
-        {
-            body.Mark(part);
-            glow.Mark(part);
-        }
-
-        /// <summary>Rider tag (UV1.x of a BuildParts mesh): the part may ride any bone.</summary>
-        internal const byte RideFree = 0;
-
-        /// <summary>Rider tag: clothing of the trunk and legs, which never rides an arm however close it hangs.</summary>
-        internal const byte RideBody = 1;
-
-        /// <summary>Rider tag: a sleeve, cuff or glove of the left (negative x) arm.</summary>
-        internal const byte RideArmLeft = 2;
-
-        /// <summary>Rider tag: a sleeve, cuff or glove of the right arm.</summary>
-        internal const byte RideArmRight = 3;
-
-        /// <summary>Rider tag: grown from the head (ears, horns, tusks, beard). The piece keeps its root on the skin of
-        /// whatever head wears it, which may be narrower or deeper than the one it was built on.</summary>
-        internal const byte RideHead = 4;
-
-        private static void Ride(Fig body, Fig glow, byte rider)
-        {
-            body.Ride(rider);
-            glow.Ride(rider);
-        }
 
         // The contract's envelope, enforced rather than hoped for: every pose and prop is authored inside it, and a
         // stray combination (tall race × long pole × lean) is pulled back instead of poking through a collider budget.
@@ -1526,16 +1474,8 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Tube(r.Chest, r.Head, r.NeckR, r.NeckR * 0.9f, dark, skin, 6);
             }
 
-            Mark(b, glow, true);
-            // Wings and tails grow from the back: they ride the trunk, never the arm hanging beside them. Where they are
-            // UMA wardrobe slots with swing chains (AppendageSlotsOf) they are tagged body, so BuildParts leaves them out.
-            Ride(b, glow, RideBody);
-            Mark(b, glow, Array.IndexOf(TailedRaces, spec.Race) < 0);
             Tail(b, spec, r, look);
-            Mark(b, glow, Array.IndexOf(WingedRaces, spec.Race) < 0);
             Wings(b, glow, spec, r, look);
-            Mark(b, glow, true);
-            Ride(b, glow, RideFree);
             WorldBody(b, glow, spec, r, look);
         }
 
@@ -1912,8 +1852,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (spec.Race == NpcRace.Angel)
             {
-                // The halo stays a rigid part on the head bone (row 15), unlike the wings drawn just before it.
-                Mark(b, glow, true);
                 glow.Hoop(r.Head + new float3(0f, r.HeadR * 1.55f, 0f), r.HeadR * 0.85f, r.HeadR * 0.09f, Hex(0xFFF0B0));
             }
         }
@@ -1924,8 +1862,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static bool Ageless(NpcRace race) => race == NpcRace.Vampire || race == NpcRace.Angel || race == NpcRace.Demon ||
                                                       race == NpcRace.Starborn || race == NpcRace.Android || race == NpcRace.Automaton;
 
-        // The head's own stream up to the race's draws: face, ear growth and the default iris. Head and the UMA recipe
-        // (BeastHeadOf) both start here, so the recipe's snout and ruff are the ones the procedural head draws.
+        // The head's own stream up to the race's draws: face, ear growth and the default iris.
         private static Pcg32 HeadStream(in NpcSpec spec, in Look look, out Face f, out float ear, out Color eye)
         {
             // Its own stream: head variants can grow without reshuffling the clothes and poses of every existing resident.
@@ -1971,9 +1908,6 @@ namespace Cosmimera.Bootstrap.Demo
             Color skin = spec.Race == NpcRace.Skeleton ? BoneTone(spec, look) : look.Skin;
             var hv = HeadStream(spec, look, out Face f, out float ear, out Color eye);
             var hs = new HeadShape(f);
-            // The skull, and below the face and eyes, are the UMA head's own (a beast's head slot carries skull, snout,
-            // jaw, nose, ruff and eyes); only what stands off it becomes a part.
-            Mark(b, glow, false);
             if (spec.Race == NpcRace.Skeleton)
             {
                 // Bone is a cranium plus a separate jaw (drawn below), not a fleshed face shape.
@@ -1988,7 +1922,6 @@ namespace Cosmimera.Bootstrap.Demo
                 HeadShell(b, c, hr, hs, skin);
             }
 
-            Mark(b, glow, true);
 
             // Rooted a little inside the outline, as on the old sphere: a plain ear shows its rim, not a triangle on a stalk.
             float earSide = 0.93f * hs.Width(-0.05f);
@@ -2017,8 +1950,6 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float bulb = math.lerp(0.17f, 0.3f, hv.NextFloat()) * f.NoseW;
                     Color ruddy = Color.Lerp(Shade(skin, 0.94f), Hex(0xC86A5A), 0.3f * hv.NextFloat());
-                    // Nose, brow and round ears are the face's own surface, which a UMA head models itself.
-                    Mark(b, glow, false);
                     b.Ball(c + new float3(0f, -0.15f, hs.Front(0f, -0.15f) - 0.04f) * hr, new float3(bulb, bulb * 0.9f, bulb) * hr, ruddy, 6, 4);
                     // A shelf of brow: a dwarf's face is framed by hair above and below.
                     float brow = math.lerp(0.08f, 0.15f, hv.NextFloat()) * f.BrowThick, tilt = f.BrowSlant;
@@ -2029,7 +1960,6 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     Ears(b, c, hr, earSide, skin, 0.2f * ear, 0.2f, 0.05f * ear);
-                    Mark(b, glow, true);
                     break;
                 }
                 case NpcRace.Goblin:
@@ -2084,9 +2014,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (hv.NextUInt(5) < 3)
                     {
-                        Mark(b, glow, false);
                         b.Slab(c + new float3(-0.5f, 0.32f, 0.8f) * hr, c + new float3(0.5f, 0.32f, 0.8f) * hr, 0.12f * hr, 0.1f * hr, Shade(skin, 0.9f));
-                        Mark(b, glow, true);
                     }
 
                     if (hv.NextUInt(10) < 3)
@@ -2187,11 +2115,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     bool dragon = spec.Race == NpcRace.Dragonkin;
                     float snout = ReptileSnout(dragon, ref hv);
-                    // Snout and jaw are the head slot's (forge npc_beast_head.py).
-                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.08f * hr, snout * hr), 0.55f * hr, 0.3f * hr, skin, Shade(skin, 0.92f), 7);
                     b.Ball(muzzle + new float3(0f, -0.3f * hr, 0.35f * hr), new float3(0.42f, 0.2f, 0.6f) * hr, Shade(skin, BeastPale), 6, 4);
-                    Mark(b, glow, true);
                     if (dragon)
                     {
                         Horns(b, c, hr, look.Bone, Shade(look.Bone, 0.85f), hv.NextUInt(4), math.lerp(0.8f, 1.3f, hv.NextFloat()));
@@ -2258,7 +2183,7 @@ namespace Cosmimera.Bootstrap.Demo
                     eye = Hex(0xD8E890);
                     lit = true;
                     float a = math.lerp(-1.2f, 1.2f, hv.NextFloat());
-                    // Bared skull on the scalp. Under a hat it is hidden, and seated on the UMA head it poked through the brim.
+                    // Bared skull on the scalp, hidden under a hat (it would poke through the brim).
                     if (!Hatted(spec, look))
                         b.Ball(c + new float3(math.sin(a) * 0.55f, 0.55f, math.cos(a) * 0.5f) * hr, new float3(0.3f, 0.25f, 0.3f) * hr, look.Bone, 5, 3);
                     if (hv.NextUInt(2) == 0)
@@ -2278,9 +2203,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(c + new float3(0f, -0.48f, hs.Front(0f, -0.48f) - 0.04f) * hr, new float3(0.2f, 0.14f, 0.08f) * hr, Hex(0x2A1E20), 6, 3);
                     }
 
-                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f, hv.NextUInt(4) == 0 ? 0f : 1f);
-                    Mark(b, glow, true);
                     break;
                 }
                 case NpcRace.Skeleton:
@@ -2311,11 +2234,8 @@ namespace Cosmimera.Bootstrap.Demo
                     var wolf = WolfDraws(ref hv);
                     float len = wolf.Snout;
                     Color snoutTone = Shade(skin, wolf.MuzzleShade);
-                    // Snout, nose and ruff are the head slot's (forge npc_beast_head.py).
-                    Mark(b, glow, false);
                     b.Tube(muzzle, muzzle + new float3(0f, -0.12f * hr, len * hr), 0.5f * hr, 0.26f * hr, skin, snoutTone, 7);
                     b.Ball(muzzle + new float3(0f, -0.06f * hr, (len + 0.05f) * hr), new float3(0.16f) * hr, WolfNose, 5, 3);
-                    Mark(b, glow, true);
                     float earSize = wolf.EarSize, splay = wolf.EarSplay;
                     int notch = wolf.Notch;
                     for (int s = -1; s <= 1; s += 2)
@@ -2327,10 +2247,8 @@ namespace Cosmimera.Bootstrap.Demo
 
                     // The ruff: what turns a tall dog-headed man into a wolf from across a square.
                     float ruff = wolf.Ruff;
-                    Mark(b, glow, false);
                     b.Ball(r.Neck + new float3(0f, -0.01f * r.H, -0.01f * r.H), new float3(r.TrunkX * 1.02f * ruff, 0.07f * r.H * ruff, r.TrunkZ * 1.5f),
                         Shade(skin, BeastPale), 8, 4);
-                    Mark(b, glow, true);
                     eye = Pick(WolfEyes, ref hv);
                     lit = true;
                     eyeY = 0.2f;
@@ -2359,9 +2277,7 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 }
                 case NpcRace.Angel:
-                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f);
-                    Mark(b, glow, true);
                     eye = Pick(AngelIris, ref hv);
                     break;
                 case NpcRace.Simian:
@@ -2378,9 +2294,7 @@ namespace Cosmimera.Bootstrap.Demo
                         ref eyeY, ref eyeZ);
                     break;
                 default:
-                    Mark(b, glow, false);
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f * ear);
-                    Mark(b, glow, true);
                     break;
             }
 
@@ -2397,7 +2311,6 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Blood(b, spec, c, hr, hs, earSide, skin, ear, ref eye, out Color odd, ref hv);
-            Mark(b, glow, false);
             if (plainFace)
             {
                 float fl = f.FaceLen;
@@ -2515,21 +2428,14 @@ namespace Cosmimera.Bootstrap.Demo
                 (lit ? glow : b).Ball(iris, new float3(eyeSize, eyeSize * 1.15f * math.min(1f, open), depth) * hr, tone, 6, 4);
             }
 
-            Mark(b, glow, true);
             if (!t.Furred)
             {
-                // Head hair is a UMA wardrobe slot now (npc-uma-looks.md row 10): tagged body, so BuildParts leaves it out.
-                Mark(b, glow, false);
                 Hair(b, spec, r, look, ref rng);
-                Mark(b, glow, true);
             }
 
             if (look.Beard)
             {
-                // A UMA wardrobe slot now too (npc-uma-looks.md row 11), so BuildParts leaves it out like the hair.
-                Mark(b, glow, false);
                 Beard(b, c, hr, look, spec.Seed);
-                Mark(b, glow, true);
             }
         }
 
@@ -3406,7 +3312,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // Half the zombies have lost their hair. Its own stream, so the UMA recipe can tell without replaying Build.
+        // Half the zombies have lost their hair. Its own stream: existing residents keep their draws.
         private static bool ZombieBald(in NpcSpec spec) =>
             spec.Race == NpcRace.Zombie && new Pcg32(Salt ^ spec.Seed, 0x42414C44ul).NextUInt(2) == 0;
 
@@ -3567,8 +3473,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>The upper garment a resident wears: how far it falls below the hips (share of the leg), how much arm it
         /// covers (0 bare, 1 short, 2 long) and its ease over the trunk.</summary>
         /// <remarks>
-        /// REQ: docs/design/npc-uma-looks.md#服裝 — Dress and the UMA recipe (top slot by cut and sleeve, hem and ease as
-        /// shape key weights) read the same numbers. Pre: look drawn for spec. Post: hem in [0.02, 0.92]; sleeve in 0..2;
+        /// REQ: docs/design/characters.md#路人-npc. Pre: look drawn for spec. Post: hem in [0.02, 0.92]; sleeve in 0..2;
         /// fit in [1.07, 1.2]; a robe or coat has sleeve 2 unless a labourer; a wrap at most 1. Side effects: none.
         /// </remarks>
         internal static (float hem, int sleeve, float fit) UpperCutOf(in NpcSpec spec, in Look look)
@@ -3640,7 +3545,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Colour of the woven band at the top garment's hem: the cloth below the hip blended toward the accent,
         /// further the richer the textile.</summary>
         /// <remarks>
-        /// REQ: npc-uma-looks.md#服裝 (row 18) — Dress and the UMA recipe ("braid" colour) share it.
+        /// REQ: characters.md#路人-npc (織邊).
         /// Pre: look drawn for spec. Post: opaque; Textile01 0 → 32 % of the way to the accent, 1 → 85 %. Side effects: none.
         /// </remarks>
         internal static Color HemBraidOf(in NpcSpec spec, in Look look)
@@ -3659,10 +3564,6 @@ namespace Cosmimera.Bootstrap.Demo
             float legLen = r.Hip.y;
 
             (float hem, int sleeve, float fit) = UpperCutOf(spec, look);
-            // The cut (top, skirt or trousers, boots, sleeves and their era and region extras) is a set of UMA wardrobe
-            // slots now (npc-uma-looks.md#服裝, CutSlotsOf): tagged body, so BuildParts leaves it out like the hair. The
-            // trim and piece below re-mark what stays a part (the head-worn bits); the vampire cape and the headwear stay.
-            Mark(b, glow, false);
             // Under a vest the arms show the shirt, not the vest's cloth.
             Color sleeveCloth = look.Cut == Cut.Vest ? cloth2 : cloth;
 
@@ -3746,7 +3647,6 @@ namespace Cosmimera.Bootstrap.Demo
             for (int s = -1; s <= 1; s += 2)
             {
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
-                Ride(b, glow, s < 0 ? RideArmLeft : RideArmRight);
                 int cover = look.UpperEra == ArchEra.Wasteland && s > 0 ? 2 : sleeve;
                 if (cover >= 1)
                 {
@@ -3762,10 +3662,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            Ride(b, glow, RideBody);
             Overgarment(b, spec, r, look, fit, hem);
             float3 front = r.Chest + new float3(0f, -0.07f * h, r.TrunkZ * 1.1f * fit);
-            // The era trim is a UMA wardrobe slot too ("trim_<era>").
             switch (look.UpperEra)
             {
                 case ArchEra.Primal:
@@ -3803,7 +3701,6 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
-            Mark(b, glow, true);
             if (look.Piece)
             {
                 Signature(b, glow, spec, r, look, fit);
@@ -3811,10 +3708,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (spec.Race == NpcRace.Vampire)
             {
-                // Cape with a standing collar: the silhouette is the race. A UMA slot ("cape_Vampire"), so not a part.
-                Mark(b, glow, false);
+                // Cape with a standing collar: the silhouette is the race.
                 Cape(b, r, Hex(0x1E1820), Hex(0x7A1E28), 0.9f, true);
-                Mark(b, glow, true);
             }
 
             if (look.Hat && !RoleHat(spec.Role))
@@ -3893,9 +3788,6 @@ namespace Cosmimera.Bootstrap.Demo
         private static void Signature(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float fit)
         {
             float h = r.H, hr = r.HeadR;
-            // What is worn on the body is a UMA wardrobe slot now (npc-uma-looks.md#服裝, "piece_<region>"), so BuildParts
-            // leaves it out; what is worn on the head (the lava brow band, the crystal brow gem) stays a part, as the headwear.
-            Mark(b, glow, false);
             switch (look.PieceRegion)
             {
                 case ArchRegion.Verdant:
@@ -3913,18 +3805,15 @@ namespace Cosmimera.Bootstrap.Demo
                     // A sash from shoulder to hip and a brow band, both the colour of the forge.
                     b.Tube(r.ShoulderL + new float3(0.02f * h, 0.01f * h, 0f), r.HipR + new float3(0.01f * h, 0.02f * h, r.TrunkZ * 0.6f),
                         0.03f * h, 0.03f * h, look.Accent, Shade(look.Accent, 0.85f), 5);
-                    Mark(b, glow, true);
                     b.Hoop(r.Head + new float3(0f, 0.35f * hr, 0f), hr * 0.97f, 0.012f * h, look.Accent);
                     break;
                 case ArchRegion.Ice:
                     b.Hoop(r.Neck + new float3(0f, -0.008f * h, 0f), r.TrunkX * 0.72f * fit, 0.03f * h, Hex(0xEFEBE2), r.TrunkZ * 1.05f * fit);
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        Ride(b, glow, s < 0 ? RideArmLeft : RideArmRight);
                         b.Ball(s < 0 ? r.HandL : r.HandR, new float3(r.ArmR * 1.6f), Shade(look.Leather, 1.25f), 6, 4);
                     }
 
-                    Ride(b, glow, RideBody);
 
                     break;
                 case ArchRegion.Storm:
@@ -3934,11 +3823,10 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Hoop(math.lerp(r.Hip, r.Waist, 0.6f), r.TrunkX * 0.93f * fit, 0.024f * h, look.Accent, r.TrunkZ * 1.12f * fit);
                     b.Tube(r.HipL + new float3(0f, 0.03f * h, r.TrunkZ * fit), r.HipL + new float3(-0.01f * h, -0.2f * h, r.TrunkZ * fit),
                         0.022f * h, 0.03f * h, look.Accent, Shade(look.Accent, 0.85f), 5);
-                    Mark(b, glow, true);
                     glow.Ball(r.Head + new float3(0f, 0.42f * hr, 0.9f * hr), new float3(0.11f, 0.13f, 0.06f) * hr, look.Glow, 5, 3);
                     break;
-                // REQ: characters.md#外觀 (Q-A30) — the newer planets' signature pieces. The body part is the UMA slot
-                // (piece_<region>); a head wrap or turban only on a bare head, so it never fights the era's hat.
+                // REQ: characters.md#外觀 (Q-A30) — the newer planets' signature pieces; a head wrap or turban only on a
+                // bare head, so it never fights the era's hat.
                 case ArchRegion.Ocean:
                 {
                     // A sarong tied at the waist, its knot and two short tails at the front left; a head cloth.
@@ -3952,7 +3840,6 @@ namespace Cosmimera.Bootstrap.Demo
                             look.Accent, Shade(look.Accent, 0.9f), 5);
                     }
 
-                    Mark(b, glow, true);
                     if (!look.Hat)
                     {
                         b.Hoop(r.Head + new float3(0f, 0.42f * hr, 0f), hr * 1.0f, 0.05f * hr * 2.2f, Shade(look.Cloth2, 0.95f));
@@ -3981,7 +3868,6 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 back = r.ShoulderL + new float3(0f, 0.01f * h, -r.TrunkZ * 0.8f);
                     b.Tube(back, back + new float3(0.01f * h, -0.24f * h, -0.02f * h), 0.04f * h, 0.03f * h,
                         Shade(look.Accent, 0.85f), Shade(look.Accent, 0.75f), 6);
-                    Mark(b, glow, true);
                     if (!look.Hat)
                     {
                         b.Ball(r.Head + new float3(0f, 0.55f * hr, -0.05f * hr), new float3(1.08f, 0.62f, 1.1f) * hr, Shade(look.Cloth2, 0.97f), 12, 6);
@@ -4002,7 +3888,6 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Slab(inner, sh + new float3(0f, 0.008f * h, 0f), 0.035f * h, 0.008f * h, look.Accent);
                     }
 
-                    Mark(b, glow, true);
                     float3 ear = r.Head + new float3(r.HipR.x > r.Hip.x ? hr * 0.98f : -hr * 0.98f, 0f, 0f);
                     b.Ball(ear, new float3(0.14f, 0.2f, 0.18f) * hr, Hex(0x2A2E36), 8, 5);
                     b.Tube(ear + new float3(0f, -0.08f * hr, 0.08f * hr), ear + new float3(0f, -0.45f * hr, 0.55f * hr), 0.025f * hr,
@@ -4018,7 +3903,6 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
-            Mark(b, glow, true);
         }
 
         private static void Cape(Fig b, in Rig r, Color outer, Color lining, float fall, bool collar)
@@ -4078,8 +3962,8 @@ namespace Cosmimera.Bootstrap.Demo
             role == NpcRole.Farmer || role == NpcRole.Miner || role == NpcRole.Guard || role == NpcRole.Performer ||
             role == NpcRole.Leader || role == NpcRole.Healer;
 
-        // Whether a steampunk or wasteland resident wears a brim or hood over the goggles. Its own stream, so the UMA
-        // recipe knows whether the scalp is covered without replaying Build up to the headwear.
+        // Whether a steampunk or wasteland resident wears a brim or hood over the goggles. Its own stream: existing
+        // residents keep their draws.
         private static bool BrimOverGoggles(in NpcSpec spec) => new Pcg32(Salt ^ spec.Seed, 0x48415450ul).NextUInt(3) != 0;
 
         // Whether the era headwear Headwear draws covers the scalp (a kerchief, cap, hood or brimmed hat); a primal band,
@@ -4475,64 +4359,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             internal int Leg;
             internal float ClothHipWidth;
-
-            // Vertex index where each run of geometry starts, with whether it is body or part (NpcMeshes.Uma: the UMA
-            // body replaces the body runs, the part runs ride on its bones) and which bones it may ride (Ride*). Kept as
-            // runs so direct Part.Add calls are tagged too.
-            private readonly List<int> _runStart = new List<int>();
-            private readonly List<bool> _runIsPart = new List<bool>();
-            private readonly List<byte> _runRider = new List<byte>();
-            private bool _part;
-            private byte _rider;
-
-            public void Mark(bool part)
-            {
-                _part = part;
-                Run();
-            }
-
-            public void Ride(byte rider)
-            {
-                _rider = rider;
-                Run();
-            }
-
-            private void Run()
-            {
-                _runStart.Add(Part.P.Count);
-                _runIsPart.Add(_part);
-                _runRider.Add(_rider);
-            }
-
-            // Drops every triangle that touches body geometry (vertices stay, so indices remain valid) and writes each
-            // vertex's rider to its construction tag (UV1.x), which facet splitting carries to the mesh.
-            public void KeepPartsOnly()
-            {
-                var isPart = new bool[Part.P.Count];
-                for (int run = 0; run < _runStart.Count; run++)
-                {
-                    int end = run + 1 < _runStart.Count ? _runStart[run + 1] : isPart.Length;
-                    for (int i = _runStart[run]; i < end; i++)
-                    {
-                        isPart[i] = _runIsPart[run];
-                        Part.W[i] = new float2(_runRider[run], 0f);
-                    }
-                }
-
-                var kept = new List<int>(Part.T.Count);
-                for (int t = 0; t + 2 < Part.T.Count; t += 3)
-                {
-                    if (isPart[Part.T[t]] && isPart[Part.T[t + 1]] && isPart[Part.T[t + 2]])
-                    {
-                        kept.Add(Part.T[t]);
-                        kept.Add(Part.T[t + 1]);
-                        kept.Add(Part.T[t + 2]);
-                    }
-                }
-
-                Part.T.Clear();
-                Part.T.AddRange(kept);
-            }
 
             private int V(float3 p, Color c)
             {
