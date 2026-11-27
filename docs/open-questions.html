@@ -104,6 +104,78 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
+<article id="Q-W55">
+  <header><a class="id" href="#Q-W55">Q-W55</a><span class="tag">settlement-structures.md#城牆</span><span class="tag">P3-14</span></header>
+  <p><span class="label">問題</span>城牆的<b>厚度與物質</b>（決定 HP、掉落屬性、能否被火燒穿）。<br>
+  A <b>依牆種固定</b>：石牆 1.5 m 石材；木柵 0.4 m 木材；籬笆 0.2 m 草木＋木材；殘牆同石牆<br>
+  B <b>依牆種＋時代</b>：同 A 的厚度，但物質跟時代走——原始／農耕／商貿＝石材；工業／蒸汽＝石材＋金屬；未來＝金屬＋玻璃＋光纖；廢土＝金屬廢料＋石材（木柵、籬笆不變）<br>
+  C <b>厚度隨高度</b>：石牆厚＝高度 × 0.25（3 m 牆 0.75 m、10 m 牆 2.5 m），物質同 A</p>
+  <p><span class="label">影響項目</span><code>SettlementPlanner</code> 牆段、<code>Data/env-materials</code>、<code>destructibles.md#建築的組成</code>、牆段網格。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 B：未來時代的城邦砌石牆和建築不搭，且讓金屬／光素材有來源）</p>
+</article>
+<article id="Q-W56">
+  <header><a class="id" href="#Q-W56">Q-W56</a><span class="tag">settlement-structures.md#城牆</span><span class="tag">P3-14</span></header>
+  <p><span class="label">問題</span><b>高度分布</b>：石牆 3–10 m、木柵 1–3 m（每個聚落抽一個值）。用什麼分布？另外<b>村落籬笆</b>高度規格沒寫。<br>
+  A <b>均勻</b>：在範圍內等機率<br>
+  B <b>依聚落規模</b>：城邦石牆偏高（有界常態平均 7 m、σ 1.5）；小鎮木柵平均 2 m；遺跡殘牆取原牆高 × 0.3–1<br>
+  C 均勻，但都市規模越大範圍上移（小鎮下半段、城邦上半段）</p>
+  <p><span class="label">影響項目</span><code>SettlementPlanner</code>（升 <code>GeneratorVersion</code>）。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 B，與建築新舊等「有界常態」抽樣一致）</p>
+</article>
+<article id="Q-W57">
+  <header><a class="id" href="#Q-W57">Q-W57</a><span class="tag">settlement-structures.md#城牆</span><span class="tag">P3-14</span><span class="tag">移動</span></header>
+  <p><span class="label">問題</span><b>跳躍與飛行能不能越牆</b>？角色跳躍高 1.2 m（地貌可再調），木柵下限 1 m、籬笆更矮會被跳過，與「只能由城門進出」衝突；<code>fly</code>／<code>levitate</code> 也能越過任何牆。<br>
+  A <b>牆有隱形加高</b>：碰撞體至少 2.5 m（看起來矮、實際跳不過）；飛行仍可越牆<br>
+  B <b>提高下限</b>：木柵 2–3 m、籬笆 1.6 m（都高於跳躍），碰撞照外觀；飛行仍可越牆<br>
+  C 同 B，且飛行在有牆聚落上空也被擋（隱形頂罩到牆高 + 3 m）</p>
+  <p><span class="label">影響項目</span><code>SettlementPlanner</code>、牆段碰撞、<code>SphericalMotor</code>、宙獸跟隨繞行。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 B：所見即所得；飛行越牆算是取得飛行後的獎勵）</p>
+</article>
+<article id="Q-W58">
+  <header><a class="id" href="#Q-W58">Q-W58</a><span class="tag">settlement-structures.md#城牆</span><span class="tag">P3-14</span></header>
+  <p><span class="label">問題</span><b>遺跡殘牆缺口比例</b>的抽樣範圍（規格：每個遺跡隨機、平均 40 %）。<br>
+  A 均勻 20–60 %<br>
+  B 有界常態 平均 40 %、σ 12 %，夾在 10–75 %<br>
+  C 均勻 0–80 %（有的幾乎完整、有的只剩幾段）</p>
+  <p><span class="label">影響項目</span><code>SettlementPlanner</code> 殘牆段。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 B）</p>
+</article>
+<article id="Q-W59">
+  <header><a class="id" href="#Q-W59">Q-W59</a><span class="tag">settlement-structures.md#工廠</span><span class="tag">P3-15</span></header>
+  <p><span class="label">問題</span>都市工廠的<b>時代</b>：都市在任何時代都可能出現，原始／農耕時代也有「工廠」嗎？<br>
+  A <b>每個時代都有</b>，造型換成該時代的生產場所：原始＝露天作坊、農耕＝水車磨坊、商貿＝鑄造場、工業＝磚造煙囪工廠、蒸汽＝鍋爐廠、未來＝自動化廠房、廢土＝半毀工廠<br>
+  B <b>只在工業／蒸汽／未來／廢土</b>時代的都市出現，其他時代都市不放<br>
+  C 同 A，但原始／農耕改名為「作坊」（`BuildingKind` 仍是 Factory）</p>
+  <p><span class="label">影響項目</span><code>BuildingKind.Factory</code>、<code>ArchitectureMeshes</code>、<code>RunLayout</code> 快照。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：全時代一致且一棟一種造型即可）</p>
+</article>
+<article id="Q-W60">
+  <header><a class="id" href="#Q-W60">Q-W60</a><span class="tag">settlement-structures.md#工廠</span><span class="tag">P3-15</span></header>
+  <p><span class="label">問題</span>工廠的<b>地塊尺寸與數量</b>。（參考：大廳約 12–16 m、民居 6–9 m）<br>
+  A 地塊 20×14 m、2 層；都市 1 座、城邦 1 座；遺跡 30 % 機率 1 座廢棄工廠（取代一棟民居）<br>
+  B 地塊 24×16 m、2 層＋煙囪；都市 1–2 座、城邦 2 座；遺跡 30 %<br>
+  C 地塊 16×12 m、1–2 層；都市 2 座、城邦 3 座；遺跡 50 %</p>
+  <p><span class="label">影響項目</span><code>SettlementPlanner</code> 地塊（坡度 ≤ 8 % 篩選更難通過大地塊）、<code>LayoutClearance</code>。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：大地塊在坡度篩選下容易被捨棄，數量少較穩）</p>
+</article>
+<article id="Q-W61">
+  <header><a class="id" href="#Q-W61">Q-W61</a><span class="tag">settlement-structures.md#工廠</span><span class="tag">P3-15</span><span class="tag">destructibles.md</span></header>
+  <p><span class="label">問題</span>工廠的<b>組成物質權重</b>（決定打壞時掉哪種素材）。<br>
+  A 金屬 40／石材 20／電線 15／玻璃 10／晶片 10／燈泡 5<br>
+  B 依時代：前工業（原始～商貿）以木材 40／石材 40／金屬 20；工業以後同 A<br>
+  C 金屬 30／電線 25／晶片 25／石材 20（偏雷素材）</p>
+  <p><span class="label">影響項目</span><code>destructibles.md#建築的組成</code>、<code>Data/env-materials</code>。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 B（若 Q-W59 選 A））</p>
+</article>
+<article id="Q-W62">
+  <header><a class="id" href="#Q-W62">Q-W62</a><span class="tag">settlement-structures.md#工廠</span><span class="tag">P3-15</span><span class="tag">P3-07</span></header>
+  <p><span class="label">問題</span><b>工廠和機房地城的關係</b>：機房（金）地城目前的地表入口是奇觀「研究室運算中心」。規格說工廠也要作為機房／工廠／研究室地城的地表入口，兩者怎麼並存？<br>
+  A <b>都市工廠不接地城</b>：入口仍只在奇觀；工廠只是聚落建築（規格第 2 點視為已由奇觀完成）<br>
+  B 都市工廠是<b>同一座</b>機房地城的第二入口（兩處進去同一地城）<br>
+  C 只有<b>遺跡的廢棄工廠</b>是入口，通往一座較小的機房地城（不含試煉，只有菁英與寶藏）</p>
+  <p><span class="label">影響項目</span><code>RunSession</code> 地城切換、<code>RoomDungeonPlanner</code>、<code>trainer-battles.md</code> 試煉流程。</p>
+  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：每星球一個入口奇觀的規則（P3-29 v4）不必破例）</p>
+</article>
 </div>
 </section>
 
@@ -119,6 +191,14 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+ 'Q-W55':[R('ok','厚度與物質',['A 依牆種固定','B 依牆種＋時代','C 厚度隨高度','改（補充）'])],
+ 'Q-W56':[R('ok','高度分布',['A 均勻','B 依聚落規模（有界常態）','C 依規模上移的均勻','改（補充）']),G('hedge','村落籬笆高度',0.5,2.5,0.1,1.2,' m')],
+ 'Q-W57':[R('ok','跳躍與飛行越牆',['A 隱形加高','B 提高下限','C 提高下限＋擋飛行','改（補充）'])],
+ 'Q-W58':[R('ok','缺口比例抽樣',['A 均勻 20–60 %','B 有界常態 σ 12 %','C 均勻 0–80 %','改（補充）'])],
+ 'Q-W59':[R('ok','工廠的時代',['A 每個時代都有','B 只在工業以後','C 前工業改名作坊','改（補充）'])],
+ 'Q-W60':[R('ok','地塊與數量',['A 20×14、都市 1','B 24×16、都市 1–2','C 16×12、都市 2','改（補充）'])],
+ 'Q-W61':[R('ok','物質權重',['A 金屬為主','B 依時代','C 偏雷素材','改（補充）'])],
+ 'Q-W62':[R('ok','工廠與機房地城',['A 不接地城','B 第二入口','C 廢棄工廠通小地城','改（補充）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
