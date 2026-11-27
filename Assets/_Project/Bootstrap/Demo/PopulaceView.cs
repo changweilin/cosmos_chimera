@@ -99,7 +99,7 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = home.FirstResident; i < home.FirstResident + home.ResidentCount; i++)
                 {
                     RunResident resident = populace.Residents[i];
-                    NpcSpec spec = NpcMeshes.SpecFor(resident, style.Region, era, mix);
+                    NpcSpec spec = NpcMeshes.SpecFor(resident, style.Tradition, era, mix);
                     float alt = isSky ? settlement.AltitudeM : groundAltitude(resident.Direction);
                     float3 world = config.ToWorld(resident.Direction, alt - SinkM);
                     var root = new GameObject("Resident_" + resident.Race + "_" + resident.Role);

@@ -14,7 +14,7 @@ namespace Cosmimera.Bootstrap.Tests
     // slot and an occasional anachronism, identically on every client.
     public sealed class ObjectLooksTests
     {
-        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/object-looks-v2.txt";
+        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/object-looks-v3.txt";
         private const int Seeds = 400;
 
         private static ArchMix Mixed() =>
@@ -188,6 +188,23 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // REQ: everyday-objects.md 發光 (Q-A28) — a Future or Ancient machine, vehicle or desk is not lit just for its era.
+        [Test]
+        public void Only_lights_fires_and_screens_glow_even_in_future_and_ancient_forms()
+        {
+            foreach (ArchEra era in new[] { ArchEra.Future, ArchEra.Ancient })
+            {
+                ArchMix pure = ArchMix.Pure(ArchRegion.Crystal, era);
+                for (ulong seed = 0; seed < Seeds; seed++)
+                {
+                    Assert.That(ObjectLooks.Sample(ObjectFunction.Generator, ArchRegion.Crystal, era, pure, seed).Glow, Is.Zero, era + " machine");
+                    Assert.That(ObjectLooks.Sample(ObjectFunction.Airship, ArchRegion.Crystal, era, pure, seed).Glow, Is.Zero, era + " vehicle");
+                    Assert.That(ObjectLooks.Sample(ObjectFunction.GameConsole, ArchRegion.Crystal, era, pure, seed).Glow, Is.GreaterThan(0f), era + " screen");
+                    Assert.That(ObjectLooks.Sample(ObjectFunction.Stove, ArchRegion.Crystal, era, pure, seed).Glow, Is.GreaterThan(0f), era + " hearth");
+                }
+            }
+        }
+
         [Test]
         public void Hearth_fires_glow_in_every_era()
         {
@@ -217,7 +234,7 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Snapshot_matches_generator_version()
         {
-            Assert.That(ObjectLooks.GeneratorVersion, Is.EqualTo(2), "bump the snapshot file name with GeneratorVersion");
+            Assert.That(ObjectLooks.GeneratorVersion, Is.EqualTo(3), "bump the snapshot file name with GeneratorVersion");
             ArchMix mix = Mixed();
             var actual = new List<string>();
             foreach (ObjectFunction fn in Enum.GetValues(typeof(ObjectFunction)))
@@ -229,7 +246,7 @@ namespace Cosmimera.Bootstrap.Tests
             string path = Path.Combine(Application.dataPath, SnapshotPath);
             if (!File.Exists(path))
             {
-                string dump = Path.Combine(Application.dataPath, "../Logs/object-looks-v2.actual.txt");
+                string dump = Path.Combine(Application.dataPath, "../Logs/object-looks-v3.actual.txt");
                 File.WriteAllLines(dump, actual);
                 Assert.Fail($"snapshot missing; actual written to {dump}");
             }

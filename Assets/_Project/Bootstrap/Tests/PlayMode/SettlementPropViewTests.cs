@@ -41,7 +41,11 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(SettlementProps.Stocked(PropSite.Stall, PropStance.Floor, kit), Is.True);
             Assert.That(SettlementProps.Stocked(PropSite.Street, PropStance.Floor, kit), Is.True);
             Assert.That(SettlementProps.Stocked(PropSite.Workshop, PropStance.WallLean, kit), Is.True);
-            Assert.That(SettlementProps.Stocked(PropSite.Home, PropStance.Floor, kit), Is.False, "Q-A18: no furniture yet");
+            Assert.That(SettlementProps.Stocked(PropSite.Stall, PropStance.Furniture, kit), Is.True, "stall, signboard");
+            Assert.That(SettlementProps.Stocked(PropSite.Workshop, PropStance.Furniture, kit), Is.True, "workbench");
+            Assert.That(SettlementProps.Stocked(PropSite.Street, PropStance.Post, kit), Is.True, "street lamp");
+            Assert.That(SettlementProps.Stocked(PropSite.Home, PropStance.Floor, kit), Is.True, "Q-A31: pots and instruments");
+            Assert.That(SettlementProps.Stocked(PropSite.Workshop, PropStance.Machine, kit), Is.True, "Q-A31: loom, forge, kiln");
             Assert.That(SettlementProps.Stocked(PropSite.Stall, PropStance.WallLean, kit), Is.False);
             Assert.That(SettlementProps.Stocked(PropSite.Stall, PropStance.Floor, null), Is.False);
         }
@@ -64,9 +68,26 @@ namespace Cosmimera.Bootstrap.Tests
                 ObjectFamily family = ObjectCatalog.Get(a[i].Look.Function).Family;
                 if (a[i].Prop.Stance == PropStance.Floor)
                 {
-                    Assert.That(family, Is.EqualTo(ObjectFamily.Vessel));
+                    // Doorsteps also take hand-held instruments (Q-A31); every other floor spot a container.
+                    if (a[i].Prop.Site == PropSite.Home) Assert.That(family, Is.EqualTo(ObjectFamily.Vessel).Or.EqualTo(ObjectFamily.Device));
+                    else Assert.That(family, Is.EqualTo(ObjectFamily.Vessel));
                     Assert.That(a[i].HalfExtentM, Is.LessThanOrEqualTo(a[i].Prop.RadiusM + 1e-4f));
-                    Assert.That(new[] { "ui.object.barrel", "ui.object.crate", "ui.object.jar" }, Does.Contain(a[i].NameKey));
+                    Assert.That(a[i].NameKey, Does.StartWith("ui.object."));
+                }
+                else if (a[i].Prop.Stance == PropStance.Machine)
+                {
+                    Assert.That(family, Is.EqualTo(ObjectFamily.Machine));
+                    Assert.That(a[i].HalfExtentM, Is.LessThanOrEqualTo(a[i].Prop.RadiusM + 1e-4f));
+                }
+                else if (a[i].Prop.Stance == PropStance.Furniture)
+                {
+                    Assert.That(family, Is.EqualTo(ObjectFamily.Furniture));
+                    Assert.That(a[i].HalfExtentM, Is.LessThanOrEqualTo(a[i].Prop.RadiusM + 1e-4f));
+                }
+                else if (a[i].Prop.Stance == PropStance.Post)
+                {
+                    Assert.That(a[i].Look.Function, Is.EqualTo(ObjectFunction.Streetlamp));
+                    Assert.That(a[i].HalfExtentM, Is.EqualTo(a[i].Prop.RadiusM));
                 }
                 else
                 {
@@ -95,7 +116,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(math.dot(math.normalize((float3)go.transform.position), placed[i].Prop.Direction), Is.GreaterThan(0.99999f));
                 Assert.That(go.GetComponentInChildren<MeshRenderer>(), Is.Not.Null);
                 var box = go.GetComponent<BoxCollider>();
-                Assert.That(box != null, Is.EqualTo(placed[i].Prop.Stance == PropStance.Floor));
+                Assert.That(box != null, Is.EqualTo(RunProps.Blocks(placed[i].Prop.Stance)));
                 if (box != null)
                 {
                     Assert.That(box.size.x, Is.LessThanOrEqualTo(2f * placed[i].Prop.RadiusM + 1e-3f));
@@ -131,9 +152,11 @@ namespace Cosmimera.Bootstrap.Tests
             string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
             // The building with the most props: a hall's stall, or a workshop with its tool.
             var counts = new Dictionary<int, int>();
-            int best = props.Props[0].Building;
+            int best = -1;
             foreach (RunProp p in props.Props)
             {
+                if (p.Building < 0) continue; // road lamps
+                if (best < 0) best = p.Building;
                 counts.TryGetValue(p.Building, out int n);
                 counts[p.Building] = n + 1;
                 if (counts[p.Building] > counts[best]) best = p.Building;

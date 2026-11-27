@@ -59,6 +59,17 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal float3 RotorPivot => P(0,1.9f + _spec.Style * 0.00055f,0.22f);
 
+        /// <summary>Only the draft beast and its traces, in the same frame as <see cref="Build"/> (cart centre at the origin).</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#交通工具併入 — the part kits leave the beast to P3-17. Pre: spec.Drafted.
+        /// Post: a mesh the caller owns. Side effects: allocates a Mesh.
+        /// </remarks>
+        internal Mesh BuildDraftBeast()
+        {
+            DraftBeast(_spec.Form == FieldForm.Sled ? 0.28f : 0.55f);
+            return Finish();
+        }
+
         internal Mesh BuildMovingPart(int side = 0)
         {
             if (_spec.Form == FieldForm.WindPump) Rotor(float3.zero);

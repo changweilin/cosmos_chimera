@@ -54,6 +54,39 @@ namespace Cosmimera.Bootstrap.Tests
             yield return null;
         }
 
+        // REQ: everyday-objects.md#交通工具併入 (Q-A27) — vehicles and field machines are drawn from the part kits, static,
+        // with the draft beast still P3-17's; animals stay procedural.
+        [UnityTest]
+        public IEnumerator Vehicles_and_field_machines_use_the_part_kits()
+        {
+            ObjectKitTable kit = ObjectKitTable.Shared;
+            Assert.That(kit, Is.Not.Null);
+            var items = Samples(7);
+            var root = new GameObject("field-kit");
+            try
+            {
+                var view = root.AddComponent<FieldSpecimenView>();
+                view.Configure(items, Shader.Find("Cosmimera/ToonScenery"), kit);
+                int kitted = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    Transform body = view.Root(i).transform.Find("Kit");
+                    bool expected = FieldSpecimenView.KitFunctionOf(items[i].Form, out _) &&
+                                    ObjectMeshes.CanBuild(FieldSpecimenView.KitLookOf(items[i]), kit);
+                    Assert.That(body != null, Is.EqualTo(expected), items[i].Form.ToString());
+                    if (!expected) continue;
+                    kitted++;
+                    Assert.That(view.Root(i).transform.Find("Rotor"), Is.Null, "kit parts do not turn");
+                    Assert.That(view.Root(i).transform.Find("DraftBeast") != null, Is.EqualTo(items[i].Drafted));
+                    Assert.That(view.Root(i).GetComponent<BoxCollider>() != null, Is.EqualTo(items[i].Solid));
+                }
+
+                Assert.That(kitted, Is.GreaterThan(0));
+            }
+            finally { Object.Destroy(root); }
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator Mine_carts_run_on_a_non_blocking_track_that_spans_their_route()
         {

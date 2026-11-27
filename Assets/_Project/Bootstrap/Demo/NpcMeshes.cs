@@ -497,7 +497,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private static readonly int RaceCount = Enum.GetValues(typeof(NpcRace)).Length;
-        private static readonly uint RegionCount = (uint)Enum.GetValues(typeof(ArchRegion)).Length;
+        private const uint RegionCount = ArchitectureMeshes.LookRegionCount;
 
         private static readonly ArchEra[] WornEras =
         {
@@ -843,6 +843,11 @@ namespace Cosmimera.Bootstrap.Demo
             new[] { 0x3B4470, 0x8E97A3, 0x4FA08A, 0x6F7785, 0x2B3040, 0xD0A040, 0x4FA08A, 0xA89C86, 0x3B4470 },
             new[] { 0x6A4FA8, 0xD9B98A, 0x3E8E9A, 0xC9A070, 0x4A3A78, 0xE0A8C8, 0x3E8E9A, 0xD9B98A, 0x6A4FA8 },
             new[] { 0x232A52, 0x6E6488, 0xD8B45A, 0x544C6A, 0xD8B45A, 0x232A52, 0x6E6488, 0x1C2040, 0xFFC86A },
+            // REQ: characters.md#外觀 (Q-A30) — the newer planets' own dyes.
+            new[] { 0x2E3F7A, 0x8A5A32, 0xE0A82E, 0x6E3A26, 0xE6D6B0, 0x2E6A6A, 0x3A5A3A, 0xD8C090, 0xC8502E }, // Ocean: indigo, teak, turmeric; batik brown; palm
+            new[] { 0xB0602E, 0x2A3260, 0xE8B830, 0x8A3A22, 0xE6D2A8, 0x2E7A4A, 0x2A2A30, 0xD8A050, 0xC03028 }, // Gale: ochre, indigo, gold; red earth; black
+            new[] { 0xE8892A, 0xF0EADC, 0xD8A838, 0xB0285A, 0xE8C88A, 0x2E8A6A, 0x2A4A8A, 0xE89A3A, 0xD8A838 }, // Radiant: saffron, white, gold; magenta; blue
+            new[] { 0x3A3E46, 0xE8EAEC, 0x2EC8D8, 0x1E2026, 0x8A9098, 0xE84A8A, 0x5A6470, 0xD8DCE0, 0xE8C82E }, // Metropolis: charcoal, white, neon cyan
         };
 
         // Natural fibres before dye: linen, oat, ash wool, walnut, charcoal felt.
@@ -851,7 +856,10 @@ namespace Cosmimera.Bootstrap.Demo
         // Hair dyes a town might take up: rust, plum, teal, ink blue, bleach, moss.
         private static readonly int[] DyeTones = { 0xB8462E, 0x6A2E5A, 0x2E8A8A, 0x2A3A7A, 0xE8E0C0, 0x5A7A3A };
 
-        private static readonly int[] RegionGlow = { 0xFFD27A, 0xFF8A3C, 0xFFE0A0, 0xBFE8FF, 0x9FF0E0, 0xFFC86A };
+        private static readonly int[] RegionGlow =
+        {
+            0xFFD27A, 0xFF8A3C, 0xFFE0A0, 0xBFE8FF, 0x9FF0E0, 0xFFC86A, 0xFFD08A, 0xFFB860, 0xFFE08A, 0x8AF0FF,
+        };
 
         // ---- one resident's draw -------------------------------------------------------------------------------
 
@@ -1160,6 +1168,29 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case ArchRegion.Twilight:
                     odds[(int)Cut.Robe] *= 2f;
+                    break;
+                // REQ: characters.md#外觀 (Q-A30): sarong and wrap; robes and wraps; robe and sari-like dress; city coats.
+                case ArchRegion.Ocean:
+                    odds[(int)Cut.Wrap] *= 2f;
+                    odds[(int)Cut.Tunic] *= 1.4f;
+                    odds[(int)Cut.Coat] *= 0.5f;
+                    odds[(int)Cut.Mantle] *= 0.4f;
+                    break;
+                case ArchRegion.Gale:
+                    odds[(int)Cut.Robe] *= 1.8f;
+                    odds[(int)Cut.Wrap] *= 1.6f;
+                    odds[(int)Cut.Coat] *= 0.6f;
+                    break;
+                case ArchRegion.Radiant:
+                    odds[(int)Cut.Robe] *= 1.8f;
+                    odds[(int)Cut.Dress] *= 1.5f;
+                    odds[(int)Cut.Mantle] *= 0.6f;
+                    break;
+                case ArchRegion.Metropolis:
+                    odds[(int)Cut.Coat] *= 1.8f;
+                    odds[(int)Cut.Tunic] *= 1.3f;
+                    odds[(int)Cut.Wrap] *= 0.3f;
+                    odds[(int)Cut.Mantle] *= 0.5f;
                     break;
                 default:
                     odds[(int)Cut.Tunic] *= 1.3f;
@@ -3606,6 +3637,20 @@ namespace Cosmimera.Bootstrap.Demo
         internal static float SkirtFlareOf(in Look look) =>
             look.Cut == Cut.Wrap ? 0.6f : look.LowerEra == ArchEra.Industrial ? 2f : look.LowerEra == ArchEra.Future ? 1.2f : 1.6f;
 
+        /// <summary>Colour of the woven band at the top garment's hem: the cloth below the hip blended toward the accent,
+        /// further the richer the textile.</summary>
+        /// <remarks>
+        /// REQ: npc-uma-looks.md#服裝 (row 18) — Dress and the UMA recipe ("braid" colour) share it.
+        /// Pre: look drawn for spec. Post: opaque; Textile01 0 → 32 % of the way to the accent, 1 → 85 %. Side effects: none.
+        /// </remarks>
+        internal static Color HemBraidOf(in NpcSpec spec, in Look look)
+        {
+            Color lowTone = look.UpperEra == ArchEra.Wasteland ? Shade(look.Cloth2, 1.05f) : Shade(look.Cloth, 0.88f);
+            Color braid = Color.Lerp(lowTone, look.Accent, math.lerp(0.32f, 0.85f, spec.Textile01));
+            braid.a = 1f;
+            return braid;
+        }
+
         private static void Dress(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, ref Pcg32 rng)
         {
             float h = r.H;
@@ -3682,7 +3727,7 @@ namespace Cosmimera.Bootstrap.Demo
             float hemX = math.max(r.TrunkX * 0.9f * fit * hemFlare, thighX * (1f + 0.12f * hem));
             float hemZ = math.max(r.TrunkZ * 1.05f * fit * hemFlare, thighZ);
             float border = math.lerp(0.07f, 0.32f, spec.Textile01);
-            Color braid = Color.Lerp(lowTone, look.Accent, math.lerp(0.32f, 0.85f, spec.Textile01));
+            Color braid = HemBraidOf(spec, look);
             b.Loft(new[]
             {
                 new Ring(hemAt, hemX, hemZ, Shade(braid, 0.76f)),
@@ -3892,6 +3937,78 @@ namespace Cosmimera.Bootstrap.Demo
                     Mark(b, glow, true);
                     glow.Ball(r.Head + new float3(0f, 0.42f * hr, 0.9f * hr), new float3(0.11f, 0.13f, 0.06f) * hr, look.Glow, 5, 3);
                     break;
+                // REQ: characters.md#外觀 (Q-A30) — the newer planets' signature pieces. The body part is the UMA slot
+                // (piece_<region>); a head wrap or turban only on a bare head, so it never fights the era's hat.
+                case ArchRegion.Ocean:
+                {
+                    // A sarong tied at the waist, its knot and two short tails at the front left; a head cloth.
+                    float3 waist = math.lerp(r.Hip, r.Waist, 0.4f);
+                    b.Hoop(waist, r.TrunkX * 0.95f * fit, 0.028f * h, look.Accent, r.TrunkZ * 1.12f * fit);
+                    float3 knot = waist + new float3(-r.TrunkX * 0.35f * fit, 0f, r.TrunkZ * 1.12f * fit);
+                    b.Ball(knot, new float3(0.022f, 0.02f, 0.016f) * h, Shade(look.Accent, 0.75f), 8, 5);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        b.Tube(knot, knot + new float3(s * 0.012f * h, -0.11f * h, 0.006f * h), 0.012f * h, 0.008f * h,
+                            look.Accent, Shade(look.Accent, 0.9f), 5);
+                    }
+
+                    Mark(b, glow, true);
+                    if (!look.Hat)
+                    {
+                        b.Hoop(r.Head + new float3(0f, 0.42f * hr, 0f), hr * 1.0f, 0.05f * hr * 2.2f, Shade(look.Cloth2, 0.95f));
+                        b.Ball(r.Head + new float3(0f, 0.5f * hr, -0.85f * hr), new float3(0.2f, 0.16f, 0.14f) * hr, Shade(look.Cloth2, 0.85f), 8, 5);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Gale:
+                {
+                    // A wide beaded collar lying flat on the shoulders: three rings, alternating accent and the second cloth.
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float3 at = r.Neck + new float3(0f, -(0.012f + 0.014f * k) * h, 0f);
+                        Color bead = k == 1 ? look.Cloth2 : k == 2 ? Shade(look.Accent, 0.75f) : look.Accent;
+                        b.Hoop(at, r.TrunkX * (0.62f + 0.12f * k) * fit, 0.011f * h, bead, r.TrunkZ * (0.95f + 0.1f * k) * fit);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Radiant:
+                {
+                    // A long shawl over the left shoulder to the right hip, its end hanging down the back; a turban.
+                    b.Tube(r.ShoulderL + new float3(0f, 0.015f * h, 0f), r.HipR + new float3(0f, 0.03f * h, r.TrunkZ * 0.65f),
+                        0.045f * h, 0.035f * h, look.Accent, Shade(look.Accent, 0.88f), 6);
+                    float3 back = r.ShoulderL + new float3(0f, 0.01f * h, -r.TrunkZ * 0.8f);
+                    b.Tube(back, back + new float3(0.01f * h, -0.24f * h, -0.02f * h), 0.04f * h, 0.03f * h,
+                        Shade(look.Accent, 0.85f), Shade(look.Accent, 0.75f), 6);
+                    Mark(b, glow, true);
+                    if (!look.Hat)
+                    {
+                        b.Ball(r.Head + new float3(0f, 0.55f * hr, -0.05f * hr), new float3(1.08f, 0.62f, 1.1f) * hr, Shade(look.Cloth2, 0.97f), 12, 6);
+                        b.Ball(r.Head + new float3(0f, 0.62f * hr, 0.95f * hr), new float3(0.1f, 0.12f, 0.06f) * hr, look.Accent, 6, 4);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Metropolis:
+                {
+                    // A short stand collar and shoulder straps; a single earpiece on the right ear.
+                    b.Tube(r.Neck - new float3(0f, 0.02f * h, 0f), r.Neck + new float3(0f, 0.012f * h, 0f), r.NeckR * 1.35f * fit,
+                        r.NeckR * 1.3f * fit, Shade(look.Cloth, 0.8f), Shade(look.Cloth, 0.8f), 10);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
+                        float3 inner = math.lerp(r.Neck, sh, 0.35f) + new float3(0f, 0.004f * h, 0f);
+                        b.Slab(inner, sh + new float3(0f, 0.008f * h, 0f), 0.035f * h, 0.008f * h, look.Accent);
+                    }
+
+                    Mark(b, glow, true);
+                    float3 ear = r.Head + new float3(r.HipR.x > r.Hip.x ? hr * 0.98f : -hr * 0.98f, 0f, 0f);
+                    b.Ball(ear, new float3(0.14f, 0.2f, 0.18f) * hr, Hex(0x2A2E36), 8, 5);
+                    b.Tube(ear + new float3(0f, -0.08f * hr, 0.08f * hr), ear + new float3(0f, -0.45f * hr, 0.55f * hr), 0.025f * hr,
+                        0.02f * hr, Hex(0x2A2E36), Hex(0x2A2E36), 4);
+                    break;
+                }
                 default:
                     // Twilight: wide sleeves are cut in Dress; here the sash knot and a hip lantern for the long dusk.
                     b.Hoop(math.lerp(r.Hip, r.Waist, 0.7f), r.TrunkX * 0.92f * fit, 0.022f * h, look.Accent, r.TrunkZ * 1.1f * fit);

@@ -269,6 +269,22 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void A_copy_from_a_newer_planet_wears_that_planets_own_tradition()
+        {
+            // Q-A30: the newer planets dress and make things in their own tradition, not the borrowed region.
+            foreach ((string id, ArchRegion own) in new[]
+                     {
+                         ("ocean_planet", ArchRegion.Ocean), ("gale_planet", ArchRegion.Gale),
+                         ("radiant_planet", ArchRegion.Radiant), ("metal_planet", ArchRegion.Metropolis),
+                     })
+            {
+                GearLookSpec copy = GearLooks.ForCopy(GearKind.Sword, new ItemLook(new GearOrigin(id, 7), 3));
+                Assert.That(copy.Palette.Region, Is.EqualTo(own), id);
+                Assert.That(copy.Motif.Region, Is.EqualTo(own), id);
+            }
+        }
+
+        [Test]
         public void Block_shield_derives_pattern_from_upper_and_lower_or_falls_back_to_element()
         {
             var elem = new UnityEngine.Color(0.2f, 0.5f, 0.9f);

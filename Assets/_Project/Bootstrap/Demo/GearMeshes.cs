@@ -425,6 +425,35 @@ namespace Cosmimera.Bootstrap.Demo
                         1 => (new Color(0.76f, 0.46f, 0.32f), new Color(0.7f, 0.6f, 0.44f), new Color(0.3f, 0.72f, 0.7f)),     // terracotta, tan, turquoise
                         _ => (new Color(0.88f, 0.82f, 0.7f), new Color(0.42f, 0.26f, 0.36f), new Color(0.92f, 0.56f, 0.68f)),  // bone, plum, rose quartz
                     };
+                // REQ: gear-looks.md#地區與時代的器物語彙 (Q-A30) — the newer planets' own swatches.
+                case ArchRegion.Ocean:
+                    return k switch
+                    {
+                        0 => (new Color(0.18f, 0.25f, 0.48f), new Color(0.54f, 0.35f, 0.2f), new Color(0.88f, 0.66f, 0.18f)),  // indigo, teak, turmeric
+                        1 => (new Color(0.43f, 0.23f, 0.15f), new Color(0.9f, 0.84f, 0.69f), new Color(0.18f, 0.42f, 0.42f)),  // batik brown, cream, teal
+                        _ => (new Color(0.23f, 0.35f, 0.23f), new Color(0.85f, 0.75f, 0.56f), new Color(0.78f, 0.31f, 0.18f)), // palm, rattan, chilli
+                    };
+                case ArchRegion.Gale:
+                    return k switch
+                    {
+                        0 => (new Color(0.69f, 0.38f, 0.18f), new Color(0.16f, 0.2f, 0.38f), new Color(0.91f, 0.72f, 0.19f)),  // ochre, indigo, gold
+                        1 => (new Color(0.54f, 0.23f, 0.13f), new Color(0.9f, 0.82f, 0.66f), new Color(0.18f, 0.48f, 0.29f)),  // red earth, clay, green
+                        _ => (new Color(0.16f, 0.16f, 0.19f), new Color(0.85f, 0.63f, 0.31f), new Color(0.75f, 0.19f, 0.16f)), // ebony, straw, red
+                    };
+                case ArchRegion.Radiant:
+                    return k switch
+                    {
+                        0 => (new Color(0.91f, 0.54f, 0.16f), new Color(0.94f, 0.92f, 0.86f), new Color(0.85f, 0.66f, 0.22f)), // saffron, marble, gold
+                        1 => (new Color(0.69f, 0.16f, 0.35f), new Color(0.91f, 0.78f, 0.54f), new Color(0.18f, 0.54f, 0.42f)), // magenta, sandalwood, peacock
+                        _ => (new Color(0.16f, 0.29f, 0.54f), new Color(0.82f, 0.7f, 0.5f), new Color(0.85f, 0.66f, 0.22f)),   // lapis, sand, gold
+                    };
+                case ArchRegion.Metropolis:
+                    return k switch
+                    {
+                        0 => (new Color(0.23f, 0.24f, 0.27f), new Color(0.55f, 0.58f, 0.62f), new Color(0.18f, 0.78f, 0.85f)), // charcoal, steel, neon cyan
+                        1 => (new Color(0.9f, 0.91f, 0.92f), new Color(0.12f, 0.13f, 0.15f), new Color(0.91f, 0.29f, 0.54f)),  // white, graphite, pink
+                        _ => (new Color(0.35f, 0.39f, 0.44f), new Color(0.7f, 0.7f, 0.68f), new Color(0.91f, 0.78f, 0.18f)),   // gunmetal, concrete, yellow
+                    };
                 default:
                     return k switch
                     {

@@ -27,6 +27,13 @@ namespace Cosmimera.WorldGen
         Floor = 0,
         /// <summary>Leans against the wall (hafted tools): drawn only, blocks nothing.</summary>
         WallLean = 1,
+        /// <summary>A stall, workbench or signboard taking a whole corner, front out of the wall: blocks and can be destroyed.</summary>
+        Furniture = 2,
+        /// <summary>A street lamp beside a settlement road, facing it: blocks and can be destroyed. Building is -1.</summary>
+        Post = 3,
+        /// <summary>A machine (loom, forge, kiln…) in the yard beside an artisan's side wall, front out of that wall:
+        /// blocks and can be destroyed.</summary>
+        Machine = 4,
     }
 
     /// <summary>One settlement prop spot.</summary>
@@ -50,8 +57,11 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: valid layout index. Side effects: none.</remarks>
         public int Settlement { get; }
 
-        /// <summary>Index in RunLayout.Buildings of the building whose wall it stands against.</summary>
-        /// <remarks>Pre: none. Post: valid layout index of a building of Settlement. Side effects: none.</remarks>
+        /// <summary>Index in RunLayout.Buildings of the building whose wall it stands against; -1 for a Post by a road.</summary>
+        /// <remarks>
+        /// Pre: none. Post: Stance == Post ⇔ -1; otherwise a valid layout index of a building of Settlement.
+        /// Side effects: none. Contract change (GeneratorVersion 2): road lamps belong to no building.
+        /// </remarks>
         public int Building { get; }
 
         /// <summary>What kind of spot it is.</summary>
@@ -66,11 +76,12 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: unit length. Side effects: none.</remarks>
         public float3 Direction { get; }
 
-        /// <summary>Unit tangent out of the wall it stands against.</summary>
+        /// <summary>Unit tangent out of the wall it stands against (a Post: toward its road; a Machine: out of the side wall).</summary>
         /// <remarks>Pre: none. Post: unit length, tangent to Direction. Side effects: none.</remarks>
         public float3 Facing { get; }
 
-        /// <summary>Footprint radius (m): Floor props block a body this wide; the drawn object fits inside it.</summary>
+        /// <summary>Footprint radius (m): every prop but WallLean blocks a body this wide; Floor, Furniture and Machine
+        /// objects fit inside it.</summary>
         /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
         public float RadiusM { get; }
 
@@ -88,7 +99,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when the same inputs would place different props.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 3;
 
         private readonly float _radius;
         private readonly RunProp[] _props;
@@ -120,6 +131,10 @@ namespace Cosmimera.WorldGen
             }
         }
 
+        /// <summary>Whether props of this stance stand in the way and can be hit (Q-A17, Q-A29: all but leaning tools).</summary>
+        /// <remarks>Pre: none. Post: false only for WallLean. Side effects: none.</remarks>
+        public static bool Blocks(PropStance stance) => stance != PropStance.WallLean;
+
         /// <summary>No props (no kits delivered, or a run without settlements).</summary>
         /// <remarks>Pre: none. Post: Props empty. Side effects: allocates.</remarks>
         public static RunProps Empty(float planetRadius) => new RunProps(planetRadius, Array.Empty<RunProp>());
@@ -128,7 +143,8 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<RunProp> Props { get; }
 
-        /// <summary>Whether a body of radius <paramref name="clearanceM"/> overlaps a Floor prop's footprint in <paramref name="settlement"/>.</summary>
+        /// <summary>Whether a body of radius <paramref name="clearanceM"/> overlaps a blocking prop's footprint (any stance but
+        /// WallLean) in <paramref name="settlement"/>.</summary>
         /// <remarks>
         /// Static footprints for residents (destroyed props keep blocking them, as destroyed buildings do); creatures
         /// and hits go through the destructible index, which knows what is destroyed.
@@ -150,7 +166,7 @@ namespace Cosmimera.WorldGen
             for (int i = _first[settlement]; i < _first[settlement + 1]; i++)
             {
                 RunProp p = _props[i];
-                if (p.Stance == PropStance.Floor && math.distance(d, p.Direction) * _radius <= p.RadiusM + clearanceM)
+                if (Blocks(p.Stance) && math.distance(d, p.Direction) * _radius <= p.RadiusM + clearanceM)
                 {
                     return true;
                 }

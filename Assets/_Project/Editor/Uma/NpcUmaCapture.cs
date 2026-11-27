@@ -276,7 +276,7 @@ namespace Cosmimera.EditorTools
             {
                 var bases = new[] { (NpcRace.Human, NpcSex.Male), (NpcRace.Human, NpcSex.Female), (NpcRace.Dwarf, NpcSex.Female),
                     (NpcRace.Goblin, NpcSex.Male), (NpcRace.Werewolf, NpcSex.Male) };
-                var regions = new[] { ArchRegion.Verdant, ArchRegion.Lava, ArchRegion.Ice, ArchRegion.Storm, ArchRegion.Crystal, ArchRegion.Twilight };
+                var regions = (ArchRegion[])System.Enum.GetValues(typeof(ArchRegion));
                 var eras = new[] { ArchEra.Primal, ArchEra.Industrial, ArchEra.Steampunk, ArchEra.Future, ArchEra.Wasteland };
                 foreach (var (race, sex) in bases)
                 {
@@ -323,7 +323,7 @@ namespace Cosmimera.EditorTools
             {
                 var bases = new[] { (NpcRace.Human, NpcSex.Male), (NpcRace.Human, NpcSex.Female), (NpcRace.Dwarf, NpcSex.Female),
                     (NpcRace.Goblin, NpcSex.Male), (NpcRace.Werewolf, NpcSex.Male) };
-                var regions = (ArchRegion[])System.Enum.GetValues(typeof(ArchRegion));
+                var regions = ArchitectureMeshes.LookRegions;
                 var eras = (ArchEra[])System.Enum.GetValues(typeof(ArchEra));
                 foreach (var (race, sex) in bases)
                 {

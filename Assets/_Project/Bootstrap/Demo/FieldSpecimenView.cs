@@ -13,9 +13,11 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<(Transform root, Transform part, Vector3 axis, float speed, bool wing, int phase)> _motion
             = new List<(Transform, Transform, Vector3, float, bool, int)>();
         private Material _material;
+        private Material[] _objectMaterials;
         private bool _initialized;
 
-        internal void Configure(IReadOnlyList<FieldSpecimen> items, Shader shader)
+        // kit null (or without the form's delivery) keeps the procedural FieldMeshes body.
+        internal void Configure(IReadOnlyList<FieldSpecimen> items, Shader shader, ObjectKitTable kit = null)
         {
             _items = items;
             _material = PlanetLook.SceneryMaterial(shader, Color.white, Color.white, 0, 0, 0, 0);
@@ -26,6 +28,7 @@ namespace Cosmimera.Bootstrap.Demo
                 var root = new GameObject(item.Form.ToString());
                 root.transform.SetParent(transform, false);
                 _roots[i] = root;
+                if (kit != null && TryKit(root, item, kit, shader)) continue;
                 var builder = new FieldMeshes(item);
                 Mesh body = builder.Build(true);
                 Draw(root, body);
@@ -54,6 +57,87 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             Sync(0);
+        }
+
+        /// <summary>The everyday-object function a field vehicle or machine is drawn with; false for animals.</summary>
+        /// <remarks>REQ: everyday-objects.md#交通工具併入. Pre: none. Post: pure. Side effects: none.</remarks>
+        internal static bool KitFunctionOf(FieldForm form, out ObjectFunction function)
+        {
+            function = form switch
+            {
+                FieldForm.WindPump => ObjectFunction.WindPump,
+                FieldForm.Hoist => ObjectFunction.Crane,
+                FieldForm.Wagon => ObjectFunction.Cart,
+                FieldForm.Sled => ObjectFunction.Sled,
+                FieldForm.MineCart => ObjectFunction.Minecart,
+                FieldForm.SteamCar => ObjectFunction.SteamCar,
+                FieldForm.Skiff => ObjectFunction.Boat,
+                FieldForm.Balloon => ObjectFunction.Airship,
+                _ => default,
+            };
+            return form < FieldForm.Hare;
+        }
+
+        /// <summary>The kit look of a field vehicle or machine: the road's culture and mix, its own wear and damage.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#交通工具併入 — age and damage come from ObjectLookSpec, seeded by the specimen's own
+        /// draws so every client samples the same look. Pre: KitFunctionOf(item.Form). Post: deterministic. Side effects: none.
+        /// </remarks>
+        internal static ObjectLookSpec KitLookOf(FieldSpecimen item)
+        {
+            KitFunctionOf(item.Form, out ObjectFunction function);
+            ulong seed = ((ulong)(uint)item.Style << 32) ^ ((ulong)(uint)item.Duty << 12) ^ (ulong)(uint)item.Age ^ ((ulong)item.Form << 52);
+            return ObjectLooks.Sample(function, item.Region, item.Era, item.Mix, seed);
+        }
+
+        // Static on purpose (Q-A27): the kit fuses wheels and rotors into their slots, so nothing turns. The draft beast is
+        // still P3-17's own mesh, at the specimen's scale.
+        private bool TryKit(GameObject root, FieldSpecimen item, ObjectKitTable kit, Shader shader)
+        {
+            if (!KitFunctionOf(item.Form, out _)) return false;
+            if (!ObjectMeshes.TryBuild(KitLookOf(item), kit, out Mesh mesh)) return false;
+            _meshes.Add(mesh);
+            _objectMaterials ??= ObjectMeshes.CreateMaterials(shader);
+            var body = new GameObject("Kit");
+            body.transform.SetParent(root.transform, false);
+            // Vehicles travel along the kit's +X (root +Z is Facing); machines face the kit's −Z, turned toward the road.
+            Quaternion turn = item.Form <= FieldForm.Hoist ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.Euler(0f, -90f, 0f);
+            body.transform.localRotation = turn;
+            body.AddComponent<MeshFilter>().sharedMesh = mesh;
+            body.AddComponent<MeshRenderer>().sharedMaterials = _objectMaterials;
+            Bounds bounds = Rotated(mesh.bounds, turn);
+            if (item.Drafted)
+            {
+                var beast = new GameObject("DraftBeast");
+                beast.transform.SetParent(root.transform, false);
+                beast.transform.localScale = Vector3.one * item.Scale;
+                Mesh beastMesh = new FieldMeshes(item).BuildDraftBeast();
+                Draw(beast, beastMesh);
+                bounds.Encapsulate(beastMesh.bounds.min * item.Scale);
+                bounds.Encapsulate(beastMesh.bounds.max * item.Scale);
+            }
+
+            if (item.Form == FieldForm.MineCart) Track(System.Array.IndexOf(_roots, root), item);
+            if (item.Solid)
+            {
+                var collider = root.AddComponent<BoxCollider>();
+                collider.center = bounds.center;
+                collider.size = bounds.size;
+            }
+
+            return true;
+        }
+
+        private static Bounds Rotated(Bounds b, Quaternion q)
+        {
+            var result = new Bounds(q * b.center, Vector3.zero);
+            for (int k = 0; k < 8; k++)
+            {
+                Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+                result.Encapsulate(q * corner);
+            }
+
+            return result;
         }
 
         private void Draw(GameObject root, Mesh mesh)
@@ -121,6 +205,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_meshes != null) foreach (var mesh in _meshes) if (mesh) Destroy(mesh);
             if (_material) Destroy(_material);
+            if (_objectMaterials != null) foreach (var m in _objectMaterials) if (m) Destroy(m);
         }
     }
 }

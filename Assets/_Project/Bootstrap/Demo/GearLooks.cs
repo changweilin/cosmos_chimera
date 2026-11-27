@@ -344,7 +344,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Contract.Requires(!string.IsNullOrEmpty(look.Origin.PlanetTypeId), "look must be constructed");
             ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor(look.Origin.PlanetTypeId, look.Origin.PlanetSeed);
-            return Sample(kind, GearContext.Combat, style.Region, style.Era, Crafted(style.Region, style.Era), look.Seed);
+            // REQ: gear-looks.md#五軸 — a player's piece is made in the planet's own tradition (Q-A30: the newer planets' too).
+            return Sample(kind, GearContext.Combat, style.Tradition, style.Era, Crafted(style.Tradition, style.Era), look.Seed);
         }
 
         /// <summary>Samples the look of one item.</summary>

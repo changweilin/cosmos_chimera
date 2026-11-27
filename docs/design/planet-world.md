@@ -484,7 +484,7 @@ PlanetSeed + PlanetType + GeneratorVersion
 | 鋼鐵星 | 山脈、花崗岩圓丘 | 金、雷 |
 （屬性偏好第一個＝本命屬性。暫定，數值與清單以 `Data/planet-types/` 為準。尺寸改由 BOSS 決定，見〈BOSS 決定星球尺寸〉；`planet-types` 的 `size` 欄已於 D0-B2 退役。）
 
-<a id="十星球"></a>**十種星球類型**：每種對應一個屬性與 forge 文化地區（`catalog.js` 的 `CULTURE_REGIONS`；人數最少的四個地區兩兩併入一顆星球）。後四種的主地貌、天氣基準（`WeatherTables`）、星球色票與散佈主題各自設計；建築、服裝、器物仍借用現有地區造型（見下表），之後逐項補。
+<a id="十星球"></a>**十種星球類型**：每種對應一個屬性與 forge 文化地區（`catalog.js` 的 `CULTURE_REGIONS`；人數最少的四個地區兩兩併入一顆星球）。後四種的主地貌、天氣基準（`WeatherTables`）、星球色票與散佈主題各自設計；建築、居民服裝、裝備與生活器物已有自己的地區（[settlement-structures.md#建築造型](settlement-structures.md#建築造型)、[characters.md#外觀](characters.md)、[gear-looks.md](gear-looks.md#地區與時代的器物語彙)）；地城、奇觀、野外載具與役畜仍借用現有地區造型（見下表）。
 
 | 屬性 | 星球類型（id） | 文化地區 | 建築傳統 |
 |---|---|---|---|
@@ -494,10 +494,10 @@ PlanetSeed + PlanetType + GeneratorVersion
 | 雷 | 風暴星（`storm_planet`） | 大洋洲 | 本身 |
 | 土 | 晶礦星（`mineral_planet`） | 西亞/中東 | 本身 |
 | 影 | 晨昏星（`twilight_planet`） | 東亞 | 本身 |
-| 水 | 海洋星（`ocean_planet`） | 東南亞 | 借風暴 |
-| 風 | 疾風星（`gale_planet`） | 非洲 | 借熔岩 |
-| 光 | 日耀星（`radiant_planet`） | 南亞 | 借晶礦 |
-| 金 | 鋼鐵星（`metal_planet`） | 多元交融/世界都市＋星際宙域 | 借冰晶 |
+| 水 | 海洋星（`ocean_planet`） | 東南亞 | 建築與服裝器物：本身（高腳屋）；地城等借風暴 |
+| 風 | 疾風星（`gale_planet`） | 非洲 | 建築與服裝器物：本身（夯土）；地城等借熔岩 |
+| 光 | 日耀星（`radiant_planet`） | 南亞 | 建築與服裝器物：本身（屋頂亭）；地城等借晶礦 |
+| 金 | 鋼鐵星（`metal_planet`） | 多元交融/世界都市＋星際宙域 | 建築與服裝器物：本身（鋼骨玻璃）；地城等借冰晶 |
 
 ### <a id="星球屬性"></a>星球屬性（主／副屬性與比例）
 每顆星球依 `seed` 與星球尺寸（`Pcg32(seed, 'E')`，`WorldGen.PlanetElementDraw`）抽出主屬性與副屬性及其百分比（總和 100%，每個出現的屬性至少佔 1%）：

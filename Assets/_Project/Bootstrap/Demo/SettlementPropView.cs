@@ -10,7 +10,7 @@ namespace Cosmimera.Bootstrap.Demo
 {
     /// <summary>Draws the settlement props (P1-19e): containers by the doors, tools leaning on the walls.</summary>
     /// <remarks>
-    /// REQ: docs/design/everyday-objects.md#擺設點, Q-A17. Each Floor prop root carries a box collider on its rule-layer
+    /// REQ: docs/design/everyday-objects.md#擺設點, Q-A17. Each blocking prop root (all but WallLean) carries a box collider on its rule-layer
     /// body (the character stops where creatures do) and is the object a hit shoves or shatters; WallLean props have
     /// no collider. Everything is built at once, like SettlementView: a run holds at most a few hundred props.
     /// Pre: Configure once. Post: see Configure. Side effects: creates GameObjects, meshes and materials and destroys
@@ -35,7 +35,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Pre: config valid; placed from SettlementProps.Fill with this kit; groundAltitude, kit and sceneryShader
         ///      (Cosmimera/ToonScenery) non-null; called once.
         /// Post: Roots.Count == placed.Count; each root stands on the ground at its prop's direction, +Y the local up,
-        ///       its front out of the wall; Floor roots hold one BoxCollider as wide as the drawn object and as tall.
+        ///       its front out of the wall (a lamp: toward its road); blocking roots hold one BoxCollider as wide as the drawn object and as tall.
         /// Side effects: creates GameObjects, meshes and two materials; calls groundAltitude.
         /// </remarks>
         internal void Configure(in PlanetConfig config, IReadOnlyList<SettlementProps.Placed> placed,
@@ -49,14 +49,18 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (SettlementProps.Placed p in placed)
             {
                 RunProp prop = p.Prop;
-                bool floor = prop.Stance == PropStance.Floor;
+                bool floor = RunProps.Blocks(prop.Stance);
                 var root = new GameObject("Prop_" + prop.Site + "_" + p.Look.Function);
                 root.transform.SetParent(transform, false);
                 float3 world = config.ToWorld(prop.Direction, groundAltitude(prop.Direction) - SinkM);
                 // Kits face −Z; the 180° turn puts their front out of the wall.
-                Quaternion turn = floor
-                    ? Quaternion.Euler(0f, 180f + YawOf(prop.Seed), 0f)
-                    : Quaternion.Euler(-SettlementProps.LeanTiltDeg, 0f, 0f) * Quaternion.Euler(0f, 180f, 0f);
+                // Containers turn freely; furniture and lamps keep their front to the street.
+                Quaternion turn = prop.Stance switch
+                {
+                    PropStance.Floor => Quaternion.Euler(0f, 180f + YawOf(prop.Seed), 0f),
+                    PropStance.WallLean => Quaternion.Euler(-SettlementProps.LeanTiltDeg, 0f, 0f) * Quaternion.Euler(0f, 180f, 0f),
+                    _ => Quaternion.Euler(0f, 180f, 0f),
+                };
                 root.transform.SetPositionAndRotation((Vector3)world,
                     Quaternion.LookRotation((Vector3)prop.Facing, (Vector3)prop.Direction) * turn);
 

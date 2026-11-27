@@ -2153,6 +2153,72 @@
   "ui.object.jar": {
     "ja": "壺"
   },
+  "ui.object.stall": {
+    "ja": "屋台"
+  },
+  "ui.object.workbench": {
+    "ja": "作業台"
+  },
+  "ui.object.signboard": {
+    "ja": "看板"
+  },
+  "ui.object.streetlamp": {
+    "ja": "街灯"
+  },
+  "ui.object.lute": {
+    "ja": "リュート"
+  },
+  "ui.object.drum": {
+    "ja": "太鼓"
+  },
+  "ui.object.keyboard": {
+    "ja": "鍵盤楽器"
+  },
+  "ui.object.music_box": {
+    "ja": "オルゴール"
+  },
+  "ui.object.loom": {
+    "ja": "機織り機"
+  },
+  "ui.object.forge": {
+    "ja": "鍛冶炉"
+  },
+  "ui.object.anvil": {
+    "ja": "金床"
+  },
+  "ui.object.millstone": {
+    "ja": "石臼"
+  },
+  "ui.object.press": {
+    "ja": "圧搾機"
+  },
+  "ui.object.kiln": {
+    "ja": "窯"
+  },
+  "ui.object.wind_pump": {
+    "ja": "風力ポンプ"
+  },
+  "ui.object.crane": {
+    "ja": "クレーン"
+  },
+  "ui.object.printing_press": {
+    "ja": "印刷機"
+  },
+  "ui.object.still": {
+    "ja": "蒸留器"
+  },
+  "ui.object.generator": {
+    "ja": "発電機"
+  },
+  "ui.object.sewing_machine": {
+    "ja": "ミシン"
+  },
+  "ui.object.drill": {
+    "ja": "掘削機"
+  },
+  "ui.object.stove": {
+    "ja": "かまど"
+  },
   "ui.object.heather": {
     "ja": "ヒース"
   },

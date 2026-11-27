@@ -60,6 +60,30 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // REQ: npc-uma-looks.md 第 18 項 — the hem braid's colour follows Textile01 as the procedural Dress draws it.
+        [Test]
+        public void HemBraidColourMatchesTheProceduralBandAndFollowsTheTextile()
+        {
+            int braid = Array.IndexOf(NpcUmaRecipe.ColourNames, "braid");
+            Assert.That(braid, Is.GreaterThanOrEqualTo(0));
+            foreach (NpcSpec spec in Residents(2, 40))
+            {
+                NpcMeshes.UmaSample s = NpcMeshes.UmaSampleOf(spec);
+                Assert.That(NpcMeshes.UmaRecipeOf(s).Colour(braid), Is.EqualTo(NpcMeshes.HemBraidOf(spec, s.Look)));
+            }
+
+            NpcSpec any = Residents(3, 1).First();
+            NpcMeshes.Look look = NpcMeshes.UmaSampleOf(any).Look;
+            NpcSpec plain = WithTextile(any, 0f), rich = WithTextile(any, 1f);
+            Color accent = look.Accent;
+            float Distance(Color c) => Mathf.Abs(c.r - accent.r) + Mathf.Abs(c.g - accent.g) + Mathf.Abs(c.b - accent.b);
+            Assert.That(Distance(NpcMeshes.HemBraidOf(rich, look)), Is.LessThanOrEqualTo(Distance(NpcMeshes.HemBraidOf(plain, look))));
+        }
+
+        private static NpcSpec WithTextile(NpcSpec s, float textile01) =>
+            new NpcSpec(s.Race, s.Role, s.Sex, s.Age01, s.Health01, s.StatureZ, s.BulkZ, s.Region, s.Era, s.BorrowRegion,
+                s.BorrowEra, s.BorrowShare, s.Seed, textile01, s.CultureSeed, s.Heritage);
+
         [Test]
         public void SameSpecGivesSameRecipe()
         {

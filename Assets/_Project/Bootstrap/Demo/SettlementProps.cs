@@ -88,10 +88,17 @@ namespace Cosmimera.Bootstrap.Demo
                 Contract.Requires(pool.Count > 0, "spot " + p.Site + "/" + p.Stance + " is not stocked");
                 var rng = new Pcg32(p.Seed, 'F');
                 ObjectFunction fn = pool[rng.NextInt(0, pool.Count)];
-                ObjectLookSpec look = ObjectLooks.Sample(fn, style.Region, era, mix, p.Seed);
+                ObjectLookSpec look = ObjectLooks.Sample(fn, style.Tradition, era, mix, p.Seed);
 
-                Fit(look, kit, p.RadiusM, p.Stance == PropStance.Floor, out float scale, out float half, out float height,
-                    out int volume);
+                bool fitInside = p.Stance == PropStance.Floor || p.Stance == PropStance.Furniture || p.Stance == PropStance.Machine;
+                Fit(look, kit, p.RadiusM, fitInside, out float scale, out float half, out float height, out int volume);
+                if (p.Stance == PropStance.Post)
+                {
+                    // A lamp's arm and head reach past its base; only the post blocks (the rule-layer footprint).
+                    half = p.RadiusM;
+                    volume = math.max(1, (int)math.round(4f * half * half * height * 1000f * FillShare));
+                }
+
                 result.Add(new Placed(p, look, scale, half, height, SubstanceOf(fn, look.Parts.Era), volume));
             }
 
@@ -123,9 +130,35 @@ namespace Cosmimera.Bootstrap.Demo
             volume = math.max(1, (int)math.round(4f * half * half * height * 1000f * FillShare));
         }
 
-        // Floor spots take containers; wall spots take long hafted tools (Q-A18: only what stands without furniture).
-        private static List<ObjectFunction> Pool(PropSite site, PropStance stance, ObjectKitTable kit) =>
-            Pool(SiteOf(site), stance == PropStance.Floor ? ObjectFamily.Vessel : ObjectFamily.Hafted, kit);
+        // Floor spots take containers, wall spots long hafted tools, furniture corners the site's furniture (stall,
+        // signboard, workbench), road posts the street lamp alone (Q-A18, Q-A29); a home's doorstep its pots and
+        // instruments, a workshop yard its machines (Q-A31).
+        private static List<ObjectFunction> Pool(PropSite site, PropStance stance, ObjectKitTable kit)
+        {
+            if (stance == PropStance.Post)
+            {
+                var lamp = new List<ObjectFunction>(1);
+                if (kit.HasEveryEra(ObjectFunction.Streetlamp)) lamp.Add(ObjectFunction.Streetlamp);
+                return lamp;
+            }
+
+            if (site == PropSite.Home && stance == PropStance.Floor)
+            {
+                // Hand-held devices (lute, drum, music box) stand on the doorstep like the pots; flutes and horns lean nowhere.
+                List<ObjectFunction> home = Pool(ObjectSite.Home, ObjectFamily.Vessel, kit);
+                home.AddRange(Pool(ObjectSite.Home, ObjectFamily.Device, kit));
+                return home;
+            }
+
+            ObjectFamily family = stance switch
+            {
+                PropStance.Floor => ObjectFamily.Vessel,
+                PropStance.Furniture => ObjectFamily.Furniture,
+                PropStance.Machine => ObjectFamily.Machine,
+                _ => ObjectFamily.Hafted,
+            };
+            return Pool(SiteOf(site), family, kit);
+        }
 
         /// <summary>The site's stock of one family that the kits deliver in every era, in catalog order.</summary>
         /// <remarks>Pre: kit non-null. Post: a new list, possibly empty. Side effects: may build the kit index.</remarks>

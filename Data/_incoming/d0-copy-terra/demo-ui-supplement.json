@@ -2871,6 +2871,94 @@
     "zh-TW": "罐子",
     "en": "Jar"
   },
+  "ui.object.stall": {
+    "zh-TW": "攤位",
+    "en": "Stall"
+  },
+  "ui.object.workbench": {
+    "zh-TW": "工作台",
+    "en": "Workbench"
+  },
+  "ui.object.signboard": {
+    "zh-TW": "招牌",
+    "en": "Signboard"
+  },
+  "ui.object.streetlamp": {
+    "zh-TW": "路燈",
+    "en": "Street lamp"
+  },
+  "ui.object.lute": {
+    "zh-TW": "撥弦琴",
+    "en": "Lute"
+  },
+  "ui.object.drum": {
+    "zh-TW": "鼓",
+    "en": "Drum"
+  },
+  "ui.object.keyboard": {
+    "zh-TW": "鍵盤琴",
+    "en": "Keyboard"
+  },
+  "ui.object.music_box": {
+    "zh-TW": "音樂盒",
+    "en": "Music box"
+  },
+  "ui.object.loom": {
+    "zh-TW": "織布機",
+    "en": "Loom"
+  },
+  "ui.object.forge": {
+    "zh-TW": "鍛爐",
+    "en": "Forge"
+  },
+  "ui.object.anvil": {
+    "zh-TW": "鐵砧",
+    "en": "Anvil"
+  },
+  "ui.object.millstone": {
+    "zh-TW": "石磨",
+    "en": "Millstone"
+  },
+  "ui.object.press": {
+    "zh-TW": "壓榨機",
+    "en": "Press"
+  },
+  "ui.object.kiln": {
+    "zh-TW": "窯",
+    "en": "Kiln"
+  },
+  "ui.object.wind_pump": {
+    "zh-TW": "風泵",
+    "en": "Wind pump"
+  },
+  "ui.object.crane": {
+    "zh-TW": "吊架",
+    "en": "Crane"
+  },
+  "ui.object.printing_press": {
+    "zh-TW": "印刷機",
+    "en": "Printing press"
+  },
+  "ui.object.still": {
+    "zh-TW": "蒸餾器",
+    "en": "Still"
+  },
+  "ui.object.generator": {
+    "zh-TW": "發電機",
+    "en": "Generator"
+  },
+  "ui.object.sewing_machine": {
+    "zh-TW": "縫紉機",
+    "en": "Sewing machine"
+  },
+  "ui.object.drill": {
+    "zh-TW": "鑽機",
+    "en": "Drill"
+  },
+  "ui.object.stove": {
+    "zh-TW": "爐灶",
+    "en": "Stove"
+  },
   "ui.object.heather": {
     "zh-TW": "石南",
     "en": "Heather"

@@ -115,10 +115,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Damage { get; }
 
-        /// <summary>Emissive strength of screens, cores, flames and runes.</summary>
+        /// <summary>Emissive strength of lamps, open fires and 3C screens.</summary>
         /// <remarks>
-        /// Pre: none. Post: in [0, 1]; 0 outside the Light, Device, Science, Machine and Vehicle groups and for
-        /// Primal–Industrial forms of the last four. Side effects: none.
+        /// Pre: none. Post: in [0, 1]; 0 outside the Light and Device groups and the hearths (forge, kiln, still, stove),
+        /// whatever the form era. Side effects: none. Contract change (Q-A28): Science, Machine and Vehicle no longer glow.
         /// </remarks>
         public float Glow { get; }
     }
@@ -135,7 +135,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         /// <summary>Bumped whenever the same inputs would sample a different look (invalidates the snapshot).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 2;
+        public const int GeneratorVersion = 3;
 
         /// <summary>Base shapes per part slot in every kit.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -257,7 +257,7 @@ namespace Cosmimera.Bootstrap.Demo
             float damageMean = mix.DamageMean + (kind == Anachronism.Relic ? RelicDamageAdd : 0f);
             float age = ageMean > 0f ? math.saturate(ageMean + AgeSigma * ageGauss) : 0f;
             float damage = damageMean > 0f ? math.saturate(damageMean + DamageSigma * damageGauss) : 0f;
-            float glow = GlowFor(function, entry.Group, formEra, damage);
+            float glow = GlowFor(function, entry.Group, damage);
 
             return new ObjectLookSpec(function, formEra, kind, palette, motif, parts, variants, size, proportion,
                 roundness, ornament, hue, value, age, damage, glow);
@@ -333,23 +333,13 @@ namespace Cosmimera.Bootstrap.Demo
             _ => 0.1f,
         };
 
-        // REQ: everyday-objects.md#抽樣 — lights and open fires always glow; mechanisms glow only once their era powers
-        // them; barrels, books and furniture never do, even in an Ancient ruin.
-        private static float GlowFor(ObjectFunction function, ObjectGroup group, ArchEra formEra, float damage)
+        // REQ: everyday-objects.md#抽樣 (Q-A28) — only what lights up by nature glows: lamps, open fires and a 3C device's
+        // screen. A 3C kit draws glow parts only in eras that have a screen, so every era may light it. Machines,
+        // science gear, vehicles and furniture stay dark even when Future or Ancient (their glow parts read as dark glass).
+        private static float GlowFor(ObjectFunction function, ObjectGroup group, float damage)
         {
-            if (group == ObjectGroup.Light || IsFire(function)) return 1f - 0.8f * damage;
-            bool powered = group == ObjectGroup.Device || group == ObjectGroup.Science || group == ObjectGroup.Machine
-                || group == ObjectGroup.Vehicle;
-            if (!powered) return 0f;
-            float lit = formEra switch
-            {
-                ArchEra.Future => 1f,
-                ArchEra.Ancient => 1f,
-                ArchEra.Steampunk => 0.5f,
-                ArchEra.Wasteland => 0.3f,
-                _ => 0f,
-            };
-            return lit * (1f - 0.8f * damage);
+            bool lit = group == ObjectGroup.Light || group == ObjectGroup.Device || IsFire(function);
+            return lit ? 1f - 0.8f * damage : 0f;
         }
 
         // REQ: everyday-objects.md#抽樣 — a hearth's fire is a light source in every era, unlike powered mechanisms.

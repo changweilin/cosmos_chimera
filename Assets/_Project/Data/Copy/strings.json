@@ -3799,6 +3799,116 @@
     "en": "Jar",
     "ja": "壺"
   },
+  "ui.object.stall": {
+    "zh-TW": "攤位",
+    "en": "Stall",
+    "ja": "屋台"
+  },
+  "ui.object.workbench": {
+    "zh-TW": "工作台",
+    "en": "Workbench",
+    "ja": "作業台"
+  },
+  "ui.object.signboard": {
+    "zh-TW": "招牌",
+    "en": "Signboard",
+    "ja": "看板"
+  },
+  "ui.object.streetlamp": {
+    "zh-TW": "路燈",
+    "en": "Street lamp",
+    "ja": "街灯"
+  },
+  "ui.object.lute": {
+    "zh-TW": "撥弦琴",
+    "en": "Lute",
+    "ja": "リュート"
+  },
+  "ui.object.drum": {
+    "zh-TW": "鼓",
+    "en": "Drum",
+    "ja": "太鼓"
+  },
+  "ui.object.keyboard": {
+    "zh-TW": "鍵盤琴",
+    "en": "Keyboard",
+    "ja": "鍵盤楽器"
+  },
+  "ui.object.music_box": {
+    "zh-TW": "音樂盒",
+    "en": "Music box",
+    "ja": "オルゴール"
+  },
+  "ui.object.loom": {
+    "zh-TW": "織布機",
+    "en": "Loom",
+    "ja": "機織り機"
+  },
+  "ui.object.forge": {
+    "zh-TW": "鍛爐",
+    "en": "Forge",
+    "ja": "鍛冶炉"
+  },
+  "ui.object.anvil": {
+    "zh-TW": "鐵砧",
+    "en": "Anvil",
+    "ja": "金床"
+  },
+  "ui.object.millstone": {
+    "zh-TW": "石磨",
+    "en": "Millstone",
+    "ja": "石臼"
+  },
+  "ui.object.press": {
+    "zh-TW": "壓榨機",
+    "en": "Press",
+    "ja": "圧搾機"
+  },
+  "ui.object.kiln": {
+    "zh-TW": "窯",
+    "en": "Kiln",
+    "ja": "窯"
+  },
+  "ui.object.wind_pump": {
+    "zh-TW": "風泵",
+    "en": "Wind pump",
+    "ja": "風力ポンプ"
+  },
+  "ui.object.crane": {
+    "zh-TW": "吊架",
+    "en": "Crane",
+    "ja": "クレーン"
+  },
+  "ui.object.printing_press": {
+    "zh-TW": "印刷機",
+    "en": "Printing press",
+    "ja": "印刷機"
+  },
+  "ui.object.still": {
+    "zh-TW": "蒸餾器",
+    "en": "Still",
+    "ja": "蒸留器"
+  },
+  "ui.object.generator": {
+    "zh-TW": "發電機",
+    "en": "Generator",
+    "ja": "発電機"
+  },
+  "ui.object.sewing_machine": {
+    "zh-TW": "縫紉機",
+    "en": "Sewing machine",
+    "ja": "ミシン"
+  },
+  "ui.object.drill": {
+    "zh-TW": "鑽機",
+    "en": "Drill",
+    "ja": "掘削機"
+  },
+  "ui.object.stove": {
+    "zh-TW": "爐灶",
+    "en": "Stove",
+    "ja": "かまど"
+  },
   "ui.object.heather": {
     "zh-TW": "石南",
     "en": "Heather",

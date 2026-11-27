@@ -1117,7 +1117,7 @@ namespace Cosmimera.Bootstrap.Demo
                     var fieldRoot = new GameObject("FieldSpecimens");
                     fieldRoot.transform.SetParent(transform, false);
                     _fieldView = fieldRoot.AddComponent<FieldSpecimenView>();
-                    _fieldView.Configure(field, fieldShader);
+                    _fieldView.Configure(field, fieldShader, ObjectKitTable.Shared);
                 }
                 var landmarkRoot = new GameObject("Landmarks");
                 landmarkRoot.transform.SetParent(transform, false);
@@ -3588,7 +3588,7 @@ namespace Cosmimera.Bootstrap.Demo
                 bodies.Add(new WorldObjects.PropBody(p.Prop.Direction, groundAltitude(p.Prop.Direction), p.Prop.RadiusM,
                     p.HeightM, p.Substance, p.VolumeL, false, p.NameKey));
                 settlementOf.Add(p.Prop.Settlement);
-                solid.Add(p.Prop.Stance == PropStance.Floor);
+                solid.Add(RunProps.Blocks(p.Prop.Stance));
             }
 
             _worldObjects.AttachSettlementProps(bodies, settlementOf, solid);

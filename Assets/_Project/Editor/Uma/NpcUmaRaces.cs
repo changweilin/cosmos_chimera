@@ -326,7 +326,7 @@ namespace Cosmimera.EditorTools
                 "cloth2" => (3, 1f),
                 "cloth2shade" => (3, 0.9f),
                 "cloth2dark" => (3, 0.6f),
-                "braid" => (4, 0.8f),
+                "braid" => (9, 1f),
                 "accent" => (4, 1f),
                 "accentdark" => (4, 0.75f),
                 "leather" => (5, 1f),

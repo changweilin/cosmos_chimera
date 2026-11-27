@@ -594,7 +594,7 @@ namespace Cosmimera.Bootstrap.Demo
             // entrance floor so the uphill side still shows full storeys.
             ArchEra era = ArchitectureMeshes.SettlementEra(_style, settlement.Kind);
             // Golden-ratio stride: neighbouring lots get unrelated variation streams from one planet seed.
-            var spec = new ArchSpec(b.Kind, _style.Region, era, b.WidthM, b.DepthM, b.Storeys, hi - lo + SinkM,
+            var spec = new ArchSpec(b.Kind, _style.Tradition, era, b.WidthM, b.DepthM, b.Storeys, hi - lo + SinkM,
                 _seed ^ ((ulong)(index + 1) * 0x9E3779B97F4A7C15ul), _mixes[settlement.Index]);
             Mesh mesh = ArchitectureMeshes.Build(spec);
             _meshes.Add(mesh);
@@ -707,7 +707,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return set;
             }
 
-            ArchPalette p = ArchitectureMeshes.PaletteFor(_style.Region, era, kind, _mixes[settlement]);
+            ArchPalette p = ArchitectureMeshes.PaletteFor(_style.Tradition, era, kind, _mixes[settlement]);
             set = new Material[ArchitectureMeshes.SubMeshCount];
             if (_sceneryShader != null)
             {

@@ -240,7 +240,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Names of <see cref="Colour"/> indices, in order.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public static readonly string[] ColourNames = { "skin", "hair", "cloth", "cloth2", "accent", "leather", "metal", "glow", "bone" };
+        public static readonly string[] ColourNames = { "skin", "hair", "cloth", "cloth2", "accent", "leather", "metal", "glow", "bone", "braid" };
 
         private readonly float[] _dna;
         private readonly Color[] _colours;
@@ -621,7 +621,7 @@ namespace Cosmimera.Bootstrap.Demo
             string headwear = l.Hat ? "hat_" + l.HeadEra : null;
             string piece = l.Piece ? "piece_" + l.PieceRegion : null;
             string trim = TrimSlotOf(l.UpperEra);
-            var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone };
+            var colours = new[] { l.Skin, l.Hair, l.Cloth, l.Cloth2, l.Accent, l.Leather, l.Metal, l.Glow, l.Bone, HemBraidOf(s.Spec, l) };
             NpcUmaBase frame = race == NpcRace.Skeleton ? NpcUmaBase.Skeleton : race == NpcRace.Automaton ? NpcUmaBase.Automaton : NpcUmaBase.Humanoid;
             return new NpcUmaRecipe(frame, s.Spec.Sex,
                 HeadSlotOf(race), dna, hair, beard, upper, lower, headwear, piece, trim, extras, GarmentFitOf(s.Spec, l), l.Cane, l.Bandaged,

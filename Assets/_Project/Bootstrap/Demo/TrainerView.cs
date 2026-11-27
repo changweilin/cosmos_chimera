@@ -85,7 +85,7 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < trainers.Trainers.Count; i++)
             {
                 RunTrainer t = trainers.Trainers[i];
-                NpcSpec spec = NpcMeshes.SpecForTrainer(t, style.Region, style.Era, seed);
+                NpcSpec spec = NpcMeshes.SpecForTrainer(t, style.Tradition, style.Era, seed);
                 float3 dir = trainers.CurrentDirection(i);
                 float3 facing = trainers.CurrentFacing(i);
                 float alt = groundAltitude(dir);

@@ -11,10 +11,10 @@ namespace Cosmimera.WorldGen.Tests
     // REQ: docs/design/everyday-objects.md#擺設點, Q-A17 (規則層佈點＋阻擋), Q-A18 (容器落地、柄具靠牆).
     public sealed class PropPlannerTests
     {
-        // Pinned digest of seed 12345 on the PopulacePlannerTests fixture, every spot stocked (PropPlanner v1).
-        // Re-pinned for PopulacePlanner v3 (ten new races move residents, and props keep clear of them); PropPlanner
-        // itself is unchanged, so RunProps.GeneratorVersion stays 1.
-        private const ulong SnapshotSeed12345V1 = 12908659699560350809UL;
+        // Pinned digest of seed 12345 on the PopulacePlannerTests fixture, every spot stocked (PropPlanner v3: furniture
+        // corners and street lamps, Q-A29; home doorsteps and workshop machines, Q-A31). PENDING: re-pin from the first
+        // Unity run (the failure message prints it).
+        private const ulong SnapshotSeed12345V3 = 0UL;
 
         private readonly List<Object> _created = new List<Object>();
         private List<CreatureDef> _pool;
@@ -78,7 +78,8 @@ namespace Cosmimera.WorldGen.Tests
             RunProps b = PropPlanner.Generate(planet, layout, people, 12345, All, null);
             Assert.That(a.Props.Count, Is.GreaterThan(0));
             Assert.That(Digest(b), Is.EqualTo(Digest(a)));
-            Assert.That(Digest(a), Is.EqualTo(SnapshotSeed12345V1), "bump RunProps.GeneratorVersion when this changes");
+            Assert.That(RunProps.GeneratorVersion, Is.EqualTo(3), "re-pin the digest with GeneratorVersion");
+            Assert.That(Digest(a), Is.EqualTo(SnapshotSeed12345V3), "bump RunProps.GeneratorVersion when this changes");
         }
 
         [Test]
@@ -92,26 +93,30 @@ namespace Cosmimera.WorldGen.Tests
                 for (int i = 0; i < props.Props.Count; i++)
                 {
                     RunProp p = props.Props[i];
-                    RunBuilding b = layout.Buildings[p.Building];
                     RunSettlement s = layout.Settlements[p.Settlement];
-                    Assert.That(b.Settlement, Is.EqualTo(p.Settlement));
                     Assert.That(LayoutClearance.IsInhabited(s.Kind), Is.True);
                     Assert.That(s.Domain == SettlementDomain.Land || s.Domain == SettlementDomain.Island, Is.True);
-                    Assert.That(b.Kind, Is.Not.EqualTo(BuildingKind.Pillar));
                     Assert.That(clearance.IsOnRoad(p.Direction, p.RadiusM), Is.False, $"seed {seed} prop {i} on a road");
-                    if (p.Stance == PropStance.Floor)
+                    if (RunProps.Blocks(p.Stance))
                     {
                         Assert.That(clearance.IsInsideBuilding(p.Direction, p.RadiusM * 0.99f), Is.False);
                     }
 
-                    // In front of its own wall, beside the doorway.
-                    float3 across = math.normalize(math.cross(b.Direction, b.Facing));
-                    float3 offset = (p.Direction - b.Direction) * planet.Radius;
-                    float forward = math.dot(offset, b.Facing);
-                    float lateral = math.abs(math.dot(offset, across));
-                    Assert.That(forward, Is.InRange(0.5f * b.DepthM, 0.5f * b.DepthM + 1.2f));
-                    Assert.That(lateral - p.RadiusM, Is.GreaterThanOrEqualTo(0.7f), "doorway kept clear");
-                    Assert.That(math.dot(p.Facing, b.Facing), Is.GreaterThan(0.99f));
+                    if (p.Stance != PropStance.Post && p.Stance != PropStance.Machine)
+                    {
+                        RunBuilding b = layout.Buildings[p.Building];
+                        Assert.That(b.Settlement, Is.EqualTo(p.Settlement));
+                        Assert.That(b.Kind, Is.Not.EqualTo(BuildingKind.Pillar));
+
+                        // In front of its own wall, beside the doorway.
+                        float3 across = math.normalize(math.cross(b.Direction, b.Facing));
+                        float3 offset = (p.Direction - b.Direction) * planet.Radius;
+                        float forward = math.dot(offset, b.Facing);
+                        float lateral = math.abs(math.dot(offset, across));
+                        Assert.That(forward, Is.InRange(0.5f * b.DepthM, 0.5f * b.DepthM + 1.2f));
+                        Assert.That(lateral - p.RadiusM, Is.GreaterThanOrEqualTo(0.7f), "doorway kept clear");
+                        Assert.That(math.dot(p.Facing, b.Facing), Is.GreaterThan(0.99f));
+                    }
 
                     foreach (RunResident r in people.Residents)
                     {
@@ -128,6 +133,95 @@ namespace Cosmimera.WorldGen.Tests
                     }
                 }
             }
+        }
+
+        // REQ: everyday-objects.md#佈點 (Q-A29) — lamps only beside settlement roads, facing them; furniture takes a corner.
+        [Test]
+        public void Street_lamps_stand_beside_settlement_roads_and_furniture_takes_a_corner()
+        {
+            int lamps = 0, furniture = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                (PlanetConfig planet, RunLayout layout, RunPopulace people) = Make(seed);
+                RunProps props = PropPlanner.Generate(planet, layout, people, seed, All, null);
+                var clearance = new LayoutClearance(planet, layout, 0f);
+                foreach (RunProp p in props.Props)
+                {
+                    if (p.Stance == PropStance.Furniture)
+                    {
+                        furniture++;
+                        Assert.That(p.RadiusM, Is.EqualTo(PropPlanner.FurnitureRadiusM));
+                        Assert.That(p.Site, Is.Not.EqualTo(PropSite.Street));
+                    }
+
+                    if (p.Stance != PropStance.Post) continue;
+                    lamps++;
+                    Assert.That(p.Building, Is.EqualTo(-1));
+                    Assert.That(p.Site, Is.EqualTo(PropSite.Street));
+                    float3 ahead = math.normalize(p.Direction + p.Facing * (1.2f / planet.Radius));
+                    Assert.That(clearance.IsOnRoad(ahead, 0f), Is.True, "a lamp faces its road");
+                }
+
+                RunProps dark = PropPlanner.Generate(planet, layout, people, seed, (_, stance) => stance != PropStance.Post, null);
+                foreach (RunProp p in dark.Props) Assert.That(p.Stance, Is.Not.EqualTo(PropStance.Post));
+            }
+
+            Assert.That(lamps, Is.GreaterThan(0));
+            Assert.That(furniture, Is.GreaterThan(0));
+        }
+
+        // REQ: everyday-objects.md#佈點 (Q-A31) — doorstep goods at lived-in houses; one machine beside an artisan's house.
+        [Test]
+        public void Homes_get_doorstep_goods_and_artisans_a_machine_beside_the_house()
+        {
+            int homes = 0, machines = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                (PlanetConfig planet, RunLayout layout, RunPopulace people) = Make(seed);
+                var lived = new HashSet<int>();
+                var artisans = new HashSet<int>();
+                foreach (RunResident r in people.Residents)
+                {
+                    lived.Add(r.Building);
+                    if (r.Role == NpcRole.Artisan) artisans.Add(r.Building);
+                }
+
+                RunProps props = PropPlanner.Generate(planet, layout, people, seed, All, null);
+                var machinesAt = new HashSet<int>();
+                foreach (RunProp p in props.Props)
+                {
+                    if (p.Site == PropSite.Home)
+                    {
+                        homes++;
+                        Assert.That(p.Stance, Is.EqualTo(PropStance.Floor));
+                        Assert.That(lived, Does.Contain(p.Building));
+                    }
+
+                    if (p.Stance != PropStance.Machine) continue;
+                    machines++;
+                    Assert.That(p.Site, Is.EqualTo(PropSite.Workshop));
+                    Assert.That(p.RadiusM, Is.EqualTo(PropPlanner.MachineRadiusM));
+                    Assert.That(artisans, Does.Contain(p.Building));
+                    Assert.That(machinesAt.Add(p.Building), Is.True, "one machine per building");
+
+                    // Out of a side wall: facing across the building, standing past its half width.
+                    RunBuilding b = layout.Buildings[p.Building];
+                    float3 across = math.normalize(math.cross(b.Direction, b.Facing));
+                    float3 offset = (p.Direction - b.Direction) * planet.Radius;
+                    Assert.That(math.abs(math.dot(p.Facing, across)), Is.GreaterThan(0.99f));
+                    Assert.That(math.abs(math.dot(offset, across)), Is.GreaterThan(0.5f * b.WidthM + p.RadiusM));
+                }
+
+                RunProps none = PropPlanner.Generate(planet, layout, people, seed, (site, stance) => stance != PropStance.Machine && site != PropSite.Home, null);
+                foreach (RunProp p in none.Props)
+                {
+                    Assert.That(p.Stance, Is.Not.EqualTo(PropStance.Machine));
+                    Assert.That(p.Site, Is.Not.EqualTo(PropSite.Home));
+                }
+            }
+
+            Assert.That(homes, Is.GreaterThan(0));
+            Assert.That(machines, Is.GreaterThan(0));
         }
 
         [Test]
@@ -176,7 +270,7 @@ namespace Cosmimera.WorldGen.Tests
             RunProps props = PropPlanner.Generate(planet, layout, people, 6, All, null);
             foreach (RunProp p in props.Props)
             {
-                Assert.That(props.IsBlocked(p.Settlement, p.Direction, 0f), Is.EqualTo(p.Stance == PropStance.Floor));
+                Assert.That(props.IsBlocked(p.Settlement, p.Direction, 0f), Is.EqualTo(RunProps.Blocks(p.Stance)));
                 Assert.That(props.IsBlocked(p.Settlement + 1, p.Direction, 0f), Is.False, "other settlements' props only");
             }
 
