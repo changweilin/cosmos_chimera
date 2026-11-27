@@ -98,28 +98,12 @@
 <section>
 <h2>路人 NPC / 自然生物</h2>
 <div class="cards">
-<article id="Q-A26">
-  <header><a class="id" href="#Q-A26">Q-A26</a><span class="tag">P3-18</span><span class="tag">npc-uma-looks.md 第 17、18 項</span></header>
-  <p><span class="label">問題</span>UMA 服裝的剪裁 slot（上衣 7 種剪裁、下身褲／裙）怎麼承載「時代」造成的形狀差異？程序化人形裡，時代不只加配件，還改剪裁本身：袖長（無袖／半袖／長袖，搬運工無袖、廢土右袖必長）、袖口寬（長袍 1.9、晨昏寬袖 2.6）、商貿泡袖、上衣鬆份 fit 1.07–1.2、下襬基準長度、褲管鬆緊（商貿與未來 1.08、其他 1.3）、靴高（0–0.5 腿長）、裙擺外張（工業 2、未來 1.2、其他 1.6、纏布 0.6），以及未來時代袖口與小腿的光帶。文件只定了「衣襬用 blendshape」（第 18 項）與「剪裁 slot＋時代附加 slot＋地區配件 slot」（第 17 項），沒定上述差異放在哪。容量是限制：每個 slot 都要帶與身體同名的 shape key，UMA 每個 key 存全頂點；若每族每性別做「剪裁 × 時代」49 件上衣＋褲裙，44 族建置產物估計 8 GB 以上（現在全部種族約 2.6 GB）。</p>
-  <p><span class="label">影響項目</span>forge <code>npc_outfit.py</code> 的剪裁 slot 清單；<code>NpcUmaRecipe.Upper</code>／<code>Lower</code> 的 slot id（目前是 <code>top_&lt;剪裁&gt;_&lt;時代&gt;</code>、<code>skirt_&lt;剪裁&gt;_&lt;時代&gt;</code>、<code>legs_&lt;時代&gt;</code>）；<code>tools/build-npc-races</code> 建置時間與容量。時代附加（骨珠、排扣、黃銅肩甲、胸前光板、圍巾與肩墊）與地區配件 slot 不受影響，已先做。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（建議 A：上衣 slot＝剪裁 × 袖長（約 15 件），鬆份與衣襬為 blendshape；泡袖、寬袖口、靴子、光帶歸時代附加或地區配件的獨立小 slot；褲分緊／鬆 2 件、裙依剪裁 3 件＋外張 blendshape）</p>
-</article>
 </div>
 </section>
 
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
-<article id="Q-V2">
-  <header><a class="id" href="#Q-V2">Q-V2</a><span class="tag">P1-14</span></header>
-  <p><span class="label">問題</span>體積霧目前只跟著規則層的<b>有效</b>天氣走（霧 ≥ 75 才生效，<code>weather.md#生效</code>）：低於門檻時畫面只有一層很淡的晴天空氣。規則層清晨本來就有「輻射霧」傾向（霧 +25），常停在 50～74 之間，畫面看不出來。<br>
-  A：<b>維持現狀</b>：畫面只顯示規則承認的霧，畫面與規則視野一致。<br>
-  B：<b>門檻下的霧畫成谷地薄霧</b>：霧值 50～74 時在低地鋪一層薄霧（純表現、不縮規則視野、不給潛行），清晨山谷常會起霧。代價：畫面看起來有霧但規則視野不變。<br>
-  C：<b>只在清晨（不看霧值）</b>加谷地薄霧，白天消散。</p>
-  <p><span class="label">影響項目</span>P1-14 清晨畫面；<code>FogMedium.FromWeather</code> 需讀未過門檻的霧值（<code>WeatherService</code> 目前只給有效值）。</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（照 A 實作中）</p>
-</article>
-
 </div>
 </section>
 
@@ -135,8 +119,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-A26':[R('split','時代對剪裁形狀的差異放在哪',['A 剪裁 × 袖長 slot＋鬆份／衣襬 blendshape＋泡袖／寬袖口／靴子／光帶獨立小 slot（約 15 上衣＋5 下身）','B 每個剪裁 × 時代各一件（49 上衣＋約 28 下身，建置產物約 8 GB 以上）','C 剪裁 slot 不分時代，時代只改附加 slot（袖長與褲裙形狀全族統一，程序化的時代差異縮小）'])],
-  'Q-V2':[R('way','門檻下的霧',['A 維持現狀，只畫有效霧','B 霧值 50～74 畫谷地薄霧（純表現）','C 只在清晨加谷地薄霧'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

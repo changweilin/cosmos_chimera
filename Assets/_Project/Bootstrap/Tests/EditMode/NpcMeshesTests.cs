@@ -466,7 +466,9 @@ namespace Cosmimera.Bootstrap.Tests
             for (ulong seed = 1; seed <= Count; seed++)
             {
                 NpcSpec plain = Spec(NpcRace.Human, NpcRole.None, ArchEra.Primal, seed: seed);
-                NpcSpec family = WithHeritage(plain, NpcHeritage.Pure.WithCulture(ArchRegion.Crystal, ArchEra.Future, 0.6f), seed);
+                // Upper, lower and head each take the family era with p = share: at 0.6 about 94 % of residents show at
+                // least one future garment, so "not everyone" hung on the seed set. 0.3 puts it near two thirds.
+                NpcSpec family = WithHeritage(plain, NpcHeritage.Pure.WithCulture(ArchRegion.Crystal, ArchEra.Future, 0.3f), seed);
                 // A carried object may be an anachronism (everyday-objects.md#時代錯置: a rune console in a primal
                 // village); this test is about garments, so those residents only count for the family side.
                 bool carriesLight = false;
