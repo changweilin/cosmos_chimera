@@ -98,6 +98,19 @@
 <section>
 <h2>路人 NPC / 自然生物</h2>
 <div class="cards">
+<article id="Q-A32">
+  <header><a class="id" href="#Q-A32">Q-A32</a><span class="tag">P3-18</span><span class="tag">ADR-0015</span></header>
+  <p><span class="label">問題</span>UMA 路人的<b>執行期配方接線</b>（<code>npc-uma-looks.md</code> 各節〈未做〉：髮／鬍／獸頭 key 權重、<code>SpringBones</code> 與 <code>PlanetFrame</code> 重力、剛性部件掛骨）目前只存在於截圖工具 <code>NpcUmaCapture</code>（Editor 專用，以 <code>AssetDatabase</code> 載配方，每人跑一次布料推離與藏皮膚三角形）。搬進遊戲有兩點要先定：<br>
+  <b>① 啟用方式</b>（〈替換門檻〉第 3 項並排目視尚未通過）：<br>
+  A：<b>接進 <code>PopulaceView</code>，以開發開關切換，預設仍為程序化人形</b>；開關打開即可在聚落實景看 UMA 路人，順便完成門檻 ③ 的實景對照。門檻通過後才改預設並移除程序化人體。<br>
+  B：先不接進遊戲，等門檻 ③ 在截圖台通過後一次替換。<br>
+  <b>② 距離與效能</b>（目前 140 m 內全部繪製；每個 UMA 路人是一組蒙皮網格＋50–100 個 shape key＋骨鏈；46 族種族資產約 2.6 GB，服裝另計）：<br>
+  A：<b>全距離都用 UMA</b>，人數多時靠 UMA 自身的網格合併；Steam Deck 不夠再降繪製距離。<br>
+  B：<b>近處 UMA、遠處（暫定 40 m 外）不畫 shape key 與骨鏈</b>（同一個 UMA 身體凍結成靜態網格），不回到程序化人形（ADR-0015 不保留舊人形作低模）。<br>
+  C：近處 UMA、遠處改用程序化人形（需修訂 ADR-0015 第 6 點）。</p>
+  <p><span class="label">影響項目</span>P3-18 執行期接線、〈替換門檻〉③、Steam Deck 幀率與記憶體；執行期載配方改用 UMA 自己的 <code>UMAAssetIndexer</code>（不另引套件）。</p>
+  <p><span class="label">暫定</span><span class="none">無</span></p>
+</article>
 </div>
 </section>
 
@@ -119,6 +132,8 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-A32':[R('enable','① 啟用方式',['A 接進 PopulaceView，開發開關，預設程序化','B 等截圖台門檻 ③ 通過後一次替換']),
+           R('far','② 距離與效能',['A 全距離 UMA','B 近處 UMA、40 m 外凍結成靜態網格','C 遠處改回程序化人形（修訂 ADR-0015）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
