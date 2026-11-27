@@ -187,7 +187,9 @@ namespace Cosmimera.Combat
             int hpBefore = c.Hp;
             int dealt = amount < hpBefore ? amount : hpBefore;
             c.SyncHpExternal(hpBefore - dealt, c.MaxHp);
-            if (c.IsFainted)
+            // Only the hit that takes it to 0: a selection already at 0 (fainted out of band, not yet settled) was
+            // reported once, and TeamState.Faint rejects a second report.
+            if (hpBefore > 0 && c.IsFainted)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, selId, 0, 0));
                 if (_playerMasterMode)
