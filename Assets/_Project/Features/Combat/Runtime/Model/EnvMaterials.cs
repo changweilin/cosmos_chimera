@@ -404,6 +404,8 @@ namespace Cosmimera.Combat
                 case "tower": return BuildingMaterial.Tower;
                 case "pillar": return BuildingMaterial.Pillar;
                 case "ruin_wall": return BuildingMaterial.RuinWall;
+                case "factory_early": return BuildingMaterial.FactoryEarly;
+                case "factory": return BuildingMaterial.Factory;
                 default:
                     Contract.Requires(false, "unknown building kind " + s);
                     return default;
@@ -494,7 +496,7 @@ namespace Cosmimera.Combat
 
         /// <summary>Number of <see cref="BuildingMaterial"/> values.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int BuildingMaterialCount = 6;
+        public const int BuildingMaterialCount = 8;
 
         /// <summary>Burn loss per second, flammable = slow, as per-mille of max HP.</summary>
         /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
@@ -571,5 +573,9 @@ namespace Cosmimera.Combat
         Tower = 3,
         Pillar = 4,
         RuinWall = 5,
+        /// <summary>Factory of a pre-industrial era (Primal–Mercantile): workshop, mill, foundry.</summary>
+        FactoryEarly = 6,
+        /// <summary>Factory of an industrial or later era (and a ruined one).</summary>
+        Factory = 7,
     }
 }

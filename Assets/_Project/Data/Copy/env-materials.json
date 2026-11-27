@@ -500,6 +500,52 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "kind": "factory_early",
+      "composition": [
+        {
+          "substance": "wood",
+          "weight": 2
+        },
+        {
+          "substance": "stone",
+          "weight": 2
+        },
+        {
+          "substance": "metal",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "kind": "factory",
+      "composition": [
+        {
+          "substance": "metal",
+          "weight": 8
+        },
+        {
+          "substance": "stone",
+          "weight": 4
+        },
+        {
+          "substance": "wire",
+          "weight": 3
+        },
+        {
+          "substance": "glass",
+          "weight": 2
+        },
+        {
+          "substance": "chip",
+          "weight": 2
+        },
+        {
+          "substance": "bulb",
+          "weight": 1
+        }
+      ]
     }
   ],
   "ground_materials": {

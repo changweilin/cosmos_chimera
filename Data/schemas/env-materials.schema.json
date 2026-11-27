@@ -15,7 +15,7 @@
     "reactions": { "$ref": "#/$defs/reactions" },
     "drops": { "$ref": "#/$defs/drops" },
     "buildings": {
-      "description": "Composition per building kind. ruin_wall = buildings of a Ruins settlement (any BuildingKind).",
+      "description": "Composition per building kind. ruin_wall = buildings of a Ruins settlement (any BuildingKind) except a factory; factory_early = Primal–Mercantile factory, factory = Industrial-or-later or ruined factory.",
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/building" }
@@ -135,7 +135,7 @@
       "additionalProperties": false,
       "required": ["kind", "composition"],
       "properties": {
-        "kind": { "enum": ["tent", "house", "hall", "tower", "pillar", "ruin_wall"] },
+        "kind": { "enum": ["tent", "house", "hall", "tower", "pillar", "ruin_wall", "factory_early", "factory"] },
         "composition": {
           "type": "array",
           "minItems": 1,
