@@ -271,6 +271,96 @@ namespace Cosmimera.Bootstrap.Demo
 
                         break;
                     }
+                    case ArchRegion.Ocean:
+                    {
+                        // A decorator crab's garden: anemones planted on the shell, each a squat column ringed with
+                        // tentacles, and a yellow sponge with its pores.
+                        for (int k = 0; k < 3; k++)
+                        {
+                            float3 foot = cp.At(side * (0.5f - 0.35f * k), 0.5f - 0.3f * k, 0f);
+                            float3 n = math.normalizesafe(foot - cp.C);
+                            float3 u = math.normalizesafe(math.cross(n, new float3(0f, 1f, 0f)), new float3(1f, 0f, 0f)), v = math.cross(n, u);
+                            Color body = k == 1 ? Hex(0xE07A3A) : Hex(0xE86A8A);
+                            float3 top = foot + n * 0.016f * h;
+                            b.Tube(foot, top, 0.009f * h, 0.011f * h, Shade(body, 0.85f), body, 6);
+                            for (int t = 0; t < 8; t++)
+                            {
+                                float a = t * math.PI / 4f;
+                                float3 dir = u * math.cos(a) + v * math.sin(a);
+                                b.Tube(top, top + dir * 0.012f * h + n * 0.01f * h, 0.0025f * h, 0.0008f * h, body, Shade(body, 1.2f), 3);
+                            }
+                        }
+
+                        float3 sp = cp.At(-side * 0.45f, -0.1f, 0f);
+                        float3 sn = math.normalizesafe(sp - cp.C);
+                        float3 su = math.normalizesafe(math.cross(sn, new float3(0f, 1f, 0f)), new float3(1f, 0f, 0f)), sv = math.cross(sn, su);
+                        b.Ellipsoid(sp, su * 0.02f * h, sv * 0.016f * h, sn * 0.014f * h, Hex(0xE0C040), 6, 3);
+                        for (int p = 0; p < 4; p++)
+                        {
+                            Disc(b, sp + sn * 0.013f * h + su * ((p - 1.5f) * 0.007f * h) + sv * ((p & 1) * 0.005f * h), sn, 0.0025f * h, 0.002f * h, Hex(0x7A6020), 5);
+                        }
+
+                        break;
+                    }
+                    case ArchRegion.Gale:
+                    {
+                        // Painted in white clay: two chevrons of dots down the shell, and a red-ochre band along the top.
+                        for (int row = 0; row < 2; row++)
+                        {
+                            for (int k = -3; k <= 3; k++)
+                            {
+                                float3 at = cp.At(k * 0.13f, 0.4f - row * 0.35f - math.abs(k) * 0.08f, 0.002f * h);
+                                Disc(b, at, math.normalizesafe(at - cp.C), 0.0055f * h, 0.002f * h, Hex(0xF0ECE0), 6);
+                            }
+                        }
+
+                        // Two halves, so the three-piece chords of each stay near the dome instead of sinking into it.
+                        ShellLine(b, cp, -0.8f, 0.5f, 0f, 0.55f, 0.006f * h, Hex(0xA04A2A), 0.004f * h);
+                        ShellLine(b, cp, 0f, 0.55f, 0.8f, 0.5f, 0.006f * h, Hex(0xA04A2A), 0.004f * h);
+                        break;
+                    }
+                    case ArchRegion.Radiant:
+                    {
+                        // A marigold garland draped rim to rim across the shell, orange and gold heads, a red tassel at
+                        // each end.
+                        for (int i = 0; i <= 14; i++)
+                        {
+                            float t = i / 14f, x = 2f * t - 1f;
+                            float3 at = cp.At(0.88f * x, 0.35f - 0.45f * (1f - x * x), 0.01f * h);
+                            b.Ball(at, new float3(0.011f * h), (i & 1) == 0 ? Hex(0xF08A20) : Hex(0xF0B830), 6, 3);
+                        }
+
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 end = cp.At(0.88f * s, 0.35f, 0.01f * h);
+                            b.Tube(end, end - new float3(0f, 0.035f * h, 0f), 0.004f * h, 0.002f * h, Hex(0xC8302A), Hex(0xC8302A), 5);
+                        }
+
+                        break;
+                    }
+                    case ArchRegion.Metropolis:
+                    {
+                        // An alloy patch bolted over an old crack: a riveted plate with a stamped barcode and a status light.
+                        Color alloy = Hex(0x8A9098);
+                        float3 at = cp.At(side * 0.3f, 0.1f, 0.002f * h);
+                        float3 n = math.normalizesafe(at - cp.C);
+                        float3 u = math.normalizesafe(math.cross(n, new float3(0f, 1f, 0f)), new float3(1f, 0f, 0f)), v = math.cross(n, u);
+                        b.Ellipsoid(at, u * 0.03f * h, v * 0.022f * h, n * 0.003f * h, alloy, 8, 3);
+                        for (int k = 0; k < 6; k++)
+                        {
+                            float a = k * math.PI / 3f;
+                            Rivet(b, at + (u * math.cos(a) * 0.025f + v * math.sin(a) * 0.018f) * h + n * 0.003f * h, h, alloy);
+                        }
+
+                        for (int k = 0; k < 7; k++)
+                        {
+                            float3 bar = at + u * ((k - 3) * 0.004f * h) + n * 0.004f * h;
+                            b.Slab(bar - v * 0.006f * h, bar + v * 0.006f * h, k % 3 == 0 ? 0.0025f * h : 0.0012f * h, 0.001f * h, Hex(0x1E2026));
+                        }
+
+                        glow.Ball(at + (u * 0.02f + v * 0.012f) * h + n * 0.005f * h, new float3(0.003f * h), Hex(RegionGlow[(int)ArchRegion.Metropolis]), 4, 2);
+                        break;
+                    }
                 }
             }
 

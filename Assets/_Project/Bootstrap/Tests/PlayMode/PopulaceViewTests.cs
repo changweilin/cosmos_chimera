@@ -211,6 +211,23 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             rows.Add(("regions", byRegion));
+
+            // Region trappings of the races that wear no regional garment, on the four planets added last: two seeds each,
+            // so the seven-in-ten draw shows at least one per region.
+            foreach (NpcRace race in new[] { NpcRace.Skeleton, NpcRace.Crabfolk, NpcRace.Automaton })
+            {
+                var trappings = new List<NpcSpec>();
+                foreach (ArchRegion region in new[] { ArchRegion.Ocean, ArchRegion.Gale, ArchRegion.Radiant, ArchRegion.Metropolis })
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        trappings.Add(new NpcSpec(race, NpcRole.None, (NpcSex)(i & 1), 0.4f, 0.85f, 0f, 0f, region, ArchEra.Mercantile,
+                            region, ArchEra.Mercantile, 0f, (ulong)(320 + 2 * (int)region + i)));
+                    }
+                }
+
+                rows.Add(("trappings-" + race, trappings));
+            }
             for (int half = 0; half < 2; half++)
             {
                 var roles = new List<NpcSpec>();

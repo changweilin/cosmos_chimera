@@ -1118,9 +1118,109 @@ namespace Cosmimera.Bootstrap.Demo
                         Ride(b, glow, RideFree);
                         break;
                     }
-                    default:
+                    case ArchRegion.Ocean:
                     {
-                        // Twilight: a paper lantern on a cord from the hip, with its cap, ribs, rim bands and a tassel.
+                        // Barnacles crusted on both shins up to the tide line, each with its dark mouth, and a starfish
+                        // clinging to the chest plating.
+                        Color crust = Hex(0xD8D0C0), mouth = Hex(0x3A3632);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
+                            b.Leg = s;
+                            for (int k = 0; k < 6; k++)
+                            {
+                                float a = k * 2.3f + s;
+                                var radial = new float3(math.cos(a), 0f, math.sin(a));
+                                float3 at = math.lerp(knee, ankle, 0.5f + 0.08f * k) + radial * r.CalfR * 1.35f;
+                                Bump(b, at, radial, 0.007f * h, crust);
+                                b.Ball(at + radial * 0.007f * h, new float3(0.0025f * h), mouth, 4, 2);
+                            }
+                        }
+
+                        b.Leg = 0;
+                        Ride(b, glow, RideBody);
+                        Starfish(b, OnTorso(chassis, r, side * r.TrunkX * 0.35f, 0.6f, true, 0.004f * h), new float3(0f, 0f, 1f), 0.035f * h, Hex(0xE0703A));
+                        Ride(b, glow, RideFree);
+                        break;
+                    }
+                    case ArchRegion.Gale:
+                    {
+                        // Sand cloth wound round both knees to keep grit out of the joints, two cord bindings over it and
+                        // the loose end flapping outward.
+                        Color cloth = Hex(0xC8A070), cord = Hex(0x5A3A22);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 hip = s < 0 ? r.HipL : r.HipR, knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
+                            b.Leg = s;
+                            float3 a0 = math.lerp(knee, hip, 0.18f), a1 = math.lerp(knee, ankle, 0.22f);
+                            float rad = 0.7f * (r.ThighR + r.CalfR);
+                            b.Tube(a0, a1, r.ThighR * 1.35f, r.CalfR * 1.45f, cloth, Shade(cloth, 0.88f), 8);
+                            b.Hoop(math.lerp(a0, a1, 0.25f), rad * 1.03f, 0.002f * h, cord);
+                            b.Hoop(math.lerp(a0, a1, 0.75f), rad * 1.03f, 0.002f * h, cord);
+                            float3 end = knee + new float3(s * rad, 0f, 0f);
+                            b.Panel(end, end + new float3(s * 0.04f * h, -0.02f * h, -0.015f * h), end + new float3(s * 0.035f * h, -0.035f * h, 0.005f * h), cloth);
+                        }
+
+                        b.Leg = 0;
+                        break;
+                    }
+                    case ArchRegion.Radiant:
+                    {
+                        // Two solar wings on a short mast at the upper back: a pale frame, dark cells behind it ruled into a
+                        // grid, each wing on its own strut.
+                        Ride(b, glow, RideBody);
+                        Color frame = Hex(0xC8CCD0), cell = Hex(0x1E3A6A);
+                        float3 mast = OnTorso(chassis, r, 0f, 0.85f, false, 0.01f * h);
+                        float3 top = mast + new float3(0f, 0.06f * h, -0.02f * h);
+                        b.Tube(mast, top, 0.005f * h, 0.004f * h, Hex(0x8A9098), Hex(0x8A9098), 5);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 cx = top + new float3(s * 0.065f * h, -0.01f * h, -0.006f * h);
+                            b.Tube(top, cx, 0.003f * h, 0.003f * h, Hex(0x8A9098), Hex(0x8A9098), 4);
+                            // The wing leans back with the mast: bottom edge at cx - 0.04 h, top edge 0.01 h further behind.
+                            b.Slab(cx - new float3(0f, 0.04f * h, 0f), cx + new float3(0f, 0.04f * h, -0.01f * h), 0.1f * h, 0.006f * h, frame);
+                            b.Slab(cx + new float3(0f, -0.036f * h, -0.0035f * h), cx + new float3(0f, 0.036f * h, -0.0135f * h), 0.092f * h, 0.003f * h, cell);
+                            for (int k = 1; k <= 3; k++)
+                            {
+                                float x = (k - 2) * 0.023f * h;
+                                b.Slab(cx + new float3(x, -0.036f * h, -0.0052f * h), cx + new float3(x, 0.036f * h, -0.0152f * h), 0.0015f * h, 0.001f * h, frame);
+                            }
+
+                            // Slab lying along X takes its width along Z and its depth along Y.
+                            b.Slab(cx + new float3(-0.046f * h, 0f, -0.0102f * h), cx + new float3(0.046f * h, 0f, -0.0102f * h), 0.001f * h, 0.0015f * h, frame);
+                        }
+
+                        Ride(b, glow, RideFree);
+                        break;
+                    }
+                    case ArchRegion.Metropolis:
+                    {
+                        // Neon piping down both sides of the chest plating in a dark channel, and a serial plate on the back
+                        // with a barcode stamped on it.
+                        Ride(b, glow, RideBody);
+                        Color neon = Hex(RegionGlow[(int)ArchRegion.Metropolis]);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float x = s * r.TrunkX * 0.6f;
+                            TorsoLine(b, chassis, r, x, 0.95f, x, 0.1f, true, 0.011f * h, Hex(0x1E2026), 0.0005f * h);
+                            TorsoLine(glow, chassis, r, x, 0.95f, x, 0.1f, true, 0.006f * h, neon, 0.002f * h);
+                        }
+
+                        float3 serial = OnTorso(chassis, r, -side * r.TrunkX * 0.3f, 0.6f, false, 0.004f * h);
+                        Plate(b, serial, 0.05f * h, 0.028f * h, h, Hex(0xD8DCE0), false);
+                        for (int k = 0; k < 8; k++)
+                        {
+                            float x = (k - 3.5f) * 0.0045f * h;
+                            b.Slab(serial + new float3(x, -0.008f * h, -0.0075f * h), serial + new float3(x, 0.008f * h, -0.0075f * h),
+                                k % 3 == 0 ? 0.0025f * h : 0.0013f * h, 0.001f * h, Hex(0x1E2026));
+                        }
+
+                        Ride(b, glow, RideFree);
+                        break;
+                    }
+                    case ArchRegion.Twilight:
+                    {
+                        // A paper lantern on a cord from the hip, with its cap, ribs, rim bands and a tassel.
                         float3 hip = side < 0 ? r.HipL : r.HipR;
                         float3 hook = hip + new float3(side * r.TrunkX * 0.4f, 0f, r.TrunkZ * 0.6f);
                         float3 lamp = hook - new float3(0f, 0.11f * h, 0f);

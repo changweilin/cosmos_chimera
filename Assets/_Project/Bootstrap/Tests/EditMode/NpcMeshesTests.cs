@@ -157,6 +157,26 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // Skeleton, crabfolk and automaton draw region trappings of their own instead of the regional garment; each
+        // region's set (seven in ten draw one) must stay inside the envelope, smallest child to tallest giant.
+        [Test]
+        public void Region_trappings_of_bone_shell_and_machine_races_keep_the_mesh_contracts()
+        {
+            foreach (NpcRace race in new[] { NpcRace.Skeleton, NpcRace.Crabfolk, NpcRace.Automaton })
+            {
+                foreach (ArchRegion region in Enum.GetValues(typeof(ArchRegion)))
+                {
+                    for (ulong seed = 0; seed < 6; seed++)
+                    {
+                        float corner = seed == 0 ? 3.46f : seed == 1 ? -3.46f : 0f;
+                        NpcSpec spec = Spec(race, NpcRole.None, Eras[(int)(seed + (ulong)region) % Eras.Length], region, (NpcSex)(seed & 1),
+                            stature: corner, bulk: corner, seed: 700 + seed * 31 + (ulong)region);
+                        AssertContracts(Build(spec), spec);
+                    }
+                }
+            }
+        }
+
         [Test]
         public void The_same_spec_builds_the_same_mesh_and_a_new_seed_a_different_one()
         {

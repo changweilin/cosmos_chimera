@@ -297,6 +297,24 @@ namespace Cosmimera.Bootstrap.Demo
             b.Ball(at + n * 0.15f * size, new float3(0.3f * size), Hex(0xE8B020), 8, 5);
         }
 
+        // A five-armed starfish lying on a surface that faces `n`: tapering arms curled down onto it from a raised centre,
+        // a pale knob on each arm so the shape reads as an animal and not a painted star.
+        private static void Starfish(Fig b, float3 at, float3 n, float size, Color tone)
+        {
+            n = math.normalizesafe(n, new float3(0f, 0f, 1f));
+            float3 u = math.normalizesafe(math.cross(n, new float3(0.2f, 1f, 0.1f)), new float3(1f, 0f, 0f));
+            float3 v = math.cross(n, u);
+            for (int k = 0; k < 5; k++)
+            {
+                float a = k * math.PI * 0.4f + 0.3f;
+                float3 dir = u * math.cos(a) + v * math.sin(a);
+                b.Tube(at, at + dir * size - n * 0.15f * size, 0.3f * size, 0.06f * size, tone, Shade(tone, 1.1f), 4);
+                Bump(b, at + dir * 0.5f * size + n * 0.12f * size, n, 0.06f * size, Shade(tone, 1.25f));
+            }
+
+            b.Ellipsoid(at, u * 0.3f * size, v * 0.3f * size, n * 0.15f * size, tone, 6, 3);
+        }
+
         // The draped loop of a necklace from one side of the neck round the collarbones to the other.
         private static float3 Necklace(in Rig r, float t)
         {
@@ -459,6 +477,110 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 hp = r.Hip + new float3(-side * 0.62f * w, 0.07f * h, -0.15f * d);
                         Shard(b, glow, hp, hp + new float3(-side * 0.04f * h, 0.05f * h, -0.01f * h), 0.01f * h, tone);
                         Shard(b, glow, hp + new float3(0f, 0f, 0.01f * h), hp + new float3(-side * 0.01f * h, 0.04f * h, 0.03f * h), 0.007f * h, tone);
+                        break;
+                    }
+                    case ArchRegion.Ocean:
+                    {
+                        // Barnacles crusted on both shins up to where the tide reached, each with its dark mouth so it
+                        // reads as a shell, not a fleck; a branch of red coral grown from one hip bone.
+                        Color crust = Hex(0xD8D0C0), mouth = Hex(0x3A3632);
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
+                            b.Leg = s;
+                            for (int k = 0; k < 5; k++)
+                            {
+                                float a = k * 2.3f + s;
+                                var radial = new float3(math.cos(a), 0f, math.abs(math.sin(a)) + 0.3f);
+                                radial = math.normalizesafe(radial);
+                                float3 at = math.lerp(knee, ankle, 0.45f + 0.1f * k) + radial * 0.011f * h;
+                                Bump(b, at, radial, 0.006f * h, crust);
+                                b.Ball(at + radial * 0.006f * h, new float3(0.0022f * h), mouth, 4, 2);
+                            }
+                        }
+
+                        b.Leg = 0;
+                        Color coral = Hex(0xE05A4A);
+                        float3 root = (side < 0 ? r.HipL : r.HipR) + new float3(side * 0.02f * h, 0.05f * h, 0f);
+                        float3 crown = root + new float3(side * 0.03f * h, 0.08f * h, 0.01f * h);
+                        b.Tube(root, crown, 0.005f * h, 0.0025f * h, coral, Shade(coral, 1.1f), 5);
+                        for (int k = 0; k < 3; k++)
+                        {
+                            float3 fork = math.lerp(root, crown, 0.35f + 0.25f * k);
+                            float lean = (k & 1) == 0 ? 1f : -0.6f;
+                            float3 twig = fork + new float3(side * (0.015f + 0.005f * k) * lean * h, 0.03f * h, (k - 1) * 0.008f * h);
+                            b.Tube(fork, twig, 0.003f * h, 0.0015f * h, coral, Shade(coral, 1.1f), 4);
+                        }
+
+                        break;
+                    }
+                    case ArchRegion.Gale:
+                    {
+                        // A girdle of shell disc beads slung on the pelvis, white with a red-ochre bead every fourth, and
+                        // two short strands hanging at the front.
+                        float3 g = r.Hip + new float3(0f, 0.035f * h, -0.15f * d);
+                        float rx = 0.78f * w, rz = 0.72f * d + 0.01f * h;
+                        Color cord = Hex(0x5A3A22), white = Hex(0xF0E8D8), ochre = Hex(0xA04A2A);
+                        b.Hoop(g, rx, 0.0018f * h, cord, rz);
+                        for (int i = 0; i < 14; i++)
+                        {
+                            float a = math.PI * (0.1f + 0.8f * i / 13f);
+                            var radial = new float3(math.cos(a) * rx, 0f, math.sin(a) * rz);
+                            float3 tangent = math.normalizesafe(new float3(-math.sin(a) * rx, 0f, math.cos(a) * rz));
+                            Disc(b, g + radial, tangent, 0.0055f * h, 0.004f * h, i % 4 == 0 ? ochre : white, 6);
+                        }
+
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            float3 top = g + new float3(s * 0.3f * rx, 0f, rz * 0.95f);
+                            for (int k = 1; k <= 4; k++)
+                            {
+                                Disc(b, top - new float3(0f, 0.012f * h * k, 0f), new float3(0f, 1f, 0f), 0.0045f * h, 0.004f * h, k == 4 ? ochre : white, 6);
+                            }
+                        }
+
+                        break;
+                    }
+                    case ArchRegion.Radiant:
+                    {
+                        // A marigold garland over one shoulder, across the ribs to the other hip, the heads threaded close in
+                        // orange and gold, a red tassel at its low end.
+                        float3 from = shoulder + new float3(0f, 0.012f * h, 0f);
+                        float3 to = (side < 0 ? r.HipR : r.HipL) + new float3(0f, 0.04f * h, 0.3f * d);
+                        float y = RibY(r, 3);
+                        var mid = new float3(0f, y, CageZ(r, y) + 1.05f * d);
+                        for (int i = 0; i <= 13; i++)
+                        {
+                            float3 at = Fig.Bezier(from, mid, to, i / 13f);
+                            b.Ball(at, new float3(0.011f * h), (i & 1) == 0 ? Hex(0xF08A20) : Hex(0xF0B830), 6, 3);
+                        }
+
+                        b.Tube(to, to - new float3(0f, 0.04f * h, 0f), 0.004f * h, 0.002f * h, Hex(0xC8302A), Hex(0xC8302A), 5);
+                        break;
+                    }
+                    case ArchRegion.Metropolis:
+                    {
+                        // A data cable threaded in and out of the ribs down one side, a moulded plug on its end and a status
+                        // light on the plug: the city's one lit thing on a skeleton.
+                        Color cable = Hex(0x2A2E36), shell = Hex(0xD8DCE0);
+                        float3 prev = shoulder + new float3(-side * 0.01f * h, -0.01f * h, 0.3f * d);
+                        for (int i = 0; i < 6; i++)
+                        {
+                            float3 at = RibFront(r, i, side) + new float3(side * 0.03f * h * (1 - (i & 1)), 0f, ((i & 1) == 0 ? 0.008f : -0.012f) * h);
+                            b.Tube(prev, at, 0.0028f * h, 0.0028f * h, cable, cable, 5);
+                            prev = at;
+                        }
+
+                        float3 plug = prev + new float3(side * 0.01f * h, -0.03f * h, 0.004f * h);
+                        b.Tube(prev, plug, 0.0028f * h, 0.0028f * h, cable, cable, 5);
+                        b.Tube(plug, plug - new float3(0f, 0.022f * h, 0f), 0.006f * h, 0.005f * h, shell, Shade(shell, 0.85f), 6);
+                        for (int k = -1; k <= 1; k += 2)
+                        {
+                            float3 pin = plug - new float3(k * 0.002f * h, 0.022f * h, 0f);
+                            b.Slab(pin, pin - new float3(0f, 0.006f * h, 0f), 0.0015f * h, 0.001f * h, Hex(0xC8A040));
+                        }
+
+                        glow.Ball(plug + new float3(0f, -0.008f * h, 0.006f * h), new float3(0.0025f * h), Hex(RegionGlow[(int)ArchRegion.Metropolis]), 4, 2);
                         break;
                     }
                 }
@@ -678,6 +800,76 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Lock(a0, (a0 + a2) * 0.5f, a2, c, 0.05f * hr, 0.03f * hr, wax, wax, 4, 5, 0.8f);
                         }
 
+                        break;
+                    }
+                    case ArchRegion.Ocean:
+                    {
+                        // A starfish clinging to the side of the cranium.
+                        float3 at = SkullAt(c, hr, f, side * 0.55f, 0.4f, true, 0.04f);
+                        Starfish(b, at, at - c, 0.32f * hr, Hex(0xE0703A));
+                        break;
+                    }
+                    case ArchRegion.Gale:
+                    {
+                        // A thong round the crown and an ostrich plume standing in it at the back, its tip bent downwind.
+                        float y = 0.55f * f.SkullH;
+                        float ring = math.sqrt(1f - 0.55f * 0.55f);
+                        b.Hoop(c + new float3(0f, y, 0f) * hr, 0.95f * f.SkullW * ring * hr, 0.03f * hr, Hex(0x6A4A2A), 0.99f * f.SkullD * ring * hr);
+                        float3 foot = c + new float3(side * 0.35f * f.SkullW, y, -0.85f * f.SkullD * ring) * hr;
+                        float3 p1 = foot + new float3(side * 0.05f, 0.7f, -0.1f) * hr, p2 = foot + new float3(side * 0.55f, 1.15f, -0.25f) * hr;
+                        Color plume = Hex(0xF0ECE4), dark = Hex(0x3A3430);
+                        float3 prev = foot;
+                        for (int i = 1; i <= 8; i++)
+                        {
+                            float t = i / 8f;
+                            float3 at = Fig.Bezier(foot, p1, p2, t);
+                            b.Tube(prev, at, 0.012f * hr, 0.008f * hr, plume, plume, 3);
+                            float3 along = math.normalizesafe(at - prev);
+                            float3 across = math.normalizesafe(math.cross(along, new float3(0f, 0f, 1f)), new float3(1f, 0f, 0f));
+                            float len = (0.18f + 0.1f * math.sin(t * math.PI)) * hr;
+                            Color tone = i >= 7 ? dark : plume;
+                            b.Panel(prev, at, at + across * len - along * 0.05f * hr, tone);
+                            b.Panel(prev, at, at - across * len - along * 0.05f * hr, Shade(tone, 0.92f));
+                            prev = at;
+                        }
+
+                        break;
+                    }
+                    case ArchRegion.Radiant:
+                    {
+                        // A gilt sun disc behind the skull on a rod from the back of the cranium: a ring, twelve rays of two
+                        // lengths. Gilt, not lit: a glowing ring behind a head reads as an angel's halo.
+                        Color gilt = Hex(0xD8A838);
+                        float3 o = c + new float3(0f, 0.15f, -1.15f * f.SkullD) * hr;
+                        float rad = 1.2f * f.SkullW * hr;
+                        for (int k = 0; k < 16; k++)
+                        {
+                            float a0 = k * math.PI / 8f, a1 = (k + 1) * math.PI / 8f;
+                            b.Tube(o + new float3(math.cos(a0), math.sin(a0), 0f) * rad, o + new float3(math.cos(a1), math.sin(a1), 0f) * rad,
+                                0.05f * hr, 0.05f * hr, gilt, Shade(gilt, 0.85f), 4);
+                        }
+
+                        for (int k = 0; k < 12; k++)
+                        {
+                            float a = k * math.PI / 6f + math.PI / 12f;
+                            var dir = new float3(math.cos(a), math.sin(a), 0f);
+                            b.Tube(o + dir * rad * 1.04f, o + dir * rad * ((k & 1) == 0 ? 1.45f : 1.28f), 0.06f * hr, 0.01f * hr, gilt, Shade(gilt, 1.15f), 4);
+                        }
+
+                        b.Tube(SkullAt(c, hr, f, 0f, 0.15f, false, 0f), o, 0.04f * hr, 0.04f * hr, Shade(gilt, 0.8f), Shade(gilt, 0.8f), 4);
+                        break;
+                    }
+                    case ArchRegion.Metropolis:
+                    {
+                        // An earpiece in the ear hole with a microphone boom to the jaw, a status light on the cup: the same
+                        // piece a living townsperson wears.
+                        Color dark = Hex(0x2A2E36);
+                        float3 cup = c + new float3(side * 0.95f * f.SkullW, -0.05f, 0.05f) * hr;
+                        b.Ball(cup, new float3(0.12f, 0.2f, 0.18f) * hr, dark, 8, 5);
+                        float3 mic = c + new float3(side * 0.42f, -0.62f, 0.75f * f.SkullD) * hr;
+                        b.Tube(cup + new float3(0f, -0.08f, 0.08f) * hr, mic, 0.025f * hr, 0.02f * hr, dark, dark, 4);
+                        b.Ball(mic, new float3(0.05f) * hr, Shade(dark, 1.2f), 6, 3);
+                        glow.Ball(cup + new float3(side * 0.12f, 0.06f, 0f) * hr, new float3(0.03f) * hr, Hex(RegionGlow[(int)ArchRegion.Metropolis]), 4, 2);
                         break;
                     }
                 }
