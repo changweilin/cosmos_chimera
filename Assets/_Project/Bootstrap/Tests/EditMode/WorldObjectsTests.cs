@@ -71,8 +71,9 @@ namespace Cosmimera.Bootstrap.Tests
             var plan = new RunPlan(7, "verdant_planet", null, regions, 0, 1, new[] { 0, 1 }, new RunSpawn[0],
                 new RunQuestStep[0], VillageAt);
             var field = FieldSpecimen.Generate(Planet, layout, plan, plan.PlanetTypeId, 7, d => 1f, d => true, d => false);
-            // Version 4 only added landform wildlife (terrainAt); without it the v3 replay holds.
-            Assert.That(FieldSpecimen.GeneratorVersion, Is.EqualTo(4));
+            // Version 4 only added landform wildlife (terrainAt), version 5 only the newer planets' own traditions; on a
+            // verdant planet without terrainAt the v3 replay holds.
+            Assert.That(FieldSpecimen.GeneratorVersion, Is.EqualTo(5));
             var snapshot = File.ReadAllLines(Path.Combine(Application.dataPath, "_Project/Bootstrap/Tests/Snapshots/field-culture-v3.txt"));
             Assert.That(field.ConvertAll(s => $"{s.Style},{s.Duty},{s.Age},{s.Damage}"), Is.EqualTo(snapshot));
             Assert.That(FieldSpecimen.Generate(Planet, layout, plan, plan.PlanetTypeId, 7, d => 1f, d => false, d => false), Is.Empty);

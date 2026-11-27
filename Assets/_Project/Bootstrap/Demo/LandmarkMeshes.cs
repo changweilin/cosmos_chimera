@@ -146,7 +146,8 @@ namespace Cosmimera.Bootstrap.Demo
                 : roll < 55 ? planet.Era : roll < 80 ? ArchEra.Ancient : other;
             float g = rng.NextFloat() + rng.NextFloat() + rng.NextFloat() + rng.NextFloat() - 2f;
             float age = math.saturate(ArchitectureMeshes.EraWear(era).age + g * 0.26f);
-            return new LandmarkSpec(landmark.Kind, landmark.Variant, planet.Region, era, age, landmark.FootprintRadiusM,
+            // REQ: planet-world.md#十星球 — the newer planets build their wonders in their own tradition.
+            return new LandmarkSpec(landmark.Kind, landmark.Variant, planet.Tradition, era, age, landmark.FootprintRadiusM,
                 landmark.HeightM, seed ^ ((ulong)(landmark.Index + 1) * 0x9E3779B97F4A7C15ul));
         }
 
@@ -302,7 +303,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float h = s.HeightM;
             float r0 = s.FootprintRadiusM * 0.6f;
-            int sides = tech == Tech.Future ? 12 : s.Region == ArchRegion.Storm || s.Region == ArchRegion.Crystal ? 8 : 4;
+            int sides = tech == Tech.Future ? 12 : s.Region == ArchRegion.Storm || s.Region == ArchRegion.Crystal || s.Region == ArchRegion.Radiant ? 8 : 4;
             // A flat face, not a corner, looks down the entrance axis (+Z).
             float turn = math.PI * 0.5f - math.PI / sides;
             float apothem = math.cos(math.PI / sides);
@@ -387,7 +388,7 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = 1; i <= tiers; i++)
                 {
                     float y = ys * i / (tiers + 1f);
-                    Eave(g[R], y, radiusAt(y), 1.6f + 0.6f * (1f - (float)i / tiers), 1.3f, sides, turn, s.Region == ArchRegion.Twilight ? 0.7f : 0.35f);
+                    Eave(g[R], y, radiusAt(y), 1.6f + 0.6f * (1f - (float)i / tiers), 1.3f, sides, turn, s.Region == ArchRegion.Twilight || s.Region == ArchRegion.Ocean ? 0.7f : 0.35f);
                 }
             }
 
@@ -509,7 +510,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 default: // pagoda: the top eave and a ringed finial
                 {
-                    Eave(g[R], deck, rt, 2.2f, top - deck, sides, turn, s.Region == ArchRegion.Twilight ? 0.8f : 0.4f);
+                    Eave(g[R], deck, rt, 2.2f, top - deck, sides, turn, s.Region == ArchRegion.Twilight || s.Region == ArchRegion.Ocean ? 0.8f : 0.4f);
                     Beam(g[T], new float3(0f, top - 0.5f, 0f), new float3(0f, top + 3.2f, 0f), 0.16f, 1f, 1.2f);
                     for (int i = 0; i < 3; i++)
                     {
@@ -605,6 +606,75 @@ namespace Cosmimera.Bootstrap.Demo
                     Eave(g[R], y, r, 1.5f, rise, sides, turn, 0.9f);
                     Lathe(g[G], new float3(0f, y + rise, 0f), up, Ball(0.24f, 4), 6, 0f, 1f, 1f);
                     break;
+                case ArchRegion.Ocean:
+                {
+                    // A horned saddle roof: a steep upswept cover, its ridge carried out past the eaves and up into horns.
+                    Eave(g[R], y, r, 1.2f, rise * 1.1f, sides, turn, 1.1f);
+                    float ridge = y + rise * 1.1f;
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        var elbow = new float3(k * (r + 1.2f) * 0.8f, ridge + 0.2f, 0f);
+                        Beam(g[T], new float3(0f, ridge - 0.4f, 0f), elbow, 0.35f, 0.9f, 1f);
+                        Beam(g[T], elbow, new float3(k * (r + 1.8f), ridge + 1.6f, 0f), 0.25f, 0.9f, 1.1f);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Gale:
+                {
+                    // Battered earth: a flat roof behind a low parapet, beam ends bristling from the wall below it and a
+                    // tapering pinnacle at every corner.
+                    Lathe(g[W], float3.zero, up, new[] { new float2(r + 0.2f, y), new float2(r + 0.2f, y + 0.7f), new float2(0f, y + 0.7f) }, sides, turn, 0.95f, 1.05f);
+                    int ends = sides * 3;
+                    for (int k = 0; k < ends; k++)
+                    {
+                        float3 dir = Dir(turn + (k + 0.5f) * math.PI * 2f / ends);
+                        Beam(g[T], dir * (r - 0.2f) + new float3(0f, y - 0.6f, 0f), dir * (r + 0.9f) + new float3(0f, y - 0.6f, 0f), 0.22f, 0.7f, 0.85f);
+                    }
+
+                    for (int k = 0; k < sides; k++)
+                    {
+                        float3 corner = Dir(turn + k * math.PI * 2f / sides) * (r + 0.1f) + new float3(0f, y + 0.7f, 0f);
+                        Lathe(g[W], corner, up, new[] { new float2(0.45f, 0f), new float2(0.3f, 1.2f), new float2(0f, 2.2f) }, 4, 0f, 0.95f, 1.1f);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Radiant:
+                {
+                    // A roof-kiosk crown: a thin eave slab, a ribbed onion dome, a gilt finial, small kiosk domes at four
+                    // corners round it.
+                    Eave(g[R], y, r, 0.9f, 0.35f, sides, turn, 0f);
+                    float foot = y + 0.3f, crest = foot + rise;
+                    Lathe(g[R], float3.zero, up, new[]
+                    {
+                        new float2(r * 0.75f, foot), new float2(r * 0.98f, foot + rise * 0.35f), new float2(r * 0.7f, foot + rise * 0.75f),
+                        new float2(0.15f, crest), new float2(0f, crest + rise * 0.05f),
+                    }, 12, 0f, 0.92f, 1.12f);
+                    Beam(g[T], new float3(0f, crest, 0f), new float3(0f, crest + 2f, 0f), 0.14f, 1f, 1.2f);
+                    Lathe(g[T], new float3(0f, crest + 2f, 0f), up, Ball(0.3f, 4), 6, 0f, 1.1f, 1.2f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float3 at = Dir(turn + k * math.PI * 0.5f) * (r + 0.3f) + new float3(0f, y + 0.35f, 0f);
+                        Lathe(g[R], at, up, Arc(0.8f, 0f, 0.9f, 4), 8, 0f, 0.95f, 1.1f);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Metropolis:
+                {
+                    // Steel and glass: a flat glazed top, four tall fins rising past it at the faces, a mast and beacon.
+                    Lathe(g[W], float3.zero, up, new[] { new float2(r + 0.15f, y), new float2(r + 0.15f, y + 0.4f), new float2(0f, y + 0.4f) }, sides, turn, 0.85f, 1.05f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float a = turn + (k * sides / 4 + 0.5f) * math.PI * 2f / sides;
+                        Box(g[T], Dir(a) * (r + 0.1f) + new float3(0f, y - rise * 0.3f, 0f), 0.12f, 0.5f, rise * 1.3f, a, 0.8f, 1f, 0.7f);
+                    }
+
+                    Beam(g[T], new float3(0f, y + 0.4f, 0f), new float3(0f, y + rise + 3f, 0f), 0.12f, 0.9f, 1f);
+                    Lathe(g[G], new float3(0f, y + rise + 3f, 0f), up, Ball(0.22f, 4), 6, 0f, 1f, 1f);
+                    break;
+                }
                 default:
                     Eave(g[R], y, r, 0.8f, rise, sides, turn, tech == Tech.Rustic ? 0.2f : 0.05f);
                     break;
@@ -731,7 +801,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float ye = baseH + colH;
                     Box(g[W], new float3(0f, ye, 0f), hx + colR * 1.6f, hz + colR * 1.6f, h * 0.08f, math.PI * 0.5f, 1f, 1.08f);
                     Box(line, new float3(0f, ye + h * 0.08f, 0f), hx + colR * 1.9f, hz + colR * 1.9f, 0.2f, math.PI * 0.5f, 1f, 1f);
-                    Gable(g[R], g[W], new float3(0f, ye + h * 0.08f + 0.2f, 0f), hx + colR * 2.2f, hz + colR * 2.4f, h - ye - h * 0.08f - 0.2f, s.Region == ArchRegion.Twilight ? 0.6f : 0f);
+                    Gable(g[R], g[W], new float3(0f, ye + h * 0.08f + 0.2f, 0f), hx + colR * 2.2f, hz + colR * 2.4f, h - ye - h * 0.08f - 0.2f, s.Region == ArchRegion.Twilight || s.Region == ArchRegion.Ocean ? 0.6f : 0f);
                 }
 
                 return;

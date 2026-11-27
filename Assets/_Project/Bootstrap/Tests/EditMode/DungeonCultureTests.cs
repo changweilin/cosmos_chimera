@@ -10,6 +10,7 @@ namespace Cosmimera.Bootstrap.Tests
         private static readonly string[] PlanetTypes =
         {
             "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet", "mineral_planet", "twilight_planet",
+            "ocean_planet", "gale_planet", "radiant_planet", "metal_planet",
         };
 
         private static readonly string[] Terrains =
@@ -66,10 +67,10 @@ namespace Cosmimera.Bootstrap.Tests
             var looks = new int[DungeonCulture.Looks];
             for (ulong seed = 1; seed <= 4000; seed++)
             {
-                ArchPlanetStyle planet = ArchitectureMeshes.PlanetStyleFor(PlanetTypes[seed % 6], seed);
+                ArchPlanetStyle planet = ArchitectureMeshes.PlanetStyleFor(PlanetTypes[seed % (ulong)PlanetTypes.Length], seed);
                 DungeonCulture c = DungeonCulture.For(planet, Terrains[seed % 10], seed);
                 n++;
-                planetRegion += c.Region == planet.Region ? 1 : 0;
+                planetRegion += c.Region == planet.Tradition ? 1 : 0;
                 ancient += c.Era == ArchEra.Ancient ? 1 : 0;
                 planetEra += c.Era == planet.Era ? 1 : 0;
                 looks[c.Look]++;

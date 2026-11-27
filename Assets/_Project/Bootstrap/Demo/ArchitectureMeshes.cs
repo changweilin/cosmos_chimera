@@ -398,11 +398,11 @@ namespace Cosmimera.Bootstrap.Demo
         private const float OtherKinEraShare = 0.20f;
         private const float DistantEraShare = 0.22f;
 
-        /// <summary>Number of regions a secondary, tertiary or family style, a dungeon or a landmark is drawn in: the first
-        /// six <see cref="ArchRegion"/> values.</summary>
+        /// <summary>Number of regions a secondary, tertiary or family style, or a dungeon's secondary and foreign culture, is
+        /// drawn from: the first six <see cref="ArchRegion"/> values.</summary>
         /// <remarks>
-        /// Pre: none. Post: constant; every value ≥ it is a newer planet's own tradition (<see cref="TraditionFor"/>), worn
-        /// and built only as a planet's primary style. Side effects: none.
+        /// Pre: none. Post: constant; every value ≥ it is a newer planet's own tradition (<see cref="TraditionFor"/>), worn,
+        /// built, and used for its dungeons, wonders and road vehicles only as that planet's primary style. Side effects: none.
         /// </remarks>
         public const int LookRegionCount = 6;
 
@@ -422,7 +422,8 @@ namespace Cosmimera.Bootstrap.Demo
             "storm_planet" => ArchRegion.Storm,
             "mineral_planet" => ArchRegion.Crystal,
             "twilight_planet" => ArchRegion.Twilight,
-            // The four newer planet types borrow a tradition until they get their own (settlement-structures.md#建築造型).
+            // The four newer planet types' look region among the first six: the anchor their secondary, tertiary and family
+            // styles are drawn around. Everything they build or wear themselves uses TraditionFor.
             "ocean_planet" => ArchRegion.Storm,
             "gale_planet" => ArchRegion.Lava,
             "radiant_planet" => ArchRegion.Crystal,

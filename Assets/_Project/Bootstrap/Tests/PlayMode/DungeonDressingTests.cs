@@ -162,8 +162,8 @@ namespace Cosmimera.Bootstrap.Tests
             yield return null;
         }
 
-        private static DungeonCulture CultureFor(string terrainId, ulong seed) =>
-            DungeonCulture.For(ArchitectureMeshes.PlanetStyleFor("twilight_planet", seed), terrainId, seed);
+        private static DungeonCulture CultureFor(string terrainId, ulong seed, string planetTypeId = "twilight_planet") =>
+            DungeonCulture.For(ArchitectureMeshes.PlanetStyleFor(planetTypeId, seed), terrainId, seed);
 
         // Visual proof only: Logs/dungeon-<terrain>.png (indoors from the entrance room with the lamps lit; surface
         // mazes from above the plaza edge).
@@ -179,10 +179,15 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(scenery, Is.Not.Null);
             string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
             ulong cultureSeed = 0;
+            // COSMIMERA_DUNGEON_PLANET=<planet type id> shoots another planet's dungeons (e.g. a newer planet's own
+            // tradition, planet-world.md#十星球) into Logs/dungeon-<planet>-<terrain>.png; unset keeps the twilight set.
+            string planetType = System.Environment.GetEnvironmentVariable("COSMIMERA_DUNGEON_PLANET");
+            string shot = string.IsNullOrEmpty(planetType) ? "dungeon-" : "dungeon-" + planetType + "-";
+            planetType = string.IsNullOrEmpty(planetType) ? "twilight_planet" : planetType;
             foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
             {
                 // A different builder culture per terrain so one capture run shows several eras and looks.
-                DungeonCulture culture = CultureFor(spec.Id, 11 + 7 * cultureSeed++);
+                DungeonCulture culture = CultureFor(spec.Id, 11 + 7 * cultureSeed++, planetType);
                 Debug.Log($"dungeon-{spec.Id}: {culture.Region} {culture.Era} look {culture.Look} accent {culture.AccentRegion} " +
                     $"{culture.AccentEra} age {culture.Age:0.00} damage {culture.Damage:0.00}");
                 _stage = new GameObject("dungeon-" + spec.Id);
@@ -292,7 +297,7 @@ namespace Cosmimera.Bootstrap.Tests
 
                 mood.SetInside(true);
                 yield return new WaitForSecondsRealtime(0.8f);
-                ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "dungeon-" + spec.Id + ".png"));
+                ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, shot + spec.Id + ".png"));
                 if (!indoor)
                 {
                     // Open walls up close: the entrance room of the maze, at eye height.
@@ -309,7 +314,7 @@ namespace Cosmimera.Bootstrap.Tests
                     camera.transform.SetPositionAndRotation(eye,
                         Quaternion.LookRotation(target - eye, (Vector3)g.LocalToDirection(eye2)));
                     yield return new WaitForSecondsRealtime(0.4f);
-                    ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "dungeon-" + spec.Id + "-close.png"));
+                    ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, shot + spec.Id + "-close.png"));
                 }
 
                 Object.Destroy(_stage);

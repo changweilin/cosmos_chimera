@@ -88,8 +88,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Draws the culture of the <paramref name="terrainId"/> dungeon on a planet of <paramref name="planet"/>.</summary>
         /// <remarks>
         /// REQ: planet-world.md#進階地形地城 (地城文化).
-        /// Pre: terrainId non-null. Post: same arguments → same culture on every client; the region is the planet's
-        ///      (55 %), its secondary (25 %) or one of the other four (20 %); the era is Ancient (40 %), the planet's
+        /// Pre: terrainId non-null. Post: same arguments → same culture on every client; the region is the planet's own
+        ///      tradition (55 %; ArchPlanetStyle.Tradition, so the four newer planets build their own dungeons), its
+        ///      secondary (25 %) or one of the other four look regions (20 %); the era is Ancient (40 %), the planet's
         ///      (30 %), its secondary (15 %) or any other (15 %); AccentRegion != Region, AccentEra != Era;
         ///      AccentShare in [0.10, 0.35]; Look in [0, Looks); Age and Damage in [0, 1] around the era's usual wear.
         ///      Different terrains on one seed draw independently.
@@ -112,7 +113,9 @@ namespace Cosmimera.Bootstrap.Demo
             float damageNoise = Gauss(ref rng);
             ulong propSeed = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
 
-            ArchRegion region = planet.Region;
+            // REQ: planet-world.md#十星球 — the newer planets' dungeons are in their own tradition, not the borrowed one;
+            // the secondary and foreign shares still come from the six look regions, as for every planet.
+            ArchRegion region = planet.Tradition;
             if (regionRoll >= PlanetRegionShare + SecondaryRegionShare)
             {
                 region = Other(planet.Region, planet.SecondaryRegion, foreignSkip);

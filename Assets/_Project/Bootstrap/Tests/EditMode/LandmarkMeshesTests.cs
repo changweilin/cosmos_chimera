@@ -69,9 +69,29 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [TestCaseSource(nameof(Every))]
-        public void Every_spec_builds_deterministically_and_keeps_every_mesh_contract(LandmarkKind kind, int variant, ArchEra era)
+        public void Every_spec_builds_deterministically_and_keeps_every_mesh_contract(LandmarkKind kind, int variant, ArchEra era) =>
+            AssertBuildContract(Spec(kind, variant, era));
+
+        // Every regional roof (RoofCap, eaves, gables) inside the same footprint and height envelope, the four newer
+        // planets' traditions included; two eras whose towers wear the regional roof rather than a machine or future one.
+        [Test]
+        public void Every_region_keeps_every_mesh_contract()
         {
-            LandmarkSpec spec = Spec(kind, variant, era);
+            foreach (ArchRegion region in Enum.GetValues(typeof(ArchRegion)))
+            {
+                foreach (LandmarkKind kind in Enum.GetValues(typeof(LandmarkKind)))
+                {
+                    for (int v = 0; v < LandmarkPlanner.VariantCount(kind); v++)
+                    {
+                        AssertBuildContract(Spec(kind, v, ArchEra.Mercantile, region));
+                        AssertBuildContract(Spec(kind, v, ArchEra.Ancient, region));
+                    }
+                }
+            }
+        }
+
+        private void AssertBuildContract(in LandmarkSpec spec)
+        {
             Mesh a = Build(spec);
             Mesh b = Build(spec);
 
@@ -94,7 +114,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(colors[i].a, Is.InRange(0f, 1f), $"accent mask {i}");
             }
 
-            if (kind != LandmarkKind.SkyIsland && kind != LandmarkKind.SpaceStation)
+            if (spec.Kind != LandmarkKind.SkyIsland && spec.Kind != LandmarkKind.SpaceStation)
             {
                 float reachLow = 0f, top = float.MinValue, bottom = float.MaxValue;
                 foreach (Vector3 p in vertices)
@@ -220,6 +240,18 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(eras.Contains(style.Era) && eras.Contains(ArchEra.Ancient), Is.True);
             Assert.That(eras.Count, Is.GreaterThanOrEqualTo(4), "some wonders come from unrelated eras");
+        }
+
+        [TestCase("ocean_planet", ArchRegion.Ocean)]
+        [TestCase("gale_planet", ArchRegion.Gale)]
+        [TestCase("radiant_planet", ArchRegion.Radiant)]
+        [TestCase("metal_planet", ArchRegion.Metropolis)]
+        [TestCase("lava_planet", ArchRegion.Lava)]
+        public void Wonders_are_built_in_the_planets_own_tradition(string planetTypeId, ArchRegion tradition)
+        {
+            ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor(planetTypeId, 5);
+            var l = new RunLandmark(0, LandmarkKind.Tower, 0, 0, new float3(0f, 1f, 0f), new float3(0f, 0f, 1f), 6f, 30f, 0f, true);
+            Assert.That(LandmarkMeshes.SpecFor(style, l, 5).Region, Is.EqualTo(tradition));
         }
 
         [Test]

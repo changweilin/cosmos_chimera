@@ -191,6 +191,73 @@ namespace Cosmimera.Bootstrap.Tests
             yield return null;
         }
 
+        // Visual proof only: Logs/field-draft-beasts.png — one drafted cart per planet tradition, the four newer planets'
+        // buffalo, camel, zebu and mechanical horse beside the older ox/horse, reindeer and lizard.
+        [UnityTest]
+        public IEnumerator Capture_draft_beasts_when_requested()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+                Assert.Ignore("Set COSMIMERA_CAPTURE=1 to render the draft beasts.");
+            string[] types = { "verdant_planet", "ice_crystal_planet", "lava_planet", "ocean_planet", "gale_planet", "radiant_planet", "metal_planet" };
+            var drafted = new List<FieldSpecimen>();
+            foreach (string type in types)
+            {
+                FieldSpecimen found = null;
+                for (ulong seed = 1; found == null && seed <= 200; seed++)
+                    found = Samples(seed, type).FirstOrDefault(s => s.Drafted);
+                Assert.That(found, Is.Not.Null, type + " draws a drafted cart");
+                drafted.Add(found);
+            }
+
+            var stage = new GameObject("draft-beasts");
+            stage.transform.position = new Vector3(9000, 0, 0);
+            var meshes = new List<Mesh>();
+            Shader shader = Shader.Find("Cosmimera/ToonScenery");
+            var material = PlanetLook.SceneryMaterial(shader, Color.white, Color.white, 0, 0, 0, 0);
+            var turf = PlanetLook.SceneryMaterial(shader, new Color(0.48f,0.60f,0.47f), Color.white, 0, 0, 0, 0);
+            try
+            {
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ground.transform.SetParent(stage.transform, false);
+                ground.transform.localPosition = new Vector3(0,-0.11f,0);
+                ground.transform.localScale = new Vector3(60,0.2f,30);
+                ground.GetComponent<Renderer>().sharedMaterial = turf;
+                for (int i = 0; i < drafted.Count; i++)
+                {
+                    var go = new GameObject(drafted[i].Region.ToString());
+                    go.transform.SetParent(stage.transform, false);
+                    // The beast stands about 2.45 m ahead of the cart origin (+z), which the turn lays along +x.
+                    go.transform.localPosition = new Vector3((i - (drafted.Count - 1) * 0.5f) * 3.4f - 2.45f,0,0);
+                    go.transform.localRotation = Quaternion.Euler(0,90f,0);
+                    Mesh mesh = new FieldMeshes(drafted[i]).BuildDraftBeast();
+                    meshes.Add(mesh);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().sharedMaterial = material;
+                }
+                var light = new GameObject("sun").AddComponent<Light>();
+                light.transform.SetParent(stage.transform, false);
+                light.type = LightType.Directional;
+                light.shadows = LightShadows.Soft;
+                light.transform.rotation = Quaternion.Euler(43,-32,0);
+                var camera = new GameObject("camera").AddComponent<Camera>();
+                camera.transform.SetParent(stage.transform, false);
+                camera.transform.localPosition = new Vector3(0,6,-14);
+                camera.transform.LookAt(stage.transform.position + new Vector3(0,1f,0));
+                camera.orthographic = true;
+                camera.orthographicSize = 7.5f;
+                camera.farClipPlane = 40;
+                yield return null;
+                ScatterFieldTests.Shoot(camera, Path.Combine(Application.dataPath, "../Logs/field-draft-beasts.png"));
+            }
+            finally
+            {
+                Object.Destroy(stage);
+                foreach (Mesh mesh in meshes) Object.Destroy(mesh);
+                Object.Destroy(material);
+                Object.Destroy(turf);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Capture_field_workshop()
         {
