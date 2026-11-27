@@ -61,15 +61,15 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(problems, Is.Empty, string.Join("\n", problems));
         }
 
-        // NpcUmaRaces.OutfitRegions (the editor assembly is not referenced here).
+        // NpcUmaRaces.OutfitRegions and AppendageRegions (the editor assembly is not referenced here).
         private static readonly (string prefix, string region)[] OutfitRegions =
         {
             ("piece_", "Piece"), ("trim_", "Trim"), ("top_", "Top"), ("skirt_", "Bottom"), ("legs_", "Bottom"), ("boots_", "Boots"),
-            ("puff_", "Puff"), ("cuff_", "Cuff"), ("sleeve_", "Sleeve"),
+            ("puff_", "Puff"), ("cuff_", "Cuff"), ("sleeve_", "Sleeve"), ("wings_", "Wings"), ("tail_", "Tail"), ("cape_", "Cape"),
         };
 
-        // REQ: npc-uma-looks.md#服裝 — every outfit slot a recipe names (piece, trim, top, skirt or trousers, the small cut
-        // slots) is a built wardrobe recipe on that base, at NpcUmaRaces.OutfitRecipePath.
+        // REQ: npc-uma-looks.md#服裝, #翼尾披風 — every outfit slot a recipe names (piece, trim, top, skirt or trousers, the
+        // small cut slots, wings, tail, cape) is a built wardrobe recipe on that base, at NpcUmaRaces.OutfitRecipePath.
         [Test]
         public void EveryOutfitSlotARecipeNamesIsBuilt()
         {
@@ -100,7 +100,8 @@ namespace Cosmimera.Bootstrap.Tests
                                 }
 
                                 (string prefix, string folder) = OutfitRegions.First(r => slot.StartsWith(r.prefix));
-                                string style = slot.Substring(prefix.Length);
+                                // UMA indexes wardrobe recipes by name, so wings_Demon and tail_Demon need distinct ones.
+                                string style = prefix is "wings_" or "tail_" or "cape_" ? folder + slot.Substring(prefix.Length) : slot.Substring(prefix.Length);
                                 string path = $"{Root}/Races/{id}/{folder}/{style}/{id}/{id}_{style}_Wardrobe.asset";
                                 worn++;
                                 if (AssetDatabase.LoadAssetAtPath<UMA.CharacterSystem.UMAWardrobeRecipe>(path) == null)

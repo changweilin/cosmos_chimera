@@ -354,6 +354,38 @@ namespace Cosmimera.EditorTools
             });
         }
 
+        /// <summary>Renders every race with wings, a tail or the vampire's cape (both sexes): the usual before/after pair and
+        /// T pose, then the swing series (back, side, rigid bow, mid-bow, settled).</summary>
+        /// <remarks>
+        /// REQ: docs/design/npc-uma-looks.md#翼尾披風. Pre: as <see cref="Capture"/>; outfit slots built (forge
+        /// npc_bases.py outfit, then NpcUmaRaces.BuildOutfits). Post: Logs/npc-uma/swing_&lt;base&gt;_appendage*.png
+        /// and appendage_&lt;base&gt;{,_tpose,_face}.png. Side effects: writes PNGs; logs each chain count and tip lag.
+        /// </remarks>
+        public static void CaptureAppendages()
+        {
+            Session((cam, rt, before, wornMats, dir) =>
+            {
+                var races = NpcMeshes.WingedRaces.Concat(NpcMeshes.TailedRaces).Append(NpcRace.Vampire).Distinct();
+                foreach (var race in races)
+                    foreach (var sex in new[] { NpcSex.Female, NpcSex.Male })
+                    {
+                        string id = "npc_" + race.ToString().ToLowerInvariant() + "_" + sex.ToString().ToLowerInvariant();
+                        var data = Race(id);
+                        if (data == null)
+                        {
+                            Debug.LogError($"[NpcUmaCapture] {id}: race not built");
+                            continue;
+                        }
+                        // Agrarian, no regional piece: a plain tunic keeps the back clear for the wings and tail.
+                        var spec = new NpcSpec(race, NpcRole.None, sex, 0.4f, 0.85f, 0f, 0f, ArchRegion.Verdant, ArchEra.Agrarian,
+                            ArchRegion.Verdant, ArchEra.Agrarian, 0f, 3);
+                        string stem = Path.Combine(dir, $"appendage_{id}");
+                        Shoot(cam, rt, before, wornMats, data, spec, stem + ".png", stem + "_tpose.png",
+                            swingStem: Path.Combine(dir, $"swing_{id}_appendage"));
+                    }
+            });
+        }
+
         static readonly int BeardChannel = Enumerable.Range(0, NpcMeshes.UmaChannels.Count).First(i => NpcMeshes.UmaChannels[i].Name == "beard.length");
 
         static RaceData Race(string id)
@@ -809,16 +841,14 @@ namespace Cosmimera.EditorTools
                     }
                 }
             }
-            // Region pieces and era trims (forge npc_outfit.py): each material by the recipe colour of its role.
+            // Outfit and appendage slots (forge npc_outfit.py, npc_appendage.py): each material by the colour of its role.
             foreach (var r in avatar.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
-                    if (mats[i] == null || !NpcUmaRaces.OutfitTint(mats[i].name, out int colour, out float scale))
+                    if (mats[i] == null || !NpcUmaRaces.OutfitColour(mats[i].name, recipe, out Color c))
                         continue;
-                    Color c = recipe.Colour(colour) * scale;
-                    c.a = 1f;
                     block.Clear();
                     block.SetColor("_BaseColor", c);
                     r.SetPropertyBlock(block, i);
@@ -1403,10 +1433,13 @@ namespace Cosmimera.EditorTools
                     // Hair is merged into the body renderer; strands that swing ride their own bones, not the head, and
                     // hanging behind a cape they would test as covered skin and vanish.
                     bool[] hair = HairVertices(smr);
+                    // Wings, tails and capes ride their own swing chains too, and reach past the arms and hands: a ray
+                    // from the arm toward a wing tip crosses a held tool and would hide the membrane behind it.
+                    bool[] swung = smr.bones.Select(b => b != null && b.name.StartsWith("sw_", System.StringComparison.Ordinal)).ToArray();
                     var covered = new bool[points.Length];
                     for (int i = 0; i < points.Length; i++)
                     {
-                        if (hair[i])
+                        if (hair[i] || (i < weights.Length && swung[weights[i].boneIndex0] && weights[i].weight0 > 0.5f))
                             continue;
                         if (head >= 0 && i < weights.Length && weights[i].boneIndex0 == head && weights[i].weight0 > 0.5f)
                         {

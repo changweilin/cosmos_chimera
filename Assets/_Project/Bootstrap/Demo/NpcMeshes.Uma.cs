@@ -277,7 +277,8 @@ namespace Cosmimera.Bootstrap.Demo
         public string Lower { get; }
 
         /// <summary>Small slots worn with the cut, each in a wardrobe region of its own: boots ("boots_&lt;era&gt;"), puffed
-        /// shoulders, wide cuffs, sleeve light bands, the wasteland right sleeve.</summary>
+        /// shoulders, wide cuffs, the wasteland right sleeve; then the race's wings, tail and cape (NpcMeshes.AppendageSlotsOf),
+        /// which swing on bone chains of their own.</summary>
         /// <remarks>Pre: none. Post: as constructed, never null, in a fixed order. Side effects: none.</remarks>
         public IReadOnlyList<string> Extras => _extras;
 
@@ -615,7 +616,8 @@ namespace Cosmimera.Bootstrap.Demo
             // Fur, feathers, scales and bone grow no head hair (Traits.Furred), as in the procedural head; nor do bald zombies.
             string hair = s.Traits.Furred || ZombieBald(s.Spec) ? null : HairSlots[l.HairStyle];
             string beard = l.Beard ? BeardSlots[l.BeardStyle] : null;
-            (string upper, string lower, string[] extras) = CutSlotsOf(s.Spec, l);
+            (string upper, string lower, string[] cutExtras) = CutSlotsOf(s.Spec, l);
+            string[] extras = cutExtras.Concat(AppendageSlotsOf(race)).ToArray();
             string headwear = l.Hat ? "hat_" + l.HeadEra : null;
             string piece = l.Piece ? "piece_" + l.PieceRegion : null;
             string trim = TrimSlotOf(l.UpperEra);
@@ -626,6 +628,43 @@ namespace Cosmimera.Bootstrap.Demo
                 colours, EyesOf(s.Spec, l),
                 FaceMarksOf(s.Spec, l), Hatted(s.Spec, l), BeastHeadOf(s));
         }
+
+        /// <summary>The race's wings, tail and cape as wardrobe slots, each hanging from its own swing chains: what
+        /// NpcMeshes.Tail, Wings and the vampire's Cape draw (forge npc_appendage.py builds them on that race's bases).</summary>
+        /// <remarks>
+        /// REQ: npc-uma-looks.md#翼尾披風 (row 15). Pre: none. Post: never null; "wings_&lt;Race&gt;", then "tail_&lt;Race&gt;",
+        /// then "cape_Vampire", each only for a race that grows or wears it. Side effects: allocates.
+        /// </remarks>
+        internal static string[] AppendageSlotsOf(NpcRace race)
+        {
+            var slots = new List<string>(2);
+            if (WingedRaces.Contains(race))
+            {
+                slots.Add("wings_" + race);
+            }
+
+            if (TailedRaces.Contains(race))
+            {
+                slots.Add("tail_" + race);
+            }
+
+            if (race == NpcRace.Vampire)
+            {
+                slots.Add("cape_Vampire");
+            }
+
+            return slots.ToArray();
+        }
+
+        // NpcMeshes.Wings and Tail (with WorldTail): every race they draw for. The merfolk's limb fins are not a tail and stay
+        // procedural parts.
+        internal static readonly NpcRace[] WingedRaces = { NpcRace.Angel, NpcRace.Avian, NpcRace.Tengu, NpcRace.Demon, NpcRace.Dragonkin };
+
+        internal static readonly NpcRace[] TailedRaces =
+        {
+            NpcRace.Lizardfolk, NpcRace.Dragonkin, NpcRace.Werewolf, NpcRace.Demon, NpcRace.Avian, NpcRace.Simian, NpcRace.Oxhead,
+            NpcRace.Horseface, NpcRace.Shrimpfolk,
+        };
 
         /// <summary>The era trim slot of a worn era: what NpcMeshes.Dress adds over the cut in that era.</summary>
         /// <remarks>

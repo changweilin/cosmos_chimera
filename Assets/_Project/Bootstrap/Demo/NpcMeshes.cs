@@ -1496,10 +1496,14 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Mark(b, glow, true);
-            // Wings and tails grow from the back: they ride the trunk, never the arm hanging beside them.
+            // Wings and tails grow from the back: they ride the trunk, never the arm hanging beside them. Where they are
+            // UMA wardrobe slots with swing chains (AppendageSlotsOf) they are tagged body, so BuildParts leaves them out.
             Ride(b, glow, RideBody);
+            Mark(b, glow, Array.IndexOf(TailedRaces, spec.Race) < 0);
             Tail(b, spec, r, look);
+            Mark(b, glow, Array.IndexOf(WingedRaces, spec.Race) < 0);
             Wings(b, glow, spec, r, look);
+            Mark(b, glow, true);
             Ride(b, glow, RideFree);
             WorldBody(b, glow, spec, r, look);
         }
@@ -1877,6 +1881,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (spec.Race == NpcRace.Angel)
             {
+                // The halo stays a rigid part on the head bone (row 15), unlike the wings drawn just before it.
+                Mark(b, glow, true);
                 glow.Hoop(r.Head + new float3(0f, r.HeadR * 1.55f, 0f), r.HeadR * 0.85f, r.HeadR * 0.09f, Hex(0xFFF0B0));
             }
         }
@@ -3760,8 +3766,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (spec.Race == NpcRace.Vampire)
             {
-                // Cape with a standing collar: the silhouette is the race.
+                // Cape with a standing collar: the silhouette is the race. A UMA slot ("cape_Vampire"), so not a part.
+                Mark(b, glow, false);
                 Cape(b, r, Hex(0x1E1820), Hex(0x7A1E28), 0.9f, true);
+                Mark(b, glow, true);
             }
 
             if (look.Hat && !RoleHat(spec.Role))

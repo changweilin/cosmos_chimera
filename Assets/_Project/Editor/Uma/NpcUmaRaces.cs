@@ -220,6 +220,14 @@ namespace Cosmimera.EditorTools
             ("puff_", "Puff"), ("cuff_", "Cuff"), ("sleeve_", "Sleeve"),
         };
 
+        /// <summary>Slot name prefixes of the race's own swinging slots (forge npc_appendage.py) and their wardrobe regions;
+        /// an outfit FBX carries them only on the bases of races that have them.</summary>
+        /// <remarks>Pre: none. Post: constant; every prefix ends in '_'. Side effects: none. REQ: npc-uma-looks.md#翼尾披風.</remarks>
+        public static readonly (string prefix, string region)[] AppendageRegions =
+        {
+            ("wings_", "Wings"), ("tail_", "Tail"), ("cape_", "Cape"),
+        };
+
         /// <summary>Shape keys on the cut slots (forge npc_cut.py KEYS): the top's hem and ease, the skirt's length and
         /// flare; weights NpcUmaRecipe.Fit.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none. REQ: npc-uma-looks.md#服裝.</remarks>
@@ -227,32 +235,86 @@ namespace Cosmimera.EditorTools
 
         /// <summary>Where the wardrobe recipe of one outfit slot on one base lives once Build has run.</summary>
         /// <remarks>
-        /// Pre: id is a base id of a race UMA carries ("npc_human_female"); slot starts with an OutfitRegions prefix
-        /// (NpcUmaRecipe.Piece, Trim, Upper, Lower or one of Extras: "piece_Ice", "top_Coat_Long", "legs_Tight").
-        /// Post: the asset path. Side effects: none.
+        /// Pre: id is a base id of a race UMA carries ("npc_human_female"); slot starts with an OutfitRegions or
+        /// AppendageRegions prefix (NpcUmaRecipe.Piece, Trim, Upper, Lower or one of Extras: "piece_Ice", "top_Coat_Long",
+        /// "legs_Tight", "wings_Angel"). Post: the asset path. Side effects: none.
         /// </remarks>
         public static string OutfitRecipePath(string id, string slot)
         {
-            var (prefix, region) = OutfitRegions.FirstOrDefault(r => slot.StartsWith(r.prefix, StringComparison.Ordinal));
+            var (prefix, region) = OutfitRegions.Concat(AppendageRegions)
+                .FirstOrDefault(r => slot.StartsWith(r.prefix, StringComparison.Ordinal));
             if (prefix == null)
                 throw new ArgumentException($"{slot}: not an outfit slot", nameof(slot));
-            string style = slot.Substring(prefix.Length);
+            string style = WornStyle(prefix, region, slot);
             return $"{RacesDir}/{id}/{region}/{style}/{id}/{id}_{style}_Wardrobe.asset";
         }
 
-        /// <summary>The recipe colour an outfit slot material takes (forge npc_outfit.py OUTFIT_ROLES, material
-        /// "npc_wear_&lt;role&gt;") and the factor on it; fixed tones (fur, dark) take none.</summary>
-        /// <remarks>
-        /// Pre: material is not null. Post: true with colour an index of NpcUmaRecipe.ColourNames when the material is a
-        /// tinted outfit role; false otherwise. Side effects: none.
-        /// </remarks>
-        public static bool OutfitTint(string material, out int colour, out float scale)
+        // UMA indexes wardrobe recipes by asset name ("<base>_<style>_Wardrobe"), so wings_Demon and tail_Demon on one base
+        // would share a name and one would shadow the other; appendage styles carry their region.
+        static string WornStyle(string prefix, string region, string slot)
         {
-            (colour, scale) = (-1, 1f);
+            string style = slot.Substring(prefix.Length);
+            return AppendageRegions.Any(r => r.prefix == prefix) ? region + style : style;
+        }
+
+        /// <summary>The colour an outfit slot material takes (forge npc_outfit.py OUTFIT_ROLES and npc_appendage.py roles,
+        /// material "npc_wear_&lt;role&gt;") for one resident; fur and dark keep the tone PaintOutfit gives them.</summary>
+        /// <remarks>
+        /// Pre: material and recipe are not null. Post: true with the colour (alpha 1) when the material is a tinted
+        /// role; false otherwise. Side effects: none. Contract change (2026-11-27): replaces OutfitTint(material, out colour
+        /// index, out scale), which could not express the feather tips' blend of skin toward hair.
+        /// </remarks>
+        internal static bool OutfitColour(string material, NpcUmaRecipe recipe, out Color colour)
+        {
+            colour = Color.white;
             int at = material.IndexOf("npc_wear_", StringComparison.Ordinal);
             if (at < 0)
                 return false;
             string role = new string(material.Substring(at + "npc_wear_".Length).TakeWhile(char.IsLetterOrDigit).ToArray());
+            if (AppendageTone(role, recipe, out colour))
+                return true;
+            if (!OutfitTint(role, out int index, out float scale))
+                return false;
+            colour = recipe.Colour(index) * scale;
+            colour.a = 1f;
+            return true;
+        }
+
+        // npc_appendage.py roles: a name and an optional percentage on it ("body62" = skin x 0.62). NpcMeshes.Wings and Tail
+        // tint by the skin (plumage, scales, membrane), feather tips toward the hair, and fix the angel's whites, the
+        // claws and the vampire's cape.
+        static bool AppendageTone(string role, NpcUmaRecipe recipe, out Color colour)
+        {
+            string name = new string(role.TakeWhile(char.IsLetter).ToArray());
+            string digits = role.Substring(name.Length);
+            colour = Color.white;
+            // Outfit roles such as "accent2dark" also reach here; only a pure percent suffix names an appendage tone.
+            int percent = 100;
+            if (digits.Length > 0 && !int.TryParse(digits, out percent))
+                return false;
+            float scale = percent / 100f;
+            Color skin = recipe.Colour(0), hair = recipe.Colour(1);
+            Color? tone = name switch
+            {
+                "body" => skin,
+                "mane" => hair,
+                "plume" => Color.Lerp(skin, hair, 0.55f),
+                "angel" => new Color32(0xF6, 0xF2, 0xE8, 0xFF),
+                "angeltip" => new Color32(0xFF, 0xFD, 0xF6, 0xFF),
+                "angelcovert" => new Color32(0xED, 0xE6, 0xD8, 0xFF),
+                "claw" => new Color32(0x2A, 0x22, 0x24, 0xFF),
+                "vampire" => new Color32(0x1E, 0x18, 0x20, 0xFF),
+                "vampirelining" => new Color32(0x7A, 0x1E, 0x28, 0xFF),
+                _ => null,
+            };
+            colour = (tone ?? Color.white) * scale;
+            colour.a = 1f;
+            return tone != null;
+        }
+
+        static bool OutfitTint(string role, out int colour, out float scale)
+        {
+            (colour, scale) = (-1, 1f);
             // NpcMeshes.Signature shades the cape lining and the hood below the accent and lightens the ice gloves'
             // leather by 1.25; Dress shades the cloth below the hip (0.88), the vest fronts (0.8), the future boots (0.9)
             // and the coat's open front (0.6), and blends the hem braid toward the accent.
@@ -298,7 +360,7 @@ namespace Cosmimera.EditorTools
                 var race = AssetDatabase.LoadAssetAtPath<RaceData>($"{folder}/{id}.asset");
                 if (race == null)
                     continue;
-                foreach (string region in OutfitRegions.Select(r => r.region).Distinct())
+                foreach (string region in OutfitRegions.Concat(AppendageRegions).Select(r => r.region).Distinct())
                     if (AssetDatabase.IsValidFolder($"{folder}/{region}"))
                         AssetDatabase.DeleteAsset($"{folder}/{region}");
                 BuildOutfit(id, race);
@@ -319,38 +381,51 @@ namespace Cosmimera.EditorTools
             string fbx = $"{OutfitDir}/{id}.fbx";
             if (!File.Exists(fbx))
                 throw new InvalidOperationException($"{id}: no {fbx}; run forge npc_bases.py outfit, then Configure");
-            foreach (string region in OutfitRegions.Select(r => r.region).Distinct())
+            foreach (string region in OutfitRegions.Concat(AppendageRegions).Select(r => r.region).Distinct())
                 if (!race.wardrobeSlots.Contains(region))
                     race.wardrobeSlots.Add(region);
             EditorUtility.SetDirty(race);
             var source = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
             source.hideFlags = HideFlags.HideAndDontSave;
             source.name = id;
+            byte[] restPose = race.TPose.serializedChunk;
             try
             {
+                // The storm cape and the wings, tails and capes swing on "sw_" chains (forge npc_appendage.py).
+                LendSwingBones(race.TPose, source);
                 foreach (var t in source.GetComponentsInChildren<Transform>(true))
                     if (t.name == "Root" && t != source.transform)
                         t.name = RigRoot;
-                foreach (var (prefix, region) in OutfitRegions)
+                var names = source.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name).ToList();
+                var raceEnum = (NpcRace)Enum.Parse(typeof(NpcRace), id.Split('_')[1], true);
+                var missing = NpcMeshes.AppendageSlotsOf(raceEnum).Except(names).ToList();
+                if (missing.Count > 0)
+                    throw new InvalidOperationException($"{id}: {fbx} lacks {string.Join(",", missing)}; re-run forge npc_bases.py outfit");
+                foreach (var (prefix, region) in OutfitRegions.Concat(AppendageRegions))
                 {
-                    var slots = source.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name)
-                        .Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).ToList();
-                    if (slots.Count == 0)
+                    var slots = names.Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+                    if (slots.Count == 0 && OutfitRegions.Any(r => r.prefix == prefix))
                         throw new InvalidOperationException($"{id}: {fbx} has no {prefix}* mesh; re-run forge npc_bases.py outfit");
+                    if (slots.Count == 0)
+                        continue;
                     if (!AssetDatabase.IsValidFolder($"{RacesDir}/{id}/{region}"))
                         AssetDatabase.CreateFolder($"{RacesDir}/{id}", region);
                     foreach (string slot in slots)
-                        BuildWornStyle(id, race, source, region, prefix, slot.Substring(prefix.Length), PaintOutfit);
+                        BuildWornStyle(id, race, source, region, prefix, WornStyle(prefix, region, slot), PaintOutfit, slot);
                 }
             }
             finally
             {
+                race.TPose.serializedChunk = restPose;
+                // DeSerialize reads the chunk only while boneInfo is null.
+                race.TPose.boneInfo = null;
+                race.TPose.DeSerialize();
                 Object.DestroyImmediate(source);
             }
         }
 
         // Toon and outlined like the body; light parts glow as the procedural glow mesh does (ToonScenery, no outline).
-        // Tinted roles stay white and take the resident's colour per renderer (OutfitTint); fixed tones are set here.
+        // Tinted roles stay white and take the resident's colour per renderer (OutfitColour); fixed tones are set here.
         static void PaintOutfit(Material mat)
         {
             if (mat.name.Contains("npc_wear_glow"))
@@ -435,15 +510,16 @@ namespace Cosmimera.EditorTools
         }
 
         static ModelToRaceResult BuildWornStyle(string id, RaceData race, GameObject source, string region, string prefix, string style,
-            Action<Material> paint)
+            Action<Material> paint, string mesh = null)
         {
+            mesh ??= prefix + style;
             AssetDatabase.CreateFolder($"{RacesDir}/{id}/{region}", style);
             var plan = new ModelToRacePlan
             {
                 source = source, mode = ModelImportMode.ClothingForExistingRace, targetRace = race,
                 outputParent = $"{RacesDir}/{id}/{region}/{style}", registerAssets = false, createAvatarPrefab = false,
             };
-            var renderer = source.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == prefix + style);
+            var renderer = source.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == mesh);
             Mesh trimmed = OwnSwingBonesOnly(renderer);
             plan.Scan();
             plan.name = id;
@@ -451,7 +527,7 @@ namespace Cosmimera.EditorTools
             plan.blendshapeDNA = false;
             foreach (var part in plan.parts)
             {
-                if (part.renderer.name != prefix + style)
+                if (part.renderer.name != mesh)
                 {
                     part.role = ModelPartRole.Skip;
                     continue;

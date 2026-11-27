@@ -306,7 +306,8 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
                     NpcMeshes.Look l = NpcMeshes.UmaSampleOf(spec).Look;
-                    foreach (string slot in new[] { r.Upper, r.Lower }.Concat(r.Extras))
+                    // Wings, tails and capes ride along in Extras; AppendageSlotsMatchTheRace covers them.
+                    foreach (string slot in new[] { r.Upper, r.Lower }.Concat(r.Extras.Except(NpcMeshes.AppendageSlotsOf(spec.Race))))
                     {
                         if (slot == null)
                         {
@@ -362,6 +363,29 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(fallHi, Is.GreaterThan(0.9f));
             Assert.That(flareLo, Is.LessThan(0.1f));
             Assert.That(flareHi, Is.GreaterThan(0.9f));
+        }
+
+        // REQ: npc-uma-looks.md#翼尾披風 (row 15) — every resident of a winged, tailed or caped race wears that race's slots
+        // after its cut extras, and no other race wears any; the procedural parts BuildParts overlays leave them out.
+        [Test]
+        public void AppendageSlotsMatchTheRace()
+        {
+            foreach (NpcRace race in System.Enum.GetValues(typeof(NpcRace)))
+            {
+                string[] own = NpcMeshes.AppendageSlotsOf(race);
+                Assert.That(own.Any(s => s.StartsWith("wings_")), Is.EqualTo(NpcMeshes.WingedRaces.Contains(race)), race + " wings");
+                Assert.That(own.Any(s => s.StartsWith("tail_")), Is.EqualTo(NpcMeshes.TailedRaces.Contains(race)), race + " tail");
+                Assert.That(own.Contains("cape_Vampire"), Is.EqualTo(race == NpcRace.Vampire), race + " cape");
+            }
+
+            foreach (NpcSpec spec in Residents(900, PerPlanet))
+            {
+                NpcUmaRecipe r = NpcMeshes.UmaRecipeOf(spec);
+                string[] own = NpcMeshes.AppendageSlotsOf(spec.Race);
+                Assert.That(r.Extras.Skip(r.Extras.Count - own.Length), Is.EqualTo(own), spec.Race.ToString());
+                Assert.That(r.Extras.Take(r.Extras.Count - own.Length).Any(s => s.StartsWith("wings_") || s.StartsWith("tail_") || s.StartsWith("cape_")),
+                    Is.False);
+            }
         }
 
         [Test]
