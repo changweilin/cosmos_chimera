@@ -762,14 +762,38 @@ class CrossFileRules(unittest.TestCase):
         cr_anims = json.loads((REPO / "Data/creature-grip-anims/creature-grip-anims.json").read_text(encoding="utf-8"))
         self.assertEqual(3, len(chr_anims))
         union_ids = {c["action_id"] for entry in chr_anims for c in entry["clips"]}
-        self.assertEqual(81, len(union_ids))
+        self.assertEqual(91, len(union_ids))
+        req_chr_clips = (
+            "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
+            "dive_idle", "dive_move", "fly_idle", "fly_move", "climb_idle", "climb_move",
+        )
         for entry in chr_anims:
+            self.assertEqual("t_pose", entry["bind_pose"])
+            self.assertEqual("Idle_Art", entry["showcase_clip"])
+            self.assertEqual(["unity_humanoid", "mpfb_game_engine"], entry["rig_conventions"])
+            self.assertEqual("sw_", entry["spring_bone_prefix"])
+            self.assertEqual("_end", entry["spring_end_suffix"])
+            self.assertEqual(14, len(entry["animator_parameters"]))
+            chr_ids = {c["action_id"] for c in entry["clips"]}
+            for req in req_chr_clips:
+                self.assertIn(req, chr_ids)
             socket_names = {s["name"] for s in entry["sockets"]}
             self.assertIn("Socket_Head_Armor", socket_names)
             self.assertIn("Socket_Hands_Armor", socket_names)
+        req_cr_clips = (
+            "follow_idle", "follow_dash", "link_channel", "relay_enter",
+            "boss_moveset_switch", "boss_summon_follower",
+            "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
+            "climb", "hatch_emerge",
+        )
         for entry in cr_anims:
+            self.assertEqual("unity_generic", entry["rig_type"])
+            self.assertEqual(120, entry["max_bones"])
+            self.assertEqual("Socket_EggCore", entry["egg_alignment_socket"])
+            self.assertEqual(21, len(entry["body_plans"]))
+            self.assertIn("hatch_rule", entry["pose_rules"])
             cr_ids = {c["action_id"] for c in entry["clips"]}
-            for req in ("follow_idle", "follow_dash", "link_channel", "relay_enter", "boss_moveset_switch", "boss_summon_follower"):
+            for req in req_cr_clips:
                 self.assertIn(req, cr_ids)
 
         bad_slot = json.loads(json.dumps(chr_anims))
