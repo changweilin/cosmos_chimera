@@ -24,7 +24,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// bridge masonry have none, so the terrain stays the only walking surface.
     /// Side effects: creates GameObjects, meshes and materials under this component and destroys them with it.
     /// </remarks>
-    public sealed class SettlementView : MonoBehaviour
+    public sealed partial class SettlementView : MonoBehaviour
     {
         // Matches the terrain's finest vertex spacing (PlanetTerrain: 1 m), so the ribbon follows every bump it can see.
         private const float SampleM = 1f;
@@ -87,7 +87,8 @@ namespace Cosmimera.Bootstrap.Demo
         ///      each settlement's style; null: no nudge); terrainAt, when given, names the landform at a direction (it
         ///      turns swamp crossings into boardwalks and drifts sand, snow or leaves over the road; null: none);
         ///      called once.
-        /// Post: Roads.Count == layout.Roads.Count; Buildings.Count == layout.Buildings.Count. Road vertices sit
+        /// Post: Roads.Count == layout.Roads.Count; Buildings.Count == layout.Buildings.Count; WallSegments.Count ==
+        ///       layout.Walls.Count, each a BoxCollider of its segment's length, thickness and height. Road vertices sit
         ///       RoadLiftM above the ground (bridge rows: at least BridgeDeckM above sea level); a road with a run of
         ///       two or more bridge rows has a "Bridge" child (parapets, arches, piers, lamps); building bases sit below
         ///       the lowest corner of their footprint, so no wall floats on a slope. Each building root holds one mesh
@@ -148,6 +149,8 @@ namespace Cosmimera.Bootstrap.Demo
                     BuildSkyDeck(layout, s);
                 }
             }
+
+            BuildWalls(layout);
         }
 
         /// <summary>Road surface drawn by ToonRoad; values are the shader's style ids.</summary>

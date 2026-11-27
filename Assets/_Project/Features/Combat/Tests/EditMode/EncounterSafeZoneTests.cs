@@ -93,6 +93,31 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Party_creatures_head_for_the_route_waypoint_and_wilds_do_not()
+        {
+            // REQ: settlement-structures.md#城牆 — a follower aims at the gate a waypoint gives, not straight at the player.
+            float3 gate = math.normalize(new float3(0f, math.cos(30f / R), math.sin(30f / R)));
+            float AllySideways(bool routed)
+            {
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+                if (routed) e.SetRouteWaypoint((from, to) => gate);
+                var vitals = new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800));
+                e.AttachPlayer(vitals, 100, 100);
+                EncounterUnit ally = e.AddCreature(EncounterSide.Player, Creature("follower", Habit.Tolerant), null, At(0f), 10);
+                e.Field(ally.Id, At(0f), false, 0);
+                for (long t = 50; t <= 1500; t += Dt)
+                {
+                    e.Tick(t, Dt, Feet(25f), Free, ally.Id);
+                }
+
+                return math.normalize(ally.Position).z * R;
+            }
+
+            Assert.That(AllySideways(false), Is.EqualTo(0f).Within(0.5f), "straight at the player");
+            Assert.That(AllySideways(true), Is.GreaterThan(2f), "off toward the gate");
+        }
+
+        [Test]
         public void Engaged_wild_disengages_when_player_and_creature_enter_settlement()
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), 11);

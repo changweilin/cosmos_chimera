@@ -986,8 +986,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _envMaterials = setup.EnvMaterials;
                 _objectTable = objects;
                 _worldObjects = new WorldObjects(config, scatter, _layout, clearance, surface.GroundAltitude,
-                    setup.EnvMaterials, objects, _dungeon, _plan);
+                    setup.EnvMaterials, objects, _dungeon, _plan,
+                    ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Era);
                 AttachSettlementProps(surface.GroundAltitude);
+                _worldObjects.AttachWalls();
                 field = FieldSpecimen.Generate(config, _layout, _plan, setup.PlanetType.Id, setup.Seed, surface.GroundAltitude,
                     d => !_worldObjects.IsBlocked(d, 1.6f) && surface.IsOffWalls(d) && !landmarks.IsBlocked(d, 1.6f) &&
                          math.distancesq(d, landingAt) > landingGap * landingGap, surface.IsSea,
@@ -1185,6 +1187,8 @@ namespace Cosmimera.Bootstrap.Demo
             _encounter = new Encounter(config, balance, surface, setup.Seed);
             _encounter.SetTerrainMoveSpeedMultiplier(d => _terrainAt(d).MoveSpeedMultiplier);
             _encounter.SetSettlementCheck(clearance.IsInsideSettlement);
+            // REQ: settlement-structures.md#城牆 — the party's creatures come and go through the gates.
+            _encounter.SetRouteWaypoint(new WallRoutes(config, _layout).Via);
             _nearSettlement = d => clearance.IsInsideSettlement(d, DebrisSettlementMarginM);
             _encounter.SetWeatherProvider(WeatherAt);
             // REQ: weather.md#落雷 — region radius from the region count: a cap holding 1/N of the sphere has arc 2R/√N.
@@ -3483,7 +3487,12 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
-            else if (WorldObjects.IsDungeonProp(ev.ObjectId) || WorldObjects.IsSettlementProp(ev.ObjectId))
+            else if (WorldObjects.IsWall(ev.ObjectId))
+                {
+                    // ShatterObject already threw the debris and dropped the collider; fold the drawn stretch away.
+                    _settlementView?.RemoveWall((int)(ev.ObjectId - WorldObjects.WallIdBase));
+                }
+                else if (WorldObjects.IsDungeonProp(ev.ObjectId) || WorldObjects.IsSettlementProp(ev.ObjectId))
                 {
                     // ShatterObject already replaced the drawn prop with debris; nothing else stands on it.
                 }
@@ -3602,6 +3611,12 @@ namespace Cosmimera.Bootstrap.Demo
             if (woken != null)
             {
                 return woken;
+            }
+
+            if (WorldObjects.IsWall(id))
+            {
+                int wall = (int)(id - WorldObjects.WallIdBase);
+                return _settlementView != null && wall < _settlementView.WallSegments.Count ? _settlementView.WallSegments[wall] : null;
             }
 
             if (WorldObjects.IsSettlementProp(id)) return _propView?.Root((int)(id - WorldObjects.SettlementPropIdBase));

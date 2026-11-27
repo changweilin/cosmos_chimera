@@ -399,6 +399,79 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Wall_segments_block_and_break_one_by_one()
+        {
+            float3 a = VillageAt, b = math.normalize(VillageAt + new float3(2f / 640f, 0f, 0f));
+            float3 c = math.normalize(VillageAt + new float3(4f / 640f, 0f, 0f));
+            var village = new RunSettlement(0, 0, SettlementKind.CityState, VillageAt, 0, 0);
+            var layout = new RunLayout(new RunRoad[0], new[] { village }, new RunBuilding[0],
+                new[] { new RunWall(0, WallKind.Stone, a, b, 6f, 1.5f), new RunWall(0, WallKind.Stone, b, c, 6f, 1.5f) }, new RunGate[0]);
+            var clearance = new LayoutClearance(Planet, layout, 1.5f);
+            var scatter = new ScatterPlanner(Planet, 99, "verdant_planet", _ => 0f, null, clearance.IsClear);
+            EnvMaterials env = Env();
+            var table = new DestructibleTable(env);
+            var objects = new WorldObjects(Planet, scatter, layout, clearance, _ => 0f, env, table, era: ArchEra.Future);
+            objects.AttachWalls();
+            Assert.Throws<ContractException>(() => objects.AttachWalls());
+
+            long first = WorldObjects.WallIdBase;
+            Assert.That(WorldObjects.IsWall(first) && !WorldObjects.IsSettlementProp(first), Is.True);
+            Assert.That(WorldObjects.IsSettlementProp(WorldObjects.SettlementPropIdBase), Is.True);
+            Assert.That(objects.CanBeShoved(first), Is.False, "a wall does not roll");
+
+            float3 mid0 = math.normalize(a + b), mid1 = math.normalize(b + c);
+            var found = new List<DestructibleCandidate>();
+            objects.Query(Planet.ToWorld(mid0, 3f), 0.5f, found);
+            Assert.That(found.Exists(x => x.Id == first), Is.True);
+            Assert.That(objects.NameKey(found.Find(x => x.Id == first)), Is.EqualTo("ui.object.wall"));
+            Assert.That(objects.IsBlocked(mid0, 0.3f) && objects.IsBlocked(mid1, 0.3f), Is.True);
+            Assert.That(clearance.IsClear(mid0), Is.False, "scatter keeps off the wall line");
+
+            Assert.That(objects.TryGet(first, out DestructibleCandidate seg), Is.True);
+            int slot = table.Register(first, seg.Composition, seg.VolumeL, seg.Center);
+            table.ApplyHit(slot, Element.Earth, 10_000_000, 0, 0);
+            Assert.That(objects.IsWallDestroyed(0) && !objects.IsWallDestroyed(1), Is.True);
+            Assert.That(objects.IsBlocked(math.normalize(mid0 - (b - a) * 0.2f), 0.2f), Is.False, "the broken stretch opens");
+            Assert.That(objects.IsBlocked(mid1, 0.3f), Is.True, "its neighbour still stands");
+        }
+
+        [Test]
+        public void Walls_take_their_kind_and_eras_materials()
+        {
+            Assert.That(WorldObjects.WallSubstance(WallKind.Stone, ArchEra.Agrarian, 1), Is.EqualTo("stone"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Stone, ArchEra.Industrial, 0), Is.EqualTo("stone"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Stone, ArchEra.Industrial, 1), Is.EqualTo("metal"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Stone, ArchEra.Future, 0), Is.EqualTo("metal"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Stone, ArchEra.Future, 1), Is.EqualTo("glass"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Stone, ArchEra.Future, 2), Is.EqualTo("fiber"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Ruin, ArchEra.Future, 1), Is.EqualTo("stone"), "ruins are Ancient");
+            Assert.That(WorldObjects.WallSubstance(WallKind.Palisade, ArchEra.Future, 1), Is.EqualTo("wood"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Hedge, ArchEra.Primal, 0), Is.EqualTo("plant"));
+            Assert.That(WorldObjects.WallSubstance(WallKind.Hedge, ArchEra.Primal, 1), Is.EqualTo("wood"));
+        }
+
+        [Test]
+        public void A_factorys_mix_follows_its_era_and_a_ruined_one_is_late()
+        {
+            EnvMaterials env = Env();
+            foreach ((ArchEra era, SettlementKind kind, BuildingMaterial expect) in new[]
+                     {
+                         (ArchEra.Agrarian, SettlementKind.City, BuildingMaterial.FactoryEarly),
+                         (ArchEra.Industrial, SettlementKind.City, BuildingMaterial.Factory),
+                         (ArchEra.Agrarian, SettlementKind.Ruins, BuildingMaterial.Factory),
+                     })
+            {
+                var factory = new RunBuilding(0, BuildingKind.Factory, VillageAt, new float3(1, 0, 0), 20f, 14f, 2);
+                var layout = new RunLayout(new RunRoad[0], new[] { new RunSettlement(0, 0, kind, VillageAt, 0, 1) }, new[] { factory });
+                var clearance = new LayoutClearance(Planet, layout, 1.5f);
+                var scatter = new ScatterPlanner(Planet, 99, "verdant_planet", _ => 0f, null, clearance.IsClear);
+                var objects = new WorldObjects(Planet, scatter, layout, clearance, _ => 0f, env, new DestructibleTable(env), era: era);
+                Assert.That(objects.TryGet(WorldObjects.BuildingIdBase, out DestructibleCandidate c), Is.True);
+                Assert.That(c.Composition, Is.SameAs(env.Building(expect)), $"{era} {kind}");
+            }
+        }
+
+        [Test]
         public void Contract_violations_throw()
         {
             Rig r = Build();

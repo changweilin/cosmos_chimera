@@ -23,7 +23,9 @@ namespace Cosmimera.Bootstrap.Tests
         // Rolling hills of ±3 m with ~10 m wavelength: rough enough that a ribbon not draped per sample would bury itself.
         private static float Hills(float3 d) => 3f * math.sin(d.x * 200f) * math.cos(d.z * 170f);
 
-        private static RunPlan Plan(ulong seed)
+        private static RunPlan Plan(ulong seed) => Plan(seed, Planet);
+
+        private static RunPlan Plan(ulong seed, PlanetConfig planet)
         {
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             Assert.That(db, Is.Not.Null);
@@ -42,7 +44,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             var vocab = new RunPlanVocabulary(new[] { "ruins", "forest" }, new[] { "affix_pack" }, new[] { "chain_a" });
-            return RunPlanner.Generate(Planet, seed, type, CreatureStage.Adult, wild, vocab, null);
+            return RunPlanner.Generate(planet, seed, type, CreatureStage.Adult, wild, vocab, null);
         }
 
         private SettlementView View(RunLayout layout, System.Func<float3, float> ground, bool scenery = false,
@@ -88,6 +90,167 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(view.Buildings.Count, Is.EqualTo(layout.Buildings.Count), "indices stay aligned with the layout");
             Assert.Throws<Core.Contracts.ContractException>(() => view.RemoveBuilding(view.Buildings.Count));
+        }
+
+        [UnityTest]
+        public IEnumerator Wall_segments_block_and_fold_away_when_broken()
+        {
+            RunLayout layout = null;
+            for (ulong seed = 7; seed < 40 && (layout == null || layout.Walls.Count == 0); seed++)
+            {
+                layout = SettlementPlanner.Generate(Planet, Plan(seed), null);
+            }
+
+            Assert.That(layout.Walls.Count, Is.GreaterThan(0), "villages and ruins are walled");
+            SettlementView view = View(layout, Hills, scenery: true);
+            Assert.That(view.WallSegments.Count, Is.EqualTo(layout.Walls.Count));
+            var box = view.WallSegments[0].GetComponent<BoxCollider>();
+            Assert.That(box, Is.Not.Null);
+            Assert.That(box.size.x, Is.EqualTo(layout.Walls[0].ThicknessM).Within(1e-4f));
+            Assert.That(box.size.z, Is.EqualTo(math.distance(layout.Walls[0].A, layout.Walls[0].B) * Radius).Within(1e-3f));
+            yield return new WaitForFixedUpdate();
+            Vector3 centre = box.bounds.center;
+            Assert.That(System.Array.Exists(Physics.OverlapSphere(centre, 0.05f), c => c == box), Is.True);
+
+            view.RemoveWall(0);
+            yield return null;
+            yield return new WaitForFixedUpdate();
+            Assert.That(view.WallSegments[0] == null, Is.True);
+            foreach (Collider c in Physics.OverlapSphere(centre, 0.05f))
+            {
+                Assert.That(c.name, Is.Not.EqualTo("Wall_0"), "a broken segment must not block");
+            }
+
+            Assert.DoesNotThrow(() => view.RemoveWall(0), "idempotent");
+            Assert.Throws<Core.Contracts.ContractException>(() => view.RemoveWall(view.WallSegments.Count));
+        }
+
+        [UnityTest]
+        public IEnumerator Capture_walls_and_factories_when_requested()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+            {
+                Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
+            }
+
+            // REQ: settlement-structures.md#城牆, #工廠 — one walled city-state with its factory under every inhabited era,
+            // then a palisaded town, a hedged village and a ruin with its broken wall and wrecked works.
+            var big = new PlanetConfig(1280f, float3.zero);
+            RunLayout city = null, town = null, village = null, ruins = null;
+            int cityAt = -1, townAt = -1, villageAt = -1, ruinsAt = -1;
+            for (ulong seed = 0; seed < 60 && (cityAt < 0 || townAt < 0 || villageAt < 0 || ruinsAt < 0); seed++)
+            {
+                RunLayout layout = SettlementPlanner.Generate(big, Plan(seed, big), null);
+                foreach (RunSettlement s in layout.Settlements)
+                {
+                    bool factory = false;
+                    for (int i = s.FirstBuilding; i < s.FirstBuilding + s.BuildingCount; i++)
+                    {
+                        factory |= layout.Buildings[i].Kind == BuildingKind.Factory;
+                    }
+
+                    if (cityAt < 0 && s.Kind == SettlementKind.CityState && factory)
+                    {
+                        city = layout;
+                        cityAt = s.Index;
+                    }
+
+                    if (townAt < 0 && s.Kind == SettlementKind.Town)
+                    {
+                        town = layout;
+                        townAt = s.Index;
+                    }
+
+                    if (villageAt < 0 && s.Kind == SettlementKind.Village && s.BuildingCount > 0)
+                    {
+                        village = layout;
+                        villageAt = s.Index;
+                    }
+
+                    if (ruinsAt < 0 && s.Kind == SettlementKind.Ruins && factory)
+                    {
+                        ruins = layout;
+                        ruinsAt = s.Index;
+                    }
+                }
+            }
+
+            Assert.That(cityAt >= 0 && townAt >= 0 && villageAt >= 0 && ruinsAt >= 0, Is.True, "one of each found");
+            var sun = new GameObject("sun").AddComponent<Light>();
+            _roots.Add(sun.gameObject);
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.intensity = 1.2f;
+            sun.color = new Color(1f, 0.96f, 0.88f);
+            var camera = new GameObject("camera").AddComponent<Camera>();
+            _roots.Add(camera.gameObject);
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.36f, 0.56f, 0.28f);
+            camera.fieldOfView = 50f;
+            camera.farClipPlane = 400f;
+            string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
+
+            IEnumerator Shot(RunLayout layout, int settlement, ulong styleSeed, string name)
+            {
+                var root = new GameObject(name);
+                _roots.Add(root);
+                SettlementView view = root.AddComponent<SettlementView>();
+                view.Configure(big, layout, d => 0f, Shader.Find("Cosmimera/ToonOutlined"), Shader.Find("Cosmimera/ToonScenery"),
+                    "verdant_planet", styleSeed);
+                RunSettlement s = layout.Settlements[settlement];
+                float3 at = s.Center;
+                foreach (RunGate g in layout.Gates)
+                {
+                    if (g.Settlement == settlement)
+                    {
+                        at = g.Direction;
+                        break;
+                    }
+                }
+
+                float3 off = at - s.Center * math.dot(at, s.Center);
+                float3 outward = math.lengthsq(off) > 1e-12f ? math.normalize(off) : math.normalize(math.cross(at, new float3(0f, 0f, 1f)));
+                float3 side = math.normalize(math.cross(at, outward));
+                camera.transform.position = big.ToWorld(math.normalize(at + (outward * 20f + side * 9f) / big.Radius), 11f);
+                camera.transform.LookAt(big.ToWorld(at, 2f), at);
+                sun.transform.rotation = Quaternion.LookRotation(-(Vector3)(at * 0.8f + side * 0.5f + outward * 0.3f), at);
+                yield return null;
+                ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, name + ".png"));
+
+                for (int i = s.FirstBuilding; i < s.FirstBuilding + s.BuildingCount; i++)
+                {
+                    RunBuilding b = layout.Buildings[i];
+                    if (b.Kind != BuildingKind.Factory)
+                    {
+                        continue;
+                    }
+
+                    float3 across = math.normalize(math.cross(b.Direction, b.Facing));
+                    camera.transform.position = big.ToWorld(math.normalize(b.Direction + (b.Facing * 26f + across * 14f) / big.Radius), 12f);
+                    camera.transform.LookAt(big.ToWorld(b.Direction, 4f), b.Direction);
+                    yield return null;
+                    ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, name.Replace("walls-", "factory-") + ".png"));
+                }
+
+                Object.Destroy(root);
+                yield return null;
+            }
+
+            var done = new HashSet<ArchEra>();
+            for (ulong seed = 0; seed < 400 && done.Count < 7; seed++)
+            {
+                ArchEra era = ArchitectureMeshes.PlanetStyleFor("verdant_planet", seed).Era;
+                if (!done.Add(era))
+                {
+                    continue;
+                }
+
+                yield return Shot(city, cityAt, seed, "walls-citystate-" + era);
+            }
+
+            yield return Shot(town, townAt, 0, "walls-town");
+            yield return Shot(village, villageAt, 0, "walls-village");
+            yield return Shot(ruins, ruinsAt, 0, "walls-ruins");
         }
 
         [Test]

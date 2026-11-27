@@ -742,6 +742,71 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Walkers_come_and_go_through_the_gates_without_touching_a_wall()
+        {
+            int walks = 0;
+            for (ulong seed = 0; seed < 6; seed++)
+            {
+                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
+                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                var routes = new WallRoutes(planet, layout);
+                foreach (RunSettlement s in layout.Settlements)
+                {
+                    var walls = new List<RunWall>();
+                    float ring = 0f;
+                    foreach (RunWall w in layout.Walls)
+                    {
+                        if (w.Settlement != s.Index || w.Kind == WallKind.Ruin) continue;
+                        walls.Add(w);
+                        ring = math.max(ring, math.distance(s.Center, w.A) * planet.Radius);
+                    }
+
+                    if (walls.Count == 0) continue;
+                    float3 e1 = math.normalize(math.cross(s.Center, new float3(0f, 0f, 1f)));
+                    float3 e2 = math.cross(s.Center, e1);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float a = k * 1.571f + seed;
+                        float3 outside = math.normalize(s.Center + (e1 * math.cos(a) + e2 * math.sin(a)) * ((ring + 12f) / planet.Radius));
+                        foreach ((float3 from, float3 to) in new[] { (outside, s.Center), (s.Center, outside) })
+                        {
+                            walks++;
+                            float3 p = from;
+                            int steps = 0;
+                            while (math.distance(p, to) * planet.Radius > 1f)
+                            {
+                                Assert.That(++steps, Is.LessThan(4000), $"seed {seed}: walker lost round {s.Kind} #{s.Index}");
+                                float3 aim = routes.Via(p, to);
+                                p = math.normalize(p + math.normalize(aim - p * math.dot(aim, p)) * (0.3f / planet.Radius));
+                                foreach (RunWall w in walls)
+                                {
+                                    Assert.That(SegmentDistanceM(p, w.A, w.B, planet.Radius), Is.GreaterThan(w.ThicknessM * 0.5f + 0.4f),
+                                        $"seed {seed}: walker through the {w.Kind} wall of #{s.Index}");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Assert.That(walks, Is.GreaterThan(20));
+        }
+
+        [Test]
+        public void Wall_routes_leave_a_clear_way_alone_and_check_their_inputs()
+        {
+            RunPlan plan = BigPlan(3, out PlanetConfig planet);
+            RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+            var routes = new WallRoutes(planet, layout);
+            Assert.That(layout.Walls.Count, Is.GreaterThan(0));
+            float3 c = layout.Settlements[layout.Walls[0].Settlement].Center;
+            float3 step = math.normalize(c + math.normalize(math.cross(c, new float3(0f, 0f, 1f))) * (2f / planet.Radius));
+            Assert.That(routes.Via(c, step), Is.EqualTo(step), "both ends inside one ring: straight on");
+            Assert.Throws<ContractException>(() => routes.Via(float3.zero, c));
+            Assert.Throws<ContractException>(() => new WallRoutes(planet, null));
+        }
+
+        [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
             Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(7), "bump the pin with the version");

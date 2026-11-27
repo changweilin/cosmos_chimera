@@ -1222,6 +1222,7 @@ namespace Cosmimera.Combat
 
         private Func<float3, float> _terrainMoveSpeedMultiplier;
         private Func<float3, float, bool> _isInsideSettlement;
+        private Func<float3, float3, float3> _routeVia;
         private WeatherProfile _weather = WeatherProfiles.Clear;
         private Func<float3, long, WeatherProfile> _weatherProvider;
         private float _playerMoveSpeedMs = 5.0f;
@@ -1252,6 +1253,20 @@ namespace Cosmimera.Combat
 
         private bool IsInSafeSettlement(float3 worldPosition, float bodyRadiusM = 0f) =>
             _isInsideSettlement != null && _isInsideSettlement(Up(worldPosition), bodyRadiusM);
+
+        /// <summary>Sets where the player's creatures aim on their way to a destination (a gate before a wall).</summary>
+        /// <remarks>
+        /// REQ: docs/design/settlement-structures.md#城牆 (宙獸移動要認得城門).
+        /// Pre: via may be null (straight steering); otherwise pure and deterministic for (unit ground direction,
+        ///      destination direction), returning a non-zero direction.
+        /// Post: subsequent player-side steering heads for via(from, destination) instead of the destination; arrival is
+        ///       still judged on the destination. Wild steering is unchanged.
+        /// Side effects: stores the callback.
+        /// </remarks>
+        public void SetRouteWaypoint(Func<float3, float3, float3> via)
+        {
+            _routeVia = via;
+        }
 
         /// <summary>Sets a deterministic terrain move-speed multiplier queried at each unit's ground direction.</summary>
         /// <remarks>
@@ -4481,8 +4496,23 @@ namespace Cosmimera.Combat
             float weatherScale = WeatherMoveSpeedScale(u, weather);
             float speedMs = u.Combatant.MoveSpeedMmS(nowMs) * 0.001f * speedPermille / 1000f * terrainScale * weatherScale;
             u.LastMoveSpeedMs = speedMs;
-            float step = math.min(angle, speedMs * dtMs * 0.001f / r);
-            float3 heading = Tangent(up, dest - up);
+            // REQ: settlement-structures.md#城牆 — round a wall ring through its gate rather than slide along it.
+            float3 aim = dest;
+            float aimAngle = angle;
+            if (_routeVia != null && u.Side == EncounterSide.Player)
+            {
+                aim = math.normalize(_routeVia(up, dest));
+                aimAngle = math.acos(math.clamp(math.dot(up, aim), -1f, 1f));
+                if (aimAngle * r < 1e-3f)
+                {
+                    // Standing on the waypoint: no heading to take from it, so head for the destination.
+                    aim = dest;
+                    aimAngle = angle;
+                }
+            }
+
+            float step = math.min(aimAngle, speedMs * dtMs * 0.001f / r);
+            float3 heading = Tangent(up, aim - up);
             float3 next = math.normalize(up * math.cos(step) + heading * math.sin(step));
             if (u.Side == EncounterSide.Wild && _surface.IsSea(next))
             {
@@ -4505,6 +4535,12 @@ namespace Cosmimera.Combat
 
             u.Position = GroundPoint(next, u.BodyRadiusM);
             u.Forward = Tangent(next, heading);
+            if (!aim.Equals(dest))
+            {
+                float rest = math.acos(math.clamp(math.dot(next, dest), -1f, 1f));
+                return rest * r <= ArriveM ? SteerResult.Arrived : SteerResult.Moving;
+            }
+
             return (angle - step) * r <= ArriveM ? SteerResult.Arrived : SteerResult.Moving;
         }
 

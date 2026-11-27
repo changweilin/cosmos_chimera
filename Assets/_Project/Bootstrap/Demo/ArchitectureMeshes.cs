@@ -352,7 +352,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// that volume, LayoutClearance blocks creatures on it); only roofs, porches and trim reach outside it.
     /// Pre: main thread (creates Unity objects). Post: results depend only on the spec. Side effects: allocates.
     /// </remarks>
-    public static class ArchitectureMeshes
+    public static partial class ArchitectureMeshes
     {
         /// <summary>Sub-mesh of walls and footings.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
@@ -868,6 +868,11 @@ namespace Cosmimera.Bootstrap.Demo
             else
             {
                 BuildLodge(g, spec, Shape(spec, vary, ref rng), vary, ref rng);
+            }
+
+            if (spec.Kind == BuildingKind.Factory)
+            {
+                FactoryWorks(g, spec, ruin, ref rng);
             }
 
             float foundation = spec.FoundationM;

@@ -401,6 +401,9 @@
   "ui.object.building": {
     "ja": "建物"
   },
+  "ui.object.wall": {
+    "ja": "城壁"
+  },
   "ui.hud.overload_prompt": {
     "ja": "[{key}] オーバーロード"
   },
@@ -2344,5 +2347,20 @@
   },
   "ui.object.bell": {
     "ja": "鐘"
+  },
+  "ui.object.sewing_kit": {
+    "ja": "裁縫箱"
+  },
+  "ui.object.alchemy_set": {
+    "ja": "実験器具"
+  },
+  "ui.object.quiver": {
+    "ja": "矢筒"
+  },
+  "ui.object.teaset": {
+    "ja": "茶器"
+  },
+  "ui.object.tableware": {
+    "ja": "食器"
   }
 }

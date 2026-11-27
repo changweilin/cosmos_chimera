@@ -879,6 +879,11 @@
     "en": "Building",
     "ja": "建物"
   },
+  "ui.object.wall": {
+    "zh-TW": "城牆",
+    "en": "Wall",
+    "ja": "城壁"
+  },
   "ui.hud.overload_prompt": {
     "zh-TW": "[{key}] 超載",
     "en": "[{key}] Overload",

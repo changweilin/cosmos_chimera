@@ -535,6 +535,10 @@
     "zh-TW": "建築",
     "en": "Building"
   },
+  "ui.object.wall": {
+    "zh-TW": "城牆",
+    "en": "Wall"
+  },
   "ui.hud.overload_prompt": {
     "zh-TW": "[{key}] 超載",
     "en": "[{key}] Overload"
@@ -3126,5 +3130,25 @@
   "ui.object.bell": {
     "zh-TW": "鈴",
     "en": "Bell"
+  },
+  "ui.object.sewing_kit": {
+    "zh-TW": "針線包",
+    "en": "Sewing Kit"
+  },
+  "ui.object.alchemy_set": {
+    "zh-TW": "實驗器材",
+    "en": "Alchemy Set"
+  },
+  "ui.object.quiver": {
+    "zh-TW": "箭筒",
+    "en": "Quiver"
+  },
+  "ui.object.teaset": {
+    "zh-TW": "茶具",
+    "en": "Tea Set"
+  },
+  "ui.object.tableware": {
+    "zh-TW": "碗盤",
+    "en": "Tableware"
   }
 }

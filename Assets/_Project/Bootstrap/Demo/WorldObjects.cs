@@ -41,9 +41,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: true iff DungeonPropIdBase ≤ id &lt; SettlementPropIdBase. Side effects: none.</remarks>
         public static bool IsDungeonProp(long id) => id >= DungeonPropIdBase && id < SettlementPropIdBase;
 
+        /// <summary>First wall-segment id (settlement-structures.md#城牆); above every settlement prop id.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const long WallIdBase = 1L << 45;
+
         /// <summary>Whether <paramref name="id"/> names a settlement prop (RunProps index = id − SettlementPropIdBase).</summary>
-        /// <remarks>Pre: none. Post: true iff id ≥ SettlementPropIdBase. Side effects: none.</remarks>
-        public static bool IsSettlementProp(long id) => id >= SettlementPropIdBase;
+        /// <remarks>Pre: none. Post: true iff SettlementPropIdBase ≤ id &lt; WallIdBase. Side effects: none.</remarks>
+        public static bool IsSettlementProp(long id) => id >= SettlementPropIdBase && id < WallIdBase;
+
+        /// <summary>Whether <paramref name="id"/> names a wall segment (RunLayout.Walls index = id − WallIdBase).</summary>
+        /// <remarks>Pre: none. Post: true iff id ≥ WallIdBase. Side effects: none.</remarks>
+        public static bool IsWall(long id) => id >= WallIdBase;
 
         /// <summary>Rule-layer body of one dungeon prop.</summary>
         /// <remarks>Pre: none. Post: immutable. Side effects: none.</remarks>
@@ -95,6 +103,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly PropGroup _dungeonProps = new PropGroup(DungeonPropIdBase);
         private readonly PropGroup _settlementProps = new PropGroup(SettlementPropIdBase);
+        private readonly PropGroup _walls = new PropGroup(WallIdBase);
 
         /// <summary>
         /// While true the party is in the indoor dungeon (ADR-0011): only interior props exist; the planet surface
@@ -139,6 +148,63 @@ namespace Cosmimera.Bootstrap.Demo
 
             starts.Add(props.Count);
             Attach(_settlementProps, props, starts.ToArray(), solid);
+        }
+
+        /// <summary>Registers the layout's wall segments as destructibles with ids WallIdBase + RunLayout.Walls index.</summary>
+        /// <remarks>
+        /// REQ: settlement-structures.md#城牆 (逐段打壞、擋角色與宙獸) and its material table (Q-W55).
+        /// Pre: called at most once per run, after construction (materials follow the era given there).
+        /// Post: every segment blocks creatures (a disc of half its length round its midpoint) and can be hit until
+        ///       destroyed; Query/TryGet/IsBlocked/NameKey answer for them. Side effects: allocates; calls the ground.
+        /// </remarks>
+        internal void AttachWalls()
+        {
+            Contract.Requires(_walls.Bodies.Count == 0, "walls attach once per run");
+            IReadOnlyList<RunWall> walls = _layout.Walls;
+            var bodies = new PropBody[walls.Count];
+            var starts = new List<int> { 0 };
+            for (int i = 0; i < walls.Count; i++)
+            {
+                RunWall w = walls[i];
+                if (i > 0 && walls[i - 1].Settlement != w.Settlement) starts.Add(i);
+                float3 mid = math.normalize(w.A + w.B);
+                float length = math.distance(w.A, w.B) * _planet.Radius;
+                long volumeL = (long)math.round(length * w.HeightM * w.ThicknessM * 1000f);
+                bodies[i] = new PropBody(mid, _groundAltitude(mid), math.max(0.5f * length, 0.5f * w.ThicknessM), w.HeightM,
+                    WallSubstance(w.Kind, _era, i), (int)math.max(1L, volumeL), false, "ui.object.wall");
+            }
+
+            starts.Add(walls.Count);
+            Attach(_walls, bodies, starts.ToArray(), null);
+        }
+
+        internal bool IsWallDestroyed(int index) => _table.IsDestroyed(WallIdBase + index);
+
+        // REQ: settlement-structures.md#城牆 — a mixed wall alternates its materials segment by segment, so breaking
+        // along it yields each material's element in turn. Ruins stand from the Ancient era: stone.
+        internal static string WallSubstance(WallKind kind, ArchEra era, int index)
+        {
+            switch (kind)
+            {
+                case WallKind.Hedge:
+                    return (index & 1) == 0 ? "plant" : "wood";
+                case WallKind.Palisade:
+                    return "wood";
+                case WallKind.Ruin:
+                    return "stone";
+            }
+
+            switch (era)
+            {
+                case ArchEra.Industrial:
+                case ArchEra.Steampunk:
+                case ArchEra.Wasteland:
+                    return (index & 1) == 0 ? "stone" : "metal";
+                case ArchEra.Future:
+                    return (index % 3) switch { 0 => "metal", 1 => "glass", _ => "fiber" };
+                default:
+                    return "stone";
+            }
         }
 
         private void Attach(PropGroup group, IReadOnlyList<PropBody> props, int[] clusterStart, IReadOnlyList<bool> solid)
@@ -299,17 +365,19 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly float _maxGrassCoverM;
         private readonly List<ScatterItem> _items = new List<ScatterItem>(16);
         private readonly List<int> _treasureRegions = new List<int>();
+        private readonly ArchEra _era;
 
         /// <summary>Creates the bridge.</summary>
         /// <remarks>
         /// Pre: every argument non-null and from the same run (groundAltitude = the terrain the scatter planner uses);
-        ///      every scatter kind's substance id exists in env.
+        ///      every scatter kind's substance id exists in env; era is the planet's main era (it picks a factory's
+        ///      material mix; a layout without factories may leave the default).
         /// Post: Query and IsBlocked answer for this run; MaxHitRadiusM covers every scatter item and building.
         /// Side effects: allocates.
         /// </remarks>
         public WorldObjects(in PlanetConfig planet, ScatterPlanner scatter, RunLayout layout, LayoutClearance clearance,
             Func<float3, float> groundAltitude, EnvMaterials env, DestructibleTable table,
-            DungeonLayout dungeon = null, RunPlan plan = null)
+            DungeonLayout dungeon = null, RunPlan plan = null, ArchEra era = ArchEra.Industrial)
         {
             Contract.Requires(scatter != null && layout != null && clearance != null && groundAltitude != null &&
                 env != null && table != null, "every argument is required");
@@ -319,6 +387,7 @@ namespace Cosmimera.Bootstrap.Demo
             _scatter = scatter;
             _layout = layout;
             _plan = plan;
+            _era = era;
             _clearance = clearance;
             _env = env;
             _table = table;
@@ -445,6 +514,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 up = _planet.ToDirection(worldPoint);
             QueryProps(_dungeonProps, worldPoint, up, radiusM, into);
             QueryProps(_settlementProps, worldPoint, up, radiusM, into);
+            QueryProps(_walls, worldPoint, up, radiusM, into);
             // REQ: ADR-0011 — inside the indoor dungeon nothing of the planet surface stands at these world points.
             if (InsideDungeon)
             {
@@ -498,9 +568,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public bool TryGet(long id, out DestructibleCandidate candidate)
         {
-            if (IsSettlementProp(id) || IsDungeonProp(id))
+            if (IsWall(id) || IsSettlementProp(id) || IsDungeonProp(id))
             {
-                PropGroup group = IsSettlementProp(id) ? _settlementProps : _dungeonProps;
+                PropGroup group = IsWall(id) ? _walls : IsSettlementProp(id) ? _settlementProps : _dungeonProps;
                 long i = id - group.IdBase;
                 bool ok = i < group.Bodies.Count && Solid(group, (int)i);
                 candidate = ok ? PropCandidate(group, (int)i) : default;
@@ -580,7 +650,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 up = math.normalize(direction);
             if (IsBlockedByProps(_dungeonProps, up, clearanceM, false) ||
-                IsBlockedByProps(_settlementProps, up, clearanceM, false))
+                IsBlockedByProps(_settlementProps, up, clearanceM, false) ||
+                IsBlockedByProps(_walls, up, clearanceM, false))
             {
                 return true;
             }
@@ -623,6 +694,11 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public string NameKey(in DestructibleCandidate candidate)
         {
+            if (IsWall(candidate.Id))
+            {
+                return _walls.Bodies[(int)(candidate.Id - WallIdBase)].NameKey;
+            }
+
             if (IsSettlementProp(candidate.Id))
             {
                 return _settlementProps.Bodies[(int)(candidate.Id - SettlementPropIdBase)].NameKey;
@@ -681,6 +757,14 @@ namespace Cosmimera.Bootstrap.Demo
         private BuildingMaterial MaterialOf(int index)
         {
             RunBuilding b = _layout.Buildings[index];
+            // REQ: destructibles.md#建築的組成 — a factory's mix follows its era; a ruined one is the late mix.
+            if (b.Kind == BuildingKind.Factory)
+            {
+                bool ruined = _layout.Settlements[b.Settlement].Kind == SettlementKind.Ruins;
+                bool early = _era == ArchEra.Primal || _era == ArchEra.Agrarian || _era == ArchEra.Mercantile;
+                return !ruined && early ? BuildingMaterial.FactoryEarly : BuildingMaterial.Factory;
+            }
+
             if (_layout.Settlements[b.Settlement].Kind == SettlementKind.Ruins)
             {
                 return BuildingMaterial.RuinWall;
