@@ -217,7 +217,7 @@ namespace Cosmimera.EditorTools
         public static readonly (string prefix, string region)[] OutfitRegions =
         {
             ("piece_", "Piece"), ("trim_", "Trim"), ("top_", "Top"), ("skirt_", "Bottom"), ("legs_", "Bottom"), ("boots_", "Boots"),
-            ("puff_", "Puff"), ("cuff_", "Cuff"), ("band_", "Band"), ("sleeve_", "Sleeve"),
+            ("puff_", "Puff"), ("cuff_", "Cuff"), ("sleeve_", "Sleeve"),
         };
 
         /// <summary>Shape keys on the cut slots (forge npc_cut.py KEYS): the top's hem and ease, the skirt's length and

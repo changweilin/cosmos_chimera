@@ -651,16 +651,16 @@ namespace Cosmimera.Bootstrap.Demo
             "top_Vest_Long", "top_Wrap_Bare", "top_Wrap_Short",
             "skirt_Robe", "skirt_Dress", "skirt_Wrap", "legs_Tight", "legs_Loose",
             "boots_Agrarian", "boots_Mercantile", "boots_Industrial", "boots_Steampunk", "boots_Future", "boots_Wasteland",
-            "puff_Mercantile", "cuff_Twilight", "band_Future", "sleeve_Wasteland",
+            "puff_Mercantile", "cuff_Twilight", "sleeve_Wasteland",
         };
 
         /// <summary>The cut slots a resident wears: the top by cut and sleeve, the skirt or trousers, and the small slots
-        /// that carry what NpcMeshes.Dress adds by era or region (boots, puffed shoulders, wide cuffs, light bands, the
-        /// wasteland right sleeve).</summary>
+        /// that carry what NpcMeshes.Dress adds by era or region (boots, puffed shoulders, wide cuffs, the wasteland
+        /// right sleeve).</summary>
         /// <remarks>
         /// REQ: npc-uma-looks.md#服裝 (Q-A26 = A); forge npc/outfit_slots.json "cuts" lists the built slots. Pre: look drawn
         /// for spec. Post: upper never null; lower null only for bare legs; extras never null, each name once, in the
-        /// order boots, puff, cuff, band, sleeve. Side effects: allocates.
+        /// order boots, puff, cuff, sleeve. Side effects: allocates.
         /// </remarks>
         internal static (string upper, string lower, string[] extras) CutSlotsOf(in NpcSpec spec, in Look l)
         {
@@ -686,11 +686,6 @@ namespace Cosmimera.Bootstrap.Demo
             if (l.Piece && l.PieceRegion == ArchRegion.Twilight && sleeve == 2)
             {
                 extras.Add("cuff_Twilight");
-            }
-
-            if (l.UpperEra == ArchEra.Future && sleeve == 2)
-            {
-                extras.Add("band_Future");
             }
 
             if (l.UpperEra == ArchEra.Wasteland && sleeve < 2)

@@ -3646,12 +3646,6 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Leg = 2 * s;
                     b.Ball(new float3(ankle.x, foot * 0.55f, ankle.z + foot * 0.45f), new float3(foot, foot * 0.62f, foot * 1.3f),
                         Shade(bootTone, 0.9f), 7, 4, -0.5f);
-                    if (low == ArchEra.Future)
-                    {
-                        glow.Leg = s;
-                        glow.Hoop(math.lerp(ankle, knee, 0.5f), r.LegR * 1.05f, 0.008f * h, look.Glow);
-                        glow.Leg = 0;
-                    }
                 }
             }
 
@@ -3696,9 +3690,7 @@ namespace Cosmimera.Bootstrap.Demo
             }, 16, true, false, math.lerp(0.025f, 0.085f, spec.Textile01));
             b.ClothHipWidth = 0f;
             // Belt: the one line every era agrees on, and where pouches and lanterns hang.
-            Color belt = look.UpperEra == ArchEra.Future ? look.Glow : look.Leather;
-            (look.UpperEra == ArchEra.Future ? glow : b).Hoop(math.lerp(r.Hip, r.Waist, 0.6f), r.TrunkX * 0.9f * fit, 0.012f * h, belt,
-                r.TrunkZ * 1.08f * fit);
+            b.Hoop(math.lerp(r.Hip, r.Waist, 0.6f), r.TrunkX * 0.9f * fit, 0.012f * h, look.Leather, r.TrunkZ * 1.08f * fit);
 
             for (int s = -1; s <= 1; s += 2)
             {
@@ -3716,10 +3708,6 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float cuff = look.Piece && look.PieceRegion == ArchRegion.Twilight ? 2.6f : robed ? 1.9f : 1.15f;
                     b.Tube(elbow, math.lerp(elbow, hand, 0.88f), r.ArmR * 1.25f, r.ArmR * cuff, Shade(sleeveCloth, 0.92f), Shade(sleeveCloth, 0.85f), 6);
-                    if (look.UpperEra == ArchEra.Future)
-                    {
-                        glow.Hoop(math.lerp(elbow, hand, 0.8f), r.ArmR * 1.2f, 0.007f * h, look.Glow);
-                    }
                 }
             }
 
@@ -3751,8 +3739,9 @@ namespace Cosmimera.Bootstrap.Demo
 
                     break;
                 case ArchEra.Future:
-                    glow.Panel(front + new float3(-0.03f * h, 0.03f * h, 0.004f), front + new float3(0.03f * h, 0.03f * h, 0.004f),
-                        front + new float3(0f, -0.02f * h, 0.004f), look.Glow);
+                    // Future clothes do not glow (user, 2026-11-27): the chest plate is the era's pale metal.
+                    b.Panel(front + new float3(-0.03f * h, 0.03f * h, 0.004f), front + new float3(0.03f * h, 0.03f * h, 0.004f),
+                        front + new float3(0f, -0.02f * h, 0.004f), look.Metal);
                     break;
                 case ArchEra.Wasteland:
                     // A scarf worth more than the coat: wound thick, one end left to hang.

@@ -66,10 +66,10 @@
 
 ## <a id="服裝"></a>服裝
 - **地區配件 slot**（`piece_<地區>`，6 種）與**時代附加 slot**（`trim_<時代>`：原始、工業、蒸汽龐克、未來、廢土；農耕與商貿的時代差異在剪裁與袖子上，沒有附加 slot），每族每性別一組（44 組；骷髏、機械人、蟹將除外）。各佔 UMA 種族新增的 wardrobe 區域 `Piece`、`Trim`，可與剪裁、髮型、帽子同時穿。配方欄位：`NpcUmaRecipe.Piece`、`Trim`（`NpcMeshes.TrimSlotOf`）。
-- **生成**：forge `tools/acg-character/npc_outfit.py`（`npc_bases.py outfit`，種族表 `npc/outfit_slots.json`）照程序化 `NpcMeshes` 的 `Signature` 與 `Dress` 時代區塊的形狀與尺寸，在該基底上重做：繞軀幹的布（腰帶、腰結、斜肩帶、毛領、圍巾、短披肩）沿量出的軀幹截面（凸包，與剪裁 slot 同量法）環繞，鬆份 1.22，略大於最寬的剪裁（1.2），壓在任何剪裁之外；手套與肩甲是皮膚往外推的殼；釦子、骨珠、光板放在量出的胸前表面（鬆份取該時代會穿的長外套 1.17，原始 1.12）。尺寸以基底身高 h 與頭半徑 hr 計。產出 `_UMA/Npc/Outfit/<id>.fbx`。
+- **生成**：forge `tools/acg-character/npc_outfit.py`（`npc_bases.py outfit`，種族表 `npc/outfit_slots.json`）照程序化 `NpcMeshes` 的 `Signature` 與 `Dress` 時代區塊的形狀與尺寸，在該基底上重做：繞軀幹的布（腰帶、腰結、斜肩帶、毛領、圍巾、短披肩）沿量出的軀幹截面（凸包，與剪裁 slot 同量法）環繞，鬆份 1.22，略大於最寬的剪裁（1.2），壓在任何剪裁之外；手套與肩甲是皮膚往外推的殼；釦子、骨珠、胸板放在量出的胸前表面（鬆份取該時代會穿的長外套 1.17，原始 1.12）。尺寸以基底身高 h 與頭半徑 hr 計。產出 `_UMA/Npc/Outfit/<id>.fbx`。
   - 翠綠：短披肩（Chest − 0.13 h 到頸，往下擺張開）＋垂在頸後的兜帽；熔岩：左肩斜到右髖、繞過背後的肩帶；冰晶：肩上毛領（一圈毛簇）＋手套；風暴：披風（7 × 15 格褶，襯裡較深；暫時固定在軀幹，骨鏈隨第 15 項）；晶礦：寬腰帶＋左髖垂帶；晨昏：腰結＋右髖燈籠（發光）。
-  - 原始：胸前弧形 5 顆骨珠；工業：3 顆排扣；蒸汽龐克：排扣＋左肩黃銅肩甲；未來：胸前發光三角板；廢土：厚圍巾＋垂端＋右肩深色肩墊。
-  - 頭上的部分（熔岩額帶、晶礦額飾）仍是程序化剛性部件，與頭飾同列；晨昏寬袖口與未來光帶見下方剪裁 slot 的小 slot。
+  - 原始：胸前弧形 5 顆骨珠；工業：3 顆排扣；蒸汽龐克：排扣＋左肩黃銅肩甲；未來：胸前金屬三角板（未來服裝不發光，金屬色取該時代的淺銀灰）；廢土：厚圍巾＋垂端＋右肩深色肩墊。
+  - 頭上的部分（熔岩額帶、晶礦額飾）仍是程序化剛性部件，與頭飾同列；晨昏寬袖口見下方剪裁 slot 的小 slot。
 - **跟著身體變形**：每個 slot 帶與身體同名的 shape key（凡移動它 ≥ 0.1 mm 的 key），每個頂點照最近 6 個皮膚頂點的反距離平方加權位移移動；骨骼權重同法取最近皮膚，至多 4 根。披風只跟軀幹皮膚，下擺不被腿拉走。
 - **材質**：材質以配方顏色命名（`npc_wear_<role>`：accent、accentdark＝accent × 0.75、leather、leatherlight＝leather × 1.25、metal、glow、bone；固定色 fur `#EFEBE2`、dark `#3A3632`），由 `NpcUmaRaces.OutfitTint` 對應；卡通描邊，glow 用 `Cosmimera/ToonScenery` 自發光。顏色以 `_BaseColor` 參數上色，不烘 atlas。
 - 程序化 `NpcMeshes.BuildParts` 不再輸出這些部件（同髮、鬍）。
@@ -77,10 +77,10 @@
 - **剪裁 slot**：時代對剪裁的差異放 blendshape 與小 slot，不放每時代一件（剪裁 × 時代各一件會讓 44 族建置產物超過 8 GB）。forge `npc_cut.py`（由 `npc_outfit.py` 一併建進同一個 FBX；範圍表 `npc/outfit_slots.json` 的 `cuts`，C# 鏡像 `NpcMeshes.GarmentFitOf`，改一處要改兩處）：
   - **上衣**（區域 `Top`）：`top_<剪裁>_<袖長>`，袖長 `Bare`／`Short`／`Long`，只建抽得到的組合共 17 件（長袍只有長袖；外套長袖或勞工無袖；裹布至多短袖）。軀幹在髖以上量軀幹截面、髖以下量雙腿外包絡，往衣襬張開（1＋衣襬／2）；另含織邊帶、腰帶，以及剪裁的辨識件（外套翻領與下擺開衩、斗篷、背心前襟、裹布斜披）。shape key `npc_hem`（衣襬：該剪裁最短到最長，腿長比 0.04–0.92；洋裝 ≤0.2、背心 ≤0.12、外套 ≥0.72）與 `npc_ease`（鬆份 1.07–1.2，外套 1.17–1.2）。長袍上衣只到 0.12、織邊移到裙擺（程序化的袍身 0.9 與裙長 0.93 外張更寬，兩件會互穿）；裹布衣襬固定。
   - **下身**（區域 `Bottom`，裙與褲互斥）：`skirt_Robe`／`skirt_Dress`／`skirt_Wrap`，key `npc_fall`（裙長）與 `npc_flare`（外張 1.2–2；外張隨深度的 1.5 次方長，起點在上衣衣襬內）；`legs_Tight`（商貿、未來，鬆份 1.08）／`legs_Loose`（1.3），臀部貼身、只有腿部帶鬆份；原始時代不穿裙者光腿（無 slot）。
-  - **靴**（區域 `Boots`）：`boots_<下身時代>`，高度照程序化（腳踝到膝 × 高度 × 1.6），以凸包環量腳與小腿，腳趾合成一個鞋頭；遠古穿工業款，原始赤腳；未來款含小腿光帶。
-  - **袖上小 slot**（各自區域）：`puff_Mercantile`（商貿有袖時的泡肩）、`cuff_Twilight`（晨昏配件＋長袖的寬袖口）、`band_Future`（未來長袖光帶）、`sleeve_Wasteland`（廢土上衣非長袖時，右臂長袖）。單臂寬袖口（廢土右長袖＋晨昏）不做。
+  - **靴**（區域 `Boots`）：`boots_<下身時代>`，高度照程序化（腳踝到膝 × 高度 × 1.6），以凸包環量腳與小腿，腳趾合成一個鞋頭；遠古穿工業款，原始赤腳；未來款與褲同色調、不帶光帶。
+  - **袖上小 slot**（各自區域）：`puff_Mercantile`（商貿有袖時的泡肩）、`cuff_Twilight`（晨昏配件＋長袖的寬袖口）、`sleeve_Wasteland`（廢土上衣非長袖時，右臂長袖）。單臂寬袖口（廢土右長袖＋晨昏）不做。
   - 配方：`NpcUmaRecipe.Upper`、`Lower`、`Extras`、`Fit`（`NpcMeshes.CutSlotsOf`、`GarmentFitOf`；袖長、衣襬、鬆份由 `UpperCutOf` 與程序化 `Dress` 共用）。權重：髖以下的布（長衣襬、裙）最多一半骨骼權重取骨盆，跨步時不被兩腿撕開。
-  - 顏色角色：cloth、clothlow（cloth × 0.88，髖以下）、clothdark（× 0.8，背心前襟）、cloth2、cloth2shade（× 0.9，未來靴）、cloth2dark（× 0.6，外套開衩）、braid（accent × 0.8，織邊）。與程序化不同處：織邊固定為 accent × 0.8（程序化隨 Textile01 在 accent 與下擺色間內插）、未來褲與腰帶分別用 cloth2 與 leather（程序化為 cloth 與發光）、廢土下擺不換 cloth2。
+  - 顏色角色：cloth、clothlow（cloth × 0.88，髖以下）、clothdark（× 0.8，背心前襟）、cloth2、cloth2shade（× 0.9，未來靴）、cloth2dark（× 0.6，外套開衩）、braid（accent × 0.8，織邊）。與程序化不同處：織邊固定為 accent × 0.8（程序化隨 Textile01 在 accent 與下擺色間內插）、未來褲用 cloth2（程序化為 cloth）、廢土下擺不換 cloth2。
   - 檢視：`NpcUmaCapture.CaptureCuts` 輸出人類男女、矮人女、哥布林男、狼人男的每個剪裁 slot（`Logs/npc-uma/cut_<基底>_<slot>.png`）。
 - **未做**：織邊寬度與織邊色隨 Textile01（第 18 項的 shader 參數）、帽子 slot、執行期配方接線。
 

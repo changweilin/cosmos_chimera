@@ -65,7 +65,7 @@ namespace Cosmimera.Bootstrap.Tests
         private static readonly (string prefix, string region)[] OutfitRegions =
         {
             ("piece_", "Piece"), ("trim_", "Trim"), ("top_", "Top"), ("skirt_", "Bottom"), ("legs_", "Bottom"), ("boots_", "Boots"),
-            ("puff_", "Puff"), ("cuff_", "Cuff"), ("band_", "Band"), ("sleeve_", "Sleeve"),
+            ("puff_", "Puff"), ("cuff_", "Cuff"), ("sleeve_", "Sleeve"),
         };
 
         // REQ: npc-uma-looks.md#服裝 — every outfit slot a recipe names (piece, trim, top, skirt or trousers, the small cut

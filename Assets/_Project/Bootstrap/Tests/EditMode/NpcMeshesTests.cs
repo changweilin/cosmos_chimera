@@ -279,7 +279,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(Build(Spec(NpcRace.Human, NpcRole.Miner, ArchEra.Agrarian)).GetTriangles(NpcMeshes.GlowSubMesh).Length,
                 Is.GreaterThan(0), "helmet lamp");
             Assert.That(Build(Spec(NpcRace.Human, NpcRole.None, ArchEra.Future)).GetTriangles(NpcMeshes.GlowSubMesh).Length,
-                Is.GreaterThan(0), "light bands");
+                Is.Zero, "future clothes do not glow");
         }
 
         [Test]
