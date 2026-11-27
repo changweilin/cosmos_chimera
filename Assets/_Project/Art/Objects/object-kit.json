@@ -12,11 +12,11 @@
       "body": 6,
       "power": 6,
       "rack": 6,
-      "running": 1,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Airship/Airship_Agrarian.fbx",
-     "max_assembled": 264,
+     "max_assembled": 344,
      "tris": {
       "body": [
        30,
@@ -44,11 +44,11 @@
       ],
       "running": [
        80,
-       80,
-       80,
-       80,
-       80,
-       80
+       160,
+       160,
+       160,
+       160,
+       160
       ],
       "top": [
        70,
@@ -66,10 +66,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Airship/Airship_Ancient.fbx",
-     "max_assembled": 366,
+     "max_assembled": 398,
      "tris": {
       "body": [
        108,
@@ -105,24 +105,24 @@
       ],
       "top": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ]
      }
     },
     "Future": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
-      "running": 1,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Airship/Airship_Future.fbx",
-     "max_assembled": 712,
+     "max_assembled": 1096,
      "tris": {
       "body": [
        140,
@@ -134,11 +134,11 @@
       ],
       "power": [
        192,
-       192,
-       192,
-       192,
-       192,
-       192
+       384,
+       384,
+       384,
+       384,
+       384
       ],
       "rack": [
        108,
@@ -150,11 +150,11 @@
       ],
       "running": [
        192,
-       192,
-       192,
-       192,
-       192,
-       192
+       384,
+       384,
+       384,
+       384,
+       384
       ],
       "top": [
        80,
@@ -224,11 +224,11 @@
       "body": 6,
       "power": 6,
       "rack": 6,
-      "running": 1,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Airship/Airship_Mercantile.fbx",
-     "max_assembled": 606,
+     "max_assembled": 686,
      "tris": {
       "body": [
        30,
@@ -256,11 +256,11 @@
       ],
       "running": [
        80,
-       80,
-       80,
-       80,
-       80,
-       80
+       160,
+       160,
+       160,
+       160,
+       160
       ],
       "top": [
        288,
@@ -383,11 +383,11 @@
       "body": 6,
       "power": 6,
       "rack": 6,
-      "running": 1,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Airship/Airship_Wasteland.fbx",
-     "max_assembled": 468,
+     "max_assembled": 548,
      "tris": {
       "body": [
        24,
@@ -415,11 +415,11 @@
       ],
       "running": [
        80,
-       80,
-       80,
-       80,
-       80,
-       80
+       160,
+       160,
+       160,
+       160,
+       160
       ],
       "top": [
        156,
@@ -492,11 +492,11 @@
      "distinct": {
       "band": 6,
       "body": 6,
-      "handle": 1,
+      "handle": 6,
       "lid": 6
      },
      "file": "Vessel/AlchemySet/AlchemySet_Ancient.fbx",
-     "max_assembled": 174,
+     "max_assembled": 206,
      "tris": {
       "band": [
        22,
@@ -516,11 +516,11 @@
       ],
       "handle": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "lid": [
        64,
@@ -536,11 +536,11 @@
      "distinct": {
       "band": 6,
       "body": 6,
-      "handle": 1,
+      "handle": 6,
       "lid": 6
      },
      "file": "Vessel/AlchemySet/AlchemySet_Future.fbx",
-     "max_assembled": 212,
+     "max_assembled": 228,
      "tris": {
       "band": [
        80,
@@ -560,11 +560,11 @@
       ],
       "handle": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "lid": [
        12,
@@ -3300,21 +3300,21 @@
     },
     "Future": {
      "distinct": {
-      "band": 1,
+      "band": 6,
       "body": 6,
       "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Barrel/Barrel_Future.fbx",
-     "max_assembled": 488,
+     "max_assembled": 616,
      "tris": {
       "band": [
        128,
-       128,
-       128,
-       128,
-       128,
-       128
+       256,
+       256,
+       256,
+       256,
+       256
       ],
       "body": [
        96,
@@ -3345,12 +3345,12 @@
     "Industrial": {
      "distinct": {
       "band": 6,
-      "body": 1,
-      "handle": 1,
+      "body": 6,
+      "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Barrel/Barrel_Industrial.fbx",
-     "max_assembled": 336,
+     "max_assembled": 416,
      "tris": {
       "band": [
        192,
@@ -3362,19 +3362,19 @@
       ],
       "body": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ],
       "handle": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "lid": [
        72,
@@ -3391,10 +3391,10 @@
       "band": 6,
       "body": 6,
       "handle": 6,
-      "lid": 1
+      "lid": 6
      },
      "file": "Vessel/Barrel/Barrel_Mercantile.fbx",
-     "max_assembled": 888,
+     "max_assembled": 936,
      "tris": {
       "band": [
        768,
@@ -3422,11 +3422,11 @@
       ],
       "lid": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ]
      }
     },
@@ -4360,7 +4360,7 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 5,
       "shell": 6
      },
      "file": "Device/BoardGame/BoardGame_Ancient.fbx",
@@ -4413,11 +4413,11 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
-      "shell": 1
+      "panel": 5,
+      "shell": 6
      },
      "file": "Device/BoardGame/BoardGame_Future.fbx",
-     "max_assembled": 216,
+     "max_assembled": 264,
      "tris": {
       "attachment": [
        12,
@@ -4453,11 +4453,11 @@
       ],
       "shell": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       96,
+       96,
+       96,
+       96,
+       96
       ]
      }
     },
@@ -4466,7 +4466,7 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 5,
       "shell": 6
      },
      "file": "Device/BoardGame/BoardGame_Industrial.fbx",
@@ -4516,22 +4516,22 @@
     },
     "Mercantile": {
      "distinct": {
-      "attachment": 1,
+      "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 5,
       "shell": 6
      },
      "file": "Device/BoardGame/BoardGame_Mercantile.fbx",
-     "max_assembled": 504,
+     "max_assembled": 520,
      "tris": {
       "attachment": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "controls": [
        144,
@@ -4625,7 +4625,7 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 5,
       "shell": 6
      },
      "file": "Device/BoardGame/BoardGame_Steampunk.fbx",
@@ -4902,12 +4902,12 @@
      "distinct": {
       "body": 6,
       "power": 6,
-      "rack": 1,
+      "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Boat/Boat_Industrial.fbx",
-     "max_assembled": 280,
+     "max_assembled": 296,
      "tris": {
       "body": [
        80,
@@ -4927,11 +4927,11 @@
       ],
       "rack": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "running": [
        52,
@@ -7982,10 +7982,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Cart/Cart_Future.fbx",
-     "max_assembled": 744,
+     "max_assembled": 760,
      "tris": {
       "body": [
        108,
@@ -8021,11 +8021,11 @@
       ],
       "top": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -8192,12 +8192,12 @@
      "distinct": {
       "body": 6,
       "power": 6,
-      "rack": 1,
+      "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Cart/Cart_Steampunk.fbx",
-     "max_assembled": 1286,
+     "max_assembled": 1318,
      "tris": {
       "body": [
        108,
@@ -8217,11 +8217,11 @@
       ],
       "rack": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "running": [
        728,
@@ -9454,22 +9454,22 @@
     },
     "Ancient": {
      "distinct": {
-      "attachment": 1,
+      "attachment": 6,
       "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Communicator/Communicator_Ancient.fbx",
-     "max_assembled": 424,
+     "max_assembled": 504,
      "tris": {
       "attachment": [
        80,
-       80,
-       80,
-       80,
-       80,
-       80
+       160,
+       160,
+       160,
+       160,
+       160
       ],
       "controls": [
        48,
@@ -9508,13 +9508,13 @@
     "Future": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
-      "core": 1,
-      "panel": 1,
+      "controls": 6,
+      "core": 6,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/Communicator/Communicator_Future.fbx",
-     "max_assembled": 264,
+     "max_assembled": 336,
      "tris": {
       "attachment": [
        96,
@@ -9526,27 +9526,27 @@
       ],
       "controls": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "core": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       76,
+       76,
+       76,
+       76,
+       76
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        108,
@@ -9562,12 +9562,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Communicator/Communicator_Industrial.fbx",
-     "max_assembled": 272,
+     "max_assembled": 312,
      "tris": {
       "attachment": [
        28,
@@ -9587,11 +9587,11 @@
       ],
       "core": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       76,
+       76,
+       76,
+       76,
+       76
       ],
       "panel": [
        88,
@@ -9839,13 +9839,13 @@
     "Agrarian": {
      "distinct": {
       "base": 6,
-      "drive": 1,
+      "drive": 6,
       "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/Crane/Crane_Agrarian.fbx",
-     "max_assembled": 104,
+     "max_assembled": 116,
      "tris": {
       "base": [
        60,
@@ -9857,11 +9857,11 @@
       ],
       "drive": [
        8,
-       8,
-       8,
-       8,
-       8,
-       8
+       20,
+       20,
+       20,
+       20,
+       20
       ],
       "mechanism": [
        12,
@@ -9892,13 +9892,13 @@
     "Ancient": {
      "distinct": {
       "base": 6,
-      "drive": 1,
+      "drive": 6,
       "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/Crane/Crane_Ancient.fbx",
-     "max_assembled": 516,
+     "max_assembled": 532,
      "tris": {
       "base": [
        216,
@@ -9910,11 +9910,11 @@
       ],
       "drive": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "mechanism": [
        108,
@@ -10319,21 +10319,21 @@
     },
     "Ancient": {
      "distinct": {
-      "band": 1,
+      "band": 6,
       "body": 6,
       "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Crate/Crate_Ancient.fbx",
-     "max_assembled": 356,
+     "max_assembled": 372,
      "tris": {
       "band": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "body": [
        108,
@@ -10363,21 +10363,21 @@
     },
     "Future": {
      "distinct": {
-      "band": 1,
+      "band": 6,
       "body": 6,
       "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Crate/Crate_Future.fbx",
-     "max_assembled": 444,
+     "max_assembled": 460,
      "tris": {
       "band": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "body": [
        108,
@@ -11838,13 +11838,13 @@
     "Future": {
      "distinct": {
       "base": 6,
-      "drive": 1,
+      "drive": 6,
       "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/Drill/Drill_Future.fbx",
-     "max_assembled": 436,
+     "max_assembled": 476,
      "tris": {
       "base": [
        84,
@@ -11856,11 +11856,11 @@
       ],
       "drive": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       76,
+       76,
+       76,
+       76,
+       76
       ],
       "mechanism": [
        120,
@@ -11892,12 +11892,12 @@
      "distinct": {
       "base": 6,
       "drive": 6,
-      "mechanism": 1,
+      "mechanism": 6,
       "power": 6,
-      "trim": 1
+      "trim": 6
      },
      "file": "Machine/Drill/Drill_Industrial.fbx",
-     "max_assembled": 212,
+     "max_assembled": 260,
      "tris": {
       "base": [
        84,
@@ -11917,11 +11917,11 @@
       ],
       "mechanism": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "power": [
        68,
@@ -11933,11 +11933,11 @@
       ],
       "trim": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -11946,11 +11946,11 @@
       "base": 6,
       "drive": 6,
       "mechanism": 6,
-      "power": 1,
+      "power": 6,
       "trim": 6
      },
      "file": "Machine/Drill/Drill_Mercantile.fbx",
-     "max_assembled": 224,
+     "max_assembled": 240,
      "tris": {
       "base": [
        60,
@@ -11978,11 +11978,11 @@
       ],
       "power": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "trim": [
        80,
@@ -12103,13 +12103,13 @@
     "Wasteland": {
      "distinct": {
       "base": 6,
-      "drive": 1,
+      "drive": 6,
       "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/Drill/Drill_Wasteland.fbx",
-     "max_assembled": 288,
+     "max_assembled": 300,
      "tris": {
       "base": [
        36,
@@ -12121,11 +12121,11 @@
       ],
       "drive": [
        8,
-       8,
-       8,
-       8,
-       8,
-       8
+       20,
+       20,
+       20,
+       20,
+       20
       ],
       "mechanism": [
        44,
@@ -12224,11 +12224,11 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/Drum/Drum_Ancient.fbx",
-     "max_assembled": 276,
+     "max_assembled": 300,
      "tris": {
       "attachment": [
        64,
@@ -12256,11 +12256,11 @@
       ],
       "panel": [
        20,
-       20,
-       20,
-       20,
-       20,
-       20
+       44,
+       44,
+       44,
+       44,
+       44
       ],
       "shell": [
        24,
@@ -12275,13 +12275,13 @@
     "Future": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
+      "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 5,
       "shell": 6
      },
      "file": "Device/Drum/Drum_Future.fbx",
-     "max_assembled": 316,
+     "max_assembled": 332,
      "tris": {
       "attachment": [
        12,
@@ -12293,11 +12293,11 @@
       ],
       "controls": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "core": [
        40,
@@ -14061,22 +14061,22 @@
    "eras": {
     "Agrarian": {
      "distinct": {
-      "attachment": 1,
+      "attachment": 6,
       "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/GameConsole/GameConsole_Agrarian.fbx",
-     "max_assembled": 322,
+     "max_assembled": 402,
      "tris": {
       "attachment": [
        80,
-       80,
-       80,
-       80,
-       80,
-       80
+       160,
+       160,
+       160,
+       160,
+       160
       ],
       "controls": [
        88,
@@ -14116,12 +14116,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/GameConsole/GameConsole_Ancient.fbx",
-     "max_assembled": 456,
+     "max_assembled": 504,
      "tris": {
       "attachment": [
        216,
@@ -14141,11 +14141,11 @@
       ],
       "core": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       84,
+       84,
+       84,
+       84,
+       84
       ],
       "panel": [
        24,
@@ -14169,12 +14169,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
-      "panel": 1,
+      "core": 5,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/GameConsole/GameConsole_Future.fbx",
-     "max_assembled": 520,
+     "max_assembled": 536,
      "tris": {
       "attachment": [
        216,
@@ -14202,11 +14202,11 @@
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        196,
@@ -14222,12 +14222,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/GameConsole/GameConsole_Industrial.fbx",
-     "max_assembled": 300,
+     "max_assembled": 396,
      "tris": {
       "attachment": [
        44,
@@ -14247,11 +14247,11 @@
       ],
       "core": [
        84,
-       84,
-       84,
-       84,
-       84,
-       84
+       180,
+       180,
+       180,
+       180,
+       180
       ],
       "panel": [
        12,
@@ -14273,22 +14273,22 @@
     },
     "Mercantile": {
      "distinct": {
-      "attachment": 1,
+      "attachment": 6,
       "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/GameConsole/GameConsole_Mercantile.fbx",
-     "max_assembled": 396,
+     "max_assembled": 428,
      "tris": {
       "attachment": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "controls": [
        56,
@@ -14382,11 +14382,11 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/GameConsole/GameConsole_Steampunk.fbx",
-     "max_assembled": 448,
+     "max_assembled": 464,
      "tris": {
       "attachment": [
        28,
@@ -14414,11 +14414,11 @@
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        252,
@@ -14502,10 +14502,10 @@
       "drive": 6,
       "mechanism": 6,
       "power": 6,
-      "trim": 1
+      "trim": 6
      },
      "file": "Machine/Generator/Generator_Agrarian.fbx",
-     "max_assembled": 468,
+     "max_assembled": 580,
      "tris": {
       "base": [
        64,
@@ -14541,11 +14541,11 @@
       ],
       "trim": [
        112,
-       112,
-       112,
-       112,
-       112,
-       112
+       224,
+       224,
+       224,
+       224,
+       224
       ]
      }
     },
@@ -15067,21 +15067,21 @@
     },
     "Industrial": {
      "distinct": {
-      "butt": 1,
+      "butt": 6,
       "haft": 6,
       "head": 6,
       "joint": 6
      },
      "file": "Hafted/Hammer/Hammer_Industrial.fbx",
-     "max_assembled": 396,
+     "max_assembled": 428,
      "tris": {
       "butt": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "haft": [
        184,
@@ -16159,21 +16159,21 @@
     },
     "Industrial": {
      "distinct": {
-      "butt": 1,
+      "butt": 6,
       "haft": 6,
       "head": 6,
       "joint": 6
      },
      "file": "Hafted/Hoe/Hoe_Industrial.fbx",
-     "max_assembled": 556,
+     "max_assembled": 588,
      "tris": {
       "butt": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "haft": [
        184,
@@ -16862,10 +16862,10 @@
      "distinct": {
       "body": 6,
       "head": 6,
-      "trim": 1
+      "trim": 6
      },
      "file": "Figure/Idol/Idol_Industrial.fbx",
-     "max_assembled": 306,
+     "max_assembled": 322,
      "tris": {
       "body": [
        164,
@@ -16885,11 +16885,11 @@
       ],
       "trim": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -17134,21 +17134,21 @@
     },
     "Future": {
      "distinct": {
-      "band": 1,
+      "band": 6,
       "body": 6,
-      "handle": 1,
+      "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Jar/Jar_Future.fbx",
-     "max_assembled": 250,
+     "max_assembled": 378,
      "tris": {
       "band": [
        112,
-       112,
-       112,
-       112,
-       112,
-       112
+       224,
+       224,
+       224,
+       224,
+       224
       ],
       "body": [
        84,
@@ -17160,11 +17160,11 @@
       ],
       "handle": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "lid": [
        42,
@@ -17181,10 +17181,10 @@
       "band": 6,
       "body": 6,
       "handle": 6,
-      "lid": 1
+      "lid": 6
      },
      "file": "Vessel/Jar/Jar_Industrial.fbx",
-     "max_assembled": 228,
+     "max_assembled": 276,
      "tris": {
       "band": [
        80,
@@ -17212,11 +17212,11 @@
       ],
       "lid": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ]
      }
     },
@@ -17313,10 +17313,10 @@
       "band": 6,
       "body": 6,
       "handle": 6,
-      "lid": 1
+      "lid": 6
      },
      "file": "Vessel/Jar/Jar_Steampunk.fbx",
-     "max_assembled": 288,
+     "max_assembled": 336,
      "tris": {
       "band": [
        80,
@@ -17344,11 +17344,11 @@
       ],
       "lid": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ]
      }
     },
@@ -17464,13 +17464,13 @@
     "Ancient": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
-      "core": 1,
+      "controls": 6,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Keyboard/Keyboard_Ancient.fbx",
-     "max_assembled": 324,
+     "max_assembled": 468,
      "tris": {
       "attachment": [
        12,
@@ -17482,19 +17482,19 @@
       ],
       "controls": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       112,
+       112,
+       112,
+       112,
+       112
       ],
       "core": [
        60,
-       60,
-       60,
-       60,
-       60,
-       60
+       140,
+       140,
+       140,
+       140,
+       140
       ],
       "panel": [
        96,
@@ -17623,13 +17623,13 @@
     "Mercantile": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
+      "controls": 6,
       "core": 6,
       "panel": 6,
-      "shell": 1
+      "shell": 6
      },
      "file": "Device/Keyboard/Keyboard_Mercantile.fbx",
-     "max_assembled": 172,
+     "max_assembled": 240,
      "tris": {
       "attachment": [
        12,
@@ -17641,11 +17641,11 @@
       ],
       "controls": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       84,
+       84,
+       84,
+       84,
+       84
       ],
       "core": [
        12,
@@ -17665,11 +17665,11 @@
       ],
       "shell": [
        16,
-       16,
-       16,
-       16,
-       16,
-       16
+       36,
+       36,
+       36,
+       36,
+       36
       ]
      }
     },
@@ -20106,12 +20106,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Agrarian.fbx",
-     "max_assembled": 318,
+     "max_assembled": 354,
      "tris": {
       "attachment": [
        14,
@@ -20131,11 +20131,11 @@
       ],
       "core": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "panel": [
        84,
@@ -20159,12 +20159,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Ancient.fbx",
-     "max_assembled": 326,
+     "max_assembled": 374,
      "tris": {
       "attachment": [
        14,
@@ -20184,11 +20184,11 @@
       ],
       "core": [
        32,
-       32,
-       32,
-       32,
-       32,
-       32
+       80,
+       80,
+       80,
+       80,
+       80
       ],
       "panel": [
        84,
@@ -20212,12 +20212,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
-      "panel": 1,
+      "core": 6,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Future.fbx",
-     "max_assembled": 234,
+     "max_assembled": 310,
      "tris": {
       "attachment": [
        14,
@@ -20237,19 +20237,19 @@
       ],
       "core": [
        40,
-       40,
-       40,
-       40,
-       40,
-       40
+       100,
+       100,
+       100,
+       100,
+       100
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        72,
@@ -20265,12 +20265,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Industrial.fbx",
-     "max_assembled": 300,
+     "max_assembled": 372,
      "tris": {
       "attachment": [
        20,
@@ -20290,11 +20290,11 @@
       ],
       "core": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       120,
+       120,
+       120,
+       120,
+       120
       ],
       "panel": [
        48,
@@ -20318,12 +20318,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Mercantile.fbx",
-     "max_assembled": 342,
+     "max_assembled": 414,
      "tris": {
       "attachment": [
        14,
@@ -20343,11 +20343,11 @@
       ],
       "core": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       120,
+       120,
+       120,
+       120,
+       120
       ],
       "panel": [
        84,
@@ -20371,12 +20371,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Primal.fbx",
-     "max_assembled": 274,
+     "max_assembled": 286,
      "tris": {
       "attachment": [
        128,
@@ -20396,11 +20396,11 @@
       ],
       "core": [
        8,
-       8,
-       8,
-       8,
-       8,
-       8
+       20,
+       20,
+       20,
+       20,
+       20
       ],
       "panel": [
        28,
@@ -20424,12 +20424,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Steampunk.fbx",
-     "max_assembled": 472,
+     "max_assembled": 532,
      "tris": {
       "attachment": [
        152,
@@ -20449,11 +20449,11 @@
       ],
       "core": [
        40,
-       40,
-       40,
-       40,
-       40,
-       40
+       100,
+       100,
+       100,
+       100,
+       100
       ],
       "panel": [
        84,
@@ -20477,12 +20477,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Lute/Lute_Wasteland.fbx",
-     "max_assembled": 284,
+     "max_assembled": 332,
      "tris": {
       "attachment": [
        20,
@@ -20502,11 +20502,11 @@
       ],
       "core": [
        32,
-       32,
-       32,
-       32,
-       32,
-       32
+       80,
+       80,
+       80,
+       80,
+       80
       ],
       "panel": [
        48,
@@ -20977,10 +20977,10 @@
      "distinct": {
       "body": 6,
       "head": 6,
-      "trim": 1
+      "trim": 6
      },
      "file": "Figure/Mask/Mask_Future.fbx",
-     "max_assembled": 172,
+     "max_assembled": 188,
      "tris": {
       "body": [
        108,
@@ -21000,11 +21000,11 @@
       ],
       "trim": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -21669,11 +21669,11 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/Microscope/Microscope_Future.fbx",
-     "max_assembled": 420,
+     "max_assembled": 468,
      "tris": {
       "attachment": [
        12,
@@ -21701,11 +21701,11 @@
       ],
       "panel": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       96,
+       96,
+       96,
+       96,
+       96
       ],
       "shell": [
        108,
@@ -22488,13 +22488,13 @@
     "Ancient": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Minecart/Minecart_Ancient.fbx",
-     "max_assembled": 588,
+     "max_assembled": 604,
      "tris": {
       "body": [
        108,
@@ -22506,11 +22506,11 @@
       ],
       "power": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "rack": [
        36,
@@ -22541,13 +22541,13 @@
     "Future": {
      "distinct": {
       "body": 6,
-      "power": 1,
-      "rack": 1,
+      "power": 6,
+      "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Minecart/Minecart_Future.fbx",
-     "max_assembled": 420,
+     "max_assembled": 452,
      "tris": {
       "body": [
        108,
@@ -22559,19 +22559,19 @@
       ],
       "power": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "rack": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "running": [
        240,
@@ -22597,10 +22597,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Minecart/Minecart_Industrial.fbx",
-     "max_assembled": 356,
+     "max_assembled": 404,
      "tris": {
       "body": [
        60,
@@ -22636,11 +22636,11 @@
       ],
       "top": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       84,
+       84,
+       84,
+       84,
+       84
       ]
      }
     },
@@ -22650,10 +22650,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Minecart/Minecart_Mercantile.fbx",
-     "max_assembled": 332,
+     "max_assembled": 348,
      "tris": {
       "body": [
        60,
@@ -22689,11 +22689,11 @@
       ],
       "top": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -22756,10 +22756,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Minecart/Minecart_Steampunk.fbx",
-     "max_assembled": 440,
+     "max_assembled": 488,
      "tris": {
       "body": [
        60,
@@ -22795,11 +22795,11 @@
       ],
       "top": [
        36,
-       36,
-       36,
-       36,
-       36,
-       36
+       84,
+       84,
+       84,
+       84,
+       84
       ]
      }
     },
@@ -23292,10 +23292,10 @@
       "controls": 6,
       "core": 6,
       "panel": 6,
-      "shell": 1
+      "shell": 6
      },
      "file": "Device/MusicBox/MusicBox_Ancient.fbx",
-     "max_assembled": 100,
+     "max_assembled": 116,
      "tris": {
       "attachment": [
        12,
@@ -23331,24 +23331,24 @@
       ],
       "shell": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
     "Future": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
+      "controls": 5,
       "core": 6,
-      "panel": 1,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/MusicBox/MusicBox_Future.fbx",
-     "max_assembled": 228,
+     "max_assembled": 244,
      "tris": {
       "attachment": [
        12,
@@ -23376,11 +23376,11 @@
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        72,
@@ -23394,14 +23394,14 @@
     },
     "Industrial": {
      "distinct": {
-      "attachment": 1,
+      "attachment": 5,
       "controls": 6,
       "core": 6,
       "panel": 6,
-      "shell": 1
+      "shell": 6
      },
      "file": "Device/MusicBox/MusicBox_Industrial.fbx",
-     "max_assembled": 140,
+     "max_assembled": 156,
      "tris": {
       "attachment": [
        28,
@@ -23437,11 +23437,11 @@
       ],
       "shell": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -23501,13 +23501,13 @@
     "Primal": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
+      "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/MusicBox/MusicBox_Primal.fbx",
-     "max_assembled": 240,
+     "max_assembled": 252,
      "tris": {
       "attachment": [
        12,
@@ -23519,11 +23519,11 @@
       ],
       "controls": [
        8,
-       8,
-       8,
-       8,
-       8,
-       8
+       20,
+       20,
+       20,
+       20,
+       20
       ],
       "core": [
        120,
@@ -24891,13 +24891,13 @@
     "Ancient": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
-      "running": 1,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Palanquin/Palanquin_Ancient.fbx",
-     "max_assembled": 544,
+     "max_assembled": 640,
      "tris": {
       "body": [
        216,
@@ -24909,11 +24909,11 @@
       ],
       "power": [
        64,
-       64,
-       64,
-       64,
-       64,
-       64
+       128,
+       128,
+       128,
+       128,
+       128
       ],
       "rack": [
        216,
@@ -24925,11 +24925,11 @@
       ],
       "running": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "top": [
        20,
@@ -24944,13 +24944,13 @@
     "Future": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
-      "running": 1,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Palanquin/Palanquin_Future.fbx",
-     "max_assembled": 412,
+     "max_assembled": 508,
      "tris": {
       "body": [
        120,
@@ -24962,11 +24962,11 @@
       ],
       "power": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ],
       "rack": [
        108,
@@ -24978,11 +24978,11 @@
       ],
       "running": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ],
       "top": [
        96,
@@ -25051,12 +25051,12 @@
      "distinct": {
       "body": 6,
       "power": 6,
-      "rack": 1,
-      "running": 1,
+      "rack": 6,
+      "running": 6,
       "top": 6
      },
      "file": "Vehicle/Palanquin/Palanquin_Mercantile.fbx",
-     "max_assembled": 240,
+     "max_assembled": 320,
      "tris": {
       "body": [
        120,
@@ -25076,19 +25076,19 @@
       ],
       "rack": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "running": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       112,
+       112,
+       112,
+       112,
+       112
       ],
       "top": [
        20,
@@ -25406,21 +25406,21 @@
     },
     "Industrial": {
      "distinct": {
-      "butt": 1,
+      "butt": 6,
       "haft": 6,
       "head": 6,
       "joint": 6
      },
      "file": "Hafted/Pickaxe/Pickaxe_Industrial.fbx",
-     "max_assembled": 552,
+     "max_assembled": 584,
      "tris": {
       "butt": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "haft": [
        184,
@@ -26712,12 +26712,12 @@
      "distinct": {
       "base": 6,
       "drive": 6,
-      "mechanism": 1,
+      "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/Press/Press_Ancient.fbx",
-     "max_assembled": 596,
+     "max_assembled": 628,
      "tris": {
       "base": [
        324,
@@ -26737,11 +26737,11 @@
       ],
       "mechanism": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "power": [
        64,
@@ -26873,10 +26873,10 @@
       "drive": 6,
       "mechanism": 6,
       "power": 6,
-      "trim": 1
+      "trim": 6
      },
      "file": "Machine/Press/Press_Mercantile.fbx",
-     "max_assembled": 660,
+     "max_assembled": 692,
      "tris": {
       "base": [
        144,
@@ -26912,11 +26912,11 @@
       ],
       "trim": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ]
      }
     },
@@ -27148,7 +27148,7 @@
     "Ancient": {
      "distinct": {
       "base": 6,
-      "drive": 1,
+      "drive": 5,
       "mechanism": 6,
       "power": 6,
       "trim": 6
@@ -27202,12 +27202,12 @@
      "distinct": {
       "base": 6,
       "drive": 6,
-      "mechanism": 1,
+      "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/PrintingPress/PrintingPress_Future.fbx",
-     "max_assembled": 384,
+     "max_assembled": 400,
      "tris": {
       "base": [
        108,
@@ -27227,11 +27227,11 @@
       ],
       "mechanism": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "power": [
        216,
@@ -27307,13 +27307,13 @@
     "Mercantile": {
      "distinct": {
       "base": 6,
-      "drive": 1,
-      "mechanism": 1,
+      "drive": 6,
+      "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/PrintingPress/PrintingPress_Mercantile.fbx",
-     "max_assembled": 240,
+     "max_assembled": 288,
      "tris": {
       "base": [
        96,
@@ -27325,19 +27325,19 @@
       ],
       "drive": [
        28,
+       60,
+       60,
+       60,
+       60,
+       60
+      ],
+      "mechanism": [
+       12,
        28,
        28,
        28,
        28,
        28
-      ],
-      "mechanism": [
-       12,
-       12,
-       12,
-       12,
-       12,
-       12
       ],
       "power": [
        56,
@@ -27619,21 +27619,21 @@
     },
     "Future": {
      "distinct": {
-      "band": 1,
+      "band": 6,
       "body": 6,
-      "handle": 1,
+      "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Quiver/Quiver_Future.fbx",
-     "max_assembled": 280,
+     "max_assembled": 360,
      "tris": {
       "band": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       112,
+       112,
+       112,
+       112,
+       112
       ],
       "body": [
        108,
@@ -27645,11 +27645,11 @@
       ],
       "handle": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "lid": [
        112,
@@ -27796,12 +27796,12 @@
     "Steampunk": {
      "distinct": {
       "band": 6,
-      "body": 1,
+      "body": 6,
       "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Quiver/Quiver_Steampunk.fbx",
-     "max_assembled": 228,
+     "max_assembled": 276,
      "tris": {
       "band": [
        100,
@@ -27813,11 +27813,11 @@
       ],
       "body": [
        44,
-       44,
-       44,
-       44,
-       44,
-       44
+       92,
+       92,
+       92,
+       92,
+       92
       ],
       "handle": [
        20,
@@ -29094,7 +29094,7 @@
     "Future": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
+      "controls": 5,
       "core": 6,
       "panel": 6,
       "shell": 6
@@ -29148,12 +29148,12 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Scale/Scale_Industrial.fbx",
-     "max_assembled": 164,
+     "max_assembled": 180,
      "tris": {
       "attachment": [
        28,
@@ -29173,11 +29173,11 @@
       ],
       "core": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "panel": [
        88,
@@ -29834,11 +29834,11 @@
      "distinct": {
       "band": 6,
       "body": 6,
-      "handle": 1,
+      "handle": 6,
       "lid": 6
      },
      "file": "Vessel/SewingKit/SewingKit_Ancient.fbx",
-     "max_assembled": 264,
+     "max_assembled": 296,
      "tris": {
       "band": [
        24,
@@ -29858,11 +29858,11 @@
       ],
       "handle": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "lid": [
        108,
@@ -29879,10 +29879,10 @@
       "band": 6,
       "body": 6,
       "handle": 6,
-      "lid": 1
+      "lid": 6
      },
      "file": "Vessel/SewingKit/SewingKit_Future.fbx",
-     "max_assembled": 224,
+     "max_assembled": 240,
      "tris": {
       "band": [
        84,
@@ -29910,23 +29910,23 @@
       ],
       "lid": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
     "Industrial": {
      "distinct": {
       "band": 6,
-      "body": 1,
+      "body": 6,
       "handle": 6,
       "lid": 6
      },
      "file": "Vessel/SewingKit/SewingKit_Industrial.fbx",
-     "max_assembled": 184,
+     "max_assembled": 200,
      "tris": {
       "band": [
        96,
@@ -29938,11 +29938,11 @@
       ],
       "body": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "handle": [
        52,
@@ -30208,11 +30208,11 @@
       "base": 6,
       "drive": 6,
       "mechanism": 6,
-      "power": 1,
+      "power": 6,
       "trim": 6
      },
      "file": "Machine/SewingMachine/SewingMachine_Ancient.fbx",
-     "max_assembled": 308,
+     "max_assembled": 356,
      "tris": {
       "base": [
        108,
@@ -30240,11 +30240,11 @@
       ],
       "power": [
        48,
-       48,
-       48,
-       48,
-       48,
-       48
+       96,
+       96,
+       96,
+       96,
+       96
       ],
       "trim": [
        36,
@@ -30262,7 +30262,7 @@
       "drive": 6,
       "mechanism": 6,
       "power": 6,
-      "trim": 1
+      "trim": 5
      },
      "file": "Machine/SewingMachine/SewingMachine_Future.fbx",
      "max_assembled": 334,
@@ -32045,22 +32045,22 @@
    "eras": {
     "Agrarian": {
      "distinct": {
-      "body": 1,
+      "body": 6,
       "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Sled/Sled_Agrarian.fbx",
-     "max_assembled": 312,
+     "max_assembled": 328,
      "tris": {
       "body": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "power": [
        14,
@@ -32099,13 +32099,13 @@
     "Ancient": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Sled/Sled_Ancient.fbx",
-     "max_assembled": 348,
+     "max_assembled": 380,
      "tris": {
       "body": [
        108,
@@ -32117,11 +32117,11 @@
       ],
       "power": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "rack": [
        108,
@@ -32365,12 +32365,12 @@
      "distinct": {
       "body": 6,
       "power": 6,
-      "rack": 1,
+      "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Sled/Sled_Steampunk.fbx",
-     "max_assembled": 1006,
+     "max_assembled": 1022,
      "tris": {
       "body": [
        108,
@@ -32390,11 +32390,11 @@
       ],
       "rack": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "running": [
        440,
@@ -32416,22 +32416,22 @@
     },
     "Wasteland": {
      "distinct": {
-      "body": 1,
+      "body": 6,
       "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Sled/Sled_Wasteland.fbx",
-     "max_assembled": 312,
+     "max_assembled": 328,
      "tris": {
       "body": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "power": [
        14,
@@ -32484,7 +32484,7 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 5,
       "panel": 6,
       "shell": 6
      },
@@ -32535,30 +32535,30 @@
     },
     "Ancient": {
      "distinct": {
-      "attachment": 1,
-      "controls": 1,
+      "attachment": 6,
+      "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Spectacles/Spectacles_Ancient.fbx",
-     "max_assembled": 188,
+     "max_assembled": 236,
      "tris": {
       "attachment": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "controls": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "core": [
        96,
@@ -32588,30 +32588,30 @@
     },
     "Future": {
      "distinct": {
-      "attachment": 1,
-      "controls": 1,
+      "attachment": 6,
+      "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/Spectacles/Spectacles_Future.fbx",
-     "max_assembled": 104,
+     "max_assembled": 168,
      "tris": {
       "attachment": [
        24,
-       24,
-       24,
-       24,
-       24,
-       24
+       56,
+       56,
+       56,
+       56,
+       56
       ],
       "controls": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "core": [
        12,
@@ -32623,11 +32623,11 @@
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        44,
@@ -32643,7 +32643,7 @@
      "distinct": {
       "attachment": 6,
       "controls": 6,
-      "core": 1,
+      "core": 5,
       "panel": 6,
       "shell": 6
      },
@@ -32751,10 +32751,10 @@
       "controls": 6,
       "core": 6,
       "panel": 6,
-      "shell": 1
+      "shell": 6
      },
      "file": "Device/Spectacles/Spectacles_Primal.fbx",
-     "max_assembled": 100,
+     "max_assembled": 116,
      "tris": {
       "attachment": [
        28,
@@ -32790,11 +32790,11 @@
       ],
       "shell": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -34191,13 +34191,13 @@
     "Future": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/SteamCar/SteamCar_Future.fbx",
-     "max_assembled": 644,
+     "max_assembled": 660,
      "tris": {
       "body": [
        140,
@@ -34209,11 +34209,11 @@
       ],
       "power": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "rack": [
        108,
@@ -34296,22 +34296,22 @@
     },
     "Mercantile": {
      "distinct": {
-      "body": 1,
+      "body": 6,
       "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/SteamCar/SteamCar_Mercantile.fbx",
-     "max_assembled": 708,
+     "max_assembled": 724,
      "tris": {
       "body": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "power": [
        36,
@@ -36531,21 +36531,21 @@
     },
     "Ancient": {
      "distinct": {
-      "band": 1,
+      "band": 6,
       "body": 6,
       "handle": 6,
       "lid": 6
      },
      "file": "Vessel/Tableware/Tableware_Ancient.fbx",
-     "max_assembled": 220,
+     "max_assembled": 284,
      "tris": {
       "band": [
        64,
-       64,
-       64,
-       64,
-       64,
-       64
+       128,
+       128,
+       128,
+       128,
+       128
       ],
       "body": [
        48,
@@ -36575,7 +36575,7 @@
     },
     "Future": {
      "distinct": {
-      "band": 1,
+      "band": 5,
       "body": 6,
       "handle": 6,
       "lid": 6
@@ -37761,11 +37761,11 @@
       "attachment": 6,
       "controls": 6,
       "core": 6,
-      "panel": 1,
+      "panel": 6,
       "shell": 6
      },
      "file": "Device/Timepiece/Timepiece_Future.fbx",
-     "max_assembled": 288,
+     "max_assembled": 304,
      "tris": {
       "attachment": [
        96,
@@ -37793,11 +37793,11 @@
       ],
       "panel": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "shell": [
        108,
@@ -37811,22 +37811,22 @@
     },
     "Industrial": {
      "distinct": {
-      "attachment": 1,
+      "attachment": 6,
       "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Timepiece/Timepiece_Industrial.fbx",
-     "max_assembled": 228,
+     "max_assembled": 276,
      "tris": {
       "attachment": [
        40,
-       40,
-       40,
-       40,
-       40,
-       40
+       88,
+       88,
+       88,
+       88,
+       88
       ],
       "controls": [
        72,
@@ -37865,13 +37865,13 @@
     "Mercantile": {
      "distinct": {
       "attachment": 6,
-      "controls": 1,
+      "controls": 6,
       "core": 6,
       "panel": 6,
       "shell": 6
      },
      "file": "Device/Timepiece/Timepiece_Mercantile.fbx",
-     "max_assembled": 288,
+     "max_assembled": 320,
      "tris": {
       "attachment": [
        84,
@@ -37883,11 +37883,11 @@
       ],
       "controls": [
        28,
-       28,
-       28,
-       28,
-       28,
-       28
+       60,
+       60,
+       60,
+       60,
+       60
       ],
       "core": [
        24,
@@ -38924,13 +38924,13 @@
     "Future": {
      "distinct": {
       "body": 6,
-      "power": 1,
+      "power": 6,
       "rack": 6,
       "running": 6,
       "top": 6
      },
      "file": "Vehicle/Wheelbarrow/Wheelbarrow_Future.fbx",
-     "max_assembled": 472,
+     "max_assembled": 552,
      "tris": {
       "body": [
        108,
@@ -38942,11 +38942,11 @@
       ],
       "power": [
        80,
-       80,
-       80,
-       80,
-       80,
-       80
+       160,
+       160,
+       160,
+       160,
+       160
       ],
       "rack": [
        108,
@@ -38980,10 +38980,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Wheelbarrow/Wheelbarrow_Industrial.fbx",
-     "max_assembled": 230,
+     "max_assembled": 246,
      "tris": {
       "body": [
        24,
@@ -39019,11 +39019,11 @@
       ],
       "top": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -39033,10 +39033,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Wheelbarrow/Wheelbarrow_Mercantile.fbx",
-     "max_assembled": 474,
+     "max_assembled": 490,
      "tris": {
       "body": [
        48,
@@ -39072,11 +39072,11 @@
       ],
       "top": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -39139,10 +39139,10 @@
       "power": 6,
       "rack": 6,
       "running": 6,
-      "top": 1
+      "top": 6
      },
      "file": "Vehicle/Wheelbarrow/Wheelbarrow_Steampunk.fbx",
-     "max_assembled": 480,
+     "max_assembled": 496,
      "tris": {
       "body": [
        48,
@@ -39178,11 +39178,11 @@
       ],
       "top": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ]
      }
     },
@@ -39308,13 +39308,13 @@
     "Ancient": {
      "distinct": {
       "base": 6,
-      "drive": 1,
+      "drive": 6,
       "mechanism": 6,
       "power": 6,
       "trim": 6
      },
      "file": "Machine/WindPump/WindPump_Ancient.fbx",
-     "max_assembled": 234,
+     "max_assembled": 250,
      "tris": {
       "base": [
        42,
@@ -39326,11 +39326,11 @@
       ],
       "drive": [
        12,
-       12,
-       12,
-       12,
-       12,
-       12
+       28,
+       28,
+       28,
+       28,
+       28
       ],
       "mechanism": [
        48,
