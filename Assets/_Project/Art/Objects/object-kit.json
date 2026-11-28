@@ -1162,6 +1162,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Agrarian_Gale.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Ancient_Gale.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Future_Gale.fbx",
+      "max_assembled": 208,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Industrial_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Mercantile_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Primal_Gale.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Steampunk_Gale.fbx",
+      "max_assembled": 320,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Wasteland_Gale.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Agrarian_Metropolis.fbx",
+      "max_assembled": 128,
+      "tris": {
+       "frame": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "legs": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Ancient_Metropolis.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "frame": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "legs": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Future_Metropolis.fbx",
+      "max_assembled": 436,
+      "tris": {
+       "frame": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "legs": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Industrial_Metropolis.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "frame": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "legs": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Mercantile_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "frame": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "legs": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Primal_Metropolis.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "frame": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "legs": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Steampunk_Metropolis.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "frame": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "legs": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Wasteland_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "frame": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "legs": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Agrarian_Ocean.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Ancient_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Future_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Industrial_Ocean.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Mercantile_Ocean.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Primal_Ocean.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Steampunk_Ocean.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Wasteland_Ocean.fbx",
+      "max_assembled": 308,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Agrarian_Radiant.fbx",
+      "max_assembled": 794,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Ancient_Radiant.fbx",
+      "max_assembled": 894,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Future_Radiant.fbx",
+      "max_assembled": 870,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Industrial_Radiant.fbx",
+      "max_assembled": 794,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Mercantile_Radiant.fbx",
+      "max_assembled": 858,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Primal_Radiant.fbx",
+      "max_assembled": 794,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Steampunk_Radiant.fbx",
+      "max_assembled": 982,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Altar/Altar_Wasteland_Radiant.fbx",
+      "max_assembled": 806,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
@@ -13279,6 +14697,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Agrarian_Gale.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "frame": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "legs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "top": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Ancient_Gale.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "frame": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "legs": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "top": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Future_Gale.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Industrial_Gale.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Mercantile_Gale.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "frame": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "legs": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "top": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Primal_Gale.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "frame": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "legs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "top": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Steampunk_Gale.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Wasteland_Gale.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Agrarian_Metropolis.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Ancient_Metropolis.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Future_Metropolis.fbx",
+      "max_assembled": 780,
+      "tris": {
+       "frame": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "legs": [
+        432,
+        432,
+        432,
+        432,
+        432,
+        432
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Industrial_Metropolis.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Mercantile_Metropolis.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Primal_Metropolis.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "frame": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "legs": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Steampunk_Metropolis.fbx",
+      "max_assembled": 448,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Wasteland_Metropolis.fbx",
+      "max_assembled": 208,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Agrarian_Ocean.fbx",
+      "max_assembled": 476,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Ancient_Ocean.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Future_Ocean.fbx",
+      "max_assembled": 696,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        304,
+        304,
+        304,
+        304,
+        304,
+        304
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Industrial_Ocean.fbx",
+      "max_assembled": 476,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Mercantile_Ocean.fbx",
+      "max_assembled": 540,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Primal_Ocean.fbx",
+      "max_assembled": 476,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Steampunk_Ocean.fbx",
+      "max_assembled": 664,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Wasteland_Ocean.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "frame": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Agrarian_Radiant.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Ancient_Radiant.fbx",
+      "max_assembled": 696,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Future_Radiant.fbx",
+      "max_assembled": 672,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Industrial_Radiant.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Mercantile_Radiant.fbx",
+      "max_assembled": 660,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Primal_Radiant.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Steampunk_Radiant.fbx",
+      "max_assembled": 784,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Chair/Chair_Wasteland_Radiant.fbx",
+      "max_assembled": 544,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
@@ -55623,6 +58459,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Agrarian_Gale.fbx",
+      "max_assembled": 708,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        336,
+        336,
+        336,
+        336,
+        336,
+        336
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Ancient_Gale.fbx",
+      "max_assembled": 1144,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        372,
+        372,
+        372,
+        372,
+        372,
+        372
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Future_Gale.fbx",
+      "max_assembled": 1120,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        348,
+        348,
+        348,
+        348,
+        348,
+        348
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Industrial_Gale.fbx",
+      "max_assembled": 788,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        336,
+        336,
+        336,
+        336,
+        336,
+        336
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Mercantile_Gale.fbx",
+      "max_assembled": 1108,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        336,
+        336,
+        336,
+        336,
+        336,
+        336
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Primal_Gale.fbx",
+      "max_assembled": 552,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Steampunk_Gale.fbx",
+      "max_assembled": 1232,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        460,
+        460,
+        460,
+        460,
+        460,
+        460
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Wasteland_Gale.fbx",
+      "max_assembled": 720,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        348,
+        348,
+        348,
+        348,
+        348,
+        348
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Agrarian_Metropolis.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Ancient_Metropolis.fbx",
+      "max_assembled": 976,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Future_Metropolis.fbx",
+      "max_assembled": 1308,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        432,
+        432,
+        432,
+        432,
+        432,
+        432
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Industrial_Metropolis.fbx",
+      "max_assembled": 544,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Mercantile_Metropolis.fbx",
+      "max_assembled": 748,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Primal_Metropolis.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "top": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Steampunk_Metropolis.fbx",
+      "max_assembled": 944,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        268,
+        268,
+        268,
+        268,
+        268,
+        268
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Wasteland_Metropolis.fbx",
+      "max_assembled": 448,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Agrarian_Ocean.fbx",
+      "max_assembled": 867,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+       ],
+       "trim": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Ancient_Ocean.fbx",
+      "max_assembled": 943,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        159,
+        159,
+        159,
+        159,
+        159,
+        159
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Future_Ocean.fbx",
+      "max_assembled": 1063,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        304,
+        304,
+        304,
+        304,
+        304,
+        304
+       ],
+       "top": [
+        540,
+        540,
+        540,
+        540,
+        540,
+        540
+       ],
+       "trim": [
+        135,
+        135,
+        135,
+        135,
+        135,
+        135
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Industrial_Ocean.fbx",
+      "max_assembled": 867,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+       ],
+       "trim": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Mercantile_Ocean.fbx",
+      "max_assembled": 867,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+       ],
+       "trim": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Primal_Ocean.fbx",
+      "max_assembled": 726,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        82,
+        82,
+        82,
+        82,
+        82,
+        82
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Steampunk_Ocean.fbx",
+      "max_assembled": 991,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+       ],
+       "trim": [
+        247,
+        247,
+        247,
+        247,
+        247,
+        247
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Wasteland_Ocean.fbx",
+      "max_assembled": 879,
+      "tris": {
+       "frame": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+       ],
+       "trim": [
+        135,
+        135,
+        135,
+        135,
+        135,
+        135
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Agrarian_Radiant.fbx",
+      "max_assembled": 975,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        248,
+        248,
+        248,
+        248,
+        248,
+        248
+       ],
+       "trim": [
+        273,
+        273,
+        273,
+        273,
+        273,
+        273
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Ancient_Radiant.fbx",
+      "max_assembled": 1267,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        504,
+        504,
+        504,
+        504,
+        504,
+        504
+       ],
+       "trim": [
+        309,
+        309,
+        309,
+        309,
+        309,
+        309
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Future_Radiant.fbx",
+      "max_assembled": 1243,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        504,
+        504,
+        504,
+        504,
+        504,
+        504
+       ],
+       "trim": [
+        285,
+        285,
+        285,
+        285,
+        285,
+        285
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Industrial_Radiant.fbx",
+      "max_assembled": 975,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        248,
+        248,
+        248,
+        248,
+        248,
+        248
+       ],
+       "trim": [
+        273,
+        273,
+        273,
+        273,
+        273,
+        273
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Mercantile_Radiant.fbx",
+      "max_assembled": 1231,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        504,
+        504,
+        504,
+        504,
+        504,
+        504
+       ],
+       "trim": [
+        273,
+        273,
+        273,
+        273,
+        273,
+        273
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Primal_Radiant.fbx",
+      "max_assembled": 828,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "trim": [
+        182,
+        182,
+        182,
+        182,
+        182,
+        182
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Steampunk_Radiant.fbx",
+      "max_assembled": 1355,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        504,
+        504,
+        504,
+        504,
+        504,
+        504
+       ],
+       "trim": [
+        397,
+        397,
+        397,
+        397,
+        397,
+        397
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Shelf/Shelf_Wasteland_Radiant.fbx",
+      "max_assembled": 987,
+      "tris": {
+       "frame": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        248,
+        248,
+        248,
+        248,
+        248,
+        248
+       ],
+       "trim": [
+        285,
+        285,
+        285,
+        285,
+        285,
+        285
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
@@ -59551,6 +63805,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Agrarian_Gale.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Ancient_Gale.fbx",
+      "max_assembled": 346,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "trim": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Future_Gale.fbx",
+      "max_assembled": 322,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "trim": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Industrial_Gale.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Mercantile_Gale.fbx",
+      "max_assembled": 310,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Primal_Gale.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Steampunk_Gale.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Wasteland_Gale.fbx",
+      "max_assembled": 258,
+      "tris": {
+       "frame": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ],
+       "legs": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "top": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Agrarian_Metropolis.fbx",
+      "max_assembled": 104,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Ancient_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Future_Metropolis.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "top": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Industrial_Metropolis.fbx",
+      "max_assembled": 136,
+      "tris": {
+       "frame": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "legs": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "top": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Mercantile_Metropolis.fbx",
+      "max_assembled": 200,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        24,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Primal_Metropolis.fbx",
+      "max_assembled": 136,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 5,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Steampunk_Metropolis.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Wasteland_Metropolis.fbx",
+      "max_assembled": 116,
+      "tris": {
+       "frame": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "legs": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Agrarian_Ocean.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Ancient_Ocean.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Future_Ocean.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Industrial_Ocean.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Mercantile_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Primal_Ocean.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Steampunk_Ocean.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Wasteland_Ocean.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "frame": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "legs": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Agrarian_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Ancient_Radiant.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Future_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Industrial_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Mercantile_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Primal_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Steampunk_Radiant.fbx",
+      "max_assembled": 460,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Signboard/Signboard_Wasteland_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "frame": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "legs": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "top": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
@@ -63008,6 +68680,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Agrarian_Gale.fbx",
+      "max_assembled": 520,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        168,
+        224,
+        168,
+        224,
+        224
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Ancient_Gale.fbx",
+      "max_assembled": 620,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        204,
+        260,
+        204,
+        260,
+        260,
+        204
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Future_Gale.fbx",
+      "max_assembled": 596,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        236,
+        180,
+        180,
+        236,
+        236,
+        180
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Industrial_Gale.fbx",
+      "max_assembled": 520,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        224,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Mercantile_Gale.fbx",
+      "max_assembled": 584,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        168,
+        224,
+        224,
+        168,
+        168,
+        224
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Primal_Gale.fbx",
+      "max_assembled": 520,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        224,
+        168,
+        224,
+        224,
+        224
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Steampunk_Gale.fbx",
+      "max_assembled": 708,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        292,
+        348,
+        292,
+        292,
+        292,
+        348
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Wasteland_Gale.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "frame": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "legs": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        236,
+        180,
+        236,
+        236,
+        180,
+        236
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Agrarian_Metropolis.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        48,
+        48,
+        48,
+        36,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Ancient_Metropolis.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        212,
+        168,
+        212,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Future_Metropolis.fbx",
+      "max_assembled": 1196,
+      "tris": {
+       "frame": [
+        456,
+        456,
+        456,
+        456,
+        456,
+        456
+       ],
+       "legs": [
+        444,
+        444,
+        444,
+        444,
+        444,
+        444
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        144,
+        144,
+        188,
+        188,
+        144,
+        188
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Industrial_Metropolis.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "frame": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "legs": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        96,
+        96,
+        72,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Mercantile_Metropolis.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        48,
+        36,
+        36,
+        48,
+        48,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Primal_Metropolis.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "frame": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "legs": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        48,
+        48,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Steampunk_Metropolis.fbx",
+      "max_assembled": 448,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        220,
+        220
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Wasteland_Metropolis.fbx",
+      "max_assembled": 272,
+      "tris": {
+       "frame": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        108,
+        84,
+        108,
+        84,
+        84,
+        108
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Agrarian_Ocean.fbx",
+      "max_assembled": 706,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        158,
+        158,
+        178,
+        158,
+        158,
+        178
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Ancient_Ocean.fbx",
+      "max_assembled": 750,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        194,
+        194,
+        214,
+        214,
+        214,
+        194
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Future_Ocean.fbx",
+      "max_assembled": 1014,
+      "tris": {
+       "frame": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "legs": [
+        316,
+        316,
+        316,
+        316,
+        316,
+        316
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        190,
+        190,
+        190,
+        190,
+        170,
+        190
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Industrial_Ocean.fbx",
+      "max_assembled": 706,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        158,
+        178,
+        178,
+        158,
+        178,
+        178
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Mercantile_Ocean.fbx",
+      "max_assembled": 706,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        158,
+        158,
+        178,
+        178,
+        178,
+        178
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Primal_Ocean.fbx",
+      "max_assembled": 706,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        178,
+        178,
+        178,
+        178,
+        158,
+        158
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Steampunk_Ocean.fbx",
+      "max_assembled": 830,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        282,
+        302,
+        302,
+        282,
+        302,
+        282
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Wasteland_Ocean.fbx",
+      "max_assembled": 718,
+      "tris": {
+       "frame": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        170,
+        170,
+        170,
+        190,
+        190,
+        170
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Agrarian_Radiant.fbx",
+      "max_assembled": 695,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        189,
+        189,
+        140,
+        189,
+        189,
+        189
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Ancient_Radiant.fbx",
+      "max_assembled": 795,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        225,
+        176,
+        176,
+        225,
+        176,
+        176
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Future_Radiant.fbx",
+      "max_assembled": 771,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        201,
+        201,
+        152,
+        152,
+        152,
+        201
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Industrial_Radiant.fbx",
+      "max_assembled": 695,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        189
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Mercantile_Radiant.fbx",
+      "max_assembled": 759,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        189,
+        140,
+        189,
+        189,
+        140,
+        189
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Primal_Radiant.fbx",
+      "max_assembled": 695,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        140,
+        140,
+        189,
+        189,
+        140,
+        189
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Steampunk_Radiant.fbx",
+      "max_assembled": 883,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        313,
+        264,
+        313,
+        313,
+        264,
+        313
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Stall/Stall_Wasteland_Radiant.fbx",
+      "max_assembled": 707,
+      "tris": {
+       "frame": [
+        398,
+        398,
+        398,
+        398,
+        398,
+        398
+       ],
+       "legs": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        201,
+        152,
+        201,
+        152,
+        152,
+        201
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
@@ -65411,6 +72501,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Agrarian_Gale.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "frame": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        112,
+        168,
+        168,
+        112,
+        168,
+        168
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Ancient_Gale.fbx",
+      "max_assembled": 484,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        204,
+        148,
+        148,
+        204,
+        204,
+        148
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Future_Gale.fbx",
+      "max_assembled": 460,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        180,
+        180,
+        124,
+        180,
+        124,
+        180
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Industrial_Gale.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        112,
+        168,
+        168,
+        112,
+        112
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Mercantile_Gale.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "frame": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        112,
+        168,
+        112,
+        168,
+        112,
+        112
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Primal_Gale.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "frame": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        112,
+        112,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Steampunk_Gale.fbx",
+      "max_assembled": 572,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        292,
+        292,
+        292,
+        236,
+        292,
+        292
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Wasteland_Gale.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "frame": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "legs": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        124,
+        124,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Agrarian_Metropolis.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "frame": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        24,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 5,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Ancient_Metropolis.fbx",
+      "max_assembled": 436,
+      "tris": {
+       "frame": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        124,
+        168,
+        168,
+        168,
+        124,
+        124
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Future_Metropolis.fbx",
+      "max_assembled": 796,
+      "tris": {
+       "frame": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "legs": [
+        432,
+        432,
+        432,
+        432,
+        432,
+        432
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        100,
+        144,
+        100
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Industrial_Metropolis.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "frame": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "legs": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        72,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Mercantile_Metropolis.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "frame": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        36,
+        36,
+        24,
+        36,
+        24,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Primal_Metropolis.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "frame": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "legs": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        24,
+        36,
+        36,
+        36,
+        36,
+        24
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Steampunk_Metropolis.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "frame": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        172
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Wasteland_Metropolis.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "frame": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "legs": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        60,
+        84,
+        84,
+        60,
+        84,
+        84
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Agrarian_Ocean.fbx",
+      "max_assembled": 538,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        62,
+        62,
+        41,
+        41,
+        41,
+        41
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Ancient_Ocean.fbx",
+      "max_assembled": 582,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        77,
+        77,
+        77,
+        77,
+        77,
+        98
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Future_Ocean.fbx",
+      "max_assembled": 702,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        304,
+        304,
+        304,
+        304,
+        304,
+        304
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        53,
+        74,
+        74,
+        53,
+        74,
+        74
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Industrial_Ocean.fbx",
+      "max_assembled": 538,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        62,
+        41,
+        41,
+        62,
+        62,
+        41
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Mercantile_Ocean.fbx",
+      "max_assembled": 538,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        41,
+        62,
+        62,
+        41,
+        41,
+        41
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Primal_Ocean.fbx",
+      "max_assembled": 538,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        62,
+        41,
+        41,
+        62,
+        41,
+        41
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Steampunk_Ocean.fbx",
+      "max_assembled": 662,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        186,
+        186,
+        186,
+        165,
+        165,
+        186
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Wasteland_Ocean.fbx",
+      "max_assembled": 550,
+      "tris": {
+       "frame": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "legs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        53,
+        53,
+        74,
+        53,
+        53,
+        53
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Agrarian_Radiant.fbx",
+      "max_assembled": 672,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        191,
+        240,
+        191,
+        240,
+        140,
+        140
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Ancient_Radiant.fbx",
+      "max_assembled": 772,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        276
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Future_Radiant.fbx",
+      "max_assembled": 648,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        103,
+        103,
+        152,
+        152,
+        152,
+        103
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Industrial_Radiant.fbx",
+      "max_assembled": 672,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        140,
+        140,
+        240,
+        140,
+        140,
+        91
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Mercantile_Radiant.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        140,
+        191,
+        91,
+        91,
+        240,
+        91
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Primal_Radiant.fbx",
+      "max_assembled": 672,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        91,
+        240,
+        140,
+        91,
+        240,
+        191
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Steampunk_Radiant.fbx",
+      "max_assembled": 860,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        215,
+        315,
+        364,
+        264,
+        215,
+        364
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Table/Table_Wasteland_Radiant.fbx",
+      "max_assembled": 684,
+      "tris": {
+       "frame": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "legs": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        152,
+        152,
+        103,
+        252,
+        103,
+        152
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
@@ -72103,6 +80611,1424 @@
     }
    },
    "family": "Furniture",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Agrarian_Gale.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Ancient_Gale.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Future_Gale.fbx",
+      "max_assembled": 508,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Industrial_Gale.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Mercantile_Gale.fbx",
+      "max_assembled": 496,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Primal_Gale.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Steampunk_Gale.fbx",
+      "max_assembled": 620,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        292,
+        292,
+        292,
+        292,
+        292,
+        292
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Wasteland_Gale.fbx",
+      "max_assembled": 444,
+      "tris": {
+       "frame": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "legs": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Agrarian_Metropolis.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Ancient_Metropolis.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Future_Metropolis.fbx",
+      "max_assembled": 784,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        444,
+        444,
+        444,
+        444,
+        444,
+        444
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Industrial_Metropolis.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "frame": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "legs": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Mercantile_Metropolis.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Primal_Metropolis.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Steampunk_Metropolis.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Wasteland_Metropolis.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "frame": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "legs": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "top": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Agrarian_Ocean.fbx",
+      "max_assembled": 605,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        97,
+        97,
+        97,
+        97,
+        97,
+        97
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Ancient_Ocean.fbx",
+      "max_assembled": 649,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        133,
+        133,
+        133,
+        133,
+        133,
+        133
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Future_Ocean.fbx",
+      "max_assembled": 769,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        316,
+        316,
+        316,
+        316,
+        316,
+        316
+       ],
+       "top": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        109,
+        109,
+        109,
+        109,
+        109,
+        109
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Industrial_Ocean.fbx",
+      "max_assembled": 605,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        97,
+        97,
+        97,
+        97,
+        97,
+        97
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Mercantile_Ocean.fbx",
+      "max_assembled": 605,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        97,
+        97,
+        97,
+        97,
+        97,
+        97
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Primal_Ocean.fbx",
+      "max_assembled": 605,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        97,
+        97,
+        97,
+        97,
+        97,
+        97
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Steampunk_Ocean.fbx",
+      "max_assembled": 729,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        221,
+        221,
+        221,
+        221,
+        221,
+        221
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Wasteland_Ocean.fbx",
+      "max_assembled": 617,
+      "tris": {
+       "frame": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "legs": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "top": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "trim": [
+        109,
+        109,
+        109,
+        109,
+        109,
+        109
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Agrarian_Radiant.fbx",
+      "max_assembled": 621,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        147,
+        147,
+        147,
+        147,
+        147,
+        147
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Ancient_Radiant.fbx",
+      "max_assembled": 721,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        183,
+        183,
+        183,
+        183,
+        183,
+        183
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Future_Radiant.fbx",
+      "max_assembled": 697,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        159,
+        159,
+        159,
+        159,
+        159,
+        159
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Industrial_Radiant.fbx",
+      "max_assembled": 621,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        147,
+        147,
+        147,
+        147,
+        147,
+        147
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Mercantile_Radiant.fbx",
+      "max_assembled": 685,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        147,
+        147,
+        147,
+        147,
+        147,
+        147
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Primal_Radiant.fbx",
+      "max_assembled": 621,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        147,
+        147,
+        147,
+        147,
+        147,
+        147
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Steampunk_Radiant.fbx",
+      "max_assembled": 809,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        271,
+        271,
+        271,
+        271,
+        271,
+        271
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "frame": 6,
+       "legs": 6,
+       "top": 6,
+       "trim": 6
+      },
+      "file": "Furniture/Workbench/Workbench_Wasteland_Radiant.fbx",
+      "max_assembled": 633,
+      "tris": {
+       "frame": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ],
+       "legs": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "top": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        159,
+        159,
+        159,
+        159,
+        159,
+        159
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "top",
