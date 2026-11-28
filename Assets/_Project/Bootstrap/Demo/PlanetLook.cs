@@ -406,18 +406,21 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Material that draws only the inverted-hull outline of Cosmimera/ToonOutlined, nothing else.</summary>
         /// <remarks>
-        /// Pre: shader is Cosmimera/ToonOutlined; widthM &gt; 0; depthBiasM ≥ 0.
+        /// Pre: shader is Cosmimera/ToonOutlined; widthM &gt; 0; depthBiasM ≥ 0; perMetre ≥ 0.
         /// Post: new material whose lit and shadow passes are disabled, so a sub-mesh drawn with it adds only the
-        ///       dark rim (the surface itself is shaded by the sub-mesh's own material). Side effects: allocates a Material.
+        ///       dark rim (the surface itself is shaded by the sub-mesh's own material); with perMetre &gt; 0 the rim is
+        ///       distance × perMetre wide, capped at widthM, else widthM everywhere. Side effects: allocates a Material.
         /// </remarks>
-        public static Material OutlineHullMaterial(Shader shader, Color color, float widthM, float depthBiasM)
+        public static Material OutlineHullMaterial(Shader shader, Color color, float widthM, float depthBiasM,
+            float perMetre = 0f)
         {
             Contract.Requires(shader != null && shader.name == "Cosmimera/ToonOutlined", "Cosmimera/ToonOutlined required");
-            Contract.Requires(widthM > 0f && depthBiasM >= 0f, "width > 0, depth bias >= 0");
+            Contract.Requires(widthM > 0f && depthBiasM >= 0f && perMetre >= 0f, "width > 0, depth bias and per-metre >= 0");
             var m = new Material(shader);
             m.SetColor("_OutlineColor", color);
             m.SetFloat("_OutlineWidth", widthM);
             m.SetFloat("_OutlineDepthBias", depthBiasM);
+            m.SetFloat("_OutlinePerMetre", perMetre);
             // Pass names here are LightMode tags. Without these two the hull sub-mesh would shade the body a second
             // time (z-equal overdraw) and double its shadow.
             m.SetShaderPassEnabled("UniversalForward", false);

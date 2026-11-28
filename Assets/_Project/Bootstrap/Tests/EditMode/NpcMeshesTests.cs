@@ -157,7 +157,7 @@ namespace Cosmimera.Bootstrap.Tests
             Shader toon = Shader.Find("Cosmimera/ToonOutlined");
             Assert.That(toon, Is.Not.Null);
             Material m = PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
-                NpcMeshes.OutlineDepthBiasM);
+                NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre);
             try
             {
                 Assert.That(m.GetShaderPassEnabled("UniversalForward"), Is.False);
@@ -165,6 +165,8 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(m.GetShaderPassEnabled("SRPDefaultUnlit"), Is.True);
                 Assert.That(m.GetFloat("_OutlineWidth"), Is.EqualTo(NpcMeshes.OutlineWidthM));
                 Assert.That(m.GetFloat("_OutlineDepthBias"), Is.EqualTo(NpcMeshes.OutlineDepthBiasM));
+                Assert.That(m.GetFloat("_OutlinePerMetre"), Is.EqualTo(NpcMeshes.OutlinePerMetre));
+                Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0.02f, 0f, -1f));
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0f, 0f));
                 Shader scenery = Shader.Find("Cosmimera/ToonScenery");
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(scenery, Color.black, 0.02f, 0f));

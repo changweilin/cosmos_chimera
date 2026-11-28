@@ -314,9 +314,16 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: constant (== <see cref="SubMeshCount"/>). Side effects: none.</remarks>
         public const int OutlineSubMesh = SubMeshCount;
 
-        /// <summary>Outline hull width, metres: the 0.02 m every placeholder character already wears.</summary>
+        /// <summary>Widest the outline hull gets, metres (reached at OutlineWidthM / OutlinePerMetre from the camera).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
-        public const float OutlineWidthM = 0.02f;
+        public const float OutlineWidthM = 0.03f;
+
+        /// <summary>Outline width per metre of camera distance, below the OutlineWidthM cap.</summary>
+        /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
+        // A fixed 0.02 m (what creatures wear) was a heavy ring that broke into teeth at hair and cuff edges in close-up
+        // (Logs/npc-faces-*.png); a fixed 0.012 m cleared that but left the crowd at plaza distance with almost no line.
+        // 0.002 m/m: ~3 mm at a face 1.5 m away, 0.02 m at 10 m, the cap from 15 m.
+        public const float OutlinePerMetre = 0.002f;
 
         /// <summary>How far the hull is pushed away from the camera, metres.</summary>
         /// <remarks>Pre: none. Post: constant ≥ 0. Side effects: none.</remarks>

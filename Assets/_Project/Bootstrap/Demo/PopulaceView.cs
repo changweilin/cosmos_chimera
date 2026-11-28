@@ -83,7 +83,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f)),
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 1.2f)),
                     Own(PlanetLook.OutlineHullMaterial(shader, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
-                        NpcMeshes.OutlineDepthBiasM)),
+                        NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre)),
                 }
                 : new[]
                 {

@@ -10,6 +10,8 @@ Shader "Cosmimera/ToonOutlined"
         _OutlineColor ("Outline Color", Color) = (0.08, 0.06, 0.1, 1)
         _OutlineWidth ("Outline Width (m)", Float) = 0.025
         _OutlineDepthBias ("Outline Depth Bias (m)", Float) = 0
+        // > 0: width grows with camera distance (m per m), capped at _OutlineWidth. 0 keeps the fixed world width.
+        _OutlinePerMetre ("Outline Width per Metre of Distance", Float) = 0
         // 1 multiplies albedo by the vertex colour (meshes that carry their colours per vertex).
         _VertexColor ("Use Vertex Colour", Float) = 0
     }
@@ -29,6 +31,7 @@ Shader "Cosmimera/ToonOutlined"
             half4 _OutlineColor;
             float _OutlineWidth;
             float _OutlineDepthBias;
+            float _OutlinePerMetre;
             float _VertexColor;
         CBUFFER_END
         // Optional albedo texture (ACG character hair strands, irises); the default white leaves untextured users unchanged.
@@ -101,7 +104,12 @@ Shader "Cosmimera/ToonOutlined"
                 }
 
                 float3 ws = TransformObjectToWorld(i.positionOS.xyz);
-                ws += TransformObjectToWorldNormal(i.normalOS) * _OutlineWidth;
+                // A fixed world width is a heavy ring on a face in close-up yet vanishes across a plaza; growing with
+                // distance holds it near one screen width until the cap.
+                float width = _OutlinePerMetre > 0.0
+                    ? min(_OutlineWidth, distance(ws, _WorldSpaceCameraPos) * _OutlinePerMetre)
+                    : _OutlineWidth;
+                ws += TransformObjectToWorldNormal(i.normalOS) * width;
                 // Pushed away from the camera, hull slivers inside concave folds (a bent knee or elbow) fall behind the
                 // surface and vanish, while the silhouette rim, with nothing in front of it, still draws.
                 ws += GetViewForwardDir() * _OutlineDepthBias;
