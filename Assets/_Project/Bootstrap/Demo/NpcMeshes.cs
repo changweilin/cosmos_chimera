@@ -962,6 +962,11 @@ namespace Cosmimera.Bootstrap.Demo
                         break;
                 }
 
+                if ((int)palette >= ArchitectureMeshes.LookRegionCount)
+                {
+                    PlanetCloth(palette, l.UpperEra, ref cloth, ref cloth2, ref accent);
+                }
+
                 // Undyed cloth is what most of a crowd wears under the colour; without it everyone is in full livery.
                 float roll = rng.NextFloat();
                 if (roll < 0.22f)
@@ -1191,6 +1196,7 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
+            PlanetCut(odds, l.PieceRegion, l.UpperEra);
             odds[(int)Cut.Dress] *= spec.Sex == NpcSex.Male ? 0.04f : 1.6f;
             if (spec.Role == NpcRole.Laborer || spec.Role == NpcRole.Miner)
             {
@@ -3908,16 +3914,47 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(r.Head + new float3(0f, 0.5f * hr, -0.85f * hr), new float3(0.2f, 0.16f, 0.14f) * hr, Shade(look.Cloth2, 0.85f), 8, 5);
                     }
 
+                    switch (look.UpperEra)
+                    {
+                        case ArchEra.Primal:
+                            Necklace(b, r, fit, 7, Hex(0xF2EAD8));
+                            break;
+                        case ArchEra.Steampunk:
+                            Buttons(b, r, fit, look.Metal);
+                            break;
+                        case ArchEra.Wasteland:
+                            // A fishing net thrown over the shoulders.
+                            Cape(b, r, Hex(0x6A7A70), Hex(0x4A5A50), 0.45f, false);
+                            break;
+                    }
+
                     break;
                 }
                 case ArchRegion.Gale:
                 {
                     // A wide beaded collar lying flat on the shoulders: three rings, alternating accent and the second cloth.
-                    for (int k = 0; k < 3; k++)
+                    // Worn until the shirt-and-trousers age; after it the wind decides what goes on the shoulders.
+                    if (look.UpperEra <= ArchEra.Mercantile || look.UpperEra == ArchEra.Future || look.UpperEra == ArchEra.Ancient)
                     {
-                        float3 at = r.Neck + new float3(0f, -(0.012f + 0.014f * k) * h, 0f);
-                        Color bead = k == 1 ? look.Cloth2 : k == 2 ? Shade(look.Accent, 0.75f) : look.Accent;
-                        b.Hoop(at, r.TrunkX * (0.62f + 0.12f * k) * fit, 0.011f * h, bead, r.TrunkZ * (0.95f + 0.1f * k) * fit);
+                        for (int k = 0; k < 3; k++)
+                        {
+                            float3 at = r.Neck + new float3(0f, -(0.012f + 0.014f * k) * h, 0f);
+                            Color bead = k == 1 ? look.Cloth2 : k == 2 ? Shade(look.Accent, 0.75f) : look.Accent;
+                            b.Hoop(at, r.TrunkX * (0.62f + 0.12f * k) * fit, 0.011f * h, bead, r.TrunkZ * (0.95f + 0.1f * k) * fit);
+                        }
+                    }
+
+                    switch (look.UpperEra)
+                    {
+                        case ArchEra.Primal:
+                            Cape(b, r, Shade(look.Leather, 1.3f), Shade(look.Leather, 1.1f), 0.4f, false);
+                            break;
+                        case ArchEra.Steampunk:
+                            Cape(b, r, look.Leather, Shade(look.Leather, 0.8f), 0.8f, true);
+                            break;
+                        case ArchEra.Wasteland:
+                            Cape(b, r, Hex(0xC8A878), Hex(0x9A7A58), 0.85f, true);
+                            break;
                     }
 
                     break;
@@ -3936,10 +3973,26 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(r.Head + new float3(0f, 0.62f * hr, 0.95f * hr), new float3(0.1f, 0.12f, 0.06f) * hr, look.Accent, 6, 4);
                     }
 
+                    if (look.UpperEra == ArchEra.Future)
+                    {
+                        // Fibre-optic thread along the shawl's edge.
+                        glow.Tube(r.ShoulderL + new float3(0f, 0.03f * h, 0.01f * h), r.HipR + new float3(0f, 0.05f * h, r.TrunkZ * 0.75f),
+                            0.006f * h, 0.006f * h, look.Glow, look.Glow, 4);
+                    }
+                    else if (look.UpperEra == ArchEra.Steampunk)
+                    {
+                        Buttons(b, r, fit, look.Metal);
+                    }
+
                     break;
                 }
                 case ArchRegion.Metropolis:
                 {
+                    if (MetropolisPiece(b, r, look, fit))
+                    {
+                        break;
+                    }
+
                     // A short stand collar and shoulder straps; a single earpiece on the right ear.
                     b.Tube(r.Neck - new float3(0f, 0.02f * h, 0f), r.Neck + new float3(0f, 0.012f * h, 0f), r.NeckR * 1.35f * fit,
                         r.NeckR * 1.3f * fit, Shade(look.Cloth, 0.8f), Shade(look.Cloth, 0.8f), 10);
@@ -3965,6 +4018,301 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
+        }
+
+        // ---- the four newer planets' own era looks ------------------------------------------------------------
+        // REQ: docs/design/planet-world.md#四星球時代造型 (Q-A34–Q-A37). None of these draw from the look's random stream,
+        // so the first six planets' residents are unchanged to the vertex.
+
+        private enum PlanetHat
+        {
+            None,
+            Conical,       // a broad woven cone (non la / salakot)
+            GlassCone,     // the same cone in clear polymer
+            BoatBrim,      // a low wide-brimmed boatman's hat
+            HeadWrap,      // cloth wound low around the head
+            Turban,
+            SmartWrap,     // a head wrap with a woven-in light thread
+            SandMask,      // hood, goggles and a cloth over mouth and nose
+            FlatCap,
+            TopHat,
+            TopHatGoggles,
+        }
+
+        private static PlanetHat PlanetHatOf(in Look look)
+        {
+            ArchEra era = look.HeadEra;
+            switch (look.PieceRegion)
+            {
+                case ArchRegion.Ocean:
+                    return era switch
+                    {
+                        ArchEra.Agrarian or ArchEra.Industrial => PlanetHat.Conical,
+                        ArchEra.Mercantile => PlanetHat.BoatBrim,
+                        ArchEra.Future => PlanetHat.GlassCone,
+                        _ => PlanetHat.None,
+                    };
+                case ArchRegion.Gale:
+                    return era switch
+                    {
+                        ArchEra.Agrarian => PlanetHat.HeadWrap,
+                        ArchEra.Mercantile => PlanetHat.Turban,
+                        ArchEra.Future => PlanetHat.SmartWrap,
+                        ArchEra.Wasteland => PlanetHat.SandMask,
+                        _ => PlanetHat.None,
+                    };
+                case ArchRegion.Radiant:
+                    return era is ArchEra.Agrarian or ArchEra.Mercantile or ArchEra.Industrial ? PlanetHat.Turban : PlanetHat.None;
+                case ArchRegion.Metropolis:
+                    return era switch
+                    {
+                        ArchEra.Agrarian => PlanetHat.FlatCap,
+                        ArchEra.Mercantile => PlanetHat.TopHat,
+                        ArchEra.Steampunk => PlanetHat.TopHatGoggles,
+                        _ => PlanetHat.None,
+                    };
+                default:
+                    return PlanetHat.None;
+            }
+        }
+
+        private static void DrawPlanetHat(Fig b, Fig glow, PlanetHat hat, in Rig r, in Look look)
+        {
+            float3 c = r.Head;
+            float hr = r.HeadR, h = r.H;
+            float3 crown = c + new float3(0f, 0.55f * hr, -0.05f * hr);
+            switch (hat)
+            {
+                case PlanetHat.Conical:
+                case PlanetHat.GlassCone:
+                {
+                    Color tone = hat == PlanetHat.GlassCone ? Hex(0xCFEFF5) : Hex(0xD8C08A);
+                    float3 rim = c + new float3(0f, 0.45f * hr, 0f);
+                    b.Loft(new[]
+                    {
+                        new Ring(rim, hr * 2.3f, hr * 2.3f, Shade(tone, 0.85f)),
+                        new Ring(rim + new float3(0f, 0.12f * hr, 0f), hr * 1.9f, hr * 1.9f, tone),
+                        new Ring(rim + new float3(0f, 1.15f * hr, 0f), hr * 0.06f, hr * 0.06f, Shade(tone, 1.08f)),
+                    }, 14, true, true);
+                    break;
+                }
+                case PlanetHat.BoatBrim:
+                    Brim(b, crown + new float3(0f, 0.1f * hr, 0f), hr * 1.75f, hr * 0.85f, hr * 0.55f, Hex(0xC8B080), look.Accent);
+                    break;
+                case PlanetHat.HeadWrap:
+                case PlanetHat.SmartWrap:
+                    b.Ball(c + new float3(0f, 0.38f * hr, -0.05f * hr), new float3(1.1f, 0.72f, 1.12f) * hr, look.Accent, 12, 6);
+                    b.Ball(c + new float3(0.55f * hr, 0.85f * hr, 0.2f * hr), new float3(0.32f, 0.22f, 0.28f) * hr, Shade(look.Accent, 0.85f), 8, 5);
+                    if (hat == PlanetHat.SmartWrap)
+                    {
+                        glow.Hoop(c + new float3(0f, 0.42f * hr, 0f), hr * 1.08f, 0.006f * h, look.Glow);
+                    }
+
+                    break;
+                case PlanetHat.Turban:
+                    b.Ball(c + new float3(0f, 0.55f * hr, -0.05f * hr), new float3(1.12f, 0.7f, 1.14f) * hr, Shade(look.Cloth2, 0.97f), 12, 6);
+                    b.Ball(c + new float3(0f, 0.65f * hr, 0.98f * hr), new float3(0.1f, 0.12f, 0.06f) * hr, look.Accent, 6, 4);
+                    break;
+                case PlanetHat.SandMask:
+                    b.Ball(c + new float3(0f, 0.1f * hr, -0.15f * hr), new float3(1.12f, 1.1f, 1.15f) * hr, Hex(0xC8A878), 8, 5, -0.05f);
+                    b.Ball(c + new float3(0f, -0.3f * hr, 0.72f * hr), new float3(0.78f, 0.42f, 0.36f) * hr, Hex(0xB09068), 8, 5);
+                    Goggles(b, glow, c + new float3(0f, 0.3f * hr, 0.75f * hr), hr, Hex(0x4A4038), Hex(0xE0B060));
+                    break;
+                case PlanetHat.FlatCap:
+                    b.Ball(crown + new float3(0f, 0.22f * hr, 0.05f * hr), new float3(1.08f, 0.36f, 1.15f) * hr, look.Cloth2, 8, 4);
+                    b.Ball(crown + new float3(0f, 0.12f * hr, 0.95f * hr), new float3(0.7f, 0.08f, 0.45f) * hr, Shade(look.Cloth2, 0.8f), 6, 3);
+                    break;
+                case PlanetHat.TopHat:
+                case PlanetHat.TopHatGoggles:
+                    Brim(b, crown + new float3(0f, 0.2f * hr, 0f), hr * 1.3f, hr * 0.8f, hr * 1.9f, Hex(0x24222A), look.Accent);
+                    if (hat == PlanetHat.TopHatGoggles)
+                    {
+                        Goggles(b, glow, c + new float3(0f, 0.85f * hr, 0.72f * hr), hr, look.Metal, Hex(0x9FE0D0));
+                    }
+
+                    break;
+            }
+        }
+
+        // Metal-planet pieces before the city ages: plate scraps, suspenders; returns false where the city collar is worn.
+        private static bool MetropolisPiece(Fig b, in Rig r, in Look look, float fit)
+        {
+            float h = r.H;
+            switch (look.UpperEra)
+            {
+                case ArchEra.Primal:
+                case ArchEra.Wasteland:
+                {
+                    // Plates of meteor iron or scrap strapped over the shoulders and chest.
+                    Color plate = look.UpperEra == ArchEra.Primal ? Hex(0x7A6A5E) : Hex(0x6E6A66);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
+                        b.Ball(sh + new float3(0f, 0.015f * h, 0f), new float3(r.ArmR * 2.3f, r.ArmR * 1.1f, r.ArmR * 2.3f), plate, 7, 4, -0.1f);
+                    }
+
+                    b.Slab(r.Chest + new float3(0f, 0.02f * h, r.TrunkZ * 1.05f * fit), r.Chest + new float3(0f, -0.08f * h, r.TrunkZ * 1.05f * fit),
+                        r.TrunkX * 0.9f * fit, 0.012f * h, Shade(plate, 0.9f));
+                    return true;
+                }
+                case ArchEra.Agrarian:
+                case ArchEra.Industrial:
+                    // Braces from the shoulders down to the waistband.
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
+                        float3 top = math.lerp(r.Neck, sh, 0.55f) + new float3(0f, 0f, r.TrunkZ * 0.9f * fit);
+                        float3 foot = new float3(top.x * 0.85f, r.Waist.y, r.Waist.z + r.TrunkZ * 1.05f * fit);
+                        b.Slab(top, foot, 0.022f * h, 0.006f * h, look.UpperEra == ArchEra.Agrarian ? look.Leather : look.Accent);
+                    }
+
+                    return true;
+                case ArchEra.Mercantile:
+                case ArchEra.Steampunk:
+                    return true; // the coat and the hat are the look
+                default:
+                    return false;
+            }
+        }
+
+        private static void Necklace(Fig b, in Rig r, float fit, int beads, Color tone)
+        {
+            float h = r.H;
+            for (int k = 0; k < beads; k++)
+            {
+                float a = math.lerp(-1.1f, 1.1f, k / (beads - 1f));
+                float3 at = r.Neck + new float3(math.sin(a) * r.TrunkX * 0.62f * fit, -0.03f * h - 0.012f * h * math.cos(a),
+                    math.cos(a) * r.TrunkZ * 1.0f * fit);
+                b.Ball(at, new float3(0.011f, 0.009f, 0.007f) * h, tone, 6, 4);
+            }
+        }
+
+        private static void Buttons(Fig b, in Rig r, float fit, Color metal)
+        {
+            float h = r.H;
+            for (int k = 0; k < 3; k++)
+            {
+                float3 at = math.lerp(r.Chest, r.Waist, 0.2f + 0.3f * k) + new float3(0f, 0f, r.TrunkZ * 1.08f * fit);
+                b.Ball(at, new float3(0.009f) * h, metal, 6, 4);
+            }
+        }
+
+        private static void PlanetCut(float[] odds, ArchRegion region, ArchEra era)
+        {
+            void M(Cut cut, float k) => odds[(int)cut] *= k;
+            switch (region)
+            {
+                case ArchRegion.Ocean:
+                    switch (era)
+                    {
+                        case ArchEra.Primal: M(Cut.Wrap, 2f); break;
+                        case ArchEra.Mercantile: M(Cut.Robe, 1.5f); break;
+                        case ArchEra.Industrial: M(Cut.Tunic, 2f); M(Cut.Vest, 1.5f); break;
+                        case ArchEra.Steampunk: M(Cut.Vest, 2.5f); break;
+                        case ArchEra.Future: M(Cut.Tunic, 2f); M(Cut.Wrap, 0.2f); break;
+                        case ArchEra.Wasteland: M(Cut.Mantle, 1.5f); break;
+                    }
+
+                    break;
+                case ArchRegion.Gale:
+                    switch (era)
+                    {
+                        case ArchEra.Primal: M(Cut.Mantle, 2f); break;
+                        case ArchEra.Agrarian: M(Cut.Wrap, 2f); break;
+                        case ArchEra.Mercantile: M(Cut.Robe, 2f); break;
+                        case ArchEra.Industrial: M(Cut.Tunic, 1.8f); M(Cut.Robe, 0.5f); break;
+                        case ArchEra.Steampunk: M(Cut.Mantle, 2f); M(Cut.Coat, 1.5f); break;
+                        case ArchEra.Future: M(Cut.Robe, 2f); break;
+                        case ArchEra.Wasteland: M(Cut.Mantle, 2f); break;
+                    }
+
+                    break;
+                case ArchRegion.Radiant:
+                    switch (era)
+                    {
+                        case ArchEra.Agrarian: M(Cut.Dress, 1.5f); M(Cut.Wrap, 1.5f); break;
+                        case ArchEra.Mercantile: M(Cut.Robe, 1.6f); break;
+                        case ArchEra.Industrial: M(Cut.Vest, 2f); break;
+                        case ArchEra.Steampunk: M(Cut.Coat, 2.5f); break;
+                        case ArchEra.Future: M(Cut.Dress, 1.5f); break;
+                        case ArchEra.Wasteland: M(Cut.Dress, 1.3f); M(Cut.Wrap, 1.3f); break;
+                    }
+
+                    break;
+                case ArchRegion.Metropolis:
+                    switch (era)
+                    {
+                        case ArchEra.Primal: M(Cut.Vest, 2f); break;
+                        case ArchEra.Agrarian: M(Cut.Tunic, 1.5f); M(Cut.Vest, 1.5f); break;
+                        case ArchEra.Mercantile: M(Cut.Coat, 2f); break;
+                        case ArchEra.Industrial: M(Cut.Coat, 1.6f); M(Cut.Vest, 1.4f); break;
+                        case ArchEra.Steampunk: M(Cut.Coat, 2f); break;
+                        case ArchEra.Future: M(Cut.Tunic, 1.5f); break;
+                        case ArchEra.Wasteland: M(Cut.Mantle, 1.5f); M(Cut.Vest, 1.5f); break;
+                    }
+
+                    break;
+            }
+        }
+
+        private static void PlanetCloth(ArchRegion region, ArchEra era, ref Color cloth, ref Color cloth2, ref Color accent)
+        {
+            switch (region)
+            {
+                case ArchRegion.Ocean:
+                    switch (era)
+                    {
+                        case ArchEra.Mercantile: accent = Color.Lerp(accent, Hex(0x2E3A7A), 0.4f); break; // batik indigo
+                        case ArchEra.Industrial: cloth = Color.Lerp(cloth, Hex(0xB8A878), 0.5f); break;  // khaki
+                        case ArchEra.Future: cloth = Color.Lerp(cloth, Hex(0xD8EEF0), 0.4f); break;
+                        case ArchEra.Wasteland: cloth2 = Color.Lerp(cloth2, Hex(0x6A7A70), 0.4f); break;
+                    }
+
+                    break;
+                case ArchRegion.Gale:
+                    switch (era)
+                    {
+                        case ArchEra.Agrarian:
+                            accent = Color.Lerp(accent, Hex(0xE0B030), 0.5f); // kente gold and green
+                            cloth2 = Color.Lerp(cloth2, Hex(0x2E7A3A), 0.3f);
+                            break;
+                        case ArchEra.Industrial: cloth = Color.Lerp(cloth, Hex(0xD8702A), 0.4f); break; // wax print
+                        case ArchEra.Future: cloth = Color.Lerp(cloth, Hex(0xE8D8B8), 0.4f); break;
+                        case ArchEra.Wasteland: cloth = Color.Lerp(cloth, Hex(0xC8A878), 0.5f); break;
+                    }
+
+                    break;
+                case ArchRegion.Radiant:
+                    switch (era)
+                    {
+                        case ArchEra.Agrarian: cloth = Color.Lerp(cloth, Hex(0xE89A2A), 0.35f); break; // saffron
+                        case ArchEra.Mercantile: accent = Color.Lerp(accent, Hex(0xD8A040), 0.5f); break;
+                        case ArchEra.Steampunk: cloth = Color.Lerp(cloth, Hex(0xEDE6D6), 0.3f); break;
+                        case ArchEra.Future:
+                            cloth = Color.Lerp(cloth, Hex(0xF4F4F0), 0.5f);
+                            accent = Color.Lerp(accent, Hex(0xD8A040), 0.4f);
+                            break;
+                        case ArchEra.Wasteland: cloth2 = Color.Lerp(cloth2, Hex(0xC04A6A), 0.4f); break;
+                    }
+
+                    break;
+                case ArchRegion.Metropolis:
+                    switch (era)
+                    {
+                        case ArchEra.Primal: cloth = Color.Lerp(cloth, Hex(0x6A625A), 0.5f); break;
+                        case ArchEra.Agrarian: cloth = Color.Lerp(cloth, Hex(0xA89878), 0.5f); break; // canvas
+                        case ArchEra.Mercantile: cloth = Color.Lerp(cloth, Hex(0x3A3A44), 0.4f); break;
+                        case ArchEra.Industrial: cloth = Color.Lerp(cloth, Hex(0x4A4E58), 0.4f); break;
+                        case ArchEra.Steampunk: cloth2 = Color.Lerp(cloth2, Hex(0x4A3A30), 0.4f); break;
+                        case ArchEra.Future:
+                            cloth = Color.Lerp(cloth, Hex(0xD0D8E0), 0.4f);
+                            accent = Color.Lerp(accent, Hex(0xE07A30), 0.4f);
+                            break;
+                        case ArchEra.Wasteland: cloth = Color.Lerp(cloth, Hex(0x6E6A66), 0.4f); break;
+                    }
+
+                    break;
+            }
         }
 
         private static void Cape(Fig b, in Rig r, Color outer, Color lining, float fall, bool collar)
@@ -4037,6 +4385,11 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
+            if (PlanetHatOf(look) != PlanetHat.None)
+            {
+                return true;
+            }
+
             switch (look.HeadEra)
             {
                 case ArchEra.Agrarian:
@@ -4059,6 +4412,13 @@ namespace Cosmimera.Bootstrap.Demo
             bool crowned = Crowned(spec.Race);
             uint pick = rng.NextUInt(3);
             bool brim = !crowned && BrimOverGoggles(spec);
+            PlanetHat planetHat = crowned ? PlanetHat.None : PlanetHatOf(look);
+            if (planetHat != PlanetHat.None)
+            {
+                DrawPlanetHat(b, glow, planetHat, r, look);
+                return;
+            }
+
             switch (look.HeadEra)
             {
                 case ArchEra.Primal:

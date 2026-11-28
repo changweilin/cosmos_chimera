@@ -217,6 +217,23 @@ namespace Cosmimera.Bootstrap.Tests
 
             rows.Add(("regions", byRegion));
 
+            // REQ: planet-world.md#四星球時代造型 — each of the four newer planets dresses its own way in every era: two seeds
+            // per era, so the hat and signature-piece draws show at least once.
+            foreach (ArchRegion region in new[] { ArchRegion.Ocean, ArchRegion.Gale, ArchRegion.Radiant, ArchRegion.Metropolis })
+            {
+                var planetEras = new List<NpcSpec>();
+                foreach (ArchEra era in eras)
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        planetEras.Add(new NpcSpec(NpcRace.Human, NpcRole.None, (NpcSex)(i & 1), 0.4f, 0.85f, 0f, 0f, region, era,
+                            region, era, 0f, (ulong)(400 + 20 * (int)era + 2 * (int)region + i)));
+                    }
+                }
+
+                rows.Add(("planet-eras-" + region, planetEras));
+            }
+
             // Region trappings of the races that wear no regional garment, on the four planets added last: two seeds each,
             // so the seven-in-ten draw shows at least one per region.
             foreach (NpcRace race in new[] { NpcRace.Skeleton, NpcRace.Crabfolk, NpcRace.Automaton })
