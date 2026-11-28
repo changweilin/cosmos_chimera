@@ -2037,6 +2037,9 @@ namespace Cosmimera.Combat
         /// <remarks>
         /// Pre: same as AddEquippedCreature(5 args); optional fieldMoves/fieldTraits entries non-null when lists are provided.
         /// Post: signature, partner cards, main field move (full star), partner field moves (★); traits include main/partner field traits.
+        ///       A field move or trait already present (the signature, the creature's own trait, or a partner's card move or
+        ///       bead trait) is not added again: a field utility occupies the creature's one active or passive slot
+        ///       (creatures.md#嚴格1主1被), so it would otherwise take two cooldown slots or apply its effects twice.
         /// Side effects: allocates a player unit; does not fire on_summon.
         /// </remarks>
         public EncounterUnit AddEquippedCreature(CreatureDef def, IReadOnlyList<MoveDef> moves,
@@ -2057,7 +2060,10 @@ namespace Cosmimera.Combat
                 downgradeFlags.Add(true);
             }
 
-            if (mainFieldMove != null)
+            // REQ: creatures.md#嚴格1主1被 — fu_move_<utility> is the signature (or a partner's card move), not an extra move.
+            var moveIds = new HashSet<string> { def.SignatureMove.Id };
+            foreach (MoveDef move in allMoves) moveIds.Add(move.Id);
+            if (mainFieldMove != null && moveIds.Add(mainFieldMove.Id))
             {
                 allMoves.Add(mainFieldMove);
                 downgradeFlags.Add(false);
@@ -2068,6 +2074,7 @@ namespace Cosmimera.Combat
                 foreach (MoveDef move in partnerFieldMoves)
                 {
                     Contract.Requires(move != null, "partner field move must not be null");
+                    if (!moveIds.Add(move.Id)) continue;
                     allMoves.Add(move);
                     downgradeFlags.Add(true);
                 }
@@ -2081,7 +2088,10 @@ namespace Cosmimera.Combat
                 AddTraitToBook(unit.Combatant.Book, trait, true);
             }
 
-            if (mainFieldTrait != null)
+            var traitIds = new HashSet<string>();
+            if (def.Trait != null) traitIds.Add(def.Trait.Id);
+            foreach (TraitDef trait in traits) traitIds.Add(trait.Id);
+            if (mainFieldTrait != null && traitIds.Add(mainFieldTrait.Id))
             {
                 AddTraitToBook(unit.Combatant.Book, mainFieldTrait, false);
             }
@@ -2091,6 +2101,7 @@ namespace Cosmimera.Combat
                 foreach (TraitDef trait in partnerFieldTraits)
                 {
                     Contract.Requires(trait != null, "partner field trait must not be null");
+                    if (!traitIds.Add(trait.Id)) continue;
                     AddTraitToBook(unit.Combatant.Book, trait, true);
                 }
             }

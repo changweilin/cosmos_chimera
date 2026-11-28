@@ -631,6 +631,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly RunOutcome _outcome = new RunOutcome();
         private Pcg32 _captureRng;
         private Pcg32 _materialRng;
+        private Pcg32 _equipmentDropRng;
         private MaterialDrops _drops;
         private long _nowMs = 1000;
         private float _accumulator;
@@ -1219,6 +1220,8 @@ namespace Cosmimera.Bootstrap.Demo
             _captureRng = new Pcg32(setup.Seed, 'K');
             // Own stream: drops must not shift capture or combat rolls, so the P2-12 XP regressions stay valid.
             _materialRng = new Pcg32(setup.Seed, 'D');
+            // Own stream too: whether an enemy carries gear must not shift the material drops after it.
+            _equipmentDropRng = new Pcg32(setup.Seed, 'G');
 
             var confIdMap = new int[_plan.Confrontations.Count];
             for (int c = 0; c < _plan.Confrontations.Count; c++)
@@ -2547,7 +2550,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void TryDropEnemyEquipment(int unitId)
         {
             if (!_enemyLoadouts.Remove(unitId, out (IReadOnlyList<string> Items, bool IsStoryBoss) entry)) return;
-            if (EnemyLoadoutRules.TryRollEquipmentDrop(entry.Items, entry.IsStoryBoss, ref _materialRng, out string itemId)
+            if (EnemyLoadoutRules.TryRollEquipmentDrop(entry.Items, entry.IsStoryBoss, ref _equipmentDropRng, out string itemId)
                 && _craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(itemId, 1) }))
             {
                 Toast(_copy.Ui("ui.craft.harvest").Replace("{items}", _copy.Ui(itemId)));
