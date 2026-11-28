@@ -13532,6 +13532,1424 @@
     }
    },
    "family": "Lamp",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Agrarian_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Ancient_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Future_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Industrial_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Mercantile_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Primal_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Steampunk_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Wasteland_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "body": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Agrarian_Metropolis.fbx",
+      "max_assembled": 136,
+      "tris": {
+       "body": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Ancient_Metropolis.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "body": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Future_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Industrial_Metropolis.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Mercantile_Metropolis.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "body": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Primal_Metropolis.fbx",
+      "max_assembled": 150,
+      "tris": {
+       "body": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Steampunk_Metropolis.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "body": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 5
+      },
+      "file": "Lamp/Candlestand/Candlestand_Wasteland_Metropolis.fbx",
+      "max_assembled": 136,
+      "tris": {
+       "body": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Agrarian_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Ancient_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Future_Ocean.fbx",
+      "max_assembled": 278,
+      "tris": {
+       "body": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Industrial_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Mercantile_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Primal_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Steampunk_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Wasteland_Ocean.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "mount": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "shade": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Agrarian_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Ancient_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Future_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Industrial_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Mercantile_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Primal_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Steampunk_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Candlestand/Candlestand_Wasteland_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "body",
@@ -14333,6 +15751,1424 @@
     }
    },
    "family": "Lamp",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Agrarian_Gale.fbx",
+      "max_assembled": 208,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Ancient_Gale.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Future_Gale.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Industrial_Gale.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Mercantile_Gale.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Primal_Gale.fbx",
+      "max_assembled": 208,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Steampunk_Gale.fbx",
+      "max_assembled": 280,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Wasteland_Gale.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "body": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "shade": [
+        58,
+        58,
+        58,
+        58,
+        58,
+        58
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 5,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Agrarian_Metropolis.fbx",
+      "max_assembled": 140,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 5,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Ancient_Metropolis.fbx",
+      "max_assembled": 140,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Future_Metropolis.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        64,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Industrial_Metropolis.fbx",
+      "max_assembled": 152,
+      "tris": {
+       "body": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 5,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Mercantile_Metropolis.fbx",
+      "max_assembled": 160,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Primal_Metropolis.fbx",
+      "max_assembled": 140,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Steampunk_Metropolis.fbx",
+      "max_assembled": 140,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 5,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Wasteland_Metropolis.fbx",
+      "max_assembled": 120,
+      "tris": {
+       "body": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Agrarian_Ocean.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Ancient_Ocean.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Future_Ocean.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Industrial_Ocean.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Mercantile_Ocean.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Primal_Ocean.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Steampunk_Ocean.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Wasteland_Ocean.fbx",
+      "max_assembled": 208,
+      "tris": {
+       "body": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Agrarian_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Ancient_Radiant.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Future_Radiant.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Industrial_Radiant.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Mercantile_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Primal_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Steampunk_Radiant.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Censer/Censer_Wasteland_Radiant.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mount": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "shade": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "body",
@@ -35025,6 +37861,1424 @@
     }
    },
    "family": "Lamp",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Agrarian_Gale.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Ancient_Gale.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Future_Gale.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Industrial_Gale.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Mercantile_Gale.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Primal_Gale.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Steampunk_Gale.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Wasteland_Gale.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Agrarian_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Ancient_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Future_Metropolis.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Industrial_Metropolis.fbx",
+      "max_assembled": 162,
+      "tris": {
+       "body": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Mercantile_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Primal_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Steampunk_Metropolis.fbx",
+      "max_assembled": 154,
+      "tris": {
+       "body": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Wasteland_Metropolis.fbx",
+      "max_assembled": 138,
+      "tris": {
+       "body": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Agrarian_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Ancient_Ocean.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 5,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Future_Ocean.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Industrial_Ocean.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 5,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Mercantile_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Primal_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Steampunk_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Wasteland_Ocean.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Agrarian_Radiant.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Ancient_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Future_Radiant.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Industrial_Radiant.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Mercantile_Radiant.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Primal_Radiant.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Steampunk_Radiant.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Headlamp/Headlamp_Wasteland_Radiant.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "body": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "body",
@@ -42191,6 +46445,1424 @@
     }
    },
    "family": "Lamp",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Agrarian_Gale.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Ancient_Gale.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Future_Gale.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Industrial_Gale.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Mercantile_Gale.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Primal_Gale.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Steampunk_Gale.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Wasteland_Gale.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "shade": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Agrarian_Metropolis.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Ancient_Metropolis.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Future_Metropolis.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Industrial_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Mercantile_Metropolis.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Primal_Metropolis.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Steampunk_Metropolis.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Wasteland_Metropolis.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Agrarian_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Ancient_Ocean.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Future_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Industrial_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Mercantile_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Primal_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Steampunk_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Wasteland_Ocean.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "body": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 5,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Agrarian_Radiant.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mount": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Ancient_Radiant.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mount": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Future_Radiant.fbx",
+      "max_assembled": 448,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mount": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Industrial_Radiant.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mount": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Mercantile_Radiant.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mount": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Primal_Radiant.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mount": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Steampunk_Radiant.fbx",
+      "max_assembled": 460,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mount": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Lantern/Lantern_Wasteland_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "body": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mount": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "shade": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "body",
@@ -71773,6 +77445,1424 @@
     }
    },
    "family": "Lamp",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Agrarian_Gale.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Ancient_Gale.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Future_Gale.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Industrial_Gale.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Mercantile_Gale.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Primal_Gale.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Steampunk_Gale.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Wasteland_Gale.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "mount": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "shade": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Agrarian_Metropolis.fbx",
+      "max_assembled": 128,
+      "tris": {
+       "body": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Ancient_Metropolis.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "body": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Future_Metropolis.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Industrial_Metropolis.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "body": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Mercantile_Metropolis.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "body": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Primal_Metropolis.fbx",
+      "max_assembled": 230,
+      "tris": {
+       "body": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Steampunk_Metropolis.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "body": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mount": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Wasteland_Metropolis.fbx",
+      "max_assembled": 128,
+      "tris": {
+       "body": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "light": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mount": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Agrarian_Ocean.fbx",
+      "max_assembled": 238,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Ancient_Ocean.fbx",
+      "max_assembled": 274,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Future_Ocean.fbx",
+      "max_assembled": 358,
+      "tris": {
+       "body": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "light": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "mount": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Industrial_Ocean.fbx",
+      "max_assembled": 238,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Mercantile_Ocean.fbx",
+      "max_assembled": 238,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Primal_Ocean.fbx",
+      "max_assembled": 238,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Steampunk_Ocean.fbx",
+      "max_assembled": 330,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Wasteland_Ocean.fbx",
+      "max_assembled": 270,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mount": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "shade": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Agrarian_Radiant.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Ancient_Radiant.fbx",
+      "max_assembled": 772,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        312,
+        312,
+        312,
+        312,
+        312,
+        312
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Future_Radiant.fbx",
+      "max_assembled": 816,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        356,
+        356,
+        356,
+        356,
+        356,
+        356
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Industrial_Radiant.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Mercantile_Radiant.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Primal_Radiant.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Steampunk_Radiant.fbx",
+      "max_assembled": 828,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        368,
+        368,
+        368,
+        368,
+        368,
+        368
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Streetlamp/Streetlamp_Wasteland_Radiant.fbx",
+      "max_assembled": 768,
+      "tris": {
+       "body": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "light": [
+        308,
+        308,
+        308,
+        308,
+        308,
+        308
+       ],
+       "mount": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "shade": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "body",
@@ -77591,6 +84681,1424 @@
     }
    },
    "family": "Lamp",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Agrarian_Gale.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Ancient_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Future_Gale.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Industrial_Gale.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Mercantile_Gale.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Primal_Gale.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Steampunk_Gale.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "body": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Wasteland_Gale.fbx",
+      "max_assembled": 284,
+      "tris": {
+       "body": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Agrarian_Metropolis.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "body": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        64,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Ancient_Metropolis.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "body": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "shade": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Future_Metropolis.fbx",
+      "max_assembled": 416,
+      "tris": {
+       "body": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Industrial_Metropolis.fbx",
+      "max_assembled": 272,
+      "tris": {
+       "body": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "light": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "mount": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Mercantile_Metropolis.fbx",
+      "max_assembled": 272,
+      "tris": {
+       "body": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Primal_Metropolis.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "body": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Steampunk_Metropolis.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "body": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "shade": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Wasteland_Metropolis.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "body": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "shade": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Agrarian_Ocean.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Ancient_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Future_Ocean.fbx",
+      "max_assembled": 400,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Industrial_Ocean.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Mercantile_Ocean.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Primal_Ocean.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Steampunk_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Wasteland_Ocean.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "body": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "shade": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 5,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Agrarian_Radiant.fbx",
+      "max_assembled": 323,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Ancient_Radiant.fbx",
+      "max_assembled": 359,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        57,
+        57,
+        57,
+        57,
+        57,
+        57
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Future_Radiant.fbx",
+      "max_assembled": 403,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        101,
+        101,
+        101,
+        101,
+        101,
+        101
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 5,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Industrial_Radiant.fbx",
+      "max_assembled": 323,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 5,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Mercantile_Radiant.fbx",
+      "max_assembled": 323,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 5,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Primal_Radiant.fbx",
+      "max_assembled": 323,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Steampunk_Radiant.fbx",
+      "max_assembled": 415,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        113,
+        113,
+        113,
+        113,
+        113,
+        113
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "light": 6,
+       "mount": 6,
+       "shade": 6
+      },
+      "file": "Lamp/Torch/Torch_Wasteland_Radiant.fbx",
+      "max_assembled": 355,
+      "tris": {
+       "body": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "light": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "mount": [
+        53,
+        53,
+        53,
+        53,
+        53,
+        53
+       ],
+       "shade": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "body",
