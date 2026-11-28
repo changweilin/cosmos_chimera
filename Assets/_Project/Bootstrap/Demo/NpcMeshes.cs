@@ -310,6 +310,45 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const int SubMeshCount = 2;
 
+        /// <summary>Sub-mesh <see cref="AddOutlineHull"/> appends: the body's triangles again, for the outline hull.</summary>
+        /// <remarks>Pre: none. Post: constant (== <see cref="SubMeshCount"/>). Side effects: none.</remarks>
+        public const int OutlineSubMesh = SubMeshCount;
+
+        /// <summary>Outline hull width, metres: the 0.02 m every placeholder character already wears.</summary>
+        /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
+        public const float OutlineWidthM = 0.02f;
+
+        /// <summary>How far the hull is pushed away from the camera, metres.</summary>
+        /// <remarks>Pre: none. Post: constant ≥ 0. Side effects: none.</remarks>
+        // Garments are thin shells over the body (sleeves, skirts, sashes): unpushed, a 2 cm body hull pokes through any
+        // closer than that as dark streaks. Pushed back, inner hulls fall behind the cloth while the silhouette, with
+        // nothing in front of it, still draws (ToonOutlined's _OutlineDepthBias). Tune by eye on Logs/npc-*.png.
+        public const float OutlineDepthBiasM = 0.04f;
+
+        /// <summary>Outline colour: ToonOutlined's default ink, so residents and creatures share one line.</summary>
+        /// <remarks>Pre: none. Post: same value every read. Side effects: none.</remarks>
+        public static readonly Color OutlineColor = new Color(0.08f, 0.06f, 0.1f, 1f);
+
+        /// <summary>Gives a resident mesh a third sub-mesh that repeats the body for an inverted-hull outline.</summary>
+        /// <remarks>
+        /// Pre: main thread; mesh came from <see cref="Build(in NpcSpec)"/> and has exactly <see cref="SubMeshCount"/>
+        ///      sub-meshes.
+        /// Post: mesh.subMeshCount == OutlineSubMesh + 1; sub-mesh OutlineSubMesh holds the same triangles as
+        ///       BodySubMesh; vertices and the first two sub-meshes are unchanged.
+        /// Side effects: grows the mesh's index buffer (vertices stay shared).
+        /// </remarks>
+        public static void AddOutlineHull(Mesh mesh)
+        {
+            Contract.Requires(mesh != null && mesh.subMeshCount == SubMeshCount, "a resident mesh straight from Build");
+            // REQ: docs/design/vision.md#畫風與沉浸感 — 描邊用於角色與宙獸. Residents keep the scenery shader for their
+            // vertex colours and glow, so the hull rides on an index-only sub-mesh drawn by the outline-only material
+            // (PlanetLook.OutlineHullMaterial): the scenery shader itself gains no pass, and trees and rocks pay nothing.
+            // Glow parts (eyes, halos, lamps) get no hull: a dark ring would eat the light they are there to give.
+            int[] body = mesh.GetTriangles(BodySubMesh);
+            mesh.subMeshCount = OutlineSubMesh + 1;
+            mesh.SetTriangles(body, OutlineSubMesh, false);
+        }
+
         /// <summary>Farthest any wing, tail or carried pole reaches from the figure's axis, metres.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float MaxReachM = 2.6f;

@@ -404,6 +404,27 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
+        /// <summary>Material that draws only the inverted-hull outline of Cosmimera/ToonOutlined, nothing else.</summary>
+        /// <remarks>
+        /// Pre: shader is Cosmimera/ToonOutlined; widthM &gt; 0; depthBiasM ≥ 0.
+        /// Post: new material whose lit and shadow passes are disabled, so a sub-mesh drawn with it adds only the
+        ///       dark rim (the surface itself is shaded by the sub-mesh's own material). Side effects: allocates a Material.
+        /// </remarks>
+        public static Material OutlineHullMaterial(Shader shader, Color color, float widthM, float depthBiasM)
+        {
+            Contract.Requires(shader != null && shader.name == "Cosmimera/ToonOutlined", "Cosmimera/ToonOutlined required");
+            Contract.Requires(widthM > 0f && depthBiasM >= 0f, "width > 0, depth bias >= 0");
+            var m = new Material(shader);
+            m.SetColor("_OutlineColor", color);
+            m.SetFloat("_OutlineWidth", widthM);
+            m.SetFloat("_OutlineDepthBias", depthBiasM);
+            // Pass names here are LightMode tags. Without these two the hull sub-mesh would shade the body a second
+            // time (z-equal overdraw) and double its shadow.
+            m.SetShaderPassEnabled("UniversalForward", false);
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            return m;
+        }
+
         /// <summary>Unoutlined toon material for a scenery prop built by <see cref="SceneryMeshes"/>.</summary>
         /// <remarks>
         /// Pre: shader (Cosmimera/ToonScenery) non-null; accentStrength and translucency in [0, 1]; swayM and glow ≥ 0.

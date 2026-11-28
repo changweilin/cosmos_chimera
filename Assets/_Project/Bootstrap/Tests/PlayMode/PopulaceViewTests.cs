@@ -82,7 +82,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(Vector3.Dot(t.forward, (Vector3)r.Facing), Is.GreaterThan(0.999f));
                 float altitude = t.position.magnitude - Radius;
                 Assert.That(altitude, Is.EqualTo(Hills(r.Direction)).Within(0.1f));
-                Assert.That(t.GetComponent<SkinnedMeshRenderer>().sharedMaterials.Length, Is.EqualTo(NpcMeshes.SubMeshCount));
+                var skinned = t.GetComponent<SkinnedMeshRenderer>();
+                Assert.That(skinned.sharedMesh.subMeshCount, Is.EqualTo(NpcMeshes.OutlineSubMesh + 1), "outline hull");
+                Assert.That(skinned.sharedMaterials.Length, Is.EqualTo(skinned.sharedMesh.subMeshCount));
                 var capsule = t.GetComponent<CapsuleCollider>();
                 Assert.That(capsule.radius, Is.EqualTo(PopulacePlanner.BodyRadiusM));
                 Assert.That(capsule.height, Is.InRange(0.8f, 2.7f));

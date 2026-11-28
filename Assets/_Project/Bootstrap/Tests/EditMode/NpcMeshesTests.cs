@@ -133,6 +133,49 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void The_outline_hull_repeats_the_body_and_leaves_the_rest_alone()
+        {
+            Mesh mesh = Build(Spec(NpcRace.Human, NpcRole.Guard, ArchEra.Agrarian));
+            int[] body = mesh.GetTriangles(NpcMeshes.BodySubMesh);
+            int[] glow = mesh.GetTriangles(NpcMeshes.GlowSubMesh);
+            int vertices = mesh.vertexCount;
+
+            NpcMeshes.AddOutlineHull(mesh);
+
+            Assert.That(mesh.subMeshCount, Is.EqualTo(NpcMeshes.OutlineSubMesh + 1));
+            Assert.That(mesh.vertexCount, Is.EqualTo(vertices));
+            Assert.That(mesh.GetTriangles(NpcMeshes.BodySubMesh), Is.EqualTo(body));
+            Assert.That(mesh.GetTriangles(NpcMeshes.GlowSubMesh), Is.EqualTo(glow));
+            Assert.That(mesh.GetTriangles(NpcMeshes.OutlineSubMesh), Is.EqualTo(body));
+            Assert.Throws<ContractException>(() => NpcMeshes.AddOutlineHull(mesh), "a second hull");
+            Assert.Throws<ContractException>(() => NpcMeshes.AddOutlineHull(null));
+        }
+
+        [Test]
+        public void The_outline_hull_material_draws_only_the_hull()
+        {
+            Shader toon = Shader.Find("Cosmimera/ToonOutlined");
+            Assert.That(toon, Is.Not.Null);
+            Material m = PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
+                NpcMeshes.OutlineDepthBiasM);
+            try
+            {
+                Assert.That(m.GetShaderPassEnabled("UniversalForward"), Is.False);
+                Assert.That(m.GetShaderPassEnabled("ShadowCaster"), Is.False);
+                Assert.That(m.GetShaderPassEnabled("SRPDefaultUnlit"), Is.True);
+                Assert.That(m.GetFloat("_OutlineWidth"), Is.EqualTo(NpcMeshes.OutlineWidthM));
+                Assert.That(m.GetFloat("_OutlineDepthBias"), Is.EqualTo(NpcMeshes.OutlineDepthBiasM));
+                Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0f, 0f));
+                Shader scenery = Shader.Find("Cosmimera/ToonScenery");
+                Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(scenery, Color.black, 0.02f, 0f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(m);
+            }
+        }
+
+        [Test]
         public void Every_role_region_and_extreme_keeps_the_mesh_contracts()
         {
             foreach (NpcRole role in Enum.GetValues(typeof(NpcRole)))

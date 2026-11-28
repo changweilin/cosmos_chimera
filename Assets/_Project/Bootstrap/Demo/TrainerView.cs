@@ -75,6 +75,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f)),
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 1.2f)),
+                    Own(PlanetLook.OutlineHullMaterial(shader, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
+                        NpcMeshes.OutlineDepthBiasM)),
                 }
                 : new[]
                 {
@@ -97,6 +99,11 @@ namespace Cosmimera.Bootstrap.Demo
                     Quaternion.LookRotation((Vector3)facing, (Vector3)dir));
 
                 Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
+                if (sceneryShader != null)
+                {
+                    NpcMeshes.AddOutlineHull(mesh);
+                }
+
                 var renderer = root.AddComponent<SkinnedMeshRenderer>();
                 renderer.sharedMesh = mesh;
                 renderer.bones = stride.Bones;
