@@ -28,7 +28,7 @@ namespace Cosmimera.Crafting
         Enchant = 7,
     }
 
-    /// <summary>Sixteen weapon types across melee/ranged and one-handed/two-handed (docs/design/crafting.md#武器數值模型).</summary>
+    /// <summary>Seventeen weapon types across melee/ranged and one-handed/two-handed (docs/design/crafting.md#武器數值模型).</summary>
     public enum WeaponType
     {
         // Melee 1H
@@ -51,6 +51,8 @@ namespace Cosmimera.Crafting
         Longbow = 13,
         Staff = 14,
         HeavyCrossbowCannon = 15,
+        // Melee 1H (added)
+        FistKatar = 16,
     }
 
     /// <summary>Cosmetic armor variants within the same tier and slot (docs/design/crafting.md#製造擴充).</summary>
@@ -503,8 +505,69 @@ namespace Cosmimera.Crafting
                 WeaponType.Longbow => new WeaponTypeSpec(WeaponRange.Ranged, true, 1000, 1000),
                 WeaponType.Staff => new WeaponTypeSpec(WeaponRange.Ranged, true, 1200, 850),
                 WeaponType.HeavyCrossbowCannon => new WeaponTypeSpec(WeaponRange.Ranged, true, 1400, 750),
+                WeaponType.FistKatar => new WeaponTypeSpec(WeaponRange.Melee, false, 780, 1260),
                 _ => new WeaponTypeSpec(WeaponRange.Melee, false, 1000, 1000),
             };
+        }
+
+        /// <summary>Returns the shared animation group for <paramref name="type"/> (character-anims.json#weapon_anim_groups).</summary>
+        /// <remarks>Pre: type defined. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        public static WeaponAnimGroup AnimGroupFor(WeaponType type)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(WeaponType), type), "undefined weaponType");
+            return type switch
+            {
+                WeaponType.FistKatar => WeaponAnimGroup.UnarmedFist,
+                WeaponType.SwordScimitar => WeaponAnimGroup.Sword1H,
+                WeaponType.Greatsword => WeaponAnimGroup.Sword2H,
+                WeaponType.HandAxe => WeaponAnimGroup.Axe1H,
+                WeaponType.Mace => WeaponAnimGroup.Axe1H,
+                WeaponType.GreataxeHammer => WeaponAnimGroup.AxeHammer2H,
+                WeaponType.DaggerClaw => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.ThrowingBlade => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.WandPistol => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.Staff => WeaponAnimGroup.Staff2H,
+                WeaponType.TwinbladeStaff => WeaponAnimGroup.Spear2H,
+                WeaponType.SpearHalberd => WeaponAnimGroup.Spear2H,
+                WeaponType.Javelin => WeaponAnimGroup.Spear2H,
+                WeaponType.HandCrossbow => WeaponAnimGroup.BowShieldOffhand,
+                WeaponType.RepeatingCrossbow => WeaponAnimGroup.BowShieldOffhand,
+                WeaponType.Longbow => WeaponAnimGroup.BowShieldOffhand,
+                WeaponType.HeavyCrossbowCannon => WeaponAnimGroup.StaffCannon2H,
+                _ => WeaponAnimGroup.Sword1H,
+            };
+        }
+
+        /// <summary>Fallback animation group for an untyped weapon based on hand count and range band.</summary>
+        /// <remarks>Pre: kind and range defined. Post: defined WeaponAnimGroup (1H melee -> Sword1H). Side effects: none.</remarks>
+        public static WeaponAnimGroup FallbackAnimGroup(EquipmentKind kind, WeaponRange range)
+        {
+            if (kind == EquipmentKind.TwoHanded)
+            {
+                return range == WeaponRange.Ranged ? WeaponAnimGroup.BowShieldOffhand : WeaponAnimGroup.Sword2H;
+            }
+
+            return range == WeaponRange.Ranged ? WeaponAnimGroup.DaggerWand1H : WeaponAnimGroup.Sword1H;
+        }
+
+        /// <summary>True iff wielding a shield together with a single one-handed sword-group weapon.</summary>
+        /// <remarks>Pre: none. Post: false unless shield + single 1H Sword1H weapon. Side effects: none.</remarks>
+        public static bool SupportsGuardAttack(bool hasShield, EquipmentSpec main, EquipmentSpec off)
+        {
+            if (!hasShield)
+            {
+                return false;
+            }
+
+            bool mainWeapon = main != null && main.IsWeapon;
+            bool offWeapon = off != null && off.IsWeapon;
+            if (mainWeapon == offWeapon)
+            {
+                return false;
+            }
+
+            EquipmentSpec hand = mainWeapon ? main : off;
+            return hand.Kind == EquipmentKind.OneHanded && hand.Weapon.AnimGroup == WeaponAnimGroup.Sword1H;
         }
 
         /// <summary>Computes the six-stat budget for a player-only crafted weapon (4× baseline: 60/120/180 for 1H, ×2 for 2H).</summary>

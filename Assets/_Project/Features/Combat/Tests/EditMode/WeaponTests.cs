@@ -139,5 +139,42 @@ namespace Cosmimera.Combat.Tests
             Assert.That(buffCtx.MasteryPercent, Is.EqualTo(100));
             Assert.That(buffCtx.AccuracyDelta, Is.EqualTo(10));
         }
+
+        [Test]
+        public void Weapon_anim_groups_and_guard_attack_flag_match_loadout()
+        {
+            var fist = new WeaponProfile(Element.Metal, 0, 780, 1260, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.UnarmedFist);
+            var sword = new WeaponProfile(Element.Metal, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Sword1H);
+            var axe = new WeaponProfile(Element.Metal, 0, 1130, 900, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Axe1H);
+
+            WeaponLoadout unarmed = default;
+            Assert.That(unarmed.PrimaryAnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(unarmed.AnimGroupForCast(0), Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(unarmed.CanAttackWhileBlocking, Is.False);
+
+            var fistWithShield = new WeaponLoadout(1, fist, default, 0, 0, true);
+            Assert.That(fistWithShield.PrimaryAnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(fistWithShield.CanAttackWhileBlocking, Is.False);
+
+            var axeWithShield = new WeaponLoadout(1, axe, default, 0, 0, true);
+            Assert.That(axeWithShield.CanAttackWhileBlocking, Is.False);
+
+            var swordOnly = new WeaponLoadout(1, sword, default, 0, 0, false);
+            Assert.That(swordOnly.CanAttackWhileBlocking, Is.False);
+
+            var swordWithShield = new WeaponLoadout(1, sword, default, 0, 0, true);
+            Assert.That(swordWithShield.PrimaryAnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
+            Assert.That(swordWithShield.CanAttackWhileBlocking, Is.True);
+
+            var dual = new WeaponLoadout(2, fist, axe, 0, 25, false);
+            Assert.That(dual.AnimGroupForCast(0), Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(dual.AnimGroupForCast(1), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(dual.CanAttackWhileBlocking, Is.False);
+
+            Assert.Throws<ContractException>(() => new WeaponLoadout(1, axe, default, 0, 0, false, true));
+        }
     }
 }

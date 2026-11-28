@@ -8,7 +8,7 @@ using Unity.Mathematics;
 
 namespace Cosmimera.Bootstrap.Demo
 {
-    /// <summary>What a gear item is (器物類別): the 16 weapon types of crafting.md, shields, garments and ornaments.</summary>
+    /// <summary>What a gear item is (器物類別): the 17 weapon types of crafting.md, shields, garments and ornaments.</summary>
     /// <remarks>REQ: docs/design/gear-looks.md#部件槽. Pre: none. Post: stable values (they seed the look stream); append only. Side effects: none.</remarks>
     public enum GearKind
     {
@@ -34,6 +34,7 @@ namespace Cosmimera.Bootstrap.Demo
         Headwear = 19,
         Accessory = 20,
         Gloves = 21,
+        FistKatar = 22,
     }
 
     /// <summary>Part layout shared by placeholder meshes and the hand-made part library.</summary>
@@ -197,7 +198,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         /// <summary>Bumped whenever the same inputs would sample a different look (invalidates the snapshot).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 2;
+        public const int GeneratorVersion = 3;
 
         /// <summary>Base shapes per part slot; the part library may ship 3–6, placeholders use this many.</summary>
         /// <remarks>
@@ -232,6 +233,7 @@ namespace Cosmimera.Bootstrap.Demo
                 case GearKind.Twinblade:
                 case GearKind.Spear:
                 case GearKind.Greatsword:
+                case GearKind.FistKatar:
                     return GearFamily.Blade;
                 case GearKind.Mace:
                 case GearKind.GreataxeHammer:
@@ -299,13 +301,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>REQ: gear-looks.md#外觀與數值. Pre: defined enums. Post: Weight, AgeMean and DamageMean are 0. Side effects: none.</remarks>
         public static ArchMix Crafted(ArchRegion region, ArchEra era) => new ArchMix(region, era, 0f, 0f, 0f);
 
-        // Indexed by WeaponType: crafting.md#武器數值模型 and gear-looks.md#部件槽 list the same sixteen types.
+        // Indexed by WeaponType: crafting.md#武器數值模型 and gear-looks.md#部件槽 list the same seventeen types.
         private static readonly GearKind[] WeaponKinds =
         {
             GearKind.Dagger, GearKind.Sword, GearKind.Axe, GearKind.Mace,
             GearKind.Twinblade, GearKind.Spear, GearKind.Greatsword, GearKind.GreataxeHammer,
             GearKind.ThrowingBlade, GearKind.HandCrossbow, GearKind.Wand, GearKind.Javelin,
             GearKind.RepeaterBow, GearKind.Longbow, GearKind.MagicStaff, GearKind.HeavyCrossbow,
+            GearKind.FistKatar,
         };
 
         /// <summary>Gear kind an equipment item is drawn as.</summary>

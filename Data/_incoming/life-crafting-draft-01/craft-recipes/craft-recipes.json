@@ -383,6 +383,27 @@
     "tools": []
   },
   {
+    "id": "recipe_fist_katar",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_fist_katar",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
     "id": "recipe_guard",
     "utility": "magnet_pickup_double",
     "costs": [

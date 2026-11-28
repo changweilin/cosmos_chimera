@@ -398,7 +398,8 @@ namespace Cosmimera.Combat
     {
         internal CastContext(in CastMove move, int masteryPercent, long rangePercentSum, int cooldownMs, long castAtMs,
             int powerDeltaPercent = 0, int weaponPowerPermille = 1000, int accuracyDelta = 0, int critRatePermille = 0,
-            int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne)
+            int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne,
+            int damageScalePermille = 1000, bool isGuardAttack = false)
         {
             Attack = attack;
             // Offset keeps default(CastContext) at the neutral 1.0 scale.
@@ -408,6 +409,8 @@ namespace Cosmimera.Combat
             CritDamageOffsetPercent = critDamagePercent - 100;
             // Stored as an offset so default(CastContext) stays a neutral ×1.
             WeaponPowerOffsetPermille = weaponPowerPermille - 1000;
+            DamageScaleOffsetPermille = damageScalePermille - 1000;
+            IsGuardAttack = isGuardAttack;
             Move = move;
             MasteryPercent = masteryPercent;
             RangePercentSum = rangePercentSum;
@@ -443,6 +446,28 @@ namespace Cosmimera.Combat
         private int WeaponPowerOffsetPermille { get; }
 
         private int AttackerLevelPpmOffset { get; }
+
+        // Offset keeps default(CastContext) at the neutral 1000 (100%) damage multiplier.
+        private int DamageScaleOffsetPermille { get; }
+
+        /// <summary>Final cast damage multiplier in permille (1000 = normal, 500 = half-damage guard-attack).</summary>
+        /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
+        public int DamageScalePermille => 1000 + DamageScaleOffsetPermille;
+
+        /// <summary>True when this cast was fired simultaneously while blocking with sword and shield.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool IsGuardAttack { get; }
+
+        internal static int ScaleDamage(int raw, int scalePermille)
+        {
+            if (raw <= 0 || scalePermille == 1000)
+            {
+                return raw;
+            }
+
+            long scaled = ((long)raw * scalePermille + 500) / 1000;
+            return (int)(scaled <= 0 ? 1 : scaled);
+        }
 
         /// <summary>Caster's <see cref="LevelCurve"/> damage scale frozen at cast time, ppm.</summary>
         /// <remarks>Pre: none. Post: 1..LevelCurve.PpmOne (PpmOne on default). Side effects: none.</remarks>
@@ -898,6 +923,18 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public EffectBook Book { get; }
 
+        /// <summary>Whether the equipped weapon loadout allows attacking while blocking (sword + shield).</summary>
+        /// <remarks>Pre: none. Post: true iff equipped loadout has shield and single Sword1H weapon. Side effects: none.</remarks>
+        internal bool CanAttackWhileBlocking => _weapons.CanAttackWhileBlocking;
+
+        /// <summary>Primary animation weapon group for the equipped loadout (UnarmedFist when unarmed or shield-only).</summary>
+        /// <remarks>Pre: none. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        internal WeaponAnimGroup ActiveWeaponAnimGroup => _weapons.PrimaryAnimGroup;
+
+        /// <summary>Animation group for the next accepted cast (alternates hands when dual-wielding).</summary>
+        /// <remarks>Pre: none. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        internal WeaponAnimGroup NextCastAnimGroup => _weapons.AnimGroupForCast(_acceptedCasts);
+
         /// <summary>This combatant's move cooldowns.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public MoveCooldowns Cooldowns { get; }
@@ -933,15 +970,17 @@ namespace Cosmimera.Combat
 
         /// <summary>Starts casting <paramref name="move"/> in <paramref name="slot"/> using <paramref name="cooldownsOverride"/>.</summary>
         /// <remarks>
-        /// Pre: cooldownsOverride non-null; remaining preconditions match <see cref="BeginCast(int, in CastMove, long, in WeatherProfile, out CastContext)"/>.
-        /// Post: starts cooldown on cooldownsOverride instead of this.Cooldowns.
+        /// Pre: cooldownsOverride non-null; damageScalePermille 1..1000; remaining preconditions match <see cref="BeginCast(int, in CastMove, long, in WeatherProfile, out CastContext)"/>.
+        /// Post: starts cooldown on cooldownsOverride instead of this.Cooldowns and freezes damageScalePermille/isGuardAttack into context.
         /// Side effects: mutates Book, Hp (trait heal) and cooldownsOverride.
         /// </remarks>
         internal CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather,
-            MoveCooldowns cooldownsOverride, out CastContext context)
+            MoveCooldowns cooldownsOverride, out CastContext context,
+            int damageScalePermille = 1000, bool isGuardAttack = false)
         {
             Contract.Requires(move.Id != null, "move must come from the CastMove constructor");
             Contract.Requires(cooldownsOverride != null, "cooldownsOverride must not be null");
+            Contract.Requires(damageScalePermille >= 1 && damageScalePermille <= 1000, "damageScalePermille must be 1..1000");
             // Both checks run before any early return so a refused cast still enforces Pre (ARGON cast review K1).
             bool ready = cooldownsOverride.IsReady(slot, nowMs);
             Book.RequireTime(nowMs);
@@ -1038,7 +1077,8 @@ namespace Cosmimera.Combat
             context = new CastContext(move, mastery, _totals.RangePercent, cd, nowMs,
                 weather.PowerDeltaPercent(move.Element), weaponPower,
                 ClampInt(accDelta, -1000, 1000),
-                critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level));
+                critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level),
+                damageScalePermille, isGuardAttack);
 
             if (move.SelfEffects != null && move.SelfEffects.Count > 0)
             {
@@ -1331,6 +1371,7 @@ namespace Cosmimera.Combat
                 int resist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
                 int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
                     cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+                raw = CastContext.ScaleDamage(raw, cast.DamageScalePermille);
                 int effCritRate = cast.CritRatePermille;
                 int effCritDamage = cast.CritDamagePercent;
                 if (Ailments.IsActive(Ailment.Dazzle, nowMs))
@@ -1515,6 +1556,7 @@ namespace Cosmimera.Combat
             // combat.md#傷害公式: the reflected move turns back on its caster, so its own defence applies (like its resist).
             int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
                 cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+            raw = CastContext.ScaleDamage(raw, cast.DamageScalePermille);
             long scaled = ((long)raw * percent + 50) / 100;
             int amount = (int)System.Math.Min(int.MaxValue, raw > 0 && scaled == 0 ? 1 : scaled);
             int hpBefore = Hp;

@@ -164,6 +164,11 @@
     "en": "Iron blade",
     "ja": "鉄の刃"
   },
+  "craft_fist_katar": {
+    "zh-TW": "鐵拳劍",
+    "en": "Iron katar",
+    "ja": "鉄のカタール"
+  },
   "craft_iron_guard": {
     "zh-TW": "鐵甲",
     "en": "Iron guard",

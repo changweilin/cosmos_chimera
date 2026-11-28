@@ -147,9 +147,6 @@ namespace Cosmimera.Crafting
                 JToken w = json["weapon"];
                 WeaponRange range = w["range"] == null ? WeaponRange.Melee : ParseWeaponRange((string)w["range"]);
                 WeaponPolarity polarity = w["polarity"] == null ? WeaponPolarity.Balanced : ParseWeaponPolarity((string)w["polarity"]);
-                Weapon = new WeaponProfile(ParseElement((string)w["element"]), ReadDelta(w, "element_mastery", 0, 100),
-                    ReadDelta(w, "power_permille", 1, DamageModel.MaxWeaponPermille), ReadDelta(w, "speed_permille", 100, 10000),
-                    range, polarity);
                 // Optional: drafts before the weapon-type table carry only range/polarity; looks then use the kind's generic shape.
                 string typeId = (string)w["weapon_type"];
                 if (typeId != null)
@@ -162,6 +159,13 @@ namespace Cosmimera.Crafting
                     HasWeaponType = true;
                     WeaponType = type;
                 }
+
+                WeaponAnimGroup animGroup = HasWeaponType
+                    ? CraftingExpansionRules.AnimGroupFor(WeaponType)
+                    : CraftingExpansionRules.FallbackAnimGroup(Kind, range);
+                Weapon = new WeaponProfile(ParseElement((string)w["element"]), ReadDelta(w, "element_mastery", 0, 100),
+                    ReadDelta(w, "power_permille", 1, DamageModel.MaxWeaponPermille), ReadDelta(w, "speed_permille", 100, 10000),
+                    range, polarity, default, animGroup);
             }
             if (!(json["creature_effects"] is JArray effects) || effects.Count > EffectBook.MaxEquipmentEffects)
                 throw new InvalidDataException($"Equipment requires at most {EffectBook.MaxEquipmentEffects} effects");
@@ -249,6 +253,7 @@ namespace Cosmimera.Crafting
             "longbow" => WeaponType.Longbow,
             "magic_staff" => WeaponType.Staff,
             "heavy_crossbow_cannon" => WeaponType.HeavyCrossbowCannon,
+            "fist_katar" => WeaponType.FistKatar,
             _ => throw new InvalidDataException("Invalid weapon type: " + id),
         };
 

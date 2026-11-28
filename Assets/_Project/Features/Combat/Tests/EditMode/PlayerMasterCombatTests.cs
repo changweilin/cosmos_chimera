@@ -435,5 +435,125 @@ namespace Cosmimera.Combat.Tests
             Assert.That(master.Combatant.MaxHp, Is.EqualTo(c1.Combatant.MaxHp),
                 "trainer master MaxHP must refresh even when a non-active follower faints with no reserves left");
         }
+
+        [Test]
+        public void Sword_and_shield_can_attack_while_blocking_at_half_damage_while_others_cannot()
+        {
+            MoveDef swing = MakeMove("ga_swing", Element.Metal, 100, 1000);
+            swing.SetWindup(200);
+            MoveDef tap = MakeMove("ga_tap", Element.Metal, 10, 60000);
+            CreatureDef pDef = MakeCreature("ga_p", 200, 100, 120, swing, null, Element.Metal, 20);
+            CreatureDef foeDef = MakeCreature("ga_foe", 500, 100, 100, tap, null, Element.Metal, 0);
+
+            float3 playerDir = math.normalize(new float3(0f, 1f, 0f));
+            float3 playerPos = _planet.ToWorld(playerDir, 0f);
+            float3 foeDir = math.normalize(new float3(0.002f, 1f, 0f));
+            var fwd = new float3(1f, 0f, 0f);
+
+            int CastAndMeasureDamage(in WeaponLoadout loadout, bool holdBlock, out bool castAccepted, out bool stillBlocking)
+            {
+                var enc = new Encounter(_planet, _balance, new FlatSurface(), 301UL);
+                var vitals = new PlayerVitals(_balance.Player);
+                enc.AttachPlayer(vitals, 100, 100);
+                EncounterUnit follower = enc.AddCreature(EncounterSide.Player, pDef, null, playerDir, 10);
+                enc.Field(follower.Id, playerDir, false, 0);
+                enc.SetPlayerMasterMode(true);
+                // Zero crit rate keeps damage deterministic across blocked vs unblocked runs.
+                enc.SetPlayerEquipment(
+                    new[] { new EffectSpec(EffectType.CritRateMod, false, default, -100, 0, 1) },
+                    loadout);
+                EncounterUnit foe = enc.AddWildT(foeDef, null, foeDir, 10);
+                int hpBefore = foe.Combatant.Hp;
+                enc.SetPlayerBlockHeld(holdBlock, 100);
+                enc.Tick(100, 50, playerPos, Free, follower.Id);
+                castAccepted = enc.TryPlayerCast(0, foe.Id, playerPos, fwd, 100);
+                for (long t = 150; t <= 350; t += 50)
+                {
+                    enc.Tick(t, 50, playerPos, Free, follower.Id);
+                }
+
+                stillBlocking = enc.IsPlayerBlocking;
+                return hpBefore - foe.Combatant.Hp;
+            }
+
+            var sword = new WeaponProfile(Element.Metal, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Sword1H);
+            var fist = new WeaponProfile(Element.Metal, 0, 780, 1260, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.UnarmedFist);
+            var axe = new WeaponProfile(Element.Metal, 0, 1130, 900, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Axe1H);
+
+            var swordShield = new WeaponLoadout(1, sword, default, 0, 0, true);
+            int fullDamage = CastAndMeasureDamage(swordShield, holdBlock: false, out bool normalAccepted, out _);
+            Assert.That(normalAccepted, Is.True);
+            Assert.That(fullDamage, Is.GreaterThan(10));
+
+            int guardDamage = CastAndMeasureDamage(swordShield, holdBlock: true, out bool guardAccepted, out bool blockingAfter);
+            Assert.That(guardAccepted, Is.True, "sword+shield must allow attacking while blocking");
+            Assert.That(blockingAfter, Is.True, "blocking stance remains up while guard-attacking");
+            int expectedHalf = (fullDamage * _balance.Block.GuardAttackDamagePermille + 500) / 1000;
+            Assert.That(guardDamage, Is.InRange(expectedHalf - 1, expectedHalf + 1));
+
+            // Non-sword or unshielded loadouts cannot attack while blocking.
+            CastAndMeasureDamage(new WeaponLoadout(1, fist, default, 0, 0, true), holdBlock: true, out bool fistGuard, out _);
+            Assert.That(fistGuard, Is.False);
+            CastAndMeasureDamage(new WeaponLoadout(1, axe, default, 0, 0, true), holdBlock: true, out bool axeGuard, out _);
+            Assert.That(axeGuard, Is.False);
+            CastAndMeasureDamage(new WeaponLoadout(1, sword, default, 0, 0, false), holdBlock: true, out bool noShieldGuard, out _);
+            Assert.That(noShieldGuard, Is.False);
+        }
+
+        [Test]
+        public void Sword_and_shield_guard_attack_cancels_on_guard_break_and_sets_anim_group_state()
+        {
+            MoveDef swing = MakeMove("gba_swing", Element.Metal, 50, 2000);
+            swing.SetWindup(400);
+            MoveDef crush = MakeMove("gba_crush", Element.Fire, 1000, 60000);
+            crush.SetWindup(1000);
+            CreatureDef pDef = MakeCreature("gba_p", 100, 100, 100, swing, null, Element.Metal, 20);
+            CreatureDef foeDef = MakeCreature("gba_foe", 500, 100, 120, crush, null, Element.Fire, 20);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 302UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 playerDir = math.normalize(new float3(0f, 1f, 0f));
+            float3 playerPos = _planet.ToWorld(playerDir, 0f);
+            float3 foeDir = math.normalize(new float3(0.002f, 1f, 0f));
+            EncounterUnit follower = enc.AddCreature(EncounterSide.Player, pDef, null, playerDir, 10);
+            enc.Field(follower.Id, playerDir, false, 0);
+            enc.SetPlayerMasterMode(true);
+            var sword = new WeaponProfile(Element.Metal, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Sword1H);
+            enc.SetPlayerEquipment(System.Array.Empty<EffectSpec>(), new WeaponLoadout(1, sword, default, 0, 0, true));
+            EncounterUnit foe = enc.AddWildT(foeDef, null, foeDir, 10);
+
+            enc.SetPlayerBlockHeld(true, 100);
+            enc.Tick(100, 50, playerPos, Free, follower.Id);
+            Assert.That(enc.PlayerWeaponAnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
+            Assert.That(enc.TryPlayerCast(0, foe.Id, playerPos, new float3(1f, 0f, 0f), 100), Is.True);
+            Assert.That(enc.LastPlayerCastAnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
+            Assert.That(enc.LastPlayerCastWasGuardAttack, Is.True);
+
+            // Repeated blocked hits fill stance gauge (40% MaxHP) without KO'ing through the shield -> GuardBroken cancels windup.
+            EncounterUnit crusher = enc.AddWildT(foeDef, null, foeDir, 10);
+            Assert.That(crusher.Combatant.BeginCast(0, crusher.Moves[0], 150, out CastContext crushCtx), Is.EqualTo(CastResult.Accepted));
+            for (int i = 0; i < 6 && !enc.IsPlayerGuardBroken(150); i++)
+            {
+                enc.HitPlayerMaster(crusher.Id, 0, crushCtx, 150);
+            }
+            Assert.That(vitals.IsDowned, Is.False);
+            Assert.That(enc.IsPlayerGuardBroken(150), Is.True);
+            Assert.That(enc.PlayerMoveCooldownRemainingMs(follower.Id, 0, 150), Is.EqualTo(0));
+            bool interrupted = false;
+            for (int i = 0; i < enc.Events.Count; i++)
+            {
+                if (enc.Events[i].Kind == EncounterEventKind.Interrupted &&
+                    enc.Events[i].SourceId == Encounter.PlayerCharacterId)
+                {
+                    interrupted = true;
+                }
+            }
+            Assert.That(interrupted, Is.True);
+        }
     }
 }

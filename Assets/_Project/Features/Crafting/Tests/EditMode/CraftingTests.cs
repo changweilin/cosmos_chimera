@@ -422,5 +422,38 @@ namespace Cosmimera.Crafting.Tests
             Assert.Throws<ContractException>(() => gathering.HarvestOnKnockdown(2, "log", "monsoon", _catalog, forage, _bag, yields));
             Assert.Throws<ContractException>(() => gathering.HarvestOnKnockdown(2, "log", "spring", _catalog, null, _bag, yields));
         }
+
+        [Test]
+        public void Fist_katar_parses_shares_unarmed_anim_group_and_only_sword_shield_guards_attack()
+        {
+            Assert.That(_catalog.TryGetItem("craft_fist_katar", out CraftItem fistItem), Is.True);
+            Assert.That(fistItem.Equipment.HasWeaponType, Is.True);
+            Assert.That(fistItem.Equipment.WeaponType, Is.EqualTo(WeaponType.FistKatar));
+            Assert.That(fistItem.Equipment.Weapon.AnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+
+            CraftCatalog gearCatalog = GearCatalog();
+            Assert.That(gearCatalog.TryGetItem("craft_iron_blade", out CraftItem swordItem), Is.True);
+            Assert.That(swordItem.Equipment.Weapon.AnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
+
+            var combinedItems = JArray.Parse(Data("craft-items"));
+            foreach (JToken t in JArray.Parse(gearCatalog == null ? "[]" : "[]")) combinedItems.Add(t);
+            var shieldJson = JObject.Parse(
+                @"{ ""id"": ""test_shield"", ""category"": ""equipment"", ""sources"": [], ""utility"": ""none"", ""quantity"": 1, ""season"": ""all"",
+                  ""equipment"": { ""kind"": ""shield"", ""target"": ""player"",
+                    ""player"": { ""max_hp_percent"": 0, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0 }, ""creature_effects"": [] } }");
+            combinedItems.Add(shieldJson);
+            var fullCatalog = new CraftCatalog(combinedItems.ToString(), "[]");
+
+            WeaponLoadout swordShield = EquipmentRules.Collect(0,
+                new[] { new EquippedItem(0, "main_hand", "craft_iron_blade"), new EquippedItem(0, "off_hand", "test_shield") },
+                fullCatalog, EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(swordShield.CanAttackWhileBlocking, Is.True);
+
+            WeaponLoadout fistShield = EquipmentRules.Collect(0,
+                new[] { new EquippedItem(0, "main_hand", "craft_fist_katar"), new EquippedItem(0, "off_hand", "test_shield") },
+                fullCatalog, EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(fistShield.PrimaryAnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(fistShield.CanAttackWhileBlocking, Is.False);
+        }
     }
 }

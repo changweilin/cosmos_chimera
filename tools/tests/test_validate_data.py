@@ -762,18 +762,28 @@ class CrossFileRules(unittest.TestCase):
         cr_anims = json.loads((REPO / "Data/creature-grip-anims/creature-grip-anims.json").read_text(encoding="utf-8"))
         self.assertEqual(3, len(chr_anims))
         union_ids = {c["action_id"] for entry in chr_anims for c in entry["clips"]}
-        self.assertEqual(91, len(union_ids))
+        self.assertEqual(142, len(union_ids))
         req_chr_clips = (
             "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
             "dive_idle", "dive_move", "fly_idle", "fly_move", "climb_idle", "climb_move",
         )
+        for req in ("wpn_unarmed_fist_idle", "atk_unarmed_fist_front", "atk_sword_shield_guard_front", "wpn_cannon_2h_idle"):
+            self.assertIn(req, union_ids)
+        by_grip = {entry["grip_mode"]: {c["action_id"] for c in entry["clips"]} for entry in chr_anims}
+        self.assertIn("wpn_unarmed_fist_idle", by_grip["dual_wield"])
+        self.assertIn("wpn_unarmed_fist_idle", by_grip["one_hand_shield"])
+        self.assertIn("atk_sword_shield_guard_front", by_grip["one_hand_shield"])
+        self.assertIn("wpn_cannon_2h_idle", by_grip["two_handed"])
         for entry in chr_anims:
             self.assertEqual("t_pose", entry["bind_pose"])
             self.assertEqual("Idle_Art", entry["showcase_clip"])
             self.assertEqual(["unity_humanoid", "mpfb_game_engine"], entry["rig_conventions"])
             self.assertEqual("sw_", entry["spring_bone_prefix"])
             self.assertEqual("_end", entry["spring_end_suffix"])
-            self.assertEqual(14, len(entry["animator_parameters"]))
+            self.assertEqual(16, len(entry["animator_parameters"]))
+            self.assertIn("WeaponAnimGroup", entry["animator_parameters"])
+            self.assertIn("BlockAttack", entry["animator_parameters"])
+            self.assertGreaterEqual(len(entry["weapon_anim_groups"]), 6)
             chr_ids = {c["action_id"] for c in entry["clips"]}
             for req in req_chr_clips:
                 self.assertIn(req, chr_ids)

@@ -26,6 +26,28 @@ namespace Cosmimera.Bootstrap.Demo
             EraFlourish(g, new float3(0f, grip + 0.024f, 0f), bladeW * 0.45f, 0.02f);
         }
 
+        // Katar / fist-blade: compact wrist-frame bars flanking a central grip, knuckle guard, and short thrusting blade.
+        private static void BuildFistKatar(Kit g)
+        {
+            GearLookSpec s = g.Spec;
+            const float gripTop = 0.09f;
+            float sideX = 0.042f * s.Width;
+            Grip(g, g.V(2), 0f, gripTop, 0.015f);
+            Pommel(g, g.V(3), new float3(0f, -0.022f, 0f), 0.022f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                g.Bar(new float3(side * sideX, -0.01f, 0f), new float3(side * sideX, gripTop + 0.025f, 0f),
+                    0.007f, 0.004f, Front, g.Pal.Metal);
+            }
+
+            float guardW = math.max(0.085f, sideX * 2.2f);
+            Guard(g, g.V(1), gripTop + 0.02f, guardW);
+            float bladeLen = math.max(0.14f, g.Len - gripTop - 0.035f);
+            float bladeW = 0.04f * s.Width;
+            BladeAlong(g, new float3(0f, gripTop + 0.035f, 0f), Up, bladeLen, bladeW, g.V(0), s.Curvature * 0.25f, g.V(4));
+            EraFlourish(g, new float3(0f, gripTop + 0.028f, 0f), bladeW * 0.4f, 0.018f);
+        }
+
         private static void BuildTwinblade(Kit g)
         {
             GearLookSpec s = g.Spec;

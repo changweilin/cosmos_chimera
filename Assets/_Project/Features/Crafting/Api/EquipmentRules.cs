@@ -136,7 +136,8 @@ namespace Cosmimera.Crafting
             {
                 EquipmentSpec hand = mainWeapon ? main : off;
                 int power = hand.Kind == EquipmentKind.TwoHanded ? tuning.TwoHandedDamagePercent : 0;
-                return new WeaponLoadout(1, hand.Weapon, default, power, 0, shield);
+                bool canGuardAttack = CraftingExpansionRules.SupportsGuardAttack(shield, main, off);
+                return new WeaponLoadout(1, hand.Weapon, default, power, 0, shield, canGuardAttack);
             }
             return new WeaponLoadout(0, default, default, 0, 0, shield);
         }

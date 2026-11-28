@@ -18,6 +18,24 @@ namespace Cosmimera.Combat
         Yang = 2,
     }
 
+    /// <summary>
+    /// Animation weapon group shared across similar weapon types and unarmed combat
+    /// (Data/character-anims/character-anims.json#weapon_anim_groups).
+    /// </summary>
+    public enum WeaponAnimGroup
+    {
+        UnarmedFist = 0,
+        Sword1H = 1,
+        Sword2H = 2,
+        Axe1H = 3,
+        AxeHammer2H = 4,
+        DaggerWand1H = 5,
+        Staff2H = 6,
+        Spear2H = 7,
+        BowShieldOffhand = 8,
+        StaffCannon2H = 9,
+    }
+
     /// <summary>Per-hand offensive affixes that only apply when the weapon matches the cast move's distance and polarity.</summary>
     /// <remarks>Pre: constructed with bounded deltas. Post: immutable. Side effects: none.</remarks>
     public readonly struct WeaponAffixes
@@ -44,25 +62,27 @@ namespace Cosmimera.Combat
         /// <remarks>
         /// Pre: element defined; 0 &lt;= elementMastery &lt;= DamageModel.MaxMasteryPercent;
         ///      1 &lt;= powerPermille &lt;= DamageModel.MaxWeaponPermille; 100 &lt;= speedPermille &lt;= 10000.
-        /// Post: properties equal the arguments; Range == Melee, Polarity == Balanced. Side effects: none.
+        /// Post: properties equal the arguments; Range == Melee, Polarity == Balanced, AnimGroup == Sword1H. Side effects: none.
         /// </remarks>
         public WeaponProfile(Element element, int elementMastery, int powerPermille, int speedPermille)
-            : this(element, elementMastery, powerPermille, speedPermille, WeaponRange.Melee, WeaponPolarity.Balanced, default)
+            : this(element, elementMastery, powerPermille, speedPermille, WeaponRange.Melee, WeaponPolarity.Balanced, default, WeaponAnimGroup.Sword1H)
         {
         }
 
-        /// <summary>Creates a weapon profile with explicit range band, polarity, and optional offensive affixes.</summary>
+        /// <summary>Creates a weapon profile with explicit range band, polarity, optional offensive affixes, and animation group.</summary>
         /// <remarks>
-        /// Pre: element, range, polarity defined; 0 &lt;= elementMastery &lt;= DamageModel.MaxMasteryPercent;
+        /// Pre: element, range, polarity, animGroup defined; 0 &lt;= elementMastery &lt;= DamageModel.MaxMasteryPercent;
         ///      1 &lt;= powerPermille &lt;= DamageModel.MaxWeaponPermille; 100 &lt;= speedPermille &lt;= 10000.
         /// Post: properties equal the arguments. Side effects: none.
         /// </remarks>
         public WeaponProfile(Element element, int elementMastery, int powerPermille, int speedPermille,
-            WeaponRange range, WeaponPolarity polarity, in WeaponAffixes affixes = default)
+            WeaponRange range, WeaponPolarity polarity, in WeaponAffixes affixes = default,
+            WeaponAnimGroup animGroup = WeaponAnimGroup.Sword1H)
         {
             Contract.Requires(System.Enum.IsDefined(typeof(Element), element), "weapon element must be defined");
             Contract.Requires(System.Enum.IsDefined(typeof(WeaponRange), range), "weapon range must be defined");
             Contract.Requires(System.Enum.IsDefined(typeof(WeaponPolarity), polarity), "weapon polarity must be defined");
+            Contract.Requires(System.Enum.IsDefined(typeof(WeaponAnimGroup), animGroup), "weapon animGroup must be defined");
             Contract.Requires(elementMastery >= 0 && elementMastery <= DamageModel.MaxMasteryPercent, "elementMastery out of range");
             Contract.Requires(powerPermille >= 1 && powerPermille <= DamageModel.MaxWeaponPermille, "powerPermille out of range");
             Contract.Requires(speedPermille >= 100 && speedPermille <= 10000, "speedPermille must be 100..10000");
@@ -73,6 +93,7 @@ namespace Cosmimera.Combat
             Range = range;
             Polarity = polarity;
             Affixes = affixes;
+            AnimGroup = animGroup;
         }
 
         /// <summary>Weapon element; its mastery bonus applies only to moves of this element.</summary>
@@ -102,6 +123,10 @@ namespace Cosmimera.Combat
         /// <summary>Per-hand offensive affixes applied only when the weapon matches the move.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public WeaponAffixes Affixes { get; }
+
+        /// <summary>Shared character animation group for this weapon (defaults to <see cref="WeaponAnimGroup.Sword1H"/>).</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public WeaponAnimGroup AnimGroup { get; }
 
         /// <summary>
         /// Returns true iff this weapon matches <paramref name="rangeClass"/> and (when <paramref name="dealsDamage"/>)
@@ -135,20 +160,36 @@ namespace Cosmimera.Combat
         /// <remarks>
         /// Pre: handCount 0..2; second hand only when handCount == 2; 0 &lt;= powerBonusPercent &lt;= 500;
         ///      0 &lt;= speedBonusPercent &lt;= 500.
-        /// Post: properties equal the arguments. Side effects: none.
+        /// Post: properties equal the arguments; CanAttackWhileBlocking inferred for Sword1H single-hand + shield. Side effects: none.
         /// </remarks>
         public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
             int speedBonusPercent, bool hasShield)
+            : this(handCount, first, second, powerBonusPercent, speedBonusPercent, hasShield,
+                hasShield && handCount == 1 && first.AnimGroup == WeaponAnimGroup.Sword1H)
+        {
+        }
+
+        /// <summary>Creates a loadout of zero, one or two alternating hands with explicit guard-attack capability.</summary>
+        /// <remarks>
+        /// Pre: handCount 0..2; 0 &lt;= powerBonusPercent &lt;= 500; 0 &lt;= speedBonusPercent &lt;= 500;
+        ///      canAttackWhileBlocking requires hasShield &amp;&amp; handCount == 1.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
+            int speedBonusPercent, bool hasShield, bool canAttackWhileBlocking)
         {
             Contract.Requires(handCount >= 0 && handCount <= 2, "handCount must be 0..2");
             Contract.Requires(powerBonusPercent >= 0 && powerBonusPercent <= 500, "powerBonusPercent must be 0..500");
             Contract.Requires(speedBonusPercent >= 0 && speedBonusPercent <= 500, "speedBonusPercent must be 0..500");
+            Contract.Requires(!canAttackWhileBlocking || (hasShield && handCount == 1),
+                "guard-attack requires a shield and one-handed weapon");
             HandCount = handCount;
             First = first;
             Second = second;
             PowerBonusPercent = powerBonusPercent;
             SpeedBonusPercent = speedBonusPercent;
             HasShield = hasShield;
+            CanAttackWhileBlocking = canAttackWhileBlocking;
         }
 
         /// <summary>Number of weapons; two means casts alternate first/second.</summary>
@@ -174,6 +215,22 @@ namespace Cosmimera.Combat
         /// <summary>Whether a shield is held, raising block to block.shield_permille.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool HasShield { get; }
+
+        /// <summary>True when a one-handed sword is paired with a shield so attacks can be cast during block (at reduced damage).</summary>
+        /// <remarks>Pre: none. Post: implies HasShield &amp;&amp; HandCount == 1. Side effects: none.</remarks>
+        public bool CanAttackWhileBlocking { get; }
+
+        /// <summary>Primary idle/locomotion weapon animation group for this loadout (UnarmedFist when unarmed or shield-only).</summary>
+        /// <remarks>Pre: none. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        public WeaponAnimGroup PrimaryAnimGroup => HandCount == 0 ? WeaponAnimGroup.UnarmedFist : First.AnimGroup;
+
+        /// <summary>Animation group for the <paramref name="castIndex"/>-th cast (alternates hands when dual-wielding).</summary>
+        /// <remarks>Pre: castIndex >= 0. Post: UnarmedFist when HandCount == 0, else the swinging hand's AnimGroup. Side effects: none.</remarks>
+        public WeaponAnimGroup AnimGroupForCast(long castIndex)
+        {
+            Contract.Requires(castIndex >= 0, "castIndex must be >= 0");
+            return HandCount == 0 ? WeaponAnimGroup.UnarmedFist : Hand(castIndex).AnimGroup;
+        }
 
         /// <summary>Hand used by the <paramref name="castIndex"/>-th accepted cast.</summary>
         /// <remarks>Pre: HandCount >= 1; castIndex >= 0. Post: First for even indexes or one hand; Second otherwise. Side effects: none.</remarks>

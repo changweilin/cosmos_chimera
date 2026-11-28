@@ -35,6 +35,7 @@ namespace Cosmimera.Combat
         private CastContext _playerWindupContext;
         private float3 _playerWindupForward;
         private int _playerWindupSourceUnitId = CombatAi.NoTarget;
+        private bool _playerWindupIsGuardAttack;
         private bool _hasPendingPlayerDash;
         private float3 _pendingPlayerDashPos;
         private readonly List<int> _masterHpScratch = new List<int>(4);
@@ -61,6 +62,19 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: null unless PlayerMasterMode was enabled. Side effects: none.</remarks>
         public Combatant PlayerCombatant => _playerCombatant;
 
+        /// <summary>Primary weapon animation group equipped by the player in Player Master mode.</summary>
+        /// <remarks>Pre: none. Post: UnarmedFist when unarmed/shield-only or outside PlayerMasterMode. Side effects: none.</remarks>
+        public WeaponAnimGroup PlayerWeaponAnimGroup =>
+            _playerCombatant != null ? _playerCombatant.ActiveWeaponAnimGroup : WeaponAnimGroup.UnarmedFist;
+
+        /// <summary>Weapon animation group of the most recent accepted player cast in Player Master mode.</summary>
+        /// <remarks>Pre: none. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        public WeaponAnimGroup LastPlayerCastAnimGroup { get; private set; } = WeaponAnimGroup.UnarmedFist;
+
+        /// <summary>True iff the most recent accepted player cast was a sword+shield simultaneous guard-attack.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool LastPlayerCastWasGuardAttack { get; private set; }
+
         /// <summary>
         /// Enables or disables Player Master mode: player character is the main controlled combatant whose MaxHP sums
         /// fielded followers and whose stats, trait, and move set follow the active move-set creature.
@@ -78,6 +92,9 @@ namespace Cosmimera.Combat
                 _playerBlockHeld = false;
                 _playerIsBlocking = false;
                 _playerWindupSlot = EncounterUnit.NoWindup;
+                _playerWindupIsGuardAttack = false;
+                LastPlayerCastAnimGroup = WeaponAnimGroup.UnarmedFist;
+                LastPlayerCastWasGuardAttack = false;
                 return;
             }
 
@@ -264,7 +281,8 @@ namespace Cosmimera.Combat
                 return false;
             }
 
-            if (_playerIsBlocking || IsPlayerGuardBroken(nowMs) || _player.IsRolling(nowMs) ||
+            bool guardAttack = _playerIsBlocking && _playerCombatant.CanAttackWhileBlocking;
+            if ((_playerIsBlocking && !guardAttack) || IsPlayerGuardBroken(nowMs) || _player.IsRolling(nowMs) ||
                 _playerCombatant.Ailments.IsFrozen(nowMs) || _playerWindupSlot != EncounterUnit.NoWindup)
             {
                 return false;
@@ -302,12 +320,17 @@ namespace Cosmimera.Combat
             MoveCooldowns cds = _playerMaster.GetCooldowns(activeId);
             CastMove move = source.Moves[slot];
             WeatherProfile weather = WeatherAt(up, nowMs);
-            if (_playerCombatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx) != CastResult.Accepted)
+            WeaponAnimGroup castAnimGroup = _playerCombatant.NextCastAnimGroup;
+            int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
+            if (_playerCombatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
+                    damageScalePermille, guardAttack) != CastResult.Accepted)
             {
                 return false;
             }
 
             CommitPlayerHp(hpUnit, nowMs);
+            LastPlayerCastAnimGroup = castAnimGroup;
+            LastPlayerCastWasGuardAttack = guardAttack;
             _events.Add(new EncounterEvent(EncounterEventKind.Cast, PlayerCharacterId, resolvedTarget, slot, 0));
             int windupMs = source.MoveDefs[slot].WindupMs;
             if (_playerCombatant.Ailments.IsActive(Ailment.Shock, nowMs))
@@ -323,6 +346,7 @@ namespace Cosmimera.Combat
                 _playerWindupContext = ctx;
                 _playerWindupForward = forward;
                 _playerWindupSourceUnitId = activeId;
+                _playerWindupIsGuardAttack = guardAttack;
                 return true;
             }
 
@@ -620,6 +644,7 @@ namespace Cosmimera.Combat
             int slot = _playerWindupSlot;
             int srcId = _playerWindupSourceUnitId;
             _playerWindupSlot = EncounterUnit.NoWindup;
+            _playerWindupIsGuardAttack = false;
             if (_playerMaster != null && _playerMaster.TryGetCooldowns(srcId, out MoveCooldowns cds))
             {
                 cds.Refund(slot, nowMs);
@@ -641,7 +666,7 @@ namespace Cosmimera.Combat
             if (blocking)
             {
                 _playerLastBlockingMs = nowMs;
-                if (_playerWindupSlot != EncounterUnit.NoWindup)
+                if (_playerWindupSlot != EncounterUnit.NoWindup && !_playerWindupIsGuardAttack)
                 {
                     CancelPlayerWindup(nowMs);
                 }
@@ -660,7 +685,8 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            if (_player == null || _player.IsDowned || _player.IsRolling(nowMs) || _playerCombatant.Ailments.IsFrozen(nowMs))
+            if (_player == null || _player.IsDowned || IsPlayerGuardBroken(nowMs) || _player.IsRolling(nowMs) ||
+                _playerCombatant.Ailments.IsFrozen(nowMs))
             {
                 CancelPlayerWindup(nowMs);
                 return;
@@ -676,6 +702,7 @@ namespace Cosmimera.Combat
             CastContext ctx = _playerWindupContext;
             int sourceId = _playerWindupSourceUnitId;
             _playerWindupSlot = EncounterUnit.NoWindup;
+            _playerWindupIsGuardAttack = false;
             if (sourceId < 0 || sourceId >= _units.Count)
             {
                 return;
@@ -821,6 +848,7 @@ namespace Cosmimera.Combat
                         _playerGuardBrokenUntilMs = nowMs + b.GuardBreakMs;
                         _playerIsBlocking = false;
                         _events.Add(new EncounterEvent(EncounterEventKind.GuardBroken, casterId, PlayerCharacterId, 0, 0));
+                        CancelPlayerWindup(nowMs);
                     }
                 }
 

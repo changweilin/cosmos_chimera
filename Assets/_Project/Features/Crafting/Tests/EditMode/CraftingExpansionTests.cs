@@ -141,6 +141,18 @@ namespace Cosmimera.Crafting.Tests
             WeaponTypeSpec cannon = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.HeavyCrossbowCannon);
             Assert.That((cannon.Range, cannon.IsTwoHanded, cannon.PowerPermille, cannon.SpeedPermille),
                 Is.EqualTo((WeaponRange.Ranged, true, 1400, 750)));
+            WeaponTypeSpec fist = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.FistKatar);
+            Assert.That((fist.Range, fist.IsTwoHanded, fist.PowerPermille, fist.SpeedPermille),
+                Is.EqualTo((WeaponRange.Melee, false, 780, 1260)));
+
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.FistKatar), Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.SwordScimitar), Is.EqualTo(WeaponAnimGroup.Sword1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.HandAxe), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Mace), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            foreach (WeaponType t in System.Enum.GetValues(typeof(WeaponType)))
+            {
+                Assert.That(System.Enum.IsDefined(typeof(WeaponAnimGroup), CraftingExpansionRules.AnimGroupFor(t)), Is.True);
+            }
         }
 
         [Test]

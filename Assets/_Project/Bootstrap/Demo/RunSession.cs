@@ -1899,6 +1899,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _characterAnimDriver.SetCombatState(_encounter.PlayerMasterMode, _encounter.IsPlayerBlocking,
                     _vitals.IsRolling(_nowMs), false, _encounter.IsPlayerGuardBroken(_nowMs));
+                _characterAnimDriver.SetWeaponAnimGroup((int)_encounter.PlayerWeaponAnimGroup);
             }
             DrawStrikes(_rig.Config.ToDirection(player));
             DrawFires(player);
@@ -1926,7 +1927,18 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     if (ev.SourceId == Encounter.PlayerCharacterId)
                     {
-                        if (_characterAnimDriver != null) _characterAnimDriver.TriggerAttack();
+                        if (_characterAnimDriver != null)
+                        {
+                            _characterAnimDriver.SetWeaponAnimGroup((int)_encounter.LastPlayerCastAnimGroup);
+                            if (_encounter.LastPlayerCastWasGuardAttack)
+                            {
+                                _characterAnimDriver.TriggerBlockAttack();
+                            }
+                            else
+                            {
+                                _characterAnimDriver.TriggerAttack();
+                            }
+                        }
                         if (_mainId >= 0 && _mainId < _encounter.Units.Count)
                         {
                             EncounterUnit activeSrc = _encounter.Units[_mainId];

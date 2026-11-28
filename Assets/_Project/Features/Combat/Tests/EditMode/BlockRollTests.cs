@@ -561,11 +561,60 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => new BlockTuning(350, 0, 2000, 250, 1500, 150, 500, 25, 750));
             Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 0, 150, 500, 25, 750));
             Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, -1, 750));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 0));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 1001));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 400, 800, 401, 1500));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 601, 800, 150, 1500));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 400, 599, 150, 1500));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 400, 800, 150, 10001));
             Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750).CapacityHp(0));
+        }
+
+        [Test]
+        public void Direct_control_sword_and_shield_guard_attack_keeps_windup_and_deals_half_damage()
+        {
+            int RunDirect(in WeaponLoadout loadout, bool holdBlock, out bool castAccepted, out bool stayedBlocking)
+            {
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 19);
+                EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("slash", 80, 2000, 200, 4000), 30),
+                    null, AtMeters(0f), 30);
+                EncounterUnit wild = e.AddWildT(Creature("w", Move("nap", 1, 600000, 0, 100)), null, AtMeters(1.5f), 30);
+                e.Field(mine.Id, AtMeters(0f), false, 0);
+                mine.Combatant.SetWeapons(loadout);
+                e.SetDirectControl(true);
+                e.SetBlockHeld(mine.Id, holdBlock, Dt);
+                e.Tick(Dt, Dt, Feet, Free, mine.Id);
+                castAccepted = e.TryDirectCast(mine.Id, 0, wild.Id, Dt);
+                int before = wild.Combatant.Hp;
+                for (long t = Dt * 2; t <= Dt * 8; t += Dt)
+                {
+                    e.Tick(t, Dt, Feet, Free, mine.Id);
+                }
+
+                stayedBlocking = mine.IsBlocking;
+                return before - wild.Combatant.Hp;
+            }
+
+            var sword = new WeaponProfile(Element.Fire, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Sword1H);
+            var fist = new WeaponProfile(Element.Fire, 0, 780, 1260, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.UnarmedFist);
+
+            var swordShield = new WeaponLoadout(1, sword, default, 0, 0, true);
+            int fullDamage = RunDirect(swordShield, holdBlock: false, out bool normalOk, out _);
+            Assert.That(normalOk, Is.True);
+            Assert.That(fullDamage, Is.GreaterThan(5));
+
+            int guardDamage = RunDirect(swordShield, holdBlock: true, out bool guardOk, out bool stillBlocking);
+            Assert.That(guardOk, Is.True);
+            Assert.That(stillBlocking, Is.True);
+            int expectedHalf = (fullDamage * _balance.Block.GuardAttackDamagePermille + 500) / 1000;
+            Assert.That(guardDamage, Is.InRange(expectedHalf - 1, expectedHalf + 1));
+
+            RunDirect(new WeaponLoadout(1, fist, default, 0, 0, true), holdBlock: true, out bool fistOk, out _);
+            Assert.That(fistOk, Is.False);
+            RunDirect(default, holdBlock: true, out bool unarmedOk, out _);
+            Assert.That(unarmedOk, Is.False);
         }
     }
 }

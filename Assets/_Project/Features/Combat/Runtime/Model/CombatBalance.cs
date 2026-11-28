@@ -362,18 +362,26 @@ namespace Cosmimera.Combat
     /// <remarks>Pre: build through the constructor. Post: immutable. Side effects: none.</remarks>
     public sealed class BlockTuning
     {
+        /// <summary>Default sword+shield guard-attack damage multiplier, permille (half damage).</summary>
+        /// <remarks>Pre: none. Post: constant 500. Side effects: none.</remarks>
+        public const int DefaultGuardAttackDamagePermille = 500;
+
         /// <summary>Creates validated block tuning.</summary>
         /// <remarks>
         /// Pre: basePermille 0..1000; stanceHpPermille 1..10000; stanceRegenDelayMs 0..600000; stanceRegenPermillePerS
         ///      0..1000; guardBreakMs 1..600000; perfectWindowMs 0..1000; moveSpeedPermille 0..1000; reflectPercent 0..1000;
-        ///      basePermille &lt;= shieldPermille &lt;= 1000.
+        ///      basePermille &lt;= shieldPermille &lt;= 1000; guardAttackDamagePermille 1..1000.
         /// Post: properties equal the arguments. Side effects: none.
         /// </remarks>
         public BlockTuning(int basePermille, int stanceHpPermille, int stanceRegenDelayMs, int stanceRegenPermillePerS,
-            int guardBreakMs, int perfectWindowMs, int moveSpeedPermille, int reflectPercent, int shieldPermille)
+            int guardBreakMs, int perfectWindowMs, int moveSpeedPermille, int reflectPercent, int shieldPermille,
+            int guardAttackDamagePermille = DefaultGuardAttackDamagePermille)
         {
             Contract.Requires(shieldPermille >= basePermille && shieldPermille <= 1000, "block.shield_permille must be base_permille..1000");
             ShieldPermille = shieldPermille;
+            Contract.Requires(guardAttackDamagePermille >= 1 && guardAttackDamagePermille <= 1000,
+                "block.guard_attack_damage_permille must be 1..1000");
+            GuardAttackDamagePermille = guardAttackDamagePermille;
             Contract.Requires(reflectPercent >= 0 && reflectPercent <= 1000, "block.reflect_percent must be 0..1000");
             ReflectPercent = reflectPercent;
             Contract.Requires(basePermille >= 0 && basePermille <= 1000, "block.base_permille must be 0..1000");
@@ -401,6 +409,10 @@ namespace Cosmimera.Combat
         /// <summary>Damage removed by a block while holding a shield, permille (crafting.md#穿戴與數值).</summary>
         /// <remarks>Pre: none. Post: BasePermille..1000. Side effects: none.</remarks>
         public int ShieldPermille { get; }
+
+        /// <summary>Damage scale for sword+shield guard-attacks performed while blocking, permille (combat.md#格擋).</summary>
+        /// <remarks>Pre: none. Post: 1..1000 (default 500 = half damage). Side effects: none.</remarks>
+        public int GuardAttackDamagePermille { get; }
 
         /// <summary>Stance gauge capacity as permille of max HP.</summary>
         /// <remarks>Pre: none. Post: 1..10000. Side effects: none.</remarks>
@@ -690,9 +702,12 @@ namespace Cosmimera.Combat
                 st.damage_taken_bonus_percent, st.knockback_hp_permille, st.knockback_mm);
             Contract.Requires(d.block != null, "balance json is missing block");
             BlockDto bk = d.block;
+            int guardAttackDmg = bk.guard_attack_damage_permille == 0
+                ? BlockTuning.DefaultGuardAttackDamagePermille
+                : bk.guard_attack_damage_permille;
             var block = new BlockTuning(bk.base_permille, bk.stance_hp_permille, bk.stance_regen_delay_ms,
                 bk.stance_regen_permille_per_s, bk.guard_break_ms, bk.perfect_window_ms, bk.move_speed_permille,
-                bk.reflect_percent, bk.shield_permille);
+                bk.reflect_percent, bk.shield_permille, guardAttackDmg);
             Contract.Requires(d.creature_roll != null, "balance json is missing creature_roll");
             CreatureRollDto cr = d.creature_roll;
             var creatureRoll = new CreatureRollTuning(cr.duration_ms, cr.invulnerable_ms, cr.cooldown_ms, cr.perfect_dodge_ms,
@@ -839,6 +854,7 @@ namespace Cosmimera.Combat
             public int move_speed_permille;
             public int reflect_percent;
             public int shield_permille;
+            public int guard_attack_damage_permille;
         }
 
         [Serializable] private sealed class CreatureRollDto

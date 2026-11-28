@@ -19,7 +19,9 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int RollingHash = Animator.StringToHash("IsRolling");
         private static readonly int StaggeredHash = Animator.StringToHash("IsStaggered");
         private static readonly int GuardBrokenHash = Animator.StringToHash("IsGuardBroken");
+        private static readonly int WeaponAnimGroupHash = Animator.StringToHash("WeaponAnimGroup");
         private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
+        private static readonly int BlockAttackTriggerHash = Animator.StringToHash("BlockAttack");
         private static readonly int SwitchTriggerHash = Animator.StringToHash("MoveSetSwitch");
         private static readonly int StandUpTriggerHash = Animator.StringToHash("StandUp");
         private static readonly int CrouchJumpTriggerHash = Animator.StringToHash("CrouchJump");
@@ -34,7 +36,9 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _hasRolling;
         private bool _hasStaggered;
         private bool _hasGuardBroken;
+        private bool _hasWeaponAnimGroup;
         private bool _hasAttackTrigger;
+        private bool _hasBlockAttackTrigger;
         private bool _hasSwitchTrigger;
         private bool _hasStandUpTrigger;
         private bool _hasCrouchJumpTrigger;
@@ -60,7 +64,9 @@ namespace Cosmimera.Bootstrap.Demo
             _hasRolling = false;
             _hasStaggered = false;
             _hasGuardBroken = false;
+            _hasWeaponAnimGroup = false;
             _hasAttackTrigger = false;
+            _hasBlockAttackTrigger = false;
             _hasSwitchTrigger = false;
             _hasStandUpTrigger = false;
             _hasCrouchJumpTrigger = false;
@@ -77,7 +83,9 @@ namespace Cosmimera.Bootstrap.Demo
                 else if (hash == RollingHash) _hasRolling = true;
                 else if (hash == StaggeredHash) _hasStaggered = true;
                 else if (hash == GuardBrokenHash) _hasGuardBroken = true;
+                else if (hash == WeaponAnimGroupHash) _hasWeaponAnimGroup = true;
                 else if (hash == AttackTriggerHash) _hasAttackTrigger = true;
+                else if (hash == BlockAttackTriggerHash) _hasBlockAttackTrigger = true;
                 else if (hash == SwitchTriggerHash) _hasSwitchTrigger = true;
                 else if (hash == StandUpTriggerHash) _hasStandUpTrigger = true;
                 else if (hash == CrouchJumpTriggerHash) _hasCrouchJumpTrigger = true;
@@ -98,11 +106,25 @@ namespace Cosmimera.Bootstrap.Demo
             if (_hasGuardBroken) _animator.SetBool(GuardBrokenHash, guardBroken);
         }
 
+        /// <summary>Updates the active shared weapon animation group integer on the animator.</summary>
+        /// <remarks>Pre: none. Post: optional WeaponAnimGroup int synced. Side effects: mutates Animator int.</remarks>
+        public void SetWeaponAnimGroup(int weaponAnimGroup)
+        {
+            if (_animator != null && _hasWeaponAnimGroup) _animator.SetInteger(WeaponAnimGroupHash, weaponAnimGroup);
+        }
+
         /// <summary>Fires the optional character attack trigger on player-cast moves.</summary>
         /// <remarks>Pre: none. Post: trigger set if present. Side effects: mutates Animator trigger.</remarks>
         public void TriggerAttack()
         {
             if (_animator != null && _hasAttackTrigger) _animator.SetTrigger(AttackTriggerHash);
+        }
+
+        /// <summary>Fires the optional sword+shield guard-attack trigger on casts fired while blocking.</summary>
+        /// <remarks>Pre: none. Post: trigger set if present. Side effects: mutates Animator trigger.</remarks>
+        public void TriggerBlockAttack()
+        {
+            if (_animator != null && _hasBlockAttackTrigger) _animator.SetTrigger(BlockAttackTriggerHash);
         }
 
         /// <summary>Fires the optional move-set switch trigger when changing active follower stance.</summary>

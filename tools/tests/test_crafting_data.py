@@ -75,6 +75,8 @@ def test_head_and_hands_equipment_items_validate(crafting):
     kinds = {row["id"]: row["equipment"]["kind"] for row in rows if row.get("category") == "equipment"}
     assert kinds.get("craft_iron_helm") == "head"
     assert kinds.get("craft_iron_gloves") == "hands"
+    katar = next(row for row in rows if row["id"] == "craft_fist_katar")
+    assert katar["equipment"]["weapon"]["weapon_type"] == "fist_katar"
     assert errors(crafting) == []
 
 

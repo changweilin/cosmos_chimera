@@ -326,6 +326,7 @@ namespace Cosmimera.Combat
         internal int WindupTargetId { get; set; }
         internal int WindupDurationMs { get; set; }
         internal CastContext WindupContext { get; set; }
+        internal bool WindupIsGuardAttack { get; set; }
 
         /// <summary>End of the current stagger (combat.md#失衡與擊退); at or before now means not staggered.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
@@ -726,7 +727,8 @@ namespace Cosmimera.Combat
                 return false;
             }
 
-            if (u.IsStaggered(nowMs) || u.IsGuardBroken(nowMs) || u.IsBlocking || IsRolling(u, nowMs) ||
+            bool guardAttack = u.IsBlocking && u.Combatant.CanAttackWhileBlocking;
+            if (u.IsStaggered(nowMs) || u.IsGuardBroken(nowMs) || (u.IsBlocking && !guardAttack) || IsRolling(u, nowMs) ||
                 u.Combatant.Ailments.IsFrozen(nowMs) || u.WindupSlot != EncounterUnit.NoWindup)
             {
                 return false;
@@ -974,9 +976,9 @@ namespace Cosmimera.Combat
                 if (blocking)
                 {
                     u.LastBlockingMs = nowMs;
-                    if (u.WindupSlot != EncounterUnit.NoWindup)
+                    if (u.WindupSlot != EncounterUnit.NoWindup && !u.WindupIsGuardAttack)
                     {
-                        // Q-C56: no casting while blocking; raising the guard abandons the windup like a stagger does.
+                        // Q-C56: no casting while blocking unless wielding sword+shield for a half-damage guard-attack.
                         CancelWindup(u, nowMs);
                     }
                 }
@@ -1043,6 +1045,10 @@ namespace Cosmimera.Combat
             t.GuardBrokenUntilMs = nowMs + b.GuardBreakMs;
             t.IsBlocking = false;
             _events.Add(new EncounterEvent(EncounterEventKind.GuardBroken, sourceId, t.Id, 0, 0));
+            if (t.WindupSlot != EncounterUnit.NoWindup)
+            {
+                CancelWindup(t, nowMs);
+            }
         }
 
         // REQ: combat.md#失衡與擊退 — armor's 失衡值 (stagger_capacity_mod_percent) scales the gauge, summed then applied
@@ -2910,6 +2916,11 @@ namespace Cosmimera.Combat
                 bool player = u.Side == EncounterSide.Player;
                 if (player && u.IsGuardBroken(nowMs))
                 {
+                    if (u.WindupSlot != EncounterUnit.NoWindup)
+                    {
+                        CancelWindup(u, nowMs);
+                    }
+
                     continue;
                 }
 
@@ -3090,8 +3101,14 @@ namespace Cosmimera.Combat
                 // REQ: destructibles.md#傷害 — the caster's life skill on its matching substance: ×harvest, and a break is a harvest.
                 bool harvest = casterId >= 0 && casterId < _units.Count &&
                     HarvestRules.AnyHarvests(_units[casterId].HarvestUtilities, c.Composition.Dominant.Id);
+                int scalePermille = harvest ? _balance.HarvestDamagePermille : 1000;
+                if (ctx.DamageScalePermille != 1000)
+                {
+                    scalePermille = (int)math.max(1L, ((long)scalePermille * ctx.DamageScalePermille + 500) / 1000);
+                }
+
                 ObjectHitResult r = _objects.ApplyHit(index, ctx.Move.Element,
-                    ctx.EffectivePower, ctx.MasteryPercent, nowMs, harvest ? _balance.HarvestDamagePermille : 1000);
+                    ctx.EffectivePower, ctx.MasteryPercent, nowMs, scalePermille);
                 _objectEvents.Add(new ObjectEvent(ObjectEventKind.Hit, c.Id, casterId, r.Damage, r.Reactions, r.Cause,
                     default, ctx.Move.Power));
                 if (r.Destroyed)
@@ -3327,7 +3344,10 @@ namespace Cosmimera.Combat
             MoveCooldowns cds = CooldownsOf(u);
             CastMove move = src.Moves[slot];
             WeatherProfile weather = WeatherAt(Up(u.Position), nowMs);
-            if (u.Combatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx) != CastResult.Accepted)
+            bool guardAttack = u.IsBlocking && u.Combatant.CanAttackWhileBlocking;
+            int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
+            if (u.Combatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
+                    damageScalePermille, guardAttack) != CastResult.Accepted)
             {
                 return;
             }
@@ -3340,6 +3360,7 @@ namespace Cosmimera.Combat
                 u.WindupTargetId = targetId;
                 u.WindupDurationMs = windupMs;
                 u.WindupContext = ctx;
+                u.WindupIsGuardAttack = guardAttack;
                 u.WindupEndsAtMs = nowMs + windupMs;
                 return;
             }
@@ -3372,6 +3393,7 @@ namespace Cosmimera.Combat
             int targetId = u.WindupTargetId;
             CastContext ctx = u.WindupContext;
             u.WindupSlot = EncounterUnit.NoWindup;
+            u.WindupIsGuardAttack = false;
             bool targetAlive = targetId == ObjectTargetId ? ObjectFocusIntact() : IsValidEnemy(u, targetId);
             if (!targetAlive)
             {
@@ -3389,6 +3411,7 @@ namespace Cosmimera.Combat
         {
             int slot = u.WindupSlot;
             u.WindupSlot = EncounterUnit.NoWindup;
+            u.WindupIsGuardAttack = false;
             CooldownsOf(u).Refund(slot, nowMs);
             _events.Add(new EncounterEvent(EncounterEventKind.Interrupted, u.Id, CombatAi.NoTarget, slot, 0));
         }
@@ -3612,6 +3635,7 @@ namespace Cosmimera.Combat
                 int defence = move.Polarity == Polarity.Yang ? _playerYangDefence : _playerYinDefence;
                 int raw = DamageModel.Compute(ctx.EffectivePower, ctx.MasteryPercent, DamageModel.NeutralStat,
                     ctx.Attack, defence);
+                raw = CastContext.ScaleDamage(raw, ctx.DamageScalePermille);
                 if (HitResolver.RollCrit(ctx.CritRatePermille, ref _rng))
                 {
                     raw = DamageModel.ApplyCrit(raw, ctx.CritDamagePercent);

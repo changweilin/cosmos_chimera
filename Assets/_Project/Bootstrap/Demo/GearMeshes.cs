@@ -82,6 +82,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 GearKind.Dagger => 0.38f,
                 GearKind.Sword => 0.95f,
+                GearKind.FistKatar => 0.34f,
                 GearKind.Axe => 0.72f,
                 GearKind.Mace => 0.7f,
                 GearKind.Twinblade => 1.8f,
@@ -175,6 +176,9 @@ namespace Cosmimera.Bootstrap.Demo
                 case GearKind.Sword:
                 case GearKind.Greatsword:
                     BuildSword(g);
+                    break;
+                case GearKind.FistKatar:
+                    BuildFistKatar(g);
                     break;
                 case GearKind.Axe:
                     BuildAxe(g);
