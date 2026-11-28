@@ -43452,6 +43452,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Agrarian_Gale.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Ancient_Gale.fbx",
+      "max_assembled": 486,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Future_Gale.fbx",
+      "max_assembled": 648,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Industrial_Gale.fbx",
+      "max_assembled": 658,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Mercantile_Gale.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Primal_Gale.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Steampunk_Gale.fbx",
+      "max_assembled": 676,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Wasteland_Gale.fbx",
+      "max_assembled": 374,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Agrarian_Metropolis.fbx",
+      "max_assembled": 206,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Ancient_Metropolis.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Future_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Industrial_Metropolis.fbx",
+      "max_assembled": 484,
+      "tris": {
+       "base": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Mercantile_Metropolis.fbx",
+      "max_assembled": 206,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Primal_Metropolis.fbx",
+      "max_assembled": 206,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Steampunk_Metropolis.fbx",
+      "max_assembled": 454,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Wasteland_Metropolis.fbx",
+      "max_assembled": 136,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Agrarian_Ocean.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Ancient_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Future_Ocean.fbx",
+      "max_assembled": 594,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Industrial_Ocean.fbx",
+      "max_assembled": 604,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Mercantile_Ocean.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Primal_Ocean.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Steampunk_Ocean.fbx",
+      "max_assembled": 622,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Wasteland_Ocean.fbx",
+      "max_assembled": 320,
+      "tris": {
+       "base": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Agrarian_Radiant.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Ancient_Radiant.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Future_Radiant.fbx",
+      "max_assembled": 614,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Industrial_Radiant.fbx",
+      "max_assembled": 624,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Mercantile_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Primal_Radiant.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Steampunk_Radiant.fbx",
+      "max_assembled": 642,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Crane/Crane_Wasteland_Radiant.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "base": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
@@ -51017,6 +52723,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Agrarian_Gale.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "base": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "drive": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Ancient_Gale.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Future_Gale.fbx",
+      "max_assembled": 634,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Industrial_Gale.fbx",
+      "max_assembled": 644,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 4,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Mercantile_Gale.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "base": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "drive": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Primal_Gale.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "base": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "drive": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Steampunk_Gale.fbx",
+      "max_assembled": 662,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Wasteland_Gale.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "base": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Agrarian_Metropolis.fbx",
+      "max_assembled": 118,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Ancient_Metropolis.fbx",
+      "max_assembled": 466,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Future_Metropolis.fbx",
+      "max_assembled": 628,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Industrial_Metropolis.fbx",
+      "max_assembled": 634,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 4,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Mercantile_Metropolis.fbx",
+      "max_assembled": 158,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Primal_Metropolis.fbx",
+      "max_assembled": 118,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Steampunk_Metropolis.fbx",
+      "max_assembled": 624,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Wasteland_Metropolis.fbx",
+      "max_assembled": 306,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Agrarian_Ocean.fbx",
+      "max_assembled": 186,
+      "tris": {
+       "base": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Ancient_Ocean.fbx",
+      "max_assembled": 654,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Future_Ocean.fbx",
+      "max_assembled": 816,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Industrial_Ocean.fbx",
+      "max_assembled": 826,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 4,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Mercantile_Ocean.fbx",
+      "max_assembled": 274,
+      "tris": {
+       "base": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Primal_Ocean.fbx",
+      "max_assembled": 186,
+      "tris": {
+       "base": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Steampunk_Ocean.fbx",
+      "max_assembled": 844,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Wasteland_Ocean.fbx",
+      "max_assembled": 542,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Agrarian_Radiant.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Ancient_Radiant.fbx",
+      "max_assembled": 666,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Future_Radiant.fbx",
+      "max_assembled": 828,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Industrial_Radiant.fbx",
+      "max_assembled": 838,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 4,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Mercantile_Radiant.fbx",
+      "max_assembled": 320,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Primal_Radiant.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+       ],
+       "mechanism": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Steampunk_Radiant.fbx",
+      "max_assembled": 856,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Drill/Drill_Wasteland_Radiant.fbx",
+      "max_assembled": 554,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "mechanism": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
@@ -62868,6 +66280,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Agrarian_Gale.fbx",
+      "max_assembled": 616,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "mechanism": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Ancient_Gale.fbx",
+      "max_assembled": 450,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Future_Gale.fbx",
+      "max_assembled": 612,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Industrial_Gale.fbx",
+      "max_assembled": 622,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Mercantile_Gale.fbx",
+      "max_assembled": 616,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "mechanism": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Primal_Gale.fbx",
+      "max_assembled": 616,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "mechanism": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Steampunk_Gale.fbx",
+      "max_assembled": 640,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Wasteland_Gale.fbx",
+      "max_assembled": 322,
+      "tris": {
+       "base": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Agrarian_Metropolis.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Ancient_Metropolis.fbx",
+      "max_assembled": 436,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Future_Metropolis.fbx",
+      "max_assembled": 598,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Industrial_Metropolis.fbx",
+      "max_assembled": 512,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Mercantile_Metropolis.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Primal_Metropolis.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Steampunk_Metropolis.fbx",
+      "max_assembled": 506,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Wasteland_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "base": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Agrarian_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Ancient_Ocean.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Future_Ocean.fbx",
+      "max_assembled": 626,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Industrial_Ocean.fbx",
+      "max_assembled": 636,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Mercantile_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Primal_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Steampunk_Ocean.fbx",
+      "max_assembled": 654,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Wasteland_Ocean.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "base": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Agrarian_Radiant.fbx",
+      "max_assembled": 596,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Ancient_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Future_Radiant.fbx",
+      "max_assembled": 754,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Industrial_Radiant.fbx",
+      "max_assembled": 764,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Mercantile_Radiant.fbx",
+      "max_assembled": 620,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "power": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Primal_Radiant.fbx",
+      "max_assembled": 596,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Steampunk_Radiant.fbx",
+      "max_assembled": 782,
+      "tris": {
+       "base": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Generator/Generator_Wasteland_Radiant.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "base": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
@@ -117301,6 +122419,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Agrarian_Gale.fbx",
+      "max_assembled": 498,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Ancient_Gale.fbx",
+      "max_assembled": 652,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Future_Gale.fbx",
+      "max_assembled": 814,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Industrial_Gale.fbx",
+      "max_assembled": 824,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Mercantile_Gale.fbx",
+      "max_assembled": 498,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Primal_Gale.fbx",
+      "max_assembled": 498,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Steampunk_Gale.fbx",
+      "max_assembled": 842,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Wasteland_Gale.fbx",
+      "max_assembled": 540,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Agrarian_Metropolis.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "base": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Ancient_Metropolis.fbx",
+      "max_assembled": 752,
+      "tris": {
+       "base": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Future_Metropolis.fbx",
+      "max_assembled": 914,
+      "tris": {
+       "base": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Industrial_Metropolis.fbx",
+      "max_assembled": 868,
+      "tris": {
+       "base": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Mercantile_Metropolis.fbx",
+      "max_assembled": 552,
+      "tris": {
+       "base": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Primal_Metropolis.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "base": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Steampunk_Metropolis.fbx",
+      "max_assembled": 894,
+      "tris": {
+       "base": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Wasteland_Metropolis.fbx",
+      "max_assembled": 480,
+      "tris": {
+       "base": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "drive": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "mechanism": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Agrarian_Ocean.fbx",
+      "max_assembled": 588,
+      "tris": {
+       "base": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Ancient_Ocean.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "base": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "drive": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mechanism": [
+        72,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Future_Ocean.fbx",
+      "max_assembled": 898,
+      "tris": {
+       "base": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "drive": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mechanism": [
+        72,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Industrial_Ocean.fbx",
+      "max_assembled": 844,
+      "tris": {
+       "base": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "drive": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mechanism": [
+        72,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Mercantile_Ocean.fbx",
+      "max_assembled": 820,
+      "tris": {
+       "base": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "drive": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mechanism": [
+        72,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "power": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Primal_Ocean.fbx",
+      "max_assembled": 588,
+      "tris": {
+       "base": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Steampunk_Ocean.fbx",
+      "max_assembled": 926,
+      "tris": {
+       "base": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "drive": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "mechanism": [
+        72,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Wasteland_Ocean.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "base": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Agrarian_Radiant.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Ancient_Radiant.fbx",
+      "max_assembled": 640,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Future_Radiant.fbx",
+      "max_assembled": 802,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Industrial_Radiant.fbx",
+      "max_assembled": 812,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Mercantile_Radiant.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Primal_Radiant.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Steampunk_Radiant.fbx",
+      "max_assembled": 830,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/Press/Press_Wasteland_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "base": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "drive": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
@@ -117738,6 +124562,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Agrarian_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Ancient_Gale.fbx",
+      "max_assembled": 554,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Future_Gale.fbx",
+      "max_assembled": 716,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Industrial_Gale.fbx",
+      "max_assembled": 726,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Mercantile_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Primal_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "base": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "drive": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Steampunk_Gale.fbx",
+      "max_assembled": 744,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Wasteland_Gale.fbx",
+      "max_assembled": 442,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Agrarian_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "mechanism": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "power": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Ancient_Metropolis.fbx",
+      "max_assembled": 524,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Future_Metropolis.fbx",
+      "max_assembled": 686,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Industrial_Metropolis.fbx",
+      "max_assembled": 680,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Mercantile_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "mechanism": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "power": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Primal_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "mechanism": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "power": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Steampunk_Metropolis.fbx",
+      "max_assembled": 666,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Wasteland_Metropolis.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Agrarian_Ocean.fbx",
+      "max_assembled": 926,
+      "tris": {
+       "base": [
+        476,
+        476,
+        476,
+        476,
+        476,
+        476
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        194,
+        194,
+        194,
+        194,
+        194,
+        194
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Ancient_Ocean.fbx",
+      "max_assembled": 688,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Future_Ocean.fbx",
+      "max_assembled": 850,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Industrial_Ocean.fbx",
+      "max_assembled": 860,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 5,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Mercantile_Ocean.fbx",
+      "max_assembled": 926,
+      "tris": {
+       "base": [
+        476,
+        476,
+        476,
+        476,
+        476,
+        476
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        194,
+        194,
+        194,
+        194,
+        194,
+        194
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Primal_Ocean.fbx",
+      "max_assembled": 926,
+      "tris": {
+       "base": [
+        476,
+        476,
+        476,
+        476,
+        476,
+        476
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        194,
+        194,
+        194,
+        194,
+        194,
+        194
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Steampunk_Ocean.fbx",
+      "max_assembled": 878,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Wasteland_Ocean.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Agrarian_Radiant.fbx",
+      "max_assembled": 500,
+      "tris": {
+       "base": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Ancient_Radiant.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Future_Radiant.fbx",
+      "max_assembled": 898,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Industrial_Radiant.fbx",
+      "max_assembled": 908,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Mercantile_Radiant.fbx",
+      "max_assembled": 500,
+      "tris": {
+       "base": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Primal_Radiant.fbx",
+      "max_assembled": 500,
+      "tris": {
+       "base": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "drive": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "power": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Steampunk_Radiant.fbx",
+      "max_assembled": 926,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/PrintingPress/PrintingPress_Wasteland_Radiant.fbx",
+      "max_assembled": 624,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
@@ -131010,6 +139540,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Agrarian_Gale.fbx",
+      "max_assembled": 284,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Ancient_Gale.fbx",
+      "max_assembled": 538,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Future_Gale.fbx",
+      "max_assembled": 700,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Industrial_Gale.fbx",
+      "max_assembled": 710,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Mercantile_Gale.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "base": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "drive": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Primal_Gale.fbx",
+      "max_assembled": 284,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Steampunk_Gale.fbx",
+      "max_assembled": 728,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Wasteland_Gale.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Agrarian_Metropolis.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Ancient_Metropolis.fbx",
+      "max_assembled": 768,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        332,
+        332,
+        332,
+        332,
+        332,
+        332
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Future_Metropolis.fbx",
+      "max_assembled": 930,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        332,
+        332,
+        332,
+        332,
+        332,
+        332
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Industrial_Metropolis.fbx",
+      "max_assembled": 636,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Mercantile_Metropolis.fbx",
+      "max_assembled": 720,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        332,
+        332,
+        332,
+        332,
+        332,
+        332
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Primal_Metropolis.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Steampunk_Metropolis.fbx",
+      "max_assembled": 910,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        332,
+        332,
+        332,
+        332,
+        332,
+        332
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Wasteland_Metropolis.fbx",
+      "max_assembled": 416,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Agrarian_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "base": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ],
+       "drive": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Ancient_Ocean.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Future_Ocean.fbx",
+      "max_assembled": 738,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Industrial_Ocean.fbx",
+      "max_assembled": 748,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Mercantile_Ocean.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "base": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ],
+       "drive": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "mechanism": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Primal_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "base": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ],
+       "drive": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Steampunk_Ocean.fbx",
+      "max_assembled": 766,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Wasteland_Ocean.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Agrarian_Radiant.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "base": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "drive": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mechanism": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Ancient_Radiant.fbx",
+      "max_assembled": 750,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Future_Radiant.fbx",
+      "max_assembled": 912,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Industrial_Radiant.fbx",
+      "max_assembled": 858,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        122,
+        122,
+        122,
+        122,
+        122,
+        122
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Mercantile_Radiant.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "base": [
+        80,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "drive": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mechanism": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Primal_Radiant.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "base": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "drive": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "mechanism": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "power": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Steampunk_Radiant.fbx",
+      "max_assembled": 940,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/SewingMachine/SewingMachine_Wasteland_Radiant.fbx",
+      "max_assembled": 574,
+      "tris": {
+       "base": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "drive": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "mechanism": [
+        122,
+        122,
+        122,
+        122,
+        122,
+        122
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
@@ -168782,6 +179018,1712 @@
     }
    },
    "family": "Machine",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Agrarian_Gale.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        8,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Ancient_Gale.fbx",
+      "max_assembled": 574,
+      "tris": {
+       "base": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        94,
+        94,
+        94,
+        94,
+        94,
+        94
+       ],
+       "power": [
+        202,
+        202,
+        202,
+        202,
+        202,
+        202
+       ],
+       "trim": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Future_Gale.fbx",
+      "max_assembled": 736,
+      "tris": {
+       "base": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        94,
+        94,
+        94,
+        94,
+        94,
+        94
+       ],
+       "power": [
+        364,
+        364,
+        364,
+        364,
+        364,
+        364
+       ],
+       "trim": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Industrial_Gale.fbx",
+      "max_assembled": 746,
+      "tris": {
+       "base": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        94,
+        94,
+        94,
+        94,
+        94,
+        94
+       ],
+       "power": [
+        374,
+        374,
+        374,
+        374,
+        374,
+        374
+       ],
+       "trim": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Mercantile_Gale.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        8,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Primal_Gale.fbx",
+      "max_assembled": 424,
+      "tris": {
+       "base": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "drive": [
+        8,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "mechanism": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Steampunk_Gale.fbx",
+      "max_assembled": 764,
+      "tris": {
+       "base": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        94,
+        94,
+        94,
+        94,
+        94,
+        94
+       ],
+       "power": [
+        392,
+        392,
+        392,
+        392,
+        392,
+        392
+       ],
+       "trim": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Wasteland_Gale.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "base": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "power": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+       ],
+       "trim": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Agrarian_Metropolis.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Ancient_Metropolis.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "base": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "power": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Future_Metropolis.fbx",
+      "max_assembled": 566,
+      "tris": {
+       "base": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "power": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Industrial_Metropolis.fbx",
+      "max_assembled": 640,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "power": [
+        352,
+        352,
+        352,
+        352,
+        352,
+        352
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Mercantile_Metropolis.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "mechanism": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Primal_Metropolis.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Steampunk_Metropolis.fbx",
+      "max_assembled": 642,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "power": [
+        362,
+        362,
+        362,
+        362,
+        362,
+        362
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Wasteland_Metropolis.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "base": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Agrarian_Ocean.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "base": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "drive": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Ancient_Ocean.fbx",
+      "max_assembled": 600,
+      "tris": {
+       "base": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Future_Ocean.fbx",
+      "max_assembled": 762,
+      "tris": {
+       "base": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        378,
+        378,
+        378,
+        378,
+        378,
+        378
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Industrial_Ocean.fbx",
+      "max_assembled": 772,
+      "tris": {
+       "base": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        388,
+        388,
+        388,
+        388,
+        388,
+        388
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Mercantile_Ocean.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "base": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "drive": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Primal_Ocean.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "base": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "drive": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Steampunk_Ocean.fbx",
+      "max_assembled": 790,
+      "tris": {
+       "base": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        406,
+        406,
+        406,
+        406,
+        406,
+        406
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Wasteland_Ocean.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "base": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "power": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Agrarian_Radiant.fbx",
+      "max_assembled": 876,
+      "tris": {
+       "base": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "drive": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Ancient_Radiant.fbx",
+      "max_assembled": 576,
+      "tris": {
+       "base": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "power": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Future_Radiant.fbx",
+      "max_assembled": 738,
+      "tris": {
+       "base": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "power": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Industrial_Radiant.fbx",
+      "max_assembled": 748,
+      "tris": {
+       "base": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "power": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Mercantile_Radiant.fbx",
+      "max_assembled": 876,
+      "tris": {
+       "base": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "drive": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Primal_Radiant.fbx",
+      "max_assembled": 876,
+      "tris": {
+       "base": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "drive": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+       ],
+       "mechanism": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "power": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Steampunk_Radiant.fbx",
+      "max_assembled": 766,
+      "tris": {
+       "base": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "power": [
+        418,
+        418,
+        418,
+        418,
+        418,
+        418
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "base": 6,
+       "drive": 6,
+       "mechanism": 6,
+       "power": 6,
+       "trim": 6
+      },
+      "file": "Machine/WindPump/WindPump_Wasteland_Radiant.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "base": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "drive": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "mechanism": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "power": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     }
+    }
+   },
    "size": "machine",
    "slots": [
     "base",
