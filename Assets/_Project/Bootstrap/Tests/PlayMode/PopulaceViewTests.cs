@@ -168,6 +168,9 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 0f),
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 1.2f),
+                // The same hull PopulaceView adds, so the lineup shows the outline residents wear in a run.
+                PlanetLook.OutlineHullMaterial(Shader.Find("Cosmimera/ToonOutlined"), NpcMeshes.OutlineColor,
+                    NpcMeshes.OutlineWidthM, NpcMeshes.OutlineDepthBiasM),
             };
 
             ArchEra[] eras =
@@ -383,6 +386,7 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         go.transform.localRotation = Quaternion.Euler(0f, 117f, 0f);
                         Mesh mesh = NpcMeshes.Build(specs[i], go.transform, out ResidentStride gait);
+                        NpcMeshes.AddOutlineHull(mesh);
                         var skinned = go.AddComponent<SkinnedMeshRenderer>();
                         skinned.sharedMesh = mesh;
                         skinned.bones = gait.Bones;
@@ -391,7 +395,9 @@ namespace Cosmimera.Bootstrap.Tests
                         gait.Pose((i - 1) * math.PI * 0.5f, 1f);
                         continue;
                     }
-                    go.AddComponent<MeshFilter>().sharedMesh = NpcMeshes.Build(specs[i]);
+                    Mesh still = NpcMeshes.Build(specs[i]);
+                    NpcMeshes.AddOutlineHull(still);
+                    go.AddComponent<MeshFilter>().sharedMesh = still;
                     go.AddComponent<MeshRenderer>().sharedMaterials = materials;
                 }
             }
