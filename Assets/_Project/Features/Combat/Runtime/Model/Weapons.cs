@@ -54,6 +54,28 @@ namespace Cosmimera.Combat
         public int CdPercentDelta { get; }
     }
 
+    /// <summary>
+    /// Extra on-hit mechanic of an unconventional weapon, paid for with a lower base multiplier
+    /// (crafting.md#武器數值模型, Q-A42). Numbers: Data/balance.json#weapon_traits.
+    /// </summary>
+    public enum WeaponTrait
+    {
+        /// <summary>No extra mechanic.</summary>
+        None = 0,
+        /// <summary>Sickle / scythe: a damaging hit may add a stacking bleed.</summary>
+        Bleed = 1,
+        /// <summary>Blowgun: ailment buildup of its casts is raised.</summary>
+        AilmentBoost = 2,
+        /// <summary>War banner: timed effects its casts give the caster or allies are stronger.</summary>
+        BuffBoost = 3,
+        /// <summary>Flail: lowers the block value of a blocking target.</summary>
+        BlockPierce = 4,
+        /// <summary>Sling: hits fill the target's stagger gauge faster.</summary>
+        StaggerBoost = 5,
+        /// <summary>Harpoon gun: a damaging hit pulls a non-boss target toward the caster instead of knocking it back.</summary>
+        Pull = 6,
+    }
+
     /// <summary>One held weapon's base numbers (docs/design/crafting.md#武器數值模型).</summary>
     /// <remarks>Pre: built through the constructor. Post: immutable. Side effects: none.</remarks>
     public readonly struct WeaponProfile
@@ -69,16 +91,19 @@ namespace Cosmimera.Combat
         {
         }
 
-        /// <summary>Creates a weapon profile with explicit range band, polarity, optional offensive affixes, and animation group.</summary>
+        /// <summary>Creates a weapon profile with explicit range band, polarity, optional offensive affixes, animation group
+        /// and weapon trait.</summary>
         /// <remarks>
-        /// Pre: element, range, polarity, animGroup defined; 0 &lt;= elementMastery &lt;= DamageModel.MaxMasteryPercent;
+        /// Pre: element, range, polarity, animGroup, trait defined; 0 &lt;= elementMastery &lt;= DamageModel.MaxMasteryPercent;
         ///      1 &lt;= powerPermille &lt;= DamageModel.MaxWeaponPermille; 100 &lt;= speedPermille &lt;= 10000.
         /// Post: properties equal the arguments. Side effects: none.
         /// </remarks>
         public WeaponProfile(Element element, int elementMastery, int powerPermille, int speedPermille,
             WeaponRange range, WeaponPolarity polarity, in WeaponAffixes affixes = default,
-            WeaponAnimGroup animGroup = WeaponAnimGroup.Sword1H)
+            WeaponAnimGroup animGroup = WeaponAnimGroup.Sword1H, WeaponTrait trait = WeaponTrait.None)
         {
+            Contract.Requires(System.Enum.IsDefined(typeof(WeaponTrait), trait), "weapon trait must be defined");
+            Trait = trait;
             Contract.Requires(System.Enum.IsDefined(typeof(Element), element), "weapon element must be defined");
             Contract.Requires(System.Enum.IsDefined(typeof(WeaponRange), range), "weapon range must be defined");
             Contract.Requires(System.Enum.IsDefined(typeof(WeaponPolarity), polarity), "weapon polarity must be defined");
@@ -124,6 +149,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public WeaponAffixes Affixes { get; }
 
+        /// <summary>Extra on-hit mechanic; applies only on casts where this hand matches the move (like the multipliers).</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public WeaponTrait Trait { get; }
+
         /// <summary>Shared character animation group for this weapon (defaults to <see cref="WeaponAnimGroup.Sword1H"/>).</summary>
         /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
         public WeaponAnimGroup AnimGroup { get; }
@@ -146,6 +175,19 @@ namespace Cosmimera.Combat
             return (Polarity == WeaponPolarity.Yin && polarity == GameData.Polarity.Yin) ||
                    (Polarity == WeaponPolarity.Yang && polarity == GameData.Polarity.Yang);
         }
+    }
+
+    /// <summary>Block mechanic a special shield adds on top of block.shield_permille (combat.md#格擋, Q-A41).</summary>
+    public enum ShieldTrait
+    {
+        /// <summary>Ordinary shield (or grimoire): block value only.</summary>
+        None = 0,
+        /// <summary>Spiked shield: every blocked hit returns block.thorns_percent of the move's damage.</summary>
+        Thorns = 1,
+        /// <summary>Mirror shield: a perfect block of a projectile returns block.mirror_reflect_percent instead of reflect_percent.</summary>
+        Mirror = 2,
+        /// <summary>Pavise: while blocking the holder cannot move and hits from the front cone are fully blocked.</summary>
+        Planted = 3,
     }
 
     /// <summary>Weapons a combatant swings, with grip bonuses folded in; default is unarmed (no change to casts).</summary>
@@ -177,7 +219,22 @@ namespace Cosmimera.Combat
         /// </remarks>
         public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
             int speedBonusPercent, bool hasShield, bool canAttackWhileBlocking)
+            : this(handCount, first, second, powerBonusPercent, speedBonusPercent, hasShield, canAttackWhileBlocking,
+                ShieldTrait.None)
         {
+        }
+
+        /// <summary>Creates a loadout whose shield carries a block mechanic.</summary>
+        /// <remarks>
+        /// Pre: as the guard-attack constructor; shieldTrait defined; shieldTrait != None requires hasShield.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
+            int speedBonusPercent, bool hasShield, bool canAttackWhileBlocking, ShieldTrait shieldTrait)
+        {
+            Contract.Requires(shieldTrait >= ShieldTrait.None && shieldTrait <= ShieldTrait.Planted, "undefined ShieldTrait");
+            Contract.Requires(shieldTrait == ShieldTrait.None || hasShield, "a shield trait requires a shield");
+            ShieldTrait = shieldTrait;
             Contract.Requires(handCount >= 0 && handCount <= 2, "handCount must be 0..2");
             Contract.Requires(powerBonusPercent >= 0 && powerBonusPercent <= 500, "powerBonusPercent must be 0..500");
             Contract.Requires(speedBonusPercent >= 0 && speedBonusPercent <= 500, "speedBonusPercent must be 0..500");
@@ -215,6 +272,10 @@ namespace Cosmimera.Combat
         /// <summary>Whether a shield is held, raising block to block.shield_permille.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool HasShield { get; }
+
+        /// <summary>Block mechanic of the held shield.</summary>
+        /// <remarks>Pre: none. Post: None unless HasShield. Side effects: none.</remarks>
+        public ShieldTrait ShieldTrait { get; }
 
         /// <summary>True when a one-handed sword is paired with a shield so attacks can be cast during block (at reduced damage).</summary>
         /// <remarks>Pre: none. Post: implies HasShield &amp;&amp; HandCount == 1. Side effects: none.</remarks>

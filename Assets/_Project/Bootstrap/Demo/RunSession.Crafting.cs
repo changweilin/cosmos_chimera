@@ -20,9 +20,25 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<CraftStack> _craftYields = new List<CraftStack>();
         private string _craftedVessel;
         private EquipmentModifiers _playerEquipment;
+        private int _playerWeaponTypeParam;
         private readonly HarvestPiles _harvestPiles = new HarvestPiles();
         private readonly Dictionary<int, GameObject> _harvestPileViews = new Dictionary<int, GameObject>();
         private readonly List<int> _harvestPicked = new List<int>(4);
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — Animator WeaponType is the main-hand weapon type + 1 (0 for unarmed or an
+        // untyped draft weapon); it picks the weapon-type clips inside the shared weapon_anim_group.
+        private int MainHandWeaponTypeParam(IReadOnlyList<EquippedItem> equipment)
+        {
+            if (equipment == null || _craftCatalog == null) return 0;
+            foreach (EquippedItem e in equipment)
+            {
+                if (e.Owner != 0 || e.Slot != "main_hand") continue;
+                if (_craftCatalog.TryGetItem(e.Item, out CraftItem item) && item.Equipment != null && item.Equipment.HasWeaponType)
+                    return (int)item.Equipment.WeaponType + 1;
+            }
+
+            return 0;
+        }
 
         private void ConfigureCrafting()
         {

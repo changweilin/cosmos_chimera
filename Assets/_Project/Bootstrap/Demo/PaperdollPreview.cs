@@ -326,16 +326,20 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     // Held forward and up from the fist, rolled outward so the blade clears the torso.
                     float outward = rig.HandR.x >= rig.Hips.x ? 1f : -1f;
-                    Mount(spec, mat, rig.HandR, Quaternion.Euler(55f, 0f, -outward * 25f), Vector3.one * rig.HandScale, rig.HandRBone);
+                    // A katar is built in the glove frame (GearMeshes.BuildFistKatar), so it mounts like a glove.
+                    Quaternion held = spec.Kind == GearKind.FistKatar ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(55f, 0f, -outward * 25f);
+                    Mount(spec, mat, rig.HandR, held, Vector3.one * rig.HandScale, rig.HandRBone);
                     break;
                 }
                 case EquipmentSlots.OffHand:
                 {
                     // Outward is wherever this hand actually is: imported rigs may mirror left and right across X.
                     float outward = rig.HandL.x >= rig.Hips.x ? 1f : -1f;
-                    if (spec.Kind == GearKind.Shield)
+                    if (GearLooks.FamilyOf(spec.Kind) == GearFamily.Shield)
                         Mount(spec, mat, rig.HandL + new Vector3(outward * 0.06f, 0f, 0.04f) * rig.HandScale, Quaternion.Euler(0f, outward * 35f, 0f),
                             Vector3.one * rig.HandScale, rig.HandLBone);
+                    else if (spec.Kind == GearKind.FistKatar)
+                        Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), Vector3.one * rig.HandScale, rig.HandLBone);
                     else
                         Mount(spec, mat, rig.HandL, Quaternion.Euler(55f, 0f, -outward * 25f), Vector3.one * rig.HandScale, rig.HandLBone);
                     break;

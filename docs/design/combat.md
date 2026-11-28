@@ -115,8 +115,13 @@ hit_chance = clamp(move.accuracy / 100 × (1 − target.evasion), hit_floor, 1)
   - 格擋中**一般武器不能施招、移速 50%**；主控舉起格擋會中止自己的前搖並返還 CD；支援自己在前搖中時不自動格擋。翻滾中與破防中不算格擋。**例外（劍盾格擋反擊）**：唯有手持**單手劍類武器（`WeaponAnimGroup.Sword1H`）配盾**時，可於持續舉盾格擋期間同時發動攻擊（持盾不中斷、敵招仍可格擋），代價為本次攻擊**傷害減半**（`block.guard_attack_damage_permille`，預設 `500`‰）；破防仍會強制打斷前搖。
   - 一般格擋：基礎格擋值 35%（受到 65% 傷害，四捨五入，非零傷害至少 1）。持盾（左手裝盾）75%（`block.shield_permille`）。防具的**格擋減免率**直接加在這個值上；合計超過 100% 時一般格擋以 100% 計（不受傷），超出部分只加到完美格擋的反傷倍率。架勢條容量 = 最大 HP × 40%，累積被擋下那一擊的格擋前傷害；架勢填滿即**破防**：硬直 1.5 s（不能格擋、施招、移動；中斷格擋反擊前搖並返還 CD），架勢歸零；最後一次格擋 2 s 後每秒回復容量 25%。
   - **完美格擋**：主控在敵招命中前 **150 ms 內放開**格擋鍵（含剛好 150 ms）；放得更早，這一擊照常吃滿傷害。完美格擋時自己照一般格擋受傷並累積架勢（Q-C59，暫定）；**反傷**＝被擋主動技原始傷害的 25%（＋格擋減免率超過 100% 的部分）（施放者凍結的專精、攻擊者自己的抗性結算，四捨五入，非零至少 1；`block.reflect_percent`），不擲骰、不觸發 `on_hit_taken`、不附帶效果，可擊倒攻擊者；反傷量同時累積進攻擊者的失衡槽。攻擊者已倒下或被收回（場地招）則不反傷。
+  - **特殊盾**（Q-A41，暫定數值；品項見 [crafting.md#製造擴充](crafting.md#製造擴充)）：
+    - **代價原則**：帶額外機制的盾，基礎格擋值低於一般盾（`block.shield_permille` 75%），或有使用代價。各盾的格擋值為 `block.<盾>_shield_permille`，必須介於 `base_permille` 與 `shield_permille` 之間，載入時檢查。護甲的格擋減免率照常加在這個值上。
+    - 棘盾（格擋值 65%，`block.spiked_shield_permille`）：每次格擋成功（含完美格擋）另反彈被擋招傷害的 `block.thorns_percent`（10%），算法同反傷，與完美格擋反傷相加。
+    - 鏡盾（格擋值 60%，`block.mirror_shield_permille`；完美格擋才有收益，一般格擋最弱）：完美格擋**投射物**（line 非衝刺、arc）時，反傷倍率由 `reflect_percent` 改為 `block.mirror_reflect_percent`（100%）；其他招照一般盾。
+    - 立盾（大盾）（代價：格擋中移速為 0；正面以外的格擋值 65%，`block.pavise_shield_permille`）：攻擊者（場地招施放者已退場時取判定體錨點）位於持盾者朝向 ±`block.planted_front_half_angle_deg`（60°）內時，該擊格擋值以 100% 計（不受傷），架勢照常累積；側面與背後用立盾自己的格擋值。玩家主控以角色朝向判定，並在格擋中鎖住移動輸入。
   - 被動技日後可擴充格擋效果。按鍵見 [controls.md](controls.md)。
-  - 實作：`Encounter.SetBlockHeld`；每 tick 開頭一次決定 `IsBlocking`（同一 tick 內所有命中看到相同狀態）；事件 `Blocked`／`PerfectBlock`／`Reflected`／`GuardBroken`；反傷 `Combatant.ReceiveReflect`。
+  - 實作：`Encounter.SetBlockHeld`、`WeaponLoadout.ShieldTrait`、`Encounter.IsPlayerRooted`；每 tick 開頭一次決定 `IsBlocking`（同一 tick 內所有命中看到相同狀態）；事件 `Blocked`／`PerfectBlock`／`Reflected`／`GuardBroken`；反傷 `Combatant.ReceiveReflect`。
 - <a id="完美閃避"></a>**完美閃避**（Q-C55：戰鬥中由**主控宙獸翻滾**；數值 `Data/balance.json#creature_roll`，與角色翻滾相同）：翻滾 600 ms、前 400 ms 無敵（不擲骰，顯示 MISS）、冷卻 800 ms（從開始算）；失衡、破防中不能翻滾；**前搖中可以翻滾**，前搖中止並返還 CD（Q-C58）。翻滾開始後 150 ms 內被敵招碰到 → `PerfectDodge`，攻擊者失衡。
   - 位移（Q-C58：翻滾位移與跳躍高度都參考身高）：翻滾期間以等速沿輸入方向移動「身高 × `creature_roll.distance_height_permille`」（×1.5，暫定數值），無方向輸入時向後；翻滾中不轉向、不施招、不格擋，建築照常擋住。**身高**＝體型身體半徑（`ai.body_mm`，BOSS ×1.5）×2（XS 0.4／S 0.8／M 1.4／L 2.2／XL 3.2 m）。宙獸**跳躍高度**＝角色跳躍高度（1.2 m）× 宙獸身高 ÷ 角色身高（1.7 m），屬 P2-17。實作：`Encounter.TryRoll`。
 - **PVP**：格擋、完美閃避、失衡／擊退照常生效；對方宙獸不能攻擊玩家角色。

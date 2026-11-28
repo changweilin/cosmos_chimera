@@ -55,7 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// REQ: docs/design/gear-looks.md#美術路線分段 (step 2). Vertex-coloured, faceted, for the ToonScenery shader.
     /// Every part slot of <see cref="GearLooks.SlotCount"/> picks one of <see cref="GearLooks.VariantsPerSlot"/> shapes, and
     /// motif slots engrave the region's signature motif (gear-looks.md#地區與時代的器物語彙), so two seeds of one kind
-    /// differ in silhouette, not only in tint. Split by item family: GearMeshes.Arms.cs, GearMeshes.Wear.cs, and the
+    /// differ in silhouette, not only in tint. Split by item family: GearMeshes.Arms.cs (and GearMeshes.ArmsAdded.cs), GearMeshes.Wear.cs (and GearMeshes.ShieldsAdded.cs), and the
     /// shared parts in GearMeshes.Parts.cs.
     /// Pre: main thread (creates Meshes). Post: same spec → identical mesh. Side effects: allocates Meshes.
     /// </remarks>
@@ -97,7 +97,19 @@ namespace Cosmimera.Bootstrap.Demo
                 GearKind.Longbow => 1.65f,
                 GearKind.MagicStaff => 1.75f,
                 GearKind.HeavyCrossbow => 1.1f,
+                GearKind.Flail => 0.78f,
+                GearKind.Sickle => 0.55f,
+                GearKind.Scythe => 1.9f,
+                GearKind.Boomerang => 0.45f,
+                GearKind.Sling => 0.85f,
+                GearKind.Blowgun => 0.95f,
+                GearKind.HarpoonGun => 1.15f,
+                GearKind.WarBanner => 2.2f,
                 GearKind.Shield => 0.75f,
+                GearKind.SpikedShield => 0.75f,
+                GearKind.MirrorShield => 0.75f,
+                GearKind.Pavise => 1.2f,
+                GearKind.Grimoire => 0.32f,
                 GearKind.Upper => 0.7f,
                 GearKind.Lower => 0.95f,
                 GearKind.Headwear => 0.3f,
@@ -211,8 +223,44 @@ namespace Cosmimera.Bootstrap.Demo
                 case GearKind.MagicStaff:
                     BuildStaff(g);
                     break;
+                case GearKind.Flail:
+                    BuildFlail(g);
+                    break;
+                case GearKind.Sickle:
+                    BuildSickle(g);
+                    break;
+                case GearKind.Scythe:
+                    BuildScythe(g);
+                    break;
+                case GearKind.Boomerang:
+                    BuildBoomerang(g);
+                    break;
+                case GearKind.Sling:
+                    BuildSling(g);
+                    break;
+                case GearKind.Blowgun:
+                    BuildBlowgun(g);
+                    break;
+                case GearKind.HarpoonGun:
+                    BuildHarpoonGun(g);
+                    break;
+                case GearKind.WarBanner:
+                    BuildWarBanner(g);
+                    break;
                 case GearKind.Shield:
                     BuildShield(g);
+                    break;
+                case GearKind.SpikedShield:
+                    BuildSpikedShield(g);
+                    break;
+                case GearKind.MirrorShield:
+                    BuildMirrorShield(g);
+                    break;
+                case GearKind.Pavise:
+                    BuildPavise(g);
+                    break;
+                case GearKind.Grimoire:
+                    BuildGrimoire(g);
                     break;
                 case GearKind.Upper:
                     BuildUpper(g);

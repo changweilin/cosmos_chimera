@@ -9,11 +9,14 @@ namespace Cosmimera.Bootstrap.Demo
     {
         // ---------------------------------------------------------------- Shield: 盾體, 盾心, 盾緣, 紋章
 
-        private static void BuildShield(Kit g)
+        private static void BuildShield(Kit g) => BuildShield(g, ShieldForm.Plain);
+
+        // The special shields (GearMeshes.ShieldsAdded.cs) share the body so the four slots keep one meaning across them.
+        private static void BuildShield(Kit g, ShieldForm form)
         {
             GearLookSpec s = g.Spec;
             float h = g.Len * 0.5f;
-            float w = h * (0.75f + 0.25f * s.Width);
+            float w = form == ShieldForm.Pavise ? h * (0.5f + 0.1f * s.Width) : h * (0.75f + 0.25f * s.Width);
             float bulge = 0.02f + s.Curvature * 0.06f;
             int shape = g.V(0);
             const int n = 20;
@@ -22,6 +25,13 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float a = i * 2f * math.PI / n;
                 float x = math.sin(a) * w, y = math.cos(a) * h;
+                if (form == ShieldForm.Pavise)
+                {
+                    PaviseOutline(shape, a, w, h, ref x, ref y);
+                    rim[i] = new float3(x, y, 0f);
+                    continue;
+                }
+
                 switch (shape)
                 {
                     case 1: if (y < 0f) x *= 1f + y / h * 0.85f; break;                                     // kite
@@ -80,7 +90,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             ShieldEmblem(g, g.V(3), w, extentY, FaceZ(0.4f));
             ShieldRim(g, g.V(2), rim);
-            ShieldBoss(g, g.V(1), bulge);
+            if (form == ShieldForm.Mirror) MirrorFace(g, g.V(1), w, extentY, bulge);
+            else ShieldBoss(g, g.V(1), bulge);
+            if (form == ShieldForm.Spiked) FaceSpikes(g, w, extentY, FaceZ(0.55f));
+            if (form == ShieldForm.Pavise) PaviseStand(g, w, extentY);
             Cracks(g, new Plate(new float3(0f, 0f, FaceZ(0.3f)), Up, new float3(1f, 0f, 0f), Front, extentY * 0.7f, w * 0.7f));
 
             // Arm strap and handle on the back so the mesh reads as held.

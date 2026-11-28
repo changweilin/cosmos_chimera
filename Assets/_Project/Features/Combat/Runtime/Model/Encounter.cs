@@ -1003,15 +1003,15 @@ namespace Cosmimera.Combat
         // REQ: combat.md#格擋 (Q-C59): a perfect block returns reflect_percent of the move's damage, settled with the
         // attacker's own resist, and that damage fills the attacker's stagger gauge like any hit. A field can outlive
         // its caster, so an inactive attacker takes nothing.
-        private void Reflect(int attackerId, int blockerId, int slot, in CastContext ctx, int extraPercent, long nowMs)
+        private void Reflect(int attackerId, int blockerId, int slot, in CastContext ctx, int percent, long nowMs)
         {
-            if (attackerId < 0 || attackerId >= _units.Count || !_units[attackerId].IsActive)
+            if (percent <= 0 || attackerId < 0 || attackerId >= _units.Count || !_units[attackerId].IsActive)
             {
                 return;
             }
 
             EncounterUnit a = _units[attackerId];
-            int dealt = a.Combatant.ReceiveReflect(ctx, math.min(1000, _balance.Block.ReflectPercent + extraPercent), nowMs);
+            int dealt = a.Combatant.ReceiveReflect(ctx, percent, nowMs);
             UpdateBossStage(a);
             _events.Add(new EncounterEvent(EncounterEventKind.Reflected, blockerId, attackerId, slot, dealt));
             if (a.Combatant.IsFainted)
@@ -1059,13 +1059,151 @@ namespace Cosmimera.Combat
                 u.Combatant.StaggerCapacityPercent(nowMs), _balance.Effects);
         }
 
-        // REQ: combat.md#格擋 — armor's 格擋減免率 adds percentage points to the base / shield block value. The block itself
+        // REQ: combat.md#格擋 — armor's 格擋減免率 adds percentage points to the base / shield block value (a special
+        // shield's own, lower value; Q-A41). The block itself
         // saturates at 100 %; only the excess goes to the perfect-block reflect, as extra percent of the move's damage.
         private int BlockTotalPermille(EncounterUnit t, long nowMs)
         {
-            int basePermille = t.Combatant.HasShield ? _balance.Block.ShieldPermille : _balance.Block.BasePermille;
+            int basePermille = t.Combatant.HasShield ? _balance.Block.ShieldPermilleFor(t.Combatant.ShieldTrait)
+                : _balance.Block.BasePermille;
             long total = basePermille + t.Combatant.BlockReductionDelta(nowMs) * 10;
             return total < 0 ? 0 : total > 2000 ? 2000 : (int)total;
+        }
+
+        // REQ: combat.md#格擋 (Q-A41) — a planted pavise stops a hit from its front cone completely. The direction is taken
+        // from the attacker, not the volume anchor: an aimed volume lands on the holder and has no direction. The stance
+        // gauge still takes the pre-block damage, so a pavise can be broken.
+        private int PlantedBlockPermille(ShieldTrait trait, int blockTotal, int casterId, float3 anchor, float3 holderPos,
+            float3 holderForward)
+        {
+            if (trait != ShieldTrait.Planted || blockTotal >= 1000)
+            {
+                return blockTotal;
+            }
+
+            float3 from = casterId >= 0 && casterId < _units.Count && _units[casterId].IsActive ? _units[casterId].Position
+                : anchor;
+            float3 up = Up(holderPos);
+            float3 to = from - holderPos;
+            to -= math.dot(to, up) * up;
+            float3 face = holderForward - math.dot(holderForward, up) * up;
+            // A blow from straight above, or a holder with no facing, meets the face of the shield.
+            if (math.lengthsq(to) < 1e-8f || math.lengthsq(face) < 1e-8f)
+            {
+                return 1000;
+            }
+
+            float cosHalf = math.cos(math.radians(_balance.Block.PlantedFrontHalfAngleDeg));
+            return math.dot(math.normalize(to), math.normalize(face)) >= cosHalf ? 1000 : blockTotal;
+        }
+
+        // REQ: combat.md#格擋 (Q-A41) — percent of a blocked move's damage returned to its attacker. A perfect block returns
+        // reflect_percent (mirror_reflect_percent for a mirror shield against a projectile) plus the block value above
+        // 100 %; a spiked shield adds thorns_percent on every blocked hit, perfect or not.
+        private int BlockReturnPercent(ShieldTrait trait, bool perfectBlock, bool projectile, int blockTotal)
+        {
+            BlockTuning b = _balance.Block;
+            int percent = 0;
+            if (perfectBlock)
+            {
+                percent = (trait == ShieldTrait.Mirror && projectile ? b.MirrorReflectPercent : b.ReflectPercent) +
+                    math.max(0, blockTotal - 1000) / 10;
+            }
+
+            if (trait == ShieldTrait.Thorns)
+            {
+                percent += b.ThornsPercent;
+            }
+
+            return math.min(1000, percent);
+        }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — a flail lowers the block value it meets, a pavise's full front block included.
+        private int PierceBlock(WeaponTrait trait, int blockTotal)
+        {
+            if (trait != WeaponTrait.BlockPierce)
+            {
+                return blockTotal;
+            }
+
+            return math.max(0, blockTotal - _balance.WeaponTraits.BlockPiercePoints * 10);
+        }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — a sling fills the stagger gauge faster; the damage dealt is unchanged.
+        private int WeaponStaggerDamage(WeaponTrait trait, int damage)
+        {
+            if (trait != WeaponTrait.StaggerBoost)
+            {
+                return damage;
+            }
+
+            long boosted = (long)damage * (100 + _balance.WeaponTraits.StaggerBonusPercent) / 100;
+            return boosted > int.MaxValue ? int.MaxValue : (int)boosted;
+        }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — a sickle / scythe hit may add a bleed stack worth bleed_tick_percent of the
+        // hit per second. Rolled on the encounter stream only for bleed casts, so other casts keep their roll order.
+        private void TryBleed(EncounterUnit t, int damage, long nowMs)
+        {
+            WeaponTraitTuning w = _balance.WeaponTraits;
+            if (w.BleedChancePercent == 0 || !HitResolver.RollEffectChance(w.BleedChancePercent, ref _rng))
+            {
+                return;
+            }
+
+            int perTick = (int)math.max(1L, (long)damage * w.BleedTickPercent / 100);
+            t.Combatant.Ailments.AddBleed(perTick, w.BleedDurationMs, w.BleedMaxStacks, nowMs);
+        }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — a harpoon hit pulls a non-boss target toward the caster (replacing its
+        // knockback), stopping where the two collision radii touch: Separate would push a deeper pull back out anyway.
+        private void PullTowardCaster(EncounterUnit t, int casterId)
+        {
+            int pullMm = _balance.WeaponTraits.PullMm;
+            if (t.IsBoss || pullMm == 0)
+            {
+                return;
+            }
+
+            float3 casterPos;
+            float casterRadius;
+            if (casterId == PlayerCharacterId)
+            {
+                casterPos = _playerCenter;
+                casterRadius = _balance.Collision.CharacterMm * 0.001f;
+            }
+            else if (casterId >= 0 && casterId < _units.Count && _units[casterId].IsActive)
+            {
+                casterPos = _units[casterId].Position;
+                casterRadius = _units[casterId].CollisionRadiusM;
+            }
+            else
+            {
+                return;
+            }
+
+            float3 up = Up(t.Position);
+            float gapM = ArcM(up, Up(casterPos), _planet.Radius) - t.CollisionRadiusM - casterRadius;
+            float pullM = math.min(pullMm * 0.001f, gapM);
+            if (pullM <= 0f)
+            {
+                return;
+            }
+
+            float3 toward = Tangent(up, casterPos - t.Position, t.Forward);
+            float step = pullM / _planet.Radius;
+            PlaceIfAllowed(t, math.normalize(up * math.cos(step) + toward * math.sin(step)));
+        }
+
+        // REQ: combat.md#格擋 — block.move_speed_permille while blocking; a planted pavise does not move (Q-A41).
+        private int BlockMoveSpeedPermille(EncounterUnit u)
+        {
+            if (!u.IsBlocking)
+            {
+                return 1000;
+            }
+
+            return u.Combatant.ShieldTrait == ShieldTrait.Planted ? 0 : _balance.Block.MoveSpeedPermille;
         }
 
         private void DrainStagger(EncounterUnit u, long nowMs, int dtMs)
@@ -2306,7 +2444,7 @@ namespace Cosmimera.Combat
             }
 
             return new HitVolume(v.Kind, v.Anchor, ScaleBoss(v.ReachMm), ScaleBoss(v.WidthMm), v.HalfAngleDeciDeg,
-                ScaleBoss(v.HalfHeightMm), ScaleBoss(v.CastDistanceMm), v.DashDistanceMm);
+                ScaleBoss(v.HalfHeightMm), ScaleBoss(v.CastDistanceMm), v.DashDistanceMm, v.IsProjectile);
         }
 
         private static int ScaleBoss(int mm) => (int)((long)mm * BossSizePermille / 1000);
@@ -2853,6 +2991,9 @@ namespace Cosmimera.Combat
         ///       pre-block damage to the stance gauge; full → GuardBroken for guard_break_ms (no block, cast or movement).
         ///       A perfect block (release within perfect_window_ms) also raises PerfectBlock and Reflected: the attacker
         ///       takes block.reflect_percent of the move's damage at its own resist, which fills its stagger gauge.
+        ///       Shield traits (Q-A41): Thorns adds block.thorns_percent to every blocked hit's return; Mirror uses
+        ///       block.mirror_reflect_percent for a perfectly blocked projectile; Planted holds the unit still while
+        ///       blocking and fully blocks hits from within block.planted_front_half_angle_deg of its facing.
         ///       Roll (combat.md#完美閃避): within creature_roll.invulnerable_ms of TryRoll hits become MISS with no roll
         ///       drawn; contact within perfect_dodge_ms also raises PerfectDodge and staggers the attacker. A rolling unit
         ///       travels its roll distance at constant speed and neither steers nor casts.
@@ -2976,7 +3117,7 @@ namespace Cosmimera.Combat
                     if (math.lengthsq(moveTan) > 1e-6f)
                     {
                         float3 destDir = math.normalize(up + math.normalize(moveTan) * 0.25f);
-                        Steer(u, destDir, nowMs, dtMs, u.IsBlocking ? _balance.Block.MoveSpeedPermille : 1000);
+                        Steer(u, destDir, nowMs, dtMs, BlockMoveSpeedPermille(u));
                     }
 
                     float3 faceTan = _directFacingTangent - up * math.dot(up, _directFacingTangent);
@@ -3021,7 +3162,7 @@ namespace Cosmimera.Combat
                 AiDecision d = CombatAi.Decide(_planet, _balance.Ai, input, _enemyBuffer, _optionBuffer);
                 u.TargetId = d.TargetId;
 
-                Steer(u, d.DestinationDirection, nowMs, dtMs, u.IsBlocking ? _balance.Block.MoveSpeedPermille : 1000);
+                Steer(u, d.DestinationDirection, nowMs, dtMs, BlockMoveSpeedPermille(u));
                 if (d.TargetId != CombatAi.NoTarget)
                 {
                     u.Forward = TangentToward(u.Position, TargetPosition(d.TargetId), u.Forward);
@@ -3347,7 +3488,7 @@ namespace Cosmimera.Combat
             bool guardAttack = u.IsBlocking && u.Combatant.CanAttackWhileBlocking;
             int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
             if (u.Combatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
-                    damageScalePermille, guardAttack) != CastResult.Accepted)
+                    damageScalePermille, guardAttack, _balance.WeaponTraits) != CastResult.Accepted)
             {
                 return;
             }
@@ -3532,7 +3673,10 @@ namespace Cosmimera.Combat
                 long sinceRoll = nowMs - t.RollStartedAtMs;
                 bool invulnerable = t.Side == EncounterSide.Player && sinceRoll >= 0 &&
                     sinceRoll < _balance.CreatureRoll.InvulnerableMs;
-                int blockTotal = blocked ? BlockTotalPermille(t, nowMs) : 0;
+                int blockTotal = blocked
+                    ? PierceBlock(ctx.WeaponTrait, PlantedBlockPermille(t.Combatant.ShieldTrait, BlockTotalPermille(t, nowMs),
+                        casterId, anchor, t.Position, t.Forward))
+                    : 0;
                 HitReport r = t.Combatant.ReceiveHostile(ctx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal),
                     invulnerable);
                 bool hit = r.Outcome == HitOutcome.Hit;
@@ -3559,10 +3703,8 @@ namespace Cosmimera.Combat
                         AddStance(t, casterId, r.PreBlockDamage, nowMs);
                     }
 
-                    if (perfectBlock)
-                    {
-                        Reflect(casterId, t.Id, slot, ctx, math.max(0, blockTotal - 1000) / 10, nowMs);
-                    }
+                    Reflect(casterId, t.Id, slot, ctx,
+                        BlockReturnPercent(t.Combatant.ShieldTrait, perfectBlock, volume.IsProjectile, blockTotal), nowMs);
                 }
                 if (r.Fainted)
                 {
@@ -3592,13 +3734,25 @@ namespace Cosmimera.Combat
 
                 if (hit && r.Damage > 0 && !r.Fainted)
                 {
-                    AddStagger(t, casterId, r.Damage, nowMs);
+                    AddStagger(t, casterId, WeaponStaggerDamage(ctx.WeaponTrait, r.Damage), nowMs);
                     if (r.AilmentResult.StaggerDamage > 0)
                     {
                         AddStagger(t, casterId, r.AilmentResult.StaggerDamage, nowMs);
                     }
 
-                    Knockback(t, anchor, forward, r.Damage, nowMs);
+                    if (ctx.WeaponTrait == WeaponTrait.Pull)
+                    {
+                        PullTowardCaster(t, casterId);
+                    }
+                    else
+                    {
+                        Knockback(t, anchor, forward, r.Damage, nowMs);
+                    }
+
+                    if (ctx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
+                    {
+                        TryBleed(t, r.Damage, nowMs);
+                    }
                     if (r.AilmentResult.SpreadTriggered)
                     {
                         SpreadAilments(t, casterId, ctx, nowMs);
@@ -3610,7 +3764,7 @@ namespace Cosmimera.Combat
             if (!casterIsAlly && (_activeTrainer >= 0 || !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM)) &&
                 PlayerTargetable() && MoveGeometry.Overlaps(volume, _planet, anchor, forward, _playerCenter, PlayerBodyRadiusM))
             {
-                HitPlayer(casterId, slot, ctx, nowMs);
+                HitPlayer(casterId, slot, ctx, volume, anchor, nowMs);
             }
 
             ResolveObjects(casterId, ctx, volume, anchor, forward, nowMs);
@@ -3618,11 +3772,11 @@ namespace Cosmimera.Combat
 
         // Player defence (Q-C35, Q-C75): evasion 0 and resist 0; the attack/defence ratio uses the level-based defence
         // plus armor given to AttachPlayer. Timed effects are not applied (the character has no EffectBook).
-        private void HitPlayer(int casterId, int slot, in CastContext ctx, long nowMs)
+        private void HitPlayer(int casterId, int slot, in CastContext ctx, in HitVolume volume, float3 anchor, long nowMs)
         {
             if (_playerMasterMode)
             {
-                HitPlayerMaster(casterId, slot, ctx, nowMs);
+                HitPlayerMaster(casterId, slot, ctx, volume, anchor, nowMs);
                 return;
             }
 

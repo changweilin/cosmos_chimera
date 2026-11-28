@@ -992,6 +992,7 @@ namespace Cosmimera.Bootstrap.Demo
             _setup.Owned = new List<OwnedCreature>(save.Owned);
             _playerEquipment = EquipmentRules.Collect(0, _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog,
                 EquipmentRules.PlayerGrips, _balance.Grips);
+            _playerWeaponTypeParam = MainHandWeaponTypeParam(_setup.Equipment);
 
             for (int i = 0; i < _partyUnits.Count; i++)
             {

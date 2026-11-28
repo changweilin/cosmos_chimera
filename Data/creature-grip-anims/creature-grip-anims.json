@@ -734,13 +734,16 @@
         "twinblade_staff",
         "spear_halberd",
         "greatsword",
-        "greataxe_hammer"
+        "greataxe_hammer",
+        "scythe",
+        "war_banner"
       ],
       "ranged": [
         "repeater_bow",
         "longbow",
         "magic_staff",
-        "heavy_crossbow_cannon"
+        "heavy_crossbow_cannon",
+        "harpoon_gun"
       ]
     }
   },
@@ -1636,13 +1639,18 @@
         "fist_katar",
         "sword_1h",
         "axe_1h",
-        "mace_1h"
+        "mace_1h",
+        "flail",
+        "sickle_chain"
       ],
       "ranged": [
         "thrown_shuriken",
         "hand_crossbow",
         "wand_gun",
-        "javelin"
+        "javelin",
+        "boomerang_chakram",
+        "sling",
+        "blowgun"
       ]
     }
   },
@@ -2380,13 +2388,18 @@
         "fist_katar",
         "sword_1h",
         "axe_1h",
-        "mace_1h"
+        "mace_1h",
+        "flail",
+        "sickle_chain"
       ],
       "ranged": [
         "thrown_shuriken",
         "hand_crossbow",
         "wand_gun",
-        "javelin"
+        "javelin",
+        "boomerang_chakram",
+        "sling",
+        "blowgun"
       ],
       "offhand": [
         "round_shield",

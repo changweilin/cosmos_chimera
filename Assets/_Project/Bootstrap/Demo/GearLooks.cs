@@ -8,7 +8,7 @@ using Unity.Mathematics;
 
 namespace Cosmimera.Bootstrap.Demo
 {
-    /// <summary>What a gear item is (器物類別): the 17 weapon types of crafting.md, shields, garments and ornaments.</summary>
+    /// <summary>What a gear item is (器物類別): the 25 weapon types of crafting.md, shields, garments and ornaments.</summary>
     /// <remarks>REQ: docs/design/gear-looks.md#部件槽. Pre: none. Post: stable values (they seed the look stream); append only. Side effects: none.</remarks>
     public enum GearKind
     {
@@ -35,6 +35,19 @@ namespace Cosmimera.Bootstrap.Demo
         Accessory = 20,
         Gloves = 21,
         FistKatar = 22,
+        Flail = 23,
+        Sickle = 24,
+        Scythe = 25,
+        Boomerang = 26,
+        Sling = 27,
+        Blowgun = 28,
+        HarpoonGun = 29,
+        WarBanner = 30,
+        // REQ: crafting.md#製造擴充 (Q-A41) — special shields; the grimoire is a book held in the shield slot.
+        SpikedShield = 31,
+        MirrorShield = 32,
+        Pavise = 33,
+        Grimoire = 34,
     }
 
     /// <summary>Part layout shared by placeholder meshes and the hand-made part library.</summary>
@@ -198,7 +211,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         /// <summary>Bumped whenever the same inputs would sample a different look (invalidates the snapshot).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 4;
 
         /// <summary>Base shapes per part slot; the part library may ship 3–6, placeholders use this many.</summary>
         /// <remarks>
@@ -234,22 +247,34 @@ namespace Cosmimera.Bootstrap.Demo
                 case GearKind.Spear:
                 case GearKind.Greatsword:
                 case GearKind.FistKatar:
+                case GearKind.Sickle:
+                case GearKind.Scythe:
                     return GearFamily.Blade;
                 case GearKind.Mace:
                 case GearKind.GreataxeHammer:
+                case GearKind.Flail:
+                case GearKind.WarBanner:
                     return GearFamily.Blunt;
                 case GearKind.HandCrossbow:
                 case GearKind.RepeaterBow:
                 case GearKind.Longbow:
                 case GearKind.HeavyCrossbow:
+                case GearKind.Blowgun:
+                case GearKind.HarpoonGun:
                     return GearFamily.Bow;
                 case GearKind.Wand:
                 case GearKind.MagicStaff:
                     return GearFamily.Focus;
                 case GearKind.ThrowingBlade:
                 case GearKind.Javelin:
+                case GearKind.Boomerang:
+                case GearKind.Sling:
                     return GearFamily.Thrown;
                 case GearKind.Shield:
+                case GearKind.SpikedShield:
+                case GearKind.MirrorShield:
+                case GearKind.Pavise:
+                case GearKind.Grimoire:
                     return GearFamily.Shield;
                 case GearKind.Upper:
                 case GearKind.Lower:
@@ -301,14 +326,15 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>REQ: gear-looks.md#外觀與數值. Pre: defined enums. Post: Weight, AgeMean and DamageMean are 0. Side effects: none.</remarks>
         public static ArchMix Crafted(ArchRegion region, ArchEra era) => new ArchMix(region, era, 0f, 0f, 0f);
 
-        // Indexed by WeaponType: crafting.md#武器數值模型 and gear-looks.md#部件槽 list the same seventeen types.
+        // Indexed by WeaponType: crafting.md#武器數值模型 and gear-looks.md#部件槽 list the same twenty-five types.
         private static readonly GearKind[] WeaponKinds =
         {
             GearKind.Dagger, GearKind.Sword, GearKind.Axe, GearKind.Mace,
             GearKind.Twinblade, GearKind.Spear, GearKind.Greatsword, GearKind.GreataxeHammer,
             GearKind.ThrowingBlade, GearKind.HandCrossbow, GearKind.Wand, GearKind.Javelin,
             GearKind.RepeaterBow, GearKind.Longbow, GearKind.MagicStaff, GearKind.HeavyCrossbow,
-            GearKind.FistKatar,
+            GearKind.FistKatar, GearKind.Flail, GearKind.Sickle, GearKind.Scythe,
+            GearKind.Boomerang, GearKind.Sling, GearKind.Blowgun, GearKind.HarpoonGun, GearKind.WarBanner,
         };
 
         /// <summary>Gear kind an equipment item is drawn as.</summary>
@@ -316,7 +342,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// REQ: gear-looks.md#範圍.
         /// Pre: spec non-null; spec.WeaponType defined when spec.HasWeaponType.
         /// Post: the named weapon type's kind; a weapon without one draws as Sword (one-handed) or Greatsword (two-handed);
-        ///       Shield, Head, Upper, Hands, Lower and Accessory map to their matching gear kind. Side effects: none.
+        ///       a shield draws as its named shield type (spiked, mirror, pavise, grimoire) or Shield; Head, Upper, Hands,
+        ///       Lower and Accessory map to their matching gear kind. Side effects: none.
         /// </remarks>
         public static GearKind KindFor(EquipmentSpec spec)
         {
@@ -328,7 +355,15 @@ namespace Cosmimera.Bootstrap.Demo
                     if (!spec.HasWeaponType) return spec.Kind == EquipmentKind.TwoHanded ? GearKind.Greatsword : GearKind.Sword;
                     Contract.Requires(Enum.IsDefined(typeof(WeaponType), spec.WeaponType), "weapon type defined");
                     return WeaponKinds[(int)spec.WeaponType];
-                case EquipmentKind.Shield: return GearKind.Shield;
+                case EquipmentKind.Shield:
+                    if (!spec.HasShieldType) return GearKind.Shield;
+                    switch (spec.ShieldType)
+                    {
+                        case ShieldType.Spiked: return GearKind.SpikedShield;
+                        case ShieldType.Mirror: return GearKind.MirrorShield;
+                        case ShieldType.Pavise: return GearKind.Pavise;
+                        default: return GearKind.Grimoire;
+                    }
                 case EquipmentKind.Head: return GearKind.Headwear;
                 case EquipmentKind.Upper: return GearKind.Upper;
                 case EquipmentKind.Hands: return GearKind.Gloves;

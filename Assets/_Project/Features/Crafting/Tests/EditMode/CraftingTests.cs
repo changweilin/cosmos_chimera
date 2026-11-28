@@ -455,5 +455,56 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(fistShield.PrimaryAnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
             Assert.That(fistShield.CanAttackWhileBlocking, Is.False);
         }
+
+        // REQ: crafting.md#製造擴充, combat.md#格擋 (Q-A41).
+        [TestCase("craft_spiked_shield", ShieldType.Spiked, ShieldTrait.Thorns)]
+        [TestCase("craft_mirror_shield", ShieldType.Mirror, ShieldTrait.Mirror)]
+        [TestCase("craft_pavise", ShieldType.Pavise, ShieldTrait.Planted)]
+        [TestCase("craft_grimoire", ShieldType.Grimoire, ShieldTrait.None)]
+        public void Special_shields_carry_their_block_mechanic_into_the_loadout(string id, ShieldType type, ShieldTrait trait)
+        {
+            Assert.That(_catalog.TryGetItem(id, out CraftItem item), Is.True);
+            Assert.That(item.Equipment.Kind, Is.EqualTo(EquipmentKind.Shield));
+            Assert.That(item.Equipment.HasShieldType, Is.True);
+            Assert.That(item.Equipment.ShieldType, Is.EqualTo(type));
+            Assert.That(CraftingExpansionRules.ShieldTraitFor(type), Is.EqualTo(trait));
+            WeaponLoadout held = EquipmentRules.Collect(0, new[] { new EquippedItem(0, "off_hand", id) }, _catalog,
+                EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(held.HasShield, Is.True);
+            Assert.That(held.ShieldTrait, Is.EqualTo(trait));
+        }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — the held hand carries the weapon type's mechanic into combat.
+        [TestCase("craft_sickle_chain", "main_hand", WeaponTrait.Bleed)]
+        [TestCase("craft_scythe", "main_hand", WeaponTrait.Bleed)]
+        [TestCase("craft_blowgun", "main_hand", WeaponTrait.AilmentBoost)]
+        [TestCase("craft_war_banner", "main_hand", WeaponTrait.BuffBoost)]
+        [TestCase("craft_flail", "main_hand", WeaponTrait.BlockPierce)]
+        [TestCase("craft_sling", "main_hand", WeaponTrait.StaggerBoost)]
+        [TestCase("craft_harpoon_gun", "main_hand", WeaponTrait.Pull)]
+        [TestCase("craft_boomerang", "main_hand", WeaponTrait.None)]
+        [TestCase("craft_iron_blade", "main_hand", WeaponTrait.None)]
+        public void Unconventional_weapons_carry_their_mechanic_into_the_loadout(string id, string slot, WeaponTrait trait)
+        {
+            Assert.That(_catalog.TryGetItem(id, out CraftItem item), Is.True);
+            Assert.That(item.Equipment.Weapon.Trait, Is.EqualTo(trait));
+            WeaponLoadout held = EquipmentRules.Collect(0, new[] { new EquippedItem(0, slot, id) }, _catalog,
+                EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(held.HandCount, Is.EqualTo(1));
+            Assert.That(held.First.Trait, Is.EqualTo(trait));
+        }
+
+        [Test]
+        public void Shield_type_is_only_valid_on_a_shield_and_must_be_known()
+        {
+            Assert.Throws<ContractException>(() => CraftingExpansionRules.ShieldTraitFor((ShieldType)99));
+            foreach ((string id, string type) in new[] { ("craft_iron_helm", "spiked"), ("craft_pavise", "kite") })
+            {
+                JArray items = JArray.Parse(Data("craft-items"));
+                foreach (JToken row in items)
+                    if ((string)row["id"] == id) row["equipment"]["shield_type"] = type;
+                Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")), id);
+            }
+        }
     }
 }

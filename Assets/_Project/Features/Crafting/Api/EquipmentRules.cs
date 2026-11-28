@@ -129,6 +129,7 @@ namespace Cosmimera.Crafting
         private static WeaponLoadout BuildWeapons(EquipmentSpec main, EquipmentSpec off, GripTuning tuning)
         {
             bool shield = off != null && off.Kind == EquipmentKind.Shield;
+            ShieldTrait trait = shield && off.HasShieldType ? CraftingExpansionRules.ShieldTraitFor(off.ShieldType) : ShieldTrait.None;
             bool mainWeapon = main != null && main.IsWeapon, offWeapon = off != null && off.IsWeapon;
             if (mainWeapon && offWeapon)
                 return new WeaponLoadout(2, main.Weapon, off.Weapon, 0, tuning.DualWieldSpeedPercent, false);
@@ -137,9 +138,9 @@ namespace Cosmimera.Crafting
                 EquipmentSpec hand = mainWeapon ? main : off;
                 int power = hand.Kind == EquipmentKind.TwoHanded ? tuning.TwoHandedDamagePercent : 0;
                 bool canGuardAttack = CraftingExpansionRules.SupportsGuardAttack(shield, main, off);
-                return new WeaponLoadout(1, hand.Weapon, default, power, 0, shield, canGuardAttack);
+                return new WeaponLoadout(1, hand.Weapon, default, power, 0, shield, canGuardAttack, trait);
             }
-            return new WeaponLoadout(0, default, default, 0, 0, shield);
+            return new WeaponLoadout(0, default, default, 0, 0, shield, false, trait);
         }
 
         private static bool Allowed(GripMode[] required, IReadOnlyCollection<GripMode> grips)

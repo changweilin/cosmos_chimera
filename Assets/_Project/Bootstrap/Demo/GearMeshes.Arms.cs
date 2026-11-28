@@ -26,26 +26,69 @@ namespace Cosmimera.Bootstrap.Demo
             EraFlourish(g, new float3(0f, grip + 0.024f, 0f), bladeW * 0.45f, 0.02f);
         }
 
-        // Katar / fist-blade: compact wrist-frame bars flanking a central grip, knuckle guard, and short thrusting blade.
+        // Katar / fist-blade, modelled in the glove frame (wrist at the origin, +Y along the fingers, palm across X) because
+        // the fist closes on bars across the palm and the blade punches straight out of the knuckles; a sword-frame grip
+        // along +Y made it read as a short dagger. Slots: blade, knuckle guard, cross grip, rail-end caps (柄頭), blade face.
         private static void BuildFistKatar(Kit g)
         {
             GearLookSpec s = g.Spec;
-            const float gripTop = 0.09f;
-            float sideX = 0.042f * s.Width;
-            Grip(g, g.V(2), 0f, gripTop, 0.015f);
-            Pommel(g, g.V(3), new float3(0f, -0.022f, 0f), 0.022f);
+            const float railBack = -0.09f, gripY = 0.055f, knuckle = 0.1f;
+            float sideX = 0.05f * s.Width; // clears a closed adult fist
             for (int side = -1; side <= 1; side += 2)
             {
-                g.Bar(new float3(side * sideX, -0.01f, 0f), new float3(side * sideX, gripTop + 0.025f, 0f),
-                    0.007f, 0.004f, Front, g.Pal.Metal);
+                g.Bar(new float3(side * sideX, railBack, 0f), new float3(side * sideX, knuckle, 0f),
+                    0.011f, 0.004f, new float3(side, 0f, 0f), g.Pal.Metal);
+                Pommel(g, g.V(3), new float3(side * sideX, railBack, 0f), 0.013f);
             }
 
-            float guardW = math.max(0.085f, sideX * 2.2f);
-            Guard(g, g.V(1), gripTop + 0.02f, guardW);
-            float bladeLen = math.max(0.14f, g.Len - gripTop - 0.035f);
-            float bladeW = 0.04f * s.Width;
-            BladeAlong(g, new float3(0f, gripTop + 0.035f, 0f), Up, bladeLen, bladeW, g.V(0), s.Curvature * 0.25f, g.V(4));
-            EraFlourish(g, new float3(0f, gripTop + 0.028f, 0f), bladeW * 0.4f, 0.018f);
+            GripAcross(g, g.V(2), gripY, sideX, 0.012f);
+            Guard(g, g.V(1), knuckle, sideX * 2.4f);
+            float bladeW = 0.038f * s.Width;
+            float bladeLen = math.max(0.12f, g.Len - knuckle - 0.015f);
+            BladeAlong(g, new float3(0f, knuckle + 0.015f, 0f), Up, bladeLen, bladeW, g.V(0), s.Curvature * 0.25f, g.V(4));
+            EraFlourish(g, new float3(0f, knuckle + 0.008f, 0f), bladeW * 0.4f, 0.018f);
+        }
+
+        // REQ: gear-looks.md#部件槽 (握柄) — the katar's grip spans its two rails across the palm.
+        private static void GripAcross(Kit g, int variant, float y, float halfSpan, float r)
+        {
+            Color wrap = Color.Lerp(g.Pal.Wrap, g.Pal.Edge, g.Spec.Age * 0.35f);
+            var a = new float3(-halfSpan, y, 0f);
+            var b = new float3(halfSpan, y, 0f);
+            var dy = new float3(0f, r * 1.6f, 0f);
+            switch (variant)
+            {
+                case 0: // single wrapped bar
+                    g.Tube(a, b, r, r, g.Sides, wrap);
+                    break;
+                case 1: // paired bars, the classic katar
+                    g.Tube(a - dy, b - dy, r * 0.8f, r * 0.8f, g.Sides, wrap);
+                    g.Tube(a + dy, b + dy, r * 0.8f, r * 0.8f, g.Sides, wrap);
+                    break;
+                case 2: // turned bar swelling under the fingers
+                    g.Tube(a, new float3(0f, y, 0f), r * 0.8f, r * 1.3f, g.Sides, g.Pal.Second);
+                    g.Tube(new float3(0f, y, 0f), b, r * 1.3f, r * 0.8f, g.Sides, g.Pal.Second);
+                    break;
+                case 3: // bar with metal ferrules where it meets the rails
+                    g.Tube(a, b, r, r, g.Sides, wrap);
+                    for (int side = -1; side <= 1; side += 2)
+                        g.Tube(new float3(side * halfSpan * 0.7f, y, 0f), new float3(side * halfSpan * 0.95f, y, 0f), r * 1.25f, r * 1.25f, g.Sides, g.Pal.Metal);
+                    break;
+                case 4: // three thin bars
+                    for (int k = -1; k <= 1; k++)
+                        g.Tube(a + dy * k * 1.2f, b + dy * k * 1.2f, r * 0.55f, r * 0.55f, g.Sides, k == 0 ? g.Pal.Metal : wrap);
+                    break;
+                default: // fine wire binding
+                    g.Tube(a, b, r, r, g.Sides, g.Pal.Second);
+                    for (int k = 0; k < 7; k++)
+                    {
+                        float x = math.lerp(-halfSpan, halfSpan, (k + 0.5f) / 7f);
+                        g.Tube(new float3(x - 0.0025f, y, 0f), new float3(x + 0.0025f, y, 0f), r * 1.1f, r * 1.1f, 6, g.Pal.Edge);
+                    }
+                    break;
+            }
+
+            if (g.Era == ArchEra.Primal) g.Bar(a + dy, b - dy, r * 0.3f, r * 0.15f, Front, g.Pal.Wrap);
         }
 
         private static void BuildTwinblade(Kit g)

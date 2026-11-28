@@ -1216,6 +1216,7 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureCrafting();
             _playerEquipment = EquipmentRules.Collect(0, setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog,
                 EquipmentRules.PlayerGrips, balance.Grips);
+            _playerWeaponTypeParam = MainHandWeaponTypeParam(setup.Equipment);
             _vitals = new PlayerVitals(EquipmentRules.ApplyPlayer(balance.Player, _playerEquipment));
             // REQ: combat.md#玩家角色的守 (Q-C75) — fixed at departure like the other equipment bonuses.
             int playerLevel = _progression.PlayerLevelOf(setup.PlayerExp);
@@ -1745,6 +1746,8 @@ namespace Cosmimera.Bootstrap.Demo
             _atmosphere.SetVisibilityRadius(_playerWeather.PlayerVisibilityRadiusM);
         }
 
+        private bool _playerRootedByShield;
+
         private void ApplyPlayerEnvironment()
         {
             if (_rig == null || _rig.Character == null) return;
@@ -1880,7 +1883,17 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_rig != null && _rig.Character != null) _encounter.SetPlayerForward((float3)_rig.Character.transform.forward);
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
+            // REQ: combat.md#格擋 (Q-A41) — a planted pavise roots the character until the guard drops.
+            bool rooted = _encounter.IsPlayerRooted;
+            if (rooted != _playerRootedByShield && _rig != null && _rig.Input != null && _rig.Character != null)
+            {
+                _playerRootedByShield = rooted;
+                if (rooted) _rig.Character.SetInput(Vector2.zero, _rig.CameraRig.Heading, false, false);
+                _rig.Input.SuppressCharacterInput = rooted;
+            }
+
             if (_encounter.PlayerMasterMode)
             {
                 if (_encounter.ActivePlayerMoveSetUnitId >= 0)
@@ -1900,6 +1913,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _characterAnimDriver.SetCombatState(_encounter.PlayerMasterMode, _encounter.IsPlayerBlocking,
                     _vitals.IsRolling(_nowMs), false, _encounter.IsPlayerGuardBroken(_nowMs));
                 _characterAnimDriver.SetWeaponAnimGroup((int)_encounter.PlayerWeaponAnimGroup);
+                _characterAnimDriver.SetWeaponType(_playerWeaponTypeParam);
             }
             DrawStrikes(_rig.Config.ToDirection(player));
             DrawFires(player);

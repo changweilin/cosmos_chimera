@@ -164,8 +164,10 @@ namespace Cosmimera.Combat
     /// <remarks>Pre: obtained from AilmentBook.Step. Post: immutable. Side effects: none.</remarks>
     public readonly struct AilmentStepResult
     {
-        internal AilmentStepResult(int toxinDamage, int burnDamage, int shockDamage, bool shockPulse, bool shockChainExpanded)
+        internal AilmentStepResult(int toxinDamage, int burnDamage, int shockDamage, bool shockPulse, bool shockChainExpanded,
+            int bleedDamage = 0)
         {
+            BleedDamage = bleedDamage;
             ToxinDamage = toxinDamage;
             BurnDamage = burnDamage;
             ShockDamage = shockDamage;
@@ -188,8 +190,11 @@ namespace Cosmimera.Combat
         /// <summary>True when Soaked was active during the Shock pulse (7 m chain radius).</summary>
         public bool ShockChainExpanded { get; }
 
+        /// <summary>Weapon bleed damage this tick (not an elemental ailment; Q-A42).</summary>
+        public int BleedDamage { get; }
+
         /// <summary>Total DoT damage this tick.</summary>
-        public int TotalDamage => ToxinDamage + BurnDamage + ShockDamage;
+        public int TotalDamage => ToxinDamage + BurnDamage + ShockDamage + BleedDamage;
     }
 
     /// <summary>
@@ -216,6 +221,10 @@ namespace Cosmimera.Combat
         private long _nextShockTickMs;
         private long _watermarkMs;
         private float _sunderMoveAccumM;
+        private int _bleedStacks;
+        private int _bleedPerTick;
+        private long _bleedUntilMs;
+        private long _nextBleedTickMs;
 
         // Frozen caster stats for DoTs (Burn, Shock, Sunder).
         private int _burnMastery = 100;
@@ -293,6 +302,49 @@ namespace Cosmimera.Combat
             _nextShockTickMs = 0;
             _watermarkMs = 0;
             _sunderMoveAccumM = 0f;
+            _bleedStacks = 0;
+            _bleedPerTick = 0;
+            _bleedUntilMs = 0;
+            _nextBleedTickMs = 0;
+        }
+
+        /// <summary>Bleed stacks currently running (sickle / scythe, Q-A42).</summary>
+        /// <remarks>Pre: none. Post: >= 0; 0 once the bleed has run out (after the next Step past its end). Side effects: none.</remarks>
+        public int BleedStacks => _bleedStacks;
+
+        /// <summary>Adds one bleed stack worth <paramref name="perTickDamage"/> per second and restarts the bleed timer.</summary>
+        /// <remarks>
+        /// REQ: crafting.md#武器數值模型 (Q-A42) — stacks add up; every stack ends together <paramref name="durationMs"/> after
+        /// the latest one; at <paramref name="maxStacks"/> a new hit only restarts the timer. Not elemental: no resist, no DR.
+        /// Pre: perTickDamage >= 1; durationMs >= AilmentTuning.TickStepMs; maxStacks >= 1; nowMs >= watermark.
+        /// Post: BleedStacks = min(previous + 1, maxStacks); bleed runs until nowMs + durationMs.
+        /// Side effects: mutates the bleed stack, damage and tick cursor.
+        /// </remarks>
+        public void AddBleed(int perTickDamage, int durationMs, int maxStacks, long nowMs)
+        {
+            Contract.Requires(perTickDamage >= 1, "perTickDamage must be >= 1");
+            Contract.Requires(durationMs >= AilmentTuning.TickStepMs, "durationMs must cover at least one tick");
+            Contract.Requires(maxStacks >= 1, "maxStacks must be >= 1");
+            Contract.Requires(nowMs >= _watermarkMs, "nowMs must not move backwards");
+            _watermarkMs = nowMs;
+            if (_bleedStacks > 0 && nowMs >= _bleedUntilMs)
+            {
+                _bleedStacks = 0;
+                _bleedPerTick = 0;
+            }
+
+            if (_bleedStacks == 0)
+            {
+                _nextBleedTickMs = nowMs + AilmentTuning.TickStepMs;
+            }
+
+            if (_bleedStacks < maxStacks)
+            {
+                _bleedStacks++;
+                _bleedPerTick = (int)Math.Min(int.MaxValue, (long)_bleedPerTick + perTickDamage);
+            }
+
+            _bleedUntilMs = nowMs + durationMs;
         }
 
         /// <summary>Applies buildup for <paramref name="ailment"/> and resolves threshold triggers and reactions.</summary>
@@ -639,7 +691,24 @@ namespace Cosmimera.Combat
                 }
             }
 
-            return new AilmentStepResult(toxinDmg, burnDmg, shockDmg, shockPulse, shockChainExpanded);
+            int bleedDmg = 0;
+            if (_bleedStacks > 0)
+            {
+                while (_nextBleedTickMs <= nowMs && _nextBleedTickMs <= _bleedUntilMs)
+                {
+                    bleedDmg += _bleedPerTick;
+                    _nextBleedTickMs += AilmentTuning.TickStepMs;
+                }
+
+                if (nowMs >= _bleedUntilMs)
+                {
+                    _bleedStacks = 0;
+                    _bleedPerTick = 0;
+                    _nextBleedTickMs = 0;
+                }
+            }
+
+            return new AilmentStepResult(toxinDmg, burnDmg, shockDmg, shockPulse, shockChainExpanded, bleedDmg);
         }
 
         /// <summary>Adds active ailment stat modifiers into <paramref name="totals"/>.</summary>

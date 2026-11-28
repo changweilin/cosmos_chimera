@@ -112,9 +112,10 @@ namespace Cosmimera.Combat
     public readonly struct HitVolume
     {
         internal HitVolume(HitVolumeKind kind, HitVolumeAnchor anchor, int reachMm, int widthMm, int halfAngleDeg10,
-            int halfHeightMm, int castDistanceMm, int dashDistanceMm)
+            int halfHeightMm, int castDistanceMm, int dashDistanceMm, bool isProjectile = false)
         {
             Kind = kind;
+            IsProjectile = isProjectile;
             Anchor = anchor;
             ReachMm = reachMm;
             WidthMm = widthMm;
@@ -158,6 +159,10 @@ namespace Cosmimera.Combat
         /// (derived-stats.md: displacement is separate from the hit volume). Side effects: none.
         /// </remarks>
         public int DashDistanceMm { get; }
+
+        /// <summary>Whether the move travels as a projectile (line without dash, or arc), which a mirror shield returns.</summary>
+        /// <remarks>REQ: combat.md#格擋 (投射物 = line／arc). Pre: none. Post: false for every other shape. Side effects: none.</remarks>
+        public bool IsProjectile { get; }
     }
 
     /// <summary>
@@ -234,7 +239,7 @@ namespace Cosmimera.Combat
                         Lateral(defaults.FrontWidthMm, melee, linear), 0, halfHeight, 0, 0);
                 case MoveShape.Line:
                     return new HitVolume(HitVolumeKind.Rect, HitVolumeAnchor.Caster, reach,
-                        Lateral(defaults.LineWidthMm, melee, linear), 0, halfHeight, 0, 0);
+                        Lateral(defaults.LineWidthMm, melee, linear), 0, halfHeight, 0, 0, true);
                 case MoveShape.Sweep:
                     return new HitVolume(HitVolumeKind.Sector, HitVolumeAnchor.Caster, reach, 0,
                         defaults.SweepAngleDeg * 5, halfHeight, 0, 0);
@@ -254,7 +259,7 @@ namespace Cosmimera.Combat
                         stats.RangedDistanceMm(castBase, str), 0);
                 case MoveShape.Arc:
                     return new HitVolume(HitVolumeKind.Circle, HitVolumeAnchor.AimPoint,
-                        Lateral(defaults.ArcLandingRadiusMm, melee, linear), 0, 0, halfHeight, reach, 0);
+                        Lateral(defaults.ArcLandingRadiusMm, melee, linear), 0, 0, halfHeight, reach, 0, true);
                 case MoveShape.Field:
                     return new HitVolume(HitVolumeKind.Circle, HitVolumeAnchor.AimPoint,
                         Lateral(defaults.FieldRadiusMm, melee, linear), 0, 0, halfHeight, reach, 0);

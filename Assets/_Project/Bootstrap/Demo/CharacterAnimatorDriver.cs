@@ -20,6 +20,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int StaggeredHash = Animator.StringToHash("IsStaggered");
         private static readonly int GuardBrokenHash = Animator.StringToHash("IsGuardBroken");
         private static readonly int WeaponAnimGroupHash = Animator.StringToHash("WeaponAnimGroup");
+        private static readonly int WeaponTypeHash = Animator.StringToHash("WeaponType");
         private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
         private static readonly int BlockAttackTriggerHash = Animator.StringToHash("BlockAttack");
         private static readonly int SwitchTriggerHash = Animator.StringToHash("MoveSetSwitch");
@@ -37,6 +38,7 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _hasStaggered;
         private bool _hasGuardBroken;
         private bool _hasWeaponAnimGroup;
+        private bool _hasWeaponType;
         private bool _hasAttackTrigger;
         private bool _hasBlockAttackTrigger;
         private bool _hasSwitchTrigger;
@@ -65,6 +67,7 @@ namespace Cosmimera.Bootstrap.Demo
             _hasStaggered = false;
             _hasGuardBroken = false;
             _hasWeaponAnimGroup = false;
+            _hasWeaponType = false;
             _hasAttackTrigger = false;
             _hasBlockAttackTrigger = false;
             _hasSwitchTrigger = false;
@@ -84,6 +87,7 @@ namespace Cosmimera.Bootstrap.Demo
                 else if (hash == StaggeredHash) _hasStaggered = true;
                 else if (hash == GuardBrokenHash) _hasGuardBroken = true;
                 else if (hash == WeaponAnimGroupHash) _hasWeaponAnimGroup = true;
+                else if (hash == WeaponTypeHash) _hasWeaponType = true;
                 else if (hash == AttackTriggerHash) _hasAttackTrigger = true;
                 else if (hash == BlockAttackTriggerHash) _hasBlockAttackTrigger = true;
                 else if (hash == SwitchTriggerHash) _hasSwitchTrigger = true;
@@ -111,6 +115,14 @@ namespace Cosmimera.Bootstrap.Demo
         public void SetWeaponAnimGroup(int weaponAnimGroup)
         {
             if (_animator != null && _hasWeaponAnimGroup) _animator.SetInteger(WeaponAnimGroupHash, weaponAnimGroup);
+        }
+
+        /// <summary>Updates the held weapon type integer that selects weapon-type clips (character-anims.json, Q-A42).</summary>
+        /// <remarks>Pre: weaponType >= 0 (WeaponType + 1; 0 = unarmed or untyped). Post: optional WeaponType int synced.
+        /// Side effects: mutates Animator int.</remarks>
+        public void SetWeaponType(int weaponType)
+        {
+            if (_animator != null && _hasWeaponType) _animator.SetInteger(WeaponTypeHash, weaponType);
         }
 
         /// <summary>Fires the optional character attack trigger on player-cast moves.</summary>

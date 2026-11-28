@@ -195,6 +195,7 @@
           "properties": {
             "action_id": { "$ref": "common.schema.json#/$defs/id" },
             "weapon_anim_group": { "$ref": "common.schema.json#/$defs/id" },
+            "weapon_type": { "description": "Weapon-type clip inside its weapon_anim_group (Q-A42), played while that weapon type is held.", "$ref": "common.schema.json#/$defs/id" },
             "description": { "type": "string", "minLength": 1 },
             "category": {
               "enum": [

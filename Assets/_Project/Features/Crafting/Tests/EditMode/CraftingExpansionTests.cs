@@ -145,6 +145,33 @@ namespace Cosmimera.Crafting.Tests
             Assert.That((fist.Range, fist.IsTwoHanded, fist.PowerPermille, fist.SpeedPermille),
                 Is.EqualTo((WeaponRange.Melee, false, 780, 1260)));
 
+            // REQ: crafting.md#武器數值模型 — the added types reuse an existing row's range, hands, speed and animation group;
+            // a type with an extra mechanic pays with a lower base multiplier (Q-A42), the boomerang keeps the row's.
+            (WeaponType added, WeaponType row)[] reused =
+            {
+                (WeaponType.Flail, WeaponType.Mace), (WeaponType.SickleChain, WeaponType.HandAxe),
+                (WeaponType.Scythe, WeaponType.Greatsword), (WeaponType.WarBanner, WeaponType.SpearHalberd),
+                (WeaponType.BoomerangChakram, WeaponType.Javelin), (WeaponType.Sling, WeaponType.HandCrossbow),
+                (WeaponType.Blowgun, WeaponType.ThrowingBlade), (WeaponType.HarpoonGun, WeaponType.HeavyCrossbowCannon),
+            };
+            foreach ((WeaponType added, WeaponType row) in reused)
+            {
+                WeaponTypeSpec a = CraftingExpansionRules.GetWeaponTypeSpec(added), b = CraftingExpansionRules.GetWeaponTypeSpec(row);
+                Assert.That((a.Range, a.IsTwoHanded, a.SpeedPermille), Is.EqualTo((b.Range, b.IsTwoHanded, b.SpeedPermille)), added.ToString());
+                if (CraftingExpansionRules.WeaponTraitFor(added) == WeaponTrait.None)
+                    Assert.That(a.PowerPermille, Is.EqualTo(b.PowerPermille), added.ToString());
+                else
+                    Assert.That(a.PowerPermille, Is.LessThan(b.PowerPermille), added + " pays for its mechanic");
+            }
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Flail), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.SickleChain), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Scythe), Is.EqualTo(WeaponAnimGroup.Sword2H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.WarBanner), Is.EqualTo(WeaponAnimGroup.Spear2H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.BoomerangChakram), Is.EqualTo(WeaponAnimGroup.DaggerWand1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Sling), Is.EqualTo(WeaponAnimGroup.DaggerWand1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Blowgun), Is.EqualTo(WeaponAnimGroup.DaggerWand1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.HarpoonGun), Is.EqualTo(WeaponAnimGroup.BowShieldOffhand));
+
             Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.FistKatar), Is.EqualTo(WeaponAnimGroup.UnarmedFist));
             Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.SwordScimitar), Is.EqualTo(WeaponAnimGroup.Sword1H));
             Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.HandAxe), Is.EqualTo(WeaponAnimGroup.Axe1H));
@@ -232,6 +259,26 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(b.Count, Is.EqualTo(2));
             Assert.That(a[0].StatId, Is.EqualTo(b[0].StatId));
             Assert.That(a[0].BonusPercent, Is.EqualTo(b[0].BonusPercent));
+        }
+
+        [TestCase(WeaponType.SickleChain, WeaponTrait.Bleed)]
+        [TestCase(WeaponType.Scythe, WeaponTrait.Bleed)]
+        [TestCase(WeaponType.Blowgun, WeaponTrait.AilmentBoost)]
+        [TestCase(WeaponType.WarBanner, WeaponTrait.BuffBoost)]
+        [TestCase(WeaponType.Flail, WeaponTrait.BlockPierce)]
+        [TestCase(WeaponType.Sling, WeaponTrait.StaggerBoost)]
+        [TestCase(WeaponType.HarpoonGun, WeaponTrait.Pull)]
+        [TestCase(WeaponType.BoomerangChakram, WeaponTrait.None)]
+        [TestCase(WeaponType.SwordScimitar, WeaponTrait.None)]
+        public void Unconventional_weapons_bring_their_mechanic(WeaponType type, WeaponTrait trait)
+        {
+            Assert.That(CraftingExpansionRules.WeaponTraitFor(type), Is.EqualTo(trait));
+        }
+
+        [Test]
+        public void Weapon_trait_rejects_an_undefined_type()
+        {
+            Assert.Throws<Cosmimera.Core.Contracts.ContractException>(() => CraftingExpansionRules.WeaponTraitFor((WeaponType)99));
         }
     }
 }

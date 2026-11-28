@@ -1081,7 +1081,7 @@ namespace Cosmimera.Combat
             int reach = reachIsRange ? Capped(volume.ReachMm, percentSum, cap, config) : volume.ReachMm;
             int cast = Capped(volume.CastDistanceMm, percentSum, cap, config);
             return new HitVolume(volume.Kind, volume.Anchor, reach, volume.WidthMm, volume.HalfAngleDeciDeg,
-                volume.HalfHeightMm, cast, volume.DashDistanceMm);
+                volume.HalfHeightMm, cast, volume.DashDistanceMm, volume.IsProjectile);
         }
 
         /// <summary>HP restored by a heal of <paramref name="percent"/> % of max HP, rounded half up.</summary>

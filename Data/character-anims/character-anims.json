@@ -32,7 +32,8 @@
       "UseItem",
       "ThrowCapture",
       "WeaponAnimGroup",
-      "BlockAttack"
+      "BlockAttack",
+      "WeaponType"
     ],
     "equipment_slots": [
       "main_hand",
@@ -2438,6 +2439,84 @@
           }
         ],
         "motion_notes": "Unity Humanoid 30 fps（two_handed / staff_cannon_2h）：重弩重砲曲射砲擊；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_scythe_reap",
+        "weapon_anim_group": "sword_2h",
+        "weapon_type": "scythe",
+        "description": "大鐮橫向收割",
+        "category": "melee",
+        "weapon_distance": "melee",
+        "hand": "both",
+        "frames": 34,
+        "duration_ms": 1133,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor",
+          "Socket_HandL_Prop"
+        ],
+        "events": [
+          {
+            "name": "ev_hit",
+            "frame": 17,
+            "time_ms": 567
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（two_handed / sword_2h）：大鐮由後向前低位橫掃收割，刃口朝內拉回；取代大劍縱劈作為大鐮的近戰主招；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "sup_war_banner_plant",
+        "weapon_anim_group": "spear_2h",
+        "weapon_type": "war_banner",
+        "description": "軍旗立地鼓舞",
+        "category": "support",
+        "weapon_distance": "any",
+        "hand": "both",
+        "frames": 36,
+        "duration_ms": 1200,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor",
+          "Socket_HandL_Prop"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 20,
+            "time_ms": 667
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（two_handed / spear_2h）：雙手將旗桿頓地立旗、旗面展開；施放增益招時播放；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_harpoon_reel",
+        "weapon_anim_group": "bow_shield_offhand",
+        "weapon_type": "harpoon_gun",
+        "description": "魚叉槍收繩拉回",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "both",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor",
+          "Socket_HandL_Prop"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 10,
+            "time_ms": 333
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（two_handed / bow_shield_offhand）：肩扛魚叉槍命中後後仰收繩、把目標拉近；保留七槽裝備安全間距。"
       }
     ],
     "weapon_types": {
@@ -2445,13 +2524,16 @@
         "twinblade_staff",
         "spear_halberd",
         "greatsword",
-        "greataxe_hammer"
+        "greataxe_hammer",
+        "scythe",
+        "war_banner"
       ],
       "ranged": [
         "repeater_bow",
         "longbow",
         "magic_staff",
-        "heavy_crossbow_cannon"
+        "heavy_crossbow_cannon",
+        "harpoon_gun"
       ]
     },
     "weapon_anim_groups": [
@@ -2460,7 +2542,8 @@
         "shares_with_unarmed": false,
         "allows_guard_attack": false,
         "weapon_types": [
-          "greatsword"
+          "greatsword",
+          "scythe"
         ],
         "motion_notes": "大劍重型雙手揮砍與縱劈動作組。"
       },
@@ -2489,7 +2572,8 @@
         "weapon_types": [
           "twinblade_staff",
           "spear_halberd",
-          "javelin"
+          "javelin",
+          "war_banner"
         ],
         "motion_notes": "雙頭刃杖、長槍戟與標槍共用刺擊、橫掃與投擲動作組。"
       },
@@ -2500,7 +2584,8 @@
         "weapon_types": [
           "hand_crossbow",
           "repeater_bow",
-          "longbow"
+          "longbow",
+          "harpoon_gun"
         ],
         "motion_notes": "手弩、連弩與長弓共用舉弓瞄準與齊射動作組。"
       },
@@ -2548,7 +2633,8 @@
       "UseItem",
       "ThrowCapture",
       "WeaponAnimGroup",
-      "BlockAttack"
+      "BlockAttack",
+      "WeaponType"
     ],
     "equipment_slots": [
       "main_hand",
@@ -5136,6 +5222,151 @@
           }
         ],
         "motion_notes": "Unity Humanoid 30 fps（dual_wield / bow_shield_offhand）：弓／弩曲射齊發；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_sickle_chain_throw",
+        "weapon_anim_group": "axe_1h",
+        "weapon_type": "sickle_chain",
+        "description": "鎖鐮甩鏈擲出",
+        "category": "melee",
+        "weapon_distance": "melee",
+        "hand": "right",
+        "frames": 32,
+        "duration_ms": 1067,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor",
+          "Socket_HandL_Prop"
+        ],
+        "events": [
+          {
+            "name": "ev_hit",
+            "frame": 16,
+            "time_ms": 533
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（dual_wield / axe_1h）：右手持鐮、左手甩分銅鎖鏈繞圈後擲出再收回；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_boomerang_throw",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "boomerang_chakram",
+        "description": "回力鏢側身擲出",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 24,
+        "duration_ms": 800,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_release",
+            "frame": 10,
+            "time_ms": 333
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（dual_wield / dagger_wand_1h）：側身拉臂、水平旋轉擲出回力鏢／戰輪；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_boomerang_catch",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "boomerang_chakram",
+        "description": "回力鏢飛回接住",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 18,
+        "duration_ms": 600,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_end_lock",
+            "frame": 8,
+            "time_ms": 267
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（dual_wield / dagger_wand_1h）：抬手迎向飛回的回力鏢、接住後收回待機；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_sling_whirl",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "sling",
+        "description": "投石索頭上甩轉放出",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_release",
+            "frame": 22,
+            "time_ms": 733
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（dual_wield / dagger_wand_1h）：右手在頭頂甩轉投石索兩圈後鬆開一端放出彈丸；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "wpn_blowgun_idle",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "blowgun",
+        "description": "吹箭筒持筒待機",
+        "category": "stance",
+        "weapon_distance": "any",
+        "hand": "right",
+        "frames": 60,
+        "duration_ms": 2000,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [],
+        "motion_notes": "Unity Humanoid 30 fps（dual_wield / dagger_wand_1h）：吹箭筒斜持於胸前、吹口朝下；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_blowgun_shot",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "blowgun",
+        "description": "吹箭筒舉筒吹射",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 22,
+        "duration_ms": 733,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_release",
+            "frame": 14,
+            "time_ms": 467
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（dual_wield / dagger_wand_1h）：舉筒至嘴邊瞄準、短促吹氣射出吹箭；保留七槽裝備安全間距。"
       }
     ],
     "weapon_types": {
@@ -5144,13 +5375,18 @@
         "fist_katar",
         "sword_1h",
         "axe_1h",
-        "mace_1h"
+        "mace_1h",
+        "flail",
+        "sickle_chain"
       ],
       "ranged": [
         "thrown_shuriken",
         "hand_crossbow",
         "wand_gun",
-        "javelin"
+        "javelin",
+        "boomerang_chakram",
+        "sling",
+        "blowgun"
       ]
     },
     "weapon_anim_groups": [
@@ -5179,7 +5415,9 @@
         "allows_guard_attack": false,
         "weapon_types": [
           "axe_1h",
-          "mace_1h"
+          "mace_1h",
+          "flail",
+          "sickle_chain"
         ],
         "motion_notes": "單手斧與單手錘共用重揮與砸擊動作組。"
       },
@@ -5190,7 +5428,10 @@
         "weapon_types": [
           "dagger_claw",
           "thrown_shuriken",
-          "wand_gun"
+          "wand_gun",
+          "boomerang_chakram",
+          "sling",
+          "blowgun"
         ],
         "motion_notes": "短匕首、飛刃與手銃／短魔杖共用單手靈巧揮甩動作組。"
       },
@@ -5251,7 +5492,8 @@
       "UseItem",
       "ThrowCapture",
       "WeaponAnimGroup",
-      "BlockAttack"
+      "BlockAttack",
+      "WeaponType"
     ],
     "equipment_slots": [
       "main_hand",
@@ -7766,6 +8008,151 @@
           }
         ],
         "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / bow_shield_offhand）：弓／弩曲射齊發；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_sickle_chain_throw",
+        "weapon_anim_group": "axe_1h",
+        "weapon_type": "sickle_chain",
+        "description": "鎖鐮甩鏈擲出",
+        "category": "melee",
+        "weapon_distance": "melee",
+        "hand": "right",
+        "frames": 32,
+        "duration_ms": 1067,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor",
+          "Socket_HandL_Prop"
+        ],
+        "events": [
+          {
+            "name": "ev_hit",
+            "frame": 16,
+            "time_ms": 533
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / axe_1h）：右手持鐮、左手甩分銅鎖鏈繞圈後擲出再收回；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_boomerang_throw",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "boomerang_chakram",
+        "description": "回力鏢側身擲出",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 24,
+        "duration_ms": 800,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_release",
+            "frame": 10,
+            "time_ms": 333
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / dagger_wand_1h）：側身拉臂、水平旋轉擲出回力鏢／戰輪；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_boomerang_catch",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "boomerang_chakram",
+        "description": "回力鏢飛回接住",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 18,
+        "duration_ms": 600,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_end_lock",
+            "frame": 8,
+            "time_ms": 267
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / dagger_wand_1h）：抬手迎向飛回的回力鏢、接住後收回待機；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_sling_whirl",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "sling",
+        "description": "投石索頭上甩轉放出",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_release",
+            "frame": 22,
+            "time_ms": 733
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / dagger_wand_1h）：右手在頭頂甩轉投石索兩圈後鬆開一端放出彈丸；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "wpn_blowgun_idle",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "blowgun",
+        "description": "吹箭筒持筒待機",
+        "category": "stance",
+        "weapon_distance": "any",
+        "hand": "right",
+        "frames": 60,
+        "duration_ms": 2000,
+        "loop": true,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [],
+        "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / dagger_wand_1h）：吹箭筒斜持於胸前、吹口朝下；保留七槽裝備安全間距。"
+      },
+      {
+        "action_id": "atk_blowgun_shot",
+        "weapon_anim_group": "dagger_wand_1h",
+        "weapon_type": "blowgun",
+        "description": "吹箭筒舉筒吹射",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "right",
+        "frames": 22,
+        "duration_ms": 733,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_HandR_Prop",
+          "Socket_Hands_Armor"
+        ],
+        "events": [
+          {
+            "name": "ev_release",
+            "frame": 14,
+            "time_ms": 467
+          }
+        ],
+        "motion_notes": "Unity Humanoid 30 fps（one_hand_shield / dagger_wand_1h）：舉筒至嘴邊瞄準、短促吹氣射出吹箭；保留七槽裝備安全間距。"
       }
     ],
     "weapon_types": {
@@ -7774,13 +8161,18 @@
         "fist_katar",
         "sword_1h",
         "axe_1h",
-        "mace_1h"
+        "mace_1h",
+        "flail",
+        "sickle_chain"
       ],
       "ranged": [
         "thrown_shuriken",
         "hand_crossbow",
         "wand_gun",
-        "javelin"
+        "javelin",
+        "boomerang_chakram",
+        "sling",
+        "blowgun"
       ],
       "offhand": [
         "round_shield",
@@ -7817,7 +8209,9 @@
         "allows_guard_attack": false,
         "weapon_types": [
           "axe_1h",
-          "mace_1h"
+          "mace_1h",
+          "flail",
+          "sickle_chain"
         ],
         "motion_notes": "單手斧與單手錘共用重揮與砸擊動作組。"
       },
@@ -7828,7 +8222,10 @@
         "weapon_types": [
           "dagger_claw",
           "thrown_shuriken",
-          "wand_gun"
+          "wand_gun",
+          "boomerang_chakram",
+          "sling",
+          "blowgun"
         ],
         "motion_notes": "短匕首、飛刃與手銃／短魔杖共用單手靈巧揮甩動作組。"
       },

@@ -399,8 +399,12 @@ namespace Cosmimera.Combat
         internal CastContext(in CastMove move, int masteryPercent, long rangePercentSum, int cooldownMs, long castAtMs,
             int powerDeltaPercent = 0, int weaponPowerPermille = 1000, int accuracyDelta = 0, int critRatePermille = 0,
             int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne,
-            int damageScalePermille = 1000, bool isGuardAttack = false)
+            int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTrait weaponTrait = WeaponTrait.None,
+            int ailmentBuildupPermille = 1000, int buffBonusPercent = 0)
         {
+            WeaponTrait = weaponTrait;
+            AilmentBuildupOffsetPermille = ailmentBuildupPermille - 1000;
+            BuffBonusPercent = buffBonusPercent;
             Attack = attack;
             // Offset keeps default(CastContext) at the neutral 1.0 scale.
             AttackerLevelPpmOffset = attackerLevelPpm - LevelCurve.PpmOne;
@@ -457,6 +461,36 @@ namespace Cosmimera.Combat
         /// <summary>True when this cast was fired simultaneously while blocking with sword and shield.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool IsGuardAttack { get; }
+
+        /// <summary>Trait of the weapon hand used for this cast; None when unarmed or the hand did not match the move.</summary>
+        /// <remarks>Pre: none. Post: defined (None on default(CastContext)). Side effects: none.</remarks>
+        public WeaponTrait WeaponTrait { get; }
+
+        // Offset keeps default(CastContext) at the neutral 1000 (x1) buildup.
+        private int AilmentBuildupOffsetPermille { get; }
+
+        /// <summary>Scale on the ailment buildup this cast applies, permille (blowgun, Q-A42).</summary>
+        /// <remarks>Pre: none. Post: >= 1000. Side effects: none.</remarks>
+        public int AilmentBuildupPermille => 1000 + AilmentBuildupOffsetPermille;
+
+        /// <summary>Extra magnitude of the timed effects this cast gives the caster or allies, percent (war banner, Q-A42).</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int BuffBonusPercent { get; }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — the banner strengthens a buff, keeping its sign and type; magnitude rounds
+        // away from zero and stays inside the effect delta range.
+        internal static EffectSpec BoostBuff(in EffectSpec effect, int bonusPercent)
+        {
+            if (bonusPercent <= 0 || effect.Delta == 0 || effect.IsInstant || effect.Type == EffectType.ApplyAilment)
+            {
+                return effect;
+            }
+
+            int magnitude = System.Math.Min(100, (System.Math.Abs(effect.Delta) * (100 + bonusPercent) + 99) / 100);
+            int delta = effect.Delta < 0 ? -magnitude : magnitude;
+            return new EffectSpec(effect.Type, effect.AnyElement, effect.Element, delta, 0, effect.MaxStacks, effect.AnyAilment,
+                effect.Ailment, 0);
+        }
 
         internal static int ScaleDamage(int raw, int scalePermille)
         {
@@ -971,12 +1005,13 @@ namespace Cosmimera.Combat
         /// <summary>Starts casting <paramref name="move"/> in <paramref name="slot"/> using <paramref name="cooldownsOverride"/>.</summary>
         /// <remarks>
         /// Pre: cooldownsOverride non-null; damageScalePermille 1..1000; remaining preconditions match <see cref="BeginCast(int, in CastMove, long, in WeatherProfile, out CastContext)"/>.
-        /// Post: starts cooldown on cooldownsOverride instead of this.Cooldowns and freezes damageScalePermille/isGuardAttack into context.
+        /// Post: starts cooldown on cooldownsOverride instead of this.Cooldowns and freezes damageScalePermille/isGuardAttack into context;
+        ///       with weaponTraits, the matching hand's trait and its blowgun / banner numbers are frozen into context too.
         /// Side effects: mutates Book, Hp (trait heal) and cooldownsOverride.
         /// </remarks>
         internal CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather,
             MoveCooldowns cooldownsOverride, out CastContext context,
-            int damageScalePermille = 1000, bool isGuardAttack = false)
+            int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTraitTuning weaponTraits = null)
         {
             Contract.Requires(move.Id != null, "move must come from the CastMove constructor");
             Contract.Requires(cooldownsOverride != null, "cooldownsOverride must not be null");
@@ -1020,6 +1055,7 @@ namespace Cosmimera.Combat
             int weaponCritRate = 0;
             int weaponCritDmg = 0;
             int weaponCdPct = 0;
+            WeaponTrait trait = WeaponTrait.None;
             if (_weapons.HandCount > 0)
             {
                 // REQ: crafting.md#武器數值模型 — dual wield alternates hands per accepted cast; a mismatched hand
@@ -1039,6 +1075,7 @@ namespace Cosmimera.Combat
                     weaponCritRate = hand.Affixes.CritRateDelta;
                     weaponCritDmg = hand.Affixes.CritDamageDelta;
                     weaponCdPct = hand.Affixes.CdPercentDelta;
+                    trait = weaponTraits != null ? hand.Trait : WeaponTrait.None;
                 }
             }
 
@@ -1078,7 +1115,9 @@ namespace Cosmimera.Combat
                 weather.PowerDeltaPercent(move.Element), weaponPower,
                 ClampInt(accDelta, -1000, 1000),
                 critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level),
-                damageScalePermille, isGuardAttack);
+                damageScalePermille, isGuardAttack, trait,
+                trait == WeaponTrait.AilmentBoost ? 1000 + weaponTraits.AilmentBuildupBonusPercent * 10 : 1000,
+                trait == WeaponTrait.BuffBoost ? weaponTraits.BuffBonusPercent : 0);
 
             if (move.SelfEffects != null && move.SelfEffects.Count > 0)
             {
@@ -1102,7 +1141,8 @@ namespace Cosmimera.Combat
                     }
                     else
                     {
-                        Book.Apply(move.Id, i + 1, se, move.SelfEffectDurationMs, nowMs);
+                        Book.Apply(move.Id, i + 1, CastContext.BoostBuff(se, context.BuffBonusPercent), move.SelfEffectDurationMs,
+                            nowMs);
                     }
                 }
 
@@ -1270,6 +1310,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool HasShield => _weapons.HasShield;
 
+        /// <summary>Block mechanic of the held shield (combat.md#格擋).</summary>
+        /// <remarks>Pre: none. Post: None unless HasShield. Side effects: none.</remarks>
+        public ShieldTrait ShieldTrait => _weapons.ShieldTrait;
+
         /// <summary>Move speed (mm/s) at <paramref name="nowMs"/> after AGI and the active move_speed_mod_percent.</summary>
         /// <remarks>
         /// REQ: combat.md#效果疊加 — modifiers are summed first, then applied once with the [10%, 300%] clamp.
@@ -1428,7 +1472,7 @@ namespace Cosmimera.Combat
                 int ailmentResistDelta = (int)ClampLong(_totals.AilmentResistDelta(ailment), -100, 100);
                 ailmentResult = Ailments.ApplyBuildup(
                     ailment, move.Effect.Buildup, elemResist, ailmentResistDelta,
-                    blockPermille > 0, false, 1000, 1000,
+                    blockPermille > 0, false, cast.AilmentBuildupPermille, 1000,
                     cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
                 applied = ailmentResult.Triggered;
             }
@@ -1521,7 +1565,7 @@ namespace Cosmimera.Combat
             }
             else if (move.HasEffect)
             {
-                Book.Apply(move.Id, 0, move.Effect, move.EffectDurationMs, nowMs);
+                Book.Apply(move.Id, 0, CastContext.BoostBuff(move.Effect, cast.BuffBonusPercent), move.EffectDurationMs, nowMs);
                 applied = true;
             }
 

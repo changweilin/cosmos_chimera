@@ -80,6 +80,28 @@ def test_head_and_hands_equipment_items_validate(crafting):
     assert errors(crafting) == []
 
 
+def test_added_weapon_types_have_one_item_each(crafting):
+    rows = json.loads((crafting / "craft-items" / "craft-items.json").read_text(encoding="utf-8"))
+    types = {row["equipment"]["weapon"]["weapon_type"]: row["equipment"]["kind"]
+             for row in rows if "weapon" in (row.get("equipment") or {}) and "weapon_type" in row["equipment"]["weapon"]}
+    expected = {"flail": "one_handed", "sickle_chain": "one_handed", "scythe": "two_handed", "war_banner": "two_handed",
+                "boomerang_chakram": "one_handed", "sling": "one_handed", "blowgun": "one_handed", "harpoon_gun": "two_handed"}
+    assert {k: types.get(k) for k in expected} == expected
+
+
+def test_special_shields_have_one_item_each(crafting):
+    rows = json.loads((crafting / "craft-items" / "craft-items.json").read_text(encoding="utf-8"))
+    types = {row["equipment"]["shield_type"]: row["equipment"]["kind"]
+             for row in rows if "shield_type" in (row.get("equipment") or {})}
+    assert types == {"spiked": "shield", "mirror": "shield", "pavise": "shield", "grimoire": "shield"}
+
+
+def test_shield_type_only_on_a_shield(crafting):
+    mutate(crafting, "craft-items", lambda rows: next(r for r in rows if r["id"] == "craft_iron_helm")["equipment"]
+           .update(shield_type="spiked"))
+    assert any(f.code == "schema" for f in errors(crafting))
+
+
 def test_non_weapon_cannot_carry_weapon_profile(crafting):
     def change(rows):
         coat = next(row for row in rows if row["id"] == "craft_down_coat")

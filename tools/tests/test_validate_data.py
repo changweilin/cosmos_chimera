@@ -762,7 +762,7 @@ class CrossFileRules(unittest.TestCase):
         cr_anims = json.loads((REPO / "Data/creature-grip-anims/creature-grip-anims.json").read_text(encoding="utf-8"))
         self.assertEqual(3, len(chr_anims))
         union_ids = {c["action_id"] for entry in chr_anims for c in entry["clips"]}
-        self.assertEqual(142, len(union_ids))
+        self.assertEqual(151, len(union_ids))
         req_chr_clips = (
             "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
             "dive_idle", "dive_move", "fly_idle", "fly_move", "climb_idle", "climb_move",
@@ -774,14 +774,26 @@ class CrossFileRules(unittest.TestCase):
         self.assertIn("wpn_unarmed_fist_idle", by_grip["one_hand_shield"])
         self.assertIn("atk_sword_shield_guard_front", by_grip["one_hand_shield"])
         self.assertIn("wpn_cannon_2h_idle", by_grip["two_handed"])
+        for req in ("atk_scythe_reap", "sup_war_banner_plant", "atk_harpoon_reel"):
+            self.assertIn(req, by_grip["two_handed"])
+        for grip in ("dual_wield", "one_hand_shield"):
+            for req in ("atk_sickle_chain_throw", "atk_boomerang_throw", "atk_boomerang_catch", "atk_sling_whirl",
+                        "wpn_blowgun_idle", "atk_blowgun_shot"):
+                self.assertIn(req, by_grip[grip])
         for entry in chr_anims:
             self.assertEqual("t_pose", entry["bind_pose"])
             self.assertEqual("Idle_Art", entry["showcase_clip"])
             self.assertEqual(["unity_humanoid", "mpfb_game_engine"], entry["rig_conventions"])
             self.assertEqual("sw_", entry["spring_bone_prefix"])
             self.assertEqual("_end", entry["spring_end_suffix"])
-            self.assertEqual(16, len(entry["animator_parameters"]))
+            self.assertEqual(17, len(entry["animator_parameters"]))
             self.assertIn("WeaponAnimGroup", entry["animator_parameters"])
+            self.assertIn("WeaponType", entry["animator_parameters"])
+            # Q-A42: a weapon-type clip belongs to a group that lists that type.
+            groups = {g["group_id"]: g["weapon_types"] for g in entry["weapon_anim_groups"]}
+            for c in entry["clips"]:
+                if "weapon_type" in c:
+                    self.assertIn(c["weapon_type"], groups[c["weapon_anim_group"]], c["action_id"])
             self.assertIn("BlockAttack", entry["animator_parameters"])
             self.assertGreaterEqual(len(entry["weapon_anim_groups"]), 6)
             chr_ids = {c["action_id"] for c in entry["clips"]}

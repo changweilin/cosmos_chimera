@@ -88,7 +88,7 @@ namespace Cosmimera.Bootstrap.Demo
             float side = gear.Slot == EquipmentSlots.MainHand ? 1f : -1f;
             var hand = new Vector3(body.center.x + side * (body.extents.x + 0.22f * scale), body.center.y, body.center.z + 0.1f * scale);
             AddVirtualHand(gearRoot, hand, side, scale, handMat);
-            Quaternion grip = spec.Kind == GearKind.Shield ? Quaternion.Euler(0f, side * 25f, 0f) : Quaternion.Euler(55f, 0f, -side * 10f);
+            Quaternion grip = GearLooks.FamilyOf(spec.Kind) == GearFamily.Shield ? Quaternion.Euler(0f, side * 25f, 0f) : Quaternion.Euler(55f, 0f, -side * 10f);
             Mount(modelRoot, gearRoot, spec, gearMat, hand, grip, Vector3.one * scale, null, ownedMeshes);
         }
 

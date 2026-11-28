@@ -169,6 +169,46 @@
     "en": "Iron katar",
     "ja": "鉄のカタール"
   },
+  "craft_flail": {
+    "zh-TW": "鐵連枷",
+    "en": "Iron flail",
+    "ja": "鉄のフレイル"
+  },
+  "craft_sickle_chain": {
+    "zh-TW": "鐵鎖鐮",
+    "en": "Iron chain-sickle",
+    "ja": "鉄の鎖鎌"
+  },
+  "craft_scythe": {
+    "zh-TW": "鐵大鐮",
+    "en": "Iron scythe",
+    "ja": "鉄の大鎌"
+  },
+  "craft_war_banner": {
+    "zh-TW": "鐵桿戰旗",
+    "en": "Iron war banner",
+    "ja": "鉄の軍旗"
+  },
+  "craft_boomerang": {
+    "zh-TW": "木回力鏢",
+    "en": "Wooden boomerang",
+    "ja": "木のブーメラン"
+  },
+  "craft_sling": {
+    "zh-TW": "麻繩投石索",
+    "en": "Linen sling",
+    "ja": "麻の投石紐"
+  },
+  "craft_blowgun": {
+    "zh-TW": "木吹箭筒",
+    "en": "Wooden blowgun",
+    "ja": "木の吹き矢筒"
+  },
+  "craft_harpoon_gun": {
+    "zh-TW": "木魚叉槍",
+    "en": "Wooden harpoon gun",
+    "ja": "木の銛銃"
+  },
   "craft_iron_guard": {
     "zh-TW": "鐵甲",
     "en": "Iron guard",
@@ -183,6 +223,26 @@
     "zh-TW": "鐵手套",
     "en": "Iron gloves",
     "ja": "鉄の小手"
+  },
+  "craft_spiked_shield": {
+    "zh-TW": "鐵棘盾",
+    "en": "Iron spiked shield",
+    "ja": "鉄の棘盾"
+  },
+  "craft_mirror_shield": {
+    "zh-TW": "銀鏡盾",
+    "en": "Silver mirror shield",
+    "ja": "銀の鏡盾"
+  },
+  "craft_pavise": {
+    "zh-TW": "木立盾",
+    "en": "Wooden pavise",
+    "ja": "木の置き盾"
+  },
+  "craft_grimoire": {
+    "zh-TW": "魔導書",
+    "en": "Grimoire",
+    "ja": "魔導書"
   },
   "craft_gem_pendant": {
     "zh-TW": "寶石墜飾",

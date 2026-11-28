@@ -154,6 +154,15 @@
               ]
             }
           },
+          "shield_type": {
+            "description": "Special shield (crafting.md#製造擴充, Q-A41); an ordinary shield omits it.",
+            "enum": [
+              "spiked",
+              "mirror",
+              "pavise",
+              "grimoire"
+            ]
+          },
           "weapon": {
             "type": "object",
             "additionalProperties": false,
@@ -213,7 +222,15 @@
                   "longbow",
                   "magic_staff",
                   "heavy_crossbow_cannon",
-                  "fist_katar"
+                  "fist_katar",
+                  "flail",
+                  "sickle_chain",
+                  "scythe",
+                  "boomerang_chakram",
+                  "sling",
+                  "blowgun",
+                  "harpoon_gun",
+                  "war_banner"
                 ]
               }
             }
@@ -239,6 +256,15 @@
             "required": [
               "weapon"
             ]
+          }
+        },
+        "dependentSchemas": {
+          "shield_type": {
+            "properties": {
+              "kind": {
+                "const": "shield"
+              }
+            }
           }
         }
       }

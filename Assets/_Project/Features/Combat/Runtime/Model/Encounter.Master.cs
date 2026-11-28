@@ -38,6 +38,7 @@ namespace Cosmimera.Combat
         private bool _playerWindupIsGuardAttack;
         private bool _hasPendingPlayerDash;
         private float3 _pendingPlayerDashPos;
+        private float3 _playerForward;
         private readonly List<int> _masterHpScratch = new List<int>(4);
         private readonly int[] _masterMasteryScratch = new int[10];
         private readonly int[] _masterResistScratch = new int[10];
@@ -53,6 +54,22 @@ namespace Cosmimera.Combat
         /// <summary>Whether the player character is blocking this tick in Player Master mode.</summary>
         /// <remarks>Pre: none. Post: false outside PlayerMasterMode. Side effects: none.</remarks>
         public bool IsPlayerBlocking => _playerIsBlocking;
+
+        /// <summary>Whether the player character is rooted by a planted pavise block this tick (combat.md#格擋, Q-A41).</summary>
+        /// <remarks>Pre: none. Post: true iff IsPlayerBlocking and the held shield is Planted. Side effects: none.</remarks>
+        public bool IsPlayerRooted => _playerIsBlocking && _playerCombatant != null &&
+            _playerCombatant.ShieldTrait == ShieldTrait.Planted;
+
+        /// <summary>Reports the player character's facing for the pavise front cone in Player Master mode.</summary>
+        /// <remarks>
+        /// Pre: forward finite. Post: stored for hits resolved from now on; a zero vector counts every hit as frontal.
+        /// Side effects: none beyond the stored facing.
+        /// </remarks>
+        public void SetPlayerForward(float3 forward)
+        {
+            Contract.Requires(math.all(math.isfinite(forward)), "player forward must be finite");
+            _playerForward = forward;
+        }
 
         /// <summary>True when the player character's guard is broken at <paramref name="nowMs"/>.</summary>
         /// <remarks>Pre: none. Post: true iff nowMs &lt; guard broken end. Side effects: none.</remarks>
@@ -323,7 +340,7 @@ namespace Cosmimera.Combat
             WeaponAnimGroup castAnimGroup = _playerCombatant.NextCastAnimGroup;
             int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
             if (_playerCombatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
-                    damageScalePermille, guardAttack) != CastResult.Accepted)
+                    damageScalePermille, guardAttack, _balance.WeaponTraits) != CastResult.Accepted)
             {
                 return false;
             }
@@ -802,7 +819,11 @@ namespace Cosmimera.Combat
             }
         }
 
-        internal void HitPlayerMaster(int casterId, int slot, in CastContext ctx, long nowMs)
+        // A hit with no volume (tests, scripted damage) is not a projectile and takes its direction from the caster.
+        internal void HitPlayerMaster(int casterId, int slot, in CastContext ctx, long nowMs) =>
+            HitPlayerMaster(casterId, slot, ctx, default, _playerCenter, nowMs);
+
+        internal void HitPlayerMaster(int casterId, int slot, in CastContext ctx, in HitVolume volume, float3 anchor, long nowMs)
         {
             EncounterUnit hpUnit = BeginPlayerHp();
             bool invulnerable = _player.IsInvulnerable(nowMs);
@@ -813,9 +834,12 @@ namespace Cosmimera.Combat
             int blockTotal = 0;
             if (blocked)
             {
-                int basePermille = _playerCombatant.HasShield ? _balance.Block.ShieldPermille : _balance.Block.BasePermille;
+                int basePermille = _playerCombatant.HasShield
+                    ? _balance.Block.ShieldPermilleFor(_playerCombatant.ShieldTrait)
+                    : _balance.Block.BasePermille;
                 long total = basePermille + _playerCombatant.BlockReductionDelta(nowMs) * 10;
-                blockTotal = (int)math.clamp(total, 0L, 2000L);
+                blockTotal = PierceBlock(ctx.WeaponTrait, PlantedBlockPermille(_playerCombatant.ShieldTrait,
+                    (int)math.clamp(total, 0L, 2000L), casterId, anchor, _playerCenter, _playerForward));
             }
 
             HitReport r = _playerCombatant.ReceiveHostile(ctx, true, ref _rng, nowMs, 0, math.min(1000, blockTotal), invulnerable);
@@ -852,10 +876,8 @@ namespace Cosmimera.Combat
                     }
                 }
 
-                if (perfectBlock)
-                {
-                    Reflect(casterId, PlayerCharacterId, slot, ctx, math.max(0, blockTotal - 1000) / 10, nowMs);
-                }
+                Reflect(casterId, PlayerCharacterId, slot, ctx,
+                    BlockReturnPercent(_playerCombatant.ShieldTrait, perfectBlock, volume.IsProjectile, blockTotal), nowMs);
             }
 
             if (_player.IsDowned)

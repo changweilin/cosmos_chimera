@@ -28,7 +28,7 @@ namespace Cosmimera.Crafting
         Enchant = 7,
     }
 
-    /// <summary>Seventeen weapon types across melee/ranged and one-handed/two-handed (docs/design/crafting.md#武器數值模型).</summary>
+    /// <summary>Twenty-five weapon types across melee/ranged and one-handed/two-handed (docs/design/crafting.md#武器數值模型).</summary>
     public enum WeaponType
     {
         // Melee 1H
@@ -53,6 +53,25 @@ namespace Cosmimera.Crafting
         HeavyCrossbowCannon = 15,
         // Melee 1H (added)
         FistKatar = 16,
+        // REQ: crafting.md#武器數值模型 — added types reuse an existing row's multipliers and animation group.
+        Flail = 17,
+        SickleChain = 18,
+        Scythe = 19,
+        BoomerangChakram = 20,
+        Sling = 21,
+        Blowgun = 22,
+        HarpoonGun = 23,
+        WarBanner = 24,
+    }
+
+    /// <summary>Special shields that carry their own block mechanic or look (crafting.md#製造擴充, Q-A41).</summary>
+    public enum ShieldType
+    {
+        Spiked = 0,
+        Mirror = 1,
+        Pavise = 2,
+        // A book held in the shield slot: blocks exactly like an ordinary shield.
+        Grimoire = 3,
     }
 
     /// <summary>Cosmetic armor variants within the same tier and slot (docs/design/crafting.md#製造擴充).</summary>
@@ -76,6 +95,10 @@ namespace Cosmimera.Crafting
         ClothHood = 15,
         Gauntlets = 16,
         ClothGloves = 17,
+        SpikedShield = 18,
+        MirrorShield = 19,
+        Pavise = 20,
+        Grimoire = 21,
     }
 
     /// <summary>Where equipment durability repair is attempted.</summary>
@@ -506,6 +529,14 @@ namespace Cosmimera.Crafting
                 WeaponType.Staff => new WeaponTypeSpec(WeaponRange.Ranged, true, 1200, 850),
                 WeaponType.HeavyCrossbowCannon => new WeaponTypeSpec(WeaponRange.Ranged, true, 1400, 750),
                 WeaponType.FistKatar => new WeaponTypeSpec(WeaponRange.Melee, false, 780, 1260),
+                WeaponType.Flail => new WeaponTypeSpec(WeaponRange.Melee, false, 1235, 800),
+                WeaponType.SickleChain => new WeaponTypeSpec(WeaponRange.Melee, false, 1062, 900),
+                WeaponType.Scythe => new WeaponTypeSpec(WeaponRange.Melee, true, 1116, 850),
+                WeaponType.WarBanner => new WeaponTypeSpec(WeaponRange.Melee, true, 900, 1000),
+                WeaponType.BoomerangChakram => new WeaponTypeSpec(WeaponRange.Ranged, false, 1260, 820),
+                WeaponType.Sling => new WeaponTypeSpec(WeaponRange.Ranged, false, 950, 1000),
+                WeaponType.Blowgun => new WeaponTypeSpec(WeaponRange.Ranged, false, 695, 1250),
+                WeaponType.HarpoonGun => new WeaponTypeSpec(WeaponRange.Ranged, true, 1288, 750),
                 _ => new WeaponTypeSpec(WeaponRange.Melee, false, 1000, 1000),
             };
         }
@@ -534,6 +565,14 @@ namespace Cosmimera.Crafting
                 WeaponType.RepeatingCrossbow => WeaponAnimGroup.BowShieldOffhand,
                 WeaponType.Longbow => WeaponAnimGroup.BowShieldOffhand,
                 WeaponType.HeavyCrossbowCannon => WeaponAnimGroup.StaffCannon2H,
+                WeaponType.Flail => WeaponAnimGroup.Axe1H,
+                WeaponType.SickleChain => WeaponAnimGroup.Axe1H,
+                WeaponType.Scythe => WeaponAnimGroup.Sword2H,
+                WeaponType.WarBanner => WeaponAnimGroup.Spear2H,
+                WeaponType.BoomerangChakram => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.Sling => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.Blowgun => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.HarpoonGun => WeaponAnimGroup.BowShieldOffhand,
                 _ => WeaponAnimGroup.Sword1H,
             };
         }
@@ -548,6 +587,44 @@ namespace Cosmimera.Crafting
             }
 
             return range == WeaponRange.Ranged ? WeaponAnimGroup.DaggerWand1H : WeaponAnimGroup.Sword1H;
+        }
+
+        /// <summary>Extra on-hit mechanic of <paramref name="type"/> (crafting.md#武器數值模型, Q-A42).</summary>
+        /// <remarks>
+        /// Pre: type defined. Post: sickle / scythe → Bleed, blowgun → AilmentBoost, war banner → BuffBoost, flail →
+        ///      BlockPierce, sling → StaggerBoost, harpoon gun → Pull; every other type (boomerang included) → None.
+        /// Side effects: none.
+        /// </remarks>
+        public static WeaponTrait WeaponTraitFor(WeaponType type)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(WeaponType), type), "undefined weaponType");
+            return type switch
+            {
+                WeaponType.SickleChain => WeaponTrait.Bleed,
+                WeaponType.Scythe => WeaponTrait.Bleed,
+                WeaponType.Blowgun => WeaponTrait.AilmentBoost,
+                WeaponType.WarBanner => WeaponTrait.BuffBoost,
+                WeaponType.Flail => WeaponTrait.BlockPierce,
+                WeaponType.Sling => WeaponTrait.StaggerBoost,
+                WeaponType.HarpoonGun => WeaponTrait.Pull,
+                _ => WeaponTrait.None,
+            };
+        }
+
+        /// <summary>Block mechanic a special shield brings into combat (combat.md#格擋, Q-A41).</summary>
+        /// <remarks>Pre: type defined. Post: Spiked → Thorns, Mirror → Mirror, Pavise → Planted, Grimoire → None. Side effects: none.</remarks>
+        public static ShieldTrait ShieldTraitFor(ShieldType type)
+        {
+            switch (type)
+            {
+                case ShieldType.Spiked: return ShieldTrait.Thorns;
+                case ShieldType.Mirror: return ShieldTrait.Mirror;
+                case ShieldType.Pavise: return ShieldTrait.Planted;
+                case ShieldType.Grimoire: return ShieldTrait.None;
+                default:
+                    Contract.Requires(false, "undefined ShieldType");
+                    return ShieldTrait.None;
+            }
         }
 
         /// <summary>True iff wielding a shield together with a single one-handed sword-group weapon.</summary>

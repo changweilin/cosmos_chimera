@@ -142,6 +142,14 @@ namespace Cosmimera.Crafting
             PlayerYangDefence = ReadOptional(json["player"], "yang_defense", 0, MaxPlayerDefence);
             IsWeapon = Kind == EquipmentKind.OneHanded || Kind == EquipmentKind.TwoHanded;
             if (IsWeapon != (json["weapon"] != null)) throw new InvalidDataException("Weapon data must match a weapon kind");
+            // Optional: an ordinary shield omits shield_type (crafting.md#製造擴充, Q-A41).
+            string shieldTypeId = (string)json["shield_type"];
+            if (shieldTypeId != null)
+            {
+                if (Kind != EquipmentKind.Shield) throw new InvalidDataException("Only a shield takes shield_type");
+                HasShieldType = true;
+                ShieldType = ParseShieldType(shieldTypeId);
+            }
             if (IsWeapon)
             {
                 JToken w = json["weapon"];
@@ -165,7 +173,8 @@ namespace Cosmimera.Crafting
                     : CraftingExpansionRules.FallbackAnimGroup(Kind, range);
                 Weapon = new WeaponProfile(ParseElement((string)w["element"]), ReadDelta(w, "element_mastery", 0, 100),
                     ReadDelta(w, "power_permille", 1, DamageModel.MaxWeaponPermille), ReadDelta(w, "speed_permille", 100, 10000),
-                    range, polarity, default, animGroup);
+                    range, polarity, default, animGroup,
+                    HasWeaponType ? CraftingExpansionRules.WeaponTraitFor(WeaponType) : WeaponTrait.None);
             }
             if (!(json["creature_effects"] is JArray effects) || effects.Count > EffectBook.MaxEquipmentEffects)
                 throw new InvalidDataException($"Equipment requires at most {EffectBook.MaxEquipmentEffects} effects");
@@ -254,7 +263,24 @@ namespace Cosmimera.Crafting
             "magic_staff" => WeaponType.Staff,
             "heavy_crossbow_cannon" => WeaponType.HeavyCrossbowCannon,
             "fist_katar" => WeaponType.FistKatar,
+            "flail" => WeaponType.Flail,
+            "sickle_chain" => WeaponType.SickleChain,
+            "scythe" => WeaponType.Scythe,
+            "boomerang_chakram" => WeaponType.BoomerangChakram,
+            "sling" => WeaponType.Sling,
+            "blowgun" => WeaponType.Blowgun,
+            "harpoon_gun" => WeaponType.HarpoonGun,
+            "war_banner" => WeaponType.WarBanner,
             _ => throw new InvalidDataException("Invalid weapon type: " + id),
+        };
+
+        private static ShieldType ParseShieldType(string id) => id switch
+        {
+            "spiked" => ShieldType.Spiked,
+            "mirror" => ShieldType.Mirror,
+            "pavise" => ShieldType.Pavise,
+            "grimoire" => ShieldType.Grimoire,
+            _ => throw new InvalidDataException("Invalid shield type: " + id),
         };
 
         private static WeaponPolarity ParseWeaponPolarity(string id) => id switch
@@ -297,6 +323,12 @@ namespace Cosmimera.Crafting
         /// <summary>Named weapon type; meaningless unless HasWeaponType.</summary>
         /// <remarks>Pre: none. Post: when HasWeaponType, its hands match Kind and its range matches Weapon.Range. Side effects: none.</remarks>
         public WeaponType WeaponType { get; }
+        /// <summary>Whether the data names a special shield type (crafting.md#製造擴充).</summary>
+        /// <remarks>Pre: none. Post: false unless Kind is Shield and the data carries shield_type. Side effects: none.</remarks>
+        public bool HasShieldType { get; }
+        /// <summary>Special shield type; meaningless unless HasShieldType.</summary>
+        /// <remarks>Pre: none. Post: defined when HasShieldType. Side effects: none.</remarks>
+        public ShieldType ShieldType { get; }
         /// <summary>Player maximum HP bonus in percent.</summary>
         /// <remarks>Pre: none. Post: 0..100; 0 for weapons. Side effects: none.</remarks>
         public int PlayerHpPercent { get; }
