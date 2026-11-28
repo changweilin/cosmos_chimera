@@ -134,6 +134,19 @@ namespace Cosmimera.Bootstrap.Tests
                         yield return Shoot(session, logs, name + "-" + sun.ToString().ToLowerInvariant());
                     }
 
+                    // Q-V17: the mother planet's moon (the cradle star) and, from the cradle star, the mother planet.
+                    atmosphere.SetSkyBody(SkyBody.CradleMoon, default);
+                    float3 moon = default;
+                    yield return MoonNight(session, SkyBody.CradleMoon, default, d => moon = d);
+                    yield return ShootSky(session, logs, name + "-moon-cradle", moon);
+                    float3 here = session.DirectionForTests(session.PlayerPositionForTests);
+                    float3 east = math.normalize(math.cross(new float3(0f, 1f, 0f), here));
+                    float3 mother = math.normalize(here * math.sin(math.radians(11f)) + east * math.cos(math.radians(11f)));
+                    atmosphere.SetSkyBody(SkyBody.MotherPlanet, mother);
+                    yield return MoonNight(session, SkyBody.MotherPlanet, mother, _ => { });
+                    yield return ShootSky(session, logs, name + "-moon-mother", mother);
+                    atmosphere.SetSkyBody(SkyBody.None, default);
+
                     // Quality tiers and the toon-banded option, all at dawn where the shafts are longest.
                     yield return SetSun(session, Sun.Dawn);
                     atmosphere.VolumetricTier = VolumetricTier.Deck;
@@ -263,6 +276,40 @@ namespace Cosmimera.Bootstrap.Tests
             yield return Frames(5);
         }
 
+        // Forward to the first night (sun ≥ 20° down) with the body 8–12° up and at least three-quarters lit.
+        private static IEnumerator MoonNight(RunSession session, SkyBody body, float3 fixedDir, System.Action<float3> found)
+        {
+            float3 up = session.DirectionForTests(session.PlayerPositionForTests);
+            long now = session.NowMsForTests, step = 2000;
+            for (long t = now + step; t < now + 2L * SkyMoon.MonthDays * SolarClock.DayLengthMs; t += step)
+            {
+                double days = t / (double)SolarClock.DayLengthMs;
+                float a = (float)((days - math.floor(days)) * 2.0 * math.PI);
+                var toSun = new float3(math.cos(a), 0f, math.sin(a));
+                float3 m = SkyMoon.Direction(body, days, fixedDir);
+                float me = math.dot(up, m);
+                if (math.dot(up, toSun) < -0.34f && me > 0.14f && me < 0.21f && SkyMoon.LitFraction(m, toSun) > 0.75f)
+                {
+                    session.AdvanceNowMsForTests(t - now);
+                    found(m);
+                    yield return new WaitForSeconds(0.4f);
+                    yield return Frames(5);
+                    Debug.Log($"VOLFOG-MOON {body} elev={math.degrees(math.asin(me)):F0} lit={SkyMoon.LitFraction(m, toSun):F2} light={session.AtmosphereForTests.MoonLight:F2}");
+                    yield break;
+                }
+            }
+
+            Assert.Fail($"no moonlit night for {body} in two months");
+        }
+
+        private static IEnumerator ShootSky(RunSession session, string logs, string name, float3 toward)
+        {
+            string path = System.IO.Path.Combine(logs, name + ".png");
+            session.CaptureSkyForTests(path, toward, 12f);
+            yield return Frames(3);
+            session.CaptureSkyForTests(path, toward, 12f);
+        }
+
         private static IEnumerator Weather(RunSession session, FogMedium medium, Sun sun)
         {
             session.FogMediumForTests = medium;
@@ -270,7 +317,8 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         // Camera behind and above the player looking toward the sun, so trees and ridges stand against the backlit air.
-        private static IEnumerator Shoot(RunSession session, string logs, string name, float fogStartM = -1f, float fogEndM = -1f)
+        private static IEnumerator Shoot(RunSession session, string logs, string name, float fogStartM = -1f, float fogEndM = -1f,
+            float3 look = default)
         {
             if (fogEndM > 0f)
             {
@@ -293,6 +341,7 @@ namespace Cosmimera.Bootstrap.Tests
             // Slightly off the sun's bearing: straight into it the disc fills the middle of the frame.
             float3 east = math.normalize(math.cross(up, math.normalize(flat)));
             float3 toward = math.normalize(math.normalize(flat) + 0.35f * east);
+            if (math.lengthsq(look) > 0f) toward = look;
             // Twice: the atmosphere colours the sky and fog from where the camera stood at the last LateUpdate, so the
             // first render after a move carries the previous spot's sky.
             string path = System.IO.Path.Combine(logs, name + ".png");

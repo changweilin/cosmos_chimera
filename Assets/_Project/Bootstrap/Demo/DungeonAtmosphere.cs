@@ -291,7 +291,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, _mood.Ambient, w);
             _camera.backgroundColor = Color.Lerp(_camera.backgroundColor, _mood.Fog, w);
-            _sun.intensity *= math.lerp(1f, SunScale, w);
+            // At night the surface key light is the moon (AtmosphereDriver.SetSkyBody), not the sun.
+            Light key = RenderSettings.sun != null && RenderSettings.sun.enabled ? RenderSettings.sun : _sun;
+            key.intensity *= math.lerp(1f, SunScale, w);
             Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(Shader.GetGlobalColor(SkyHorizonId), _mood.Fog, w));
             Shader.SetGlobalColor(SkyZenithId, Color.Lerp(Shader.GetGlobalColor(SkyZenithId), _mood.Fog, w));
             Shader.SetGlobalColor(SunColorId, Shader.GetGlobalColor(SunColorId) * math.lerp(1f, SunScale, w));

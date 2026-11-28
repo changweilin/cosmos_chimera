@@ -417,6 +417,18 @@ namespace Cosmimera.Bootstrap.Demo
             RenderCameraTo(path);
         }
 
+        // From head height behind the player, tilted up: the sky shots need the moon above the treeline in frame.
+        internal void CaptureSkyForTests(string path, float3 toward, float pitchDeg)
+        {
+            float3 player = PlayerPosition();
+            float3 up = _rig.Config.ToDirection(player);
+            float3 ahead = math.normalize(toward - math.dot(toward, up) * up);
+            _rig.Camera.transform.position = player - ahead * 4f + up * 1.7f;
+            float p = math.radians(pitchDeg);
+            _rig.Camera.transform.rotation = Quaternion.LookRotation(ahead * math.cos(p) + up * math.sin(p), up);
+            RenderCameraTo(path);
+        }
+
         internal void CaptureSpecimenForTests(string path, Transform specimen)
         {
             Vector3 focus = specimen.position + specimen.up * 0.95f;

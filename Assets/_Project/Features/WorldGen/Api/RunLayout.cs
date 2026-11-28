@@ -118,7 +118,7 @@ namespace Cosmimera.WorldGen
         public float3 B { get; }
 
         /// <summary>Height above the ground (m), a multiple of 0.01 m.</summary>
-        /// <remarks>Pre: none. Post: Stone 3–10, Palisade 2–3, Hedge 1.6, Ruin ≥ 0.9. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: Stone 3–10, Palisade 3–4.5, Hedge 3, Ruin ≥ 0.9. Side effects: none.</remarks>
         public float HeightM { get; }
 
         /// <summary>Thickness (m) across the ring.</summary>

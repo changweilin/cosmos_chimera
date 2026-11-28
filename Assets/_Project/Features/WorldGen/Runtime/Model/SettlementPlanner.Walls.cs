@@ -212,8 +212,8 @@ namespace Cosmimera.WorldGen
             int heightCm = kind switch
             {
                 WallKind.Stone or WallKind.Ruin => BoundedNormal.Sample(ref rng, 700, 150, 300, 1000),
-                WallKind.Palisade => BoundedNormal.Sample(ref rng, 240, 25, 200, 300),
-                _ => 160,
+                WallKind.Palisade => BoundedNormal.Sample(ref rng, 360, 30, 300, 450),
+                _ => 300,
             };
 
             bool[] gap = new bool[n];

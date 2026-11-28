@@ -1048,6 +1048,11 @@ namespace Cosmimera.Bootstrap.Demo
             _atmosphere = atmosphere;
             atmosphere.Configure(_rig.Camera, _rig.Sun, config, new float3(0f, 1f, 0f),
                 PlanetLook.Sky(setup.PlanetType.Id), SolarClock.DayLengthMs / 1000f, balance.Horizon.EyeHeightMm / 1000f);
+            // REQ: weather.md#月亮 — the cradle star is the mother planet's moon, and the mother planet hangs over the
+            // cradle star's beginner village the way Earth hangs over the Moon. Star-sea planets: Q-A39.
+            bool cradle = setup.PlanetType != null && string.Equals(setup.PlanetType.Id, "cradle_planet", StringComparison.Ordinal);
+            if (setup.IsLobbyPlanet) atmosphere.SetSkyBody(SkyBody.CradleMoon, default);
+            else if (cradle) atmosphere.SetSkyBody(SkyBody.MotherPlanet, SkyMoon.MotherDirection(landingAt, new float3(0f, 1f, 0f)));
             (float grassDensity, float snowLine, float polarLat, float cloudCover, float wind) =
                 PlanetLook.Scenery(setup.PlanetType.Id);
             _baseCloud = cloudCover;

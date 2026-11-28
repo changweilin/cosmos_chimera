@@ -181,7 +181,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             float halfOpen = 0.5f * gate.WidthM;
             float post = kind == WallKind.Stone ? 1.3f : kind == WallKind.Palisade ? 0.25f : 0.1f;
-            float height = kind == WallKind.Stone ? wallHeightM + 2f : kind == WallKind.Palisade ? wallHeightM + 0.8f : 2.2f;
+            float height = kind == WallKind.Stone ? wallHeightM + 2f : kind == WallKind.Palisade ? wallHeightM + 0.8f : wallHeightM + 0.6f;
             var feet = new End[2];
             for (int s = 0; s < 2; s++)
             {

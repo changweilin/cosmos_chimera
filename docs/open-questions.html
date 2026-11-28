@@ -110,11 +110,24 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
+<article id="Q-A39">
+  <header><a class="id" href="#Q-A39">Q-A39</a><span class="tag">P1-14・Q-V17</span></header>
+  <p><span class="label">問題</span>星海選星的隨機星球夜空要不要有月亮？（母星球的月亮＝搖籃星、搖籃星天上＝母星球，已做）</p>
+  <p><span class="label">影響項目</span><code>SkyMoon</code>／<code>AtmosphereDriver.SetSkyBody</code>、隨機星球夜晚亮度與月光光束</p>
+  <p><span class="label">暫定</span>無月亮（夜晚維持原樣）</p>
+</article>
 <article id="Q-A38">
   <header><a class="id" href="#Q-A38">Q-A38</a><span class="tag">十星球・P1-19・Q-A33</span></header>
   <p><span class="label">問題</span>四星球器物的時代造型要做到哪一層？（建築與服裝已照 planet-world.md#四星球時代造型 開工）器物形體目前是 forge 部件（每個功能 × 8 時代，各地區共用形體，只換配色與紋樣）。</p>
   <p><span class="label">影響項目</span>forge <code>tools/object-kit</code>、<code>ObjectKitTable</code>、<code>ObjectLooks</code>、<code>GearLooks</code></p>
   <p><span class="label">暫定</span>只換配色、紋樣與飾件（不新增 forge 部件）</p>
+</article>
+<article id="Q-V19">
+  <header><a class="id" href="#Q-V19">Q-V19</a><span class="tag">P1-14・P3-14</span></header>
+  <p><span class="label">問題</span>月亮與月光、加高的圍籬可以定稿嗎？（母星球天上的搖籃星、搖籃星天上的母星球；木柵 3–4.5 m、籬笆 3 m）</p>
+  <p><span class="label">影響項目</span>SkyMoon（大小、月光強度、朔望 8 天）、ToonSky 月盤配色、SettlementPlanner 牆高</p>
+  <p><span class="label">暫定</span>維持現狀</p>
+  <div class="shots"><a href="../Logs/volfog-verdant-moon-cradle.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-moon-cradle.png" alt="volfog-verdant-moon-cradle.png"><span>volfog-verdant-moon-cradle.png</span></a><a href="../Logs/volfog-verdant-moon-mother.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-moon-mother.png" alt="volfog-verdant-moon-mother.png"><span>volfog-verdant-moon-mother.png</span></a><a href="../Logs/walls-town.png" target="_blank"><img loading="lazy" src="../Logs/walls-town.png" alt="walls-town.png"><span>walls-town.png</span></a><a href="../Logs/walls-village.png" target="_blank"><img loading="lazy" src="../Logs/walls-village.png" alt="walls-village.png"><span>walls-village.png</span></a></div>
 </article>
 <article id="Q-V18">
   <header><a class="id" href="#Q-V18">Q-V18</a><span class="tag">十星球・Q-A34～Q-A37</span></header>
@@ -186,13 +199,6 @@
   <p><span class="label">暫定</span>維持暫定值</p>
   <div class="shots"><a href="../Logs/volfog-verdant-dawn.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-dawn.png" alt="volfog-verdant-dawn.png"><span>volfog-verdant-dawn.png</span></a><a href="../Logs/volfog-verdant-day.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-day.png" alt="volfog-verdant-day.png"><span>volfog-verdant-day.png</span></a><a href="../Logs/volfog-verdant-dusk.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-dusk.png" alt="volfog-verdant-dusk.png"><span>volfog-verdant-dusk.png</span></a><a href="../Logs/volfog-verdant-fog-dawn.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-fog-dawn.png" alt="volfog-verdant-fog-dawn.png"><span>volfog-verdant-fog-dawn.png</span></a><a href="../Logs/volfog-mineral-sand-day.png" target="_blank"><img loading="lazy" src="../Logs/volfog-mineral-sand-day.png" alt="volfog-mineral-sand-day.png"><span>volfog-mineral-sand-day.png</span></a><a href="../Logs/volfog-ice_crystal-diamond-dust-dawn.png" target="_blank"><img loading="lazy" src="../Logs/volfog-ice_crystal-diamond-dust-dawn.png" alt="volfog-ice_crystal-diamond-dust-dawn.png"><span>volfog-ice_crystal-diamond-dust-dawn.png</span></a></div>
 </article>
-<article id="Q-V17">
-  <header><a class="id" href="#Q-V17">Q-V17</a><span class="tag">P1-14</span></header>
-  <p><span class="label">問題</span>夜晚要不要月光光束？（設計文件未定義月亮）</p>
-  <p><span class="label">影響項目</span>天空（P1-08）、VolumetricAtmosphere 夜間；目前夜晚無光束</p>
-  <p><span class="label">暫定</span><span class="none">無</span></p>
-  <div class="shots"><a href="../Logs/volfog-verdant-night.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-night.png" alt="volfog-verdant-night.png"><span>volfog-verdant-night.png</span></a></div>
-</article>
 </div>
 </section>
 
@@ -208,6 +214,8 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-V19':[R('moon','月亮',['可以','月亮再大','月亮再小','月光再亮','月光再暗']),R('wall','圍籬高度',['可以','再高','木柵太高、籬笆可以'])],
+  'Q-A39':[R('moon','隨機星球的月亮',['不要（維持暗夜）','每顆星依 seed 抽 0～2 顆岩質衛星','固定一顆灰色月亮'])],
   'Q-A38':[R('depth','器物做法',['只換配色、紋樣與飾件','加飾件＋代表性器物新增 forge 形體（每星球約 10 種）','全部 105 個功能都做四星球形體'])],
   'Q-V18':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['海洋星建築','疾風星建築','日耀星建築','鋼鐵星建築','海洋星服裝','疾風星服裝','日耀星服裝','鋼鐵星服裝'])],
   'Q-V8':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['高腳屋樁柱／前梯','角形屋脊太高或擋攝影機','疾風樑頭與尖柱太密','日耀屋頂亭遠處看不出','鋼鐵玻璃直鰭太素'])],
@@ -219,7 +227,6 @@ const SPEC={
   'Q-V14':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['10 種牆板辨識度不足','燈的光池太像圓盤','神廟砂岩偏灰','牆腳只剩桶箱罐後年代分不出','容器在 8 m 牆前太小'])],
   'Q-V15':[R('pick','選哪版',['後（現行）','前','都不要，重做'])],
   'Q-V16':[G('gain','光束強度 ShaftGain',0.5,4,0.25,2,''),C('fix','色調要改的天氣',['霧','雨','孢子','沙','火山灰','鑽石塵'])],
-  'Q-V17':[R('moon','月光',['不做（夜晚無光束）','只有月光方向光＋光束，不畫月亮','畫月亮本體＋月光光束'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

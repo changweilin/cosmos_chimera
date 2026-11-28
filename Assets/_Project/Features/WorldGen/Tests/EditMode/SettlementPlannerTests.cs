@@ -12,7 +12,7 @@ namespace Cosmimera.WorldGen.Tests
     {
         // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v8: walls,
         // factories, a gate for every ring no road reaches). Same as v7: no ring on this seed lacked a road.
-        private const ulong SnapshotSeed12345V8 = 6264774023859118826UL;
+        private const ulong SnapshotSeed12345V9 = 3019713202001672180UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -577,8 +577,8 @@ namespace Cosmimera.WorldGen.Tests
                     switch (kind)
                     {
                         case WallKind.Stone: Assert.That(w.HeightM, Is.InRange(3f, 10f)); break;
-                        case WallKind.Palisade: Assert.That(w.HeightM, Is.InRange(2f, 3f)); break;
-                        case WallKind.Hedge: Assert.That(w.HeightM, Is.EqualTo(1.6f).Within(1e-4f)); break;
+                        case WallKind.Palisade: Assert.That(w.HeightM, Is.InRange(3f, 4.5f)); break;
+                        case WallKind.Hedge: Assert.That(w.HeightM, Is.EqualTo(3f).Within(1e-4f)); break;
                         default: Assert.That(w.HeightM, Is.InRange(0.9f, 10f)); break;
                     }
 
@@ -848,9 +848,9 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(8), "bump the pin with the version");
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(9), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V8), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V9), "actual " + h);
         }
     }
 }
