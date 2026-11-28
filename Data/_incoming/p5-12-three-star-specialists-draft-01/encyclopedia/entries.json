@@ -1,0 +1,2466 @@
+[
+  {
+    "id": "dex_metal_pangolin_squire",
+    "kind": "creature",
+    "subject_id": "metal_pangolin_squire",
+    "game_id": "metal_pangolin_squire",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "鋼鱗幼穿山",
+      "name_en": "Steelinglet",
+      "appearance": "圓滾的冷鍛銀鋼幼年穿山甲，尾尖冒出小巧鈍口銅月刃芽，前爪包覆厚實鐵護套。",
+      "summary": "幼年鋼鱗穿山甲，受驚時會蜷縮成只露出銅月尾刃的滾球。"
+    },
+    "details": {
+      "ecology": "棲息於富鐵礦脈峽谷與火山玄武岩層，以礦晶與硬殼蟲為食並用鋼化鱗片研磨刃面。",
+      "habits": "遇敵時先低伏衝鋒逼近，再甩動末段化為長戟的鱗尾進行扇形重劈。",
+      "habitat": "金屬礦脈峽谷、礫石高原與地下熔煉岩洞。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_pangolin_lancer",
+    "kind": "creature",
+    "subject_id": "metal_pangolin_lancer",
+    "game_id": "metal_pangolin_lancer",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "戟尾鐵山甲",
+      "name_en": "Halberdgolin",
+      "appearance": "背部鋼鱗明顯層疊加厚並浮現赤銅鉚釘，長尾末段長出單側銳利月牙戟刃。",
+      "summary": "少年階鐵山甲，能高速低身突進並以戟尾掃斷岩柱。"
+    },
+    "details": {
+      "ecology": "棲息於富鐵礦脈峽谷與火山玄武岩層，以礦晶與硬殼蟲為食並用鋼化鱗片研磨刃面。",
+      "habits": "遇敵時先低伏衝鋒逼近，再甩動末段化為長戟的鱗尾進行扇形重劈。",
+      "habitat": "金屬礦脈峽谷、礫石高原與地下熔煉岩洞。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_halberd_pangolin",
+    "kind": "creature",
+    "subject_id": "metal_halberd_pangolin",
+    "game_id": "metal_halberd_pangolin",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "玄鋼戟甲穿山皇",
+      "name_en": "Halbergolin",
+      "appearance": "身披三層交錯冷鍛瓦鱗甲的威猛巨穿山甲，長尾末段構成完整雙面月牙長戟與赤銅護環。",
+      "summary": "成年完全體，揮掃長戟鱗尾時可劈出銳鋼氣壓扇弧。"
+    },
+    "details": {
+      "ecology": "棲息於富鐵礦脈峽谷與火山玄武岩層，以礦晶與硬殼蟲為食並用鋼化鱗片研磨刃面。",
+      "habits": "遇敵時先低伏衝鋒逼近，再甩動末段化為長戟的鱗尾進行扇形重劈。",
+      "habitat": "金屬礦脈峽谷、礫石高原與地下熔煉岩洞。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_halberd_pangolin_overload",
+    "kind": "creature",
+    "subject_id": "metal_halberd_pangolin_overload",
+    "game_id": "metal_halberd_pangolin_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載蒼壁戟皇甲",
+      "name_en": "Bastiongolin",
+      "appearance": "超載展開十二片懸浮半圓鋼鱗護盾與熾白雙刃光戟，周身環繞高溫鍛鐵赤銅火花環。",
+      "summary": "戰鬥超載型態，以自身護甲過載為代價發揮極限近戰斬擊。"
+    },
+    "details": {
+      "ecology": "棲息於富鐵礦脈峽谷與火山玄武岩層，以礦晶與硬殼蟲為食並用鋼化鱗片研磨刃面。",
+      "habits": "遇敵時先低伏衝鋒逼近，再甩動末段化為長戟的鱗尾進行扇形重劈。",
+      "habitat": "金屬礦脈峽谷、礫石高原與地下熔煉岩洞。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wood_okapi_fawn",
+    "kind": "creature",
+    "subject_id": "wood_okapi_fawn",
+    "game_id": "wood_okapi_fawn",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "竹芽幼加狓",
+      "name_en": "Bambookapi",
+      "appearance": "大耳長腿的小霍加狓幼獸，額頂冒出兩截嫩綠短竹芽，後腿已有淡白條紋。",
+      "summary": "幼年竹棲霍加狓，會用額頭嫩竹芽吹出細小樹葉氣泡傳遞訊號。"
+    },
+    "details": {
+      "ecology": "穿梭於濃霧雨林與竹海邊緣，能利用中空竹角吸納清晨露水並濃縮為木靈靈液。",
+      "habits": "警覺性高且善於拉開中距離，以連發竹槍貫穿敵陣後立即側移退避。",
+      "habitat": "霧林竹海、熱帶雨林邊緣與高山溪畔林地。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wood_okapi_stalker",
+    "kind": "creature",
+    "subject_id": "wood_okapi_stalker",
+    "game_id": "wood_okapi_stalker",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "青節霍加狓",
+      "name_en": "Culmokapi",
+      "appearance": "四肢修長且覆上清晰白紋，額頂延伸出兩支雙節翠竹直管角，頸側垂掛嫩葉纓。",
+      "summary": "少年階青節霍加狓，能於中距準確射出高速木靈矢。"
+    },
+    "details": {
+      "ecology": "穿梭於濃霧雨林與竹海邊緣，能利用中空竹角吸納清晨露水並濃縮為木靈靈液。",
+      "habits": "警覺性高且善於拉開中距離，以連發竹槍貫穿敵陣後立即側移退避。",
+      "habitat": "霧林竹海、熱帶雨林邊緣與高山溪畔林地。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wood_bamboo_okapi",
+    "kind": "creature",
+    "subject_id": "wood_bamboo_okapi",
+    "game_id": "wood_bamboo_okapi",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "翠槍穿雲霍加狓",
+      "name_en": "Vernokapi",
+      "appearance": "修長典雅的成年翠竹霍加狓，三節中空翠竹長角末端開出裂瓣吹口，肩背垂掛露珠藤曼。",
+      "summary": "成年完全體，中距離連射木靈長槍足以瓦解對手木抗防線。"
+    },
+    "details": {
+      "ecology": "穿梭於濃霧雨林與竹海邊緣，能利用中空竹角吸納清晨露水並濃縮為木靈靈液。",
+      "habits": "警覺性高且善於拉開中距離，以連發竹槍貫穿敵陣後立即側移退避。",
+      "habitat": "霧林竹海、熱帶雨林邊緣與高山溪畔林地。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wood_bamboo_okapi_overload",
+    "kind": "creature",
+    "subject_id": "wood_bamboo_okapi_overload",
+    "game_id": "wood_bamboo_okapi_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載蒼篁神槍狓",
+      "name_en": "Groveokapi",
+      "appearance": "超載時雙角延伸並於背脊浮現六支懸浮翠竹槍管陣列，頸肩綻放含露翡翠光葉環。",
+      "summary": "戰鬥超載型態，水露流體與春林長槍齊射威力倍增。"
+    },
+    "details": {
+      "ecology": "穿梭於濃霧雨林與竹海邊緣，能利用中空竹角吸納清晨露水並濃縮為木靈靈液。",
+      "habits": "警覺性高且善於拉開中距離，以連發竹槍貫穿敵陣後立即側移退避。",
+      "habitat": "霧林竹海、熱帶雨林邊緣與高山溪畔林地。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_ice_narwhal_calf",
+    "kind": "creature",
+    "subject_id": "ice_narwhal_calf",
+    "game_id": "ice_narwhal_calf",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "冰芽小鯨",
+      "name_en": "Frostcalf",
+      "appearance": "圓潤可愛的靛灰幼鯨，額頭僅冒出一小截乳白短冰錐，胸鰭透明輕盈。",
+      "summary": "幼年一角鯨，靠浮空冰霧在離地半尺處悠哉漂游。"
+    },
+    "details": {
+      "ecology": "在浮冰深海與高空極光寒流中緩緩浮游，以螺旋稜鏡長牙感知水壓與氣壓變化。",
+      "habits": "習慣占據陣地中央不動，待敵人逼近便震碎周身凝結的冰晶陣列引爆寒淵。",
+      "habitat": "極地浮冰海域、寒淵冰縫與高緯極光雪原。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_ice_narwhal_lancer",
+    "kind": "creature",
+    "subject_id": "ice_narwhal_lancer",
+    "game_id": "ice_narwhal_lancer",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "霜稜獨角鯨",
+      "name_en": "Prismwhal",
+      "appearance": "身形拉長並顯現六角雪晶背脊塊，額前長出帶有清晰螺旋紋的透亮冰牙。",
+      "summary": "少年階霜稜獨角鯨，能藉尾鰭刮起順風霜霧穩定滯空。"
+    },
+    "details": {
+      "ecology": "在浮冰深海與高空極光寒流中緩緩浮游，以螺旋稜鏡長牙感知水壓與氣壓變化。",
+      "habits": "習慣占據陣地中央不動，待敵人逼近便震碎周身凝結的冰晶陣列引爆寒淵。",
+      "habitat": "極地浮冰海域、寒淵冰縫與高緯極光雪原。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_ice_prism_narwhal",
+    "kind": "creature",
+    "subject_id": "ice_prism_narwhal",
+    "game_id": "ice_prism_narwhal",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "極淵稜晶一角鯨",
+      "name_en": "Glacierwhal",
+      "appearance": "莊嚴修長的極海巨鯨，螺旋冰牙折出極光翠青流彩，背部排列三枚六角冰淵晶柱。",
+      "summary": "成年完全體，周身稜晶齊鳴崩裂時可將周遭瞬間覆滿寒霜。"
+    },
+    "details": {
+      "ecology": "在浮冰深海與高空極光寒流中緩緩浮游，以螺旋稜鏡長牙感知水壓與氣壓變化。",
+      "habits": "習慣占據陣地中央不動，待敵人逼近便震碎周身凝結的冰晶陣列引爆寒淵。",
+      "habitat": "極地浮冰海域、寒淵冰縫與高緯極光雪原。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_ice_prism_narwhal_overload",
+    "kind": "creature",
+    "subject_id": "ice_prism_narwhal_overload",
+    "game_id": "ice_prism_narwhal_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載萬華冰淵鯨",
+      "name_en": "Aurorawhal",
+      "appearance": "超載時體側環繞六面懸浮六角冰鏡稜柱，尾鰭展開如北極極光帷幕般流轉。",
+      "summary": "戰鬥超載型態，稜鏡群共鳴引發連續寒淵凍結爆發。"
+    },
+    "details": {
+      "ecology": "在浮冰深海與高空極光寒流中緩緩浮游，以螺旋稜鏡長牙感知水壓與氣壓變化。",
+      "habits": "習慣占據陣地中央不動，待敵人逼近便震碎周身凝結的冰晶陣列引爆寒淵。",
+      "habitat": "極地浮冰海域、寒淵冰縫與高緯極光雪原。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wind_frigate_chick",
+    "kind": "creature",
+    "subject_id": "wind_frigate_chick",
+    "game_id": "wind_frigate_chick",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "緋囊雛軍艦",
+      "name_en": "Frigachick",
+      "appearance": "裹著絨毛的黑灰小海鳥，胸前已有一顆鼓鼓的淡紅小氣囊與短短剪叉尾。",
+      "summary": "幼年軍艦鳥，靠鼓起小喉囊在海風氣流中短距漂浮。"
+    },
+    "details": {
+      "ecology": "長期乘著熱帶海洋上空的平流層急流滑翔，幾乎不曾落地，靠氣壓喉囊感知暴風電場。",
+      "habits": "偏好在極遠處繞行側翼，鎖定目標後鼓起氣壓囊發動音爆直線俯衝。",
+      "habitat": "遠洋急流高空、海岸懸崖氣流帶與積雨雲層上方。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wind_frigate_skimmer",
+    "kind": "creature",
+    "subject_id": "wind_frigate_skimmer",
+    "game_id": "wind_frigate_skimmer",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "剪風掠海鳥",
+      "name_en": "Shearfrigate",
+      "appearance": "雙翼拉長呈現明顯 W 字窄長折角，翼緣覆上晴空青銀破風羽片，喙尖銳利如矛。",
+      "summary": "少年階剪風掠海鳥，能貼著浪尖與高空風道無聲急轉。"
+    },
+    "details": {
+      "ecology": "長期乘著熱帶海洋上空的平流層急流滑翔，幾乎不曾落地，靠氣壓喉囊感知暴風電場。",
+      "habits": "偏好在極遠處繞行側翼，鎖定目標後鼓起氣壓囊發動音爆直線俯衝。",
+      "habitat": "遠洋急流高空、海岸懸崖氣流帶與積雨雲層上方。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wind_frigate_glider",
+    "kind": "creature",
+    "subject_id": "wind_frigate_glider",
+    "game_id": "wind_frigate_glider",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "平流音爆軍艦鳥",
+      "name_en": "Stratofrigate",
+      "appearance": "極具流體力學美感的成年巨型軍艦鳥，W 字翼展俐落修長、雙叉剪尾銳如風刃，胸前紅囊閃爍氣壓紋。",
+      "summary": "成年完全體，超長距離直線俯衝可撕開平流層形成音爆氣浪。"
+    },
+    "details": {
+      "ecology": "長期乘著熱帶海洋上空的平流層急流滑翔，幾乎不曾落地，靠氣壓喉囊感知暴風電場。",
+      "habits": "偏好在極遠處繞行側翼，鎖定目標後鼓起氣壓囊發動音爆直線俯衝。",
+      "habitat": "遠洋急流高空、海岸懸崖氣流帶與積雨雲層上方。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wind_frigate_glider_overload",
+    "kind": "creature",
+    "subject_id": "wind_frigate_glider_overload",
+    "game_id": "wind_frigate_glider_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載極空裂風皇",
+      "name_en": "Machfrigate",
+      "appearance": "超載時雙翼翼尖拖曳雙重音爆雲白錐環，緋紅喉囊與胸羽脈動青銀靜電弧流。",
+      "summary": "戰鬥超載型態，以音速滑翔與雷風共鳴完全掌控戰場機動。"
+    },
+    "details": {
+      "ecology": "長期乘著熱帶海洋上空的平流層急流滑翔，幾乎不曾落地，靠氣壓喉囊感知暴風電場。",
+      "habits": "偏好在極遠處繞行側翼，鎖定目標後鼓起氣壓囊發動音爆直線俯衝。",
+      "habitat": "遠洋急流高空、海岸懸崖氣流帶與積雨雲層上方。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_earth_ankylo_pebble",
+    "kind": "creature",
+    "subject_id": "earth_ankylo_pebble",
+    "game_id": "earth_ankylo_pebble",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "石錘幼甲龍",
+      "name_en": "Ankypebble",
+      "appearance": "矮胖結實的小甲龍，背甲覆著幾塊圓滑小礫石，尾巴末端頂著一顆小圓鐵球。",
+      "summary": "幼年甲龍，生性沉穩，遇到危險只會蹲低身體用背甲硬扛。"
+    },
+    "details": {
+      "ecology": "長年以富含鐵砂的玄武岩礫為食，礦物質逐漸沉積於背甲與尾槌，形成天然合金甲殼。",
+      "habits": "面對猛烈攻勢依然寸步不讓，常駐維持極高格擋減免與失衡韌性後再震地突進。",
+      "habitat": "玄武岩高原、鐵礦山谷與古地殼斷層帶。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_earth_ankylo_hammer",
+    "kind": "creature",
+    "subject_id": "earth_ankylo_hammer",
+    "game_id": "earth_ankylo_hammer",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "岩砧甲龍",
+      "name_en": "Ankyhammer",
+      "appearance": "背甲轉為方正整齊的玄武板岩塊並伸出斜向鐵鏽短刺，尾槌膨大成方型鍛石槌。",
+      "summary": "少年階岩砧甲龍，尾槌橫掃可震裂整塊花崗岩。"
+    },
+    "details": {
+      "ecology": "長年以富含鐵砂的玄武岩礫為食，礦物質逐漸沉積於背甲與尾槌，形成天然合金甲殼。",
+      "habits": "面對猛烈攻勢依然寸步不讓，常駐維持極高格擋減免與失衡韌性後再震地突進。",
+      "habitat": "玄武岩高原、鐵礦山谷與古地殼斷層帶。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_earth_anvil_ankylosaur",
+    "kind": "creature",
+    "subject_id": "earth_anvil_ankylosaur",
+    "game_id": "earth_anvil_ankylosaur",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "玄鐵鍛砧甲龍",
+      "name_en": "Anvilosaur",
+      "appearance": "厚實寬闊的鐵岩甲龍完全體，雙肩展開古銅鉚邊厚盾、尾部鍛砧尾槌閃耀冷冽鋼灰光澤。",
+      "summary": "成年完全體，憑藉金盾共鳴常駐維持驚人的防禦與抗失衡能力。"
+    },
+    "details": {
+      "ecology": "長年以富含鐵砂的玄武岩礫為食，礦物質逐漸沉積於背甲與尾槌，形成天然合金甲殼。",
+      "habits": "面對猛烈攻勢依然寸步不讓，常駐維持極高格擋減免與失衡韌性後再震地突進。",
+      "habitat": "玄武岩高原、鐵礦山谷與古地殼斷層帶。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_earth_anvil_ankylosaur_overload",
+    "kind": "creature",
+    "subject_id": "earth_anvil_ankylosaur_overload",
+    "game_id": "earth_anvil_ankylosaur_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載鍛城巨甲龍",
+      "name_en": "Citadelankyl",
+      "appearance": "超載時背甲板塊略微浮起透出古銅金脈紋，周身張開六角鍛鋼護盾力場，尾槌化為雙層巨砧。",
+      "summary": "戰鬥超載型態，堪比移動要塞的終極守護重甲巨獸。"
+    },
+    "details": {
+      "ecology": "長年以富含鐵砂的玄武岩礫為食，礦物質逐漸沉積於背甲與尾槌，形成天然合金甲殼。",
+      "habits": "面對猛烈攻勢依然寸步不讓，常駐維持極高格擋減免與失衡韌性後再震地突進。",
+      "habitat": "玄武岩高原、鐵礦山谷與古地殼斷層帶。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_water_manatee_calf",
+    "kind": "creature",
+    "subject_id": "water_manatee_calf",
+    "game_id": "water_manatee_calf",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "荷芽小海牛",
+      "name_en": "Lotuscalf",
+      "appearance": "圓嘟嘟的淺藍灰小海牛，背脊中央頂著一片小圓嫩荷葉與一顆米粒大花芽。",
+      "summary": "幼年蓮葉海牛，常把背上小荷葉當作雨傘在淺灘浮睡。"
+    },
+    "details": {
+      "ecology": "在溫暖清澈的河口與淺灣慢悠悠滑行，背部共生的睡蓮能淨化水質並為幼獸提供庇蔭。",
+      "habits": "平時溫順和善，但見夥伴危急時會以沉重水軀衝撞激流，瀕危時蓮冠綻放迅速回生。",
+      "habitat": "熱帶淡水河口、濕地蓮塘與溫暖淺海草床。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_water_manatee_wader",
+    "kind": "creature",
+    "subject_id": "water_manatee_wader",
+    "game_id": "water_manatee_wader",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "蓮苞瀾海牛",
+      "name_en": "Budmanatee",
+      "appearance": "體軀圓壯且前槳寬闊，背脊舒展出一整片帶露珠的嫩荷葉盤，葉心托起含苞粉蓮。",
+      "summary": "少年階蓮苞海牛，擺動大扇尾時能帶動局部迴流沖散敵人。"
+    },
+    "details": {
+      "ecology": "在溫暖清澈的河口與淺灣慢悠悠滑行，背部共生的睡蓮能淨化水質並為幼獸提供庇蔭。",
+      "habits": "平時溫順和善，但見夥伴危急時會以沉重水軀衝撞激流，瀕危時蓮冠綻放迅速回生。",
+      "habitat": "熱帶淡水河口、濕地蓮塘與溫暖淺海草床。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_water_lotus_manatee",
+    "kind": "creature",
+    "subject_id": "water_lotus_manatee",
+    "game_id": "water_lotus_manatee",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "翠蓮溫瀾海牛",
+      "name_en": "Lotusmanatee",
+      "appearance": "從容溫厚的巨大海牛，背上雙層翠玉蓮葉正中綻開重瓣粉白聖蓮，鰭緣流淌柔和清泉光。",
+      "summary": "成年完全體，瀕臨危機時背蓮釋放青木回生治癒力場重振戰線。"
+    },
+    "details": {
+      "ecology": "在溫暖清澈的河口與淺灣慢悠悠滑行，背部共生的睡蓮能淨化水質並為幼獸提供庇蔭。",
+      "habits": "平時溫順和善，但見夥伴危急時會以沉重水軀衝撞激流，瀕危時蓮冠綻放迅速回生。",
+      "habitat": "熱帶淡水河口、濕地蓮塘與溫暖淺海草床。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_water_lotus_manatee_overload",
+    "kind": "creature",
+    "subject_id": "water_lotus_manatee_overload",
+    "game_id": "water_lotus_manatee_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載碧漪蓮皇牛",
+      "name_en": "Nymphaeon",
+      "appearance": "超載時粉白蓮花化為半透明翡翠光蓮並於周身環繞七片懸浮發光小荷盤與清泉氣泡幕。",
+      "summary": "戰鬥超載型態，生命回復與水木抗性防護達到生生不息的極致。"
+    },
+    "details": {
+      "ecology": "在溫暖清澈的河口與淺灣慢悠悠滑行，背部共生的睡蓮能淨化水質並為幼獸提供庇蔭。",
+      "habits": "平時溫順和善，但見夥伴危急時會以沉重水軀衝撞激流，瀕危時蓮冠綻放迅速回生。",
+      "habitat": "熱帶淡水河口、濕地蓮塘與溫暖淺海草床。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_shadow_nautilus_spat",
+    "kind": "creature",
+    "subject_id": "shadow_nautilus_spat",
+    "game_id": "shadow_nautilus_spat",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "墨殼小螺",
+      "name_en": "Nautispat",
+      "appearance": "掌心大小的袖珍暗紫鸚鵡螺，白色螺紋只繞了一圈半，短短八條小觸腕一晃一晃。",
+      "summary": "幼年墨殼小螺，平時把自己收進珍珠螺殼裡隨暗流漂流。"
+    },
+    "details": {
+      "ecology": "利用貝殼內部氣室微調浮力，在深海與夜空暗影之間無聲懸浮巡遊。",
+      "habits": "偏愛繞至獵物視覺死角後用多條觸腕交錯突襲，受水脈律動加速時攻勢接連不斷。",
+      "habitat": "深海無光海溝、水下洞窟與夜潮暗礁。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_shadow_nautilus_drifter",
+    "kind": "creature",
+    "subject_id": "shadow_nautilus_drifter",
+    "game_id": "shadow_nautilus_drifter",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "幽紋旋螺",
+      "name_en": "Driftilus",
+      "appearance": "螺旋硬殼顯現優雅波狀珍珠斑紋，伸出的觸腕拉長並在邊緣拖出淡藍水影霧絲。",
+      "summary": "少年階幽紋旋螺，善於藉氣室噴流快速切入敵方側翼。"
+    },
+    "details": {
+      "ecology": "利用貝殼內部氣室微調浮力，在深海與夜空暗影之間無聲懸浮巡遊。",
+      "habits": "偏愛繞至獵物視覺死角後用多條觸腕交錯突襲，受水脈律動加速時攻勢接連不斷。",
+      "habitat": "深海無光海溝、水下洞窟與夜潮暗礁。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_shadow_abyss_nautilus",
+    "kind": "creature",
+    "subject_id": "shadow_abyss_nautilus",
+    "game_id": "shadow_abyss_nautilus",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "冥淵珠螺皇",
+      "name_en": "Abyssutilus",
+      "appearance": "氣勢神祕的深淵鸚鵡螺，墨紫螺殼閃爍虹彩珍珠母貝層光，觸腕點綴幽藍深海發光星點。",
+      "summary": "成年完全體，暗影爪擊與水脈律動相輔相成，節奏愈戰愈快。"
+    },
+    "details": {
+      "ecology": "利用貝殼內部氣室微調浮力，在深海與夜空暗影之間無聲懸浮巡遊。",
+      "habits": "偏愛繞至獵物視覺死角後用多條觸腕交錯突襲，受水脈律動加速時攻勢接連不斷。",
+      "habitat": "深海無光海溝、水下洞窟與夜潮暗礁。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_shadow_abyss_nautilus_overload",
+    "kind": "creature",
+    "subject_id": "shadow_abyss_nautilus_overload",
+    "game_id": "shadow_abyss_nautilus_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載星潮冥螺",
+      "name_en": "Pelagutilus",
+      "appearance": "超載時螺旋貝殼外圍浮現半透明夜潮星雲光輪，長觸腕分化為閃爍星點的墨霧披紗。",
+      "summary": "戰鬥超載型態，深海星潮與夜影連擊將戰場捲入無盡漩渦。"
+    },
+    "details": {
+      "ecology": "利用貝殼內部氣室微調浮力，在深海與夜空暗影之間無聲懸浮巡遊。",
+      "habits": "偏愛繞至獵物視覺死角後用多條觸腕交錯突襲，受水脈律動加速時攻勢接連不斷。",
+      "habitat": "深海無光海溝、水下洞窟與夜潮暗礁。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_light_peacock_peachick",
+    "kind": "creature",
+    "subject_id": "light_peacock_peachick",
+    "game_id": "light_peacock_peachick",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "曦羽雛孔雀",
+      "name_en": "Solapeachick",
+      "appearance": "毛茸茸的翡翠綠小孔雀，頭頂立著三根金黃小羽芽，小尾羽帶著一顆紅金小眼點。",
+      "summary": "幼年綠孔雀，高興時會抖開迷你尾羽展示唯一的金紅眼斑。"
+    },
+    "details": {
+      "ecology": "晨昏時會迎向日光或火山紅霞展開尾屏吸收光熱，羽片眼斑能折射出刺目金輝。",
+      "habits": "始終保持中距離投射光弧，一旦負傷退入低血線便燃起火羽進入極致暴擊狀態。",
+      "habitat": "陽光疏林、高地神廟庭園與火山暖泉綠洲。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_light_peacock_crest",
+    "kind": "creature",
+    "subject_id": "light_peacock_crest",
+    "game_id": "light_peacock_crest",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "日冕翠孔雀",
+      "name_en": "Coropeacock",
+      "appearance": "身形高挑優雅，長尾羽拖曳數枚金框日輪眼斑，頭頂三叉冠羽末端閃現暖橙火尖。",
+      "summary": "少年階日冕翠孔雀，展開半屏尾羽時能集中拋射灼熱日冕光波。"
+    },
+    "details": {
+      "ecology": "晨昏時會迎向日光或火山紅霞展開尾屏吸收光熱，羽片眼斑能折射出刺目金輝。",
+      "habits": "始終保持中距離投射光弧，一旦負傷退入低血線便燃起火羽進入極致暴擊狀態。",
+      "habitat": "陽光疏林、高地神廟庭園與火山暖泉綠洲。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_light_solar_peacock",
+    "kind": "creature",
+    "subject_id": "light_solar_peacock",
+    "game_id": "light_solar_peacock",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "耀陽金屏綠孔雀",
+      "name_en": "Heliopeacock",
+      "appearance": "華貴耀眼的成年孔雀，巨大對稱扇屏上鑲嵌十餘枚發光日曜赤紅眼斑，冠羽如金焰綻放。",
+      "summary": "成年完全體，受傷激發餘燼過載後每道光弧皆具備毀滅性暴擊。"
+    },
+    "details": {
+      "ecology": "晨昏時會迎向日光或火山紅霞展開尾屏吸收光熱，羽片眼斑能折射出刺目金輝。",
+      "habits": "始終保持中距離投射光弧，一旦負傷退入低血線便燃起火羽進入極致暴擊狀態。",
+      "habitat": "陽光疏林、高地神廟庭園與火山暖泉綠洲。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_light_solar_peacock_overload",
+    "kind": "creature",
+    "subject_id": "light_solar_peacock_overload",
+    "game_id": "light_solar_peacock_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載熾陽金輪雀",
+      "name_en": "Aureopeacock",
+      "appearance": "超載時整個扇形尾屏化為懸浮金焰光輪，眼斑迸射純白日光與赤紅餘燼火星。",
+      "summary": "戰鬥超載型態，光與火交融出如太陽日冕般燦爛的絕對火力。"
+    },
+    "details": {
+      "ecology": "晨昏時會迎向日光或火山紅霞展開尾屏吸收光熱，羽片眼斑能折射出刺目金輝。",
+      "habits": "始終保持中距離投射光弧，一旦負傷退入低血線便燃起火羽進入極致暴擊狀態。",
+      "habitat": "陽光疏林、高地神廟庭園與火山暖泉綠洲。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_fire_hornbill_squab",
+    "kind": "creature",
+    "subject_id": "fire_hornbill_squab",
+    "game_id": "fire_hornbill_squab",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "炭喙小犀鳥",
+      "name_en": "Cinderbill",
+      "appearance": "黑白絨毛分明的小犀鳥，大嘴巴呈暖橘色，額頭上方微微隆起一小塊黑曜小瘤。",
+      "summary": "幼年盔冠犀鳥，喜歡把小黑曜石吞進胃囊當作磨石保暖。"
+    },
+    "details": {
+      "ecology": "在火山林緣以耐熱堅果與含硫礦石為食，巨大的中空黑曜盔突能放大鳴聲並調節體熱。",
+      "habits": "選好據點後便堅守不退，承受敵方攻勢觸發震岩壁壘後反手噴出熔岩熱浪。",
+      "habitat": "活火山坡地樹冠、玄武岩裂谷與熱泉林區。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_fire_hornbill_casque",
+    "kind": "creature",
+    "subject_id": "fire_hornbill_casque",
+    "game_id": "fire_hornbill_casque",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "岩盔炎犀鳥",
+      "name_en": "Casquebill",
+      "appearance": "巨喙明顯延長並於額頂成型黑曜石方盔，盔甲邊緣透出隱約熔岩紅縫。",
+      "summary": "少年階岩盔炎犀鳥，能以硬喙敲擊岩壁發出震耳共鳴。"
+    },
+    "details": {
+      "ecology": "在火山林緣以耐熱堅果與含硫礦石為食，巨大的中空黑曜盔突能放大鳴聲並調節體熱。",
+      "habits": "選好據點後便堅守不退，承受敵方攻勢觸發震岩壁壘後反手噴出熔岩熱浪。",
+      "habitat": "活火山坡地樹冠、玄武岩裂谷與熱泉林區。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_fire_magma_hornbill",
+    "kind": "creature",
+    "subject_id": "fire_magma_hornbill",
+    "game_id": "fire_magma_hornbill",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "黑曜熔盔巨犀鳥",
+      "name_en": "Calderabill",
+      "appearance": "威嚴壯碩的成年巨犀鳥，巨型彎喙與高聳黑曜盔冠佈滿炙熱橘紅岩漿脈紋，羽甲厚重。",
+      "summary": "成年完全體，受擊後越守越穩，以熾熱熔漿浪潮席捲近身之敵。"
+    },
+    "details": {
+      "ecology": "在火山林緣以耐熱堅果與含硫礦石為食，巨大的中空黑曜盔突能放大鳴聲並調節體熱。",
+      "habits": "選好據點後便堅守不退，承受敵方攻勢觸發震岩壁壘後反手噴出熔岩熱浪。",
+      "habitat": "活火山坡地樹冠、玄武岩裂谷與熱泉林區。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_fire_magma_hornbill_overload",
+    "kind": "creature",
+    "subject_id": "fire_magma_hornbill_overload",
+    "game_id": "fire_magma_hornbill_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載燼岳巨喙皇",
+      "name_en": "Pyrocasque",
+      "appearance": "超載時黑曜盔冠裂開浮現懸浮火山岩冠片，雙翼羽緣燃起橘金岩漿壁壘光紋。",
+      "summary": "戰鬥超載型態，堅壁防禦與近身熔波壓制達到頂點。"
+    },
+    "details": {
+      "ecology": "在火山林緣以耐熱堅果與含硫礦石為食，巨大的中空黑曜盔突能放大鳴聲並調節體熱。",
+      "habits": "選好據點後便堅守不退，承受敵方攻勢觸發震岩壁壘後反手噴出熔岩熱浪。",
+      "habitat": "活火山坡地樹冠、玄武岩裂谷與熱泉林區。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_thunder_lynx_kitten",
+    "kind": "creature",
+    "subject_id": "thunder_lynx_kitten",
+    "game_id": "thunder_lynx_kitten",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "電耳小猞猁",
+      "name_en": "Sparklynx",
+      "appearance": "毛絨雪白的小猞猁，寬大肉掌像穿了小雪鞋，兩隻大耳朵尖端立著一撮紫藍小呆毛。",
+      "summary": "幼年雪原猞猁，跑跳時耳尖小呆毛會啪滋啪滋冒出靜電火花。"
+    },
+    "details": {
+      "ecology": "在極圈凍原極光下無聲踏雪潛行，利用高聳耳簇捕捉大氣電離層的靜電脈動定位獵物。",
+      "habits": "講求高狀態一擊必中，維持健康血線觸發冰鏡鎖定精準瞄準弱點後高速電衝。",
+      "habitat": "極地雪原、寒帶針葉林與高緯極光凍土。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_thunder_lynx_stalker",
+    "kind": "creature",
+    "subject_id": "thunder_lynx_stalker",
+    "game_id": "thunder_lynx_stalker",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "霜電雪猞猁",
+      "name_en": "Frostlynx",
+      "appearance": "身形變得修長敏捷，頰側長出蓬鬆冰青飾毛，耳尖延伸出筆直導電細簇。",
+      "summary": "少年階霜電雪猞猁，踩過雪地不會沉陷且能瞬間蓄滿放電突擊步。"
+    },
+    "details": {
+      "ecology": "在極圈凍原極光下無聲踏雪潛行，利用高聳耳簇捕捉大氣電離層的靜電脈動定位獵物。",
+      "habits": "講求高狀態一擊必中，維持健康血線觸發冰鏡鎖定精準瞄準弱點後高速電衝。",
+      "habitat": "極地雪原、寒帶針葉林與高緯極光凍土。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_thunder_aurora_lynx",
+    "kind": "creature",
+    "subject_id": "thunder_aurora_lynx",
+    "game_id": "thunder_aurora_lynx",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "極光電刃猞猁",
+      "name_en": "Auroralynx",
+      "appearance": "極致優雅凌厲的極地猛獸，雙耳簇化為叉狀電漿天線，四掌覆著冰晶雪鞋利爪。",
+      "summary": "成年完全體，滿血狀態冰鏡鎖定視界下幾乎不存在失手與偏移。"
+    },
+    "details": {
+      "ecology": "在極圈凍原極光下無聲踏雪潛行，利用高聳耳簇捕捉大氣電離層的靜電脈動定位獵物。",
+      "habits": "講求高狀態一擊必中，維持健康血線觸發冰鏡鎖定精準瞄準弱點後高速電衝。",
+      "habitat": "極地雪原、寒帶針葉林與高緯極光凍土。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_thunder_aurora_lynx_overload",
+    "kind": "creature",
+    "subject_id": "thunder_aurora_lynx_overload",
+    "game_id": "thunder_aurora_lynx_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載蒼穹極光猁",
+      "name_en": "Zenithlynx",
+      "appearance": "超載時肩背與頰髯燃起流動的極光紫青電弧披毛，六角冰晶準星紋懸浮於雙瞳前方。",
+      "summary": "戰鬥超載型態，電馳閃擊與極地冷靜精準度的最高結晶。"
+    },
+    "details": {
+      "ecology": "在極圈凍原極光下無聲踏雪潛行，利用高聳耳簇捕捉大氣電離層的靜電脈動定位獵物。",
+      "habits": "講求高狀態一擊必中，維持健康血線觸發冰鏡鎖定精準瞄準弱點後高速電衝。",
+      "habitat": "極地雪原、寒帶針葉林與高緯極光凍土。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_hummingbird_dart",
+    "kind": "creature",
+    "subject_id": "metal_hummingbird_dart",
+    "game_id": "metal_hummingbird_dart",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "針喙小蜂鳥",
+      "name_en": "Gyrohum",
+      "appearance": "拇指到掌心大小的珠白金屬小蜂鳥，長著一根短針管小嘴與單圈細小翡翠金環。",
+      "summary": "幼年懸停蜂鳥，振翅頻率快到只能看見淡青圓影。"
+    },
+    "details": {
+      "ecology": "依賴空氣靜電與植物花蜜能量維持胸腔陀螺儀高速自轉，能在暴雨強風中定點懸停。",
+      "habits": "極擅長輪替換手支援，進場瞬間展開噴流增幅並拉到最遠射程狙擊目標。",
+      "habitat": "高地風谷、金屬花林與雲端高塔周邊。",
+      "reproduction": "於原野或特定生態系產下蛋隻，孵化起點為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_hummingbird_hover",
+    "kind": "creature",
+    "subject_id": "metal_hummingbird_hover",
+    "game_id": "metal_hummingbird_hover",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "磁翼陀螺鳥",
+      "name_en": "Hovergyro",
+      "appearance": "身軀化為流線珠白鈦金機體，雙翼拉長呈現高頻碧藍透明扇影，喙管加裝雙線散熱槽。",
+      "summary": "少年階磁翼陀螺鳥，能在疾風中紋絲不動地瞄準遠距目標。"
+    },
+    "details": {
+      "ecology": "依賴空氣靜電與植物花蜜能量維持胸腔陀螺儀高速自轉，能在暴雨強風中定點懸停。",
+      "habits": "極擅長輪替換手支援，進場瞬間展開噴流增幅並拉到最遠射程狙擊目標。",
+      "habitat": "高地風谷、金屬花林與雲端高塔周邊。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_gyro_hummingbird",
+    "kind": "creature",
+    "subject_id": "metal_gyro_hummingbird",
+    "game_id": "metal_gyro_hummingbird",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "同軸磁軌蜂鳥",
+      "name_en": "Railgyro",
+      "appearance": "精緻鋒銳的金屬蜂鳥構裝完全體，雙軸同心陀螺核心於鏤空胸腔自轉，雙軌針喙如超長狙擊管。",
+      "summary": "成年完全體，登場即借噴流先鋒將射程、移速與閃避推至極限。"
+    },
+    "details": {
+      "ecology": "依賴空氣靜電與植物花蜜能量維持胸腔陀螺儀高速自轉，能在暴雨強風中定點懸停。",
+      "habits": "極擅長輪替換手支援，進場瞬間展開噴流增幅並拉到最遠射程狙擊目標。",
+      "habitat": "高地風谷、金屬花林與雲端高塔周邊。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_gyro_hummingbird_overload",
+    "kind": "creature",
+    "subject_id": "metal_gyro_hummingbird_overload",
+    "game_id": "metal_gyro_hummingbird_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載音障星蜂鳥",
+      "name_en": "Machgyro",
+      "appearance": "超載時四片電磁薄翼展開為對稱十字光翼，胸腔雙陀螺擴散三重高速氣流準星環。",
+      "summary": "戰鬥超載型態，超遠程磁軌狙擊與噴流閃避幾近無法捕捉。"
+    },
+    "details": {
+      "ecology": "依賴空氣靜電與植物花蜜能量維持胸腔陀螺儀高速自轉，能在暴雨強風中定點懸停。",
+      "habits": "極擅長輪替換手支援，進場瞬間展開噴流增幅並拉到最遠射程狙擊目標。",
+      "habitat": "高地風谷、金屬花林與雲端高塔周邊。",
+      "reproduction": null,
+      "growth": "經由等級門檻與主屬性素材進化成長，於戰鬥中以魔術方塊副手觸發超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_metal_citadel_halberd_cleave",
+    "kind": "skill",
+    "subject_id": "metal_citadel_halberd_cleave",
+    "game_id": "metal_citadel_halberd_cleave",
+    "status": "review_required",
+    "skill_type": "move",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "鐵壁戟裂",
+      "name_en": "Citadel Halberd Cleave",
+      "appearance": "凝成扇面展開的巨型鍛鋼戟弧光刃，伴隨壓縮氣浪與鐵屑星火橫掃前方",
+      "summary": "消耗 6% 最大 HP 發動近戰重型扇形橫掃，以鋒銳戟弧切裂前方敵陣並造成高額金屬性陽傷。"
+    },
+    "details": {
+      "description": "消耗 6% 最大 HP 發動近戰重型扇形橫掃，以鋒銳戟弧切裂前方敵陣並造成高額金屬性陽傷。",
+      "effects": "★3 獨有主動技（威力 197、冷卻 4.2s、命中 92%）（副手降格 ★1：威力 146，維持自損 6% HP）",
+      "field_effects": "純戰鬥主動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "power"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wood_vernal_spear_volley",
+    "kind": "skill",
+    "subject_id": "wood_vernal_spear_volley",
+    "game_id": "wood_vernal_spear_volley",
+    "status": "review_required",
+    "skill_type": "move",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "青林穿雲槍",
+      "name_en": "Vernal Spear Volley",
+      "appearance": "凝聚多束翠綠藤槍齊射穿刺直線路徑，命中後迸散破甲脈絡紋路",
+      "summary": "向中距發射高速穿刺木靈長槍射線，造成木屬性陰傷並大幅削弱目標木屬性抗性。"
+    },
+    "details": {
+      "description": "向中距發射高速穿刺木靈長槍射線，造成木屬性陰傷並大幅削弱目標木屬性抗性。",
+      "effects": "★3 獨有主動技（威力 78、冷卻 4.4s、命中 95%）（副手降格 ★1：威力 73，木抗性 -16 持續 4.50 秒）",
+      "field_effects": "純戰鬥主動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "power"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_ice_glacier_prism_collapse",
+    "kind": "skill",
+    "subject_id": "ice_glacier_prism_collapse",
+    "game_id": "ice_glacier_prism_collapse",
+    "status": "review_required",
+    "skill_type": "move",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "冰淵稜晶崩裂",
+      "name_en": "Glacier Prism Collapse",
+      "appearance": "於自身周身湧現尖銳六角冰稜柱陣並瞬間碎裂擴張，凍結周遭敵方",
+      "summary": "以自身為中心引爆環狀寒淵稜晶爆破，造成冰屬性陰傷並累積大量凍傷異常。"
+    },
+    "details": {
+      "description": "以自身為中心引爆環狀寒淵稜晶爆破，造成冰屬性陰傷並累積大量凍傷異常。",
+      "effects": "★3 獨有主動技（威力 102、冷卻 4.5s、命中 95%）（副手降格 ★1：威力 84，凍傷累積 36）",
+      "field_effects": "純戰鬥主動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "power"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_wind_stratosphere_skyrend",
+    "kind": "skill",
+    "subject_id": "wind_stratosphere_skyrend",
+    "game_id": "wind_stratosphere_skyrend",
+    "status": "review_required",
+    "skill_type": "move",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "平流裂空衝",
+      "name_en": "Stratosphere Skyrend",
+      "appearance": "包覆音爆錐雲沿長距離直線疾衝貫穿，身側拖曳銳利真空剪風雙翼氣流",
+      "summary": "沿超長距離直線高速俯衝突進造成風屬性陽傷，施放同時提升自身移動速度。"
+    },
+    "details": {
+      "description": "沿超長距離直線高速俯衝突進造成風屬性陽傷，施放同時提升自身移動速度。",
+      "effects": "★3 獨有主動技（威力 79、冷卻 5.0s、命中 92%）（副手降格 ★1：威力 62，移速 +10% 持續 3.50 秒）",
+      "field_effects": "純戰鬥主動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "power"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_metal_aegis_resonance",
+    "kind": "skill",
+    "subject_id": "trait_metal_aegis_resonance",
+    "game_id": "trait_metal_aegis_resonance",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "金盾共鳴",
+      "name_en": "Aegis Resonance",
+      "appearance": "甲盾共鳴護紋",
+      "summary": "常駐提升格擋減免率 18%、失衡槽容量 35% 與金屬性抗性 15 點。"
+    },
+    "details": {
+      "description": "常駐提升格擋減免率 18%、失衡槽容量 35% 與金屬性抗性 15 點。",
+      "effects": "格擋減免 +18%、失衡槽容量 +35%、金抗 +15（副手 ★1：+10% / +20% / +9）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_wood_verdant_rebirth",
+    "kind": "skill",
+    "subject_id": "trait_wood_verdant_rebirth",
+    "game_id": "trait_wood_verdant_rebirth",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "青木回生",
+      "name_en": "Verdant Rebirth",
+      "appearance": "嫩芽生機雙環",
+      "summary": "HP 首次跌破 55% 時回復 16% 最大 HP，並於 5 秒內提升木抗 22 點與全異常抗性 20 點。"
+    },
+    "details": {
+      "description": "HP 首次跌破 55% 時回復 16% 最大 HP，並於 5 秒內提升木抗 22 點與全異常抗性 20 點。",
+      "effects": "回復 16% 最大 HP、木抗 +22、全異常抗性 +20（副手 ★1：10% / +12 / +12）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_water_pelagic_cadence",
+    "kind": "skill",
+    "subject_id": "trait_water_pelagic_cadence",
+    "game_id": "trait_water_pelagic_cadence",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "深洋律動",
+      "name_en": "Pelagic Cadence",
+      "appearance": "鸚鵡螺汐旋印",
+      "summary": "施放水屬性主動技後 4.5 秒內，全技能冷卻縮短 12% 且移速提高 14%（可疊 2 層）。"
+    },
+    "details": {
+      "description": "施放水屬性主動技後 4.5 秒內，全技能冷卻縮短 12% 且移速提高 14%（可疊 2 層）。",
+      "effects": "全冷卻 -12%、移速 +14%（最高 2 層；副手 ★1：-7% / +8%）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_fire_cinder_overdrive",
+    "kind": "skill",
+    "subject_id": "trait_fire_cinder_overdrive",
+    "game_id": "trait_fire_cinder_overdrive",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "餘燼過載",
+      "name_en": "Cinder Overdrive",
+      "appearance": "赤燼迸閃星芒",
+      "summary": "HP 低於 60% 時常駐提升暴擊率 18%、暴擊傷害 30% 與火屬性元素攻擊 18 點。"
+    },
+    "details": {
+      "description": "HP 低於 60% 時常駐提升暴擊率 18%、暴擊傷害 30% 與火屬性元素攻擊 18 點。",
+      "effects": "暴擊率 +18%、暴擊傷害 +30%、火專精 +18（副手 ★1：+10% / +18% / +10）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_earth_seismic_bulwark",
+    "kind": "skill",
+    "subject_id": "trait_earth_seismic_bulwark",
+    "game_id": "trait_earth_seismic_bulwark",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "震岩壁壘",
+      "name_en": "Seismic Bulwark",
+      "appearance": "岩層壁壘方印",
+      "summary": "受到任何攻擊命中後 5 秒內，提升土屬性元素攻擊 22 點、格擋減免率 16% 與失衡槽容量 28%。"
+    },
+    "details": {
+      "description": "受到任何攻擊命中後 5 秒內，提升土屬性元素攻擊 22 點、格擋減免率 16% 與失衡槽容量 28%。",
+      "effects": "土專精 +22、格擋減免 +16%、失衡槽容量 +28%（副手 ★1：+13 / +10% / +16%）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_ice_glacial_sightline",
+    "kind": "skill",
+    "subject_id": "trait_ice_glacial_sightline",
+    "game_id": "trait_ice_glacial_sightline",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "冰鏡鎖定",
+      "name_en": "Glacial Sightline",
+      "appearance": "冰稜鎖定準星",
+      "summary": "HP 高於 70% 時常駐提升命中率 18%、暴擊傷害 28% 與冰屬性元素攻擊 18 點。"
+    },
+    "details": {
+      "description": "HP 高於 70% 時常駐提升命中率 18%、暴擊傷害 28% 與冰屬性元素攻擊 18 點。",
+      "effects": "命中 +18%、暴擊傷害 +28%、冰專精 +18（副手 ★1：+10% / +16% / +10）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_trait_wind_jetstream_vanguard",
+    "kind": "skill",
+    "subject_id": "trait_wind_jetstream_vanguard",
+    "game_id": "trait_wind_jetstream_vanguard",
+    "status": "review_required",
+    "skill_type": "trait",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.description",
+      "details.effects",
+      "details.field_effects"
+    ],
+    "basic": {
+      "name_zh": "噴流先鋒",
+      "name_en": "Jetstream Vanguard",
+      "appearance": "噴流雙環氣流印",
+      "summary": "換手上場後 6 秒內提升移動速度 22%、閃避率 16% 與技能射程 16%。"
+    },
+    "details": {
+      "description": "換手上場後 6 秒內提升移動速度 22%、閃避率 16% 與技能射程 16%。",
+      "effects": "移速 +22%、閃避 +16%、射程 +16%（副手 ★1：+12% / +10% / +10%）",
+      "field_effects": "純戰鬥被動技，無額外場外生活功能。",
+      "value_refs": [
+        {
+          "source": "creatures_spec",
+          "pointer": "/0",
+          "unit": "percent"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  }
+]

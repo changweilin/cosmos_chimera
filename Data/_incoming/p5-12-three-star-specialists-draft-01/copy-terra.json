@@ -1,0 +1,506 @@
+{
+  "source": "P5-12 各屬性一般池 3★ 招式與專精宙獸初稿 01",
+  "creatures": [
+    {
+      "id": "metal_pangolin_squire",
+      "name_zh": "鋼鱗幼穿山",
+      "name_en": "Steelinglet",
+      "naming_note": "P5-12 metal 3★專精線 juvenile 型態",
+      "dex_zh": "圓滾的冷鍛銀鋼幼年穿山甲，尾尖冒出小巧鈍口銅月刃芽，前爪包覆厚實鐵護套。 幼年鋼鱗穿山甲，受驚時會蜷縮成只露出銅月尾刃的滾球。",
+      "dex_en": "Three-star specialist (metal) juvenile form: Steelinglet."
+    },
+    {
+      "id": "metal_pangolin_lancer",
+      "name_zh": "戟尾鐵山甲",
+      "name_en": "Halberdgolin",
+      "naming_note": "P5-12 metal 3★專精線 adolescent 型態",
+      "dex_zh": "背部鋼鱗明顯層疊加厚並浮現赤銅鉚釘，長尾末段長出單側銳利月牙戟刃。 少年階鐵山甲，能高速低身突進並以戟尾掃斷岩柱。",
+      "dex_en": "Three-star specialist (metal) adolescent form: Halberdgolin."
+    },
+    {
+      "id": "metal_halberd_pangolin",
+      "name_zh": "玄鋼戟甲穿山皇",
+      "name_en": "Halbergolin",
+      "naming_note": "P5-12 metal 3★專精線 adult 型態",
+      "dex_zh": "身披三層交錯冷鍛瓦鱗甲的威猛巨穿山甲，長尾末段構成完整雙面月牙長戟與赤銅護環。 成年完全體，揮掃長戟鱗尾時可劈出銳鋼氣壓扇弧。",
+      "dex_en": "Three-star specialist (metal) adult form: Halbergolin."
+    },
+    {
+      "id": "metal_halberd_pangolin_overload",
+      "name_zh": "超載蒼壁戟皇甲",
+      "name_en": "Bastiongolin",
+      "naming_note": "P5-12 metal 3★專精線 overload 型態",
+      "dex_zh": "超載展開十二片懸浮半圓鋼鱗護盾與熾白雙刃光戟，周身環繞高溫鍛鐵赤銅火花環。 戰鬥超載型態，以自身護甲過載為代價發揮極限近戰斬擊。",
+      "dex_en": "Three-star specialist (metal) overload form: Bastiongolin."
+    },
+    {
+      "id": "wood_okapi_fawn",
+      "name_zh": "竹芽幼加狓",
+      "name_en": "Bambookapi",
+      "naming_note": "P5-12 wood 3★專精線 juvenile 型態",
+      "dex_zh": "大耳長腿的小霍加狓幼獸，額頂冒出兩截嫩綠短竹芽，後腿已有淡白條紋。 幼年竹棲霍加狓，會用額頭嫩竹芽吹出細小樹葉氣泡傳遞訊號。",
+      "dex_en": "Three-star specialist (wood) juvenile form: Bambookapi."
+    },
+    {
+      "id": "wood_okapi_stalker",
+      "name_zh": "青節霍加狓",
+      "name_en": "Culmokapi",
+      "naming_note": "P5-12 wood 3★專精線 adolescent 型態",
+      "dex_zh": "四肢修長且覆上清晰白紋，額頂延伸出兩支雙節翠竹直管角，頸側垂掛嫩葉纓。 少年階青節霍加狓，能於中距準確射出高速木靈矢。",
+      "dex_en": "Three-star specialist (wood) adolescent form: Culmokapi."
+    },
+    {
+      "id": "wood_bamboo_okapi",
+      "name_zh": "翠槍穿雲霍加狓",
+      "name_en": "Vernokapi",
+      "naming_note": "P5-12 wood 3★專精線 adult 型態",
+      "dex_zh": "修長典雅的成年翠竹霍加狓，三節中空翠竹長角末端開出裂瓣吹口，肩背垂掛露珠藤曼。 成年完全體，中距離連射木靈長槍足以瓦解對手木抗防線。",
+      "dex_en": "Three-star specialist (wood) adult form: Vernokapi."
+    },
+    {
+      "id": "wood_bamboo_okapi_overload",
+      "name_zh": "超載蒼篁神槍狓",
+      "name_en": "Groveokapi",
+      "naming_note": "P5-12 wood 3★專精線 overload 型態",
+      "dex_zh": "超載時雙角延伸並於背脊浮現六支懸浮翠竹槍管陣列，頸肩綻放含露翡翠光葉環。 戰鬥超載型態，水露流體與春林長槍齊射威力倍增。",
+      "dex_en": "Three-star specialist (wood) overload form: Groveokapi."
+    },
+    {
+      "id": "ice_narwhal_calf",
+      "name_zh": "冰芽小鯨",
+      "name_en": "Frostcalf",
+      "naming_note": "P5-12 ice 3★專精線 juvenile 型態",
+      "dex_zh": "圓潤可愛的靛灰幼鯨，額頭僅冒出一小截乳白短冰錐，胸鰭透明輕盈。 幼年一角鯨，靠浮空冰霧在離地半尺處悠哉漂游。",
+      "dex_en": "Three-star specialist (ice) juvenile form: Frostcalf."
+    },
+    {
+      "id": "ice_narwhal_lancer",
+      "name_zh": "霜稜獨角鯨",
+      "name_en": "Prismwhal",
+      "naming_note": "P5-12 ice 3★專精線 adolescent 型態",
+      "dex_zh": "身形拉長並顯現六角雪晶背脊塊，額前長出帶有清晰螺旋紋的透亮冰牙。 少年階霜稜獨角鯨，能藉尾鰭刮起順風霜霧穩定滯空。",
+      "dex_en": "Three-star specialist (ice) adolescent form: Prismwhal."
+    },
+    {
+      "id": "ice_prism_narwhal",
+      "name_zh": "極淵稜晶一角鯨",
+      "name_en": "Glacierwhal",
+      "naming_note": "P5-12 ice 3★專精線 adult 型態",
+      "dex_zh": "莊嚴修長的極海巨鯨，螺旋冰牙折出極光翠青流彩，背部排列三枚六角冰淵晶柱。 成年完全體，周身稜晶齊鳴崩裂時可將周遭瞬間覆滿寒霜。",
+      "dex_en": "Three-star specialist (ice) adult form: Glacierwhal."
+    },
+    {
+      "id": "ice_prism_narwhal_overload",
+      "name_zh": "超載萬華冰淵鯨",
+      "name_en": "Aurorawhal",
+      "naming_note": "P5-12 ice 3★專精線 overload 型態",
+      "dex_zh": "超載時體側環繞六面懸浮六角冰鏡稜柱，尾鰭展開如北極極光帷幕般流轉。 戰鬥超載型態，稜鏡群共鳴引發連續寒淵凍結爆發。",
+      "dex_en": "Three-star specialist (ice) overload form: Aurorawhal."
+    },
+    {
+      "id": "wind_frigate_chick",
+      "name_zh": "緋囊雛軍艦",
+      "name_en": "Frigachick",
+      "naming_note": "P5-12 wind 3★專精線 juvenile 型態",
+      "dex_zh": "裹著絨毛的黑灰小海鳥，胸前已有一顆鼓鼓的淡紅小氣囊與短短剪叉尾。 幼年軍艦鳥，靠鼓起小喉囊在海風氣流中短距漂浮。",
+      "dex_en": "Three-star specialist (wind) juvenile form: Frigachick."
+    },
+    {
+      "id": "wind_frigate_skimmer",
+      "name_zh": "剪風掠海鳥",
+      "name_en": "Shearfrigate",
+      "naming_note": "P5-12 wind 3★專精線 adolescent 型態",
+      "dex_zh": "雙翼拉長呈現明顯 W 字窄長折角，翼緣覆上晴空青銀破風羽片，喙尖銳利如矛。 少年階剪風掠海鳥，能貼著浪尖與高空風道無聲急轉。",
+      "dex_en": "Three-star specialist (wind) adolescent form: Shearfrigate."
+    },
+    {
+      "id": "wind_frigate_glider",
+      "name_zh": "平流音爆軍艦鳥",
+      "name_en": "Stratofrigate",
+      "naming_note": "P5-12 wind 3★專精線 adult 型態",
+      "dex_zh": "極具流體力學美感的成年巨型軍艦鳥，W 字翼展俐落修長、雙叉剪尾銳如風刃，胸前紅囊閃爍氣壓紋。 成年完全體，超長距離直線俯衝可撕開平流層形成音爆氣浪。",
+      "dex_en": "Three-star specialist (wind) adult form: Stratofrigate."
+    },
+    {
+      "id": "wind_frigate_glider_overload",
+      "name_zh": "超載極空裂風皇",
+      "name_en": "Machfrigate",
+      "naming_note": "P5-12 wind 3★專精線 overload 型態",
+      "dex_zh": "超載時雙翼翼尖拖曳雙重音爆雲白錐環，緋紅喉囊與胸羽脈動青銀靜電弧流。 戰鬥超載型態，以音速滑翔與雷風共鳴完全掌控戰場機動。",
+      "dex_en": "Three-star specialist (wind) overload form: Machfrigate."
+    },
+    {
+      "id": "earth_ankylo_pebble",
+      "name_zh": "石錘幼甲龍",
+      "name_en": "Ankypebble",
+      "naming_note": "P5-12 earth 3★專精線 juvenile 型態",
+      "dex_zh": "矮胖結實的小甲龍，背甲覆著幾塊圓滑小礫石，尾巴末端頂著一顆小圓鐵球。 幼年甲龍，生性沉穩，遇到危險只會蹲低身體用背甲硬扛。",
+      "dex_en": "Three-star specialist (earth) juvenile form: Ankypebble."
+    },
+    {
+      "id": "earth_ankylo_hammer",
+      "name_zh": "岩砧甲龍",
+      "name_en": "Ankyhammer",
+      "naming_note": "P5-12 earth 3★專精線 adolescent 型態",
+      "dex_zh": "背甲轉為方正整齊的玄武板岩塊並伸出斜向鐵鏽短刺，尾槌膨大成方型鍛石槌。 少年階岩砧甲龍，尾槌橫掃可震裂整塊花崗岩。",
+      "dex_en": "Three-star specialist (earth) adolescent form: Ankyhammer."
+    },
+    {
+      "id": "earth_anvil_ankylosaur",
+      "name_zh": "玄鐵鍛砧甲龍",
+      "name_en": "Anvilosaur",
+      "naming_note": "P5-12 earth 3★專精線 adult 型態",
+      "dex_zh": "厚實寬闊的鐵岩甲龍完全體，雙肩展開古銅鉚邊厚盾、尾部鍛砧尾槌閃耀冷冽鋼灰光澤。 成年完全體，憑藉金盾共鳴常駐維持驚人的防禦與抗失衡能力。",
+      "dex_en": "Three-star specialist (earth) adult form: Anvilosaur."
+    },
+    {
+      "id": "earth_anvil_ankylosaur_overload",
+      "name_zh": "超載鍛城巨甲龍",
+      "name_en": "Citadelankyl",
+      "naming_note": "P5-12 earth 3★專精線 overload 型態",
+      "dex_zh": "超載時背甲板塊略微浮起透出古銅金脈紋，周身張開六角鍛鋼護盾力場，尾槌化為雙層巨砧。 戰鬥超載型態，堪比移動要塞的終極守護重甲巨獸。",
+      "dex_en": "Three-star specialist (earth) overload form: Citadelankyl."
+    },
+    {
+      "id": "water_manatee_calf",
+      "name_zh": "荷芽小海牛",
+      "name_en": "Lotuscalf",
+      "naming_note": "P5-12 water 3★專精線 juvenile 型態",
+      "dex_zh": "圓嘟嘟的淺藍灰小海牛，背脊中央頂著一片小圓嫩荷葉與一顆米粒大花芽。 幼年蓮葉海牛，常把背上小荷葉當作雨傘在淺灘浮睡。",
+      "dex_en": "Three-star specialist (water) juvenile form: Lotuscalf."
+    },
+    {
+      "id": "water_manatee_wader",
+      "name_zh": "蓮苞瀾海牛",
+      "name_en": "Budmanatee",
+      "naming_note": "P5-12 water 3★專精線 adolescent 型態",
+      "dex_zh": "體軀圓壯且前槳寬闊，背脊舒展出一整片帶露珠的嫩荷葉盤，葉心托起含苞粉蓮。 少年階蓮苞海牛，擺動大扇尾時能帶動局部迴流沖散敵人。",
+      "dex_en": "Three-star specialist (water) adolescent form: Budmanatee."
+    },
+    {
+      "id": "water_lotus_manatee",
+      "name_zh": "翠蓮溫瀾海牛",
+      "name_en": "Lotusmanatee",
+      "naming_note": "P5-12 water 3★專精線 adult 型態",
+      "dex_zh": "從容溫厚的巨大海牛，背上雙層翠玉蓮葉正中綻開重瓣粉白聖蓮，鰭緣流淌柔和清泉光。 成年完全體，瀕臨危機時背蓮釋放青木回生治癒力場重振戰線。",
+      "dex_en": "Three-star specialist (water) adult form: Lotusmanatee."
+    },
+    {
+      "id": "water_lotus_manatee_overload",
+      "name_zh": "超載碧漪蓮皇牛",
+      "name_en": "Nymphaeon",
+      "naming_note": "P5-12 water 3★專精線 overload 型態",
+      "dex_zh": "超載時粉白蓮花化為半透明翡翠光蓮並於周身環繞七片懸浮發光小荷盤與清泉氣泡幕。 戰鬥超載型態，生命回復與水木抗性防護達到生生不息的極致。",
+      "dex_en": "Three-star specialist (water) overload form: Nymphaeon."
+    },
+    {
+      "id": "shadow_nautilus_spat",
+      "name_zh": "墨殼小螺",
+      "name_en": "Nautispat",
+      "naming_note": "P5-12 shadow 3★專精線 juvenile 型態",
+      "dex_zh": "掌心大小的袖珍暗紫鸚鵡螺，白色螺紋只繞了一圈半，短短八條小觸腕一晃一晃。 幼年墨殼小螺，平時把自己收進珍珠螺殼裡隨暗流漂流。",
+      "dex_en": "Three-star specialist (shadow) juvenile form: Nautispat."
+    },
+    {
+      "id": "shadow_nautilus_drifter",
+      "name_zh": "幽紋旋螺",
+      "name_en": "Driftilus",
+      "naming_note": "P5-12 shadow 3★專精線 adolescent 型態",
+      "dex_zh": "螺旋硬殼顯現優雅波狀珍珠斑紋，伸出的觸腕拉長並在邊緣拖出淡藍水影霧絲。 少年階幽紋旋螺，善於藉氣室噴流快速切入敵方側翼。",
+      "dex_en": "Three-star specialist (shadow) adolescent form: Driftilus."
+    },
+    {
+      "id": "shadow_abyss_nautilus",
+      "name_zh": "冥淵珠螺皇",
+      "name_en": "Abyssutilus",
+      "naming_note": "P5-12 shadow 3★專精線 adult 型態",
+      "dex_zh": "氣勢神祕的深淵鸚鵡螺，墨紫螺殼閃爍虹彩珍珠母貝層光，觸腕點綴幽藍深海發光星點。 成年完全體，暗影爪擊與水脈律動相輔相成，節奏愈戰愈快。",
+      "dex_en": "Three-star specialist (shadow) adult form: Abyssutilus."
+    },
+    {
+      "id": "shadow_abyss_nautilus_overload",
+      "name_zh": "超載星潮冥螺",
+      "name_en": "Pelagutilus",
+      "naming_note": "P5-12 shadow 3★專精線 overload 型態",
+      "dex_zh": "超載時螺旋貝殼外圍浮現半透明夜潮星雲光輪，長觸腕分化為閃爍星點的墨霧披紗。 戰鬥超載型態，深海星潮與夜影連擊將戰場捲入無盡漩渦。",
+      "dex_en": "Three-star specialist (shadow) overload form: Pelagutilus."
+    },
+    {
+      "id": "light_peacock_peachick",
+      "name_zh": "曦羽雛孔雀",
+      "name_en": "Solapeachick",
+      "naming_note": "P5-12 light 3★專精線 juvenile 型態",
+      "dex_zh": "毛茸茸的翡翠綠小孔雀，頭頂立著三根金黃小羽芽，小尾羽帶著一顆紅金小眼點。 幼年綠孔雀，高興時會抖開迷你尾羽展示唯一的金紅眼斑。",
+      "dex_en": "Three-star specialist (light) juvenile form: Solapeachick."
+    },
+    {
+      "id": "light_peacock_crest",
+      "name_zh": "日冕翠孔雀",
+      "name_en": "Coropeacock",
+      "naming_note": "P5-12 light 3★專精線 adolescent 型態",
+      "dex_zh": "身形高挑優雅，長尾羽拖曳數枚金框日輪眼斑，頭頂三叉冠羽末端閃現暖橙火尖。 少年階日冕翠孔雀，展開半屏尾羽時能集中拋射灼熱日冕光波。",
+      "dex_en": "Three-star specialist (light) adolescent form: Coropeacock."
+    },
+    {
+      "id": "light_solar_peacock",
+      "name_zh": "耀陽金屏綠孔雀",
+      "name_en": "Heliopeacock",
+      "naming_note": "P5-12 light 3★專精線 adult 型態",
+      "dex_zh": "華貴耀眼的成年孔雀，巨大對稱扇屏上鑲嵌十餘枚發光日曜赤紅眼斑，冠羽如金焰綻放。 成年完全體，受傷激發餘燼過載後每道光弧皆具備毀滅性暴擊。",
+      "dex_en": "Three-star specialist (light) adult form: Heliopeacock."
+    },
+    {
+      "id": "light_solar_peacock_overload",
+      "name_zh": "超載熾陽金輪雀",
+      "name_en": "Aureopeacock",
+      "naming_note": "P5-12 light 3★專精線 overload 型態",
+      "dex_zh": "超載時整個扇形尾屏化為懸浮金焰光輪，眼斑迸射純白日光與赤紅餘燼火星。 戰鬥超載型態，光與火交融出如太陽日冕般燦爛的絕對火力。",
+      "dex_en": "Three-star specialist (light) overload form: Aureopeacock."
+    },
+    {
+      "id": "fire_hornbill_squab",
+      "name_zh": "炭喙小犀鳥",
+      "name_en": "Cinderbill",
+      "naming_note": "P5-12 fire 3★專精線 juvenile 型態",
+      "dex_zh": "黑白絨毛分明的小犀鳥，大嘴巴呈暖橘色，額頭上方微微隆起一小塊黑曜小瘤。 幼年盔冠犀鳥，喜歡把小黑曜石吞進胃囊當作磨石保暖。",
+      "dex_en": "Three-star specialist (fire) juvenile form: Cinderbill."
+    },
+    {
+      "id": "fire_hornbill_casque",
+      "name_zh": "岩盔炎犀鳥",
+      "name_en": "Casquebill",
+      "naming_note": "P5-12 fire 3★專精線 adolescent 型態",
+      "dex_zh": "巨喙明顯延長並於額頂成型黑曜石方盔，盔甲邊緣透出隱約熔岩紅縫。 少年階岩盔炎犀鳥，能以硬喙敲擊岩壁發出震耳共鳴。",
+      "dex_en": "Three-star specialist (fire) adolescent form: Casquebill."
+    },
+    {
+      "id": "fire_magma_hornbill",
+      "name_zh": "黑曜熔盔巨犀鳥",
+      "name_en": "Calderabill",
+      "naming_note": "P5-12 fire 3★專精線 adult 型態",
+      "dex_zh": "威嚴壯碩的成年巨犀鳥，巨型彎喙與高聳黑曜盔冠佈滿炙熱橘紅岩漿脈紋，羽甲厚重。 成年完全體，受擊後越守越穩，以熾熱熔漿浪潮席捲近身之敵。",
+      "dex_en": "Three-star specialist (fire) adult form: Calderabill."
+    },
+    {
+      "id": "fire_magma_hornbill_overload",
+      "name_zh": "超載燼岳巨喙皇",
+      "name_en": "Pyrocasque",
+      "naming_note": "P5-12 fire 3★專精線 overload 型態",
+      "dex_zh": "超載時黑曜盔冠裂開浮現懸浮火山岩冠片，雙翼羽緣燃起橘金岩漿壁壘光紋。 戰鬥超載型態，堅壁防禦與近身熔波壓制達到頂點。",
+      "dex_en": "Three-star specialist (fire) overload form: Pyrocasque."
+    },
+    {
+      "id": "thunder_lynx_kitten",
+      "name_zh": "電耳小猞猁",
+      "name_en": "Sparklynx",
+      "naming_note": "P5-12 thunder 3★專精線 juvenile 型態",
+      "dex_zh": "毛絨雪白的小猞猁，寬大肉掌像穿了小雪鞋，兩隻大耳朵尖端立著一撮紫藍小呆毛。 幼年雪原猞猁，跑跳時耳尖小呆毛會啪滋啪滋冒出靜電火花。",
+      "dex_en": "Three-star specialist (thunder) juvenile form: Sparklynx."
+    },
+    {
+      "id": "thunder_lynx_stalker",
+      "name_zh": "霜電雪猞猁",
+      "name_en": "Frostlynx",
+      "naming_note": "P5-12 thunder 3★專精線 adolescent 型態",
+      "dex_zh": "身形變得修長敏捷，頰側長出蓬鬆冰青飾毛，耳尖延伸出筆直導電細簇。 少年階霜電雪猞猁，踩過雪地不會沉陷且能瞬間蓄滿放電突擊步。",
+      "dex_en": "Three-star specialist (thunder) adolescent form: Frostlynx."
+    },
+    {
+      "id": "thunder_aurora_lynx",
+      "name_zh": "極光電刃猞猁",
+      "name_en": "Auroralynx",
+      "naming_note": "P5-12 thunder 3★專精線 adult 型態",
+      "dex_zh": "極致優雅凌厲的極地猛獸，雙耳簇化為叉狀電漿天線，四掌覆著冰晶雪鞋利爪。 成年完全體，滿血狀態冰鏡鎖定視界下幾乎不存在失手與偏移。",
+      "dex_en": "Three-star specialist (thunder) adult form: Auroralynx."
+    },
+    {
+      "id": "thunder_aurora_lynx_overload",
+      "name_zh": "超載蒼穹極光猁",
+      "name_en": "Zenithlynx",
+      "naming_note": "P5-12 thunder 3★專精線 overload 型態",
+      "dex_zh": "超載時肩背與頰髯燃起流動的極光紫青電弧披毛，六角冰晶準星紋懸浮於雙瞳前方。 戰鬥超載型態，電馳閃擊與極地冷靜精準度的最高結晶。",
+      "dex_en": "Three-star specialist (thunder) overload form: Zenithlynx."
+    },
+    {
+      "id": "metal_hummingbird_dart",
+      "name_zh": "針喙小蜂鳥",
+      "name_en": "Gyrohum",
+      "naming_note": "P5-12 metal 3★專精線 juvenile 型態",
+      "dex_zh": "拇指到掌心大小的珠白金屬小蜂鳥，長著一根短針管小嘴與單圈細小翡翠金環。 幼年懸停蜂鳥，振翅頻率快到只能看見淡青圓影。",
+      "dex_en": "Three-star specialist (metal) juvenile form: Gyrohum."
+    },
+    {
+      "id": "metal_hummingbird_hover",
+      "name_zh": "磁翼陀螺鳥",
+      "name_en": "Hovergyro",
+      "naming_note": "P5-12 metal 3★專精線 adolescent 型態",
+      "dex_zh": "身軀化為流線珠白鈦金機體，雙翼拉長呈現高頻碧藍透明扇影，喙管加裝雙線散熱槽。 少年階磁翼陀螺鳥，能在疾風中紋絲不動地瞄準遠距目標。",
+      "dex_en": "Three-star specialist (metal) adolescent form: Hovergyro."
+    },
+    {
+      "id": "metal_gyro_hummingbird",
+      "name_zh": "同軸磁軌蜂鳥",
+      "name_en": "Railgyro",
+      "naming_note": "P5-12 metal 3★專精線 adult 型態",
+      "dex_zh": "精緻鋒銳的金屬蜂鳥構裝完全體，雙軸同心陀螺核心於鏤空胸腔自轉，雙軌針喙如超長狙擊管。 成年完全體，登場即借噴流先鋒將射程、移速與閃避推至極限。",
+      "dex_en": "Three-star specialist (metal) adult form: Railgyro."
+    },
+    {
+      "id": "metal_gyro_hummingbird_overload",
+      "name_zh": "超載音障星蜂鳥",
+      "name_en": "Machgyro",
+      "naming_note": "P5-12 metal 3★專精線 overload 型態",
+      "dex_zh": "超載時四片電磁薄翼展開為對稱十字光翼，胸腔雙陀螺擴散三重高速氣流準星環。 戰鬥超載型態，超遠程磁軌狙擊與噴流閃避幾近無法捕捉。",
+      "dex_en": "Three-star specialist (metal) overload form: Machgyro."
+    }
+  ],
+  "moves": [
+    {
+      "id": "metal_citadel_halberd_cleave",
+      "name_zh": "鐵壁戟裂",
+      "name_en": "Citadel Halberd Cleave",
+      "naming_note": "金屬性一般池 3★ 獨有主動技（鱗甲穿山甲專用）",
+      "desc_zh": "消耗 6% 最大 HP 發動近戰重型扇形橫掃，以鋒銳戟弧切裂前方敵陣並造成高額金屬性陽傷。",
+      "desc_en": "Spend 6% max HP to unleash a heavy metallic sweeping cleave, dealing high yang metal damage."
+    },
+    {
+      "id": "wood_vernal_spear_volley",
+      "name_zh": "青林穿雲槍",
+      "name_en": "Vernal Spear Volley",
+      "naming_note": "木屬性一般池 3★ 獨有主動技（林棲霍加狓專用）",
+      "desc_zh": "向中距發射高速穿刺木靈長槍射線，造成木屬性陰傷並大幅削弱目標木屬性抗性。",
+      "desc_en": "Fire a high-velocity verdant lance along a mid-range line, dealing yin wood damage and shredding wood resistance."
+    },
+    {
+      "id": "ice_glacier_prism_collapse",
+      "name_zh": "冰淵稜晶崩裂",
+      "name_en": "Glacier Prism Collapse",
+      "naming_note": "冰屬性一般池 3★ 獨有主動技（極海一角鯨專用）",
+      "desc_zh": "以自身為中心引爆環狀寒淵稜晶爆破，造成冰屬性陰傷並累積大量凍傷異常。",
+      "desc_en": "Detonate a caster-centered glacial prism burst, dealing yin ice damage and heavy frostbite buildup."
+    },
+    {
+      "id": "wind_stratosphere_skyrend",
+      "name_zh": "平流裂空衝",
+      "name_en": "Stratosphere Skyrend",
+      "naming_note": "風屬性一般池 3★ 獨有主動技（遠洋軍艦鳥專用）",
+      "desc_zh": "沿超長距離直線高速俯衝突進造成風屬性陽傷，施放同時提升自身移動速度。",
+      "desc_en": "Dash across long range in a supersonic dive, dealing yang wind damage while boosting move speed."
+    }
+  ],
+  "traits": [
+    {
+      "id": "trait_metal_aegis_resonance",
+      "name_zh": "金盾共鳴",
+      "name_en": "Aegis Resonance",
+      "naming_note": "金屬性一般池 3★ 獨有被動技（重裝甲龍專用）",
+      "desc_zh": "常駐提升格擋減免率 18%、失衡槽容量 35% 與金屬性抗性 15 點。",
+      "desc_en": "Always gain 18% block reduction, 35% stagger capacity, and 15 metal resistance."
+    },
+    {
+      "id": "trait_wood_verdant_rebirth",
+      "name_zh": "青木回生",
+      "name_en": "Verdant Rebirth",
+      "naming_note": "木屬性一般池 3★ 獨有被動技（溫瀾海牛專用）",
+      "desc_zh": "HP 首次跌破 55% 時回復 16% 最大 HP，並於 5 秒內提升木抗 22 點與全異常抗性 20 點。",
+      "desc_en": "When HP first drops below 55%, restore 16% max HP and gain 22 wood resist plus 20 all-ailment resist for 5s."
+    },
+    {
+      "id": "trait_water_pelagic_cadence",
+      "name_zh": "深洋律動",
+      "name_en": "Pelagic Cadence",
+      "naming_note": "水屬性一般池 3★ 獨有被動技（深海鸚鵡螺專用）",
+      "desc_zh": "施放水屬性主動技後 4.5 秒內，全技能冷卻縮短 12% 且移速提高 14%（可疊 2 層）。",
+      "desc_en": "Using a water move grants -12% cooldown and +14% move speed for 4.5s, stacking up to 2 times."
+    },
+    {
+      "id": "trait_fire_cinder_overdrive",
+      "name_zh": "餘燼過載",
+      "name_en": "Cinder Overdrive",
+      "naming_note": "火屬性一般池 3★ 獨有被動技（羽屏綠孔雀專用）",
+      "desc_zh": "HP 低於 60% 時常駐提升暴擊率 18%、暴擊傷害 30% 與火屬性元素攻擊 18 點。",
+      "desc_en": "While HP is below 60%, gain +18% crit rate, +30% crit damage, and +18 fire mastery."
+    },
+    {
+      "id": "trait_earth_seismic_bulwark",
+      "name_zh": "震岩壁壘",
+      "name_en": "Seismic Bulwark",
+      "naming_note": "土屬性一般池 3★ 獨有被動技（盔冠犀鳥專用）",
+      "desc_zh": "受到任何攻擊命中後 5 秒內，提升土屬性元素攻擊 22 點、格擋減免率 16% 與失衡槽容量 28%。",
+      "desc_en": "For 5s after taking a hit, gain +22 earth mastery, +16% block reduction, and +28% stagger capacity."
+    },
+    {
+      "id": "trait_ice_glacial_sightline",
+      "name_zh": "冰鏡鎖定",
+      "name_en": "Glacial Sightline",
+      "naming_note": "冰屬性一般池 3★ 獨有被動技（雪原猞猁專用）",
+      "desc_zh": "HP 高於 70% 時常駐提升命中率 18%、暴擊傷害 28% 與冰屬性元素攻擊 18 點。",
+      "desc_en": "While HP is above 70%, gain +18% accuracy, +28% crit damage, and +18 ice mastery."
+    },
+    {
+      "id": "trait_wind_jetstream_vanguard",
+      "name_zh": "噴流先鋒",
+      "name_en": "Jetstream Vanguard",
+      "naming_note": "風屬性一般池 3★ 獨有被動技（懸停蜂鳥專用）",
+      "desc_zh": "換手上場後 6 秒內提升移動速度 22%、閃避率 16% 與技能射程 16%。",
+      "desc_en": "For 6s on ally swap, gain +22% move speed, +16% evasion, and +16% skill range."
+    }
+  ],
+  "eggs": [
+    {
+      "id": "egg_metal_halberd_pangolin",
+      "name_zh": "戟鱗穿山甲蛋",
+      "name_en": "Halberd Pangolin Egg"
+    },
+    {
+      "id": "egg_wood_bamboo_okapi",
+      "name_zh": "翠竹霍加狓蛋",
+      "name_en": "Bamboo Okapi Egg"
+    },
+    {
+      "id": "egg_ice_prism_narwhal",
+      "name_zh": "稜牙一角鯨蛋",
+      "name_en": "Prism Narwhal Egg"
+    },
+    {
+      "id": "egg_wind_frigate_glider",
+      "name_zh": "長空軍艦鳥蛋",
+      "name_en": "Frigate Glider Egg"
+    },
+    {
+      "id": "egg_earth_anvil_ankylosaur",
+      "name_zh": "鐵砧甲龍蛋",
+      "name_en": "Anvil Ankylosaur Egg"
+    },
+    {
+      "id": "egg_water_lotus_manatee",
+      "name_zh": "蓮葉海牛蛋",
+      "name_en": "Lotus Manatee Egg"
+    },
+    {
+      "id": "egg_shadow_abyss_nautilus",
+      "name_zh": "幽螺鸚鵡螺蛋",
+      "name_en": "Abyss Nautilus Egg"
+    },
+    {
+      "id": "egg_light_solar_peacock",
+      "name_zh": "日屏孔雀蛋",
+      "name_en": "Solar Peacock Egg"
+    },
+    {
+      "id": "egg_fire_magma_hornbill",
+      "name_zh": "熔盔犀鳥蛋",
+      "name_en": "Magma Hornbill Egg"
+    },
+    {
+      "id": "egg_thunder_aurora_lynx",
+      "name_zh": "極光猞猁蛋",
+      "name_en": "Aurora Lynx Egg"
+    },
+    {
+      "id": "egg_metal_gyro_hummingbird",
+      "name_zh": "陀螺蜂鳥蛋",
+      "name_en": "Gyro Hummingbird Egg"
+    }
+  ]
+}

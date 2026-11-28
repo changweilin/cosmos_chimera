@@ -1,0 +1,3331 @@
+[
+  {
+    "id": "metal_pangolin_squire",
+    "line_id": "line_metal_halberd_pangolin",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "metal_pangolin_lancer",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "earth": 100,
+      "fire": 45,
+      "thunder": 30
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 48,
+      "yin_atk": 25,
+      "yang_atk": 72,
+      "yin_def": 48,
+      "yang_def": 55
+    },
+    "signature_move": "metal_citadel_halberd_cleave",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "concept": {
+      "base": "鱗甲穿山甲 × 冷鍛疊層鋼鱗、長柄月牙戟尾",
+      "stage_look": "圓滾的冷鍛銀鋼幼年穿山甲，尾尖冒出小巧鈍口銅月刃芽，前爪包覆厚實鐵護套。",
+      "role": "近戰破陣突擊手：高陽攻與厚重疊甲，揮動戰戟長尾橫掃前方敵群",
+      "palette": "冷鍛銀鋼、赤銅鉚釘、岩板黑灰",
+      "design_prototypes": [
+        "鱗甲穿山甲",
+        "冷鍛疊層鋼鱗",
+        "長柄月牙戟尾"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ]
+    }
+  },
+  {
+    "id": "metal_pangolin_lancer",
+    "line_id": "line_metal_halberd_pangolin",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "metal_halberd_pangolin",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "earth": 100,
+      "fire": 45,
+      "thunder": 30
+    },
+    "stats": {
+      "hp": 90,
+      "speed": 60,
+      "yin_atk": 32,
+      "yang_atk": 90,
+      "yin_def": 60,
+      "yang_def": 68
+    },
+    "signature_move": "metal_citadel_halberd_cleave",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "concept": {
+      "base": "鱗甲穿山甲 × 冷鍛疊層鋼鱗、長柄月牙戟尾",
+      "stage_look": "背部鋼鱗明顯層疊加厚並浮現赤銅鉚釘，長尾末段長出單側銳利月牙戟刃。",
+      "role": "近戰破陣突擊手：高陽攻與厚重疊甲，揮動戰戟長尾橫掃前方敵群",
+      "palette": "冷鍛銀鋼、赤銅鉚釘、岩板黑灰",
+      "design_prototypes": [
+        "鱗甲穿山甲",
+        "冷鍛疊層鋼鱗",
+        "長柄月牙戟尾"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ]
+    }
+  },
+  {
+    "id": "metal_halberd_pangolin",
+    "line_id": "line_metal_halberd_pangolin",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "earth": 100,
+      "fire": 45,
+      "thunder": 30
+    },
+    "stats": {
+      "hp": 108,
+      "speed": 72,
+      "yin_atk": 38,
+      "yang_atk": 108,
+      "yin_def": 72,
+      "yang_def": 82
+    },
+    "signature_move": "metal_citadel_halberd_cleave",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "concept": {
+      "base": "鱗甲穿山甲 × 冷鍛疊層鋼鱗、長柄月牙戟尾",
+      "stage_look": "身披三層交錯冷鍛瓦鱗甲的威猛巨穿山甲，長尾末段構成完整雙面月牙長戟與赤銅護環。",
+      "role": "近戰破陣突擊手：高陽攻與厚重疊甲，揮動戰戟長尾橫掃前方敵群",
+      "palette": "冷鍛銀鋼、赤銅鉚釘、岩板黑灰",
+      "design_prototypes": [
+        "鱗甲穿山甲",
+        "冷鍛疊層鋼鱗",
+        "長柄月牙戟尾"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ]
+    }
+  },
+  {
+    "id": "metal_halberd_pangolin_overload",
+    "line_id": "line_metal_halberd_pangolin",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "earth": 100,
+      "fire": 45,
+      "thunder": 30
+    },
+    "stats": {
+      "hp": 130,
+      "speed": 86,
+      "yin_atk": 46,
+      "yang_atk": 130,
+      "yin_def": 86,
+      "yang_def": 98
+    },
+    "signature_move": "metal_citadel_halberd_cleave",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "concept": {
+      "base": "鱗甲穿山甲 × 冷鍛疊層鋼鱗、長柄月牙戟尾",
+      "stage_look": "超載展開十二片懸浮半圓鋼鱗護盾與熾白雙刃光戟，周身環繞高溫鍛鐵赤銅火花環。",
+      "role": "近戰破陣突擊手：高陽攻與厚重疊甲，揮動戰戟長尾橫掃前方敵群",
+      "palette": "冷鍛銀鋼、赤銅鉚釘、岩板黑灰",
+      "design_prototypes": [
+        "鱗甲穿山甲",
+        "冷鍛疊層鋼鱗",
+        "長柄月牙戟尾"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ]
+    },
+    "overload_of": "metal_halberd_pangolin"
+  },
+  {
+    "id": "wood_okapi_fawn",
+    "line_id": "line_wood_bamboo_okapi",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_edge_browser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wood_okapi_stalker",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 155,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 55,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "light": 45,
+      "earth": 30
+    },
+    "stats": {
+      "hp": 58,
+      "speed": 62,
+      "yin_atk": 68,
+      "yang_atk": 24,
+      "yin_def": 36,
+      "yang_def": 32
+    },
+    "signature_move": "wood_vernal_spear_volley",
+    "trait": "trait_water_fluid_stance",
+    "field_utility": "none",
+    "concept": {
+      "base": "林棲霍加狓 × 中空翠竹長角、露水藤蔓腿斑",
+      "stage_look": "大耳長腿的小霍加狓幼獸，額頂冒出兩截嫩綠短竹芽，後腿已有淡白條紋。",
+      "role": "中距離控距穿刺手：藉中空竹角發射高壓木靈長槍，配合流體身法保持安全距離",
+      "palette": "林蔭栗褐、春竹嫩翠、霧露奶白",
+      "design_prototypes": [
+        "林棲霍加狓",
+        "中空翠竹長角",
+        "露水藤蔓腿斑"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_meduu_ribtal",
+      "region": "大洋洲"
+    }
+  },
+  {
+    "id": "wood_okapi_stalker",
+    "line_id": "line_wood_bamboo_okapi",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_edge_browser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wood_bamboo_okapi",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 155,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 55,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "light": 45,
+      "earth": 30
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 78,
+      "yin_atk": 85,
+      "yang_atk": 30,
+      "yin_def": 45,
+      "yang_def": 40
+    },
+    "signature_move": "wood_vernal_spear_volley",
+    "trait": "trait_water_fluid_stance",
+    "field_utility": "none",
+    "concept": {
+      "base": "林棲霍加狓 × 中空翠竹長角、露水藤蔓腿斑",
+      "stage_look": "四肢修長且覆上清晰白紋，額頂延伸出兩支雙節翠竹直管角，頸側垂掛嫩葉纓。",
+      "role": "中距離控距穿刺手：藉中空竹角發射高壓木靈長槍，配合流體身法保持安全距離",
+      "palette": "林蔭栗褐、春竹嫩翠、霧露奶白",
+      "design_prototypes": [
+        "林棲霍加狓",
+        "中空翠竹長角",
+        "露水藤蔓腿斑"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_meduu_ribtal",
+      "region": "大洋洲"
+    }
+  },
+  {
+    "id": "wood_bamboo_okapi",
+    "line_id": "line_wood_bamboo_okapi",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_edge_browser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 155,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 55,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "light": 45,
+      "earth": 30
+    },
+    "stats": {
+      "hp": 86,
+      "speed": 94,
+      "yin_atk": 102,
+      "yang_atk": 36,
+      "yin_def": 54,
+      "yang_def": 48
+    },
+    "signature_move": "wood_vernal_spear_volley",
+    "trait": "trait_water_fluid_stance",
+    "field_utility": "none",
+    "concept": {
+      "base": "林棲霍加狓 × 中空翠竹長角、露水藤蔓腿斑",
+      "stage_look": "修長典雅的成年翠竹霍加狓，三節中空翠竹長角末端開出裂瓣吹口，肩背垂掛露珠藤曼。",
+      "role": "中距離控距穿刺手：藉中空竹角發射高壓木靈長槍，配合流體身法保持安全距離",
+      "palette": "林蔭栗褐、春竹嫩翠、霧露奶白",
+      "design_prototypes": [
+        "林棲霍加狓",
+        "中空翠竹長角",
+        "露水藤蔓腿斑"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_meduu_ribtal",
+      "region": "大洋洲"
+    }
+  },
+  {
+    "id": "wood_bamboo_okapi_overload",
+    "line_id": "line_wood_bamboo_okapi",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_edge_browser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 155,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 55,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "light": 45,
+      "earth": 30
+    },
+    "stats": {
+      "hp": 104,
+      "speed": 112,
+      "yin_atk": 122,
+      "yang_atk": 44,
+      "yin_def": 64,
+      "yang_def": 58
+    },
+    "signature_move": "wood_vernal_spear_volley",
+    "trait": "trait_water_fluid_stance",
+    "field_utility": "none",
+    "concept": {
+      "base": "林棲霍加狓 × 中空翠竹長角、露水藤蔓腿斑",
+      "stage_look": "超載時雙角延伸並於背脊浮現六支懸浮翠竹槍管陣列，頸肩綻放含露翡翠光葉環。",
+      "role": "中距離控距穿刺手：藉中空竹角發射高壓木靈長槍，配合流體身法保持安全距離",
+      "palette": "林蔭栗褐、春竹嫩翠、霧露奶白",
+      "design_prototypes": [
+        "林棲霍加狓",
+        "中空翠竹長角",
+        "露水藤蔓腿斑"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_meduu_ribtal",
+      "region": "大洋洲"
+    },
+    "overload_of": "wood_bamboo_okapi"
+  },
+  {
+    "id": "ice_narwhal_calf",
+    "line_id": "line_ice_prism_narwhal",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "fish",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "ice_narwhal_lancer",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 155,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "ice": 125,
+      "wind": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 74,
+      "speed": 44,
+      "yin_atk": 72,
+      "yang_atk": 28,
+      "yin_def": 56,
+      "yang_def": 46
+    },
+    "signature_move": "ice_glacier_prism_collapse",
+    "trait": "trait_wind_tailwind_glide",
+    "field_utility": "none",
+    "concept": {
+      "base": "極海一角鯨 × 螺旋稜鏡冰牙、極光薄冰尾鰭",
+      "stage_look": "圓潤可愛的靛灰幼鯨，額頭僅冒出一小截乳白短冰錐，胸鰭透明輕盈。",
+      "role": "近戰凍結陣地控制：穩守核心位置，釋放周身稜晶爆裂累積凍傷壓制近身敵人",
+      "palette": "冰海靛灰、半透明霜白、極光翠青",
+      "design_prototypes": [
+        "極海一角鯨",
+        "螺旋稜鏡冰牙",
+        "極光薄冰尾鰭"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_ernest_shackleton",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "ice_narwhal_lancer",
+    "line_id": "line_ice_prism_narwhal",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "fish",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "ice_prism_narwhal",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 155,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "ice": 125,
+      "wind": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 92,
+      "speed": 55,
+      "yin_atk": 90,
+      "yang_atk": 35,
+      "yin_def": 70,
+      "yang_def": 58
+    },
+    "signature_move": "ice_glacier_prism_collapse",
+    "trait": "trait_wind_tailwind_glide",
+    "field_utility": "none",
+    "concept": {
+      "base": "極海一角鯨 × 螺旋稜鏡冰牙、極光薄冰尾鰭",
+      "stage_look": "身形拉長並顯現六角雪晶背脊塊，額前長出帶有清晰螺旋紋的透亮冰牙。",
+      "role": "近戰凍結陣地控制：穩守核心位置，釋放周身稜晶爆裂累積凍傷壓制近身敵人",
+      "palette": "冰海靛灰、半透明霜白、極光翠青",
+      "design_prototypes": [
+        "極海一角鯨",
+        "螺旋稜鏡冰牙",
+        "極光薄冰尾鰭"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_ernest_shackleton",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "ice_prism_narwhal",
+    "line_id": "line_ice_prism_narwhal",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "fish",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 155,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "ice": 125,
+      "wind": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 66,
+      "yin_atk": 108,
+      "yang_atk": 42,
+      "yin_def": 84,
+      "yang_def": 70
+    },
+    "signature_move": "ice_glacier_prism_collapse",
+    "trait": "trait_wind_tailwind_glide",
+    "field_utility": "none",
+    "concept": {
+      "base": "極海一角鯨 × 螺旋稜鏡冰牙、極光薄冰尾鰭",
+      "stage_look": "莊嚴修長的極海巨鯨，螺旋冰牙折出極光翠青流彩，背部排列三枚六角冰淵晶柱。",
+      "role": "近戰凍結陣地控制：穩守核心位置，釋放周身稜晶爆裂累積凍傷壓制近身敵人",
+      "palette": "冰海靛灰、半透明霜白、極光翠青",
+      "design_prototypes": [
+        "極海一角鯨",
+        "螺旋稜鏡冰牙",
+        "極光薄冰尾鰭"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_ernest_shackleton",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "ice_prism_narwhal_overload",
+    "line_id": "line_ice_prism_narwhal",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "fish",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 155,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "ice": 125,
+      "wind": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 132,
+      "speed": 80,
+      "yin_atk": 130,
+      "yang_atk": 50,
+      "yin_def": 100,
+      "yang_def": 84
+    },
+    "signature_move": "ice_glacier_prism_collapse",
+    "trait": "trait_wind_tailwind_glide",
+    "field_utility": "none",
+    "concept": {
+      "base": "極海一角鯨 × 螺旋稜鏡冰牙、極光薄冰尾鰭",
+      "stage_look": "超載時體側環繞六面懸浮六角冰鏡稜柱，尾鰭展開如北極極光帷幕般流轉。",
+      "role": "近戰凍結陣地控制：穩守核心位置，釋放周身稜晶爆裂累積凍傷壓制近身敵人",
+      "palette": "冰海靛灰、半透明霜白、極光翠青",
+      "design_prototypes": [
+        "極海一角鯨",
+        "螺旋稜鏡冰牙",
+        "極光薄冰尾鰭"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_ernest_shackleton",
+      "region": "極地"
+    },
+    "overload_of": "ice_prism_narwhal"
+  },
+  {
+    "id": "wind_frigate_chick",
+    "line_id": "line_wind_frigate_glider",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_frigate_skimmer",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 95,
+      "wind": 155,
+      "thunder": 120,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "thunder": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 52,
+      "speed": 78,
+      "yin_atk": 26,
+      "yang_atk": 68,
+      "yin_def": 46,
+      "yang_def": 50
+    },
+    "signature_move": "wind_stratosphere_skyrend",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "concept": {
+      "base": "遠洋軍艦鳥 × 氣壓赤紅喉囊、折角燕尾飛翼",
+      "stage_look": "裹著絨毛的黑灰小海鳥，胸前已有一顆鼓鼓的淡紅小氣囊與短短剪叉尾。",
+      "role": "超長距離突進繞背手：自高空平流層俯衝貫穿敵陣並越衝越快",
+      "palette": "深曜羽黑、氣囊緋紅、晴空青銀",
+      "design_prototypes": [
+        "遠洋軍艦鳥",
+        "氣壓赤紅喉囊",
+        "折角燕尾飛翼"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kingsford_smith",
+      "region": "大洋洲"
+    }
+  },
+  {
+    "id": "wind_frigate_skimmer",
+    "line_id": "line_wind_frigate_glider",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_frigate_glider",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 95,
+      "wind": 155,
+      "thunder": 120,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "thunder": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 65,
+      "speed": 98,
+      "yin_atk": 32,
+      "yang_atk": 85,
+      "yin_def": 58,
+      "yang_def": 62
+    },
+    "signature_move": "wind_stratosphere_skyrend",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "concept": {
+      "base": "遠洋軍艦鳥 × 氣壓赤紅喉囊、折角燕尾飛翼",
+      "stage_look": "雙翼拉長呈現明顯 W 字窄長折角，翼緣覆上晴空青銀破風羽片，喙尖銳利如矛。",
+      "role": "超長距離突進繞背手：自高空平流層俯衝貫穿敵陣並越衝越快",
+      "palette": "深曜羽黑、氣囊緋紅、晴空青銀",
+      "design_prototypes": [
+        "遠洋軍艦鳥",
+        "氣壓赤紅喉囊",
+        "折角燕尾飛翼"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kingsford_smith",
+      "region": "大洋洲"
+    }
+  },
+  {
+    "id": "wind_frigate_glider",
+    "line_id": "line_wind_frigate_glider",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 95,
+      "wind": 155,
+      "thunder": 120,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "thunder": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 78,
+      "speed": 118,
+      "yin_atk": 38,
+      "yang_atk": 102,
+      "yin_def": 70,
+      "yang_def": 74
+    },
+    "signature_move": "wind_stratosphere_skyrend",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "concept": {
+      "base": "遠洋軍艦鳥 × 氣壓赤紅喉囊、折角燕尾飛翼",
+      "stage_look": "極具流體力學美感的成年巨型軍艦鳥，W 字翼展俐落修長、雙叉剪尾銳如風刃，胸前紅囊閃爍氣壓紋。",
+      "role": "超長距離突進繞背手：自高空平流層俯衝貫穿敵陣並越衝越快",
+      "palette": "深曜羽黑、氣囊緋紅、晴空青銀",
+      "design_prototypes": [
+        "遠洋軍艦鳥",
+        "氣壓赤紅喉囊",
+        "折角燕尾飛翼"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kingsford_smith",
+      "region": "大洋洲"
+    }
+  },
+  {
+    "id": "wind_frigate_glider_overload",
+    "line_id": "line_wind_frigate_glider",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 95,
+      "wind": 155,
+      "thunder": 120,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "thunder": 100,
+      "water": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 94,
+      "speed": 142,
+      "yin_atk": 46,
+      "yang_atk": 122,
+      "yin_def": 84,
+      "yang_def": 88
+    },
+    "signature_move": "wind_stratosphere_skyrend",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "concept": {
+      "base": "遠洋軍艦鳥 × 氣壓赤紅喉囊、折角燕尾飛翼",
+      "stage_look": "超載時雙翼翼尖拖曳雙重音爆雲白錐環，緋紅喉囊與胸羽脈動青銀靜電弧流。",
+      "role": "超長距離突進繞背手：自高空平流層俯衝貫穿敵陣並越衝越快",
+      "palette": "深曜羽黑、氣囊緋紅、晴空青銀",
+      "design_prototypes": [
+        "遠洋軍艦鳥",
+        "氣壓赤紅喉囊",
+        "折角燕尾飛翼"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kingsford_smith",
+      "region": "大洋洲"
+    },
+    "overload_of": "wind_frigate_glider"
+  },
+  {
+    "id": "earth_ankylo_pebble",
+    "line_id": "line_earth_anvil_ankylosaur",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "saurian",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "earth_ankylo_hammer",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 55,
+      "fire": 95,
+      "earth": 155,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 80,
+      "speed": 32,
+      "yin_atk": 58,
+      "yang_atk": 26,
+      "yin_def": 62,
+      "yang_def": 62
+    },
+    "signature_move": "earth_fault_dash",
+    "trait": "trait_metal_aegis_resonance",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝甲龍 × 鍛砧鐵骨尾槌、玄武板岩背甲",
+      "stage_look": "矮胖結實的小甲龍，背甲覆著幾塊圓滑小礫石，尾巴末端頂著一顆小圓鐵球。",
+      "role": "不屈重裝前衛：擁有常駐金盾共鳴護體，受擊不退並以斷層突進震碎敵方站位",
+      "palette": "玄武深灰、鐵鏽褐棕、熔鍛古銅",
+      "design_prototypes": [
+        "重裝甲龍",
+        "鍛砧鐵骨尾槌",
+        "玄武板岩背甲"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kaassassuk",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "earth_ankylo_hammer",
+    "line_id": "line_earth_anvil_ankylosaur",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "saurian",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "earth_anvil_ankylosaur",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 55,
+      "fire": 95,
+      "earth": 155,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 100,
+      "speed": 40,
+      "yin_atk": 72,
+      "yang_atk": 32,
+      "yin_def": 78,
+      "yang_def": 78
+    },
+    "signature_move": "earth_fault_dash",
+    "trait": "trait_metal_aegis_resonance",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝甲龍 × 鍛砧鐵骨尾槌、玄武板岩背甲",
+      "stage_look": "背甲轉為方正整齊的玄武板岩塊並伸出斜向鐵鏽短刺，尾槌膨大成方型鍛石槌。",
+      "role": "不屈重裝前衛：擁有常駐金盾共鳴護體，受擊不退並以斷層突進震碎敵方站位",
+      "palette": "玄武深灰、鐵鏽褐棕、熔鍛古銅",
+      "design_prototypes": [
+        "重裝甲龍",
+        "鍛砧鐵骨尾槌",
+        "玄武板岩背甲"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kaassassuk",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "earth_anvil_ankylosaur",
+    "line_id": "line_earth_anvil_ankylosaur",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "saurian",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 55,
+      "fire": 95,
+      "earth": 155,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 120,
+      "speed": 48,
+      "yin_atk": 86,
+      "yang_atk": 38,
+      "yin_def": 94,
+      "yang_def": 94
+    },
+    "signature_move": "earth_fault_dash",
+    "trait": "trait_metal_aegis_resonance",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝甲龍 × 鍛砧鐵骨尾槌、玄武板岩背甲",
+      "stage_look": "厚實寬闊的鐵岩甲龍完全體，雙肩展開古銅鉚邊厚盾、尾部鍛砧尾槌閃耀冷冽鋼灰光澤。",
+      "role": "不屈重裝前衛：擁有常駐金盾共鳴護體，受擊不退並以斷層突進震碎敵方站位",
+      "palette": "玄武深灰、鐵鏽褐棕、熔鍛古銅",
+      "design_prototypes": [
+        "重裝甲龍",
+        "鍛砧鐵骨尾槌",
+        "玄武板岩背甲"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kaassassuk",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "earth_anvil_ankylosaur_overload",
+    "line_id": "line_earth_anvil_ankylosaur",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "saurian",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 55,
+      "fire": 95,
+      "earth": 155,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 144,
+      "speed": 58,
+      "yin_atk": 104,
+      "yang_atk": 46,
+      "yin_def": 112,
+      "yang_def": 112
+    },
+    "signature_move": "earth_fault_dash",
+    "trait": "trait_metal_aegis_resonance",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝甲龍 × 鍛砧鐵骨尾槌、玄武板岩背甲",
+      "stage_look": "超載時背甲板塊略微浮起透出古銅金脈紋，周身張開六角鍛鋼護盾力場，尾槌化為雙層巨砧。",
+      "role": "不屈重裝前衛：擁有常駐金盾共鳴護體，受擊不退並以斷層突進震碎敵方站位",
+      "palette": "玄武深灰、鐵鏽褐棕、熔鍛古銅",
+      "design_prototypes": [
+        "重裝甲龍",
+        "鍛砧鐵骨尾槌",
+        "玄武板岩背甲"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_kaassassuk",
+      "region": "極地"
+    },
+    "overload_of": "earth_anvil_ankylosaur"
+  },
+  {
+    "id": "water_manatee_calf",
+    "line_id": "line_water_lotus_manatee",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "water_manatee_wader",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 155,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 55,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "wood": 100,
+      "earth": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 84,
+      "speed": 38,
+      "yin_atk": 28,
+      "yang_atk": 56,
+      "yin_def": 58,
+      "yang_def": 56
+    },
+    "signature_move": "water_rip_current",
+    "trait": "trait_wood_verdant_rebirth",
+    "field_utility": "none",
+    "concept": {
+      "base": "溫瀾海牛 × 睡蓮葉盤背披、柔光露珠鰭漿",
+      "stage_look": "圓嘟嘟的淺藍灰小海牛，背脊中央頂著一片小圓嫩荷葉與一顆米粒大花芽。",
+      "role": "續航型水性前衛：以水壓急流突進壓制，危機血線觸發青木回生瞬間回復並強化抗性",
+      "palette": "淺汀灰藍、睡蓮粉白、嫩荷翠綠",
+      "design_prototypes": [
+        "溫瀾海牛",
+        "睡蓮葉盤背披",
+        "柔光露珠鰭漿"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_kim_quy_hoan_kiem",
+      "region": "東南亞"
+    }
+  },
+  {
+    "id": "water_manatee_wader",
+    "line_id": "line_water_lotus_manatee",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "water_lotus_manatee",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 155,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 55,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "wood": 100,
+      "earth": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 105,
+      "speed": 48,
+      "yin_atk": 35,
+      "yang_atk": 70,
+      "yin_def": 72,
+      "yang_def": 70
+    },
+    "signature_move": "water_rip_current",
+    "trait": "trait_wood_verdant_rebirth",
+    "field_utility": "none",
+    "concept": {
+      "base": "溫瀾海牛 × 睡蓮葉盤背披、柔光露珠鰭漿",
+      "stage_look": "體軀圓壯且前槳寬闊，背脊舒展出一整片帶露珠的嫩荷葉盤，葉心托起含苞粉蓮。",
+      "role": "續航型水性前衛：以水壓急流突進壓制，危機血線觸發青木回生瞬間回復並強化抗性",
+      "palette": "淺汀灰藍、睡蓮粉白、嫩荷翠綠",
+      "design_prototypes": [
+        "溫瀾海牛",
+        "睡蓮葉盤背披",
+        "柔光露珠鰭漿"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_kim_quy_hoan_kiem",
+      "region": "東南亞"
+    }
+  },
+  {
+    "id": "water_lotus_manatee",
+    "line_id": "line_water_lotus_manatee",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 155,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 55,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "wood": 100,
+      "earth": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 126,
+      "speed": 58,
+      "yin_atk": 42,
+      "yang_atk": 84,
+      "yin_def": 86,
+      "yang_def": 84
+    },
+    "signature_move": "water_rip_current",
+    "trait": "trait_wood_verdant_rebirth",
+    "field_utility": "none",
+    "concept": {
+      "base": "溫瀾海牛 × 睡蓮葉盤背披、柔光露珠鰭漿",
+      "stage_look": "從容溫厚的巨大海牛，背上雙層翠玉蓮葉正中綻開重瓣粉白聖蓮，鰭緣流淌柔和清泉光。",
+      "role": "續航型水性前衛：以水壓急流突進壓制，危機血線觸發青木回生瞬間回復並強化抗性",
+      "palette": "淺汀灰藍、睡蓮粉白、嫩荷翠綠",
+      "design_prototypes": [
+        "溫瀾海牛",
+        "睡蓮葉盤背披",
+        "柔光露珠鰭漿"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_kim_quy_hoan_kiem",
+      "region": "東南亞"
+    }
+  },
+  {
+    "id": "water_lotus_manatee_overload",
+    "line_id": "line_water_lotus_manatee",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 4
+      },
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 155,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 55,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "wood": 100,
+      "earth": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 152,
+      "speed": 70,
+      "yin_atk": 50,
+      "yang_atk": 100,
+      "yin_def": 104,
+      "yang_def": 100
+    },
+    "signature_move": "water_rip_current",
+    "trait": "trait_wood_verdant_rebirth",
+    "field_utility": "none",
+    "concept": {
+      "base": "溫瀾海牛 × 睡蓮葉盤背披、柔光露珠鰭漿",
+      "stage_look": "超載時粉白蓮花化為半透明翡翠光蓮並於周身環繞七片懸浮發光小荷盤與清泉氣泡幕。",
+      "role": "續航型水性前衛：以水壓急流突進壓制，危機血線觸發青木回生瞬間回復並強化抗性",
+      "palette": "淺汀灰藍、睡蓮粉白、嫩荷翠綠",
+      "design_prototypes": [
+        "溫瀾海牛",
+        "睡蓮葉盤背披",
+        "柔光露珠鰭漿"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_kim_quy_hoan_kiem",
+      "region": "東南亞"
+    },
+    "overload_of": "water_lotus_manatee"
+  },
+  {
+    "id": "shadow_nautilus_spat",
+    "line_id": "line_shadow_abyss_nautilus",
+    "stage": "juvenile",
+    "size_class": "XS",
+    "body_plan": "cephalopod",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "shadow_nautilus_drifter",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 55,
+      "shadow": 155
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 100,
+      "ice": 45,
+      "metal": 30
+    },
+    "stats": {
+      "hp": 52,
+      "speed": 56,
+      "yin_atk": 28,
+      "yang_atk": 64,
+      "yin_def": 40,
+      "yang_def": 40
+    },
+    "signature_move": "shadow_nightpaw_swipe",
+    "trait": "trait_water_pelagic_cadence",
+    "field_utility": "none",
+    "concept": {
+      "base": "深海鸚鵡螺 × 珍珠母貝螺旋殼、墨霧流光觸腕",
+      "stage_look": "掌心大小的袖珍暗紫鸚鵡螺，白色螺紋只繞了一圈半，短短八條小觸腕一晃一晃。",
+      "role": "深淵詭襲繞背手：利用墨霧觸腕側翼急襲，並藉深洋律動高速循環技能與閃轉",
+      "palette": "深淵墨紫、虹彩珍珠白、潮汐幽藍",
+      "design_prototypes": [
+        "深海鸚鵡螺",
+        "珍珠母貝螺旋殼",
+        "墨霧流光觸腕"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "amorphous-astral"
+      ],
+      "archetype": "arch_ahuizotl",
+      "region": "美洲"
+    }
+  },
+  {
+    "id": "shadow_nautilus_drifter",
+    "line_id": "line_shadow_abyss_nautilus",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "cephalopod",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "shadow_abyss_nautilus",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 55,
+      "shadow": 155
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 100,
+      "ice": 45,
+      "metal": 30
+    },
+    "stats": {
+      "hp": 65,
+      "speed": 70,
+      "yin_atk": 35,
+      "yang_atk": 80,
+      "yin_def": 50,
+      "yang_def": 50
+    },
+    "signature_move": "shadow_nightpaw_swipe",
+    "trait": "trait_water_pelagic_cadence",
+    "field_utility": "none",
+    "concept": {
+      "base": "深海鸚鵡螺 × 珍珠母貝螺旋殼、墨霧流光觸腕",
+      "stage_look": "螺旋硬殼顯現優雅波狀珍珠斑紋，伸出的觸腕拉長並在邊緣拖出淡藍水影霧絲。",
+      "role": "深淵詭襲繞背手：利用墨霧觸腕側翼急襲，並藉深洋律動高速循環技能與閃轉",
+      "palette": "深淵墨紫、虹彩珍珠白、潮汐幽藍",
+      "design_prototypes": [
+        "深海鸚鵡螺",
+        "珍珠母貝螺旋殼",
+        "墨霧流光觸腕"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "amorphous-astral"
+      ],
+      "archetype": "arch_ahuizotl",
+      "region": "美洲"
+    }
+  },
+  {
+    "id": "shadow_abyss_nautilus",
+    "line_id": "line_shadow_abyss_nautilus",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "cephalopod",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 55,
+      "shadow": 155
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 100,
+      "ice": 45,
+      "metal": 30
+    },
+    "stats": {
+      "hp": 78,
+      "speed": 84,
+      "yin_atk": 42,
+      "yang_atk": 96,
+      "yin_def": 60,
+      "yang_def": 60
+    },
+    "signature_move": "shadow_nightpaw_swipe",
+    "trait": "trait_water_pelagic_cadence",
+    "field_utility": "none",
+    "concept": {
+      "base": "深海鸚鵡螺 × 珍珠母貝螺旋殼、墨霧流光觸腕",
+      "stage_look": "氣勢神祕的深淵鸚鵡螺，墨紫螺殼閃爍虹彩珍珠母貝層光，觸腕點綴幽藍深海發光星點。",
+      "role": "深淵詭襲繞背手：利用墨霧觸腕側翼急襲，並藉深洋律動高速循環技能與閃轉",
+      "palette": "深淵墨紫、虹彩珍珠白、潮汐幽藍",
+      "design_prototypes": [
+        "深海鸚鵡螺",
+        "珍珠母貝螺旋殼",
+        "墨霧流光觸腕"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "amorphous-astral"
+      ],
+      "archetype": "arch_ahuizotl",
+      "region": "美洲"
+    }
+  },
+  {
+    "id": "shadow_abyss_nautilus_overload",
+    "line_id": "line_shadow_abyss_nautilus",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "cephalopod",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 55,
+      "shadow": 155
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 100,
+      "ice": 45,
+      "metal": 30
+    },
+    "stats": {
+      "hp": 94,
+      "speed": 100,
+      "yin_atk": 50,
+      "yang_atk": 116,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "shadow_nightpaw_swipe",
+    "trait": "trait_water_pelagic_cadence",
+    "field_utility": "none",
+    "concept": {
+      "base": "深海鸚鵡螺 × 珍珠母貝螺旋殼、墨霧流光觸腕",
+      "stage_look": "超載時螺旋貝殼外圍浮現半透明夜潮星雲光輪，長觸腕分化為閃爍星點的墨霧披紗。",
+      "role": "深淵詭襲繞背手：利用墨霧觸腕側翼急襲，並藉深洋律動高速循環技能與閃轉",
+      "palette": "深淵墨紫、虹彩珍珠白、潮汐幽藍",
+      "design_prototypes": [
+        "深海鸚鵡螺",
+        "珍珠母貝螺旋殼",
+        "墨霧流光觸腕"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "amorphous-astral"
+      ],
+      "archetype": "arch_ahuizotl",
+      "region": "美洲"
+    },
+    "overload_of": "shadow_abyss_nautilus"
+  },
+  {
+    "id": "light_peacock_peachick",
+    "line_id": "line_light_solar_peacock",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "light_peacock_crest",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 120,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 155,
+      "shadow": 55
+    },
+    "mastery": {
+      "light": 125,
+      "fire": 100,
+      "wind": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 58,
+      "speed": 56,
+      "yin_atk": 68,
+      "yang_atk": 26,
+      "yin_def": 58,
+      "yang_def": 54
+    },
+    "signature_move": "light_corona_sweep",
+    "trait": "trait_fire_cinder_overdrive",
+    "field_utility": "none",
+    "concept": {
+      "base": "羽屏綠孔雀 × 日輪眼斑尾屏、熾焰金縷冠羽",
+      "stage_look": "毛茸茸的翡翠綠小孔雀，頭頂立著三根金黃小羽芽，小尾羽帶著一顆紅金小眼點。",
+      "role": "中遠程背水暴擊砲手：以日冕光弧壓制距離，半血以下觸發餘燼過載暴擊火力全開",
+      "palette": "孔雀翡翠、日曜金黃、餘燼朱紅",
+      "design_prototypes": [
+        "羽屏綠孔雀",
+        "日輪眼斑尾屏",
+        "熾焰金縷冠羽"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-totem",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_melqart",
+      "region": "西亞/中東",
+      "sensitivity": "review"
+    }
+  },
+  {
+    "id": "light_peacock_crest",
+    "line_id": "line_light_solar_peacock",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "light_solar_peacock",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 120,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 155,
+      "shadow": 55
+    },
+    "mastery": {
+      "light": 125,
+      "fire": 100,
+      "wind": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 70,
+      "yin_atk": 85,
+      "yang_atk": 32,
+      "yin_def": 72,
+      "yang_def": 69
+    },
+    "signature_move": "light_corona_sweep",
+    "trait": "trait_fire_cinder_overdrive",
+    "field_utility": "none",
+    "concept": {
+      "base": "羽屏綠孔雀 × 日輪眼斑尾屏、熾焰金縷冠羽",
+      "stage_look": "身形高挑優雅，長尾羽拖曳數枚金框日輪眼斑，頭頂三叉冠羽末端閃現暖橙火尖。",
+      "role": "中遠程背水暴擊砲手：以日冕光弧壓制距離，半血以下觸發餘燼過載暴擊火力全開",
+      "palette": "孔雀翡翠、日曜金黃、餘燼朱紅",
+      "design_prototypes": [
+        "羽屏綠孔雀",
+        "日輪眼斑尾屏",
+        "熾焰金縷冠羽"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-totem",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_melqart",
+      "region": "西亞/中東",
+      "sensitivity": "review"
+    }
+  },
+  {
+    "id": "light_solar_peacock",
+    "line_id": "line_light_solar_peacock",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 120,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 155,
+      "shadow": 55
+    },
+    "mastery": {
+      "light": 125,
+      "fire": 100,
+      "wind": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 86,
+      "speed": 84,
+      "yin_atk": 102,
+      "yang_atk": 38,
+      "yin_def": 86,
+      "yang_def": 84
+    },
+    "signature_move": "light_corona_sweep",
+    "trait": "trait_fire_cinder_overdrive",
+    "field_utility": "none",
+    "concept": {
+      "base": "羽屏綠孔雀 × 日輪眼斑尾屏、熾焰金縷冠羽",
+      "stage_look": "華貴耀眼的成年孔雀，巨大對稱扇屏上鑲嵌十餘枚發光日曜赤紅眼斑，冠羽如金焰綻放。",
+      "role": "中遠程背水暴擊砲手：以日冕光弧壓制距離，半血以下觸發餘燼過載暴擊火力全開",
+      "palette": "孔雀翡翠、日曜金黃、餘燼朱紅",
+      "design_prototypes": [
+        "羽屏綠孔雀",
+        "日輪眼斑尾屏",
+        "熾焰金縷冠羽"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-totem",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_melqart",
+      "region": "西亞/中東",
+      "sensitivity": "review"
+    }
+  },
+  {
+    "id": "light_solar_peacock_overload",
+    "line_id": "line_light_solar_peacock",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 120,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 155,
+      "shadow": 55
+    },
+    "mastery": {
+      "light": 125,
+      "fire": 100,
+      "wind": 45,
+      "wood": 30
+    },
+    "stats": {
+      "hp": 104,
+      "speed": 100,
+      "yin_atk": 122,
+      "yang_atk": 46,
+      "yin_def": 104,
+      "yang_def": 100
+    },
+    "signature_move": "light_corona_sweep",
+    "trait": "trait_fire_cinder_overdrive",
+    "field_utility": "none",
+    "concept": {
+      "base": "羽屏綠孔雀 × 日輪眼斑尾屏、熾焰金縷冠羽",
+      "stage_look": "超載時整個扇形尾屏化為懸浮金焰光輪，眼斑迸射純白日光與赤紅餘燼火星。",
+      "role": "中遠程背水暴擊砲手：以日冕光弧壓制距離，半血以下觸發餘燼過載暴擊火力全開",
+      "palette": "孔雀翡翠、日曜金黃、餘燼朱紅",
+      "design_prototypes": [
+        "羽屏綠孔雀",
+        "日輪眼斑尾屏",
+        "熾焰金縷冠羽"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-totem",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_melqart",
+      "region": "西亞/中東",
+      "sensitivity": "review"
+    },
+    "overload_of": "light_solar_peacock"
+  },
+  {
+    "id": "fire_hornbill_squab",
+    "line_id": "line_fire_magma_hornbill",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "fire_hornbill_casque",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 55,
+      "fire": 155,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 45,
+      "wind": 30
+    },
+    "stats": {
+      "hp": 74,
+      "speed": 42,
+      "yin_atk": 64,
+      "yang_atk": 24,
+      "yin_def": 58,
+      "yang_def": 58
+    },
+    "signature_move": "fire_magma_wave",
+    "trait": "trait_earth_seismic_bulwark",
+    "field_utility": "none",
+    "concept": {
+      "base": "盔冠犀鳥 × 火山黑曜巨喙、熔岩裂紋盔冠",
+      "stage_look": "黑白絨毛分明的小犀鳥，大嘴巴呈暖橘色，額頭上方微微隆起一小塊黑曜小瘤。",
+      "role": "陣地抗壓砲台：受擊後觸發震岩壁壘大幅提升土攻、格擋與韌性，近距離釋放熔漿震波",
+      "palette": "炭岩黑羽、熔岩亮橘、黑曜赤褐",
+      "design_prototypes": [
+        "盔冠犀鳥",
+        "火山黑曜巨喙",
+        "熔岩裂紋盔冠"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_dushara_petra",
+      "region": "西亞/中東"
+    }
+  },
+  {
+    "id": "fire_hornbill_casque",
+    "line_id": "line_fire_magma_hornbill",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "fire_magma_hornbill",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 55,
+      "fire": 155,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 45,
+      "wind": 30
+    },
+    "stats": {
+      "hp": 92,
+      "speed": 52,
+      "yin_atk": 80,
+      "yang_atk": 30,
+      "yin_def": 73,
+      "yang_def": 73
+    },
+    "signature_move": "fire_magma_wave",
+    "trait": "trait_earth_seismic_bulwark",
+    "field_utility": "none",
+    "concept": {
+      "base": "盔冠犀鳥 × 火山黑曜巨喙、熔岩裂紋盔冠",
+      "stage_look": "巨喙明顯延長並於額頂成型黑曜石方盔，盔甲邊緣透出隱約熔岩紅縫。",
+      "role": "陣地抗壓砲台：受擊後觸發震岩壁壘大幅提升土攻、格擋與韌性，近距離釋放熔漿震波",
+      "palette": "炭岩黑羽、熔岩亮橘、黑曜赤褐",
+      "design_prototypes": [
+        "盔冠犀鳥",
+        "火山黑曜巨喙",
+        "熔岩裂紋盔冠"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_dushara_petra",
+      "region": "西亞/中東"
+    }
+  },
+  {
+    "id": "fire_magma_hornbill",
+    "line_id": "line_fire_magma_hornbill",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 55,
+      "fire": 155,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 45,
+      "wind": 30
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 62,
+      "yin_atk": 96,
+      "yang_atk": 36,
+      "yin_def": 88,
+      "yang_def": 88
+    },
+    "signature_move": "fire_magma_wave",
+    "trait": "trait_earth_seismic_bulwark",
+    "field_utility": "none",
+    "concept": {
+      "base": "盔冠犀鳥 × 火山黑曜巨喙、熔岩裂紋盔冠",
+      "stage_look": "威嚴壯碩的成年巨犀鳥，巨型彎喙與高聳黑曜盔冠佈滿炙熱橘紅岩漿脈紋，羽甲厚重。",
+      "role": "陣地抗壓砲台：受擊後觸發震岩壁壘大幅提升土攻、格擋與韌性，近距離釋放熔漿震波",
+      "palette": "炭岩黑羽、熔岩亮橘、黑曜赤褐",
+      "design_prototypes": [
+        "盔冠犀鳥",
+        "火山黑曜巨喙",
+        "熔岩裂紋盔冠"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_dushara_petra",
+      "region": "西亞/中東"
+    }
+  },
+  {
+    "id": "fire_magma_hornbill_overload",
+    "line_id": "line_fire_magma_hornbill",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_fruit_disperser",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 55,
+      "fire": 155,
+      "earth": 120,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 45,
+      "wind": 30
+    },
+    "stats": {
+      "hp": 132,
+      "speed": 74,
+      "yin_atk": 116,
+      "yang_atk": 44,
+      "yin_def": 105,
+      "yang_def": 105
+    },
+    "signature_move": "fire_magma_wave",
+    "trait": "trait_earth_seismic_bulwark",
+    "field_utility": "none",
+    "concept": {
+      "base": "盔冠犀鳥 × 火山黑曜巨喙、熔岩裂紋盔冠",
+      "stage_look": "超載時黑曜盔冠裂開浮現懸浮火山岩冠片，雙翼羽緣燃起橘金岩漿壁壘光紋。",
+      "role": "陣地抗壓砲台：受擊後觸發震岩壁壘大幅提升土攻、格擋與韌性，近距離釋放熔漿震波",
+      "palette": "炭岩黑羽、熔岩亮橘、黑曜赤褐",
+      "design_prototypes": [
+        "盔冠犀鳥",
+        "火山黑曜巨喙",
+        "熔岩裂紋盔冠"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-nature",
+      "morphology_secondary": [
+        "bio-element"
+      ],
+      "archetype": "arch_dushara_petra",
+      "region": "西亞/中東"
+    },
+    "overload_of": "fire_magma_hornbill"
+  },
+  {
+    "id": "thunder_lynx_kitten",
+    "line_id": "line_thunder_aurora_lynx",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "thunder_lynx_stalker",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 120,
+      "wind": 95,
+      "thunder": 155,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "thunder": 125,
+      "ice": 100,
+      "wind": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 52,
+      "speed": 68,
+      "yin_atk": 66,
+      "yang_atk": 26,
+      "yin_def": 34,
+      "yang_def": 34
+    },
+    "signature_move": "thunder_starblaze_charge",
+    "trait": "trait_ice_glacial_sightline",
+    "field_utility": "none",
+    "concept": {
+      "base": "雪原猞猁 × 電離天線耳簇、霜晶雪鞋巨掌",
+      "stage_look": "毛絨雪白的小猞猁，寬大肉掌像穿了小雪鞋，兩隻大耳朵尖端立著一撮紫藍小呆毛。",
+      "role": "高血線精密爆破突擊手：滿狀態藉冰鏡鎖定大幅拉高命中與暴傷，雷馳突進一擊重創",
+      "palette": "極夜霜白、電離紫藍、冰晶冰青",
+      "design_prototypes": [
+        "雪原猞猁",
+        "電離天線耳簇",
+        "霜晶雪鞋巨掌"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_johan_turi_account",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "thunder_lynx_stalker",
+    "line_id": "line_thunder_aurora_lynx",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "thunder_aurora_lynx",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 120,
+      "wind": 95,
+      "thunder": 155,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "thunder": 125,
+      "ice": 100,
+      "wind": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 65,
+      "speed": 85,
+      "yin_atk": 82,
+      "yang_atk": 32,
+      "yin_def": 43,
+      "yang_def": 43
+    },
+    "signature_move": "thunder_starblaze_charge",
+    "trait": "trait_ice_glacial_sightline",
+    "field_utility": "none",
+    "concept": {
+      "base": "雪原猞猁 × 電離天線耳簇、霜晶雪鞋巨掌",
+      "stage_look": "身形變得修長敏捷，頰側長出蓬鬆冰青飾毛，耳尖延伸出筆直導電細簇。",
+      "role": "高血線精密爆破突擊手：滿狀態藉冰鏡鎖定大幅拉高命中與暴傷，雷馳突進一擊重創",
+      "palette": "極夜霜白、電離紫藍、冰晶冰青",
+      "design_prototypes": [
+        "雪原猞猁",
+        "電離天線耳簇",
+        "霜晶雪鞋巨掌"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_johan_turi_account",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "thunder_aurora_lynx",
+    "line_id": "line_thunder_aurora_lynx",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 120,
+      "wind": 95,
+      "thunder": 155,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "thunder": 125,
+      "ice": 100,
+      "wind": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 78,
+      "speed": 102,
+      "yin_atk": 98,
+      "yang_atk": 38,
+      "yin_def": 52,
+      "yang_def": 52
+    },
+    "signature_move": "thunder_starblaze_charge",
+    "trait": "trait_ice_glacial_sightline",
+    "field_utility": "none",
+    "concept": {
+      "base": "雪原猞猁 × 電離天線耳簇、霜晶雪鞋巨掌",
+      "stage_look": "極致優雅凌厲的極地猛獸，雙耳簇化為叉狀電漿天線，四掌覆著冰晶雪鞋利爪。",
+      "role": "高血線精密爆破突擊手：滿狀態藉冰鏡鎖定大幅拉高命中與暴傷，雷馳突進一擊重創",
+      "palette": "極夜霜白、電離紫藍、冰晶冰青",
+      "design_prototypes": [
+        "雪原猞猁",
+        "電離天線耳簇",
+        "霜晶雪鞋巨掌"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_johan_turi_account",
+      "region": "極地"
+    }
+  },
+  {
+    "id": "thunder_aurora_lynx_overload",
+    "line_id": "line_thunder_aurora_lynx",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 95,
+      "water": 95,
+      "fire": 95,
+      "earth": 55,
+      "ice": 120,
+      "wind": 95,
+      "thunder": 155,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "thunder": 125,
+      "ice": 100,
+      "wind": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 94,
+      "speed": 122,
+      "yin_atk": 118,
+      "yang_atk": 46,
+      "yin_def": 62,
+      "yang_def": 62
+    },
+    "signature_move": "thunder_starblaze_charge",
+    "trait": "trait_ice_glacial_sightline",
+    "field_utility": "none",
+    "concept": {
+      "base": "雪原猞猁 × 電離天線耳簇、霜晶雪鞋巨掌",
+      "stage_look": "超載時肩背與頰髯燃起流動的極光紫青電弧披毛，六角冰晶準星紋懸浮於雙瞳前方。",
+      "role": "高血線精密爆破突擊手：滿狀態藉冰鏡鎖定大幅拉高命中與暴傷，雷馳突進一擊重創",
+      "palette": "極夜霜白、電離紫藍、冰晶冰青",
+      "design_prototypes": [
+        "雪原猞猁",
+        "電離天線耳簇",
+        "霜晶雪鞋巨掌"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-element",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "archetype": "arch_johan_turi_account",
+      "region": "極地"
+    },
+    "overload_of": "thunder_aurora_lynx"
+  },
+  {
+    "id": "metal_hummingbird_dart",
+    "line_id": "line_metal_gyro_hummingbird",
+    "stage": "juvenile",
+    "size_class": "XS",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "metal_hummingbird_hover",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 95,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "wind": 100,
+      "thunder": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 52,
+      "speed": 74,
+      "yin_atk": 24,
+      "yang_atk": 70,
+      "yin_def": 48,
+      "yang_def": 52
+    },
+    "signature_move": "metal_rail_slug",
+    "trait": "trait_wind_jetstream_vanguard",
+    "field_utility": "none",
+    "concept": {
+      "base": "懸停蜂鳥 × 同軸陀螺儀胸核、電磁針管長喙",
+      "stage_look": "拇指到掌心大小的珠白金屬小蜂鳥，長著一根短針管小嘴與單圈細小翡翠金環。",
+      "role": "超遠距靈動游擊手：輪替換手進場即觸發噴流先鋒，憑極高射程與閃避遠距狙擊彈丸",
+      "palette": "翡翠鈦金、航太珠白、電磁碧藍",
+      "design_prototypes": [
+        "懸停蜂鳥",
+        "同軸陀螺儀胸核",
+        "電磁針管長喙"
+      ],
+      "base_entity": "non-bio",
+      "morphology_primary": "inanimate-biomimic",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_ibn_battuta",
+      "region": "非洲"
+    }
+  },
+  {
+    "id": "metal_hummingbird_hover",
+    "line_id": "line_metal_gyro_hummingbird",
+    "stage": "adolescent",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "metal_gyro_hummingbird",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 95,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "wind": 100,
+      "thunder": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 65,
+      "speed": 92,
+      "yin_atk": 30,
+      "yang_atk": 88,
+      "yin_def": 60,
+      "yang_def": 65
+    },
+    "signature_move": "metal_rail_slug",
+    "trait": "trait_wind_jetstream_vanguard",
+    "field_utility": "none",
+    "concept": {
+      "base": "懸停蜂鳥 × 同軸陀螺儀胸核、電磁針管長喙",
+      "stage_look": "身軀化為流線珠白鈦金機體，雙翼拉長呈現高頻碧藍透明扇影，喙管加裝雙線散熱槽。",
+      "role": "超遠距靈動游擊手：輪替換手進場即觸發噴流先鋒，憑極高射程與閃避遠距狙擊彈丸",
+      "palette": "翡翠鈦金、航太珠白、電磁碧藍",
+      "design_prototypes": [
+        "懸停蜂鳥",
+        "同軸陀螺儀胸核",
+        "電磁針管長喙"
+      ],
+      "base_entity": "non-bio",
+      "morphology_primary": "inanimate-biomimic",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_ibn_battuta",
+      "region": "非洲"
+    }
+  },
+  {
+    "id": "metal_gyro_hummingbird",
+    "line_id": "line_metal_gyro_hummingbird",
+    "stage": "adult",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 95,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "wind": 100,
+      "thunder": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 78,
+      "speed": 110,
+      "yin_atk": 36,
+      "yang_atk": 106,
+      "yin_def": 72,
+      "yang_def": 78
+    },
+    "signature_move": "metal_rail_slug",
+    "trait": "trait_wind_jetstream_vanguard",
+    "field_utility": "none",
+    "concept": {
+      "base": "懸停蜂鳥 × 同軸陀螺儀胸核、電磁針管長喙",
+      "stage_look": "精緻鋒銳的金屬蜂鳥構裝完全體，雙軸同心陀螺核心於鏤空胸腔自轉，雙軌針喙如超長狙擊管。",
+      "role": "超遠距靈動游擊手：輪替換手進場即觸發噴流先鋒，憑極高射程與閃避遠距狙擊彈丸",
+      "palette": "翡翠鈦金、航太珠白、電磁碧藍",
+      "design_prototypes": [
+        "懸停蜂鳥",
+        "同軸陀螺儀胸核",
+        "電磁針管長喙"
+      ],
+      "base_entity": "non-bio",
+      "morphology_primary": "inanimate-biomimic",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_ibn_battuta",
+      "region": "非洲"
+    }
+  },
+  {
+    "id": "metal_gyro_hummingbird_overload",
+    "line_id": "line_metal_gyro_hummingbird",
+    "stage": "overload",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_nectar_visitor",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 155,
+      "wood": 100,
+      "water": 95,
+      "fire": 55,
+      "earth": 95,
+      "ice": 95,
+      "wind": 120,
+      "thunder": 95,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "wind": 100,
+      "thunder": 45,
+      "light": 30
+    },
+    "stats": {
+      "hp": 94,
+      "speed": 132,
+      "yin_atk": 44,
+      "yang_atk": 127,
+      "yin_def": 86,
+      "yang_def": 93
+    },
+    "signature_move": "metal_rail_slug",
+    "trait": "trait_wind_jetstream_vanguard",
+    "field_utility": "none",
+    "concept": {
+      "base": "懸停蜂鳥 × 同軸陀螺儀胸核、電磁針管長喙",
+      "stage_look": "超載時四片電磁薄翼展開為對稱十字光翼，胸腔雙陀螺擴散三重高速氣流準星環。",
+      "role": "超遠距靈動游擊手：輪替換手進場即觸發噴流先鋒，憑極高射程與閃避遠距狙擊彈丸",
+      "palette": "翡翠鈦金、航太珠白、電磁碧藍",
+      "design_prototypes": [
+        "懸停蜂鳥",
+        "同軸陀螺儀胸核",
+        "電磁針管長喙"
+      ],
+      "base_entity": "non-bio",
+      "morphology_primary": "inanimate-biomimic",
+      "morphology_secondary": [
+        "bio-artifact"
+      ],
+      "archetype": "arch_ibn_battuta",
+      "region": "非洲"
+    },
+    "overload_of": "metal_gyro_hummingbird"
+  }
+]

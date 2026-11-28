@@ -160,14 +160,18 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         general_moves = {k: v for k, v in self.moves.items() if k not in mythic_move_ids}
         general_traits = {k: v for k, v in self.traits.items() if k not in mythic_trait_ids}
 
-        self.assertEqual(270, len(general_moves))
-        self.assertEqual(140, len(general_traits))
+        self.assertEqual(274, len(general_moves))
+        self.assertEqual(147, len(general_traits))
         self.assertEqual(6, len(mythic_move_ids))
         self.assertEqual(6, len(mythic_trait_ids))
         m_stars = Counter(m["star"] for m in general_moves.values())
         t_stars = Counter(t["star"] for t in general_traits.values())
-        self.assertEqual({1: 189, 2: 75, 3: 6}, dict(m_stars))
-        self.assertEqual({1: 98, 2: 39, 3: 3}, dict(t_stars))
+        self.assertEqual({1: 189, 2: 75, 3: 10}, dict(m_stars))
+        self.assertEqual({1: 98, 2: 39, 3: 10}, dict(t_stars))
+        move_3star_elems = {m["element"] for m in general_moves.values() if m["star"] == 3}
+        trait_3star_elems = {trait_element(tid, self.fu_by_u) for tid, t in general_traits.items() if t["star"] == 3}
+        self.assertEqual(set(ELEMENTS), move_3star_elems)
+        self.assertEqual(set(ELEMENTS), trait_3star_elems)
         self.assertTrue(all(self.moves[mid]["star"] == 3 for mid in mythic_move_ids))
         self.assertTrue(all(self.traits[tid]["star"] == 3 for tid in mythic_trait_ids))
 
@@ -181,13 +185,13 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
     def test_move_dimensions_and_ailments_are_balanced(self):
         mythic_move_ids = {c["signature_move"] for c in self.creatures if c.get("mythic") is True}
         all_moves = [v for k, v in self.moves.items() if k not in mythic_move_ids]
-        self.assertEqual({"damage": 108, "both": 108, "effect": 54}, dict(Counter(m["kind"] for m in all_moves)))
+        self.assertEqual({"damage": 110, "both": 110, "effect": 54}, dict(Counter(m["kind"] for m in all_moves)))
 
         dmg = [m for m in all_moves if m["kind"] != "effect"]
-        self.assertEqual({"yang": 108, "yin": 108}, dict(Counter(m["polarity"] for m in dmg)))
-        self.assertEqual({"melee": 108, "mid": 54, "long": 54}, dict(Counter(m["range_class"] for m in dmg)))
+        self.assertEqual({"yang": 110, "yin": 110}, dict(Counter(m["polarity"] for m in dmg)))
+        self.assertEqual({"melee": 110, "mid": 55, "long": 55}, dict(Counter(m["range_class"] for m in dmg)))
         quads = Counter((m["polarity"], "melee" if m["range_class"] == "melee" else "ranged") for m in dmg)
-        self.assertEqual({("yang", "melee"): 54, ("yang", "ranged"): 54, ("yin", "melee"): 54, ("yin", "ranged"): 54}, dict(quads))
+        self.assertEqual({("yang", "melee"): 55, ("yang", "ranged"): 55, ("yin", "melee"): 55, ("yin", "ranged"): 55}, dict(quads))
 
         el_counts = Counter(m["element"] for m in all_moves)
         self.assertEqual(10, len(el_counts))

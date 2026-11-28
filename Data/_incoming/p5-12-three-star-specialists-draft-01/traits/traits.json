@@ -1,0 +1,372 @@
+[
+  {
+    "id": "trait_metal_aegis_resonance",
+    "star": 3,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 35
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "metal",
+          "delta": 15
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 10
+          }
+        },
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 20
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "metal",
+            "delta": 9
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_wood_verdant_rebirth",
+    "star": 3,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 55,
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 16
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": 22
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "any",
+          "delta": 20
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 10
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "wood",
+            "delta": 12
+          }
+        },
+        {
+          "type": "ailment_resist_mod",
+          "params": {
+            "ailment": "any",
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_water_pelagic_cadence",
+    "star": 3,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "water",
+        "duration_ms": 4500
+      }
+    },
+    "effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "any",
+          "delta": -12
+        },
+        "max_stacks": 2
+      },
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 14
+        },
+        "max_stacks": 2
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "any",
+            "delta": -7
+          },
+          "max_stacks": 2
+        },
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 8
+          },
+          "max_stacks": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_fire_cinder_overdrive",
+    "star": 3,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 60
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 30
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 18
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 10
+          }
+        },
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 18
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_earth_seismic_bulwark",
+    "star": 3,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "any",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "earth",
+          "delta": 22
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 16
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 28
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "earth",
+            "delta": 13
+          }
+        },
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 10
+          }
+        },
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_ice_glacial_sightline",
+    "star": 3,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 70
+      }
+    },
+    "effects": [
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 28
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "ice",
+          "delta": 18
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": 10
+          }
+        },
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 16
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "ice",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_wind_jetstream_vanguard",
+    "star": 3,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 22
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      },
+      {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        },
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ]
+    }
+  }
+]

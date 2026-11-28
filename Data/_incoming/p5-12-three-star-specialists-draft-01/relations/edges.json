@@ -1,0 +1,200 @@
+[
+  {
+    "a": "metal_pangolin_lancer",
+    "b": "metal_pangolin_squire",
+    "kind": "evolution_family",
+    "note": "鋼鱗幼穿山→戟尾鐵山甲 進化線"
+  },
+  {
+    "a": "metal_halberd_pangolin",
+    "b": "metal_pangolin_lancer",
+    "kind": "evolution_family",
+    "note": "戟尾鐵山甲→玄鋼戟甲穿山皇 進化線"
+  },
+  {
+    "a": "metal_citadel_colossus",
+    "b": "metal_halberd_pangolin",
+    "kind": "tool_kin",
+    "note": "同屬金屬性厚重城防冷鍛武裝構裝系的穿山甲與鐵牛"
+  },
+  {
+    "a": "wood_okapi_fawn",
+    "b": "wood_okapi_stalker",
+    "kind": "evolution_family",
+    "note": "竹芽幼加狓→青節霍加狓 進化線"
+  },
+  {
+    "a": "wood_bamboo_okapi",
+    "b": "wood_okapi_stalker",
+    "kind": "evolution_family",
+    "note": "青節霍加狓→翠槍穿雲霍加狓 進化線"
+  },
+  {
+    "a": "wood_bamboo_okapi",
+    "b": "wood_canopy_regent",
+    "kind": "myth_kin",
+    "note": "同棲於古林深處、守護林冠水脈的木系林冠守望者"
+  },
+  {
+    "a": "ice_narwhal_calf",
+    "b": "ice_narwhal_lancer",
+    "kind": "evolution_family",
+    "note": "冰芽小鯨→霜稜獨角鯨 進化線"
+  },
+  {
+    "a": "ice_narwhal_lancer",
+    "b": "ice_prism_narwhal",
+    "kind": "evolution_family",
+    "note": "霜稜獨角鯨→極淵稜晶一角鯨 進化線"
+  },
+  {
+    "a": "ice_polar_icebreaker",
+    "b": "ice_prism_narwhal",
+    "kind": "rival_symbiosis",
+    "note": "穿梭同一極地冰海峽灣的破冰木舟構裝與冰淵一角鯨"
+  },
+  {
+    "a": "wind_frigate_chick",
+    "b": "wind_frigate_skimmer",
+    "kind": "evolution_family",
+    "note": "緋囊雛軍艦→剪風掠海鳥 進化線"
+  },
+  {
+    "a": "wind_frigate_glider",
+    "b": "wind_frigate_skimmer",
+    "kind": "evolution_family",
+    "note": "剪風掠海鳥→平流音爆軍艦鳥 進化線"
+  },
+  {
+    "a": "wind_frigate_glider",
+    "b": "wind_pelagic_soarer",
+    "kind": "rival_symbiosis",
+    "note": "同在遠洋平流層巡航的遠洋信天翁與遠洋軍艦鳥"
+  },
+  {
+    "a": "earth_ankylo_hammer",
+    "b": "earth_ankylo_pebble",
+    "kind": "evolution_family",
+    "note": "石錘幼甲龍→岩砧甲龍 進化線"
+  },
+  {
+    "a": "earth_ankylo_hammer",
+    "b": "earth_anvil_ankylosaur",
+    "kind": "evolution_family",
+    "note": "岩砧甲龍→玄鐵鍛砧甲龍 進化線"
+  },
+  {
+    "a": "earth_anvil_ankylosaur",
+    "b": "earth_temple_tuskbeast",
+    "kind": "rival_symbiosis",
+    "note": "同在岩脈高原角力的石柱獠牙犀與重裝鍛砧甲龍"
+  },
+  {
+    "a": "water_manatee_calf",
+    "b": "water_manatee_wader",
+    "kind": "evolution_family",
+    "note": "荷芽小海牛→蓮苞瀾海牛 進化線"
+  },
+  {
+    "a": "water_lotus_manatee",
+    "b": "water_manatee_wader",
+    "kind": "evolution_family",
+    "note": "蓮苞瀾海牛→翠蓮溫瀾海牛 進化線"
+  },
+  {
+    "a": "water_lotus_manatee",
+    "b": "wood_lotus_wyrm",
+    "kind": "tool_kin",
+    "note": "同與濕地淨水蓮花共生、兼具水木生機的蓮蔓龍蛇與溫瀾海牛"
+  },
+  {
+    "a": "shadow_nautilus_drifter",
+    "b": "shadow_nautilus_spat",
+    "kind": "evolution_family",
+    "note": "墨殼小螺→幽紋旋螺 進化線"
+  },
+  {
+    "a": "shadow_abyss_nautilus",
+    "b": "shadow_nautilus_drifter",
+    "kind": "evolution_family",
+    "note": "幽紋旋螺→冥淵珠螺皇 進化線"
+  },
+  {
+    "a": "shadow_abyss_nautilus",
+    "b": "water_abyssal_leviathan",
+    "kind": "rival_symbiosis",
+    "note": "同在無光深海溝域巡弋競爭的白鯨與深海鸚鵡螺"
+  },
+  {
+    "a": "light_peacock_crest",
+    "b": "light_peacock_peachick",
+    "kind": "evolution_family",
+    "note": "曦羽雛孔雀→日冕翠孔雀 進化線"
+  },
+  {
+    "a": "light_peacock_crest",
+    "b": "light_solar_peacock",
+    "kind": "evolution_family",
+    "note": "日冕翠孔雀→耀陽金屏綠孔雀 進化線"
+  },
+  {
+    "a": "light_solar_peacock",
+    "b": "sun_array_skyheron",
+    "kind": "myth_kin",
+    "note": "同為光火雙軸聖禽、肩負日光稜鏡或日輪尾屏的鏡環天鷺與羽屏綠孔雀"
+  },
+  {
+    "a": "fire_hornbill_casque",
+    "b": "fire_hornbill_squab",
+    "kind": "evolution_family",
+    "note": "炭喙小犀鳥→岩盔炎犀鳥 進化線"
+  },
+  {
+    "a": "fire_hornbill_casque",
+    "b": "fire_magma_hornbill",
+    "kind": "evolution_family",
+    "note": "岩盔炎犀鳥→黑曜熔盔巨犀鳥 進化線"
+  },
+  {
+    "a": "fire_hearth_monolith",
+    "b": "fire_magma_hornbill",
+    "kind": "tool_kin",
+    "note": "同將高熱熔岩封存於岩石構造中的猴麵包火蜥與盔冠犀鳥"
+  },
+  {
+    "a": "thunder_lynx_kitten",
+    "b": "thunder_lynx_stalker",
+    "kind": "evolution_family",
+    "note": "電耳小猞猁→霜電雪猞猁 進化線"
+  },
+  {
+    "a": "thunder_aurora_lynx",
+    "b": "thunder_lynx_stalker",
+    "kind": "evolution_family",
+    "note": "霜電雪猞猁→極光電刃猞猁 進化線"
+  },
+  {
+    "a": "moon_longnight_wolf",
+    "b": "thunder_aurora_lynx",
+    "kind": "rival_symbiosis",
+    "note": "同在極北寒原雪線獵食奔馳的夜痕霜狼與雪原猞猁"
+  },
+  {
+    "a": "metal_hummingbird_dart",
+    "b": "metal_hummingbird_hover",
+    "kind": "evolution_family",
+    "note": "針喙小蜂鳥→磁翼陀螺鳥 進化線"
+  },
+  {
+    "a": "metal_gyro_hummingbird",
+    "b": "metal_hummingbird_hover",
+    "kind": "evolution_family",
+    "note": "磁翼陀螺鳥→同軸磁軌蜂鳥 進化線"
+  },
+  {
+    "a": "cr_thunder_drone_adult",
+    "b": "metal_gyro_hummingbird",
+    "kind": "tool_kin",
+    "note": "同為精密航太飛行構裝體系的巡航無人機與懸停蜂鳥"
+  }
+]

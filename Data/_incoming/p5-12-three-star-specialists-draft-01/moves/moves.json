@@ -1,0 +1,124 @@
+[
+  {
+    "id": "metal_citadel_halberd_cleave",
+    "star": 3,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "damage",
+    "power": 197,
+    "cooldown_ms": 4200,
+    "windup_ms": 400,
+    "accuracy": 92,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 2400,
+    "self_cost_hp_percent": 6,
+    "downgraded": {
+      "power": 146,
+      "self_cost_hp_percent": 6
+    }
+  },
+  {
+    "id": "wood_vernal_spear_volley",
+    "star": 3,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 78,
+    "cooldown_ms": 4400,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 14000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "wood",
+        "delta": -24
+      }
+    },
+    "effect_duration_ms": 5000,
+    "effect_chance": 100,
+    "downgraded": {
+      "power": 73,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": -16
+        }
+      },
+      "effect_duration_ms": 4500
+    }
+  },
+  {
+    "id": "ice_glacier_prism_collapse",
+    "star": 3,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "both",
+    "power": 102,
+    "cooldown_ms": 4500,
+    "windup_ms": 350,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 2400,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "frostbite",
+        "buildup": 60
+      }
+    },
+    "effect_chance": 100,
+    "downgraded": {
+      "power": 84,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "frostbite",
+          "buildup": 36
+        }
+      }
+    }
+  },
+  {
+    "id": "wind_stratosphere_skyrend",
+    "star": 3,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "damage",
+    "power": 79,
+    "cooldown_ms": 5000,
+    "windup_ms": 500,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "line",
+    "movement": "dash",
+    "base_range_mm": 22000,
+    "self_effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      }
+    ],
+    "self_effect_duration_ms": 4000,
+    "downgraded": {
+      "power": 62,
+      "self_effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ],
+      "self_effect_duration_ms": 3500
+    }
+  }
+]
