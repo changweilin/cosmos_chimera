@@ -1,7 +1,7 @@
 # ADR-0014：日系 ACG 基底轉成 UMA 自訂種族
 
 ## 狀態
-已採納（2026-11-22 定案 Q-T9）。補充 ADR-0012（沿用 UMA 執行期）與 ADR-0013（模型來源）；取代 ADR-0012 中「使用內建 HumanMale／HumanFemale 種族」的部分。路人 NPC 不使用本種族（ADR-0015 已撤回，NPC 維持程序化生成）。基底網格為 `tools/acg-character/`（MPFB）的輸出；`CharacterStudy_1123/` 不納入管線（2026-11-23 定案 Q-T10）。
+**已撤回**（2026-11-29，全面停用 UMA）。原為已採納（2026-11-22 定案 Q-T9）。主角與可控英雄模型維持 ADR-0013 的 Blender＋MPFB 產線，不轉成 UMA 自訂種族；捏臉與換裝執行期實作方式待另定。
 
 ## 背景
 - ADR-0013 改由 Blender＋MPFB 產出日系主角模型；捏臉規格以 UMA DNA 滑桿＋貼花層描述，內建寫實種族畫風不符。
@@ -21,3 +21,7 @@
 ## 替代方案
 - A blendshape 並移除 UMA：單一管線最省工；使用者未採用。
 - B 主角固定＋自創走寫實 UMA：兩套畫風；使用者未採用。
+
+## 撤回（2026-11-29）
+- 決定：全面停用 UMA，不再將 MPFB 日系基底轉為 UMA 自訂種族。
+- 刪除：`cosmos_chimera_forge/tools/acg-character/` 的 `race.py`、`race_export.py`、`acg_measure.py`、`acg_shape.py` 及本機 `Logs/npc/` 烘焙中間檔；`build.py` 移除 `acg_shape`／`jaw_plane`／`height_scale` 勾點；`game_paths.py` 僅保留 `GAME` 路徑解析。

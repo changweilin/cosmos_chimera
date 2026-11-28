@@ -95,7 +95,7 @@ zip 內頂層必須是 `<task_id>/` 資料夾；若 AI 打包時少了這層，�
 | 面數（LOD0） | 15–25k tris | XS 3–5k · S 5–8k · M 8–15k · L 15–25k · XL/超載 25–35k |
 | 貼圖 | 2048² base color（+ emissive mask 選用） | 512²（XS）· 1024²（S/M）· 2048²（L/XL） |
 | 座標 | Unity：Y 向上、面向 +Z、公尺、腳底中心為 pivot | 同左 |
-| 骨架 | Unity Humanoid 相容命名（支援 MPFB `game_engine` 命名），T-pose 綁定、`sw_*` 彈簧骨鏈與獨立 `Idle_Art` 擺拍 clip；路人 NPC 維持純程序化 `NpcMeshes`（ADR-0015 已撤回） | Generic（≤ 120 骨骼，推薦 ≤ 60），`Root` 在地面，依 21 類封閉 `body_plan` 建立 |
+| 骨架 | Unity Humanoid 相容命名（支援 MPFB `game_engine` 命名），T-pose 綁定、`sw_*` 彈簧骨鏈與獨立 `Idle_Art` 擺拍 clip；路人 NPC 維持純程序化 `NpcMeshes` | Generic（≤ 120 骨骼，推薦 ≤ 60），`Root` 在地面，依 21 類封閉 `body_plan` 建立 |
 | 動畫 | 30 fps；移動類 in-place，閃避/突進類 root motion | 同左 |
 
 Steam Deck 是效能下限（`vision.md`），面數上限以 4 人 × 2 隻宙獸同場為準。

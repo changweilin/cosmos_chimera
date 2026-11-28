@@ -9,7 +9,7 @@
 | `validate-data` | Ubuntu、Python 3.12；`pip install -r tools/requirements.txt`，執行 `tools/validate-data` 與 `python -m pytest tools/tests -v`；任一非零退出即失敗。 |
 | `ci-scope` | 不 checkout PR 程式碼，透過 GitHub API 檢查變更清單；僅當非空、`changed_files < 300` 且全部 `filename`／`previous_filename` 符合 `docs/.+` 或根目錄 `*.md` 時輸出 `needs_unity=false`，任何異常或非預期事件皆 fail-closed 設為 `true`。 |
 | `unity-license` | 不 checkout PR 程式碼，只輸出三個 secrets 是否齊全的布林值；fork PR／Dependabot 一律不放行。缺少時在 summary 說明 Unity 未執行。 |
-| `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`），`UMA_CACHE_DIR` 指向 `runner.temp` 避免把 ~950 MB `.unitypackage` 重複塞進 `Library` cache（並清掉舊快取殘留的 `Library/UMA-cache`）；`tools/install-uma --unpack-only` 排除 `Assets/UMA` 內四個測試目錄（含 `[InitializeOnLoad]` 逐筆 `fsync` 磁碟的 `TestRunnerIntegration`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera` EditMode 測試；測試／啟用／容器失敗皆保留失敗狀態。 |
+| `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera` EditMode 測試；測試／啟用／容器失敗皆保留失敗狀態。 |
 | `ci-required` | `always()` 匯總以上四者：`validate-data`、`ci-scope`、`unity-license` 皆須為 `success`；當 `needs_unity == 'false'` 時允許 `editmode-tests` 為 `skipped`（或 `success`），否則必須為 `success`。設為 required check，避免未測試或條件異常時放行合併。 |
 
 `tools/validate-data` 是 POSIX shell wrapper，轉交 `tools/validate_data.py`。預設 root 為 `Data`；只掃支援的資料種類目錄，不把 `_incoming` 的負例當成正式資料。支援 `--root`、`--schemas`、`--retired-ids`；退出碼 0＝無 error（允許 warning），1＝資料錯誤，2＝輸入／環境錯誤。
@@ -54,7 +54,7 @@ fork PR／Dependabot 仍跑資料驗證，但缺 Unity 測試就不能直接通�
 
 ## 已知限制與本機驗證
 
-- 本機 EditMode 與 `validate-data`／`pytest` 皆可驗證，但調整後的 `ci-scope` 純文件略過邏輯、`UMA_CACHE_DIR` 遷移與 `unityci/editor:ubuntu-6000.3.28f1-base-3` 映像切換仍需在第一次 GitHub Actions run 上實測確認。CI 的 EditMode 不替代 Windows／IL2CPP／Burst／PlayMode 測試。
+- 本機 EditMode 與 `validate-data`／`pytest` 皆可驗證，但調整後的 `ci-scope` 純文件略過邏輯與 `unityci/editor:ubuntu-6000.3.28f1-base-3` 映像切換仍需在第一次 GitHub Actions run 上實測確認。CI 的 EditMode 不替代 Windows／IL2CPP／Burst／PlayMode 測試。
 - Unity batchmode 已知可能將 `PC_RPAsset.asset` 的 `k_AssetPreviousVersion` 由 12 改成 13；runner 工作目錄為暫時性，CI 不應 commit／push 資產遷移回 repository。本 workflow 沒有 commit 或 push 步驟。
 - 尚未支援 merge queue 的 `merge_group` 事件；啟用 merge queue 前需補該觸發器，否則 required check 不會出現。[GitHub merge queue 限制](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 
