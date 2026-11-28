@@ -8576,6 +8576,1136 @@
     }
    },
    "family": "Figure",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Agrarian_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "body": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "head": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Ancient_Gale.fbx",
+      "max_assembled": 536,
+      "tris": {
+       "body": [
+        198,
+        198,
+        198,
+        198,
+        198,
+        198
+       ],
+       "head": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+       ],
+       "trim": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Future_Gale.fbx",
+      "max_assembled": 536,
+      "tris": {
+       "body": [
+        198,
+        198,
+        198,
+        198,
+        198,
+        198
+       ],
+       "head": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+       ],
+       "trim": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Industrial_Gale.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "body": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "head": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+       ],
+       "trim": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Mercantile_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "body": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "head": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Primal_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "body": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "head": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Steampunk_Gale.fbx",
+      "max_assembled": 502,
+      "tris": {
+       "body": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "head": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Wasteland_Gale.fbx",
+      "max_assembled": 418,
+      "tris": {
+       "body": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "head": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+       ],
+       "trim": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Agrarian_Metropolis.fbx",
+      "max_assembled": 274,
+      "tris": {
+       "body": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "head": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Ancient_Metropolis.fbx",
+      "max_assembled": 502,
+      "tris": {
+       "body": [
+        206,
+        206,
+        206,
+        206,
+        206,
+        206
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Future_Metropolis.fbx",
+      "max_assembled": 502,
+      "tris": {
+       "body": [
+        206,
+        206,
+        206,
+        206,
+        206,
+        206
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Industrial_Metropolis.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "body": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "head": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Mercantile_Metropolis.fbx",
+      "max_assembled": 274,
+      "tris": {
+       "body": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "head": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Primal_Metropolis.fbx",
+      "max_assembled": 274,
+      "tris": {
+       "body": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "head": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Steampunk_Metropolis.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "body": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "head": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Wasteland_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "body": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "head": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Agrarian_Ocean.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Ancient_Ocean.fbx",
+      "max_assembled": 506,
+      "tris": {
+       "body": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Future_Ocean.fbx",
+      "max_assembled": 506,
+      "tris": {
+       "body": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Industrial_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "body": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Mercantile_Ocean.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Primal_Ocean.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "body": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Steampunk_Ocean.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "body": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Wasteland_Ocean.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "body": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Agrarian_Radiant.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "body": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "head": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Ancient_Radiant.fbx",
+      "max_assembled": 662,
+      "tris": {
+       "body": [
+        178,
+        178,
+        178,
+        178,
+        178,
+        178
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "trim": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Future_Radiant.fbx",
+      "max_assembled": 662,
+      "tris": {
+       "body": [
+        178,
+        178,
+        178,
+        178,
+        178,
+        178
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "trim": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Industrial_Radiant.fbx",
+      "max_assembled": 552,
+      "tris": {
+       "body": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "trim": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Mercantile_Radiant.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "body": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "head": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Primal_Radiant.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "body": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "head": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Steampunk_Radiant.fbx",
+      "max_assembled": 628,
+      "tris": {
+       "body": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "trim": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Automaton/Automaton_Wasteland_Radiant.fbx",
+      "max_assembled": 544,
+      "tris": {
+       "body": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "trim": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "body",
@@ -48322,6 +49452,1136 @@
     }
    },
    "family": "Figure",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Agrarian_Gale.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Ancient_Gale.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Future_Gale.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Industrial_Gale.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Mercantile_Gale.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Primal_Gale.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Steampunk_Gale.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Wasteland_Gale.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "trim": [
+        228,
+        228,
+        228,
+        228,
+        228,
+        228
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Agrarian_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Ancient_Metropolis.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "trim": [
+        24,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Future_Metropolis.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "trim": [
+        24,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Industrial_Metropolis.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "body": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Mercantile_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Primal_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Steampunk_Metropolis.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Wasteland_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Agrarian_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Ancient_Ocean.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Future_Ocean.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Industrial_Ocean.fbx",
+      "max_assembled": 400,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Mercantile_Ocean.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Primal_Ocean.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Steampunk_Ocean.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Wasteland_Ocean.fbx",
+      "max_assembled": 416,
+      "tris": {
+       "body": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Agrarian_Radiant.fbx",
+      "max_assembled": 378,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Ancient_Radiant.fbx",
+      "max_assembled": 378,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Future_Radiant.fbx",
+      "max_assembled": 378,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Industrial_Radiant.fbx",
+      "max_assembled": 390,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        182,
+        182,
+        182,
+        182,
+        182,
+        182
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Mercantile_Radiant.fbx",
+      "max_assembled": 378,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Primal_Radiant.fbx",
+      "max_assembled": 378,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Steampunk_Radiant.fbx",
+      "max_assembled": 390,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        182,
+        182,
+        182,
+        182,
+        182,
+        182
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Doll/Doll_Wasteland_Radiant.fbx",
+      "max_assembled": 390,
+      "tris": {
+       "body": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        182,
+        182,
+        182,
+        182,
+        182,
+        182
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "body",
@@ -69811,6 +72071,1136 @@
     }
    },
    "family": "Figure",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Agrarian_Gale.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Ancient_Gale.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Future_Gale.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Industrial_Gale.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        284,
+        284,
+        284,
+        284,
+        284,
+        284
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Mercantile_Gale.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Primal_Gale.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Steampunk_Gale.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        284,
+        284,
+        284,
+        284,
+        284,
+        284
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Wasteland_Gale.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "body": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        284,
+        284,
+        284,
+        284,
+        284,
+        284
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Agrarian_Metropolis.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "body": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Ancient_Metropolis.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Future_Metropolis.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "body": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Industrial_Metropolis.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "body": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "head": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Mercantile_Metropolis.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "body": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Primal_Metropolis.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "body": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Steampunk_Metropolis.fbx",
+      "max_assembled": 436,
+      "tris": {
+       "body": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Wasteland_Metropolis.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "body": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "head": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Agrarian_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "head": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Ancient_Ocean.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Future_Ocean.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Industrial_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "body": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "head": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Mercantile_Ocean.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Primal_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "body": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "head": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Steampunk_Ocean.fbx",
+      "max_assembled": 524,
+      "tris": {
+       "body": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "trim": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Wasteland_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "body": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "head": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Agrarian_Radiant.fbx",
+      "max_assembled": 618,
+      "tris": {
+       "body": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Ancient_Radiant.fbx",
+      "max_assembled": 682,
+      "tris": {
+       "body": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Future_Radiant.fbx",
+      "max_assembled": 682,
+      "tris": {
+       "body": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Industrial_Radiant.fbx",
+      "max_assembled": 686,
+      "tris": {
+       "body": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        324,
+        324,
+        324,
+        324,
+        324,
+        324
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Mercantile_Radiant.fbx",
+      "max_assembled": 682,
+      "tris": {
+       "body": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Primal_Radiant.fbx",
+      "max_assembled": 618,
+      "tris": {
+       "body": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Steampunk_Radiant.fbx",
+      "max_assembled": 750,
+      "tris": {
+       "body": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        324,
+        324,
+        324,
+        324,
+        324,
+        324
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Idol/Idol_Wasteland_Radiant.fbx",
+      "max_assembled": 686,
+      "tris": {
+       "body": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        190,
+        190,
+        190,
+        190,
+        190,
+        190
+       ],
+       "trim": [
+        324,
+        324,
+        324,
+        324,
+        324,
+        324
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "body",
@@ -89005,6 +92395,1136 @@
     }
    },
    "family": "Figure",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Agrarian_Gale.fbx",
+      "max_assembled": 294,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        134,
+        134,
+        134,
+        134,
+        134,
+        134
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Ancient_Gale.fbx",
+      "max_assembled": 258,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        134,
+        134,
+        134,
+        134,
+        134,
+        134
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Future_Gale.fbx",
+      "max_assembled": 258,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        134,
+        134,
+        134,
+        134,
+        134,
+        134
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Industrial_Gale.fbx",
+      "max_assembled": 398,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Mercantile_Gale.fbx",
+      "max_assembled": 294,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        134,
+        134,
+        134,
+        134,
+        134,
+        134
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Primal_Gale.fbx",
+      "max_assembled": 294,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        134,
+        134,
+        134,
+        134,
+        134,
+        134
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Steampunk_Gale.fbx",
+      "max_assembled": 398,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Wasteland_Gale.fbx",
+      "max_assembled": 398,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Agrarian_Metropolis.fbx",
+      "max_assembled": 172,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Ancient_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "body": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        24,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Future_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "body": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        24,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Industrial_Metropolis.fbx",
+      "max_assembled": 118,
+      "tris": {
+       "body": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Mercantile_Metropolis.fbx",
+      "max_assembled": 172,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Primal_Metropolis.fbx",
+      "max_assembled": 172,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Steampunk_Metropolis.fbx",
+      "max_assembled": 274,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        106,
+        106,
+        106,
+        106,
+        106,
+        106
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Wasteland_Metropolis.fbx",
+      "max_assembled": 182,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Agrarian_Ocean.fbx",
+      "max_assembled": 270,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Ancient_Ocean.fbx",
+      "max_assembled": 234,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Future_Ocean.fbx",
+      "max_assembled": 234,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Industrial_Ocean.fbx",
+      "max_assembled": 374,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        206,
+        206,
+        206,
+        206,
+        206,
+        206
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Mercantile_Ocean.fbx",
+      "max_assembled": 270,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Primal_Ocean.fbx",
+      "max_assembled": 270,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Steampunk_Ocean.fbx",
+      "max_assembled": 374,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        206,
+        206,
+        206,
+        206,
+        206,
+        206
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Wasteland_Ocean.fbx",
+      "max_assembled": 374,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        206,
+        206,
+        206,
+        206,
+        206,
+        206
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Agrarian_Radiant.fbx",
+      "max_assembled": 398,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        238,
+        238,
+        238,
+        238,
+        238,
+        238
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Ancient_Radiant.fbx",
+      "max_assembled": 362,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        238,
+        238,
+        238,
+        238,
+        238,
+        238
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Future_Radiant.fbx",
+      "max_assembled": 362,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        238,
+        238,
+        238,
+        238,
+        238,
+        238
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Industrial_Radiant.fbx",
+      "max_assembled": 502,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Mercantile_Radiant.fbx",
+      "max_assembled": 398,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        238,
+        238,
+        238,
+        238,
+        238,
+        238
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Primal_Radiant.fbx",
+      "max_assembled": 398,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "trim": [
+        238,
+        238,
+        238,
+        238,
+        238,
+        238
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Steampunk_Radiant.fbx",
+      "max_assembled": 502,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "body": 6,
+       "head": 6,
+       "trim": 6
+      },
+      "file": "Figure/Mask/Mask_Wasteland_Radiant.fbx",
+      "max_assembled": 502,
+      "tris": {
+       "body": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "trim": [
+        334,
+        334,
+        334,
+        334,
+        334,
+        334
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "body",
