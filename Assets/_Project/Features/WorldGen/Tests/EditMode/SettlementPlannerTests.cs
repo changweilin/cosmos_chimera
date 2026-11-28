@@ -10,9 +10,9 @@ namespace Cosmimera.WorldGen.Tests
 {
     public sealed class SettlementPlannerTests
     {
-        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v7: walls,
-        // factories), pinned from the first EditMode run after v7.
-        private const ulong SnapshotSeed12345V7 = 6264774023859118826UL;
+        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v8: walls,
+        // factories, a gate for every ring no road reaches). Same as v7: no ring on this seed lacked a road.
+        private const ulong SnapshotSeed12345V8 = 6264774023859118826UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -741,6 +741,35 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(SettlementPlanner.Hash(b), Is.EqualTo(SettlementPlanner.Hash(a)));
         }
 
+        // REQ: settlement-structures.md#城牆 (Q-W63) — seed 3's city-state #0 is reached by no road and was sealed in v7.
+        [Test]
+        public void Every_walled_settlement_but_a_ruin_has_a_gate()
+        {
+            for (ulong seed = 0; seed < 12; seed++)
+            {
+                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
+                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                var walled = new HashSet<int>();
+                var gated = new HashSet<int>();
+                foreach (RunWall w in layout.Walls)
+                {
+                    if (w.Kind != WallKind.Ruin) walled.Add(w.Settlement);
+                }
+
+                foreach (RunGate g in layout.Gates)
+                {
+                    gated.Add(g.Settlement);
+                    Assert.That(g.WidthM, Is.GreaterThanOrEqualTo(SettlementPlanner.TrailWidthM + 2f * SettlementPlanner.GateMarginM - 0.01f),
+                        $"seed {seed}: gate of #{g.Settlement} narrower than a trail's");
+                }
+
+                foreach (int s in walled)
+                {
+                    Assert.That(gated.Contains(s), Is.True, $"seed {seed}: walled #{s} ({layout.Settlements[s].Kind}) has no gate");
+                }
+            }
+        }
+
         [Test]
         public void Walkers_come_and_go_through_the_gates_without_touching_a_wall()
         {
@@ -819,9 +848,9 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(7), "bump the pin with the version");
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(8), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V7), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V8), "actual " + h);
         }
     }
 }

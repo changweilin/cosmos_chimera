@@ -22,7 +22,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 7;
+        public const int GeneratorVersion = 8;
 
         /// <summary>Maximum allowed terrain grade (rise/run = 8%) for settlements and building footprints.</summary>
         /// <remarks>Pre: none. Post: constant 0.08f. Side effects: none.</remarks>
@@ -224,7 +224,7 @@ namespace Cosmimera.WorldGen
                 AddNonMainlandSettlements(settlements, buildings, plan, radius, isLand, groundAltitude);
             }
 
-            AddWalls(settlements, buildings, roads, radius, isLand, plan.Seed, out RunWall[] walls, out RunGate[] gates);
+            AddWalls(settlements, buildings, roads, radius, isLand, plan.Seed, plan.LandingDirection, out RunWall[] walls, out RunGate[] gates);
             return new RunLayout(roads.ToArray(), settlements.ToArray(), buildings.ToArray(), walls, gates);
         }
 

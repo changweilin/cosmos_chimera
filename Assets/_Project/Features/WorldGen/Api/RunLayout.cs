@@ -126,7 +126,7 @@ namespace Cosmimera.WorldGen
         public float ThicknessM { get; }
     }
 
-    /// <summary>A gate: where a road crosses a settlement wall the ring is left open.</summary>
+    /// <summary>A gate: where a road crosses a settlement wall the ring is left open (or, with no road at the ring, toward the nearest one).</summary>
     /// <remarks>Pre: produced by SettlementPlanner. Post: immutable. Side effects: none.</remarks>
     public readonly struct RunGate
     {
@@ -336,7 +336,10 @@ namespace Cosmimera.WorldGen
         public IReadOnlyList<RunWall> Walls { get; }
 
         /// <summary>Gates in settlement order, ring order within one: one per road crossing of a ring (overlapping ones merged).</summary>
-        /// <remarks>Pre: none. Post: every entry's Settlement is valid. Side effects: none.</remarks>
+        /// <remarks>
+        /// Pre: none. Post: every entry's Settlement is valid; every walled settlement except Ruins has at least one (a ring
+        ///      no road reaches gets one facing the nearest road, Q-W63). Side effects: none.
+        /// </remarks>
         public IReadOnlyList<RunGate> Gates { get; }
     }
 }

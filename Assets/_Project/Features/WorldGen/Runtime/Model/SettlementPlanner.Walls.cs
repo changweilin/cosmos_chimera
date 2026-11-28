@@ -90,7 +90,7 @@ namespace Cosmimera.WorldGen
         }
 
         private static void AddWalls(List<RunSettlement> settlements, List<RunBuilding> buildings, List<RunRoad> roads,
-            float radius, Func<float3, bool> isLand, ulong seed, out RunWall[] walls, out RunGate[] gates)
+            float radius, Func<float3, bool> isLand, ulong seed, float3 landing, out RunWall[] walls, out RunGate[] gates)
         {
             var wallList = new List<RunWall>();
             var gateList = new List<RunGate>();
@@ -103,7 +103,7 @@ namespace Cosmimera.WorldGen
 
                 // One stream per settlement, so adding or dropping one settlement's wall never moves another's.
                 var rng = new Pcg32(seed, ((ulong)'W' << 32) | (uint)s.Index);
-                AddRing(s, kind, buildings, roads, radius, isLand, ref rng, wallList, gateList);
+                AddRing(s, kind, buildings, roads, radius, isLand, landing, ref rng, wallList, gateList);
             }
 
             walls = wallList.ToArray();
@@ -111,7 +111,7 @@ namespace Cosmimera.WorldGen
         }
 
         private static void AddRing(RunSettlement s, WallKind kind, List<RunBuilding> buildings, List<RunRoad> roads,
-            float radius, Func<float3, bool> isLand, ref Pcg32 rng, List<RunWall> walls, List<RunGate> gates)
+            float radius, Func<float3, bool> isLand, float3 landing, ref Pcg32 rng, List<RunWall> walls, List<RunGate> gates)
         {
             float3 c = s.Center;
             float ringM = LayoutClearance.MinSettlementRadiusM;
@@ -173,6 +173,38 @@ namespace Cosmimera.WorldGen
                                 open[k] = true;
                             }
                         }
+                    }
+                }
+            }
+
+            // REQ: settlement-structures.md#城牆 (Q-W63) — a ring no road reaches still gets one gate, facing the nearest
+            // road (the landing site on a planet without roads), as wide as that road's would be. Ruins need none: their
+            // gaps are the way in.
+            if (kind != WallKind.Ruin && Array.IndexOf(open, true) < 0)
+            {
+                float3 toward = landing;
+                float widthM = TrailWidthM, bestM = float.MaxValue;
+                foreach (RunRoad road in roads)
+                {
+                    foreach (float3 p in road.Points)
+                    {
+                        float d = ArcM(c, p, radius);
+                        if (d < bestM)
+                        {
+                            bestM = d;
+                            toward = p;
+                            widthM = road.WidthM;
+                        }
+                    }
+                }
+
+                float3 gate = At(math.atan2(math.dot(toward, e2), math.dot(toward, e1)));
+                float gateClearM = widthM * 0.5f + GateMarginM + thickness * 0.5f;
+                for (int k = 0; k < n; k++)
+                {
+                    if (ChordToSegmentM(gate, vertices[k], vertices[k + 1], radius) < gateClearM)
+                    {
+                        open[k] = true;
                     }
                 }
             }
