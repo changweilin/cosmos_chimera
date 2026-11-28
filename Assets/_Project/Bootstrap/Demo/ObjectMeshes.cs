@@ -13,7 +13,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// </summary>
     /// <remarks>
     /// REQ: docs/design/everyday-objects.md#美術路線 (step 3), ADR-0016 決定 3. Geometry comes from the kit of the
-    /// spec's FormEra (the mechanism must read as what it is); materials are swapped to the Parts era's craft for a
+    /// spec's FormEra (the mechanism must read as what it is), in the Parts region's own form where delivered (#四星球形體); materials are swapped to the Parts era's craft for a
     /// Retrofit, so a wood-framed "game console" keeps the console silhouette.
     /// Every object shares the same two materials (<see cref="CreateMaterials"/>), so the SRP batcher draws them in one
     /// batch even though each mesh is unique.
@@ -54,6 +54,65 @@ namespace Cosmimera.Bootstrap.Demo
             { ArchEra.Ancient, new[] { "stone", "stone_dark", "stone", "gold", "stone" } },
         };
 
+        // REQ: forge tools/object-kit/kit_lib.py REGION_STYLE — the four newer planets' own craft per era (Q-A38), used
+        // for kits of their own form so a Retrofit swaps bamboo for rattan rather than leaving it untouched.
+        private static readonly Dictionary<ArchRegion, Dictionary<ArchEra, string[]>> RegionCraft =
+            new Dictionary<ArchRegion, Dictionary<ArchEra, string[]>>
+        {
+            {
+                ArchRegion.Ocean, new Dictionary<ArchEra, string[]>
+                {
+                    { ArchEra.Primal, new[] { "bamboo", "rattan", "rattan", "bone", "stone" } },
+                    { ArchEra.Agrarian, new[] { "teak", "rattan", "rattan", "iron", "iron" } },
+                    { ArchEra.Mercantile, new[] { "lacquer", "brass", "rattan", "gold", "iron" } },
+                    { ArchEra.Industrial, new[] { "steel", "paint", "rattan", "paint", "steel" } },
+                    { ArchEra.Ancient, new[] { "stone", "stone_dark", "stone", "bone", "stone" } },
+                    { ArchEra.Steampunk, new[] { "brass", "copper", "rattan", "brass", "brass" } },
+                    { ArchEra.Future, new[] { "glass", "shell", "rubber", "shell", "shell_dark" } },
+                    { ArchEra.Wasteland, new[] { "paint", "rope", "cloth", "paint", "rust" } },
+                }
+            },
+            {
+                ArchRegion.Gale, new Dictionary<ArchEra, string[]>
+                {
+                    { ArchEra.Primal, new[] { "gourd", "hide", "hide", "bone", "stone" } },
+                    { ArchEra.Agrarian, new[] { "wood", "leather", "leather", "paint", "iron" } },
+                    { ArchEra.Mercantile, new[] { "wood_dark", "brass", "leather", "brass", "iron" } },
+                    { ArchEra.Industrial, new[] { "steel", "paint", "leather", "paint", "steel" } },
+                    { ArchEra.Ancient, new[] { "clay", "stone_dark", "stone", "gold", "stone" } },
+                    { ArchEra.Steampunk, new[] { "brass", "leather", "leather", "brass", "brass" } },
+                    { ArchEra.Future, new[] { "clay", "shell", "cloth", "shell", "clay" } },
+                    { ArchEra.Wasteland, new[] { "rust", "rubber", "cloth", "paint", "rust" } },
+                }
+            },
+            {
+                ArchRegion.Radiant, new Dictionary<ArchEra, string[]>
+                {
+                    { ArchEra.Primal, new[] { "clay", "rope", "cloth", "paint", "stone" } },
+                    { ArchEra.Agrarian, new[] { "wood", "copper", "cloth", "copper", "copper" } },
+                    { ArchEra.Mercantile, new[] { "wood_dark", "brass", "cloth", "enamel", "iron" } },
+                    { ArchEra.Industrial, new[] { "iron", "paint", "leather", "sandstone", "steel" } },
+                    { ArchEra.Ancient, new[] { "sandstone", "marble", "sandstone", "gold", "stone" } },
+                    { ArchEra.Steampunk, new[] { "brass", "brass", "leather", "marble", "brass" } },
+                    { ArchEra.Future, new[] { "shell", "gold", "shell", "gold", "shell_dark" } },
+                    { ArchEra.Wasteland, new[] { "tarp", "iron", "cloth", "tarp", "iron" } },
+                }
+            },
+            {
+                ArchRegion.Metropolis, new Dictionary<ArchEra, string[]>
+                {
+                    { ArchEra.Primal, new[] { "iron", "stone_dark", "hide", "iron", "iron" } },
+                    { ArchEra.Agrarian, new[] { "wood", "iron", "leather", "iron", "iron" } },
+                    { ArchEra.Mercantile, new[] { "leather", "brass", "leather", "gold", "iron" } },
+                    { ArchEra.Industrial, new[] { "chrome", "paint", "rubber", "chrome", "chrome" } },
+                    { ArchEra.Ancient, new[] { "stone_dark", "chrome", "stone", "gold", "stone" } },
+                    { ArchEra.Steampunk, new[] { "brass", "copper", "leather", "brass", "brass" } },
+                    { ArchEra.Future, new[] { "shell_dark", "chrome", "rubber", "chrome", "chrome" } },
+                    { ArchEra.Wasteland, new[] { "rust", "shell_dark", "cloth", "paint", "rust" } },
+                }
+            },
+        };
+
         // REQ: forge kit_lib.py PALETTE — neutral swatches; region colour is mixed in by Tint.
         private static readonly Dictionary<string, Color> Swatch = new Dictionary<string, Color>
         {
@@ -64,9 +123,12 @@ namespace Cosmimera.Bootstrap.Demo
             { "shell_dark", Hex(0x56636a) }, { "glass", Hex(0xa9d6dc) }, { "stone", Hex(0xa39d8e) }, { "stone_dark", Hex(0x6f6a60) },
             { "ceramic", Hex(0xc88a5a) }, { "glaze", Hex(0x4e8c7a) }, { "gold", Hex(0xe0b84a) }, { "feather", Hex(0xd8d4cc) },
             { "glow_amber", Hex(0xffb347) }, { "glow_cyan", Hex(0x5ff3ff) }, { "glow_rune", Hex(0x4fffd0) }, { "glow_dim", Hex(0xffd27a) },
+            { "bamboo", Hex(0xc9b46a) }, { "rattan", Hex(0xb08a4e) }, { "teak", Hex(0x9a6a3c) }, { "lacquer", Hex(0x8e2a22) },
+            { "gourd", Hex(0xc99a52) }, { "clay", Hex(0xa8603a) }, { "sandstone", Hex(0xc4774f) }, { "marble", Hex(0xece6da) },
+            { "chrome", Hex(0xc9d2da) }, { "enamel", Hex(0x2f7fa8) }, { "tarp", Hex(0xd0683a) }, { "glow_green", Hex(0x7dff9a) },
         };
 
-        private static readonly HashSet<string> Metals = new HashSet<string> { "iron", "steel", "brass", "copper", "rust", "gold" };
+        private static readonly HashSet<string> Metals = new HashSet<string> { "iron", "steel", "brass", "copper", "rust", "gold", "chrome" };
 
         /// <summary>The two shared materials every assembled object is drawn with: [body, glow].</summary>
         /// <remarks>
@@ -91,19 +153,46 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: formEra == lookEra or a glow / role-less material → unchanged; otherwise the look era's material for the
         /// first role the form era resolves to that material. Side effects: none.
         /// </remarks>
-        public static string KitMaterial(string material, ArchEra formEra, ArchEra lookEra)
+        public static string KitMaterial(string material, ArchEra formEra, ArchEra lookEra) =>
+            KitMaterial(material, formEra, lookEra, null);
+
+        /// <summary>As <see cref="KitMaterial(string, ArchEra, ArchEra)"/>, for a kit of <paramref name="kitRegion"/>'s own form.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#四星球形體. Pre: material non-null; eras defined; kitRegion null or a region with its own
+        /// craft (≥ Ocean). Post: kitRegion null ⇔ the shared craft table; otherwise roles resolve through that region's
+        /// craft in both eras. Side effects: none.
+        /// </remarks>
+        public static string KitMaterial(string material, ArchEra formEra, ArchEra lookEra, ArchRegion? kitRegion)
         {
             Contract.Requires(material != null, "material required");
             Contract.Requires(Enum.IsDefined(typeof(ArchEra), formEra) && Enum.IsDefined(typeof(ArchEra), lookEra), "eras must be defined");
+            Contract.Requires(!kitRegion.HasValue || RegionCraft.ContainsKey(kitRegion.Value), "kit region must have its own craft");
             if (formEra == lookEra || IsGlow(material)) return material;
-            string[] from = Craft[formEra];
+            string[] from = CraftOf(formEra, kitRegion);
             for (int r = 0; r < Roles.Length; r++)
             {
-                if (from[r] == material) return Craft[lookEra][r];
+                if (from[r] == material) return CraftOf(lookEra, kitRegion)[r];
             }
 
             return material;
         }
+
+        /// <summary>Which form <paramref name="spec"/>'s geometry is taken from: its Parts region's own, or the shared one.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#四星球形體 (幾何的地區＝形制地區). Pre: spec and kit non-null.
+        /// Post: the Parts region when it is a newer planet's own tradition (≥ LookRegionCount) and the kit holds that
+        /// region's (Function, FormEra) delivery; otherwise null (shared). Side effects: may build the kit index.
+        /// </remarks>
+        public static ArchRegion? KitRegion(ObjectLookSpec spec, ObjectKitTable kit)
+        {
+            Contract.Requires(spec != null && kit != null, "spec and kit required");
+            ArchRegion region = spec.Parts.Region;
+            if ((int)region < ArchitectureMeshes.LookRegionCount) return null;
+            return kit.Has(spec.Function, spec.FormEra, region) ? region : (ArchRegion?)null;
+        }
+
+        private static string[] CraftOf(ArchEra era, ArchRegion? region) =>
+            region.HasValue ? RegionCraft[region.Value][era] : Craft[era];
 
         /// <summary>Whether a kit material emits light (drawn in <see cref="GlowSubmesh"/>).</summary>
         /// <remarks>Pre: material non-null. Post: pure. Side effects: none.</remarks>
@@ -186,10 +275,11 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: everyday-objects.md#抽樣 — Proportion is width over height, so it widens the footprint only.
             var scale = new Vector3(spec.Size * spec.Proportion, spec.Size, spec.Size * spec.Proportion);
             ObjectColours colours = ColoursFor(spec);
+            ArchRegion? kitRegion = KitRegion(spec, kit);
 
             for (int slot = 0; slot < spec.PartVariants.Count; slot++)
             {
-                kit.TryGet(spec.Function, spec.FormEra, slot, spec.PartVariants[slot], out ObjectKitPart part);
+                kit.TryGet(spec.Function, spec.FormEra, kitRegion, slot, spec.PartVariants[slot], out ObjectKitPart part);
                 Mesh src = part.Mesh;
                 src.GetVertices(srcPos);
                 src.GetNormals(srcNrm);
@@ -209,7 +299,7 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = 0; i < vertexCol.Length; i++) vertexCol[i] = new Color(0f, 0f, 0f, 1f);
                 for (int sub = 0; sub < src.subMeshCount; sub++)
                 {
-                    string material = KitMaterial(sub < part.Materials.Count ? part.Materials[sub] : "", spec.FormEra, spec.Parts.Era);
+                    string material = KitMaterial(sub < part.Materials.Count ? part.Materials[sub] : "", spec.FormEra, spec.Parts.Era, kitRegion);
                     bool lit = IsGlow(material);
                     src.GetTriangles(srcTri, sub);
                     List<int> into = lit ? glow : body;
@@ -286,15 +376,17 @@ namespace Cosmimera.Bootstrap.Demo
             Color c = material switch
             {
                 "paint" => colours.Main,
-                "cloth" => colours.Main,
-                "glaze" => colours.Accent,
+                "cloth" or "tarp" => colours.Main,
+                "glaze" or "enamel" => colours.Accent,
+                "lacquer" => Color.Lerp(swatch, colours.Main, 0.25f),
                 "ceramic" => Color.Lerp(swatch, colours.Second, 0.35f),
                 "shell" => Color.Lerp(swatch, colours.Main, 0.12f),
                 "leather" or "hide" or "rope" => Color.Lerp(swatch, colours.Second, 0.25f),
-                "wood" or "wood_dark" or "bark" => Color.Lerp(swatch, colours.Second, 0.2f),
+                "wood" or "wood_dark" or "bark" or "teak" or "bamboo" or "rattan" or "gourd" => Color.Lerp(swatch, colours.Second, 0.2f),
+                "clay" => Color.Lerp(swatch, colours.Second, 0.35f),
                 _ => swatch,
             };
-            bool dyed = material == "paint" || material == "cloth" || material == "glaze";
+            bool dyed = material == "paint" || material == "cloth" || material == "glaze" || material == "tarp" || material == "enamel";
             return GearMeshes.Shift(c, dyed ? spec.HueShift : spec.HueShift * 0.5f, spec.ValueShift);
         }
 

@@ -26,7 +26,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Rebuilds the table from the manifest, enabling read/write on every kit FBX first.</summary>
         /// <remarks>
         /// Pre: editor; object-kit.json present.
-        /// Post: one entry per delivered (function, era, slot, variant) mesh; throws when an FBX lacks a listed slot variant.
+        /// Post: one entry per delivered (function, era, region or shared, slot, variant) mesh; throws when an FBX lacks a listed slot variant.
         /// Side effects: may reimport kit FBX files (isReadable), writes TableAssetPath.
         /// </remarks>
         [MenuItem("COSMIMERA/Build Object Kit Table")]
@@ -47,7 +47,23 @@ namespace Cosmimera.Bootstrap.Demo
                     var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
                     string asset = $"{KitDirectory}/{(string)era.Value["file"]}";
                     EnsureReadable(asset);
-                    parts.AddRange(Read(function, archEra, asset, slots));
+                    parts.AddRange(Read(function, archEra, null, asset, slots));
+                }
+
+                // REQ: everyday-objects.md#四星球形體 — the four newer planets' own forms, delivered per function in batches.
+                if (fn.Value["regions"] is JObject regions)
+                {
+                    foreach (JProperty region in regions.Properties())
+                    {
+                        var archRegion = (ArchRegion)Enum.Parse(typeof(ArchRegion), region.Name);
+                        foreach (JProperty era in ((JObject)region.Value).Properties())
+                        {
+                            var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
+                            string asset = $"{KitDirectory}/{(string)era.Value["file"]}";
+                            EnsureReadable(asset);
+                            parts.AddRange(Read(function, archEra, archRegion, asset, slots));
+                        }
+                    }
                 }
             }
 
@@ -74,7 +90,8 @@ namespace Cosmimera.Bootstrap.Demo
             importer.SaveAndReimport();
         }
 
-        private static IEnumerable<ObjectKitPart> Read(ObjectFunction function, ArchEra era, string asset, List<string> slots)
+        private static IEnumerable<ObjectKitPart> Read(ObjectFunction function, ArchEra era, ArchRegion? region, string asset,
+            List<string> slots)
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(asset);
             if (root == null) throw new InvalidOperationException($"{asset} not imported");
@@ -98,7 +115,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // The whole chain up to and including the asset root: the importer may put the Blender Z-up → Unity
                 // Y-up conversion on the root itself, and the root of an imported model always sits at the origin.
                 Matrix4x4 toObject = filter.transform.localToWorldMatrix;
-                found[name] = new ObjectKitPart(function, era, slot, variant, filter.sharedMesh, toObject, materials);
+                found[name] = new ObjectKitPart(function, era, region, slot, variant, filter.sharedMesh, toObject, materials);
             }
 
             for (int s = 0; s < slots.Count; s++)

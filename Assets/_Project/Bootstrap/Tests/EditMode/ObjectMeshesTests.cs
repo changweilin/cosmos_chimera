@@ -192,6 +192,70 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(ObjectMeshes.KitMaterial("glass", ArchEra.Future, ArchEra.Agrarian), Is.EqualTo("glass"));
         }
 
+        // REQ: everyday-objects.md#四星球形體 — a newer planet's Parts region takes its own form where delivered.
+        [Test]
+        public void Table_lists_every_regional_delivery()
+        {
+            ObjectKitTable kit = Kit();
+            int regional = 0;
+            foreach (JProperty fn in ((JObject)Manifest()["functions"]).Properties())
+            {
+                if (!(fn.Value["regions"] is JObject regions)) continue;
+                var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), fn.Name);
+                foreach (JProperty region in regions.Properties())
+                {
+                    var r = (ArchRegion)Enum.Parse(typeof(ArchRegion), region.Name);
+                    Assert.That((int)r, Is.GreaterThanOrEqualTo(ArchitectureMeshes.LookRegionCount), region.Name);
+                    foreach (ArchEra era in Enum.GetValues(typeof(ArchEra)))
+                        Assert.That(kit.Has(function, era, r), Is.True, $"{fn.Name}/{era}/{r}: rebuild the table after a forge delivery");
+                    regional++;
+                }
+            }
+
+            Assert.That(regional, Is.GreaterThan(0), "Q-A38 pilot delivers the four-planet forms");
+        }
+
+        [Test]
+        public void Newer_planet_parts_assemble_from_their_own_form()
+        {
+            ObjectKitTable kit = Kit();
+            foreach (ArchRegion region in new[] { ArchRegion.Ocean, ArchRegion.Gale, ArchRegion.Radiant, ArchRegion.Metropolis })
+            {
+                ObjectLookSpec spec = null;
+                for (ulong seed = 1; seed < 4000 && spec == null; seed++)
+                {
+                    ObjectLookSpec s = ObjectLooks.Sample(ObjectFunction.Barrel, region, ArchEra.Agrarian, ArchMix.Pure(region, ArchEra.Agrarian), seed);
+                    if (s.Parts.Region == region && s.Anachronism == Anachronism.None) spec = s;
+                }
+
+                Assert.That(spec, Is.Not.Null, $"no pure {region} barrel");
+                Assert.That(ObjectMeshes.KitRegion(spec, kit), Is.EqualTo(region));
+                Assert.That(ObjectMeshes.TryBuild(spec, kit, out Mesh mesh), Is.True);
+                int expected = 0;
+                for (int slot = 0; slot < spec.PartVariants.Count; slot++)
+                {
+                    Assert.That(kit.TryGet(spec.Function, spec.FormEra, region, slot, spec.PartVariants[slot], out ObjectKitPart part), Is.True);
+                    expected += part.Mesh.vertexCount;
+                }
+
+                Assert.That(mesh.vertexCount, Is.EqualTo(expected), $"{region}: vertices come from the regional parts");
+                Object.DestroyImmediate(mesh);
+            }
+
+            ObjectLookSpec verdant = SampleWithForm(ObjectFunction.Barrel, ArchEra.Agrarian, ArchMix.Pure(ArchRegion.Verdant, ArchEra.Agrarian));
+            Assert.That(ObjectMeshes.KitRegion(verdant, kit), Is.Null, "the six first regions share one form");
+        }
+
+        [Test]
+        public void Regional_retrofit_swaps_through_the_region_craft()
+        {
+            Assert.That(ObjectMeshes.KitMaterial("bamboo", ArchEra.Primal, ArchEra.Agrarian, ArchRegion.Ocean), Is.EqualTo("teak"));
+            Assert.That(ObjectMeshes.KitMaterial("clay", ArchEra.Future, ArchEra.Primal, ArchRegion.Gale), Is.EqualTo("gourd"));
+            Assert.That(ObjectMeshes.KitMaterial("glow_green", ArchEra.Future, ArchEra.Primal, ArchRegion.Ocean), Is.EqualTo("glow_green"));
+            Assert.That(ObjectMeshes.KitMaterial("shell", ArchEra.Future, ArchEra.Agrarian, null), Is.EqualTo("wood"));
+            Assert.Throws<ContractException>(() => ObjectMeshes.KitMaterial("wood", ArchEra.Primal, ArchEra.Agrarian, ArchRegion.Verdant));
+        }
+
         [Test]
         public void Contracts_reject_missing_inputs()
         {

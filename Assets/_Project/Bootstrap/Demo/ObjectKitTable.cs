@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
-    /// <summary>One delivered part base shape: a slot variant of one (function, era) kit.</summary>
+    /// <summary>One delivered part base shape: a slot variant of one (function, era) kit, shared or of one four-planet region.</summary>
     /// <remarks>Pre: written by ObjectKitTableBuilder. Post: immutable at runtime. Side effects: none.</remarks>
     [Serializable]
     public sealed class ObjectKitPart
@@ -18,11 +18,17 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private Matrix4x4 _toObject = Matrix4x4.identity;
         [SerializeField] private string[] _materials = Array.Empty<string>();
 
-        internal ObjectKitPart(ObjectFunction function, ArchEra era, int slot, int variant, Mesh mesh, Matrix4x4 toObject,
-            string[] materials)
+        // A flag rather than a sentinel region: parts serialized before Q-A38 deserialize with false, i.e. shared.
+        [SerializeField] private bool _regional;
+        [SerializeField] private ArchRegion _region;
+
+        internal ObjectKitPart(ObjectFunction function, ArchEra era, ArchRegion? region, int slot, int variant, Mesh mesh,
+            Matrix4x4 toObject, string[] materials)
         {
             _function = function;
             _era = era;
+            _regional = region.HasValue;
+            _region = region.GetValueOrDefault();
             _slot = slot;
             _variant = variant;
             _mesh = mesh;
@@ -37,6 +43,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Era whose functional equivalent the kit models (the spec's FormEra).</summary>
         /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
         public ArchEra Era => _era;
+
+        /// <summary>Four-planet region whose own form this is, or null for the shared form.</summary>
+        /// <remarks>REQ: everyday-objects.md#四星球形體. Pre: none. Post: null or ≥ ArchRegion.Ocean. Side effects: none.</remarks>
+        public ArchRegion? Region => _regional ? _region : (ArchRegion?)null;
 
         /// <summary>Part slot index, in ObjectLookSpec.PartVariants order.</summary>
         /// <remarks>Pre: none. Post: in [0, ObjectCatalog.SlotCount(family)). Side effects: none.</remarks>
@@ -104,14 +114,21 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Whether every slot of (function, era) has all its variants.</summary>
         /// <remarks>Pre: function and era defined. Post: true ⇒ TryGet succeeds for every slot and variant. Side effects: may build the index.</remarks>
-        public bool Has(ObjectFunction function, ArchEra era)
+        public bool Has(ObjectFunction function, ArchEra era) => Has(function, era, null);
+
+        /// <summary>Whether every slot of (function, era) has all its variants in <paramref name="region"/>'s own form.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#四星球形體. Pre: function and era defined. Post: region null ⇔ Has(function, era);
+        /// true ⇒ TryGet(function, era, region, …) succeeds for every slot and variant. Side effects: may build the index.
+        /// </remarks>
+        public bool Has(ObjectFunction function, ArchEra era, ArchRegion? region)
         {
             int slots = ObjectCatalog.SlotCount(ObjectCatalog.Get(function).Family);
             for (int s = 0; s < slots; s++)
             {
                 for (int v = 0; v < ObjectLooks.VariantsPerSlot; v++)
                 {
-                    if (!TryGet(function, era, s, v, out _)) return false;
+                    if (!TryGet(function, era, region, s, v, out _)) return false;
                 }
             }
 
@@ -138,8 +155,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// Pre: era defined; slot ≥ 0; variant in [0, ObjectLooks.VariantsPerSlot).
         /// Post: true ⇒ part non-null with a non-null mesh. Side effects: builds the index on first call.
         /// </remarks>
-        public bool TryGet(ObjectFunction function, ArchEra era, int slot, int variant, out ObjectKitPart part)
+        public bool TryGet(ObjectFunction function, ArchEra era, int slot, int variant, out ObjectKitPart part) =>
+            TryGet(function, era, null, slot, variant, out part);
+
+        /// <summary>Finds one part base shape of the shared form (region null) or of a four-planet region's own form.</summary>
+        /// <remarks>
+        /// Pre: era defined; region null or defined; slot ≥ 0; variant in [0, ObjectLooks.VariantsPerSlot).
+        /// Post: true ⇒ part non-null with a non-null mesh and part.Region == region. Side effects: builds the index on first call.
+        /// </remarks>
+        public bool TryGet(ObjectFunction function, ArchEra era, ArchRegion? region, int slot, int variant, out ObjectKitPart part)
         {
+            Contract.Requires(!region.HasValue || Enum.IsDefined(typeof(ArchRegion), region.Value), "region must be defined");
             Contract.Requires(Enum.IsDefined(typeof(ArchEra), era), "era must be defined");
             Contract.Requires(slot >= 0 && variant >= 0 && variant < ObjectLooks.VariantsPerSlot, "slot >= 0, variant in range");
             if (_index == null)
@@ -147,11 +173,11 @@ namespace Cosmimera.Bootstrap.Demo
                 _index = new Dictionary<long, ObjectKitPart>(_parts.Count);
                 foreach (ObjectKitPart p in _parts)
                 {
-                    if (p != null && p.Mesh != null) _index[Key(p.Function, p.Era, p.Slot, p.Variant)] = p;
+                    if (p != null && p.Mesh != null) _index[Key(p.Function, p.Era, p.Region, p.Slot, p.Variant)] = p;
                 }
             }
 
-            return _index.TryGetValue(Key(function, era, slot, variant), out part);
+            return _index.TryGetValue(Key(function, era, region, slot, variant), out part);
         }
 
 #if UNITY_EDITOR
@@ -162,7 +188,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 #endif
 
-        private static long Key(ObjectFunction function, ArchEra era, int slot, int variant) =>
-            (((long)function * 16 + (long)era) * 64 + slot) * 64 + variant;
+        private static long Key(ObjectFunction function, ArchEra era, ArchRegion? region, int slot, int variant) =>
+            ((((long)function * 16 + (long)era) * 16 + (region.HasValue ? (long)region.Value + 1 : 0)) * 64 + slot) * 64 + variant;
     }
 }
