@@ -5455,6 +5455,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Agrarian_Gale.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Ancient_Gale.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Future_Gale.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Industrial_Gale.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Mercantile_Gale.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Primal_Gale.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Steampunk_Gale.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Wasteland_Gale.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Agrarian_Metropolis.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Ancient_Metropolis.fbx",
+      "max_assembled": 280,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Future_Metropolis.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "cloth": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Industrial_Metropolis.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Mercantile_Metropolis.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Primal_Metropolis.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Steampunk_Metropolis.fbx",
+      "max_assembled": 444,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Wasteland_Metropolis.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Agrarian_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Ancient_Ocean.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        236,
+        236,
+        236,
+        236,
+        236,
+        236
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Future_Ocean.fbx",
+      "max_assembled": 444,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Industrial_Ocean.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        232,
+        232,
+        232,
+        232,
+        232,
+        232
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Mercantile_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Primal_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Steampunk_Ocean.fbx",
+      "max_assembled": 524,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        292,
+        292,
+        292,
+        292,
+        292,
+        292
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Wasteland_Ocean.fbx",
+      "max_assembled": 444,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Agrarian_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        149,
+        149,
+        149,
+        149,
+        149,
+        149
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Ancient_Radiant.fbx",
+      "max_assembled": 329,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        185,
+        185,
+        185,
+        185,
+        185,
+        185
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Future_Radiant.fbx",
+      "max_assembled": 305,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        161,
+        161,
+        161,
+        161,
+        161,
+        161
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Industrial_Radiant.fbx",
+      "max_assembled": 325,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        181,
+        181,
+        181,
+        181,
+        181,
+        181
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Mercantile_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        149,
+        149,
+        149,
+        149,
+        149,
+        149
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Primal_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        149,
+        149,
+        149,
+        149,
+        149,
+        149
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Steampunk_Radiant.fbx",
+      "max_assembled": 385,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        241,
+        241,
+        241,
+        241,
+        241,
+        241
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Backpack/Backpack_Wasteland_Radiant.fbx",
+      "max_assembled": 305,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "trim": [
+        161,
+        161,
+        161,
+        161,
+        161,
+        161
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
@@ -5746,6 +6876,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Agrarian_Gale.fbx",
+      "max_assembled": 492,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        150,
+        152,
+        152
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Ancient_Gale.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Future_Gale.fbx",
+      "max_assembled": 504,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Industrial_Gale.fbx",
+      "max_assembled": 524,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Mercantile_Gale.fbx",
+      "max_assembled": 492,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Primal_Gale.fbx",
+      "max_assembled": 492,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Steampunk_Gale.fbx",
+      "max_assembled": 584,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        244,
+        244,
+        244,
+        244,
+        244,
+        244
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Wasteland_Gale.fbx",
+      "max_assembled": 504,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Agrarian_Metropolis.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Ancient_Metropolis.fbx",
+      "max_assembled": 370,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        96,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "trim": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Future_Metropolis.fbx",
+      "max_assembled": 346,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        96,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "trim": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Industrial_Metropolis.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "trim": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Mercantile_Metropolis.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Primal_Metropolis.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Steampunk_Metropolis.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Wasteland_Metropolis.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Agrarian_Ocean.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Ancient_Ocean.fbx",
+      "max_assembled": 500,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Future_Ocean.fbx",
+      "max_assembled": 476,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Industrial_Ocean.fbx",
+      "max_assembled": 496,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Mercantile_Ocean.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Primal_Ocean.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Steampunk_Ocean.fbx",
+      "max_assembled": 556,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Wasteland_Ocean.fbx",
+      "max_assembled": 476,
+      "tris": {
+       "cloth": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Agrarian_Radiant.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Ancient_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Future_Radiant.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Industrial_Radiant.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Mercantile_Radiant.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Primal_Radiant.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Steampunk_Radiant.fbx",
+      "max_assembled": 404,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Ball/Ball_Wasteland_Radiant.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "cloth": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
@@ -6037,6 +8297,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Agrarian_Gale.fbx",
+      "max_assembled": 326,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Ancient_Gale.fbx",
+      "max_assembled": 362,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Future_Gale.fbx",
+      "max_assembled": 338,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Industrial_Gale.fbx",
+      "max_assembled": 358,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Mercantile_Gale.fbx",
+      "max_assembled": 326,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Primal_Gale.fbx",
+      "max_assembled": 326,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Steampunk_Gale.fbx",
+      "max_assembled": 418,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Wasteland_Gale.fbx",
+      "max_assembled": 338,
+      "tris": {
+       "cloth": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "hem": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Agrarian_Metropolis.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Ancient_Metropolis.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "trim": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Future_Metropolis.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Industrial_Metropolis.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "trim": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Mercantile_Metropolis.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Primal_Metropolis.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Steampunk_Metropolis.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Wasteland_Metropolis.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "cloth": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "hem": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Agrarian_Ocean.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Ancient_Ocean.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Future_Ocean.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Industrial_Ocean.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Mercantile_Ocean.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Primal_Ocean.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Steampunk_Ocean.fbx",
+      "max_assembled": 416,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Wasteland_Ocean.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "cloth": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "hem": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "trim": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Agrarian_Radiant.fbx",
+      "max_assembled": 467,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Ancient_Radiant.fbx",
+      "max_assembled": 503,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Future_Radiant.fbx",
+      "max_assembled": 479,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Industrial_Radiant.fbx",
+      "max_assembled": 499,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Mercantile_Radiant.fbx",
+      "max_assembled": 467,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Primal_Radiant.fbx",
+      "max_assembled": 467,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Steampunk_Radiant.fbx",
+      "max_assembled": 559,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Banner/Banner_Wasteland_Radiant.fbx",
+      "max_assembled": 479,
+      "tris": {
+       "cloth": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "hem": [
+        267,
+        267,
+        267,
+        267,
+        267,
+        267
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
@@ -35861,6 +39251,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Agrarian_Gale.fbx",
+      "max_assembled": 486,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Ancient_Gale.fbx",
+      "max_assembled": 522,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Future_Gale.fbx",
+      "max_assembled": 498,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Industrial_Gale.fbx",
+      "max_assembled": 518,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Mercantile_Gale.fbx",
+      "max_assembled": 486,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Primal_Gale.fbx",
+      "max_assembled": 486,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Steampunk_Gale.fbx",
+      "max_assembled": 578,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Wasteland_Gale.fbx",
+      "max_assembled": 498,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "trim": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Agrarian_Metropolis.fbx",
+      "max_assembled": 358,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Ancient_Metropolis.fbx",
+      "max_assembled": 586,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Future_Metropolis.fbx",
+      "max_assembled": 562,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Industrial_Metropolis.fbx",
+      "max_assembled": 386,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Mercantile_Metropolis.fbx",
+      "max_assembled": 358,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Primal_Metropolis.fbx",
+      "max_assembled": 358,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Steampunk_Metropolis.fbx",
+      "max_assembled": 450,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Wasteland_Metropolis.fbx",
+      "max_assembled": 370,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Agrarian_Ocean.fbx",
+      "max_assembled": 496,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Ancient_Ocean.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Future_Ocean.fbx",
+      "max_assembled": 508,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Industrial_Ocean.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Mercantile_Ocean.fbx",
+      "max_assembled": 496,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Primal_Ocean.fbx",
+      "max_assembled": 496,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Steampunk_Ocean.fbx",
+      "max_assembled": 588,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Wasteland_Ocean.fbx",
+      "max_assembled": 508,
+      "tris": {
+       "cloth": [
+        230,
+        230,
+        230,
+        230,
+        230,
+        230
+       ],
+       "hem": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "trim": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Agrarian_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Ancient_Radiant.fbx",
+      "max_assembled": 412,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Future_Radiant.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Industrial_Radiant.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Mercantile_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Primal_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Steampunk_Radiant.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/FishingNet/FishingNet_Wasteland_Radiant.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
@@ -54590,6 +59110,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Agrarian_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Ancient_Gale.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Future_Gale.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Industrial_Gale.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Mercantile_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Primal_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Steampunk_Gale.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Wasteland_Gale.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Agrarian_Metropolis.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Ancient_Metropolis.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Future_Metropolis.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "cloth": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "hem": [
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Industrial_Metropolis.fbx",
+      "max_assembled": 400,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Mercantile_Metropolis.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Primal_Metropolis.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Steampunk_Metropolis.fbx",
+      "max_assembled": 436,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Wasteland_Metropolis.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "trim": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Agrarian_Ocean.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Ancient_Ocean.fbx",
+      "max_assembled": 438,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        122,
+        122,
+        122,
+        122,
+        122,
+        122
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Future_Ocean.fbx",
+      "max_assembled": 414,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Industrial_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Mercantile_Ocean.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Primal_Ocean.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Steampunk_Ocean.fbx",
+      "max_assembled": 494,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        178,
+        178,
+        178,
+        178,
+        178,
+        178
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Wasteland_Ocean.fbx",
+      "max_assembled": 414,
+      "tris": {
+       "cloth": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ],
+       "hem": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "trim": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Agrarian_Radiant.fbx",
+      "max_assembled": 230,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Ancient_Radiant.fbx",
+      "max_assembled": 266,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Future_Radiant.fbx",
+      "max_assembled": 242,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Industrial_Radiant.fbx",
+      "max_assembled": 262,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Mercantile_Radiant.fbx",
+      "max_assembled": 246,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        6,
+        22,
+        22,
+        22,
+        22,
+        22
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Primal_Radiant.fbx",
+      "max_assembled": 230,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Steampunk_Radiant.fbx",
+      "max_assembled": 322,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Kite/Kite_Wasteland_Radiant.fbx",
+      "max_assembled": 242,
+      "tris": {
+       "cloth": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "hem": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "trim": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
@@ -78270,6 +83920,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Agrarian_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Ancient_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Future_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Industrial_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Mercantile_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Primal_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Steampunk_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Wasteland_Gale.fbx",
+      "max_assembled": 446,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Agrarian_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Ancient_Metropolis.fbx",
+      "max_assembled": 422,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Future_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Industrial_Metropolis.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Mercantile_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Primal_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Steampunk_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Wasteland_Metropolis.fbx",
+      "max_assembled": 426,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Agrarian_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Ancient_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Future_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Industrial_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Mercantile_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Primal_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Steampunk_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Wasteland_Ocean.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "trim": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Agrarian_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Ancient_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Future_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Industrial_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Mercantile_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Primal_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Steampunk_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/PrayerBeads/PrayerBeads_Wasteland_Radiant.fbx",
+      "max_assembled": 528,
+      "tris": {
+       "cloth": [
+        354,
+        354,
+        354,
+        354,
+        354,
+        354
+       ],
+       "hem": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "trim": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
@@ -81654,6 +88434,1136 @@
     }
    },
    "family": "Soft",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Agrarian_Gale.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Ancient_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Future_Gale.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Industrial_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Mercantile_Gale.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Primal_Gale.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Steampunk_Gale.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Wasteland_Gale.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "trim": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Agrarian_Metropolis.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Ancient_Metropolis.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Future_Metropolis.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Industrial_Metropolis.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Mercantile_Metropolis.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Primal_Metropolis.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "cloth": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "hem": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "trim": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Steampunk_Metropolis.fbx",
+      "max_assembled": 284,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Wasteland_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "cloth": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "hem": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Agrarian_Ocean.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "cloth": [
+        340,
+        340,
+        340,
+        340,
+        340,
+        340
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Ancient_Ocean.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "cloth": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Future_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "cloth": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Industrial_Ocean.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "cloth": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Mercantile_Ocean.fbx",
+      "max_assembled": 504,
+      "tris": {
+       "cloth": [
+        340,
+        340,
+        340,
+        340,
+        340,
+        340
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Primal_Ocean.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "cloth": [
+        340,
+        340,
+        340,
+        340,
+        340,
+        340
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Steampunk_Ocean.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "cloth": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Wasteland_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "cloth": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+       ],
+       "hem": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "trim": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Agrarian_Radiant.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Ancient_Radiant.fbx",
+      "max_assembled": 476,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Future_Radiant.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Industrial_Radiant.fbx",
+      "max_assembled": 472,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Mercantile_Radiant.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Primal_Radiant.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Steampunk_Radiant.fbx",
+      "max_assembled": 532,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "cloth": 6,
+       "hem": 6,
+       "trim": 6
+      },
+      "file": "Soft/Sack/Sack_Wasteland_Radiant.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "cloth": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "hem": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "trim": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cloth",
