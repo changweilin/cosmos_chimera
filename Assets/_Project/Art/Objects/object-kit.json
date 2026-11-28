@@ -12620,6 +12620,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Agrarian_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        44,
+        40,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Book/Book_Ancient_Gale.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Book/Book_Future_Gale.fbx",
+      "max_assembled": 208,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Book/Book_Industrial_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Book/Book_Mercantile_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Primal_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Book/Book_Steampunk_Gale.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Wasteland_Gale.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Agrarian_Metropolis.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "clasp": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        36,
+        48,
+        36,
+        60,
+        72,
+        60
+       ],
+       "spine": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Ancient_Metropolis.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        96,
+        108,
+        72,
+        96,
+        72,
+        108
+       ],
+       "spine": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Future_Metropolis.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "edge": [
+        48,
+        48,
+        36,
+        48,
+        60,
+        72
+       ],
+       "spine": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Industrial_Metropolis.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        104,
+        92,
+        104,
+        80,
+        80,
+        104
+       ],
+       "spine": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Mercantile_Metropolis.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "clasp": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        48,
+        48,
+        36,
+        72,
+        60,
+        48
+       ],
+       "spine": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Primal_Metropolis.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "clasp": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        48,
+        48,
+        72,
+        72,
+        48,
+        72
+       ],
+       "spine": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Steampunk_Metropolis.fbx",
+      "max_assembled": 588,
+      "tris": {
+       "clasp": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        152,
+        152,
+        164,
+        164,
+        140,
+        128
+       ],
+       "spine": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Wasteland_Metropolis.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        84,
+        72,
+        60,
+        60,
+        60,
+        60
+       ],
+       "spine": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Agrarian_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        86,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        60,
+        36,
+        48,
+        48,
+        48,
+        36
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Ancient_Ocean.fbx",
+      "max_assembled": 308,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        108,
+        108,
+        96,
+        84,
+        96,
+        108
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Future_Ocean.fbx",
+      "max_assembled": 284,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        60,
+        48,
+        48,
+        60,
+        48,
+        84
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Industrial_Ocean.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        104,
+        68,
+        80,
+        92,
+        104,
+        80
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Mercantile_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        36,
+        36,
+        60,
+        48,
+        36,
+        36
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Primal_Ocean.fbx",
+      "max_assembled": 272,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        36,
+        72,
+        60,
+        36,
+        72,
+        60
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Steampunk_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        152,
+        128,
+        152,
+        152,
+        128,
+        140
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Wasteland_Ocean.fbx",
+      "max_assembled": 284,
+      "tris": {
+       "clasp": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "cover": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ],
+       "edge": [
+        48,
+        48,
+        84,
+        60,
+        60,
+        72
+       ],
+       "spine": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Agrarian_Radiant.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        160,
+        160,
+        136,
+        148,
+        148,
+        136
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Ancient_Radiant.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        160,
+        172,
+        172,
+        172,
+        160,
+        196
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Future_Radiant.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        160,
+        148,
+        148,
+        136,
+        160,
+        160
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Industrial_Radiant.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        180,
+        192,
+        192,
+        192,
+        168,
+        180
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Mercantile_Radiant.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        160,
+        124,
+        148,
+        160,
+        124,
+        160
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Primal_Radiant.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        148,
+        148,
+        124,
+        136,
+        160,
+        160
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Steampunk_Radiant.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        240,
+        228,
+        240,
+        216,
+        252,
+        252
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Book/Book_Wasteland_Radiant.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        172,
+        172,
+        136,
+        148,
+        172,
+        172
+       ],
+       "spine": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cover",
@@ -55317,6 +56735,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Agrarian_Gale.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        192,
+        176,
+        160,
+        208,
+        160,
+        208
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Ledger/Ledger_Ancient_Gale.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "clasp": [
+        176,
+        208,
+        192,
+        176,
+        224,
+        176
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Ledger/Ledger_Future_Gale.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "clasp": [
+        160,
+        176,
+        208,
+        224,
+        208,
+        208
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Ledger/Ledger_Industrial_Gale.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "clasp": [
+        224,
+        224,
+        224,
+        192,
+        208,
+        160
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Ledger/Ledger_Mercantile_Gale.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        192,
+        192,
+        208,
+        160,
+        192,
+        176
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Primal_Gale.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "clasp": [
+        192,
+        144,
+        224,
+        160,
+        192,
+        176
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Ledger/Ledger_Steampunk_Gale.fbx",
+      "max_assembled": 440,
+      "tris": {
+       "clasp": [
+        160,
+        208,
+        224,
+        176,
+        176,
+        176
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Wasteland_Gale.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "clasp": [
+        240,
+        160,
+        224,
+        192,
+        208,
+        192
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "spine": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Agrarian_Metropolis.fbx",
+      "max_assembled": 184,
+      "tris": {
+       "clasp": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        36,
+        60,
+        24,
+        48,
+        24,
+        48
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Ancient_Metropolis.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "edge": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Future_Metropolis.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "edge": [
+        132,
+        144,
+        84,
+        156,
+        108,
+        168
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Industrial_Metropolis.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        92,
+        56,
+        56,
+        80,
+        68,
+        92
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Mercantile_Metropolis.fbx",
+      "max_assembled": 184,
+      "tris": {
+       "clasp": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        60,
+        24,
+        24,
+        36,
+        36,
+        24
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Primal_Metropolis.fbx",
+      "max_assembled": 184,
+      "tris": {
+       "clasp": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        24,
+        24,
+        24,
+        60,
+        48,
+        36
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Steampunk_Metropolis.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "clasp": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        140,
+        116,
+        116,
+        140,
+        128,
+        152
+       ],
+       "spine": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Wasteland_Metropolis.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        72,
+        48,
+        48,
+        48,
+        72,
+        36
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Agrarian_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Ancient_Ocean.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Future_Ocean.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Industrial_Ocean.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Mercantile_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Primal_Ocean.fbx",
+      "max_assembled": 352,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Steampunk_Ocean.fbx",
+      "max_assembled": 444,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Wasteland_Ocean.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "edge": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Agrarian_Radiant.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Ancient_Radiant.fbx",
+      "max_assembled": 248,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Future_Radiant.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Industrial_Radiant.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Mercantile_Radiant.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Primal_Radiant.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Steampunk_Radiant.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Ledger/Ledger_Wasteland_Radiant.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cover",
@@ -55681,6 +58517,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Agrarian_Gale.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Ancient_Gale.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Future_Gale.fbx",
+      "max_assembled": 168,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Industrial_Gale.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Mercantile_Gale.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Primal_Gale.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Steampunk_Gale.fbx",
+      "max_assembled": 248,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Wasteland_Gale.fbx",
+      "max_assembled": 168,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Agrarian_Metropolis.fbx",
+      "max_assembled": 140,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        48,
+        96,
+        96,
+        96,
+        60,
+        72
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Ancient_Metropolis.fbx",
+      "max_assembled": 128,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Future_Metropolis.fbx",
+      "max_assembled": 116,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Industrial_Metropolis.fbx",
+      "max_assembled": 152,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Mercantile_Metropolis.fbx",
+      "max_assembled": 168,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        96,
+        72,
+        84,
+        84,
+        108,
+        96
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Primal_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        84,
+        84,
+        96,
+        72,
+        120,
+        72
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 5,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Steampunk_Metropolis.fbx",
+      "max_assembled": 200,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "spine": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Wasteland_Metropolis.fbx",
+      "max_assembled": 140,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        44,
+        42,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "spine": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Agrarian_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Ancient_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Future_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Industrial_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Mercantile_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Primal_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Steampunk_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Letter/Letter_Wasteland_Ocean.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Agrarian_Radiant.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        160,
+        160,
+        148,
+        124,
+        148,
+        160
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Ancient_Radiant.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        124,
+        124,
+        148,
+        136,
+        160,
+        160
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Future_Radiant.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        160,
+        148,
+        136,
+        160,
+        148,
+        148
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Industrial_Radiant.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        160,
+        136,
+        148,
+        136,
+        136,
+        160
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Mercantile_Radiant.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        160,
+        124,
+        136,
+        148,
+        136,
+        124
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Primal_Radiant.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        136,
+        148,
+        148,
+        148,
+        160,
+        136
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Steampunk_Radiant.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        136,
+        124,
+        148,
+        148,
+        124,
+        148
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Letter/Letter_Wasteland_Radiant.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        148,
+        148,
+        160,
+        124,
+        148,
+        160
+       ],
+       "spine": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cover",
@@ -56919,6 +61173,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Agrarian_Gale.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Ancient_Gale.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Future_Gale.fbx",
+      "max_assembled": 252,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Industrial_Gale.fbx",
+      "max_assembled": 272,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "spine": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Mercantile_Gale.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Primal_Gale.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Steampunk_Gale.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "spine": [
+        48,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Wasteland_Gale.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        16,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Agrarian_Metropolis.fbx",
+      "max_assembled": 178,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Ancient_Metropolis.fbx",
+      "max_assembled": 386,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "edge": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Future_Metropolis.fbx",
+      "max_assembled": 478,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "edge": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Industrial_Metropolis.fbx",
+      "max_assembled": 222,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "edge": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Mercantile_Metropolis.fbx",
+      "max_assembled": 194,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "spine": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Primal_Metropolis.fbx",
+      "max_assembled": 178,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "edge": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Steampunk_Metropolis.fbx",
+      "max_assembled": 142,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "edge": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "spine": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Wasteland_Metropolis.fbx",
+      "max_assembled": 210,
+      "tris": {
+       "clasp": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "cover": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "edge": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Agrarian_Ocean.fbx",
+      "max_assembled": 234,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        80,
+        80,
+        60,
+        80,
+        60,
+        80
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Ancient_Ocean.fbx",
+      "max_assembled": 290,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        136,
+        136,
+        96,
+        116,
+        96,
+        136
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Future_Ocean.fbx",
+      "max_assembled": 266,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        92,
+        112,
+        112,
+        112,
+        112,
+        72
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Industrial_Ocean.fbx",
+      "max_assembled": 286,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        112,
+        132,
+        112,
+        112,
+        132,
+        92
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Mercantile_Ocean.fbx",
+      "max_assembled": 254,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        60,
+        80,
+        100,
+        80,
+        60,
+        100
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Primal_Ocean.fbx",
+      "max_assembled": 254,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        100,
+        80,
+        60,
+        100,
+        80,
+        60
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Steampunk_Ocean.fbx",
+      "max_assembled": 346,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        152,
+        152,
+        152,
+        152,
+        192,
+        152
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Map/Map_Wasteland_Ocean.fbx",
+      "max_assembled": 266,
+      "tris": {
+       "clasp": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "cover": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "edge": [
+        72,
+        92,
+        92,
+        112,
+        72,
+        112
+       ],
+       "spine": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Agrarian_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Ancient_Radiant.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Future_Radiant.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Industrial_Radiant.fbx",
+      "max_assembled": 428,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Mercantile_Radiant.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Primal_Radiant.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Steampunk_Radiant.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Map/Map_Wasteland_Radiant.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cover",
@@ -63323,6 +68995,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Agrarian_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        168,
+        216,
+        180,
+        204,
+        192,
+        204
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Ancient_Gale.fbx",
+      "max_assembled": 356,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        156,
+        180,
+        204,
+        144,
+        156,
+        216
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Future_Gale.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        192,
+        204,
+        156,
+        204,
+        192,
+        204
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Industrial_Gale.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        168,
+        156,
+        240,
+        180,
+        228,
+        192
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Mercantile_Gale.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        168,
+        192,
+        204,
+        204,
+        180,
+        240
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Primal_Gale.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        144,
+        192,
+        192,
+        156,
+        180,
+        192
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Steampunk_Gale.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        168,
+        228,
+        204,
+        192,
+        228,
+        216
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Wasteland_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "clasp": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        204,
+        216,
+        156,
+        168,
+        204,
+        204
+       ],
+       "spine": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Agrarian_Metropolis.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        96,
+        144,
+        96,
+        156,
+        132,
+        132
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Ancient_Metropolis.fbx",
+      "max_assembled": 136,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "spine": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Future_Metropolis.fbx",
+      "max_assembled": 280,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "edge": [
+        180,
+        156,
+        168,
+        132,
+        108,
+        168
+       ],
+       "spine": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Industrial_Metropolis.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "clasp": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        200,
+        140,
+        176,
+        152,
+        164,
+        140
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Mercantile_Metropolis.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        144,
+        156,
+        132,
+        144,
+        144,
+        108
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Primal_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        84,
+        144,
+        108,
+        132,
+        144,
+        72
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Steampunk_Metropolis.fbx",
+      "max_assembled": 320,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        236,
+        224,
+        236,
+        236,
+        236,
+        224
+       ],
+       "spine": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Wasteland_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "clasp": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        120,
+        168,
+        120,
+        168,
+        144,
+        144
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Agrarian_Ocean.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        72,
+        72,
+        96,
+        72,
+        84,
+        72
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Ancient_Ocean.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        72,
+        84,
+        96,
+        84,
+        48,
+        60
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Future_Ocean.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        84,
+        72,
+        84,
+        96,
+        72,
+        84
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Industrial_Ocean.fbx",
+      "max_assembled": 248,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        84,
+        108,
+        60,
+        84,
+        108,
+        60
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Mercantile_Ocean.fbx",
+      "max_assembled": 248,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        96,
+        60,
+        72,
+        108,
+        96,
+        72
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Primal_Ocean.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        84,
+        84,
+        96
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Steampunk_Ocean.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        84,
+        72,
+        60,
+        84,
+        48,
+        120
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 5
+      },
+      "file": "Document/Newspaper/Newspaper_Wasteland_Ocean.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "clasp": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        96,
+        72,
+        72,
+        60,
+        96,
+        60
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Agrarian_Radiant.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        232,
+        208,
+        220,
+        256,
+        220,
+        220
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Ancient_Radiant.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        208,
+        244,
+        220,
+        244,
+        220,
+        268
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Future_Radiant.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        208,
+        196,
+        208,
+        256,
+        196,
+        208
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Industrial_Radiant.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        220,
+        208,
+        232,
+        220,
+        256,
+        244
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Mercantile_Radiant.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        244,
+        208,
+        184,
+        196,
+        232,
+        256
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Primal_Radiant.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        220,
+        196,
+        208,
+        220,
+        232,
+        220
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Steampunk_Radiant.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        220,
+        256,
+        232,
+        220,
+        256,
+        208
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Newspaper/Newspaper_Wasteland_Radiant.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "clasp": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "cover": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "edge": [
+        244,
+        208,
+        256,
+        196,
+        208,
+        220
+       ],
+       "spine": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cover",
@@ -63687,6 +70777,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Agrarian_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        92,
+        92,
+        68,
+        68,
+        92,
+        80
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Ancient_Gale.fbx",
+      "max_assembled": 464,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        188,
+        116,
+        116,
+        152,
+        152,
+        188
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Future_Gale.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        80,
+        80,
+        68,
+        92,
+        92,
+        80
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Industrial_Gale.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        80,
+        68,
+        92,
+        92,
+        80,
+        92
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Mercantile_Gale.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        92,
+        92,
+        80,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Primal_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        80,
+        80,
+        92,
+        92,
+        68,
+        68
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Steampunk_Gale.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        80,
+        68,
+        92,
+        68,
+        92,
+        68
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Wasteland_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "clasp": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "cover": [
+        80,
+        80,
+        92,
+        92,
+        92,
+        80
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Agrarian_Metropolis.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        92,
+        68,
+        92,
+        80,
+        92,
+        68
+       ],
+       "edge": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Ancient_Metropolis.fbx",
+      "max_assembled": 776,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        116,
+        152,
+        188,
+        188,
+        152,
+        188
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Future_Metropolis.fbx",
+      "max_assembled": 680,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        80,
+        80,
+        80,
+        68,
+        92,
+        68
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Industrial_Metropolis.fbx",
+      "max_assembled": 288,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ],
+       "edge": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "spine": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Mercantile_Metropolis.fbx",
+      "max_assembled": 680,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        68,
+        68,
+        92,
+        80,
+        68,
+        68
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Primal_Metropolis.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        68,
+        80,
+        68,
+        68,
+        80,
+        68
+       ],
+       "edge": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Steampunk_Metropolis.fbx",
+      "max_assembled": 768,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        68,
+        92,
+        92,
+        92,
+        80,
+        92
+       ],
+       "edge": [
+        196,
+        196,
+        196,
+        196,
+        196,
+        196
+       ],
+       "spine": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Wasteland_Metropolis.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        92,
+        80,
+        92,
+        80,
+        80,
+        68
+       ],
+       "edge": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Agrarian_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        92,
+        92,
+        92,
+        68,
+        68,
+        92
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Ancient_Ocean.fbx",
+      "max_assembled": 612,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        152,
+        116,
+        116,
+        188,
+        152,
+        116
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Future_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        92,
+        68,
+        80,
+        68,
+        80,
+        80
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Industrial_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        68,
+        68,
+        68,
+        92,
+        80,
+        80
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Mercantile_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        92,
+        80,
+        80,
+        92,
+        68,
+        92
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Primal_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        68,
+        80,
+        80,
+        80,
+        68,
+        92
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Steampunk_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        68,
+        92,
+        68,
+        80,
+        80,
+        92
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Wasteland_Ocean.fbx",
+      "max_assembled": 516,
+      "tris": {
+       "clasp": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+       ],
+       "cover": [
+        92,
+        80,
+        68,
+        80,
+        92,
+        92
+       ],
+       "edge": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "spine": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Agrarian_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        68,
+        80,
+        68,
+        68,
+        80,
+        80
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Ancient_Radiant.fbx",
+      "max_assembled": 828,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        152,
+        152,
+        116,
+        116,
+        116,
+        188
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Future_Radiant.fbx",
+      "max_assembled": 732,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        80,
+        68,
+        80,
+        92,
+        68,
+        92
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Industrial_Radiant.fbx",
+      "max_assembled": 604,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        80,
+        68,
+        80,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Mercantile_Radiant.fbx",
+      "max_assembled": 732,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        68,
+        80,
+        68,
+        80,
+        92,
+        68
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Primal_Radiant.fbx",
+      "max_assembled": 592,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        80,
+        68,
+        68,
+        68,
+        80,
+        80
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Steampunk_Radiant.fbx",
+      "max_assembled": 732,
+      "tris": {
+       "clasp": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "cover": [
+        92,
+        92,
+        92,
+        80,
+        92,
+        92
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Notice/Notice_Wasteland_Radiant.fbx",
+      "max_assembled": 604,
+      "tris": {
+       "clasp": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "cover": [
+        80,
+        92,
+        68,
+        92,
+        92,
+        92
+       ],
+       "edge": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "spine": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ]
+      }
+     }
+    }
+   },
    "size": "scene",
    "slots": [
     "cover",
@@ -75728,6 +84236,1424 @@
     }
    },
    "family": "Document",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Agrarian_Gale.fbx",
+      "max_assembled": 144,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Ancient_Gale.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Future_Gale.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Industrial_Gale.fbx",
+      "max_assembled": 176,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Mercantile_Gale.fbx",
+      "max_assembled": 144,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Primal_Gale.fbx",
+      "max_assembled": 144,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        70
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Steampunk_Gale.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Wasteland_Gale.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "spine": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Agrarian_Metropolis.fbx",
+      "max_assembled": 202,
+      "tris": {
+       "clasp": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        36,
+        36,
+        60,
+        60,
+        48,
+        24
+       ],
+       "spine": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Ancient_Metropolis.fbx",
+      "max_assembled": 178,
+      "tris": {
+       "clasp": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "spine": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Future_Metropolis.fbx",
+      "max_assembled": 202,
+      "tris": {
+       "clasp": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        60,
+        24,
+        60,
+        24,
+        36,
+        24
+       ],
+       "spine": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Industrial_Metropolis.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        24,
+        24,
+        60,
+        24,
+        48,
+        48
+       ],
+       "spine": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Mercantile_Metropolis.fbx",
+      "max_assembled": 202,
+      "tris": {
+       "clasp": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        24,
+        24,
+        60,
+        60,
+        60,
+        36
+       ],
+       "spine": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Primal_Metropolis.fbx",
+      "max_assembled": 202,
+      "tris": {
+       "clasp": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        24,
+        60,
+        48,
+        36,
+        48,
+        60
+       ],
+       "spine": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 5,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Steampunk_Metropolis.fbx",
+      "max_assembled": 148,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "spine": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Wasteland_Metropolis.fbx",
+      "max_assembled": 164,
+      "tris": {
+       "clasp": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "cover": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "edge": [
+        60,
+        48,
+        24,
+        24,
+        60,
+        60
+       ],
+       "spine": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Agrarian_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        60,
+        72,
+        60,
+        36,
+        72,
+        60
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Ancient_Ocean.fbx",
+      "max_assembled": 364,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        72,
+        72,
+        108,
+        72,
+        84,
+        96
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Future_Ocean.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        48,
+        60,
+        84,
+        72,
+        60,
+        60
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Industrial_Ocean.fbx",
+      "max_assembled": 348,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        80,
+        68,
+        68,
+        92,
+        68,
+        68
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Mercantile_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        60,
+        48,
+        48,
+        72,
+        36,
+        36
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Primal_Ocean.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        60,
+        72,
+        72,
+        60,
+        60,
+        36
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Steampunk_Ocean.fbx",
+      "max_assembled": 420,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        128,
+        164,
+        164,
+        164,
+        140,
+        140
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Wasteland_Ocean.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "clasp": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "cover": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "edge": [
+        60,
+        60,
+        60,
+        60,
+        48,
+        60
+       ],
+       "spine": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Agrarian_Radiant.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Ancient_Radiant.fbx",
+      "max_assembled": 332,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Future_Radiant.fbx",
+      "max_assembled": 308,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Industrial_Radiant.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Mercantile_Radiant.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Primal_Radiant.fbx",
+      "max_assembled": 296,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Steampunk_Radiant.fbx",
+      "max_assembled": 388,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "clasp": 6,
+       "cover": 6,
+       "edge": 6,
+       "spine": 6
+      },
+      "file": "Document/Scroll/Scroll_Wasteland_Radiant.fbx",
+      "max_assembled": 308,
+      "tris": {
+       "clasp": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "cover": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "edge": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "spine": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "cover",
