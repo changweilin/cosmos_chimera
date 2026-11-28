@@ -720,31 +720,53 @@ namespace Cosmimera.Bootstrap.Demo
                     ArchEra.Industrial => (0xA8845E, 0x4A3A78, 0x2E6E7A, 0x9FF0E0, 0xE0A8C8),
                     _ => (0xD9B98A, 0x6A4FA8, 0x3E8E9A, 0x9FF0E0, 0xE0A8C8),
                 },
-                // Dark teak under black palm-fibre thatch; the carved gables are the colour.
+                // Dark teak under black palm-fibre thatch; brass and verdigris by the boiler age, teal shells and algae light after it.
                 ArchRegion.Ocean => era switch
                 {
                     ArchEra.Primal => (0xB89868, 0x8C7A4A, 0x4A3424, 0xFFC870, 0x5E7A50),
-                    ArchEra.Industrial => (0x9A6A4A, 0x3E4A48, 0xC8A050, 0xFFC870, 0x5E7A50),
-                    _ => (0x7A4E32, 0x2E2A26, 0xC0703A, 0xFFC870, 0x5E7A50),
+                    ArchEra.Agrarian => (0x7A4E32, 0x2E2A26, 0xC0703A, 0xFFC870, 0x5E7A50),
+                    ArchEra.Mercantile => (0x8A5A3A, 0x3A2E28, 0xD8A030, 0xFFC870, 0x5E7A50),
+                    ArchEra.Industrial => (0x9A6A4A, 0x6E7A7E, 0xC8A050, 0xFFC870, 0x5E7A50),
+                    ArchEra.Steampunk => (0x7A5236, 0x3F5A55, 0xC8963C, 0xFFB04A, 0x5E7A50),
+                    ArchEra.Future => (0xE6F0EE, 0x2F6A6A, 0x8DB0AA, 0x7FFFC8, 0x5E7A50),
+                    ArchEra.Wasteland => (0x8C7A5E, 0x6A7A70, 0x4A4038, 0xFF9A50, 0x5E7A50),
+                    _ => (0x8A5A3A, 0x3A2E28, 0xD8A030, 0xFFC870, 0x5E7A50),
                 },
+                // Earth in every age: painted blue geometry on farm walls, sign-painter red on corrugated iron, printed earth later.
                 ArchRegion.Gale => era switch
                 {
                     ArchEra.Primal => (0xB0784A, 0xA88A4E, 0x5A3C26, 0xFFB060, 0x8A6A48),
-                    ArchEra.Industrial => (0xA8603E, 0x5A5048, 0x3A3A3C, 0xFFB060, 0x8A6A48),
+                    ArchEra.Agrarian => (0xD8B890, 0x9A6A40, 0x2E5A8A, 0xFFB060, 0x8A6A48),
+                    ArchEra.Mercantile => (0xC08A58, 0x9A6A40, 0x6A4428, 0xFFB060, 0x8A6A48),
+                    ArchEra.Industrial => (0xA8603E, 0x7E7A74, 0xD84A2A, 0xFFB060, 0x8A6A48),
+                    ArchEra.Steampunk => (0xB07A50, 0x6A4A30, 0xC8963C, 0xFFB04A, 0x8A6A48),
+                    ArchEra.Future => (0xC89A6A, 0xB8865A, 0x3A6A8A, 0x9FE8FF, 0x8A6A48),
+                    ArchEra.Wasteland => (0x8A6A50, 0x5A5A5A, 0xC8A060, 0xFF7A3C, 0x8A6A48),
                     _ => (0xC08A58, 0x9A6A40, 0x6A4428, 0xFFB060, 0x8A6A48),
                 },
-                // Whitewash and pink sandstone with saffron trim: the brightest town under the brightest sun.
+                // Whitewash and pink sandstone with saffron trim; marble under brass, then white shells under gold lotus kiosks.
                 ArchRegion.Radiant => era switch
                 {
                     ArchEra.Primal => (0xD8B890, 0xB09060, 0x7A5030, 0xFFD890, 0xA89060),
+                    ArchEra.Agrarian => (0xD8A878, 0xC08858, 0x8A5030, 0xFFD890, 0xA89060),
+                    ArchEra.Mercantile => (0xF0E6D8, 0xD07A5A, 0xD8A040, 0xFFD890, 0xA89060),
                     ArchEra.Industrial => (0xC0705A, 0x6A4A3A, 0xE8D8B8, 0xFFD890, 0xA89060),
+                    ArchEra.Steampunk => (0xF2EEE6, 0xC8963C, 0x8C4F3C, 0xFFB04A, 0xA89060),
+                    ArchEra.Future => (0xF4F4F0, 0xE8C060, 0xD8A040, 0xFFE8A0, 0xA89060),
+                    ArchEra.Wasteland => (0xB8A080, 0xD04A6A, 0x3A8A8A, 0xFF9A50, 0xA89060),
                     _ => (0xF0E6D8, 0xD07A5A, 0xD8A040, 0xFFD890, 0xA89060),
                 },
+                // Meteor iron, then stone and glass; limestone Art Deco with neon, steel spaceports, rusted containers last.
                 ArchRegion.Metropolis => era switch
                 {
-                    ArchEra.Primal => (0x9A9A94, 0x6A6E70, 0x4A4C50, 0xBFE0FF, 0x5A5E62),
-                    ArchEra.Industrial => (0x8A8C90, 0x3A3E44, 0xB0B4BA, 0xBFE0FF, 0x5A5E62),
-                    _ => (0xB8BEC4, 0x4A5A6E, 0x6E7884, 0xBFE0FF, 0x5A5E62),
+                    ArchEra.Primal => (0x7A6A5E, 0x4A4C50, 0x9A9A94, 0xBFE0FF, 0x5A5E62),
+                    ArchEra.Agrarian => (0xA8A49A, 0x9FC8D8, 0x4A4C50, 0xBFE0FF, 0x5A5E62),
+                    ArchEra.Mercantile => (0xC8BCA8, 0x8FB8CC, 0x2E3A3E, 0xBFE0FF, 0x5A5E62),
+                    ArchEra.Industrial => (0xD8CCB0, 0x3A3E44, 0xC8A040, 0xFF6AC8, 0x5A5E62),
+                    ArchEra.Steampunk => (0x8C4F3C, 0x9FC8D0, 0xC8963C, 0xFFB04A, 0x5A5E62),
+                    ArchEra.Future => (0xB8BEC4, 0x4A5A6E, 0x6E7884, 0x7FF2FF, 0x5A5E62),
+                    ArchEra.Wasteland => (0x6E6A66, 0x8A5A3A, 0x4A4C50, 0xFF7A3C, 0x5A5E62),
+                    _ => (0xC8BCA8, 0x8FB8CC, 0x2E3A3E, 0xBFE0FF, 0x5A5E62),
                 },
                 _ => era switch
                 {
@@ -766,6 +788,14 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float strength = region == ArchRegion.Ice ? 0.9f : 0.65f;
+            // The four newer planets carry their own colours in every era (planet-world.md#四星球時代造型); only the
+            // first six take the shared late-era materials below.
+            if ((int)region >= LookRegionCount)
+            {
+                return new ArchPalette(Hex(c.wall), Hex(c.roof), Hex(c.trim), Hex(c.glow), Hex(c.weather),
+                    era == ArchEra.Future ? strength * 0.6f : era == ArchEra.Wasteland ? 0.85f : strength);
+            }
+
             // The late eras bring their own materials; the region still shows through as a tint, so a brass town on
             // an ice world does not look like one on a lava world.
             switch (era)
@@ -1046,6 +1076,7 @@ namespace Cosmimera.Bootstrap.Demo
                 s.Pinnacles = Pick(a.Pinnacles, b.Pinnacles, m, ref rng);
                 s.Chhatri = Pick(a.Chhatri, b.Chhatri, m, ref rng);
                 s.Fins = Pick(a.Fins, b.Fins, m, ref rng);
+                s.Pontoons = s.Stilts && Pick(a.Pontoons, b.Pontoons, m, ref rng);
             }
 
             if (s.JettyM > 0f)
@@ -1125,11 +1156,12 @@ namespace Cosmimera.Bootstrap.Demo
             public bool Pinnacles;   // a flat roof's parapet rises into tapering pinnacles at its corners and front
             public bool Chhatri;     // small domed kiosks on the roof terrace
             public bool Fins;        // vertical fins run up the façade between the windows
+            public bool Pontoons;    // with Stilts: the deck rides on fat float drums instead of slender posts
         }
 
         // The traits only the four newer traditions have. A blend of two of the original six draws no coin for them,
         // so every building those six already had keeps its shape.
-        private static bool HasNewTraits(in Style s) => s.Stilts || s.Toron || s.Pinnacles || s.Chhatri || s.Fins;
+        private static bool HasNewTraits(in Style s) => s.Stilts || s.Toron || s.Pinnacles || s.Chhatri || s.Fins || s.Pontoons;
 
         private static Style StyleFor(ArchRegion region, ArchEra era)
         {
@@ -1312,6 +1344,11 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
+            if ((int)region >= LookRegionCount)
+            {
+                PlanetEra(ref s, region, era);
+            }
+
             if (s.Roof.Horn > 0f)
             {
                 // Dormers are fitted to a straight slope; a saddle roof dips up to 0.9 m mid-span and would bury them.
@@ -1319,6 +1356,220 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return s;
+        }
+
+        // REQ: docs/design/planet-world.md#四星球時代造型 (Q-A33–Q-A37) — the four newer planets keep their own look in
+        // every era instead of taking the shared era traits whole. Runs after the shared era switch and overrides it.
+        private static void PlanetEra(ref Style s, ArchRegion region, ArchEra era)
+        {
+            switch (region)
+            {
+                case ArchRegion.Ocean:
+                    switch (era)
+                    {
+                        case ArchEra.Primal:
+                            // Bamboo posts under a heavy palm-leaf roof that only hints at the horns.
+                            s.Stilts = true;
+                            s.Roof.Horn *= 0.4f;
+                            s.Roof.Sag *= 0.5f;
+                            break;
+                        case ArchEra.Agrarian:
+                            s.Shutters = true;
+                            s.WindowBox = false;
+                            s.Belt = true;
+                            break;
+                        case ArchEra.Mercantile:
+                            // Two-storey longhouses on piers; the painted ridge lifts higher at the eaves.
+                            s.JettyM = 0f;
+                            s.Roof.Upturn += 0.25f;
+                            s.Chimney = false;
+                            break;
+                        case ArchEra.Industrial:
+                            // Shop-house on posts under a plain corrugated-iron gable; the upper floor overhangs the walk.
+                            s.Stilts = true;
+                            s.Roof = new RoofForm { Pitch = 0.45f, Curve = 1f, OverhangM = 0.6f, ThicknessM = 0.08f };
+                            s.JettyM = 0.4f;
+                            s.Taper = 1f;
+                            s.Chimney = false;
+                            s.Stack = false;
+                            break;
+                        case ArchEra.Steampunk:
+                            // Brass tide wheels and boiler pipes run down between the piles.
+                            s.Stilts = true;
+                            s.Pipes = true;
+                            break;
+                        case ArchEra.Future:
+                            // Floating capsules: the cast shell rides on pontoons where the piles used to be.
+                            s.Stilts = true;
+                            s.Pontoons = true;
+                            s.Antenna = false;
+                            break;
+                        case ArchEra.Wasteland:
+                            // Rafts lashed onto leaning piles, patched with net and canvas.
+                            s.Stilts = true;
+                            break;
+                    }
+
+                    break;
+                case ArchRegion.Gale:
+                    switch (era)
+                    {
+                        case ArchEra.Primal:
+                            // Round earth huts under grass cones; no plasterer's beams yet.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 1.3f, Curve = 0.85f, Hip = 1f, OverhangM = 0.55f, ThicknessM = 0.3f };
+                            s.Toron = false;
+                            s.Pinnacles = false;
+                            break;
+                        case ArchEra.Agrarian:
+                            // Rammed-earth farmsteads; the painted geometry lives in the palette's trim.
+                            s.Pinnacles = false;
+                            s.Shutters = false;
+                            s.WindowBox = false;
+                            break;
+                        case ArchEra.Mercantile:
+                            // Mud-built mosque fronts: the beam ends and pinnacles at their densest.
+                            s.Toron = true;
+                            s.Pinnacles = true;
+                            s.Battlement = false;
+                            break;
+                        case ArchEra.Industrial:
+                            // Earth walls under corrugated iron; a water tank on a mast beside them.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 0.35f, Curve = 1f, OverhangM = 0.5f, ThicknessM = 0.08f };
+                            s.Toron = false;
+                            s.Pinnacles = false;
+                            s.Antenna = true;
+                            s.Chimney = false;
+                            s.Stack = false;
+                            break;
+                        case ArchEra.Steampunk:
+                            // Windmills and mirror towers: every tower carries a charged mast.
+                            s.Rod = true;
+                            s.Pipes = true;
+                            break;
+                        case ArchEra.Future:
+                            // Printed earth domes; fog-catcher masts on the roofs.
+                            s.Roof = new RoofForm { Pitch = 1f, Curve = 0.45f, Hip = 1f, OverhangM = 0.15f, ThicknessM = 0.12f };
+                            s.Taper = 0.86f;
+                            s.Antenna = true;
+                            s.GlowBands = false;
+                            break;
+                        case ArchEra.Wasteland:
+                            s.Toron = false;
+                            break;
+                    }
+
+                    break;
+                case ArchRegion.Radiant:
+                    switch (era)
+                    {
+                        case ArchEra.Primal:
+                            // Thatched round huts over mud walls.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 1.1f, Curve = 0.8f, Hip = 1f, OverhangM = 0.5f, ThicknessM = 0.3f };
+                            s.Cornice = false;
+                            s.Belt = false;
+                            break;
+                        case ArchEra.Agrarian:
+                            // Tiered temple roofs over colonnaded halls.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 1.35f, Curve = 0.7f, Hip = 1f, OverhangM = 0.35f, ThicknessM = 0.2f };
+                            s.Chhatri = false;
+                            s.Belt = true;
+                            break;
+                        case ArchEra.Mercantile:
+                            // Havelis: carved bay balconies stepping out over the street, kiosks on the terrace.
+                            s.Flat = true;
+                            s.JettyM = 0.35f;
+                            s.Taper = 1f;
+                            s.Shutters = true;
+                            s.Chhatri = true;
+                            break;
+                        case ArchEra.Industrial:
+                            // Red-sandstone clock towers keep their kiosks; cast-iron rails on the balconies.
+                            s.Flat = true;
+                            s.Chhatri = true;
+                            s.Stack = false;
+                            s.Chimney = false;
+                            break;
+                        case ArchEra.Steampunk:
+                            // Marble under a brass dome, steam fans in the attic.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 1.05f, Curve = 0.45f, Hip = 1f, OverhangM = 0.2f, ThicknessM = 0.14f };
+                            s.Pipes = true;
+                            break;
+                        case ArchEra.Future:
+                            // White streamlined shells with a lotus solar kiosk on the roof.
+                            s.Chhatri = true;
+                            break;
+                        case ArchEra.Wasteland:
+                            // Patched canvas and a scrap kiosk on the deck.
+                            s.Chhatri = true;
+                            break;
+                    }
+
+                    break;
+                case ArchRegion.Metropolis:
+                    switch (era)
+                    {
+                        case ArchEra.Primal:
+                            // Huts of meteor iron and crash-hull plate: no fins yet, no glass.
+                            s.Flat = true;
+                            s.Antenna = false;
+                            s.Cornice = false;
+                            s.Belt = false;
+                            s.Rod = false;
+                            break;
+                        case ArchEra.Agrarian:
+                            // Stone farmhouses with glasshouses: a gable roof the palette glazes.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 0.9f, Curve = 1f, OverhangM = 0.35f, ThicknessM = 0.1f };
+                            s.Fins = false;
+                            s.Antenna = false;
+                            break;
+                        case ArchEra.Mercantile:
+                            // Cast-iron and glass arcades: a barrel-vaulted glass roof.
+                            s.Flat = false;
+                            s.Roof = new RoofForm { Pitch = 0.7f, Curve = 0.55f, OverhangM = 0.2f, ThicknessM = 0.08f };
+                            s.Fins = false;
+                            s.JettyM = 0f;
+                            s.Antenna = false;
+                            break;
+                        case ArchEra.Industrial:
+                            // Art Deco setbacks: fins all the way up, the walls stepping in, neon at every floor.
+                            s.Flat = true;
+                            s.Fins = true;
+                            s.Taper = 0.82f;
+                            s.JettyM = 0f;
+                            s.GlowBands = true;
+                            s.Stack = false;
+                            s.Chimney = false;
+                            break;
+                        case ArchEra.Steampunk:
+                            // Cast-iron glasshouse towers; airship masts on top.
+                            s.Rod = true;
+                            s.Pipes = true;
+                            break;
+                        case ArchEra.Future:
+                            // Spaceport towers: fins and light bands.
+                            s.Fins = true;
+                            s.GlowBands = true;
+                            break;
+                        case ArchEra.Wasteland:
+                            // Gutted high-rise frames: the fins outlast the glass.
+                            s.Fins = true;
+                            break;
+                    }
+
+                    break;
+            }
+
+            if (s.JettyM > 0f)
+            {
+                // Jetty and taper never combine (see BuildLodge.HalfAt): the overhanging storey must stay near the lot.
+                s.Taper = 1f;
+            }
         }
 
         // ---- houses and halls ----------------------------------------------------------------------------------
@@ -1349,7 +1600,7 @@ namespace Cosmimera.Bootstrap.Demo
             float lift = st.Stilts ? math.min(StiltM, StoreyM - 0.15f - doorH) : 0f;
             if (st.Stilts)
             {
-                Stilts(g, hx, hz, fnd, lift);
+                Stilts(g, hx, hz, fnd, lift, st.Pontoons);
             }
             else
             {
@@ -1723,7 +1974,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         // A post under every 1.6 m of floor, and the floor itself as a deck: from the street the gap under the house is
         // the whole point, so nothing fills it.
-        private static void Stilts(Geo[] g, float hx, float hz, float fnd, float lift)
+        private static void Stilts(Geo[] g, float hx, float hz, float fnd, float lift, bool pontoons)
         {
             float deck = fnd + lift;
             Box(g[TrimSubMesh], new float3(0f, deck - 0.22f, 0f), hx + 0.12f, hz + 0.12f, 0.22f, 0.8f, 0.95f);
@@ -1734,7 +1985,10 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int k = 0; k < nz; k++)
                 {
                     float z = math.lerp(-hz + 0.15f, hz - 0.15f, k / (nz - 1f));
-                    Box(g[TrimSubMesh], new float3(x, -0.3f, z), 0.1f, 0.1f, deck - 0.2f + 0.3f, 0.65f, 0.9f);
+                    // Pontoons: fat drums kept inside the footprint (the rule layer's lot) instead of slender piles.
+                    float r = pontoons ? math.min(0.38f, math.min(hx, hz) * 0.3f) : 0.1f;
+                    Box(g[TrimSubMesh], new float3(math.clamp(x, -hx + r, hx - r), -0.3f, math.clamp(z, -hz + r, hz - r)), r, r,
+                        deck - 0.2f + 0.3f, 0.65f, 0.9f);
                 }
             }
         }

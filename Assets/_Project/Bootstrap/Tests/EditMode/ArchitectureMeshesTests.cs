@@ -365,11 +365,18 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(trimFoot, Is.LessThan(0f), $"seed {seed}: the posts and stair reach the ground");
             }
 
+            // REQ: planet-world.md#四星球時代造型 — the ocean planet's future shells float on pontoons, still off the ground.
             ArchSpec shell = Spec(BuildingKind.House, ArchRegion.Ocean, ArchEra.Future);
             float shellFoot = float.MaxValue;
             Mesh shellMesh = Build(shell);
             foreach (int i in shellMesh.GetTriangles(ArchitectureMeshes.WallSubMesh)) shellFoot = Mathf.Min(shellFoot, shellMesh.vertices[i].y);
-            Assert.That(shellFoot, Is.LessThan(0f), "a cast shell stands on the ground");
+            Assert.That(shellFoot, Is.GreaterThan(shell.FoundationM + 0.5f), "a floating shell rides above its pontoons");
+
+            ArchSpec verdantShell = Spec(BuildingKind.House, ArchRegion.Verdant, ArchEra.Future);
+            float verdantFoot = float.MaxValue;
+            Mesh verdantMesh = Build(verdantShell);
+            foreach (int i in verdantMesh.GetTriangles(ArchitectureMeshes.WallSubMesh)) verdantFoot = Mathf.Min(verdantFoot, verdantMesh.vertices[i].y);
+            Assert.That(verdantFoot, Is.LessThan(0f), "elsewhere a cast shell stands on the ground");
         }
 
         // REQ: planet-world.md#十星球 — the four newer planet types have their own palette, not verdant's fallback.
