@@ -423266,8 +423266,8 @@ MonoBehaviour:
       e32: 0
       e33: 1
     _materials:
-    - iron
     - steel
+    - iron
   - _function: 32
     _era: 5
     _slot: 1
@@ -423291,8 +423291,8 @@ MonoBehaviour:
       e32: 0
       e33: 1
     _materials:
-    - steel
     - iron
+    - steel
   - _function: 32
     _era: 5
     _slot: 1
@@ -423316,8 +423316,8 @@ MonoBehaviour:
       e32: 0
       e33: 1
     _materials:
-    - iron
     - steel
+    - iron
   - _function: 32
     _era: 5
     _slot: 1
@@ -423341,8 +423341,8 @@ MonoBehaviour:
       e32: 0
       e33: 1
     _materials:
-    - steel
     - iron
+    - steel
   - _function: 32
     _era: 5
     _slot: 1
@@ -423366,8 +423366,8 @@ MonoBehaviour:
       e32: 0
       e33: 1
     _materials:
-    - iron
     - steel
+    - iron
   - _function: 32
     _era: 5
     _slot: 1
@@ -423391,8 +423391,8 @@ MonoBehaviour:
       e32: 0
       e33: 1
     _materials:
-    - steel
     - iron
+    - steel
   - _function: 32
     _era: 5
     _slot: 2
