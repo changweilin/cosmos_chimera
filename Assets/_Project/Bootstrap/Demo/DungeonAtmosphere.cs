@@ -93,6 +93,11 @@ namespace Cosmimera.Bootstrap.Demo
         private const float LightIntensity = 3f;
         // Forward (Steam Deck) caps additional lights at 4 per object; only the nearest rooms' lights stay on.
         private const int MaxLiveLights = 4;
+        // Room-entry beat (combat-feel.md#地城氛圍 節奏, 暫定): fog closes in fast, then opens over the rest.
+        private const float NarrowRiseSeconds = 0.15f;
+        private const float NarrowSeconds = 1.1f;
+        private const float NarrowFogScale = 0.45f;
+        private const float NarrowVignette = 0.18f;
 
         private static readonly int SkyHorizonId = Shader.PropertyToID("_CosmiSkyHorizon");
         private static readonly int SkyZenithId = Shader.PropertyToID("_CosmiSkyZenith");
@@ -116,6 +121,8 @@ namespace Cosmimera.Bootstrap.Demo
         private float _writtenFogStart = float.NaN;
         private float _writtenFogEnd = float.NaN;
         private float _liveRadiusM;
+        private Vignette _vignette;
+        private float _narrowAge = float.MaxValue;
 
         /// <summary>Current blend, 0 (surface) … 1 (fully inside).</summary>
         /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
@@ -153,10 +160,10 @@ namespace Cosmimera.Bootstrap.Demo
             _mood = mood;
 
             _profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            Vignette vignette = _profile.Add<Vignette>(true);
-            vignette.intensity.Override(VignetteIntensity);
-            vignette.smoothness.Override(0.45f);
-            vignette.color.Override(Color.black);
+            _vignette = _profile.Add<Vignette>(true);
+            _vignette.intensity.Override(VignetteIntensity);
+            _vignette.smoothness.Override(0.45f);
+            _vignette.color.Override(Color.black);
             ColorAdjustments adjust = _profile.Add<ColorAdjustments>(true);
             adjust.saturation.Override(mood.Saturation);
             // Own root, not a child: entering the dungeon hides every child of the run object, and ScatterField treats
@@ -235,6 +242,31 @@ namespace Cosmimera.Bootstrap.Demo
             _inside = inside;
         }
 
+        /// <summary>Plays the room-entry beat: view briefly narrows (shorter fog, stronger vignette), then reopens.</summary>
+        /// <remarks>
+        /// Pre: Configured. Post: the beat restarts; it is scaled by the inside blend, so it shows nothing on the surface.
+        /// Side effects: none until LateUpdate.
+        /// </remarks>
+        public void NarrowView()
+        {
+            _narrowAge = 0f;
+        }
+
+        private float NarrowAmount()
+        {
+            if (_narrowAge >= NarrowSeconds)
+            {
+                return 0f;
+            }
+
+            if (_narrowAge < NarrowRiseSeconds)
+            {
+                return _narrowAge / NarrowRiseSeconds;
+            }
+
+            return 1f - math.smoothstep(NarrowRiseSeconds, NarrowSeconds, _narrowAge);
+        }
+
         private void AddLamp(float3 dir, System.Func<float3, float> groundAltitude, in PlanetConfig config, Mesh lamp,
             Material[] materials, float lightHeightM, Transform parent, float cell)
         {
@@ -274,6 +306,13 @@ namespace Cosmimera.Bootstrap.Demo
             float step = Time.unscaledDeltaTime / FadeSeconds;
             _weight = math.saturate(_weight + (_inside ? step : -step));
             _volume.weight = _weight;
+            if (_narrowAge < NarrowSeconds)
+            {
+                _narrowAge += Time.unscaledDeltaTime;
+            }
+
+            float narrow = NarrowAmount();
+            _vignette.intensity.Override(VignetteIntensity + NarrowVignette * narrow);
             UpdateLights();
             if (_weight <= 0f)
             {
@@ -283,7 +322,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             float w = _weight;
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, _mood.Fog, w);
-            ApplyFog(w);
+            ApplyFog(w, narrow);
             if (!_mood.Darken)
             {
                 return;
@@ -301,7 +340,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         // Weather (AtmosphereDriver.SetVisibilityRadius) may rewrite the fog distances while inside; a value that is not
         // the one written here last is a new surface base, so the fade always returns to what the surface wants now.
-        private void ApplyFog(float w)
+        private void ApplyFog(float w, float narrow)
         {
             if (!_fogTouched || RenderSettings.fogStartDistance != _writtenFogStart
                 || RenderSettings.fogEndDistance != _writtenFogEnd)
@@ -312,7 +351,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _writtenFogStart = math.lerp(_baseFogStart, _mood.FogStartM, w);
-            _writtenFogEnd = math.lerp(_baseFogEnd, _mood.FogEndM, w);
+            _writtenFogEnd = math.lerp(_baseFogEnd, _mood.FogEndM, w) * (1f - NarrowFogScale * narrow * w);
+            _writtenFogStart = math.min(_writtenFogStart, _writtenFogEnd * 0.5f);
             RenderSettings.fogStartDistance = _writtenFogStart;
             RenderSettings.fogEndDistance = _writtenFogEnd;
         }

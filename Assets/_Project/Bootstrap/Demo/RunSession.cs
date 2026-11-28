@@ -688,6 +688,7 @@ namespace Cosmimera.Bootstrap.Demo
         private GUIStyle _label;
         private GUIStyle _weatherLabel;
         private GUIStyle _worldBarLabelStyle;
+        private GUIStyle _affixPlateStyle;
         private GUIStyle _markerStyle;
         private Material _terrainMaterial;
         private Material _playerMaterial;
@@ -2098,6 +2099,15 @@ namespace Cosmimera.Bootstrap.Demo
             if (!w.Dropped)
             {
                 w.Dropped = true;
+                // REQ: combat-feel.md#地城氛圍 — only advanced-terrain dungeons burst and spray; the surface stays as is.
+                bool dungeonFx = _feedback != null && _trial != null && _trial.InteriorUnits.Contains(unitId);
+                float3 koUp = _rig.Config.ToDirection(u.Position);
+                if (dungeonFx)
+                {
+                    _feedback.ShowKnockoutBurst(u.Position, u.Forward, koUp, u.BodyRadiusM,
+                        PlaceholderCreatureViewFactory.ColorOf(RunPlanner.MainElement(u.Def)));
+                }
+
                 if (role == SpawnRole.Boss)
                 {
                     if (AllBossesKnockedOut(w.BossGroupId))
@@ -2112,6 +2122,12 @@ namespace Cosmimera.Bootstrap.Demo
                     math.max(1, _utilityModifiers.PickupMultiplier), out MaterialStack drop))
                 {
                     _outcome.Materials.Add(drop);
+                    if (dungeonFx)
+                    {
+                        _feedback.ShowLootSpray(u.Position, u.Forward, koUp, u.BodyRadiusM, 2 + drop.Qty,
+                            new Color(1f, 0.8f, 0.32f));
+                    }
+
                     string msg = _copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key));
                     // One toast slot: keep the boss knock-out line visible instead of overwriting it.
                     Toast(role == SpawnRole.Boss ? _copy.Ui("ui.hud.knocked_out") + "  " + msg : msg);
@@ -4375,7 +4391,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 bool wild = u.Side == EncounterSide.Wild;
-                if (wild && !u.Engaged && !u.Combatant.IsFainted)
+                string affixPlate = null;
+                bool plated = wild && !u.Combatant.IsFainted && _trial != null &&
+                    _trial.EliteAffixPlates.TryGetValue(u.Id, out affixPlate);
+                // An affixed elite shows its plate before the fight too, so "推門 → 遇敵" reads what is waiting.
+                if (wild && !u.Engaged && !u.Combatant.IsFainted && !plated)
                 {
                     continue;
                 }
@@ -4385,6 +4405,23 @@ namespace Cosmimera.Bootstrap.Demo
                 if (sp.z <= 0f || sp.z > 60f)
                 {
                     continue;
+                }
+
+                if (plated)
+                {
+                    _affixPlateStyle ??= new GUIStyle(_worldBarLabelStyle)
+                    {
+                        fontSize = 13,
+                        fontStyle = FontStyle.Bold,
+                        normal = { textColor = new Color(1f, 0.74f, 0.28f) },
+                    };
+                    GUI.Label(new Rect(sp.x - 160, Screen.height - sp.y - 44, 320, 20), affixPlate, _affixPlateStyle);
+                    if (!u.Engaged)
+                    {
+                        GUI.Label(new Rect(sp.x - 120, Screen.height - sp.y - 24, 240, 22), _copy.Name(u.Def.Id),
+                            _worldBarLabelStyle);
+                        continue;
+                    }
                 }
 
                 var rect = new Rect(sp.x - 40, Screen.height - sp.y, 80, 8);

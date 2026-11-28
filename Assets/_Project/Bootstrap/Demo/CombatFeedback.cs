@@ -18,7 +18,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// Post: all runtime-created clips, materials and pooled GameObjects are destroyed on <see cref="Dispose"/>.
     /// Side effects: creates an <see cref="AudioSource"/>, procedural <see cref="AudioClip"/>s and pooled VFX primitives.
     /// </remarks>
-    internal sealed class CombatFeedback : IDisposable
+    internal sealed partial class CombatFeedback : IDisposable
     {
         private struct FloatingText
         {
@@ -352,6 +352,7 @@ namespace Cosmimera.Bootstrap.Demo
                 SetMaterialColor(p.Material, c);
             }
 
+            UpdateShards(dt);
             SyncFields(activeFields, planet);
         }
 
@@ -428,6 +429,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _fieldRings.Clear();
             _texts.Clear();
+            DisposeShards();
 
             DestroyClip(_missClip);
             DestroyClip(_hitClip);

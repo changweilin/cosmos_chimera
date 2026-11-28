@@ -69,6 +69,10 @@ namespace Cosmimera.Bootstrap.Demo
             public int ActiveDungeonTrainerIndex = -1;
             public readonly List<DungeonTrainerEntry> DungeonTrainers = new List<DungeonTrainerEntry>();
             public readonly HashSet<int> InteriorUnits = new HashSet<int>();
+            /// <summary>Localized affix line shown over each affixed elite (combat-feel.md#地城氛圍 菁英詞綴名牌).</summary>
+            public readonly Dictionary<int, string> EliteAffixPlates = new Dictionary<int, string>();
+            /// <summary>Rooms already entered this visit; only a first entry plays the narrowing beat.</summary>
+            public readonly HashSet<int> VisitedRooms = new HashSet<int>();
             public readonly HashSet<int> FinalUnits = new HashSet<int>();
             public readonly List<int> Suspended = new List<int>();
             public readonly List<int> Parked = new List<int>();
@@ -500,6 +504,16 @@ namespace Cosmimera.Bootstrap.Demo
                 _dungeonMood?.SetInside(_trial.Geometry.Contains(dir));
             }
 
+            // REQ: combat-feel.md#地城氛圍 節奏 — 推門 → 遇敵: the first step into each room narrows the view briefly.
+            if (_dungeonMood != null && _dungeonMood.Weight > 0f)
+            {
+                int room = _trial.Geometry.RoomAt(dir);
+                if (room >= 0 && _trial.VisitedRooms.Add(room) && _trial.VisitedRooms.Count > 1)
+                {
+                    _dungeonMood.NarrowView();
+                }
+            }
+
             if (!_trial.Inside)
             {
                 float toMaster = math.distance(dir, _trial.MasterDir) * radius;
@@ -692,6 +706,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _trial.InteriorUnits.Clear();
+            _trial.EliteAffixPlates.Clear();
+            _trial.VisitedRooms.Clear();
             _trial.Parked.Clear();
             _trial.DungeonTrainers.Clear();
             _trial.GuardUnit = -1;
@@ -1078,6 +1094,18 @@ namespace Cosmimera.Bootstrap.Demo
                     _wild[u.Id] = new WildInfo { Spawn = -1, TreasureRegion = _trial.Region, Level = level };
                     _trial.InteriorUnits.Add(u.Id);
                     CreateView(u, spawnRole);
+                    IReadOnlyList<string> affixes = dungeon.Rooms[r].Affixes;
+                    if (spawnRole == SpawnRole.Elite && affixes.Count > 0)
+                    {
+                        var plate = new System.Text.StringBuilder();
+                        for (int a = 0; a < affixes.Count; a++)
+                        {
+                            plate.Append(a == 0 ? string.Empty : " · ").Append(_copy.AffixName(affixes[a]));
+                        }
+
+                        _trial.EliteAffixPlates[u.Id] = plate.ToString();
+                    }
+
                     if (role == DungeonRoomRole.Guard)
                     {
                         _trial.GuardUnit = u.Id;
