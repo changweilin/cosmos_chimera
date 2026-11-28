@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "batch_id": "forge-sync-qa40-qa42-weapons-shields",
+  "target_repo_name": "cosmos_chimera_forge",
+  "default_commit_subject": "feat(catalog): sync added weapons, weapon-type clips and special shields (catalog 2.18.0)",
+  "default_commit_body": [
+    "- WEAPON_ANIM_GROUPS: the Q-A40 weapons join existing groups (scythe -> sword_2h; flail, sickle_chain -> axe_1h; boomerang_chakram, sling, blowgun -> dagger_wand_1h; war_banner -> spear_2h; harpoon_gun -> bow_shield_offhand).",
+    "- ACTIONS.character 142 -> 151: nine Q-A42 weapon-type clips (weaponType / JSON weapon_type) for the weapons whose group clips do not read right; animator parameters 16 -> 17 (WeaponType); character-model-rig 5.4.0 -> 5.5.0.",
+    "- Mirror cosmos_chimera craft-item.schema.json (weapon types, equipment.shield_type only on kind shield), character-anim.schema.json (clip weapon_type) and the character / creature-grip anim tables.",
+    "- Pipeline docs and pinned counts in tests follow. Drive mirrors not synced.",
+    "",
+    "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  ],
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "action": "update",
+      "staged_sha256": "1ca72279e590cbe438ecc265f7280ce1b42c85b15150401b4293b927060a13c0",
+      "expected_base_sha256": "56e43d52d826837a8c91ae0b0d6b4b03fae825a65f2e979857c3f3aa5aa9cd18",
+      "base_path": "_base/CHANGELOG.md"
+    },
+    {
+      "path": "Data/character-anims/character-anims.json",
+      "action": "update",
+      "staged_sha256": "5048de771cefa4baa11df5c681d5681bf4823a6694a06f04f7610168f90a3fb9",
+      "expected_base_sha256": "e86269aa22ed9a86d384ab4370422a3e94ff913520dfffbc664206ac17212c26",
+      "base_path": "_base/Data/character-anims/character-anims.json"
+    },
+    {
+      "path": "Data/creature-grip-anims/creature-grip-anims.json",
+      "action": "update",
+      "staged_sha256": "3100f8be42cfbd93c698f6c115a852c5690a6180cee45391f2fe2eb1badebe43",
+      "expected_base_sha256": "e67b4edb185c1b972c716bdfde85b9a98b9c0c4e517785e5f4151ca599513a46",
+      "base_path": "_base/Data/creature-grip-anims/creature-grip-anims.json"
+    },
+    {
+      "path": "Data/schemas/character-anim.schema.json",
+      "action": "update",
+      "staged_sha256": "8ffbceabafc7272371a20b075400f505661a53493fa8e5c642f6cc7a12c1ff51",
+      "expected_base_sha256": "55f63998aa9a1eef9a03923b42abdada585431a7fcb37bbb4640fae12a3d930c",
+      "base_path": "_base/Data/schemas/character-anim.schema.json"
+    },
+    {
+      "path": "Data/schemas/craft-item.schema.json",
+      "action": "update",
+      "staged_sha256": "25794a7805ffc01b3066c4bfbcbde8c4c58dc62b83e9e33eb70a98fe35911c80",
+      "expected_base_sha256": "4ed1ed884837ba37c33b3b33fe54a2862d8576e45a30d83a9be6b29771e3826e",
+      "base_path": "_base/Data/schemas/craft-item.schema.json"
+    },
+    {
+      "path": "catalog.js",
+      "action": "update",
+      "staged_sha256": "5cc15b12c0d468264cf358d1cae931400bb637cc1580137b28a3807fcac14d5d",
+      "expected_base_sha256": "72ea24da7ad3c2b4e838b82892e1720691c4d312e46a8ad59d5c7f3c78cadba5",
+      "base_path": "_base/catalog.js"
+    },
+    {
+      "path": "docs/pipeline/03b_blender.prompt.md",
+      "action": "update",
+      "staged_sha256": "6ea38e7c108ca277e0ad0aa0497154f53f090b0b1c1f0ab82d57c5120f4c7e60",
+      "expected_base_sha256": "005e417bc9c402979e5353b453fe46dc2c5d2c5fcdde0562cad7425673d5d7a5",
+      "base_path": "_base/docs/pipeline/03b_blender.prompt.md"
+    },
+    {
+      "path": "docs/pipeline/04_review_3d.prompt.md",
+      "action": "update",
+      "staged_sha256": "e33cac3971df57112ff5ad4bd4641ee5fecf42e63f0d050e7dd81ef0feaa53eb",
+      "expected_base_sha256": "c5191b2766e60a57524bdafc51c85f2905bcbb80d8a1929bd33dee031cef3b70",
+      "base_path": "_base/docs/pipeline/04_review_3d.prompt.md"
+    },
+    {
+      "path": "docs/pipeline/DIRECTORY.md",
+      "action": "update",
+      "staged_sha256": "88c78250569c7d9f57a659a48b05cc1183248f640032a50d123415e4683c3530",
+      "expected_base_sha256": "e5f3c3a1f03d563dd1f2d24bbc4ee8b13eb16ee24ed8278f9ac99ac5d3ae98d2",
+      "base_path": "_base/docs/pipeline/DIRECTORY.md"
+    },
+    {
+      "path": "docs/pipeline/characters/03b_blender.prompt.md",
+      "action": "update",
+      "staged_sha256": "4f2bc5b22db642d3a4967c63e25d2ff8ad5eb79da4221a0e9d0e07a5bc1afaa3",
+      "expected_base_sha256": "de0f11a875301f5c88ee3631ca1ec7a062e4a0cb9dbe1b51c1d2310f5c8edd9c",
+      "base_path": "_base/docs/pipeline/characters/03b_blender.prompt.md"
+    },
+    {
+      "path": "docs/pipeline/characters/04_review_3d.prompt.md",
+      "action": "update",
+      "staged_sha256": "0fd6bff069143bec3c64e2c7af6f9ca8319bad0525815aafd9e3aece6f0e3a40",
+      "expected_base_sha256": "e1f68a496cdb5ea380ad8a2310ca852bc8d7bbe5645f00273a6d6fef524691f4",
+      "base_path": "_base/docs/pipeline/characters/04_review_3d.prompt.md"
+    },
+    {
+      "path": "docs/pipeline/characters/skeleton_actions.md",
+      "action": "update",
+      "staged_sha256": "73e69e4c0f1aa23900f4eb900cbe28ebdeb86bdd289fc5af2ff2f5ceb76407e9",
+      "expected_base_sha256": "2e87928234bb776b9576b299841e2b8d3909d49a03f726d2187a1ccba736499d",
+      "base_path": "_base/docs/pipeline/characters/skeleton_actions.md"
+    },
+    {
+      "path": "docs/pipeline/creatures/skeleton_actions.md",
+      "action": "update",
+      "staged_sha256": "7ef65b0bfb47298e52ff5c7e1e0585e4a3e0c810aafb3c44c66c9f9241ce0d1e",
+      "expected_base_sha256": "97f4d502d5669e54332d3c3cbba8309a94019d61934d0b8c5339c877b4fc50c5",
+      "base_path": "_base/docs/pipeline/creatures/skeleton_actions.md"
+    },
+    {
+      "path": "docs/pipeline/moves/skeleton_actions.md",
+      "action": "update",
+      "staged_sha256": "de3564c0c704babbb1d5d9a7256815fb3fa2bd7df55d7b8e37cd5b9bee59bd34",
+      "expected_base_sha256": "2a76111003c0a9a45e617409da70666158408ce8fd099a1da56c99048f4f5be0",
+      "base_path": "_base/docs/pipeline/moves/skeleton_actions.md"
+    },
+    {
+      "path": "tasks.js",
+      "action": "update",
+      "staged_sha256": "4ae4c3af975e14c041dea82db142b85f1c0b326f21458a330727ed4e0aede793",
+      "expected_base_sha256": "ed311d9f55f9301edf135e5f9b4bf9023e5c82741470c4f9c5635876888a2e0a",
+      "base_path": "_base/tasks.js"
+    },
+    {
+      "path": "tools/tests/test_catalog_actions.cjs",
+      "action": "update",
+      "staged_sha256": "13e03d46495bcc83b8d2a4821cfa0b7c71becfc6f45e917474b23a7ce37b50ff",
+      "expected_base_sha256": "762dbed58205711da80a42de4094fba72a6ded22a16336b7b0a21b7ce41a1437",
+      "base_path": "_base/tools/tests/test_catalog_actions.cjs"
+    },
+    {
+      "path": "tools/tests/test_morphology_catalog.cjs",
+      "action": "update",
+      "staged_sha256": "060b6288c77c5ff1790cefce0611c978baf876dc6f9d28d147b3057d57894cf2",
+      "expected_base_sha256": "ef451a78d1fe9942efe8ba957f7d9de170365802f086feb36864874f15c4568b",
+      "base_path": "_base/tools/tests/test_morphology_catalog.cjs"
+    }
+  ]
+}
