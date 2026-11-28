@@ -299,13 +299,20 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator W2_W3_party_is_pushed_off_the_character_and_close_interaction_provokes()
         {
             Env env = LoadEnv();
-            // Tier-0 juveniles are timid (D0-E2), so standing 2 m away does not start a fight by itself.
-            ulong seed = FindSeed(env, p => Tier0Normals(p, null).Count >= 1);
+            // Only an Avoidant wild has no territory (balance.json ai.territory_mm.avoidant = 0), so standing 2 m away
+            // does not start a fight by itself. Habits are drawn per individual: tier 0 alone no longer guarantees it.
+            ulong seed = FindSeed(env, p =>
+            {
+                RunPlan e = Ecology(env, p);
+                return Tier0Normals(p, null).Exists(i => IsAvoidant(e, i));
+            });
             RunPlan plan = PlanFor(env, seed);
-            int a = Tier0Normals(plan, null)[0];
+            RunPlan placed = Ecology(env, plan);
+            int a = Tier0Normals(plan, null).Find(i => IsAvoidant(placed, i));
             var run = new Run();
             yield return Launch(env, seed, env.Progression.XpThreshold(env.Progression.StarterLevel), run);
             RunSession s = run.Session;
+            Assert.That(s.UnitForTests(a).Habit, Is.EqualTo(Habit.Avoidant), "the run fields the plan's individual");
 
             float3 wild = s.DirectionForTests(s.UnitForTests(a).Position);
             float angle = 2f / Radius;
@@ -544,10 +551,13 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             IReadOnlyList<MaterialStack> got = s.MaterialsForTests;
-            Assert.That(got.Count, Is.EqualTo(expected.Count), "one roll per spawn; the boss's re-sent faint adds nothing");
+            string trace = "got [" + string.Join(", ", got.Select(m => m.Key + "x" + m.Qty)) + "] expected [" +
+                           string.Join(", ", expected.Select(m => m.Key + "x" + m.Qty)) + "] roles [" +
+                           string.Join(", ", order.Select(u => plan.Spawns[u].Role.ToString())) + "]";
+            Assert.That(got.Count, Is.EqualTo(expected.Count), "one roll per spawn; the boss's re-sent faint adds nothing; " + trace);
             for (int i = 0; i < got.Count; i++)
             {
-                Assert.That(got[i].Key, Is.EqualTo(expected[i].Key), "drop " + i);
+                Assert.That(got[i].Key, Is.EqualTo(expected[i].Key), "drop " + i + "; " + trace);
                 Assert.That(got[i].Qty, Is.EqualTo(expected[i].Qty), "drop " + i);
                 CollectionAssert.Contains(plan.Elements.Elements, got[i].Key.Element);
             }
@@ -576,10 +586,15 @@ namespace Cosmimera.Bootstrap.Tests
         {
             Env env = LoadEnv();
             MaterialDrops rules = MaterialDrops.FromJson(Load<TextAsset>(Copy + "balance.json").text);
+            // Downed needs a wild that charges the player while the player stays in the boss region: leaving it with the
+            // boss knocked out ends the run as a win (Q-C55 / P2-17) before any hit lands. The planner puts no wild in the
+            // boss region itself, so the charger comes from next door and must be close enough to its border.
             ulong seed = FindSeed(env, p =>
             {
                 var rng = new Pcg32(p.Seed, 'D');
-                return rules.TryRoll(SpawnRole.Boss, p.Elements.Elements, p.Elements.Percents, ref rng, out _);
+                return rules.TryRoll(SpawnRole.Boss, p.Elements.Elements, p.Elements.Percents, ref rng, out _) &&
+                       Ecology(env, p).Spawns.Any(sp => IsCharger(env, sp) &&
+                                                        BorderCrossingM(p, sp.Direction, p.BossRegion) <= ChargerReachM);
             });
             RunPlan plan = PlanFor(env, seed);
             int boss = plan.Spawns.ToList().FindIndex(sp => sp.Role == SpawnRole.Boss);
@@ -599,8 +614,9 @@ namespace Cosmimera.Bootstrap.Tests
             switch (path)
             {
                 case EndPath.Victory:
-                    // The window closes with no capture throw: the boss is gone and the run is won.
-                    for (int i = 0; i < 2000 && !s.EndedForTests; i++)
+                    // Q-C55 / P2-17: a knocked-out boss waits until captured or the player leaves its region; leaving wins.
+                    MovePlayer(s, Quiet(s, plan.BossRegion));
+                    for (int i = 0; i < 20 && !s.EndedForTests; i++)
                     {
                         Step(s);
                     }
@@ -623,10 +639,14 @@ namespace Cosmimera.Bootstrap.Tests
                     // Q-C33: a real wild hit through Encounter.Tick (not a seam) must raise PlayerDowned and settle the
                     // run as a defeat. Because player HP is the sum of the party pool (discarding overflow on faint),
                     // clear the rest of the pool first and leave one selected survivor at 1 HP so the next real hit downs it.
-                    RunSession.UnitSnapshot target = s.UnitsForTests.First(u =>
-                        u.Side == EncounterSide.Wild && u.Fielded && !u.IsFainted && u.Id != boss &&
-                        u.Habit != Habit.Avoidant &&
-                        env.Wild.First(c => c.Id == u.CreatureId).AiStyle == AiStyle.Charge);
+                    RunSession.UnitSnapshot target = s.UnitsForTests
+                        .Where(u => u.Side == EncounterSide.Wild && u.Fielded && !u.IsFainted && u.Id != boss &&
+                                    u.Habit != Habit.Avoidant &&
+                                    env.Wild.First(c => c.Id == u.CreatureId).AiStyle == AiStyle.Charge)
+                        .OrderBy(u => BorderCrossingM(plan, s.DirectionForTests(u.Position), plan.BossRegion))
+                        .First();
+                    float crossingM = BorderCrossingM(plan, s.DirectionForTests(target.Position), plan.BossRegion);
+                    Assert.That(crossingM, Is.LessThanOrEqualTo(ChargerReachM + 5f), "a charger next to the boss region");
                     int survivor = s.PlayerSelectedUnitForTests;
                     IReadOnlyList<int> party = s.PartyUnitsForTests;
                     int poolCount = System.Math.Min(4, party.Count);
@@ -639,8 +659,10 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     Step(s);
-                    float3 wildUp = s.DirectionForTests(target.Position);
-                    MovePlayer(s, math.normalize(wildUp * Radius + PlanetFrame.FromUp(wildUp).East * 3f));
+                    // Two metres inside the boss region on the charger's straight way in.
+                    MovePlayer(s, March(s.DirectionForTests(target.Position), plan.Regions[plan.BossRegion].Center,
+                        crossingM + 2f));
+                    Assert.That(s.RegionAtForTests(s.DirectionForTests(s.PlayerPositionForTests)), Is.EqualTo(plan.BossRegion));
                     s.WoundPlayerForTests(1);
                     s.ProvokeForTests(target.Id);
                     for (int i = 0; i < 2000 && !s.EndedForTests; i++)
@@ -870,6 +892,58 @@ namespace Cosmimera.Bootstrap.Tests
         private static bool InQuestRegion(RunPlan p, float3 direction) => RunPlanner.RegionAt(p, direction) == p.Quest[0].Region;
 
         // Normal LV10 wild units outside the quest region: standing there can never complete ReachPoi by accident.
+        // Well inside Encounter.DisengageRadiusM (40 m), so the provoked charger does not let go on its way.
+        private const float ChargerReachM = 30f;
+
+        private static bool IsCharger(Env env, RunSpawn sp) =>
+            sp.Role != SpawnRole.Boss && sp.Individual.Habit != Habit.Avoidant &&
+            env.Wild.First(c => c.Id == sp.CreatureId).AiStyle == AiStyle.Charge;
+
+        private static float3 March(float3 from, float3 toward, float metres)
+        {
+            float3 d = math.normalize(from);
+            float3 t = math.normalize(toward);
+            float3 heading = t - d * math.dot(t, d);
+            if (math.lengthsq(heading) < 1e-12f) return d;
+            heading = math.normalize(heading);
+            float a = metres / Radius;
+            return math.normalize(d * math.cos(a) + heading * math.sin(a));
+        }
+
+        // Metres from `from` toward the region's centre until RunPlanner.RegionAt says it is inside; MaxValue past 60 m.
+        private static float BorderCrossingM(RunPlan p, float3 from, int region)
+        {
+            for (float m = 0f; m <= 60f; m += 0.5f)
+            {
+                if (RunPlanner.RegionAt(p, March(from, p.Regions[region].Center, m)) == region) return m;
+            }
+
+            return float.MaxValue;
+        }
+
+        // Habits are drawn by RunEcology.Apply, which RunSession runs after RunPlanner. With Landforms off the habitat
+        // function depends only on the planet type, and a habit never depends on where a spawn is relocated to.
+        private static RunPlan Ecology(Env env, RunPlan p) =>
+            RunEcology.Apply(p, env.Wild, Radius, TemplatePlanner.HabitatAt(null, env.Type.Id), null);
+
+        // The spawn and everything within the widest territory (dominant, 28 m) of it is Avoidant: a packmate's
+        // territory would otherwise start the fight.
+        private static bool IsAvoidant(RunPlan placed, int spawn)
+        {
+            float3 at = placed.Spawns[spawn].Direction;
+            for (int j = 0; j < placed.Spawns.Count; j++)
+            {
+                RunSpawn other = placed.Spawns[j];
+                if ((j == spawn || math.distance(at, other.Direction) * Radius < 30f) &&
+                    other.Individual.Habit != Habit.Avoidant)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private static List<int> Tier0Normals(RunPlan p, ICollection<int> except)
         {
             var list = new List<int>();

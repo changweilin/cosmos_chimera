@@ -51,6 +51,9 @@ namespace Cosmimera.Bootstrap.Tests
         {
             Assert.That(_hints.UsesGamepad, Is.False);
             Assert.That(_hints.BindingLabel(_actions.FindAction("DemoRun/Capture")), Is.EqualTo("C"));
+            // Every pad button is bound somewhere since Crouch took Select; with Crouch off, Select is owned by nothing here.
+            InputAction crouch = _actions.FindAction("Player/Crouch");
+            crouch.Disable();
             using (var unrelated = new InputAction("Other", InputActionType.Button, "<Gamepad>/select"))
             {
                 unrelated.Enable();
@@ -58,6 +61,7 @@ namespace Cosmimera.Bootstrap.Tests
                 InputSystem.Update();
                 Assert.That(_hints.UsesGamepad, Is.False);
             }
+            crouch.Enable();
             InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(GamepadButton.North));
             InputSystem.Update();
             Assert.That(_hints.UsesGamepad, Is.True);

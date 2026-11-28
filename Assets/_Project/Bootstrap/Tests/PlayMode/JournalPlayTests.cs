@@ -53,10 +53,33 @@ namespace Cosmimera.Bootstrap.Tests
                 new object[] { 1280, 720, null, Path.GetFullPath("Logs/journal-" + name + ".png"), false, 0, "screen", null });
         }
 
+        // Between the old scene's unload and DemoGame.Awake no listener exists and Unity logs it, which
+        // NoUnexpectedReceived counts against the test. A stand-in takes over from the old scene's listeners (disabled
+        // here; the unload destroys them anyway) and leaves once the new scene's lobby camera has its own.
+        private static void LoadDemoScene()
+        {
+            foreach (AudioListener old in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            {
+                old.enabled = false;
+            }
+
+            var ears = new GameObject("Scene-swap listener");
+            ears.AddComponent<AudioListener>();
+            Object.DontDestroyOnLoad(ears);
+            UnityEngine.Events.UnityAction<Scene, LoadSceneMode> loaded = null;
+            loaded = (_, _) =>
+            {
+                SceneManager.sceneLoaded -= loaded;
+                if (ears != null) Object.DestroyImmediate(ears);
+            };
+            SceneManager.sceneLoaded += loaded;
+            SceneManager.LoadScene("Demo");
+        }
+
         [UnityTest]
         public IEnumerator Lobby_journal_draws_all_pages_and_preserves_pairing_validation()
         {
-            SceneManager.LoadScene("Demo");
+            LoadDemoScene();
             yield return null;
             var game = Object.FindFirstObjectByType<DemoGame>();
             if (Field(game, "_run") is RunSession autoRun && autoRun != null)
@@ -98,7 +121,7 @@ namespace Cosmimera.Bootstrap.Tests
         [UnityTest]
         public IEnumerator Field_journal_pauses_input_consumes_food_and_restores_on_disable()
         {
-            SceneManager.LoadScene("Demo");
+            LoadDemoScene();
             yield return null;
             var game = Object.FindFirstObjectByType<DemoGame>();
             if (Field(game, "_run") is RunSession autoRun && autoRun != null)
@@ -151,7 +174,8 @@ namespace Cosmimera.Bootstrap.Tests
                         Progression = progression, Materials = MaterialDrops.FromJson(Copy("balance")),
                         Database = db, Owned = owned, Partners = loadout,
                         CraftStock = new[] { new CraftStack("craft_snare", 4), new CraftStack("craft_talisman_card", 1), new CraftStack("raw_hemp", 2) },
-                        Equipment = new[] { new EquippedItem(0, "upper", "craft_iron_guard"), new EquippedItem(1, "upper", "craft_linen_outfit") },
+                        // crafting.md#裝備: only the player wears gear (owner 0); the linen outfit carries a move-speed effect.
+                        Equipment = new[] { new EquippedItem(0, "upper", "craft_linen_outfit") },
                     }, wild, _ => { });
                 float deadline = Time.realtimeSinceStartup + 60;
                 while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
@@ -176,8 +200,11 @@ namespace Cosmimera.Bootstrap.Tests
                 var inventory = (FoodInventory)Field(session, "_foodInventory");
                 var catalog = (FoodCatalog)Field(session, "_foodCatalog");
                 var vitals = (PlayerVitals)Field(session, "_vitals");
-                Assert.That(vitals.MaxHp, Is.GreaterThan(CombatBalance.FromJson(Copy("balance")).Player.MaxHp));
-                Combatant geared = encounter.Units[session.PartyUnitsForTests[0]].Combatant;
+                // REQ: combat.md#玩家角色HP — the player's max HP is the deployed pool's sum (gear HP lands on each creature).
+                int poolMaxHp = 0;
+                foreach (int id in ((TeamState)Field(session, "_team")).Pool) poolMaxHp += encounter.Units[id].Combatant.MaxHp;
+                Assert.That(vitals.MaxHp, Is.EqualTo(poolMaxHp));
+                Combatant geared = encounter.PlayerCombatant;
                 var gearTotals = new ModifierTotals();
                 geared.Book.Collect(now, geared.Hp, geared.MaxHp, gearTotals);
                 Assert.That(gearTotals.MoveSpeedPercent, Is.Positive, "departure equipment reaches the actual combatant");
@@ -195,7 +222,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Invoke(session, "TryCapture");
                 Assert.That(craftInventory.Count("craft_talisman_card"), Is.EqualTo(1), "no target must not consume a crafted vessel");
                 var vesselArgs = new object[] { 0 };
-                Assert.That(Invoke(session, "TryConsumeCraftedVessel", vesselArgs), Is.True);
+                // Two overloads since the capture-spec one was added: pick (out int bonus).
+                Assert.That(typeof(RunSession).GetMethod("TryConsumeCraftedVessel", Private, null,
+                    new[] { typeof(int).MakeByRefType() }, null).Invoke(session, vesselArgs), Is.True);
                 Assert.That((int)vesselArgs[0], Is.Positive);
                 Assert.That(craftInventory.Count("craft_talisman_card"), Is.Zero);
                 for (int i = 0; i < 3; i++) Assert.That(Invoke(session, "TryUseCraftedTrap"), Is.EqualTo(GatheringRefusalReason.None));
@@ -213,7 +242,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(Invoke(session, "TryCollectTrapMaterials"), Is.True);
                 Assert.That(craftInventory.Count("raw_cocoon"), Is.EqualTo(cocoons), "collected traps cannot pay twice");
                 now = session.NowMsForTests;
-                vitals.ApplyDamage(vitals.MaxHp / 2, now);
+                // combat.md#玩家角色HP: damage lands on the selected creature and overflow is lost; half of its own HP leaves
+                // it standing, so the single-target food heal has something to restore.
+                vitals.ApplyDamage(encounter.Units[session.PlayerSelectedUnitForTests].Combatant.MaxHp / 2, now);
                 int hp = vitals.Hp;
                 inventory.AddIngredient("ing_wild_berry", 2);
                 Assert.That(catalog.TryGetIngredient("ing_wild_berry", out IngredientSpec berry), Is.True);
@@ -264,7 +295,7 @@ namespace Cosmimera.Bootstrap.Tests
                 InputSystem.settings.backgroundBehavior = previousBackground;
                 InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInput;
                 Time.timeScale = 1;
-                SceneManager.LoadScene("Demo");
+                LoadDemoScene();
             }
             yield return null;
         }
