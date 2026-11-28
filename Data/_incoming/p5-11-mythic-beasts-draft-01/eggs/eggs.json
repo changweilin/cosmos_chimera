@@ -1,0 +1,56 @@
+[
+  {
+    "id": "egg_mythic_wind",
+    "outcomes": [
+      {
+        "species": "mythic_wind_gale_hatchling",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_mythic_wood",
+    "outcomes": [
+      {
+        "species": "mythic_wood_sprout_sauropod",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_mythic_fire",
+    "outcomes": [
+      {
+        "species": "mythic_fire_ember_tyrant",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_mythic_earth",
+    "outcomes": [
+      {
+        "species": "mythic_earth_crag_calf",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_mythic_thunder",
+    "outcomes": [
+      {
+        "species": "mythic_thunder_gilt_fledgling",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_mythic_water",
+    "outcomes": [
+      {
+        "species": "mythic_water_abyss_fry",
+        "weight": 1
+      }
+    ]
+  }
+]

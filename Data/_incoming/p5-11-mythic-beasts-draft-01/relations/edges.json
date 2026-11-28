@@ -1,0 +1,98 @@
+[
+  {
+    "a": "mythic_wind_crest_glider",
+    "b": "mythic_wind_gale_hatchling",
+    "kind": "evolution_family",
+    "note": "風神獸幼年→少年進化線"
+  },
+  {
+    "a": "mythic_wind_crest_glider",
+    "b": "mythic_wind_sovereign_pterosaur",
+    "kind": "evolution_family",
+    "note": "風神獸少年→成年進化線"
+  },
+  {
+    "a": "mythic_wood_canopy_sauropod",
+    "b": "mythic_wood_sprout_sauropod",
+    "kind": "evolution_family",
+    "note": "林神獸幼年→少年進化線"
+  },
+  {
+    "a": "mythic_wood_canopy_sauropod",
+    "b": "mythic_wood_sovereign_sauropod",
+    "kind": "evolution_family",
+    "note": "林神獸少年→成年進化線"
+  },
+  {
+    "a": "mythic_fire_ember_tyrant",
+    "b": "mythic_fire_magma_tyrant",
+    "kind": "evolution_family",
+    "note": "火神獸幼年→少年進化線"
+  },
+  {
+    "a": "mythic_fire_magma_tyrant",
+    "b": "mythic_fire_sovereign_tyrannosaur",
+    "kind": "evolution_family",
+    "note": "火神獸少年→成年進化線"
+  },
+  {
+    "a": "mythic_earth_bastion_triceratops",
+    "b": "mythic_earth_crag_calf",
+    "kind": "evolution_family",
+    "note": "山神獸幼年→少年進化線"
+  },
+  {
+    "a": "mythic_earth_bastion_triceratops",
+    "b": "mythic_earth_sovereign_triceratops",
+    "kind": "evolution_family",
+    "note": "山神獸少年→成年進化線"
+  },
+  {
+    "a": "mythic_thunder_gilt_fledgling",
+    "b": "mythic_thunder_halo_roc",
+    "kind": "evolution_family",
+    "note": "雷神獸幼年→少年進化線"
+  },
+  {
+    "a": "mythic_thunder_halo_roc",
+    "b": "mythic_thunder_sovereign_garuda",
+    "kind": "evolution_family",
+    "note": "雷神獸少年→成年進化線"
+  },
+  {
+    "a": "mythic_water_abyss_fry",
+    "b": "mythic_water_tide_kun",
+    "kind": "evolution_family",
+    "note": "陰神獸幼年→少年進化線"
+  },
+  {
+    "a": "mythic_water_sovereign_kunpeng",
+    "b": "mythic_water_tide_kun",
+    "kind": "evolution_family",
+    "note": "陰神獸少年→成年進化線"
+  },
+  {
+    "a": "mythic_thunder_sovereign_garuda",
+    "b": "mythic_water_sovereign_kunpeng",
+    "kind": "rival_symbiosis",
+    "note": "大鵬金翅鳥與北冥玄潮鯤鵬構成雷陽×水影太極鏡像雙極"
+  },
+  {
+    "a": "mythic_fire_sovereign_tyrannosaur",
+    "b": "mythic_wind_sovereign_pterosaur",
+    "kind": "myth_kin",
+    "note": "風林火山四象中同屬高速攻伐的「疾風」與「烈火」雙翼龍霸"
+  },
+  {
+    "a": "mythic_earth_sovereign_triceratops",
+    "b": "mythic_wood_sovereign_sauropod",
+    "kind": "myth_kin",
+    "note": "風林火山四象中同屬守成陣地的「徐林」與「不動山」厚重古獸"
+  },
+  {
+    "a": "mythic_earth_sovereign_triceratops",
+    "b": "mythic_fire_sovereign_tyrannosaur",
+    "kind": "rival_symbiosis",
+    "note": "侵掠如火（暴龍）與不動如山（三角龍）的古典矛與盾對峙"
+  }
+]

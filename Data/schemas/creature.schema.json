@@ -13,6 +13,10 @@
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/id" },
         "line_id": { "$ref": "common.schema.json#/$defs/id" },
+        "mythic": {
+          "description": "True for mythic beasts (creatures.md#綜合值預算與三池交換): exempt from skill-star stat penalty, +10% resist/element share budget with unchanged per-item bounds.",
+          "type": "boolean"
+        },
         "stage": { "enum": ["juvenile", "adolescent", "adult", "overload"] },
         "body_plan": {
           "description": "形體 — skeleton and silhouette of this form; picks its egg shell and hatch performance (creature-eggs.md#形體軸, Q-M9).",

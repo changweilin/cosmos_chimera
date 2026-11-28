@@ -804,6 +804,68 @@ class CrossFileRules(unittest.TestCase):
         bad_socket[0]["clips"][0]["active_sockets"] = ["Socket_Fake"]
         self.assertIn("schema", self.codes(self._with_valid({"character-anims/character-anims.json": json.dumps(bad_socket)})))
 
+    def test_mythic_creature_exempts_star_penalty_and_uses_220_pool_shares(self):
+        creatures, moves, traits = self._samples("creatures"), self._samples("moves"), self._samples("traits")
+        cub = next(c for c in creatures if c["stage"] == "juvenile")
+        sig = json.loads(json.dumps(next(m for m in moves if m["id"] == cub["signature_move"])))
+        tr = json.loads(json.dumps(next(t for t in traits if t["id"] == cub["trait"])))
+        sig["id"] = "sample_mythic_move"
+        sig["star"] = 3
+        sig["downgraded"] = {"power": max(1, sig["power"] // 2)}
+        tr["id"] = "sample_mythic_trait"
+        tr["star"] = 3
+        tr["downgraded"] = {"effects": tr["effects"]}
+        moves.append(sig)
+        traits.append(tr)
+        cub["signature_move"] = sig["id"]
+        cub["trait"] = tr["id"]
+        cub["mythic"] = True
+        cub["stats"] = {"hp": 80, "speed": 80, "yin_atk": 60, "yang_atk": 60, "yin_def": 60, "yang_def": 60}
+        cub["resist"] = {
+            "metal": 110, "wood": 110, "water": 110, "fire": 175, "earth": 115,
+            "ice": 110, "wind": 110, "thunder": 110, "light": 105, "shadow": 45,
+        }
+        cub["mastery"] = {"fire": 125, "earth": 110, "metal": 55, "thunder": 40}
+        files = {
+            "creatures/creatures.json": json.dumps(creatures),
+            "moves/moves.json": json.dumps(moves),
+            "traits/traits.json": json.dumps(traits),
+        }
+        self.assertEqual(set(), self.codes(self._with_valid(files)))
+
+        # Regular resist total (1000) without stat exchange fails for mythic.
+        bad_resist = json.loads(json.dumps(creatures))
+        bad_resist[0]["resist"] = {
+            "metal": 100, "wood": 100, "water": 100, "fire": 155, "earth": 100,
+            "ice": 100, "wind": 100, "thunder": 100, "light": 100, "shadow": 45,
+        }
+        self.assertIn("stat_budget", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(bad_resist)})))
+
+        # Single resist > 175 still fails schema even for mythic.
+        over_resist = json.loads(json.dumps(creatures))
+        over_resist[0]["resist"]["fire"] = 180
+        over_resist[0]["resist"]["metal"] = 105
+        self.assertIn("schema", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(over_resist)})))
+
+        # Single mastery > 125 still fails schema even for mythic.
+        over_mastery = json.loads(json.dumps(creatures))
+        over_mastery[0]["mastery"] = {"fire": 130, "earth": 110, "metal": 50, "thunder": 40}
+        self.assertIn("schema", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(over_mastery)})))
+
+        # 3-star skill shared across two lines still fails unique_skill_shared.
+        shared = json.loads(json.dumps(creatures))
+        other = json.loads(json.dumps(shared[0]))
+        other.update(
+            id="sample_other_line_beast",
+            line_id="other_line",
+            stage="adult",
+            evolves_to=None,
+            evolution=None,
+            signature_move=sig["id"],
+        )
+        shared.append(other)
+        self.assertIn("unique_skill_shared", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(shared)})))
+
 
 if __name__ == "__main__":
     unittest.main()

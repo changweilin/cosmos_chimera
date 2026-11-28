@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "dex_mythic_wind_gale_hatchling",
+    "kind": "creature",
+    "subject_id": "mythic_wind_gale_hatchling",
+    "game_id": "mythic_wind_gale_hatchling",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "巽風雛翼",
+      "name_en": "Zephyractyl",
+      "appearance": "初生風神幼龍，短翼緣滲出碧青氣流薄邊，頭冠冒出小巧玉色雙羽。",
+      "summary": "六神獸系列（wind）· 幼年風神雛龍，自神獸蛋破殼而出，翼膜尚未展開。"
+    },
+    "details": {
+      "ecology": "盤踞高空急流與斷崖風眼的古代風神翼龍，以胸前懸浮風眼環匯聚氣壓差進行無聲滑翔獵殺。",
+      "habits": "偏愛從側翼高速繞背切入，連番施放風系突進技越戰越快。",
+      "habitat": "全星球高空風道、斷崖台地與峽谷強風帶。",
+      "reproduction": "劇情遭遇擊倒後原地化為神獸蛋（BOSS 蛋規格），使用任一捕獲器皿 100% 收納並承襲器皿類別，孵化為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wind_crest_glider",
+    "kind": "creature",
+    "subject_id": "mythic_wind_crest_glider",
+    "game_id": "mythic_wind_crest_glider",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "巽風掠翼",
+      "name_en": "Galeflagorn",
+      "appearance": "頭冠向後拉長為雙道青玉風旗標，修長雙翼能切出真空氣流刃。",
+      "summary": "六神獸系列（wind）· 進階至少年階，能藉胸環風壓在高空長期懸停滑翔。"
+    },
+    "details": {
+      "ecology": "盤踞高空急流與斷崖風眼的古代風神翼龍，以胸前懸浮風眼環匯聚氣壓差進行無聲滑翔獵殺。",
+      "habits": "偏愛從側翼高速繞背切入，連番施放風系突進技越戰越快。",
+      "habitat": "全星球高空風道、斷崖台地與峽谷強風帶。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wind_sovereign_pterosaur",
+    "kind": "creature",
+    "subject_id": "mythic_wind_sovereign_pterosaur",
+    "game_id": "mythic_wind_sovereign_pterosaur",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "巽穹翼皇",
+      "name_en": "Kazeopteryx",
+      "appearance": "巨型風神翼龍完全體，雙道戰旗風冠與真空氣流翼膜貫穿長空，胸前懸浮單一風眼金環。",
+      "summary": "六神獸系列（wind）· 完全體成年神獸，平時以沉穩御風姿態巡弋大地與高空。"
+    },
+    "details": {
+      "ecology": "盤踞高空急流與斷崖風眼的古代風神翼龍，以胸前懸浮風眼環匯聚氣壓差進行無聲滑翔獵殺。",
+      "habits": "偏愛從側翼高速繞背切入，連番施放風系突進技越戰越快。",
+      "habitat": "全星球高空風道、斷崖台地與峽谷強風帶。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wind_tempest_overload",
+    "kind": "creature",
+    "subject_id": "mythic_wind_tempest_overload",
+    "game_id": "mythic_wind_tempest_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載巽穹極皇",
+      "name_en": "Tempestractyl",
+      "appearance": "超載解放雙重環狀暴風眼輪與高能藍白電漿氣流尾帶，振翼即引發超音速氣旋。",
+      "summary": "六神獸系列（wind）· 戰鬥中超載解放之極速風皇型態，兼具雷電疾光加護。"
+    },
+    "details": {
+      "ecology": "盤踞高空急流與斷崖風眼的古代風神翼龍，以胸前懸浮風眼環匯聚氣壓差進行無聲滑翔獵殺。",
+      "habits": "偏愛從側翼高速繞背切入，連番施放風系突進技越戰越快。",
+      "habitat": "全星球高空風道、斷崖台地與峽谷強風帶。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wood_sprout_sauropod",
+    "kind": "creature",
+    "subject_id": "mythic_wood_sprout_sauropod",
+    "game_id": "mythic_wood_sprout_sauropod",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "森脈幼龍",
+      "name_en": "Sylvasaur",
+      "appearance": "肩脊萌生第一層嫩翠葉冠的長頸幼龍，四足踩踏苔蘚紋護蹄。",
+      "summary": "六神獸系列（wood）· 幼年林神龍，剛孵化即會尋找林間水窪吸取生機。"
+    },
+    "details": {
+      "ecology": "體表共生整片微型森林生態系的遠古長頸腕龍，所行之處皆會喚醒林間水脈與藤蔓。",
+      "habits": "步履徐緩如深林移動，擅長拉開距離佈下持續領域並依賴強大自癒力進行持久消耗戰。",
+      "habitat": "深林巨木林海、濕潤河谷與地脈水源交會處。",
+      "reproduction": "劇情遭遇擊倒後原地化為神獸蛋（BOSS 蛋規格），使用任一捕獲器皿 100% 收納並承襲器皿類別，孵化為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wood_canopy_sauropod",
+    "kind": "creature",
+    "subject_id": "mythic_wood_canopy_sauropod",
+    "game_id": "mythic_wood_canopy_sauropod",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "森華冠龍",
+      "name_en": "Canopytitan",
+      "appearance": "頸背長出如古亭飛簷般的雙層林冠，頸側垂下柔和發光的瑩綠水露藤簾。",
+      "summary": "六神獸系列（wood）· 少年階開始在背脊形成穩固的植物共生傘蓋。"
+    },
+    "details": {
+      "ecology": "體表共生整片微型森林生態系的遠古長頸腕龍，所行之處皆會喚醒林間水脈與藤蔓。",
+      "habits": "步履徐緩如深林移動，擅長拉開距離佈下持續領域並依賴強大自癒力進行持久消耗戰。",
+      "habitat": "深林巨木林海、濕潤河谷與地脈水源交會處。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wood_sovereign_sauropod",
+    "kind": "creature",
+    "subject_id": "mythic_wood_sovereign_sauropod",
+    "game_id": "mythic_wood_sovereign_sauropod",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "森穹古皇",
+      "name_en": "Arboreadon",
+      "appearance": "巨型古林腕龍，三層翠林飛簷與盤根四足構成移動古林，胸前年輪琥珀核緩緩脈動。",
+      "summary": "六神獸系列（wood）· 成年神獸，步履徐靜卻能支撐整片森林生態循環。"
+    },
+    "details": {
+      "ecology": "體表共生整片微型森林生態系的遠古長頸腕龍，所行之處皆會喚醒林間水脈與藤蔓。",
+      "habits": "步履徐緩如深林移動，擅長拉開距離佈下持續領域並依賴強大自癒力進行持久消耗戰。",
+      "habitat": "深林巨木林海、濕潤河谷與地脈水源交會處。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_wood_grove_overload",
+    "kind": "creature",
+    "subject_id": "mythic_wood_grove_overload",
+    "game_id": "mythic_wood_grove_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載森穹聖樹皇",
+      "name_en": "Verdantitan",
+      "appearance": "超載喚醒蒼翠光輪與萬藤水霧帷幕，頭頂繁花盛綻並垂落高密度生命螢絲。",
+      "summary": "六神獸系列（wood）· 戰鬥超載型態，生命水脈與木靈領域能量全面沸騰。"
+    },
+    "details": {
+      "ecology": "體表共生整片微型森林生態系的遠古長頸腕龍，所行之處皆會喚醒林間水脈與藤蔓。",
+      "habits": "步履徐緩如深林移動，擅長拉開距離佈下持續領域並依賴強大自癒力進行持久消耗戰。",
+      "habitat": "深林巨木林海、濕潤河谷與地脈水源交會處。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_fire_ember_tyrant",
+    "kind": "creature",
+    "subject_id": "mythic_fire_ember_tyrant",
+    "game_id": "mythic_fire_ember_tyrant",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "炎燼幼霸龍",
+      "name_en": "Pyrorexlet",
+      "appearance": "覆著暗紅焦岩鱗甲的小霸王龍，咀嚼石塊時牙縫會濺出橘紅火星。",
+      "summary": "六神獸系列（fire）· 幼年火神龍，靠高熱體溫在火山灰地帶活動。"
+    },
+    "details": {
+      "ecology": "體腔即是一座活體地熱熔爐的古代暴龍神獸，吞食黑曜岩礦維持白熾高溫。",
+      "habits": "侵略性極強，擅長正面高速突進撕裂防線，血線下降時會徹底釋放暴擊狂怒。",
+      "habitat": "活火山口、玄武岩熔岩階地與高溫裂谷。",
+      "reproduction": "劇情遭遇擊倒後原地化為神獸蛋（BOSS 蛋規格），使用任一捕獲器皿 100% 收納並承襲器皿類別，孵化為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_fire_magma_tyrant",
+    "kind": "creature",
+    "subject_id": "mythic_fire_magma_tyrant",
+    "game_id": "mythic_fire_magma_tyrant",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "熔脊炎霸龍",
+      "name_en": "Magmator",
+      "appearance": "背脊隆起黑曜岩熔煙氣孔，尾部末段凝成高溫焰刃。",
+      "summary": "六神獸系列（fire）· 少年階體內熔爐成型，奔跑時足跡會留下短暫焦痕。"
+    },
+    "details": {
+      "ecology": "體腔即是一座活體地熱熔爐的古代暴龍神獸，吞食黑曜岩礦維持白熾高溫。",
+      "habits": "侵略性極強，擅長正面高速突進撕裂防線，血線下降時會徹底釋放暴擊狂怒。",
+      "habitat": "活火山口、玄武岩熔岩階地與高溫裂谷。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_fire_sovereign_tyrannosaur",
+    "kind": "creature",
+    "subject_id": "mythic_fire_sovereign_tyrannosaur",
+    "game_id": "mythic_fire_sovereign_tyrannosaur",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "焚天赤炎暴龍",
+      "name_en": "Ignisovereign",
+      "appearance": "巍峨兇猛的赤炎霸王龍，下顎與胸腔如半敞熔爐噴吐陽炎，沿背脊排列火山黑曜煙囪棘。",
+      "summary": "六神獸系列（fire）· 成年完全體，行走如移動火山口般壓迫感十足。"
+    },
+    "details": {
+      "ecology": "體腔即是一座活體地熱熔爐的古代暴龍神獸，吞食黑曜岩礦維持白熾高溫。",
+      "habits": "侵略性極強，擅長正面高速突進撕裂防線，血線下降時會徹底釋放暴擊狂怒。",
+      "habitat": "活火山口、玄武岩熔岩階地與高溫裂谷。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_fire_inferno_overload",
+    "kind": "creature",
+    "subject_id": "mythic_fire_inferno_overload",
+    "game_id": "mythic_fire_inferno_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載焚天炎皇龍",
+      "name_en": "Calderarex",
+      "appearance": "超載時全身黑曜岩甲裂解透出白熾烈焰，顎焰與尾鐮膨脹為太陽日珥般的高能火柱。",
+      "summary": "六神獸系列（fire）· 戰鬥超載型態，焚盡一切防禦的究極火地狂暴巨獸。"
+    },
+    "details": {
+      "ecology": "體腔即是一座活體地熱熔爐的古代暴龍神獸，吞食黑曜岩礦維持白熾高溫。",
+      "habits": "侵略性極強，擅長正面高速突進撕裂防線，血線下降時會徹底釋放暴擊狂怒。",
+      "habitat": "活火山口、玄武岩熔岩階地與高溫裂谷。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_earth_crag_calf",
+    "kind": "creature",
+    "subject_id": "mythic_earth_crag_calf",
+    "game_id": "mythic_earth_crag_calf",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "磐石幼角龍",
+      "name_en": "Cragceratops",
+      "appearance": "頂著小巧矩形花崗岩頭盾與三枚玉質萌芽小角的厚實幼龍。",
+      "summary": "六神獸系列（earth）· 幼年山神龍，以啃食礦岩強壯骨骼與角質。"
+    },
+    "details": {
+      "ecology": "將整座山嶽地層與金石礦脈凝聚於身軀的遠古三角龍，沉睡時常被誤認為古代山陵。",
+      "habits": "絕不輕易退讓，面對猛攻只會壓低三峰巨角穩住架勢並發動板塊重震反擊。",
+      "habitat": "花崗岩圓丘、高原山嶺與金屬礦脈山脈。",
+      "reproduction": "劇情遭遇擊倒後原地化為神獸蛋（BOSS 蛋規格），使用任一捕獲器皿 100% 收納並承襲器皿類別，孵化為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_earth_bastion_triceratops",
+    "kind": "creature",
+    "subject_id": "mythic_earth_bastion_triceratops",
+    "game_id": "mythic_earth_bastion_triceratops",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "岳盾岩角龍",
+      "name_en": "Bastiontops",
+      "appearance": "寬大頭盾刻出階梯山巒浮雕與抽象石印紋，三支礦晶角已具備衝撞岩壁的硬度。",
+      "summary": "六神獸系列（earth）· 少年階能獨力頂住小型山崩而毫髮無傷。"
+    },
+    "details": {
+      "ecology": "將整座山嶽地層與金石礦脈凝聚於身軀的遠古三角龍，沉睡時常被誤認為古代山陵。",
+      "habits": "絕不輕易退讓，面對猛攻只會壓低三峰巨角穩住架勢並發動板塊重震反擊。",
+      "habitat": "花崗岩圓丘、高原山嶺與金屬礦脈山脈。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_earth_sovereign_triceratops",
+    "kind": "creature",
+    "subject_id": "mythic_earth_sovereign_triceratops",
+    "game_id": "mythic_earth_sovereign_triceratops",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "玄岳磐岩三角龍",
+      "name_en": "Orogeniceratops",
+      "appearance": "巍峨方厚的磐岩三角龍，巨型山巒頭盾嵌有抽象古玉印紋，三支玄武岩晶巨角如山峰矗立。",
+      "summary": "六神獸系列（earth）· 成年神獸，立定便成不可撼動的大地壁壘。"
+    },
+    "details": {
+      "ecology": "將整座山嶽地層與金石礦脈凝聚於身軀的遠古三角龍，沉睡時常被誤認為古代山陵。",
+      "habits": "絕不輕易退讓，面對猛攻只會壓低三峰巨角穩住架勢並發動板塊重震反擊。",
+      "habitat": "花崗岩圓丘、高原山嶺與金屬礦脈山脈。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_earth_citadel_overload",
+    "kind": "creature",
+    "subject_id": "mythic_earth_citadel_overload",
+    "game_id": "mythic_earth_citadel_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載玄岳鎮世皇",
+      "name_en": "Tectonitops",
+      "appearance": "超載展開肩後雙重斷裂玄玉光輪與浮空岩盾群，角尖與盾脈透出熔金地心脈光。",
+      "summary": "六神獸系列（earth）· 戰鬥超載型態，防禦與失衡抗性臻至極境的山嶽主宰。"
+    },
+    "details": {
+      "ecology": "將整座山嶽地層與金石礦脈凝聚於身軀的遠古三角龍，沉睡時常被誤認為古代山陵。",
+      "habits": "絕不輕易退讓，面對猛攻只會壓低三峰巨角穩住架勢並發動板塊重震反擊。",
+      "habitat": "花崗岩圓丘、高原山嶺與金屬礦脈山脈。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_thunder_gilt_fledgling",
+    "kind": "creature",
+    "subject_id": "mythic_thunder_gilt_fledgling",
+    "game_id": "mythic_thunder_gilt_fledgling",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "金翅雷雛",
+      "name_en": "Garudlet",
+      "appearance": "純白絨羽中夾著幾根垂金初生刃羽的小神禽，額頂帶點青金電紋。",
+      "summary": "六神獸系列（thunder）· 幼年雷神鳥，在雷雲高處吸納電離微光成長。"
+    },
+    "details": {
+      "ecology": "司掌九天積雨雷雲與極晝日光的天空神鳥，羽翼每一次震動都會引發電離輝光。",
+      "habits": "一經登場便以雷光耀日之勢直取敵陣，偏好長距離直線高速突擊。",
+      "habitat": "永晝高空雲海、高塔雷雲頂峰與光輝高原。",
+      "reproduction": "劇情遭遇擊倒後原地化為神獸蛋（BOSS 蛋規格），使用任一捕獲器皿 100% 收納並承襲器皿類別，孵化為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_thunder_halo_roc",
+    "kind": "creature",
+    "subject_id": "mythic_thunder_halo_roc",
+    "game_id": "mythic_thunder_halo_roc",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "耀輪金鵬",
+      "name_en": "Vajraroc",
+      "appearance": "雙翼展幅大幅拉長為銳角金刃飛羽，身後浮現半環形雷光日輪。",
+      "summary": "六神獸系列（thunder）· 少年階已能駕馭積雨雲閃電進行超視距俯衝。"
+    },
+    "details": {
+      "ecology": "司掌九天積雨雷雲與極晝日光的天空神鳥，羽翼每一次震動都會引發電離輝光。",
+      "habits": "一經登場便以雷光耀日之勢直取敵陣，偏好長距離直線高速突擊。",
+      "habitat": "永晝高空雲海、高塔雷雲頂峰與光輝高原。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_thunder_sovereign_garuda",
+    "kind": "creature",
+    "subject_id": "mythic_thunder_sovereign_garuda",
+    "game_id": "mythic_thunder_sovereign_garuda",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "大鵬金翅鳥",
+      "name_en": "Mahagaruda",
+      "appearance": "聖潔電白身軀配垂天煌金巨翼的巨型神話金鵬猛禽，頭戴抽象雷戟金冠，背負完整幾何雷光日輪。",
+      "summary": "六神獸系列（thunder）· 成年神獸，與北冥玄潮鯤鵬遙相輝映的天陽極致。"
+    },
+    "details": {
+      "ecology": "司掌九天積雨雷雲與極晝日光的天空神鳥，羽翼每一次震動都會引發電離輝光。",
+      "habits": "一經登場便以雷光耀日之勢直取敵陣，偏好長距離直線高速突擊。",
+      "habitat": "永晝高空雲海、高塔雷雲頂峰與光輝高原。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_thunder_zenith_overload",
+    "kind": "creature",
+    "subject_id": "mythic_thunder_zenith_overload",
+    "game_id": "mythic_thunder_zenith_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載天陽金鵬皇",
+      "name_en": "SolarVajra",
+      "appearance": "超載時主飛羽離體浮游如金色雷戟陣列，三重同心日輪迸發熾青雷弧。",
+      "summary": "六神獸系列（thunder）· 戰鬥超載型態，天陽雷光專精與突進壓制力全面解放。"
+    },
+    "details": {
+      "ecology": "司掌九天積雨雷雲與極晝日光的天空神鳥，羽翼每一次震動都會引發電離輝光。",
+      "habits": "一經登場便以雷光耀日之勢直取敵陣，偏好長距離直線高速突擊。",
+      "habitat": "永晝高空雲海、高塔雷雲頂峰與光輝高原。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_water_abyss_fry",
+    "kind": "creature",
+    "subject_id": "mythic_water_abyss_fry",
+    "game_id": "mythic_water_abyss_fry",
+    "status": "review_required",
+    "stage": "juvenile",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.reproduction"
+    ],
+    "basic": {
+      "name_zh": "玄潮幼鯤",
+      "name_en": "Kunlet",
+      "appearance": "深青墨藍的圓潤小玄鯤，半透明墨紫鰭尾隨游動曳出點點銀星微光。",
+      "summary": "六神獸系列（water）· 幼年陰神魚，在深海寒流與月影潮汐間自在浮游。"
+    },
+    "details": {
+      "ecology": "潛行北冥無光海溝並在躍升時化作垂天黑雲巨鯤鵬的深淵神靈，身形在液態深海與幽影星霧間切換。",
+      "habits": "沉靜難測，擅長從遠距召喚深淵暗流漩渦，越遭攻擊越能提升閃避與水影反擊威力。",
+      "habitat": "深海海溝、永夜斷崖潮汐帶與極地峽灣深水處。",
+      "reproduction": "劇情遭遇擊倒後原地化為神獸蛋（BOSS 蛋規格），使用任一捕獲器皿 100% 收納並承襲器皿類別，孵化為 LV1 幼年型態。",
+      "growth": null
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_water_tide_kun",
+    "kind": "creature",
+    "subject_id": "mythic_water_tide_kun",
+    "game_id": "mythic_water_tide_kun",
+    "status": "review_required",
+    "stage": "adolescent",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "冥翼巨鯤",
+      "name_en": "Abyssalkun",
+      "appearance": "雙側胸鰭與背鰭大幅舒展為半透明墨潮雲翼，額頂浮現新月狀冷銀水環。",
+      "summary": "六神獸系列（water）· 少年階開始展現由鯤化鵬的無重力懸浮泳姿。"
+    },
+    "details": {
+      "ecology": "潛行北冥無光海溝並在躍升時化作垂天黑雲巨鯤鵬的深淵神靈，身形在液態深海與幽影星霧間切換。",
+      "habits": "沉靜難測，擅長從遠距召喚深淵暗流漩渦，越遭攻擊越能提升閃避與水影反擊威力。",
+      "habitat": "深海海溝、永夜斷崖潮汐帶與極地峽灣深水處。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_water_sovereign_kunpeng",
+    "kind": "creature",
+    "subject_id": "mythic_water_sovereign_kunpeng",
+    "game_id": "mythic_water_sovereign_kunpeng",
+    "status": "review_required",
+    "stage": "adult",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "北冥玄潮鯤鵬",
+      "name_en": "XuanKunpeng",
+      "appearance": "修長流線的深海玄鯤化鵬形態，雙側墨潮紗幕巨翼如垂天之雲，額背懸浮暗銀蝕月水環。",
+      "summary": "六神獸系列（water）· 成年神獸，六圍與雷神獸大鵬金翅鳥構成嚴格鏡像雙極。"
+    },
+    "details": {
+      "ecology": "潛行北冥無光海溝並在躍升時化作垂天黑雲巨鯤鵬的深淵神靈，身形在液態深海與幽影星霧間切換。",
+      "habits": "沉靜難測，擅長從遠距召喚深淵暗流漩渦，越遭攻擊越能提升閃避與水影反擊威力。",
+      "habitat": "深海海溝、永夜斷崖潮汐帶與極地峽灣深水處。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  },
+  {
+    "id": "dex_mythic_water_eclipse_overload",
+    "kind": "creature",
+    "subject_id": "mythic_water_eclipse_overload",
+    "game_id": "mythic_water_eclipse_overload",
+    "status": "review_required",
+    "stage": "overload",
+    "authored_fields": [
+      "basic.name_zh",
+      "basic.name_en",
+      "basic.appearance",
+      "basic.summary",
+      "details.ecology",
+      "details.habits",
+      "details.habitat",
+      "details.growth"
+    ],
+    "basic": {
+      "name_zh": "超載冥淵蝕月鯤鵬",
+      "name_en": "EclipseKunpeng",
+      "appearance": "超載時墨潮翼幕化為貫穿天海的雙重星雲深淵渦流，蝕月水環裂出六枚寒銀水鏡衛星。",
+      "summary": "六神獸系列（water）· 戰鬥超載型態，水影雙極深淵控制力達至巔峰。"
+    },
+    "details": {
+      "ecology": "潛行北冥無光海溝並在躍升時化作垂天黑雲巨鯤鵬的深淵神靈，身形在液態深海與幽影星霧間切換。",
+      "habits": "沉靜難測，擅長從遠距召喚深淵暗流漩渦，越遭攻擊越能提升閃避與水影反擊威力。",
+      "habitat": "深海海溝、永夜斷崖潮汐帶與極地峽灣深水處。",
+      "reproduction": null,
+      "growth": "收服孵化後自 LV1 幼年經一般進化與戰鬥超載成長至本型態；劇情遭遇時以成年現身、開戰切換超載。"
+    },
+    "sources": [
+      {
+        "id": "creatures_spec",
+        "storage": "repository",
+        "path": "docs/design/creatures.md",
+        "sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4"
+      }
+    ],
+    "assets": {
+      "wiki": null,
+      "portrait": null,
+      "model": null
+    }
+  }
+]

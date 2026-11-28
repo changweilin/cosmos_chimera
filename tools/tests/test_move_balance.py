@@ -155,12 +155,21 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         self.fus, self.fu_by_u, self.moves, self.traits, self.creatures, self.links = load_dataset()
 
     def test_star_ratios_and_no_three_star_life_skills(self):
-        self.assertEqual(270, len(self.moves))
-        self.assertEqual(140, len(self.traits))
-        m_stars = Counter(m["star"] for m in self.moves.values())
-        t_stars = Counter(t["star"] for t in self.traits.values())
+        mythic_move_ids = {c["signature_move"] for c in self.creatures if c.get("mythic") is True}
+        mythic_trait_ids = {c["trait"] for c in self.creatures if c.get("mythic") is True}
+        general_moves = {k: v for k, v in self.moves.items() if k not in mythic_move_ids}
+        general_traits = {k: v for k, v in self.traits.items() if k not in mythic_trait_ids}
+
+        self.assertEqual(270, len(general_moves))
+        self.assertEqual(140, len(general_traits))
+        self.assertEqual(6, len(mythic_move_ids))
+        self.assertEqual(6, len(mythic_trait_ids))
+        m_stars = Counter(m["star"] for m in general_moves.values())
+        t_stars = Counter(t["star"] for t in general_traits.values())
         self.assertEqual({1: 189, 2: 75, 3: 6}, dict(m_stars))
         self.assertEqual({1: 98, 2: 39, 3: 3}, dict(t_stars))
+        self.assertTrue(all(self.moves[mid]["star"] == 3 for mid in mythic_move_ids))
+        self.assertTrue(all(self.traits[tid]["star"] == 3 for tid in mythic_trait_ids))
 
         fu_m_stars = Counter(e["combat_move"]["star"] for e in self.fus if e["kind"] == "move")
         fu_t_stars = Counter(e["combat_trait"]["star"] for e in self.fus if e["kind"] == "trait")
@@ -170,7 +179,8 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         self.assertEqual({1: 30, 2: 10}, dict(fu_t_stars))
 
     def test_move_dimensions_and_ailments_are_balanced(self):
-        all_moves = list(self.moves.values())
+        mythic_move_ids = {c["signature_move"] for c in self.creatures if c.get("mythic") is True}
+        all_moves = [v for k, v in self.moves.items() if k not in mythic_move_ids]
         self.assertEqual({"damage": 108, "both": 108, "effect": 54}, dict(Counter(m["kind"] for m in all_moves)))
 
         dmg = [m for m in all_moves if m["kind"] != "effect"]

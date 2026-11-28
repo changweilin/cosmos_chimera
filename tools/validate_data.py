@@ -314,7 +314,8 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
         complete = isinstance(stats, dict) and all(isinstance(stats.get(k), int) for k in STAT_KEYS)
         if len(stars) != 2 or not complete or base is None:
             continue  # schema / dangling-ref findings already cover these
-        target = base * (100 - budget["per_extra_star_percent"] * (sum(stars) - 2)) // 100
+        is_mythic = c.get("mythic") is True
+        target = base if is_mythic else base * (100 - budget["per_extra_star_percent"] * (sum(stars) - 2)) // 100
         total = sum(stats[k] for k in STAT_KEYS)
         resist = c.get("resist")
         mastery = c.get("mastery")
@@ -333,11 +334,13 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                                     f"at least one element must be at max {budget['element_max']}"))
 
         resist_total = sum(resist.values())
-        resist_base = budget["resist_shares"] * budget["resist_points_per_share"]
+        resist_shares = budget.get("mythic_resist_shares", budget["resist_shares"]) if is_mythic else budget["resist_shares"]
+        resist_base = resist_shares * budget["resist_points_per_share"]
         mastery_total = sum(mastery.values())
         elem_num = budget["element_points_numerator"]
         elem_den = budget["element_points_denominator"]
-        elem_base = budget["element_shares"] * elem_num // elem_den
+        element_shares = budget.get("mythic_element_shares", budget["element_shares"]) if is_mythic else budget["element_shares"]
+        elem_base = element_shares * elem_num // elem_den
 
         if (resist_total - resist_base) % budget["resist_points_per_share"] != 0:
             findings.append(Finding("error", "resist_share_unit", r.file, f"/{r.index}/resist",
