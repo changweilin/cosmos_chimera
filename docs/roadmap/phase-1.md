@@ -15,7 +15,7 @@
 | P1-08 | 天空：日夜循環 + 星海 skybox（與大廳共用） | 日夜轉換無接縫 | 🟦 |
 | P1-09 | 草/植被 GPU instancing + 風場 | 10 萬株草 60 fps | 🟨 |
 | P1-10 | 不同 R（320/640/1280）參數切換測試 | 三種尺寸皆可繞行，地平線符合公式 | ✅ |
-| P1-11 | 地形材質混合＋程式生成筆觸貼圖（`design/vision.md#美術投資` 第 2 項）：`StrokeTexture`（r 筆觸／g 長紋／b 顆粒，可拼接）、`CosmiBiome.hlsl` 三平面取樣；草地雙色筆觸、沙紋、岩面鑿痕與裂紋、雪堆、草與岩之間的裸土帶 | 測試台截圖由使用者挑選；草與地面同一筆觸場；`_StrokeStrength` 0 時無筆觸 | 🟨 |
+| P1-11 | 地形材質混合＋程式生成筆觸貼圖（`design/vision.md#美術投資` 第 2 項）：`StrokeTexture`（r 筆觸／g 長紋／b 顆粒，可拼接）、`CosmiBiome.hlsl` 三平面取樣；草地雙色筆觸、沙紋、岩面鑿痕與裂紋、雪堆、草與岩之間的裸土帶 | 測試台截圖由使用者挑選（Q-V15：用「後」）；草與地面同一筆觸場；`_StrokeStrength` 0 時無筆觸 | ✅ |
 | P1-12 | GPU instancing 植被：草海密度 ×10（第 1 項）＋花海。已做（`GrassField`）：14 m 內加一圈密草（每格 16² 叢 × 30 葉，約 ×10 葉片／m²，只在近處花這個成本）；花海遮罩（約 80 m 一片、佔開闊草地約三分之一）內把基本草叢換成花叢、近圈草變稀，地形在同一遮罩上點染花色讓 30 m 外仍看得到花海；星球花色與強度依季節（`PlanetLook.Meadow`，春 1／夏 0.75／秋 0.3／冬 0）。未驗：Steam Deck 幀率（最壞約 2.5–3 M 草頂點） | Steam Deck 800p ≥ 30 fps；截圖驗收 | 🟨 |
 | P1-13 | 水面：岸邊泡沫、折射、焦散（第 3 項）；風浪與浪花（`design/planet-world.md#海浪`：浪向＝風向、浪高 ∝ 風²、白頭浪、岸邊碎浪） | 風浪＋浪花已完成：`SeaWavesTests`（浪高 ∝ 風²、深水波速順風、轉向不跳）；截圖 `Logs/sea-{calm,gale,gale-cliff}.png`（`SeaCaptureTests`，`COSMIMERA_CAPTURE=1`）；折射＋焦散已做（`planet-world.md#海浪` 現行實作；Deck 無深度／不透明貼圖退回未折射水面，焦散不需貼圖）：截圖 `Logs/sea-{shallows,shore,deep}{,-norefract,-nodepth}.png`、`sea-water-<星球>.png`、`sea-shallows-gale.png` 待使用者挑 | 🟨 |
 | P1-14 | 體積霧與光束（第 4 項）。已做：高度霧（`CosmiVolumetric.hlsl`，球面海拔衰減、谷地濃山脊清，掛在 `CosmiAtmosphere()`）＋光束 pass（`VolumetricAtmosphere`／`VolumetricShafts.shader`：低解析度沿視線步進主光陰影圖與雲影，beginCameraRendering 注入，潛水時讓給 `UnderwaterView`）；霧的濃度／高度／色調由有效天氣 `FogMedium.FromWeather`（沙、灰、孢子等染色並染地平線）；品質檔 Off／Deck／PC | 截圖驗收（`Logs/volfog-*.png`，`VolumetricCaptureTests`，`COSMIMERA_CAPTURE=1`）；Steam Deck ≥ 30 fps 未量 | 🟦 |

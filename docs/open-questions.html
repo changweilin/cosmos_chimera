@@ -110,95 +110,6 @@
 <section>
 <h2>世界細節（作物／地熱／海底／地質／城牆）與美術水準</h2>
 <div class="cards">
-<article id="Q-A39">
-  <header><a class="id" href="#Q-A39">Q-A39</a><span class="tag">P1-14・Q-V17</span></header>
-  <p><span class="label">問題</span>星海選星的隨機星球夜空要不要有月亮？（母星球的月亮＝搖籃星、搖籃星天上＝母星球，已做）</p>
-  <p><span class="label">影響項目</span><code>SkyMoon</code>／<code>AtmosphereDriver.SetSkyBody</code>、隨機星球夜晚亮度與月光光束</p>
-  <p><span class="label">暫定</span>無月亮（夜晚維持原樣）</p>
-</article>
-<article id="Q-A38">
-  <header><a class="id" href="#Q-A38">Q-A38</a><span class="tag">十星球・P1-19・Q-A33</span></header>
-  <p><span class="label">問題</span>四星球器物的時代造型要做到哪一層？（建築與服裝已照 planet-world.md#四星球時代造型 開工）器物形體目前是 forge 部件（每個功能 × 8 時代，各地區共用形體，只換配色與紋樣）。</p>
-  <p><span class="label">影響項目</span>forge <code>tools/object-kit</code>、<code>ObjectKitTable</code>、<code>ObjectLooks</code>、<code>GearLooks</code></p>
-  <p><span class="label">暫定</span>只換配色、紋樣與飾件（不新增 forge 部件）</p>
-</article>
-<article id="Q-V19">
-  <header><a class="id" href="#Q-V19">Q-V19</a><span class="tag">P1-14・P3-14</span></header>
-  <p><span class="label">問題</span>月亮與月光、加高的圍籬可以定稿嗎？（母星球天上的搖籃星、搖籃星天上的母星球；木柵 3–4.5 m、籬笆 3 m）</p>
-  <p><span class="label">影響項目</span>SkyMoon（大小、月光強度、朔望 8 天）、ToonSky 月盤配色、SettlementPlanner 牆高</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/volfog-verdant-moon-cradle.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-moon-cradle.png" alt="volfog-verdant-moon-cradle.png"><span>volfog-verdant-moon-cradle.png</span></a><a href="../Logs/volfog-verdant-moon-mother.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-moon-mother.png" alt="volfog-verdant-moon-mother.png"><span>volfog-verdant-moon-mother.png</span></a><a href="../Logs/walls-town.png" target="_blank"><img loading="lazy" src="../Logs/walls-town.png" alt="walls-town.png"><span>walls-town.png</span></a><a href="../Logs/walls-village.png" target="_blank"><img loading="lazy" src="../Logs/walls-village.png" alt="walls-village.png"><span>walls-village.png</span></a></div>
-</article>
-<article id="Q-V18">
-  <header><a class="id" href="#Q-V18">Q-V18</a><span class="tag">十星球・Q-A34～Q-A37</span></header>
-  <p><span class="label">問題</span>四星球各時代的建築與服裝（照 planet-world.md#四星球時代造型 實作）可以定稿嗎？建築圖每張三列：左到右依序 帳篷／原始／農耕…；服裝每星球 7 個時代 × 2 人。</p>
-  <p><span class="label">影響項目</span>ArchitectureMeshes.PlanetEra 與配色、NpcMeshes 帽子／招牌配件／剪裁／布色</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/sheets/arch-era-Ocean.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Ocean.png" alt="arch-era-Ocean.png"><span>arch-era-Ocean.png</span></a><a href="../Logs/sheets/arch-era-Gale.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Gale.png" alt="arch-era-Gale.png"><span>arch-era-Gale.png</span></a><a href="../Logs/sheets/arch-era-Radiant.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Radiant.png" alt="arch-era-Radiant.png"><span>arch-era-Radiant.png</span></a><a href="../Logs/sheets/arch-era-Metropolis.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Metropolis.png" alt="arch-era-Metropolis.png"><span>arch-era-Metropolis.png</span></a><a href="../Logs/npc-planet-eras-Ocean.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Ocean.png" alt="npc-planet-eras-Ocean.png"><span>npc-planet-eras-Ocean.png</span></a><a href="../Logs/npc-planet-eras-Gale.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Gale.png" alt="npc-planet-eras-Gale.png"><span>npc-planet-eras-Gale.png</span></a><a href="../Logs/npc-planet-eras-Radiant.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Radiant.png" alt="npc-planet-eras-Radiant.png"><span>npc-planet-eras-Radiant.png</span></a><a href="../Logs/npc-planet-eras-Metropolis.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Metropolis.png" alt="npc-planet-eras-Metropolis.png"><span>npc-planet-eras-Metropolis.png</span></a></div>
-</article>
-<article id="Q-V8">
-  <header><a class="id" href="#Q-V8">Q-V8</a><span class="tag">P3-11・十星球</span></header>
-  <p><span class="label">問題</span>四星球建築傳統（海洋高腳屋、疾風夯土、日耀屋頂亭、鋼鐵玻璃直鰭）截圖可以定稿嗎？</p>
-  <p><span class="label">影響項目</span>ArchitectureMeshes.TraditionFor；四星球聚落外觀</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/sheets/sheet-arch-new.png" target="_blank"><img loading="lazy" src="../Logs/sheets/sheet-arch-new.png" alt="sheet-arch-new.png"><span>sheet-arch-new.png</span></a><a href="../Logs/arch-Ocean-a.png" target="_blank"><img loading="lazy" src="../Logs/arch-Ocean-a.png" alt="arch-Ocean-a.png"><span>arch-Ocean-a.png</span></a><a href="../Logs/arch-Gale-a.png" target="_blank"><img loading="lazy" src="../Logs/arch-Gale-a.png" alt="arch-Gale-a.png"><span>arch-Gale-a.png</span></a><a href="../Logs/arch-Radiant-a.png" target="_blank"><img loading="lazy" src="../Logs/arch-Radiant-a.png" alt="arch-Radiant-a.png"><span>arch-Radiant-a.png</span></a><a href="../Logs/arch-Metropolis-a.png" target="_blank"><img loading="lazy" src="../Logs/arch-Metropolis-a.png" alt="arch-Metropolis-a.png"><span>arch-Metropolis-a.png</span></a><a href="../Logs/arch-Metropolis-b.png" target="_blank"><img loading="lazy" src="../Logs/arch-Metropolis-b.png" alt="arch-Metropolis-b.png"><span>arch-Metropolis-b.png</span></a></div>
-</article>
-<article id="Q-V9">
-  <header><a class="id" href="#Q-V9">Q-V9</a><span class="tag">P3-14・P3-15</span></header>
-  <p><span class="label">問題</span>城牆與各時代工廠截圖可以定稿嗎？</p>
-  <p><span class="label">影響項目</span>SettlementPlanner v7 外觀（城牆垛口、城門塔、木柵與籬笆、工廠造型）</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/sheets/sheet-walls.png" target="_blank"><img loading="lazy" src="../Logs/sheets/sheet-walls.png" alt="sheet-walls.png"><span>sheet-walls.png</span></a><a href="../Logs/sheets/sheet-factory.png" target="_blank"><img loading="lazy" src="../Logs/sheets/sheet-factory.png" alt="sheet-factory.png"><span>sheet-factory.png</span></a><a href="../Logs/walls-town.png" target="_blank"><img loading="lazy" src="../Logs/walls-town.png" alt="walls-town.png"><span>walls-town.png</span></a><a href="../Logs/walls-village.png" target="_blank"><img loading="lazy" src="../Logs/walls-village.png" alt="walls-village.png"><span>walls-village.png</span></a><a href="../Logs/factory-citystate-Primal.png" target="_blank"><img loading="lazy" src="../Logs/factory-citystate-Primal.png" alt="factory-citystate-Primal.png"><span>factory-citystate-Primal.png</span></a><a href="../Logs/factory-citystate-Industrial.png" target="_blank"><img loading="lazy" src="../Logs/factory-citystate-Industrial.png" alt="factory-citystate-Industrial.png"><span>factory-citystate-Industrial.png</span></a></div>
-</article>
-<article id="Q-V10">
-  <header><a class="id" href="#Q-V10">Q-V10</a><span class="tag">P1-19 e</span></header>
-  <p><span class="label">問題</span>聚落門口擺設（容器、攤位、路燈、工坊機械）大小與密度可以嗎？</p>
-  <p><span class="label">影響項目</span>RunProps v3、SettlementPropView</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/sheets/sheet-props.png" target="_blank"><img loading="lazy" src="../Logs/sheets/sheet-props.png" alt="sheet-props.png"><span>sheet-props.png</span></a><a href="../Logs/settlement-props-Agrarian.png" target="_blank"><img loading="lazy" src="../Logs/settlement-props-Agrarian.png" alt="settlement-props-Agrarian.png"><span>settlement-props-Agrarian.png</span></a><a href="../Logs/settlement-props-Industrial.png" target="_blank"><img loading="lazy" src="../Logs/settlement-props-Industrial.png" alt="settlement-props-Industrial.png"><span>settlement-props-Industrial.png</span></a><a href="../Logs/settlement-props-Future.png" target="_blank"><img loading="lazy" src="../Logs/settlement-props-Future.png" alt="settlement-props-Future.png"><span>settlement-props-Future.png</span></a></div>
-</article>
-<article id="Q-V11">
-  <header><a class="id" href="#Q-V11">Q-V11</a><span class="tag">P1-19 c</span></header>
-  <p><span class="label">問題</span>生活器物執行期外觀（105 個功能；列＝純風格全新／混合半舊／廢墟）可以嗎？</p>
-  <p><span class="label">影響項目</span>ObjectMeshes.TryBuild、ObjectLooks v3</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/objects-runtime-Hoe.png" target="_blank"><img loading="lazy" src="../Logs/objects-runtime-Hoe.png" alt="objects-runtime-Hoe.png"><span>objects-runtime-Hoe.png</span></a><a href="../Logs/objects-runtime-Barrel.png" target="_blank"><img loading="lazy" src="../Logs/objects-runtime-Barrel.png" alt="objects-runtime-Barrel.png"><span>objects-runtime-Barrel.png</span></a><a href="../Logs/objects-runtime-Crate.png" target="_blank"><img loading="lazy" src="../Logs/objects-runtime-Crate.png" alt="objects-runtime-Crate.png"><span>objects-runtime-Crate.png</span></a><a href="../Logs/objects-runtime-Lute.png" target="_blank"><img loading="lazy" src="../Logs/objects-runtime-Lute.png" alt="objects-runtime-Lute.png"><span>objects-runtime-Lute.png</span></a><a href="../Logs/objects-runtime-Minecart.png" target="_blank"><img loading="lazy" src="../Logs/objects-runtime-Minecart.png" alt="objects-runtime-Minecart.png"><span>objects-runtime-Minecart.png</span></a><a href="../Logs/objects-runtime-Palanquin.png" target="_blank"><img loading="lazy" src="../Logs/objects-runtime-Palanquin.png" alt="objects-runtime-Palanquin.png"><span>objects-runtime-Palanquin.png</span></a></div>
-</article>
-<article id="Q-V12">
-  <header><a class="id" href="#Q-V12">Q-V12</a><span class="tag">P1-17</span></header>
-  <p><span class="label">問題</span>裝備與紙娃娃外觀（每槽 6 底型、地區紋樣、3 組配色）差異夠大嗎？</p>
-  <p><span class="label">影響項目</span>GearLooks、GearMeshes</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/gear-Primal-0.png" target="_blank"><img loading="lazy" src="../Logs/gear-Primal-0.png" alt="gear-Primal-0.png"><span>gear-Primal-0.png</span></a><a href="../Logs/gear-Mercantile-0.png" target="_blank"><img loading="lazy" src="../Logs/gear-Mercantile-0.png" alt="gear-Mercantile-0.png"><span>gear-Mercantile-0.png</span></a><a href="../Logs/gear-Future-0.png" target="_blank"><img loading="lazy" src="../Logs/gear-Future-0.png" alt="gear-Future-0.png"><span>gear-Future-0.png</span></a><a href="../Logs/paperdoll-player-ice_planet-25.png" target="_blank"><img loading="lazy" src="../Logs/paperdoll-player-ice_planet-25.png" alt="paperdoll-player-ice_planet-25.png"><span>paperdoll-player-ice_planet-25.png</span></a><a href="../Logs/paperdoll-creature-lava_planet.png" target="_blank"><img loading="lazy" src="../Logs/paperdoll-creature-lava_planet.png" alt="paperdoll-creature-lava_planet.png"><span>paperdoll-creature-lava_planet.png</span></a></div>
-</article>
-<article id="Q-V13">
-  <header><a class="id" href="#Q-V13">Q-V13</a><span class="tag">P3-29・P3-17</span></header>
-  <p><span class="label">問題</span>新地區奇觀與野外役畜、載具可以嗎？</p>
-  <p><span class="label">影響項目</span>LandmarkMeshes.SpecFor、FieldSpecimen v5</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/landmark-tower-new-regions.png" target="_blank"><img loading="lazy" src="../Logs/landmark-tower-new-regions.png" alt="landmark-tower-new-regions.png"><span>landmark-tower-new-regions.png</span></a><a href="../Logs/landmark-temple-new-regions.png" target="_blank"><img loading="lazy" src="../Logs/landmark-temple-new-regions.png" alt="landmark-temple-new-regions.png"><span>landmark-temple-new-regions.png</span></a><a href="../Logs/field-draft-beasts.png" target="_blank"><img loading="lazy" src="../Logs/field-draft-beasts.png" alt="field-draft-beasts.png"><span>field-draft-beasts.png</span></a><a href="../Logs/field-planet.png" target="_blank"><img loading="lazy" src="../Logs/field-planet.png" alt="field-planet.png"><span>field-planet.png</span></a><a href="../Logs/field-workshop.png" target="_blank"><img loading="lazy" src="../Logs/field-workshop.png" alt="field-workshop.png"><span>field-workshop.png</span></a></div>
-</article>
-<article id="Q-V14">
-  <header><a class="id" href="#Q-V14">Q-V14</a><span class="tag">P3-07・Q-W46</span></header>
-  <p><span class="label">問題</span>地城牆板、天花板、燈與牆腳器物可以嗎？</p>
-  <p><span class="label">影響項目</span>DungeonDressing、DungeonCulture</p>
-  <p><span class="label">暫定</span>維持現狀</p>
-  <div class="shots"><a href="../Logs/dungeon-cave.png" target="_blank"><img loading="lazy" src="../Logs/dungeon-cave.png" alt="dungeon-cave.png"><span>dungeon-cave.png</span></a><a href="../Logs/dungeon-temple.png" target="_blank"><img loading="lazy" src="../Logs/dungeon-temple.png" alt="dungeon-temple.png"><span>dungeon-temple.png</span></a><a href="../Logs/dungeon-laboratory.png" target="_blank"><img loading="lazy" src="../Logs/dungeon-laboratory.png" alt="dungeon-laboratory.png"><span>dungeon-laboratory.png</span></a><a href="../Logs/dungeon-volcano-close.png" target="_blank"><img loading="lazy" src="../Logs/dungeon-volcano-close.png" alt="dungeon-volcano-close.png"><span>dungeon-volcano-close.png</span></a><a href="../Logs/dungeon-labyrinth-close.png" target="_blank"><img loading="lazy" src="../Logs/dungeon-labyrinth-close.png" alt="dungeon-labyrinth-close.png"><span>dungeon-labyrinth-close.png</span></a><a href="../Logs/dungeon-space.png" target="_blank"><img loading="lazy" src="../Logs/dungeon-space.png" alt="dungeon-space.png"><span>dungeon-space.png</span></a></div>
-</article>
-<article id="Q-V15">
-  <header><a class="id" href="#Q-V15">Q-V15</a><span class="tag">P1-11</span></header>
-  <p><span class="label">問題</span>地形筆觸：前後對照選哪一版？</p>
-  <p><span class="label">影響項目</span>StrokeTexture、CosmiBiome.hlsl（_StrokeStrength）</p>
-  <p><span class="label">暫定</span>使用「後」</p>
-  <div class="shots"><a href="roadmap/d0-shot-terrain-strokes-before.png" target="_blank"><img loading="lazy" src="roadmap/d0-shot-terrain-strokes-before.png" alt="d0-shot-terrain-strokes-before.png"><span>d0-shot-terrain-strokes-before.png</span></a><a href="roadmap/d0-shot-terrain-strokes-after.png" target="_blank"><img loading="lazy" src="roadmap/d0-shot-terrain-strokes-after.png" alt="d0-shot-terrain-strokes-after.png"><span>d0-shot-terrain-strokes-after.png</span></a></div>
-</article>
-<article id="Q-V16">
-  <header><a class="id" href="#Q-V16">Q-V16</a><span class="tag">P1-14</span></header>
-  <p><span class="label">問題</span>體積霧與光束：強度與天氣色調可以嗎？</p>
-  <p><span class="label">影響項目</span>VolumetricAtmosphere.ShaftGain（暫定 2）、FogMedium.FromWeather 色調</p>
-  <p><span class="label">暫定</span>維持暫定值</p>
-  <div class="shots"><a href="../Logs/volfog-verdant-dawn.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-dawn.png" alt="volfog-verdant-dawn.png"><span>volfog-verdant-dawn.png</span></a><a href="../Logs/volfog-verdant-day.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-day.png" alt="volfog-verdant-day.png"><span>volfog-verdant-day.png</span></a><a href="../Logs/volfog-verdant-dusk.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-dusk.png" alt="volfog-verdant-dusk.png"><span>volfog-verdant-dusk.png</span></a><a href="../Logs/volfog-verdant-fog-dawn.png" target="_blank"><img loading="lazy" src="../Logs/volfog-verdant-fog-dawn.png" alt="volfog-verdant-fog-dawn.png"><span>volfog-verdant-fog-dawn.png</span></a><a href="../Logs/volfog-mineral-sand-day.png" target="_blank"><img loading="lazy" src="../Logs/volfog-mineral-sand-day.png" alt="volfog-mineral-sand-day.png"><span>volfog-mineral-sand-day.png</span></a><a href="../Logs/volfog-ice_crystal-diamond-dust-dawn.png" target="_blank"><img loading="lazy" src="../Logs/volfog-ice_crystal-diamond-dust-dawn.png" alt="volfog-ice_crystal-diamond-dust-dawn.png"><span>volfog-ice_crystal-diamond-dust-dawn.png</span></a></div>
-</article>
 </div>
 </section>
 
@@ -214,19 +125,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-V19':[R('moon','月亮',['可以','月亮再大','月亮再小','月光再亮','月光再暗']),R('wall','圍籬高度',['可以','再高','木柵太高、籬笆可以'])],
-  'Q-A39':[R('moon','隨機星球的月亮',['不要（維持暗夜）','每顆星依 seed 抽 0～2 顆岩質衛星','固定一顆灰色月亮'])],
-  'Q-A38':[R('depth','器物做法',['只換配色、紋樣與飾件','加飾件＋代表性器物新增 forge 形體（每星球約 10 種）','全部 105 個功能都做四星球形體'])],
-  'Q-V18':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['海洋星建築','疾風星建築','日耀星建築','鋼鐵星建築','海洋星服裝','疾風星服裝','日耀星服裝','鋼鐵星服裝'])],
-  'Q-V8':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['高腳屋樁柱／前梯','角形屋脊太高或擋攝影機','疾風樑頭與尖柱太密','日耀屋頂亭遠處看不出','鋼鐵玻璃直鰭太素'])],
-  'Q-V9':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['石牆太高或太平','城門塔比例','木柵／籬笆在遊戲距離看不清','原始／農耕工廠看不出是工廠','各時代工廠辨識度不足','廢墟城牆太碎'])],
-  'Q-V10':[R('size','容器大小',['維持','放大 1.5×','放大 2×']),R('lamp','路燈每 14 m',['維持','改稀（20 m）','改密（10 m）']),C('fix','其他要改',['門口擺設太滿','工坊機械擋路','攤位太小'])],
-  'Q-V11':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['毀損要有缺口斷件，不只變暗生鏽','地區色在桶／木箱太淡','變體差異太小','長柄器物靠牆頭朝上彆扭','撥弦琴掛腰彆扭'])],
-  'Q-V12':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['同星球成品差異不夠','紋樣在遊戲距離看不出','日耀長巾偏厚','招牌配件比例'])],
-  'Q-V13':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['海洋鞍頂角超出奇觀高度','日耀小亭頂擁擠','鋼鐵直鰭與信標','役畜太小太淡','駱駝相對車轅太高','機械馬看不出是機械'])],
-  'Q-V14':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['10 種牆板辨識度不足','燈的光池太像圓盤','神廟砂岩偏灰','牆腳只剩桶箱罐後年代分不出','容器在 8 m 牆前太小'])],
-  'Q-V15':[R('pick','選哪版',['後（現行）','前','都不要，重做'])],
-  'Q-V16':[G('gain','光束強度 ShaftGain',0.5,4,0.25,2,''),C('fix','色調要改的天氣',['霧','雨','孢子','沙','火山灰','鑽石塵'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

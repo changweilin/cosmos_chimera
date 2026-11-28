@@ -24,6 +24,8 @@ NPC 職業道具、聚落擺設與地城擺設，由 seed 程序化組合。差�
 
 執行期組裝（`ObjectMeshes.TryBuild`）：每次 forge 交付後跑 `-executeMethod Cosmimera.Bootstrap.Demo.ObjectKitTableBuilder.Build`（或選單 COSMIMERA/Build Object Kit Table），重建 `Art/Objects/ObjectKitTable.asset` 並開啟 FBX 的 Read/Write。規則：幾何取**形制時代**的部件（遊戲機要看得出是遊戲機）；仿製時，材質依 forge 的角色表（body／fit／grip／accent／metal）換成外觀時代的工藝，發光材質不換。顏色烘進頂點色：塗裝與布取調色地區的主色、釉取紋樣地區的強調色，木、皮、陶只偏向地區色；COLOR_0 的凹處壓暗、凸邊依新舊磨亮，毀損遮罩超過 `1 − Damage` 處變暗（金屬改生鏽）。發光部件另成子網格，亮度 = `Glow`。所有器物共用兩個材質（本體、發光），由 SRP batcher 合批；目前不用 `Roundness` 與 `Ornament`（等 forge 依它們選底型）。缺口與斷件的「毀損版」底型尚未交付，見 ADR-0016〈後果〉。
 
+<a id="四星球形體"></a>**四星球形體**：海洋、疾風、日耀、鋼鐵四顆星球的器物不共用前六個地區的形體，全部 105 個功能 × 8 時代各有自己的部件（語彙見 [planet-world.md#四星球時代造型](planet-world.md#四星球時代造型)），交付為 `<功能>_<時代>_<地區>.fbx`（地區 `Ocean`／`Gale`／`Radiant`／`Metropolis`），部件槽、變體數與三角形預算同共用版。**幾何的地區＝形制地區**：取聚落混合抽出的部件地區（`ArchMix` 的部件面向）；是四星球之一且該功能已交付其地區形體就用它，否則用共用形體。分批交付（先導 9 個功能 → 家具／燈具／柄具／容器 → 文件／軟件／工坊機械／3C → 其餘），未交付的功能照舊用共用形體。
+
 ### <a id="部件槽"></a>部件槽
 | 家族 | 部件槽 | 例 |
 |---|---|---|
