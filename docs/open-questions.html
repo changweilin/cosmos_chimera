@@ -116,6 +116,13 @@
   <p><span class="label">影響項目</span>forge <code>tools/object-kit</code>、<code>ObjectKitTable</code>、<code>ObjectLooks</code>、<code>GearLooks</code></p>
   <p><span class="label">暫定</span>只換配色、紋樣與飾件（不新增 forge 部件）</p>
 </article>
+<article id="Q-V18">
+  <header><a class="id" href="#Q-V18">Q-V18</a><span class="tag">十星球・Q-A34～Q-A37</span></header>
+  <p><span class="label">問題</span>四星球各時代的建築與服裝（照 planet-world.md#四星球時代造型 實作）可以定稿嗎？建築圖每張三列：左到右依序 帳篷／原始／農耕…；服裝每星球 7 個時代 × 2 人。</p>
+  <p><span class="label">影響項目</span>ArchitectureMeshes.PlanetEra 與配色、NpcMeshes 帽子／招牌配件／剪裁／布色</p>
+  <p><span class="label">暫定</span>維持現狀</p>
+  <div class="shots"><a href="../Logs/sheets/arch-era-Ocean.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Ocean.png" alt="arch-era-Ocean.png"><span>arch-era-Ocean.png</span></a><a href="../Logs/sheets/arch-era-Gale.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Gale.png" alt="arch-era-Gale.png"><span>arch-era-Gale.png</span></a><a href="../Logs/sheets/arch-era-Radiant.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Radiant.png" alt="arch-era-Radiant.png"><span>arch-era-Radiant.png</span></a><a href="../Logs/sheets/arch-era-Metropolis.png" target="_blank"><img loading="lazy" src="../Logs/sheets/arch-era-Metropolis.png" alt="arch-era-Metropolis.png"><span>arch-era-Metropolis.png</span></a><a href="../Logs/npc-planet-eras-Ocean.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Ocean.png" alt="npc-planet-eras-Ocean.png"><span>npc-planet-eras-Ocean.png</span></a><a href="../Logs/npc-planet-eras-Gale.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Gale.png" alt="npc-planet-eras-Gale.png"><span>npc-planet-eras-Gale.png</span></a><a href="../Logs/npc-planet-eras-Radiant.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Radiant.png" alt="npc-planet-eras-Radiant.png"><span>npc-planet-eras-Radiant.png</span></a><a href="../Logs/npc-planet-eras-Metropolis.png" target="_blank"><img loading="lazy" src="../Logs/npc-planet-eras-Metropolis.png" alt="npc-planet-eras-Metropolis.png"><span>npc-planet-eras-Metropolis.png</span></a></div>
+</article>
 <article id="Q-V8">
   <header><a class="id" href="#Q-V8">Q-V8</a><span class="tag">P3-11・十星球</span></header>
   <p><span class="label">問題</span>四星球建築傳統（海洋高腳屋、疾風夯土、日耀屋頂亭、鋼鐵玻璃直鰭）截圖可以定稿嗎？</p>
@@ -202,6 +209,7 @@ const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit})
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
   'Q-A38':[R('depth','器物做法',['只換配色、紋樣與飾件','加飾件＋代表性器物新增 forge 形體（每星球約 10 種）','全部 105 個功能都做四星球形體'])],
+  'Q-V18':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['海洋星建築','疾風星建築','日耀星建築','鋼鐵星建築','海洋星服裝','疾風星服裝','日耀星服裝','鋼鐵星服裝'])],
   'Q-V8':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['高腳屋樁柱／前梯','角形屋脊太高或擋攝影機','疾風樑頭與尖柱太密','日耀屋頂亭遠處看不出','鋼鐵玻璃直鰭太素'])],
   'Q-V9':[R('v','整體',['可以定稿','要改（勾下面）']),C('fix','要改的點',['石牆太高或太平','城門塔比例','木柵／籬笆在遊戲距離看不清','原始／農耕工廠看不出是工廠','各時代工廠辨識度不足','廢墟城牆太碎'])],
   'Q-V10':[R('size','容器大小',['維持','放大 1.5×','放大 2×']),R('lamp','路燈每 14 m',['維持','改稀（20 m）','改密（10 m）']),C('fix','其他要改',['門口擺設太滿','工坊機械擋路','攤位太小'])],
