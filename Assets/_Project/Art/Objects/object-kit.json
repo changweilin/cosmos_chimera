@@ -9094,6 +9094,1424 @@
     }
    },
    "family": "Hafted",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Agrarian_Gale.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 5,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Ancient_Gale.fbx",
+      "max_assembled": 289,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Future_Gale.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "butt": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 5,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Industrial_Gale.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 4,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Mercantile_Gale.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Primal_Gale.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 4,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Steampunk_Gale.fbx",
+      "max_assembled": 320,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "joint": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Wasteland_Gale.fbx",
+      "max_assembled": 240,
+      "tris": {
+       "butt": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "joint": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Agrarian_Metropolis.fbx",
+      "max_assembled": 180,
+      "tris": {
+       "butt": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "haft": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Ancient_Metropolis.fbx",
+      "max_assembled": 253,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Future_Metropolis.fbx",
+      "max_assembled": 313,
+      "tris": {
+       "butt": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "haft": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Industrial_Metropolis.fbx",
+      "max_assembled": 132,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        12,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Mercantile_Metropolis.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Primal_Metropolis.fbx",
+      "max_assembled": 192,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "head": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Steampunk_Metropolis.fbx",
+      "max_assembled": 228,
+      "tris": {
+       "butt": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "haft": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Wasteland_Metropolis.fbx",
+      "max_assembled": 308,
+      "tris": {
+       "butt": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "haft": [
+        24,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Agrarian_Ocean.fbx",
+      "max_assembled": 251,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        131,
+        131,
+        131,
+        131,
+        131,
+        131
+       ],
+       "joint": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Ancient_Ocean.fbx",
+      "max_assembled": 197,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Future_Ocean.fbx",
+      "max_assembled": 241,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        116,
+        116,
+        116,
+        116,
+        116,
+        116
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Industrial_Ocean.fbx",
+      "max_assembled": 251,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        131,
+        131,
+        131,
+        131,
+        131,
+        131
+       ],
+       "joint": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Mercantile_Ocean.fbx",
+      "max_assembled": 251,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        131,
+        131,
+        131,
+        131,
+        131,
+        131
+       ],
+       "joint": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Primal_Ocean.fbx",
+      "max_assembled": 251,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        131,
+        131,
+        131,
+        131,
+        131,
+        131
+       ],
+       "joint": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Steampunk_Ocean.fbx",
+      "max_assembled": 343,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        131,
+        131,
+        131,
+        131,
+        131,
+        131
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Wasteland_Ocean.fbx",
+      "max_assembled": 283,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        131,
+        131,
+        131,
+        131,
+        131,
+        131
+       ],
+       "joint": [
+        68,
+        68,
+        68,
+        68,
+        68,
+        68
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Brush/Brush_Agrarian_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+       ],
+       "joint": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Ancient_Radiant.fbx",
+      "max_assembled": 245,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Future_Radiant.fbx",
+      "max_assembled": 289,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+       ],
+       "joint": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Brush/Brush_Industrial_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+       ],
+       "joint": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Brush/Brush_Mercantile_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+       ],
+       "joint": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Brush/Brush_Primal_Radiant.fbx",
+      "max_assembled": 293,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+       ],
+       "joint": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Steampunk_Radiant.fbx",
+      "max_assembled": 385,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+       ],
+       "joint": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Brush/Brush_Wasteland_Radiant.fbx",
+      "max_assembled": 325,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "head": [
+        125,
+        125,
+        125,
+        125,
+        125,
+        125
+       ],
+       "joint": [
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "head",
@@ -20626,6 +22044,1424 @@
     }
    },
    "family": "Hafted",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Agrarian_Gale.fbx",
+      "max_assembled": 322,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Ancient_Gale.fbx",
+      "max_assembled": 358,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Future_Gale.fbx",
+      "max_assembled": 362,
+      "tris": {
+       "butt": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Industrial_Gale.fbx",
+      "max_assembled": 322,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Mercantile_Gale.fbx",
+      "max_assembled": 322,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Primal_Gale.fbx",
+      "max_assembled": 280,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "joint": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Steampunk_Gale.fbx",
+      "max_assembled": 414,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Wasteland_Gale.fbx",
+      "max_assembled": 350,
+      "tris": {
+       "butt": [
+        64,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        78,
+        78,
+        78,
+        78,
+        78,
+        78
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Agrarian_Metropolis.fbx",
+      "max_assembled": 154,
+      "tris": {
+       "butt": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "joint": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Ancient_Metropolis.fbx",
+      "max_assembled": 210,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "joint": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Future_Metropolis.fbx",
+      "max_assembled": 342,
+      "tris": {
+       "butt": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "haft": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "head": [
+        142,
+        142,
+        142,
+        142,
+        142,
+        142
+       ],
+       "joint": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 5,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Industrial_Metropolis.fbx",
+      "max_assembled": 198,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        74,
+        74,
+        74,
+        74,
+        74,
+        74
+       ],
+       "joint": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Mercantile_Metropolis.fbx",
+      "max_assembled": 186,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "joint": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Primal_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Steampunk_Metropolis.fbx",
+      "max_assembled": 302,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        66,
+        66,
+        66,
+        66,
+        66,
+        66
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Wasteland_Metropolis.fbx",
+      "max_assembled": 210,
+      "tris": {
+       "butt": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
+       ],
+       "joint": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Agrarian_Ocean.fbx",
+      "max_assembled": 314,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Ancient_Ocean.fbx",
+      "max_assembled": 350,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Future_Ocean.fbx",
+      "max_assembled": 410,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Industrial_Ocean.fbx",
+      "max_assembled": 314,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Mercantile_Ocean.fbx",
+      "max_assembled": 314,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Primal_Ocean.fbx",
+      "max_assembled": 384,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Steampunk_Ocean.fbx",
+      "max_assembled": 406,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Wasteland_Ocean.fbx",
+      "max_assembled": 346,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+       ],
+       "joint": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Agrarian_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Ancient_Radiant.fbx",
+      "max_assembled": 412,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        156,
+        156,
+        156,
+        156,
+        156,
+        156
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Future_Radiant.fbx",
+      "max_assembled": 456,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Industrial_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Mercantile_Radiant.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Primal_Radiant.fbx",
+      "max_assembled": 256,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Steampunk_Radiant.fbx",
+      "max_assembled": 468,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        212,
+        212,
+        212,
+        212,
+        212,
+        212
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/FishingRod/FishingRod_Wasteland_Radiant.fbx",
+      "max_assembled": 408,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ],
+       "joint": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "head",
@@ -20990,6 +23826,1424 @@
     }
    },
    "family": "Hafted",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Agrarian_Gale.fbx",
+      "max_assembled": 312,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Ancient_Gale.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        146,
+        146,
+        146,
+        146,
+        146,
+        146
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Future_Gale.fbx",
+      "max_assembled": 372,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        146,
+        146,
+        146,
+        146,
+        146,
+        146
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Industrial_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Mercantile_Gale.fbx",
+      "max_assembled": 312,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Primal_Gale.fbx",
+      "max_assembled": 312,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        166,
+        166,
+        166,
+        166,
+        166,
+        166
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Steampunk_Gale.fbx",
+      "max_assembled": 428,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Wasteland_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        186,
+        186,
+        186,
+        186,
+        186,
+        186
+       ],
+       "head": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Agrarian_Metropolis.fbx",
+      "max_assembled": 327,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+       ],
+       "joint": [
+        64,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Ancient_Metropolis.fbx",
+      "max_assembled": 297,
+      "tris": {
+       "butt": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "haft": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "head": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+       ],
+       "joint": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Flute/Flute_Future_Metropolis.fbx",
+      "max_assembled": 428,
+      "tris": {
+       "butt": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "haft": [
+        188,
+        188,
+        188,
+        188,
+        188,
+        188
+       ],
+       "head": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Industrial_Metropolis.fbx",
+      "max_assembled": 328,
+      "tris": {
+       "butt": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "haft": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "head": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Mercantile_Metropolis.fbx",
+      "max_assembled": 327,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Primal_Metropolis.fbx",
+      "max_assembled": 299,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "head": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Steampunk_Metropolis.fbx",
+      "max_assembled": 405,
+      "tris": {
+       "butt": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "haft": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "head": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+       ],
+       "joint": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Wasteland_Metropolis.fbx",
+      "max_assembled": 313,
+      "tris": {
+       "butt": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "haft": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "head": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Agrarian_Ocean.fbx",
+      "max_assembled": 414,
+      "tris": {
+       "butt": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+       ],
+       "haft": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Ancient_Ocean.fbx",
+      "max_assembled": 410,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        132,
+        132,
+        132,
+        132,
+        132,
+        132
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Future_Ocean.fbx",
+      "max_assembled": 454,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        152,
+        152,
+        152,
+        152,
+        152,
+        152
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        176,
+        176,
+        176,
+        176,
+        176,
+        176
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Industrial_Ocean.fbx",
+      "max_assembled": 394,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Mercantile_Ocean.fbx",
+      "max_assembled": 414,
+      "tris": {
+       "butt": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+       ],
+       "haft": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Primal_Ocean.fbx",
+      "max_assembled": 414,
+      "tris": {
+       "butt": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+       ],
+       "haft": [
+        172,
+        172,
+        172,
+        172,
+        172,
+        172
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Steampunk_Ocean.fbx",
+      "max_assembled": 486,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Wasteland_Ocean.fbx",
+      "max_assembled": 394,
+      "tris": {
+       "butt": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "haft": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Agrarian_Radiant.fbx",
+      "max_assembled": 457,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Ancient_Radiant.fbx",
+      "max_assembled": 453,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        164,
+        164,
+        164,
+        164,
+        164,
+        164
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Future_Radiant.fbx",
+      "max_assembled": 497,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        208,
+        208,
+        208,
+        208,
+        208,
+        208
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Industrial_Radiant.fbx",
+      "max_assembled": 405,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Mercantile_Radiant.fbx",
+      "max_assembled": 457,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Primal_Radiant.fbx",
+      "max_assembled": 457,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Steampunk_Radiant.fbx",
+      "max_assembled": 497,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Flute/Flute_Wasteland_Radiant.fbx",
+      "max_assembled": 405,
+      "tris": {
+       "butt": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+       ],
+       "haft": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "head": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+       ],
+       "joint": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "head",
@@ -30081,6 +34335,1424 @@
     }
    },
    "family": "Hafted",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Agrarian_Gale.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "joint": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Ancient_Gale.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Horn/Horn_Future_Gale.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Industrial_Gale.fbx",
+      "max_assembled": 304,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "joint": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Mercantile_Gale.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "joint": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Primal_Gale.fbx",
+      "max_assembled": 232,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "joint": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Steampunk_Gale.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "joint": [
+        178,
+        178,
+        178,
+        178,
+        178,
+        178
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Wasteland_Gale.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "joint": [
+        118,
+        118,
+        118,
+        118,
+        118,
+        118
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Agrarian_Metropolis.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Ancient_Metropolis.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "head": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Future_Metropolis.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "head": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Industrial_Metropolis.fbx",
+      "max_assembled": 224,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Mercantile_Metropolis.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Primal_Metropolis.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Steampunk_Metropolis.fbx",
+      "max_assembled": 236,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        92,
+        92,
+        92,
+        92,
+        92,
+        92
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Wasteland_Metropolis.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Agrarian_Ocean.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ],
+       "head": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "joint": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 5
+      },
+      "file": "Hafted/Horn/Horn_Ancient_Ocean.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Future_Ocean.fbx",
+      "max_assembled": 212,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        104,
+        104,
+        104
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Industrial_Ocean.fbx",
+      "max_assembled": 268,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "joint": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Mercantile_Ocean.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ],
+       "head": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "joint": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Primal_Ocean.fbx",
+      "max_assembled": 188,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+       ],
+       "head": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+       ],
+       "joint": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Steampunk_Ocean.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "joint": [
+        146,
+        146,
+        146,
+        146,
+        146,
+        146
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Wasteland_Ocean.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "joint": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Agrarian_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Ancient_Radiant.fbx",
+      "max_assembled": 312,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Future_Radiant.fbx",
+      "max_assembled": 312,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "joint": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Industrial_Radiant.fbx",
+      "max_assembled": 360,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Mercantile_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Primal_Radiant.fbx",
+      "max_assembled": 336,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Steampunk_Radiant.fbx",
+      "max_assembled": 452,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        162,
+        162,
+        162,
+        162,
+        162,
+        162
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Horn/Horn_Wasteland_Radiant.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "butt": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+       ],
+       "haft": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        102,
+        102,
+        102,
+        102,
+        102,
+        102
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "head",
@@ -55117,6 +60789,1424 @@
     }
    },
    "family": "Hafted",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Agrarian_Gale.fbx",
+      "max_assembled": 186,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Ancient_Gale.fbx",
+      "max_assembled": 160,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Future_Gale.fbx",
+      "max_assembled": 160,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Industrial_Gale.fbx",
+      "max_assembled": 220,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Mercantile_Gale.fbx",
+      "max_assembled": 172,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Primal_Gale.fbx",
+      "max_assembled": 186,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        72,
+        72,
+        72,
+        72,
+        72,
+        72
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Steampunk_Gale.fbx",
+      "max_assembled": 312,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Wasteland_Gale.fbx",
+      "max_assembled": 196,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "head": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Agrarian_Metropolis.fbx",
+      "max_assembled": 134,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 2,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Ancient_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "head": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 5,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Future_Metropolis.fbx",
+      "max_assembled": 204,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+       ],
+       "head": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Industrial_Metropolis.fbx",
+      "max_assembled": 156,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 5,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Mercantile_Metropolis.fbx",
+      "max_assembled": 120,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Primal_Metropolis.fbx",
+      "max_assembled": 134,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Steampunk_Metropolis.fbx",
+      "max_assembled": 248,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Wasteland_Metropolis.fbx",
+      "max_assembled": 132,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Agrarian_Ocean.fbx",
+      "max_assembled": 182,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Ancient_Ocean.fbx",
+      "max_assembled": 168,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Future_Ocean.fbx",
+      "max_assembled": 168,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Industrial_Ocean.fbx",
+      "max_assembled": 300,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Mercantile_Ocean.fbx",
+      "max_assembled": 168,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Primal_Ocean.fbx",
+      "max_assembled": 182,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Steampunk_Ocean.fbx",
+      "max_assembled": 392,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        284,
+        284,
+        284,
+        284,
+        284,
+        284
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Wasteland_Ocean.fbx",
+      "max_assembled": 276,
+      "tris": {
+       "butt": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "haft": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "head": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Agrarian_Radiant.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Ancient_Radiant.fbx",
+      "max_assembled": 170,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Future_Radiant.fbx",
+      "max_assembled": 170,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        76,
+        76,
+        76,
+        76,
+        76,
+        76
+       ],
+       "joint": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Industrial_Radiant.fbx",
+      "max_assembled": 166,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Mercantile_Radiant.fbx",
+      "max_assembled": 230,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Primal_Radiant.fbx",
+      "max_assembled": 244,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "head": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "joint": [
+        62,
+        62,
+        62,
+        62,
+        62,
+        62
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Steampunk_Radiant.fbx",
+      "max_assembled": 258,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/Spindle/Spindle_Wasteland_Radiant.fbx",
+      "max_assembled": 142,
+      "tris": {
+       "butt": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+       ],
+       "haft": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "head",
@@ -62357,6 +69447,1424 @@
     }
    },
    "family": "Hafted",
+   "regions": {
+    "Gale": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Agrarian_Gale.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        116,
+        116,
+        104,
+        104,
+        104,
+        116
+       ],
+       "joint": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Ancient_Gale.fbx",
+      "max_assembled": 376,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        152,
+        152,
+        140,
+        152,
+        140,
+        140
+       ],
+       "joint": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Future_Gale.fbx",
+      "max_assembled": 380,
+      "tris": {
+       "butt": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        196,
+        184,
+        196,
+        184,
+        196,
+        196
+       ],
+       "joint": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Industrial_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        116,
+        116,
+        104,
+        116,
+        104,
+        116
+       ],
+       "joint": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Mercantile_Gale.fbx",
+      "max_assembled": 340,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        116,
+        116,
+        104,
+        104,
+        116,
+        104
+       ],
+       "joint": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Primal_Gale.fbx",
+      "max_assembled": 316,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        104,
+        104,
+        104,
+        116,
+        104,
+        116
+       ],
+       "joint": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Steampunk_Gale.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "butt": [
+        84,
+        84,
+        84,
+        84,
+        84,
+        84
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        208,
+        196,
+        196,
+        208,
+        196,
+        208
+       ],
+       "joint": [
+        20,
+        44,
+        44,
+        44,
+        44,
+        44
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Wasteland_Gale.fbx",
+      "max_assembled": 344,
+      "tris": {
+       "butt": [
+        64,
+        128,
+        128,
+        128,
+        128,
+        128
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        148,
+        136,
+        136,
+        136,
+        136,
+        148
+       ],
+       "joint": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ]
+      }
+     }
+    },
+    "Metropolis": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Agrarian_Metropolis.fbx",
+      "max_assembled": 260,
+      "tris": {
+       "butt": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        64,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Ancient_Metropolis.fbx",
+      "max_assembled": 264,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Future_Metropolis.fbx",
+      "max_assembled": 416,
+      "tris": {
+       "butt": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+       ],
+       "haft": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+       ],
+       "head": [
+        144,
+        144,
+        144,
+        144,
+        144,
+        144
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Industrial_Metropolis.fbx",
+      "max_assembled": 248,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        52,
+        52,
+        52,
+        52,
+        52,
+        52
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Mercantile_Metropolis.fbx",
+      "max_assembled": 292,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Primal_Metropolis.fbx",
+      "max_assembled": 216,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "head": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "joint": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Steampunk_Metropolis.fbx",
+      "max_assembled": 368,
+      "tris": {
+       "butt": [
+        28,
+        60,
+        60,
+        60,
+        60,
+        60
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        148,
+        148,
+        148,
+        148,
+        148,
+        148
+       ],
+       "joint": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Wasteland_Metropolis.fbx",
+      "max_assembled": 324,
+      "tris": {
+       "butt": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+       ],
+       "haft": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+       ],
+       "head": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "joint": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+       ]
+      }
+     }
+    },
+    "Ocean": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Agrarian_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Ancient_Ocean.fbx",
+      "max_assembled": 432,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Future_Ocean.fbx",
+      "max_assembled": 512,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+       ],
+       "head": [
+        268,
+        268,
+        268,
+        268,
+        268,
+        268
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Industrial_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Mercantile_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Primal_Ocean.fbx",
+      "max_assembled": 396,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        168,
+        168,
+        168,
+        168,
+        168,
+        168
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Steampunk_Ocean.fbx",
+      "max_assembled": 488,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Wasteland_Ocean.fbx",
+      "max_assembled": 428,
+      "tris": {
+       "butt": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+       ],
+       "haft": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ],
+       "head": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "joint": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+       ]
+      }
+     }
+    },
+    "Radiant": {
+     "Agrarian": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Agrarian_Radiant.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Ancient": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Ancient_Radiant.fbx",
+      "max_assembled": 438,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        220,
+        220,
+        220,
+        220,
+        220,
+        220
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Future": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Future_Radiant.fbx",
+      "max_assembled": 482,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        264,
+        264,
+        264,
+        264,
+        264,
+        264
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Industrial": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Industrial_Radiant.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Mercantile": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Mercantile_Radiant.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Primal": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Primal_Radiant.fbx",
+      "max_assembled": 402,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        184,
+        184,
+        184,
+        184,
+        184,
+        184
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Steampunk": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Steampunk_Radiant.fbx",
+      "max_assembled": 494,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        276,
+        276,
+        276,
+        276,
+        276,
+        276
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     },
+     "Wasteland": {
+      "distinct": {
+       "butt": 6,
+       "haft": 6,
+       "head": 6,
+       "joint": 6
+      },
+      "file": "Hafted/WalkingStaff/WalkingStaff_Wasteland_Radiant.fbx",
+      "max_assembled": 434,
+      "tris": {
+       "butt": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+       ],
+       "haft": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98
+       ],
+       "head": [
+        216,
+        216,
+        216,
+        216,
+        216,
+        216
+       ],
+       "joint": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+       ]
+      }
+     }
+    }
+   },
    "size": "carried",
    "slots": [
     "head",
