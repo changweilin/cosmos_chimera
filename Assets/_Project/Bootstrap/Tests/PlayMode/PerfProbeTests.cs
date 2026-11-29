@@ -153,6 +153,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             AppendMaterials(report);
             AppendVisible(report);
+            AppendTerrain(report);
             AppendLargest<Mesh>(report, "meshes");
             AppendLargest<Texture>(report, "textures");
             AppendLargest<AudioClip>(report, "audio clips");
@@ -179,6 +180,41 @@ namespace Cosmimera.Bootstrap.Tests
             target.Release();
             Object.Destroy(target);
             Object.Destroy(session.gameObject);
+        }
+
+        // Terrain leaves are unnamed meshes under PlanetTerrain; pooled (inactive) leaves keep their last geometry, so the
+        // split tells whether the "(unnamed)" mesh group is the shown surface or idle pool.
+        private static void AppendTerrain(StringBuilder report)
+        {
+            foreach (Cosmimera.Planet.PlanetTerrain terrain in Object.FindObjectsByType<Cosmimera.Planet.PlanetTerrain>(FindObjectsSortMode.None))
+            {
+                int shown = 0, pooled = 0, colliders = 0;
+                long shownBytes = 0, pooledBytes = 0, vertices = 0, indices = 0;
+                foreach (MeshFilter f in terrain.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    Mesh m = f.sharedMesh;
+                    if (m == null) continue;
+                    long size = Profiler.GetRuntimeMemorySizeLong(m);
+                    if (f.gameObject.activeSelf)
+                    {
+                        shown++;
+                        shownBytes += size;
+                        vertices += m.vertexCount;
+                        for (int sub = 0; sub < m.subMeshCount; sub++) indices += m.GetIndexCount(sub);
+                    }
+                    else
+                    {
+                        pooled++;
+                        pooledBytes += size;
+                    }
+
+                    var c = f.GetComponent<MeshCollider>();
+                    if (c != null && c.enabled && c.sharedMesh != null) colliders++;
+                }
+
+                int stride = shown > 0 ? terrain.GetComponentInChildren<MeshFilter>().sharedMesh.GetVertexBufferStride(0) : 0;
+                report.AppendLine($"-- terrain leaves: shown {shown} ({shownBytes / 1e6:F1} MB, {vertices / System.Math.Max(1, shown)} verts / {indices / System.Math.Max(1, shown)} indices each, stride {stride} B), pooled {pooled} ({pooledBytes / 1e6:F1} MB), colliders {colliders}");
+            }
         }
 
         // Materials in use by renderers and how many are exact copies of another (same shader, keywords, queue and every
