@@ -10,9 +10,9 @@ namespace Cosmimera.WorldGen.Tests
 {
     public sealed class SettlementPlannerTests
     {
-        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v8: walls,
-        // factories, a gate for every ring no road reaches). Same as v7: no ring on this seed lacked a road.
-        private const ulong SnapshotSeed12345V9 = 3019713202001672180UL;
+        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v10: walls,
+        // factories clear of every road, gates widened to their road + 3 m, a gate for every ring no road reaches).
+        private const ulong SnapshotSeed12345V10 = 14162336141231817786UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -550,6 +550,21 @@ namespace Cosmimera.WorldGen.Tests
             return RunPlanner.Generate(planet, seed, _type, CreatureStage.Adult, _pool, _vocab, null);
         }
 
+        // Synthetic coast (a southern sea with a wavy shore) and rolling ground of ±5 % R, so walls, gates and factories
+        // are also exercised where lots relocate, roads bend round slopes and rings reach the water.
+        private static bool TerrainLand(float3 d) => d.y > -0.35f + 0.08f * math.sin(9f * d.x);
+
+        private static System.Func<float3, float> TerrainGround(float radius) =>
+            d => 0.05f * radius * math.sin(6f * d.x + 1f) * math.cos(5f * d.z) + 0.01f * radius * math.sin(23f * d.y);
+
+        private RunLayout BigLayout(ulong seed, bool terrain, out PlanetConfig planet)
+        {
+            planet = new PlanetConfig(1280f, float3.zero);
+            System.Func<float3, bool> isLand = terrain ? TerrainLand : (System.Func<float3, bool>)null;
+            RunPlan plan = RunPlanner.Generate(planet, seed, _type, CreatureStage.Adult, _pool, _vocab, isLand);
+            return SettlementPlanner.Generate(planet, plan, isLand, terrain ? TerrainGround(planet.Radius) : null);
+        }
+
         private static float SegmentDistanceM(float3 p, float3 a, float3 b, float radius)
         {
             float3 ab = b - a;
@@ -601,13 +616,13 @@ namespace Cosmimera.WorldGen.Tests
             }
         }
 
-        [Test]
-        public void Every_road_leaves_a_walled_settlement_through_a_gate()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Every_road_leaves_a_walled_settlement_through_a_gate(bool terrain)
         {
             for (ulong seed = 0; seed < 6; seed++)
             {
-                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
-                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                RunLayout layout = BigLayout(seed, terrain, out PlanetConfig planet);
                 Assert.That(layout.Gates.Count, Is.GreaterThan(0), $"seed {seed}");
                 foreach (RunGate g in layout.Gates)
                 {
@@ -724,6 +739,75 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(ruinFactories, Is.InRange(ruins / 8, ruins / 2), "about 30 % of ruins");
         }
 
+        // REQ: RunGate.WidthM Post; review P3-14-O2 (a road grazing the ring from outside opened a 1.99 m gap, terrain seed 5).
+        [Test]
+        public void A_gate_is_at_least_as_wide_as_its_road_plus_margins()
+        {
+            int gates = 0;
+            foreach (bool terrain in new[] { false, true })
+            {
+                for (ulong seed = 0; seed < 12; seed++)
+                {
+                    RunLayout layout = BigLayout(seed, terrain, out PlanetConfig planet);
+                    foreach (RunGate g in layout.Gates)
+                    {
+                        gates++;
+                        foreach (RunRoad road in layout.Roads)
+                        {
+                            foreach (float3 p in road.Points)
+                            {
+                                if (math.distance(p, g.Direction) * planet.Radius > road.WidthM * 0.5f + SettlementPlanner.GateMarginM) continue;
+                                Assert.That(g.WidthM, Is.GreaterThanOrEqualTo(road.WidthM + 2f * SettlementPlanner.GateMarginM - 0.01f),
+                                    $"terrain {terrain} seed {seed}: gate of #{g.Settlement} for a {road.WidthM} m road");
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            Assert.That(gates, Is.GreaterThan(50));
+        }
+
+        // REQ: settlement-structures.md#工廠; review P3-14-O1 (the lot search only kept off its own road axis).
+        [Test]
+        public void Factories_keep_off_every_road()
+        {
+            int factories = 0;
+            foreach (bool terrain in new[] { false, true })
+            {
+                for (ulong seed = 0; seed < 40; seed++)
+                {
+                    RunLayout layout = BigLayout(seed, terrain, out PlanetConfig planet);
+                    foreach (RunBuilding b in layout.Buildings)
+                    {
+                        if (b.Kind != BuildingKind.Factory) continue;
+                        factories++;
+                        float3 up = math.normalize(b.Direction);
+                        float3 fwd = math.normalize(b.Facing - up * math.dot(b.Facing, up));
+                        float3 across = math.normalize(math.cross(up, fwd));
+                        foreach (RunRoad road in layout.Roads)
+                        {
+                            for (int i = 0; i + 1 < road.Points.Count; i++)
+                            {
+                                if (math.distance(road.Points[i], up) * planet.Radius > 40f) continue;
+                                int steps = math.max(1, (int)math.ceil(math.distance(road.Points[i], road.Points[i + 1]) * planet.Radius * 2f));
+                                for (int k = 0; k <= steps; k++)
+                                {
+                                    float3 rel = (math.normalize(math.lerp(road.Points[i], road.Points[i + 1], k / (float)steps)) - up) * planet.Radius;
+                                    bool inside = math.abs(math.dot(rel, across)) < b.WidthM * 0.5f + road.WidthM * 0.5f &&
+                                                  math.abs(math.dot(rel, fwd)) < b.DepthM * 0.5f + road.WidthM * 0.5f;
+                                    Assert.That(inside, Is.False, $"terrain {terrain} seed {seed}: factory of #{b.Settlement} on a {road.Class} road");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Assert.That(factories, Is.GreaterThan(100));
+        }
+
         [Test]
         public void Walls_and_factories_repeat_for_the_same_seed()
         {
@@ -742,13 +826,13 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         // REQ: settlement-structures.md#城牆 (Q-W63) — seed 3's city-state #0 is reached by no road and was sealed in v7.
-        [Test]
-        public void Every_walled_settlement_but_a_ruin_has_a_gate()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Every_walled_settlement_but_a_ruin_has_a_gate(bool terrain)
         {
             for (ulong seed = 0; seed < 12; seed++)
             {
-                RunPlan plan = BigPlan(seed, out PlanetConfig planet);
-                RunLayout layout = SettlementPlanner.Generate(planet, plan, null);
+                RunLayout layout = BigLayout(seed, terrain, out PlanetConfig planet);
                 var walled = new HashSet<int>();
                 var gated = new HashSet<int>();
                 foreach (RunWall w in layout.Walls)
@@ -848,9 +932,9 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(9), "bump the pin with the version");
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(10), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V9), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V10), "actual " + h);
         }
     }
 }

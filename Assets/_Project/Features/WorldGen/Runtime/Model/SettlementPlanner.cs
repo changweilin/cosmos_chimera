@@ -22,7 +22,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 9;
+        public const int GeneratorVersion = 10;
 
         /// <summary>Maximum allowed terrain grade (rise/run = 8%) for settlements and building footprints.</summary>
         /// <remarks>Pre: none. Post: constant 0.08f. Side effects: none.</remarks>
@@ -86,7 +86,7 @@ namespace Cosmimera.WorldGen
         ///       LandingDirection, one Village per route region strictly between landing and boss, one Lair of 6
         ///       pillars around the boss spawn, and Ruins on about half the off-route regions. Every building satisfies
         ///       isLand; buildings of one settlement do not overlap. A City or CityState town holds one Factory and 30 %
-        ///       of Ruins one, where a dry (and flat) 20 × 14 m lot exists within 80 m of the centre. Every land
+        ///       of Ruins one, where a dry (and flat) 20 × 14 m lot clear of every road exists within 80 m of the centre. Every land
         ///       CityState, Town, Village and Ruins with buildings is ringed by Walls with a Gate at every road crossing
         ///       (settlement-structures.md#城牆). Same inputs → same layout.
         /// Side effects: allocates; calls isLand.
@@ -164,10 +164,12 @@ namespace Cosmimera.WorldGen
             float3 toNext = Tangent(landing, nextFromLanding);
             SettlementKind townKind = PickTownKind(SizeForRadius(radius), ref rng);
             int townLots = TownLotCount(townKind, ref rng);
+            // Factories are sited once every road exists (loops come last), so none lands on a road; see PlaceFactories.
+            var factorySites = new List<FactorySite>();
             AddLotsWithDomain(settlements, buildings, plan.LandingRegion, townKind, SettlementDomain.Land, 0f,
                 landing, toNext, MainWidthM, townLots, radius, isLand, groundAltitude,
                 LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng,
-                withFactory: townKind == SettlementKind.City || townKind == SettlementKind.CityState);
+                townKind == SettlementKind.City || townKind == SettlementKind.CityState ? factorySites : null);
 
             for (int i = 1; i + 1 < route.Count; i++)
             {
@@ -202,7 +204,7 @@ namespace Cosmimera.WorldGen
                 bool ruinedFactory = factoryRng.NextUInt(100) < RuinsFactoryPercent;
                 AddLotsWithDomain(settlements, buildings, r, SettlementKind.Ruins, SettlementDomain.Land, 0f,
                     site, Tangent(site, parentSite), TrailWidthM, count, radius, isLand, groundAltitude,
-                    LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng, ruinedFactory);
+                    LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng, ruinedFactory ? factorySites : null);
             }
 
             // REQ: docs/design/settlement-structures.md#交通工具 — loops for vehicles. Drawn last so the tree roads and
@@ -224,6 +226,7 @@ namespace Cosmimera.WorldGen
                 AddNonMainlandSettlements(settlements, buildings, plan, radius, isLand, groundAltitude);
             }
 
+            PlaceFactories(factorySites, settlements, buildings, roads, radius, isLand, groundAltitude);
             AddWalls(settlements, buildings, roads, radius, isLand, plan.Seed, plan.LandingDirection, out RunWall[] walls, out RunGate[] gates);
             return new RunLayout(roads.ToArray(), settlements.ToArray(), buildings.ToArray(), walls, gates);
         }
@@ -800,7 +803,7 @@ namespace Cosmimera.WorldGen
         private static bool AddLotsWithDomain(List<RunSettlement> settlements, List<RunBuilding> buildings, int region,
             SettlementKind kind, SettlementDomain domain, float altitudeM, float3 center, float3 roadAxis,
             float roadWidthM, int count, float radius, Func<float3, bool> isLand, Func<float3, float> groundAltitude,
-            LotSurfaceRule surfaceRule, bool allowEmpty, ref Pcg32 rng, bool withFactory = false)
+            LotSurfaceRule surfaceRule, bool allowEmpty, ref Pcg32 rng, List<FactorySite> factorySites = null)
         {
             int index = settlements.Count;
             int first = buildings.Count;
@@ -864,11 +867,6 @@ namespace Cosmimera.WorldGen
                 }
             }
 
-            if (withFactory)
-            {
-                PlaceFactory(buildings, index, first, center, roadAxis, normal, roadWidthM, radius, isLand, groundAltitude);
-            }
-
             int built = buildings.Count - first;
             if (!allowEmpty && built == 0)
             {
@@ -876,6 +874,7 @@ namespace Cosmimera.WorldGen
             }
 
             settlements.Add(new RunSettlement(index, region, kind, center, first, built, domain, altitudeM));
+            factorySites?.Add(new FactorySite(index, center, roadAxis, normal, roadWidthM));
             return true;
         }
 

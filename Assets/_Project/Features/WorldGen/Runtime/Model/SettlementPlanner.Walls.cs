@@ -72,21 +72,150 @@ namespace Cosmimera.WorldGen
             _ => 2f,
         };
 
-        private static void PlaceFactory(List<RunBuilding> buildings, int settlement, int first, float3 center,
-            float3 roadAxis, float3 normal, float roadWidthM, float radius, Func<float3, bool> isLand,
+        // Gap kept between a factory's footprint and the paved edge of any road (m), as the ordinary lots' setback.
+        private const float FactoryRoadClearM = 1.5f;
+
+        // A settlement that asked for a factory, with the road frame its lots were laid out along.
+        private readonly struct FactorySite
+        {
+            public FactorySite(int settlement, float3 center, float3 roadAxis, float3 normal, float roadWidthM)
+            {
+                Settlement = settlement;
+                Center = center;
+                RoadAxis = roadAxis;
+                Normal = normal;
+                RoadWidthM = roadWidthM;
+            }
+
+            public int Settlement { get; }
+            public float3 Center { get; }
+            public float3 RoadAxis { get; }
+            public float3 Normal { get; }
+            public float RoadWidthM { get; }
+        }
+
+        // Runs after every road (loops included) exists: the lot search only skips the settlement's own road axis, so a
+        // branch trail or loop through the outskirts must be tested explicitly. Each factory is spliced in at the end of
+        // its settlement's building range, keeping the list grouped by settlement in settlement order.
+        private static void PlaceFactories(List<FactorySite> sites, List<RunSettlement> settlements,
+            List<RunBuilding> buildings, List<RunRoad> roads, float radius, Func<float3, bool> isLand,
             Func<float3, float> groundAltitude)
         {
-            bool Valid(float3 p, float3 f) =>
-                IsDryFootprint(p, f, FactoryWidthM, FactoryDepthM, radius, isLand) &&
-                IsFlatFootprint(p, f, FactoryWidthM, FactoryDepthM, radius, groundAltitude, MaxSettlementSlope);
-
-            // The ring search is deterministic and draws nothing: no lot means no factory, never a shifted stream.
-            if (TryFindFlatLotNear(center, roadAxis, normal, roadWidthM, buildings, first, FactoryWidthM, FactoryDepthM,
-                    radius, FactorySearchM, Valid, out float3 pos, out float3 facing))
+            var placed = new Dictionary<int, RunBuilding>();
+            foreach (FactorySite site in sites)
             {
-                buildings.Add(new RunBuilding(settlement, BuildingKind.Factory, pos, facing, FactoryWidthM, FactoryDepthM,
-                    FactoryStoreys));
+                RunSettlement s = settlements[site.Settlement];
+                List<RunBuilding> own = buildings.GetRange(s.FirstBuilding, s.BuildingCount);
+                List<float4> paved = PavedSamplesNear(roads, site.Center, radius,
+                    FactorySearchM + 0.5f * math.sqrt(FactoryWidthM * FactoryWidthM + FactoryDepthM * FactoryDepthM));
+
+                bool Valid(float3 p, float3 f) =>
+                    IsDryFootprint(p, f, FactoryWidthM, FactoryDepthM, radius, isLand) &&
+                    !FootprintOnRoad(p, f, FactoryWidthM, FactoryDepthM, radius, paved) &&
+                    IsFlatFootprint(p, f, FactoryWidthM, FactoryDepthM, radius, groundAltitude, MaxSettlementSlope);
+
+                // The ring search is deterministic and draws nothing: no lot means no factory, never a shifted stream.
+                if (TryFindFlatLotNear(site.Center, site.RoadAxis, site.Normal, site.RoadWidthM, own, 0, FactoryWidthM,
+                        FactoryDepthM, radius, FactorySearchM, Valid, out float3 pos, out float3 facing))
+                {
+                    placed.Add(site.Settlement, new RunBuilding(site.Settlement, BuildingKind.Factory, pos, facing,
+                        FactoryWidthM, FactoryDepthM, FactoryStoreys));
+                }
             }
+
+            if (placed.Count == 0)
+            {
+                return;
+            }
+
+            var spliced = new List<RunBuilding>(buildings.Count + placed.Count);
+            int shift = 0;
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                RunSettlement s = settlements[i];
+                int end = s.FirstBuilding + s.BuildingCount;
+                for (int b = s.FirstBuilding; b < end; b++)
+                {
+                    spliced.Add(buildings[b]);
+                }
+
+                bool has = placed.TryGetValue(i, out RunBuilding factory);
+                if (has)
+                {
+                    spliced.Add(factory);
+                }
+
+                if (shift != 0 || has)
+                {
+                    settlements[i] = new RunSettlement(s.Index, s.Region, s.Kind, s.Center, s.FirstBuilding + shift,
+                        s.BuildingCount + (has ? 1 : 0), s.Domain, s.AltitudeM);
+                }
+
+                if (has)
+                {
+                    shift++;
+                }
+            }
+
+            if (spliced.Count != buildings.Count + placed.Count)
+            {
+                throw new InvalidOperationException("buildings must be grouped by settlement in settlement order");
+            }
+
+            buildings.Clear();
+            buildings.AddRange(spliced);
+        }
+
+        // Road centre points within reachM of centre, every metre or less, each with its half width in w.
+        private static List<float4> PavedSamplesNear(List<RunRoad> roads, float3 centre, float radius, float reachM)
+        {
+            var samples = new List<float4>();
+            foreach (RunRoad road in roads)
+            {
+                for (int i = 0; i + 1 < road.Points.Count; i++)
+                {
+                    float3 p0 = road.Points[i], p1 = road.Points[i + 1];
+                    // Road vertices are ≤ 8 m apart, so a piece with both ends this far out cannot reach the search area.
+                    if (math.min(ArcM(centre, p0, radius), ArcM(centre, p1, radius)) > reachM + road.WidthM + 8f)
+                    {
+                        continue;
+                    }
+
+                    int steps = math.max(1, (int)math.ceil(math.distance(p0, p1) * radius));
+                    for (int k = 0; k <= steps; k++)
+                    {
+                        samples.Add(new float4(math.normalize(math.lerp(p0, p1, k / (float)steps)), road.WidthM * 0.5f));
+                    }
+                }
+            }
+
+            return samples;
+        }
+
+        private static bool FootprintOnRoad(float3 pos, float3 facing, float widthM, float depthM, float radius,
+            List<float4> paved)
+        {
+            float3 up = math.normalize(pos);
+            float3 fwd = math.normalize(facing - up * math.dot(facing, up));
+            float3 across = math.normalize(math.cross(up, fwd));
+            float reachM = 0.5f * math.sqrt(widthM * widthM + depthM * depthM) + FactoryRoadClearM;
+            foreach (float4 s in paved)
+            {
+                float3 rel = (s.xyz - up) * radius;
+                float grow = s.w + FactoryRoadClearM;
+                if (math.lengthsq(rel) > (reachM + s.w) * (reachM + s.w))
+                {
+                    continue;
+                }
+
+                if (math.abs(math.dot(rel, across)) < widthM * 0.5f + grow &&
+                    math.abs(math.dot(rel, fwd)) < depthM * 0.5f + grow)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void AddWalls(List<RunSettlement> settlements, List<RunBuilding> buildings, List<RunRoad> roads,
@@ -143,6 +272,7 @@ namespace Cosmimera.WorldGen
             // A segment opens wherever a road comes within its clearance: crossing it, ending at it, or running along
             // it (a ruin's trail ends at the raw region centre, not at the flat anchor its ring is drawn around).
             bool[] open = new bool[n];
+            float[] openFor = new float[n];
             foreach (RunRoad road in roads)
             {
                 float clearM = road.WidthM * 0.5f + GateMarginM + thickness * 0.5f;
@@ -168,9 +298,10 @@ namespace Cosmimera.WorldGen
 
                         for (int k = 0; k < n; k++)
                         {
-                            if (!open[k] && ChordToSegmentM(p, vertices[k], vertices[k + 1], radius) < clearM)
+                            if (ChordToSegmentM(p, vertices[k], vertices[k + 1], radius) < clearM)
                             {
                                 open[k] = true;
+                                openFor[k] = math.max(openFor[k], road.WidthM);
                             }
                         }
                     }
@@ -205,9 +336,12 @@ namespace Cosmimera.WorldGen
                     if (ChordToSegmentM(gate, vertices[k], vertices[k + 1], radius) < gateClearM)
                     {
                         open[k] = true;
+                        openFor[k] = widthM;
                     }
                 }
             }
+
+            WidenNarrowGates(open, openFor, step * ringCircleM);
 
             int heightCm = kind switch
             {
@@ -285,6 +419,59 @@ namespace Cosmimera.WorldGen
                 float mid = (k + 0.5f * run) * step;
                 float3 along = math.normalize(-e1 * math.sin(mid) + e2 * math.cos(mid));
                 gates.Add(new RunGate(s.Index, At(mid), along, run * step * ringCircleM));
+            }
+        }
+
+        // REQ: RunGate.WidthM Post (≥ road width + 2 × GateMarginM). A road grazing the ring from outside comes within
+        // clearance of a single segment and would leave a gap narrower than itself (review P3-14-O2); grow each short run
+        // one segment at a time, after-side first, until it is wide enough. Draws nothing.
+        private static void WidenNarrowGates(bool[] open, float[] openFor, float segmentM)
+        {
+            int n = open.Length;
+            bool changed = true;
+            while (changed)
+            {
+                changed = false;
+                int firstClosed = Array.IndexOf(open, false);
+                if (firstClosed < 0)
+                {
+                    return;
+                }
+
+                for (int j = 1; j <= n && !changed; j++)
+                {
+                    int k = (firstClosed + j) % n;
+                    if (!open[k] || open[(k + n - 1) % n])
+                    {
+                        continue;
+                    }
+
+                    int run = 0;
+                    float roadM = 0f;
+                    while (run < n && open[(k + run) % n])
+                    {
+                        roadM = math.max(roadM, openFor[(k + run) % n]);
+                        run++;
+                    }
+
+                    float needM = roadM + 2f * GateMarginM;
+                    if (run * segmentM >= needM)
+                    {
+                        continue;
+                    }
+
+                    int after = (k + run) % n;
+                    open[after] = true;
+                    openFor[after] = roadM;
+                    if ((run + 1) * segmentM < needM)
+                    {
+                        int before = (k + n - 1) % n;
+                        open[before] = true;
+                        openFor[before] = roadM;
+                    }
+
+                    changed = true;
+                }
             }
         }
 
