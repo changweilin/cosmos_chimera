@@ -89,22 +89,41 @@ namespace Cosmimera.Bootstrap.Tests
                 }, wild, _ => { }, Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
                 Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"), Load<Shader>("Assets/_Project/Art/Shaders/Stars.shader"));
 
+            string rendered;
             float started = Time.realtimeSinceStartup;
             float deadline = started + 60f;
             while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(session.StartedForTests, Is.True, "landed within 60 s");
             float landing = Time.realtimeSinceStartup - started;
 
+            // Batchmode PlayMode draws nothing on its own (batches 0), so meshes are never uploaded and GPU, mesh and batch
+            // counters miss the real cost. Render the run's cameras into an offscreen 1080p target every sampled frame.
+            var target = new RenderTexture(1920, 1080, 24) { name = "PerfProbeTarget" };
+            Camera[] cameras = Camera.allCameras;
+            var previous = new RenderTexture[cameras.Length];
+            for (int c = 0; c < cameras.Length; c++)
+            {
+                previous[c] = cameras[c].targetTexture;
+                cameras[c].targetTexture = target;
+            }
+
             var frames = new List<float>(SampleFrames);
             for (int i = 0; i < SampleFrames; i++)
             {
+                foreach (Camera cam in cameras)
+                {
+                    if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                }
+
                 yield return null;
                 frames.Add(Time.unscaledDeltaTime * 1000f);
             }
 
+            rendered = $"cameras rendered {cameras.Length} into 1920x1080";
+
             frames.Sort();
             var report = new StringBuilder();
-            report.AppendLine($"planet {planet} · seed 2026 · R 640 · landing {landing:F1} s");
+            report.AppendLine($"planet {planet} · seed 2026 · R 640 · landing {landing:F1} s · {rendered}");
             report.AppendLine($"frame ms over {SampleFrames}: median {frames[SampleFrames / 2]:F2} · p95 {frames[SampleFrames * 95 / 100]:F2} · max {frames[SampleFrames - 1]:F2}");
             report.AppendLine($"managed heap growth {(Profiler.GetMonoUsedSizeLong() - gcBefore) / 1e6:F1} MB");
             for (int i = 0; i < Counters.Length; i++)
@@ -123,6 +142,22 @@ namespace Cosmimera.Bootstrap.Tests
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, $"perf-{planet}.txt"), report.ToString(), new UTF8Encoding(false));
             Debug.Log(report.ToString());
+
+            // The last rendered frame, so a rendering change can be compared before and after on the same seed.
+            RenderTexture.active = target;
+            var shot = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            shot.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            RenderTexture.active = null;
+            File.WriteAllBytes(Path.Combine(dir, $"perf-{planet}.png"), shot.EncodeToPNG());
+            Object.Destroy(shot);
+
+            for (int c = 0; c < cameras.Length; c++)
+            {
+                if (cameras[c] != null) cameras[c].targetTexture = previous[c];
+            }
+
+            target.Release();
+            Object.Destroy(target);
             Object.Destroy(session.gameObject);
         }
 

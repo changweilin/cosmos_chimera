@@ -639,7 +639,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: a new mesh with normals and colours and exactly <see cref="SubMeshCount"/> sub-meshes; the same spec
         ///       always gives the same vertices; nothing reaches below the origin, above HeightM + 1.4 m (hats, horns,
         ///       halos, carried poles) or farther than <see cref="MaxReachM"/> from the vertical axis; carried objects
-        ///       are dropped, last first, while the mesh would reach <see cref="VertexBudget"/> vertices.
+        ///       are dropped, last first, while the figures would emit <see cref="VertexBudget"/> vertices (counted before
+        ///       identical vertices are merged, so the mesh itself may have fewer).
         /// Side effects: allocates a Mesh the caller owns (and must destroy).
         /// </remarks>
         public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);
@@ -649,12 +650,14 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: Q-A24 A (everyday-objects.md#範圍) — over budget, carried objects go (last first), not the budget.
             // Rebuilding is exact (facet splitting decides the count) and rare; the stride is made only for the kept mesh.
             int carried = CarriedObjects(spec, ObjectKitTable.Shared).Count;
-            Mesh mesh = BuildFigures(spec, carried, out Rig posed);
-            while (mesh.vertexCount >= VertexBudget && carried > 0)
+            // The budget counts emitted vertices, as before ToMesh began merging identical ones; counting the merged mesh
+            // would let some figures keep objects they used to drop.
+            Mesh mesh = BuildFigures(spec, carried, out Rig posed, out int emitted);
+            while (emitted >= VertexBudget && carried > 0)
             {
                 carried--;
                 CreatureGearAttachments.DestroyObject(mesh);
-                mesh = BuildFigures(spec, carried, out posed);
+                mesh = BuildFigures(spec, carried, out posed, out emitted);
             }
 
             stride = root == null ? null : new ResidentStride(root, mesh, posed.HipL, posed.HipR, posed.KneeL, posed.KneeR, posed.AnkleL, posed.AnkleR, spec);
@@ -664,7 +667,7 @@ namespace Cosmimera.Bootstrap.Demo
             return mesh;
         }
 
-        private static Mesh BuildFigures(in NpcSpec spec, int maxCarried, out Rig posed)
+        private static Mesh BuildFigures(in NpcSpec spec, int maxCarried, out Rig posed, out int emitted)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
@@ -690,6 +693,7 @@ namespace Cosmimera.Bootstrap.Demo
             var data = new SceneryMeshes.MeshData(SubMeshCount);
             data.EmitFaceted(body.Part, BodySubMesh, FacetCos, null);
             data.EmitFaceted(glow.Part, GlowSubMesh, FacetCos, null);
+            emitted = data.EmittedVertexCount;
             return data.ToMesh("Npc_" + spec.Race + "_" + spec.Role);
         }
 

@@ -2257,17 +2257,23 @@ namespace Cosmimera.Bootstrap.Demo
                 _wind.Add(wind);
             }
 
+            /// <summary>Vertices emitted so far, before ToMesh merges identical ones.</summary>
+            public int EmittedVertexCount => _positions.Count;
+
             public Mesh ToMesh(string name)
             {
+                Weld(out List<Vector3> positions, out List<Vector3> normals, out List<Color> colors, out List<Vector2> wind,
+                    out List<int>[] triangles);
                 var mesh = new Mesh { name = name };
-                mesh.SetVertices(_positions);
-                mesh.SetNormals(_normals);
-                mesh.SetColors(_colors);
-                mesh.SetUVs(1, _wind);
-                mesh.subMeshCount = _fixedSubMeshes > 0 ? _fixedSubMeshes : _triangles[1].Count > 0 ? 2 : 1;
+                if (positions.Count > ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(positions);
+                mesh.SetNormals(normals);
+                mesh.SetColors(colors);
+                mesh.SetUVs(1, wind);
+                mesh.subMeshCount = _fixedSubMeshes > 0 ? _fixedSubMeshes : triangles[1].Count > 0 ? 2 : 1;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
-                    mesh.SetTriangles(_triangles[s], s);
+                    mesh.SetTriangles(triangles[s], s);
                 }
 
                 mesh.RecalculateBounds();
@@ -2277,6 +2283,92 @@ namespace Cosmimera.Bootstrap.Demo
                 bounds.Expand(0.35f);
                 mesh.bounds = bounds;
                 return mesh;
+            }
+
+            // Faceted emission writes three vertices per triangle, so neighbours within a crease repeat the same vertex
+            // many times over (~48 B each, CPU and GPU). Merging vertices whose every attribute is bit-identical keeps
+            // each triangle's corners exactly as emitted: same picture, fewer vertices. First occurrence keeps the order
+            // deterministic; UV1 is in the key, so the NPC and wall construction tags stay per vertex.
+            private void Weld(out List<Vector3> positions, out List<Vector3> normals, out List<Color> colors,
+                out List<Vector2> wind, out List<int>[] triangles)
+            {
+                int n = _positions.Count;
+                var remap = new int[n];
+                var seen = new Dictionary<WeldKey, int>(n);
+                positions = new List<Vector3>(n);
+                normals = new List<Vector3>(n);
+                colors = new List<Color>(n);
+                wind = new List<Vector2>(n);
+                for (int v = 0; v < n; v++)
+                {
+                    var key = new WeldKey(_positions[v], _normals[v], _colors[v], _wind[v]);
+                    if (!seen.TryGetValue(key, out int kept))
+                    {
+                        kept = positions.Count;
+                        seen.Add(key, kept);
+                        positions.Add(_positions[v]);
+                        normals.Add(_normals[v]);
+                        colors.Add(_colors[v]);
+                        wind.Add(_wind[v]);
+                    }
+
+                    remap[v] = kept;
+                }
+
+                triangles = new List<int>[_triangles.Length];
+                for (int s = 0; s < _triangles.Length; s++)
+                {
+                    var list = new List<int>(_triangles[s].Count);
+                    foreach (int i in _triangles[s]) list.Add(remap[i]);
+                    triangles[s] = list;
+                }
+            }
+
+            // By bit pattern, not float ==: -0 and 0 (or two NaNs) must stay distinct for the output to be unchanged.
+            private readonly struct WeldKey : IEquatable<WeldKey>
+            {
+                private readonly int _p0, _p1, _p2, _n0, _n1, _n2, _c0, _c1, _c2, _c3, _w0, _w1;
+
+                public WeldKey(Vector3 p, Vector3 n, Color c, Vector2 w)
+                {
+                    _p0 = BitConverter.SingleToInt32Bits(p.x);
+                    _p1 = BitConverter.SingleToInt32Bits(p.y);
+                    _p2 = BitConverter.SingleToInt32Bits(p.z);
+                    _n0 = BitConverter.SingleToInt32Bits(n.x);
+                    _n1 = BitConverter.SingleToInt32Bits(n.y);
+                    _n2 = BitConverter.SingleToInt32Bits(n.z);
+                    _c0 = BitConverter.SingleToInt32Bits(c.r);
+                    _c1 = BitConverter.SingleToInt32Bits(c.g);
+                    _c2 = BitConverter.SingleToInt32Bits(c.b);
+                    _c3 = BitConverter.SingleToInt32Bits(c.a);
+                    _w0 = BitConverter.SingleToInt32Bits(w.x);
+                    _w1 = BitConverter.SingleToInt32Bits(w.y);
+                }
+
+                public bool Equals(WeldKey o) =>
+                    _p0 == o._p0 && _p1 == o._p1 && _p2 == o._p2 && _n0 == o._n0 && _n1 == o._n1 && _n2 == o._n2
+                    && _c0 == o._c0 && _c1 == o._c1 && _c2 == o._c2 && _c3 == o._c3 && _w0 == o._w0 && _w1 == o._w1;
+
+                public override bool Equals(object obj) => obj is WeldKey k && Equals(k);
+
+                public override int GetHashCode()
+                {
+                    unchecked
+                    {
+                        int h = _p0;
+                        h = h * 31 + _p1;
+                        h = h * 31 + _p2;
+                        h = h * 31 + _n0;
+                        h = h * 31 + _n1;
+                        h = h * 31 + _n2;
+                        h = h * 31 + _c0;
+                        h = h * 31 + _c1;
+                        h = h * 31 + _c2;
+                        h = h * 31 + _c3;
+                        h = h * 31 + _w0;
+                        return h * 31 + _w1;
+                    }
+                }
             }
         }
 
