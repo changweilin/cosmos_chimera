@@ -26,16 +26,18 @@ Shader "Cosmimera/ToonSky"
             float4 _CosmiSunDir;   // xyz = toward the sun (unit); zero outside a run → fall back to the main light
             float4 _CosmiSunDisc;  // rgb = sun disc tint × daylight, a = daylight
             float4 _CosmiMoon;     // xyz = toward the moon (unit), w = angular radius (rad; 0 = no moon)
-            float _CosmiMoonLook;  // SkyBody: 1 = cradle star, 2 = mother planet
+            float _CosmiMoonLook;  // SkyBody: 1 = cradle star, 2 = mother planet, 3 + tint = rocky moon (Q-A39)
+            float4 _CosmiMoonB;    // a second rocky moon, same layout (w = 0: none)
+            float _CosmiMoonLookB;
 
             // Q-V17: the cradle star (forest, river valleys, plateaus) or the mother planet (seas, continents, clouds,
             // ice caps, an air rim), phase-lit by the real sun with a toon terminator. The surface frame is fixed to the
             // line of sight: the cradle star is tidally locked, so the same face always looks back.
-            half3 MoonDisc(float3 dir, half3 col, float3 sun)
+            half3 MoonDisc(float3 dir, half3 col, float3 sun, float4 moon, float look)
             {
-                float r = _CosmiMoon.w;
+                float r = moon.w;
                 if (r <= 0.0) return col;
-                float3 m = _CosmiMoon.xyz;
+                float3 m = moon.xyz;
                 float c = dot(dir, m);
                 if (c < cos(r * 1.02)) return col;
                 float3 t = (dir - m * c) / sin(r);
@@ -48,7 +50,20 @@ Shader "Cosmimera/ToonSky"
                 float3 q = float3(dot(n, east), dot(n, north), dot(n, m));
                 float lit = dot(n, sun);
                 half3 albedo;
-                if (_CosmiMoonLook < 1.5)
+                bool mother = look > 1.5 && look < 2.5;
+                if (look > 2.5)
+                {
+                    // Q-A39: grey-brown regolith, dark maria and craters (a dark floor inside a lighter rim). The tint
+                    // also offsets the pattern so two moons in one sky never look alike.
+                    float tint = frac(look);
+                    float3 o = float3(tint * 37.0, tint * 11.0, tint * 23.0);
+                    albedo = lerp(half3(0.55, 0.54, 0.52), half3(0.58, 0.47, 0.36), tint);
+                    float mare = CosmiNoise(q * 3.2 + o) + 0.5 * CosmiNoise(q * 6.5 + o);
+                    albedo *= mare < 0.62 ? 0.72 : 1.0;
+                    float pit = CosmiNoise(q * 13.0 + o.zxy);
+                    albedo *= pit > 0.8 ? 0.68 : pit > 0.72 ? 1.18 : 1.0;
+                }
+                else if (look < 1.5)
                 {
                     float h = CosmiNoise(q * 4.5 + 7.0) + 0.5 * CosmiNoise(q * 10.0 + 3.0);
                     albedo = h < 0.62 ? half3(0.32, 0.50, 0.74) : h > 1.02 ? half3(0.72, 0.64, 0.46) : half3(0.30, 0.52, 0.30);
@@ -65,7 +80,7 @@ Shader "Cosmimera/ToonSky"
                 // Three toon steps: sunlit, a narrow terminator band, and the night side faintly lit by planetshine.
                 half shade = lit > 0.1 ? 1.0 : lit > -0.02 ? 0.55 : 0.1;
                 half3 surf = albedo * shade * 1.15;
-                if (_CosmiMoonLook > 1.5)
+                if (mother)
                 {
                     surf += half3(0.45, 0.65, 1.0) * (pow(rho2, 3.0) * 0.55 * saturate(lit + 0.35));
                 }
@@ -104,7 +119,9 @@ Shader "Cosmimera/ToonSky"
                 float toSun = saturate(dot(dir, sun));
                 col += _CosmiSunDisc.rgb * (pow(toSun, 28.0) * 0.22 + pow(toSun, 220.0) * 0.5);
                 col = lerp(col, _CosmiSunDisc.rgb * 1.6 + 0.25, smoothstep(0.99955, 0.9997, toSun));
-                col = MoonDisc(dir, col, sun);
+                // B first: the key moon (A) is drawn over it where two discs overlap.
+                col = MoonDisc(dir, col, sun, _CosmiMoonB, _CosmiMoonLookB);
+                col = MoonDisc(dir, col, sun, _CosmiMoon, _CosmiMoonLook);
 
                 if (e > 0.0 && _CosmiPlanet.w > 0.0)
                 {

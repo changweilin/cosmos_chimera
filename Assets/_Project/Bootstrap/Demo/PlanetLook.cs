@@ -537,6 +537,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float3 _bodyFixed;
         private Light _moon;
         private float _moonLight;
+        private MoonOrbit[] _rocky = System.Array.Empty<MoonOrbit>();
 
         private static readonly int PlanetId = Shader.PropertyToID("_CosmiPlanet");
         private static readonly int PoleAxisId = Shader.PropertyToID("_CosmiPoleAxis");
@@ -548,6 +549,8 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int SunDiscId = Shader.PropertyToID("_CosmiSunDisc");
         private static readonly int MoonId = Shader.PropertyToID("_CosmiMoon");
         private static readonly int MoonLookId = Shader.PropertyToID("_CosmiMoonLook");
+        private static readonly int MoonBId = Shader.PropertyToID("_CosmiMoonB");
+        private static readonly int MoonLookBId = Shader.PropertyToID("_CosmiMoonLookB");
         // Moonlight reads cold beside the sun's warm white; the toon ramp keeps it from turning grey.
         private static readonly Color MoonTint = new Color(0.62f, 0.72f, 1f);
         private static readonly int WindId = Shader.PropertyToID("_CosmiWind");
@@ -712,16 +715,40 @@ namespace Cosmimera.Bootstrap.Demo
         /// REQ: docs/design/weather.md#月亮. Pre: Configure has run; fixedDirection unit when body is MotherPlanet.
         /// Post: from the next LateUpdate the sky draws the body at SkyMoon.Direction and, once its light outshines the
         ///       set sun, a moon directional light replaces the sun as the main light (shadows, shafts). None removes it.
-        /// Side effects: creates a root "Moon" light the first time a body is set; destroyed with this component.
+        /// Side effects: drops any rocky moons; creates a root "Moon" light the first time a body is set; destroyed with
+        /// this component.
         /// </remarks>
         public void SetSkyBody(SkyBody body, float3 fixedDirection)
         {
             Contract.Requires(_sun != null, "Configure must run first");
+            Contract.Requires(body != SkyBody.RockyMoon, "rocky moons are set with SetRockyMoons");
             Contract.Requires(body != SkyBody.MotherPlanet || math.abs(math.lengthsq(fixedDirection) - 1f) < 1e-3f,
                 "the mother planet needs a unit fixed direction");
             _body = body;
             _bodyFixed = fixedDirection;
-            if (body == SkyBody.None || _moon != null) return;
+            _rocky = System.Array.Empty<MoonOrbit>();
+            if (body != SkyBody.None) EnsureMoonLight();
+        }
+
+        /// <summary>Sets a star-sea planet's rocky moons (Q-A39): drawn in the sky, the brighter one lighting the night.</summary>
+        /// <remarks>
+        /// REQ: docs/design/weather.md#月亮 (隨機星球的衛星). Pre: Configure has run; moons from SkyMoon.RockyMoons
+        ///      (at most SkyMoon.MaxRockyMoons). Post: from the next LateUpdate both discs are drawn; whichever lights the
+        ///      spot more this frame becomes the moon key light once it outshines the set sun. Empty = no moon.
+        /// Side effects: keeps the array; creates the root "Moon" light the first time a moon is set.
+        /// </remarks>
+        public void SetRockyMoons(MoonOrbit[] moons)
+        {
+            Contract.Requires(_sun != null, "Configure must run first");
+            Contract.Requires(moons != null && moons.Length <= SkyMoon.MaxRockyMoons, "at most two rocky moons");
+            _rocky = moons;
+            _body = moons.Length > 0 ? SkyBody.RockyMoon : SkyBody.None;
+            if (moons.Length > 0) EnsureMoonLight();
+        }
+
+        private void EnsureMoonLight()
+        {
+            if (_moon != null) return;
             // Not parented under this component: ScatterField treats every child of the run object as a scatter root.
             _moon = new GameObject("Moon").AddComponent<Light>();
             _moon.type = LightType.Directional;
@@ -890,13 +917,44 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalFloat(VortexCountId, _vortexCount);
             _sun.intensity = math.saturate(e * 4f + 0.3f) * 1.2f * dim;
             _moonLight = 0f;
-            if (_body != SkyBody.None)
+            float look = (float)_body;
+            Shader.SetGlobalVector(MoonBId, Vector4.zero);
+            Shader.SetGlobalFloat(MoonLookBId, 0f);
+            if (_body == SkyBody.RockyMoon)
+            {
+                // REQ: weather.md#月亮 (隨機星球的衛星) — two moons up together: the one lighting this spot more is the key light
+                // (URP shadows and shafts follow one main light). Disc A is the key, B the other.
+                int keyMoon = 0;
+                float bestLight = -1f;
+                for (int i = 0; i < _rocky.Length; i++)
+                {
+                    float3 d = SkyMoon.Direction(_rocky[i], turns);
+                    float l = SkyMoon.Light(_rocky[i], up, d, toSun);
+                    if (l > bestLight)
+                    {
+                        bestLight = l;
+                        keyMoon = i;
+                    }
+                }
+
+                float3 toMoon = SkyMoon.Direction(_rocky[keyMoon], turns);
+                _moonLight = bestLight * dim;
+                AimMoon(toMoon);
+                look = RockyLook(_rocky[keyMoon]);
+                Shader.SetGlobalVector(MoonId, new Vector4(toMoon.x, toMoon.y, toMoon.z, _rocky[keyMoon].RadiusRad));
+                if (_rocky.Length > 1)
+                {
+                    MoonOrbit other = _rocky[1 - keyMoon];
+                    float3 toOther = SkyMoon.Direction(other, turns);
+                    Shader.SetGlobalVector(MoonBId, new Vector4(toOther.x, toOther.y, toOther.z, other.RadiusRad));
+                    Shader.SetGlobalFloat(MoonLookBId, RockyLook(other));
+                }
+            }
+            else if (_body != SkyBody.None)
             {
                 float3 toMoon = SkyMoon.Direction(_body, turns, _bodyFixed);
                 _moonLight = SkyMoon.Light(_body, up, toMoon, toSun) * dim;
-                _moon.transform.rotation = Quaternion.LookRotation(-(Vector3)toMoon,
-                    math.abs(math.dot(toMoon, _poleAxis)) > 0.99f ? Vector3.right : (Vector3)_poleAxis);
-                _moon.intensity = _moonLight;
+                AimMoon(toMoon);
                 Shader.SetGlobalVector(MoonId, new Vector4(toMoon.x, toMoon.y, toMoon.z, SkyMoon.RadiusRad(_body)));
             }
             else
@@ -904,7 +962,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Shader.SetGlobalVector(MoonId, Vector4.zero);
             }
 
-            Shader.SetGlobalFloat(MoonLookId, (float)_body);
+            Shader.SetGlobalFloat(MoonLookId, look);
             // One key light at a time: URP's shadows and the shaft pass follow only the main light. SkyMoon.Light starts
             // where the sun's light ends, so the swap happens with both near zero and never pops.
             bool moonKey = _moonLight > _sun.intensity;
@@ -920,6 +978,17 @@ namespace Cosmimera.Bootstrap.Demo
             ApplyUnderwater(day);
             _volumetric?.Publish(_medium, horizon, math.max(day, moonKey ? _moonLight : 0f), _underwaterDepthM > 0f);
         }
+
+        private void AimMoon(float3 toMoon)
+        {
+            _moon.transform.rotation = Quaternion.LookRotation(-(Vector3)toMoon,
+                math.abs(math.dot(toMoon, _poleAxis)) > 0.99f ? Vector3.right : (Vector3)_poleAxis);
+            _moon.intensity = _moonLight;
+        }
+
+        // ToonSky reads the integer part as the SkyBody and the fraction as the rocky tint (kept below 1 so it never
+        // rounds into the next body).
+        private static float RockyLook(in MoonOrbit moon) => (float)SkyBody.RockyMoon + 0.98f * moon.Tint;
 
         private void ApplyUnderwater(float day)
         {
@@ -970,6 +1039,8 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalColor(SunDiscId, Color.clear);
             Shader.SetGlobalVector(MoonId, Vector4.zero);
             Shader.SetGlobalFloat(MoonLookId, 0f);
+            Shader.SetGlobalVector(MoonBId, Vector4.zero);
+            Shader.SetGlobalFloat(MoonLookBId, 0f);
             if (_sun != null)
             {
                 _sun.enabled = true;

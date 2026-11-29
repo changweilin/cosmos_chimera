@@ -145,6 +145,22 @@ namespace Cosmimera.Bootstrap.Tests
                     atmosphere.SetSkyBody(SkyBody.MotherPlanet, mother);
                     yield return MoonNight(session, SkyBody.MotherPlanet, mother, _ => { });
                     yield return ShootSky(session, logs, name + "-moon-mother", mother);
+                    // Q-A39: a star-sea planet's two rocky moons (the first seed that rolls two), shot from the key moon.
+                    MoonOrbit[] rocky = null;
+                    for (ulong moonSeed = 1; rocky == null; moonSeed++)
+                    {
+                        MoonOrbit[] m = SkyMoon.RockyMoons(moonSeed);
+                        if (m.Length == 2) rocky = m;
+                    }
+
+                    atmosphere.SetRockyMoons(rocky);
+                    float3 key = default;
+                    yield return MoonNight(session, SkyBody.RockyMoon, d => SkyMoon.Direction(rocky[0], d),
+                        rocky[0].MonthDays, d => key = d);
+                    yield return ShootSky(session, logs, name + "-moon-rocky", key);
+                    float3 other = SkyMoon.Direction(rocky[1], session.NowMsForTests / (double)SolarClock.DayLengthMs);
+                    if (math.dot(session.DirectionForTests(session.PlayerPositionForTests), other) > 0.05f)
+                        yield return ShootSky(session, logs, name + "-moon-rocky-second", other);
                     atmosphere.SetSkyBody(SkyBody.None, default);
 
                     // Quality tiers and the toon-banded option, all at dawn where the shafts are longest.
@@ -277,16 +293,20 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         // Forward to the first night (sun ≥ 20° down) with the body 8–12° up and at least three-quarters lit.
-        private static IEnumerator MoonNight(RunSession session, SkyBody body, float3 fixedDir, System.Action<float3> found)
+        private static IEnumerator MoonNight(RunSession session, SkyBody body, float3 fixedDir, System.Action<float3> found) =>
+            MoonNight(session, body, d => SkyMoon.Direction(body, d, fixedDir), SkyMoon.MonthDays, found);
+
+        private static IEnumerator MoonNight(RunSession session, SkyBody body, System.Func<double, float3> toward,
+            float monthDays, System.Action<float3> found)
         {
             float3 up = session.DirectionForTests(session.PlayerPositionForTests);
             long now = session.NowMsForTests, step = 2000;
-            for (long t = now + step; t < now + 2L * SkyMoon.MonthDays * SolarClock.DayLengthMs; t += step)
+            for (long t = now + step; t < now + (long)(2.0 * monthDays * SolarClock.DayLengthMs); t += step)
             {
                 double days = t / (double)SolarClock.DayLengthMs;
                 float a = (float)((days - math.floor(days)) * 2.0 * math.PI);
                 var toSun = new float3(math.cos(a), 0f, math.sin(a));
-                float3 m = SkyMoon.Direction(body, days, fixedDir);
+                float3 m = toward(days);
                 float me = math.dot(up, m);
                 if (math.dot(up, toSun) < -0.34f && me > 0.14f && me < 0.21f && SkyMoon.LitFraction(m, toSun) > 0.75f)
                 {
