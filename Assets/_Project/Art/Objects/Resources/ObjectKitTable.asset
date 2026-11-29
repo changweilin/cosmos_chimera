@@ -12,5 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 285e2358402e0d44fa38f93c9db02721, type: 3}
   m_Name: ObjectKitTable
   m_EditorClassIdentifier: Cosmimera.Bootstrap::Cosmimera.Bootstrap.Demo.ObjectKitTable
-  _setLengths: 14dd6e036c067f03b41f7103f4b01304d0fad802
-  _indexLengths: 38cb0a002be00a00b0f20a003b080b00ce820a00
+  _indexLengths: 7cb70b006fcc0b00f4de0b007ff40b00126f0b00

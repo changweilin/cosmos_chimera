@@ -34,7 +34,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: one entry per delivered (function, era, region or shared, slot, variant) mesh, its geometry copied unchanged
         /// into the set blob under Resources/ObjectKit (Q-A45); throws when an FBX lacks a listed slot variant.
         /// Side effects: may reimport kit FBX files (read/write on; tangents, animation, cameras, lights, blend shapes off),
-        /// writes TableAssetPath and, per ObjectKitTable.SetCount set, its geometry blob and part index.
+        /// writes TableAssetPath and, per ObjectKitTable.SetCount set, its chunked geometry file and part index.
         /// </remarks>
         [MenuItem("COSMIMERA/Build Object Kit Table")]
         public static void Build()
@@ -44,8 +44,16 @@ namespace Cosmimera.Bootstrap.Demo
             JObject manifest = JObject.Parse(File.ReadAllText(manifestPath));
 
             var parts = new List<ObjectKitPart>();
+            // Packed set files: one deflate stream per (function, era) chunk, so the runtime inflates only what it uses.
             var sets = new MemoryStream[ObjectKitTable.SetCount];
-            for (int i = 0; i < sets.Length; i++) sets[i] = new MemoryStream();
+            var chunks = new List<ObjectKitChunk>[ObjectKitTable.SetCount];
+            for (int i = 0; i < sets.Length; i++)
+            {
+                sets[i] = new MemoryStream();
+                chunks[i] = new List<ObjectKitChunk>();
+            }
+
+            long raw = 0;
             foreach (JProperty fn in ((JObject)manifest["functions"]).Properties())
             {
                 var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), fn.Name);
@@ -56,7 +64,7 @@ namespace Cosmimera.Bootstrap.Demo
                     var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
                     string asset = $"{KitDirectory}/{(string)era.Value["file"]}";
                     EnsureReadable(asset);
-                    parts.AddRange(Read(function, archEra, null, asset, slots, sets[0]));
+                    parts.AddRange(ReadChunk(function, archEra, null, asset, slots, sets[0], chunks[0], ref raw));
                 }
 
                 // REQ: everyday-objects.md#四星球形體 — the four newer planets' own forms, delivered per function in batches.
@@ -70,7 +78,8 @@ namespace Cosmimera.Bootstrap.Demo
                             var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
                             string asset = $"{KitDirectory}/{(string)era.Value["file"]}";
                             EnsureReadable(asset);
-                            parts.AddRange(Read(function, archEra, archRegion, asset, slots, sets[ObjectKitTable.SetOf(archRegion)]));
+                            int set = ObjectKitTable.SetOf(archRegion);
+                            parts.AddRange(ReadChunk(function, archEra, archRegion, asset, slots, sets[set], chunks[set], ref raw));
                         }
                     }
                 }
@@ -83,29 +92,20 @@ namespace Cosmimera.Bootstrap.Demo
                 AssetDatabase.CreateAsset(table, TableAssetPath);
             }
 
-            var lengths = new int[sets.Length];
             var indexLengths = new int[sets.Length];
             var bySet = new List<ObjectKitPart>[sets.Length];
             for (int set = 0; set < bySet.Length; set++) bySet[set] = new List<ObjectKitPart>();
             foreach (ObjectKitPart part in parts) bySet[part.Set].Add(part);
             string folder = $"{KitDirectory}/Resources/{ObjectKitTable.SetFolder}";
             Directory.CreateDirectory(folder);
-            long raw = 0, packed = 0;
+            long packed = 0;
             for (int set = 0; set < sets.Length; set++)
             {
-                lengths[set] = checked((int)sets[set].Length);
                 string path = $"{KitDirectory}/Resources/{ObjectKitTable.SetResource(set)}.bytes";
-                using (FileStream file = File.Create(path))
-                using (var deflate = new DeflateStream(file, System.IO.Compression.CompressionLevel.Optimal))
-                {
-                    sets[set].Position = 0;
-                    sets[set].CopyTo(deflate);
-                }
+                File.WriteAllBytes(path, sets[set].ToArray());
+                packed += sets[set].Length;
 
-                raw += lengths[set];
-                packed += new FileInfo(path).Length;
-
-                byte[] index = ObjectKitPart.WriteIndex(bySet[set]);
+                byte[] index = ObjectKitPart.WriteIndex(bySet[set], chunks[set]);
                 indexLengths[set] = index.Length;
                 string indexPath = $"{KitDirectory}/Resources/{ObjectKitTable.IndexResource(set)}.bytes";
                 using (FileStream file = File.Create(indexPath))
@@ -115,7 +115,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             AssetDatabase.Refresh();
-            table.Replace(lengths, indexLengths);
+            table.Replace(indexLengths);
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
             Debug.Log($"[ObjectKitTableBuilder] {parts.Count} parts → {TableAssetPath}; geometry {raw / 1e6:F1} MB, deflated with indexes {packed / 1e6:F1} MB");
@@ -161,8 +161,25 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private static List<ObjectKitPart> ReadChunk(ObjectFunction function, ArchEra era, ArchRegion? region, string asset,
+            List<string> slots, MemoryStream packedSet, List<ObjectKitChunk> chunks, ref long raw)
+        {
+            var chunk = new MemoryStream();
+            List<ObjectKitPart> parts = Read(function, era, region, asset, slots, chunk, chunks.Count);
+            int offset = checked((int)packedSet.Length);
+            using (var deflate = new DeflateStream(packedSet, System.IO.Compression.CompressionLevel.Optimal, true))
+            {
+                chunk.Position = 0;
+                chunk.CopyTo(deflate);
+            }
+
+            chunks.Add(new ObjectKitChunk(offset, checked((int)packedSet.Length - offset), checked((int)chunk.Length)));
+            raw += chunk.Length;
+            return parts;
+        }
+
         private static List<ObjectKitPart> Read(ObjectFunction function, ArchEra era, ArchRegion? region, string asset,
-            List<string> slots, MemoryStream set)
+            List<string> slots, MemoryStream set, int chunk)
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(asset);
             if (root == null) throw new InvalidOperationException($"{asset} not imported");
@@ -193,7 +210,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // The whole chain up to and including the asset root: the importer may put the Blender Z-up → Unity
                 // Y-up conversion on the root itself, and the root of an imported model always sits at the origin.
                 Matrix4x4 toObject = filter.transform.localToWorldMatrix;
-                found[name] = WritePart(function, era, region, slot, variant, filter.sharedMesh, toObject, materials, damaged, set);
+                found[name] = WritePart(function, era, region, slot, variant, filter.sharedMesh, toObject, materials, damaged, set, chunk);
             }
 
             var parts = new List<ObjectKitPart>();
@@ -219,7 +236,7 @@ namespace Cosmimera.Bootstrap.Demo
         // documented on ObjectKitPart. Variants an FBX carries but the manifest does not list still take blob space; the forge
         // only exports listed ones.
         private static ObjectKitPart WritePart(ObjectFunction function, ArchEra era, ArchRegion? region, int slot, int variant,
-            Mesh mesh, Matrix4x4 toObject, string[] materials, bool damaged, MemoryStream set)
+            Mesh mesh, Matrix4x4 toObject, string[] materials, bool damaged, MemoryStream set, int chunk)
         {
             int offset = checked((int)set.Length);
             int n = mesh.vertexCount;
@@ -265,7 +282,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return new ObjectKitPart(function, era, region, slot, variant, toObject, materials, damaged, offset, n,
-                nrm.Count == n && n > 0, colours, counts);
+                nrm.Count == n && n > 0, colours, counts, chunk);
         }
 
         // Bytes only when Color32 → Color gives back the identical float, so the assembled vertex colours stay bit-equal.

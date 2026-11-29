@@ -30,6 +30,7 @@ namespace Cosmimera.Bootstrap.Demo
         // Q-A45: geometry lives in the set's blob (ObjectKitTable.SetResource), not in a Unity Mesh, so the build carries
         // no kit meshes (no GPU copies, no tangents) and only the sets a planet reads are ever decompressed.
         [SerializeField] private int _offset;
+        [SerializeField] private int _chunk;
         [SerializeField] private int _vertexCount;
         [SerializeField] private bool _hasNormals;
         [SerializeField] private ObjectKitColours _colours;
@@ -39,9 +40,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal ObjectKitPart(ObjectFunction function, ArchEra era, ArchRegion? region, int slot, int variant,
             Matrix4x4 toObject, string[] materials, bool damaged, int offset, int vertexCount, bool hasNormals,
-            ObjectKitColours colours, int[] indexCounts)
+            ObjectKitColours colours, int[] indexCounts, int chunk = 0)
         {
             _offset = offset;
+            _chunk = chunk;
             _vertexCount = vertexCount;
             _hasNormals = hasNormals;
             _colours = colours;
@@ -183,7 +185,7 @@ namespace Cosmimera.Bootstrap.Demo
         private byte[] Blob()
         {
             Contract.Requires(Owner != null, "parts must come from a table lookup");
-            return Owner.SetBlob(Set);
+            return Owner.Chunk(Set, _chunk);
         }
 
         /// <summary>FBX node space → kit object space (Unity axes: +Y up, grip or ground point at the origin).</summary>
@@ -199,12 +201,15 @@ namespace Cosmimera.Bootstrap.Demo
         public bool Damaged => _damaged;
 
         // One set's part index (little-endian, deflated as IndexResource): int magic · strings (material names) ·
-        // float4x4 column-major matrices, deduplicated by bit pattern · parts: u16 function, u8 era, u8 slot, u8 variant,
-        // u8 flags (1 damaged, 2 normals), u8 colours, u16 matrix, u8 n + u16[n] materials, i32 offset, i32 vertices,
-        // u8 n + i32[n] index counts. The region is the set's (ObjectKitTable.SetOf).
-        private const int IndexMagic = 0x314B4F49; // "IOK1"
+        // float4x4 column-major matrices, deduplicated by bit pattern · chunks: i32 packed offset, i32 packed length,
+        // i32 raw length · parts: u16 function, u8 era, u8 slot, u8 variant, u8 flags (1 damaged, 2 normals), u8 colours,
+        // u16 matrix, u8 n + u16[n] materials, u16 chunk, i32 offset in the chunk, i32 vertices, u8 n + i32[n] index
+        // counts. The region is the set's (ObjectKitTable.SetOf).
+        private const int IndexMagic = 0x324B4F49; // "IOK2"
 
-        internal static List<ObjectKitPart> ReadIndex(byte[] bytes, int set)
+        internal static List<ObjectKitPart> ReadIndex(byte[] bytes, int set) => ReadIndex(bytes, set, out _);
+
+        internal static List<ObjectKitPart> ReadIndex(byte[] bytes, int set, out ObjectKitChunk[] chunks)
         {
             ArchRegion? region = set == 0 ? (ArchRegion?)null : ArchRegion.Ocean + (set - 1);
             using (var reader = new BinaryReader(new MemoryStream(bytes, false)))
@@ -220,6 +225,10 @@ namespace Cosmimera.Bootstrap.Demo
                     matrices[i] = m;
                 }
 
+                chunks = new ObjectKitChunk[reader.ReadInt32()];
+                for (int i = 0; i < chunks.Length; i++)
+                    chunks[i] = new ObjectKitChunk(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+
                 var parts = new List<ObjectKitPart>(reader.ReadInt32());
                 for (int count = parts.Capacity, k = 0; k < count; k++)
                 {
@@ -232,12 +241,13 @@ namespace Cosmimera.Bootstrap.Demo
                     Matrix4x4 toObject = matrices[reader.ReadUInt16()];
                     var materials = new string[reader.ReadByte()];
                     for (int i = 0; i < materials.Length; i++) materials[i] = strings[reader.ReadUInt16()];
+                    int chunk = reader.ReadUInt16();
                     int offset = reader.ReadInt32();
                     int vertexCount = reader.ReadInt32();
                     var counts = new int[reader.ReadByte()];
                     for (int i = 0; i < counts.Length; i++) counts[i] = reader.ReadInt32();
                     parts.Add(new ObjectKitPart(function, era, region, slot, variant, toObject, materials, (flags & 1) != 0,
-                        offset, vertexCount, (flags & 2) != 0, colours, counts));
+                        offset, vertexCount, (flags & 2) != 0, colours, counts, chunk));
                 }
 
                 return parts;
@@ -245,7 +255,9 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 #if UNITY_EDITOR
-        internal static byte[] WriteIndex(List<ObjectKitPart> parts)
+        internal static byte[] WriteIndex(List<ObjectKitPart> parts) => WriteIndex(parts, Array.Empty<ObjectKitChunk>());
+
+        internal static byte[] WriteIndex(List<ObjectKitPart> parts, IReadOnlyList<ObjectKitChunk> chunks)
         {
             var strings = new List<string>();
             var stringIds = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -287,6 +299,14 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int e = 0; e < 16; e++) writer.Write(m[e]);
                     }
 
+                    writer.Write(chunks.Count);
+                    foreach (ObjectKitChunk c in chunks)
+                    {
+                        writer.Write(c.PackedOffset);
+                        writer.Write(c.PackedLength);
+                        writer.Write(c.RawLength);
+                    }
+
                     writer.Write(parts.Count);
                     for (int k = 0; k < parts.Count; k++)
                     {
@@ -300,6 +320,7 @@ namespace Cosmimera.Bootstrap.Demo
                         writer.Write(checked((ushort)matrixOf[k]));
                         writer.Write(checked((byte)p._materials.Length));
                         foreach (string m in p._materials) writer.Write(checked((ushort)stringIds[m]));
+                        writer.Write(checked((ushort)p._chunk));
                         writer.Write(p._offset);
                         writer.Write(p._vertexCount);
                         writer.Write(checked((byte)p._indexCounts.Length));
@@ -311,6 +332,22 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 #endif
+    }
+
+    /// <summary>One independently deflated run of a set file: the parts of one (function, era) delivery.</summary>
+    /// <remarks>Pre: written by ObjectKitTableBuilder. Post: immutable. Side effects: none.</remarks>
+    internal readonly struct ObjectKitChunk
+    {
+        public readonly int PackedOffset;
+        public readonly int PackedLength;
+        public readonly int RawLength;
+
+        public ObjectKitChunk(int packedOffset, int packedLength, int rawLength)
+        {
+            PackedOffset = packedOffset;
+            PackedLength = packedLength;
+            RawLength = rawLength;
+        }
     }
 
     /// <summary>How a kit part stores its colour masks (Q-A45).</summary>
@@ -349,10 +386,17 @@ namespace Cosmimera.Bootstrap.Demo
 
         // Part records live in one deflated index per set (IndexResource), not in this asset: 126 000 serialized parts made
         // a ~60 MB YAML asset that Resources.Load deserialized whole, while a planet reads only the shared set and its own.
-        [SerializeField] private int[] _setLengths = new int[SetCount];
         [SerializeField] private int[] _indexLengths = new int[SetCount];
 
-        [NonSerialized] private byte[][] _blobs;
+        // A set file is one deflate stream per (function, era) chunk. The packed file stays loaded as native TextAsset
+        // data; only chunks a planet actually assembles are inflated, into a capped managed cache. Holding whole inflated
+        // sets kept ~58 MB of managed heap per set for the run, and the Mono heap does not shrink.
+        private const int ChunkCacheBytes = 16 << 20;
+
+        [NonSerialized] private TextAsset[] _packed;
+        [NonSerialized] private ObjectKitChunk[][] _chunks;
+        [NonSerialized] private Dictionary<long, byte[]> _inflated;
+        [NonSerialized] private int _inflatedBytes;
         [NonSerialized] private List<ObjectKitPart>[] _setParts;
         [NonSerialized] private List<ObjectKitPart> _all;
 
@@ -508,33 +552,59 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void ReleaseSetsExcept(ArchRegion? keep)
         {
-            if (_blobs == null) return;
+            if (_packed == null) return;
             int kept = keep.HasValue && keep.Value >= ArchRegion.Ocean && keep.Value <= ArchRegion.Metropolis ? SetOf(keep) : 0;
             for (int set = 1; set < SetCount; set++)
             {
-                if (set != kept) _blobs[set] = null;
+                if (set == kept || _packed[set] == null) continue;
+                Resources.UnloadAsset(_packed[set]);
+                _packed[set] = null;
             }
+
+            // Cached chunks are small and re-inflate on demand; dropping them all is simpler than tracking their sets.
+            _inflated?.Clear();
+            _inflatedBytes = 0;
         }
 
         /// <summary>Resources path of one set's deflated part index ("ObjectKit/shared_index"…).</summary>
         /// <remarks>Pre: 0 &lt;= set &lt; SetCount. Post: non-empty. Side effects: none.</remarks>
         public static string IndexResource(int set) => SetResource(set) + "_index";
 
-        internal byte[] SetBlob(int set)
+        internal byte[] Chunk(int set, int chunk)
         {
-            _blobs ??= new byte[SetCount][];
-            if (_blobs[set] != null) return _blobs[set];
-            _blobs[set] = Inflate(SetResource(set), _setLengths[set]);
-            return _blobs[set];
+            _inflated ??= new Dictionary<long, byte[]>();
+            long key = (long)set << 32 | (uint)chunk;
+            if (_inflated.TryGetValue(key, out byte[] cached)) return cached;
+
+            EnsureIndexed(set);
+            ObjectKitChunk span = _chunks[set][chunk];
+            _packed ??= new TextAsset[SetCount];
+            if (_packed[set] == null)
+            {
+                _packed[set] = Resources.Load<TextAsset>(SetResource(set));
+                if (_packed[set] == null) throw new InvalidOperationException($"missing Resources/{SetResource(set)}: rebuild the object kit table");
+            }
+
+            // GetData views the native bytes; only this chunk's packed slice is copied to the managed heap.
+            byte[] packed = _packed[set].GetData<byte>().GetSubArray(span.PackedOffset, span.PackedLength).ToArray();
+            byte[] raw = Inflate(packed, span.RawLength, SetResource(set));
+            if (_inflatedBytes + raw.Length > ChunkCacheBytes)
+            {
+                // Dumb eviction: a planet's working set is a few hundred ~70 KB chunks, so a full clear is rare.
+                _inflated.Clear();
+                _inflatedBytes = 0;
+            }
+
+            _inflated[key] = raw;
+            _inflatedBytes += raw.Length;
+            return raw;
         }
 
-        private static byte[] Inflate(string resource, int length)
+        private static byte[] Inflate(byte[] packed, int length, string resource)
         {
-            var asset = Resources.Load<TextAsset>(resource);
-            if (asset == null) throw new InvalidOperationException($"missing Resources/{resource}: rebuild the object kit table");
             var bytes = new byte[length];
-            using (var raw = new MemoryStream(asset.bytes, false))
-            using (var inflate = new DeflateStream(raw, CompressionMode.Decompress))
+            using (var source = new MemoryStream(packed, false))
+            using (var inflate = new DeflateStream(source, CompressionMode.Decompress))
             {
                 int read = 0;
                 while (read < bytes.Length)
@@ -545,7 +615,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            // The deflated copy is only read once; unloading it leaves one copy in memory.
+            return bytes;
+        }
+
+        private static byte[] InflateResource(string resource, int length)
+        {
+            var asset = Resources.Load<TextAsset>(resource);
+            if (asset == null) throw new InvalidOperationException($"missing Resources/{resource}: rebuild the object kit table");
+            byte[] bytes = Inflate(asset.bytes, length, resource);
             Resources.UnloadAsset(asset);
             return bytes;
         }
@@ -563,9 +640,12 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _index ??= new Dictionary<long, ObjectKitPart>();
             _setParts ??= new List<ObjectKitPart>[SetCount];
+            _chunks ??= new ObjectKitChunk[SetCount][];
             if (_setParts[set] != null) return _setParts[set];
+            ObjectKitChunk[] chunks = Array.Empty<ObjectKitChunk>();
             List<ObjectKitPart> parts = _indexLengths[set] == 0 ? new List<ObjectKitPart>()
-                : ObjectKitPart.ReadIndex(Inflate(IndexResource(set), _indexLengths[set]), set);
+                : ObjectKitPart.ReadIndex(InflateResource(IndexResource(set), _indexLengths[set]), set, out chunks);
+            _chunks[set] = chunks;
             foreach (ObjectKitPart p in parts)
             {
                 p.Owner = this;
@@ -577,14 +657,16 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 #if UNITY_EDITOR
-        internal void Replace(int[] setLengths, int[] indexLengths)
+        internal void Replace(int[] indexLengths)
         {
-            _setLengths = setLengths;
             _indexLengths = indexLengths;
             _index = null;
             _setParts = null;
             _all = null;
-            _blobs = null;
+            _packed = null;
+            _chunks = null;
+            _inflated = null;
+            _inflatedBytes = 0;
         }
 #endif
 
