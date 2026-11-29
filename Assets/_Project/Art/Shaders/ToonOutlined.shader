@@ -81,7 +81,7 @@ Shader "Cosmimera/ToonOutlined"
                 // Rim: a thin sky-coloured edge on the sunward side separates silhouettes from hazy backgrounds.
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
                 float rim = smoothstep(0.62, 0.78, 1.0 - saturate(dot(n, view))) * saturate(dot(n, light.direction) + 0.3);
-                lit += _CosmiSkyHorizon.rgb * (rim * 0.22 * _CosmiSkyHorizon.a);
+                lit += _CosmiSkyHorizon.rgb * (rim * 0.22 * CosmiRimGain() * _CosmiSkyHorizon.a);
                 return half4(CosmiAtmosphere(lit, i.positionWS, i.fog, light.direction), 1);
             }
             ENDHLSL

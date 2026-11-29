@@ -30,6 +30,10 @@ float4 _CosmiUnderwater;  // x = camera submerged 0..1, y = camera depth (m), z 
 float4 _CosmiVortexA[COSMI_MAX_VORTICES]; // xyz = eye direction from the planet centre (unit), w = core radius (m)
 float4 _CosmiVortexB[COSMI_MAX_VORTICES]; // x = outer radius (m), y = spin × peak (−1..1), z = inflow (rad), w = kind (3 = cyclone)
 float _CosmiVortexCount;
+// P1-20 shading style (vision.md#美術投資 第 7 項), set by ToonStyle. All zero = the original watercolour cel, so
+// undriven scenes and the before/after captures share one code path.
+float4 _CosmiStyle;  // x = ramp edge width (0 = 0.14), y = shadow takes the sky hue, z = warm terminator band, w = shadow keeps saturation
+float4 _CosmiStyleB; // x = two-tone sky/ground ambient, y = extra rim gain
 
 float CosmiHash(float3 p)
 {
@@ -222,9 +226,43 @@ float CosmiCloudLight(float3 positionWS)
 // of a hard floor(), which aliased into crawling stair-steps on low-poly terrain.
 float CosmiRamp(float light, float bands)
 {
+    float edge = _CosmiStyle.x > 0.0 ? _CosmiStyle.x : 0.14;
     float y = saturate(light) * bands + 0.5;
-    return saturate((floor(y) + smoothstep(0.86, 1.0, frac(y))) / bands);
+    return saturate((floor(y) + smoothstep(1.0 - edge, 1.0, frac(y))) / bands);
 }
+
+half3 CosmiSaturate(half3 c, float k)
+{
+    half l = dot(c, half3(0.299, 0.587, 0.114));
+    return max(l + (c - l) * k, 0.0);
+}
+
+// P1-20 cel model shared by every lit scenery shader (and the grass, which has no normal of its own: pass up as n).
+// Cost is a handful of ALU on top of the original ramp; no texture, no pass. With _CosmiStyle zero it reduces to the
+// original `albedo * lerp(shade, light, ramp) + albedo * ambient * 0.25`.
+half3 CosmiCel(half3 albedo, float3 normalWS, float3 up, float lambert, float bands, half3 shadowTint, half3 lightColor,
+    half3 ambient)
+{
+    float ramp = CosmiRamp(lambert, bands);
+    half3 shade = lerp(shadowTint * 0.6, shadowTint * 0.8 + _CosmiSkyZenith.rgb * 0.08, _CosmiSkyHorizon.a);
+    // Anime shadows are a colour, not a darker grey: take the sky's hue at the shade's own brightness.
+    half3 sky = _CosmiSkyZenith.rgb + 1e-3;
+    half3 skyHue = sky / max(max(sky.r, sky.g), sky.b);
+    shade = lerp(shade, dot(shade, half3(0.333, 0.333, 0.334)) * skyHue * 1.15, _CosmiStyle.y * _CosmiSkyHorizon.a);
+    half3 shadowAlbedo = CosmiSaturate(albedo, 1.0 + 0.35 * _CosmiStyle.w);
+    half3 c = lerp(shadowAlbedo * shade, albedo * lightColor, ramp) + albedo * ambient * 0.25;
+    // Warm, saturated line where the first band turns off (the 'skin terminator' of cel painting); daylight only.
+    float t = saturate(1.0 - abs(lambert * bands - 0.5) * 4.0);
+    c += CosmiSaturate(albedo, 1.6) * lightColor * half3(1.0, 0.55, 0.35) * (t * 0.22 * _CosmiStyle.z * _CosmiSunColor.a);
+    // Two-tone fill: sky colour from above, a warm ground bounce from below, instead of one flat ambient.
+    float h = dot(normalWS, up) * 0.5 + 0.5;
+    half3 hemi = lerp(_CosmiSkyHorizon.rgb * half3(0.75, 0.62, 0.5), _CosmiSkyZenith.rgb, h);
+    c += albedo * hemi * (0.18 * _CosmiStyleB.x * _CosmiSkyHorizon.a);
+    return c;
+}
+
+// Rim gain for the sky-coloured silhouette edge the props and creatures draw themselves.
+float CosmiRimGain() { return 1.0 + _CosmiStyleB.y; }
 
 // Caustics: sunlight focused by the swells into a crawling net of bright lines on anything under the sea (planet-
 // world.md 潛水視覺). Two drifting noise fields crossing each other: their level set is a thin, cell-like web, and
@@ -262,9 +300,9 @@ float CosmiCaustics(float3 positionWS, float3 normalWS)
 half3 CosmiToonLit(half3 albedo, float3 normalWS, float3 positionWS, half3 lightColor, float3 lightDir, float shadow,
     float cloudLight, half3 shadowTint, float bands, half3 ambient)
 {
-    float ramp = CosmiRamp(saturate(dot(normalWS, lightDir)) * shadow * cloudLight, bands);
-    half3 shade = lerp(shadowTint * 0.6, shadowTint * 0.8 + _CosmiSkyZenith.rgb * 0.08, _CosmiSkyHorizon.a);
-    return albedo * lerp(shade, lightColor, ramp) + albedo * ambient * 0.25
+    float lambert = saturate(dot(normalWS, lightDir)) * shadow * cloudLight;
+    float3 up = _CosmiPlanet.w > 0.0 ? CosmiUp(positionWS) : normalWS;
+    return CosmiCel(albedo, normalWS, up, lambert, bands, shadowTint, lightColor, ambient)
         + lightColor * (CosmiCaustics(positionWS, normalWS) * 0.55 * shadow * cloudLight); // focused sun only: none under cloud shadow
 }
 

@@ -161,9 +161,8 @@ Shader "Cosmimera/ToonGrass"
                 float3 up = i.upAndCloud.xyz;
                 // Shadow lookup from blade height, not the buried root (which the ground itself would shadow).
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.rootWS + up * 0.25));
-                float ramp = CosmiRamp(saturate(dot(up, light.direction)) * light.shadowAttenuation * i.upAndCloud.w, _Bands);
-                half3 shade = lerp(_Shadow.rgb * 0.6, _Shadow.rgb * 0.8 + _CosmiSkyZenith.rgb * 0.08, _CosmiSkyHorizon.a);
-                half3 lit = i.albedo * lerp(shade, light.color, ramp) + i.albedo * i.sh * 0.25;
+                float lambert = saturate(dot(up, light.direction)) * light.shadowAttenuation * i.upAndCloud.w;
+                half3 lit = CosmiCel(i.albedo, up, up, lambert, _Bands, _Shadow.rgb, light.color, i.sh);
                 return half4(CosmiAtmosphere(lit, i.positionWS, i.fog, light.direction), 1);
             }
             ENDHLSL

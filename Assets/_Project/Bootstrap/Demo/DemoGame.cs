@@ -110,6 +110,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Awake()
         {
+            ToonStyle.Apply(ToonStyle.Current); // lobby creatures and NPCs share the run's cel shading (P1-20)
             LoadData();
             if (TryRunReproProbe())
             {

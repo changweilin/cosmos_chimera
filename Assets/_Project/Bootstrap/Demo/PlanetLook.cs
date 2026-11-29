@@ -532,6 +532,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Color _deepWater;
         private bool _wasUnderwater;
         private VolumetricAtmosphere _volumetric;
+        private GradeVolume _grade;
         private FogMedium _medium = FogMedium.Clear;
         private SkyBody _body;
         private float3 _bodyFixed;
@@ -821,7 +822,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Starts driving the atmosphere.</summary>
         /// <remarks>
         /// Pre: camera, sun non-null; poleAxis unit; dayLengthS > 0; eyeHeight satisfies PlanetConfig.HorizonDistance's Pre.
-        /// Post: fog enabled (linear, FogStartDistance(planet, eyeHeight) → horizon-scaled far distance). Side effects: RenderSettings.
+        /// Post: fog enabled (linear, FogStartDistance(planet, eyeHeight) → horizon-scaled far distance). Side effects: RenderSettings; applies ToonStyle.Current and creates the colour-grade Volume (P1-20).
         /// </remarks>
         public void Configure(Camera camera, Light sun, in PlanetConfig planet, float3 poleAxis, (Color day, Color dusk, Color night) sky,
             float dayLengthS, float eyeHeight)
@@ -851,6 +852,9 @@ namespace Cosmimera.Bootstrap.Demo
             _volumetric?.Dispose();
             _volumetric = new VolumetricAtmosphere(camera,
                 VolumetricQuality.TierForQualityLevel(QualitySettings.names[QualitySettings.GetQualityLevel()]));
+            ToonStyle.Apply(ToonStyle.Current);
+            _grade?.Dispose();
+            _grade = new GradeVolume(transform);
         }
 
         private void LateUpdate()
@@ -905,6 +909,7 @@ namespace Cosmimera.Bootstrap.Demo
             RenderSettings.fogColor = horizon;
             RenderSettings.ambientLight = sky * 0.6f;
             _sun.color = sunTint;
+            _grade?.Apply(CelGrade.Evaluate(ToonStyle.Current, math.clamp(e, -1f, 1f), math.saturate(_stormDark), _dusk, _night));
             horizon.a = 1f;
             Shader.SetGlobalVector(PlanetId, new Vector4(_planet.Center.x, _planet.Center.y, _planet.Center.z, _planet.Radius));
             Shader.SetGlobalVector(PoleAxisId, new Vector4(_poleAxis.x, _poleAxis.y, _poleAxis.z, 0f));
@@ -1025,6 +1030,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _volumetric?.Dispose();
             _volumetric = null;
+            _grade?.Dispose();
+            _grade = null;
             // A run's short weather cap must not carry over into the lobby after its atmosphere is gone.
             if (_baseFogEndM > 0f)
             {
