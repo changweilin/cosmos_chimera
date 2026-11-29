@@ -48,6 +48,14 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => ToonStyle.Params((ShadingStyle)99));
         }
 
+        [TestCase("PC", false)]
+        [TestCase("SteamDeck", true)]
+        [TestCase("unknown", true)]
+        public void Only_the_deck_floor_pays_for_fxaa(string quality, bool fxaa)
+        {
+            Assert.That(CameraAntialiasing.UsesFxaa(quality), Is.EqualTo(fxaa));
+        }
+
         [Test]
         public void Watercolor_grade_is_neutral()
         {

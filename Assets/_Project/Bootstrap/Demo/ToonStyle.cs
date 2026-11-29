@@ -32,7 +32,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public static ShadingStyle Current { get; private set; } = ShadingStyle.Cel;
 
-        /// <summary>Shader parameters for a style: (edge width, sky-hued shadow, terminator band, shadow saturation) and (two-tone ambient, extra rim, 0, 0).</summary>
+        /// <summary>Shader parameters for a style: (edge width, sky-hued shadow, terminator band, shadow saturation) and (two-tone ambient, extra rim, outline from base colour and distance, 0).</summary>
         /// <remarks>
         /// Pre: style is a defined <see cref="ShadingStyle"/>.
         /// Post: Watercolor returns two zero vectors (the shader's legacy path); every component is in [0, 1].
@@ -44,8 +44,8 @@ namespace Cosmimera.Bootstrap.Demo
             switch (style)
             {
                 // A 0.04 edge is still wider than a pixel at 800p on a 30 m slope, so the crisp line does not crawl.
-                case ShadingStyle.Cel: return (new Vector4(0.04f, 1f, 1f, 1f), new Vector4(0.45f, 0.6f, 0f, 0f));
-                case ShadingStyle.Storybook: return (new Vector4(0.6f, 0.5f, 0f, 0.3f), new Vector4(1f, 0f, 0f, 0f));
+                case ShadingStyle.Cel: return (new Vector4(0.04f, 1f, 1f, 1f), new Vector4(0.45f, 0.6f, 1f, 0f));
+                case ShadingStyle.Storybook: return (new Vector4(0.6f, 0.5f, 0f, 0.3f), new Vector4(1f, 0f, 0.5f, 0f));
                 default: return (Vector4.zero, Vector4.zero);
             }
         }
@@ -63,6 +63,23 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalVector(StyleId, a);
             Shader.SetGlobalVector(StyleBId, b);
         }
+    }
+
+    /// <summary>Camera anti-aliasing per quality level (P1-20 C).</summary>
+    public static class CameraAntialiasing
+    {
+        /// <summary>Post-process AA for a quality level name (ProjectSettings/QualitySettings, ProjectBaseline).</summary>
+        /// <remarks>
+        /// Pre: none. Post: "PC" → None (it already has MSAA 4); anything else (SteamDeck, unknown) → FXAA, the
+        /// cheapest URP AA (one full-screen pass, ~0.3–0.6 ms at 800p on the Deck; vision.md#美術投資 第 7 項).
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static AntialiasingMode For(string qualityName) =>
+            UsesFxaa(qualityName) ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
+
+        /// <summary>Whether a quality level gets FXAA (see <see cref="For"/>).</summary>
+        /// <remarks>Pre: none. Post: false only for "PC". Side effects: none (pure).</remarks>
+        public static bool UsesFxaa(string qualityName) => qualityName != "PC";
     }
 
     /// <summary>Colour-grading targets for one frame, in URP Volume units.</summary>

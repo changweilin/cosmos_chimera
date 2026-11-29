@@ -421,6 +421,8 @@ namespace Cosmimera.Bootstrap.Demo
             m.SetFloat("_OutlineWidth", widthM);
             m.SetFloat("_OutlineDepthBias", depthBiasM);
             m.SetFloat("_OutlinePerMetre", perMetre);
+            // A hull outlines a sub-mesh whose own colour it never sees, so it keeps the fixed colour (P1-20 D).
+            m.SetFloat("_OutlineFromBase", 0f);
             // Pass names here are LightMode tags. Without these two the hull sub-mesh would shade the body a second
             // time (z-equal overdraw) and double its shadow.
             m.SetShaderPassEnabled("UniversalForward", false);
@@ -822,7 +824,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Starts driving the atmosphere.</summary>
         /// <remarks>
         /// Pre: camera, sun non-null; poleAxis unit; dayLengthS > 0; eyeHeight satisfies PlanetConfig.HorizonDistance's Pre.
-        /// Post: fog enabled (linear, FogStartDistance(planet, eyeHeight) → horizon-scaled far distance). Side effects: RenderSettings; applies ToonStyle.Current and creates the colour-grade Volume (P1-20).
+        /// Post: fog enabled (linear, FogStartDistance(planet, eyeHeight) → horizon-scaled far distance). Side effects: RenderSettings; applies ToonStyle.Current, creates the colour-grade Volume and sets the camera AA for the quality level (P1-20).
         /// </remarks>
         public void Configure(Camera camera, Light sun, in PlanetConfig planet, float3 poleAxis, (Color day, Color dusk, Color night) sky,
             float dayLengthS, float eyeHeight)
@@ -850,8 +852,13 @@ namespace Cosmimera.Bootstrap.Demo
             _weatherFogStartM = _baseFogStartM;
             _weatherFogEndM = _baseFogEndM;
             _volumetric?.Dispose();
-            _volumetric = new VolumetricAtmosphere(camera,
-                VolumetricQuality.TierForQualityLevel(QualitySettings.names[QualitySettings.GetQualityLevel()]));
+            string quality = QualitySettings.names[QualitySettings.GetQualityLevel()];
+            _volumetric = new VolumetricAtmosphere(camera, VolumetricQuality.TierForQualityLevel(quality));
+            // Deck runs without MSAA: grass blades and outlines crawl. FXAA runs inside the post stack the run already
+            // enables (RunSession), so it is skipped wherever post-processing is off.
+            UnityEngine.Rendering.Universal.UniversalAdditionalCameraData camData =
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera);
+            if (camData != null) camData.antialiasing = CameraAntialiasing.For(quality);
             ToonStyle.Apply(ToonStyle.Current);
             _grade?.Dispose();
             _grade = new GradeVolume(transform);
