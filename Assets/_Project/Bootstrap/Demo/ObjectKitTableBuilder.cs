@@ -131,9 +131,15 @@ namespace Cosmimera.Bootstrap.Demo
             if (!File.Exists(asset)) throw new FileNotFoundException("kit FBX are local only: run forge tools/object-kit/build.py", asset);
             var importer = AssetImporter.GetAtPath(asset) as ModelImporter;
             if (importer == null) throw new InvalidOperationException($"{asset} is not an imported model");
+            if (Configure(importer)) importer.SaveAndReimport();
+        }
+
+        // Returns whether anything changed.
+        private static bool Configure(ModelImporter importer)
+        {
             if (importer.isReadable && importer.importTangents == ModelImporterTangents.None && !importer.importAnimation
                 && !importer.importCameras && !importer.importLights && !importer.importBlendShapes
-                && importer.animationType == ModelImporterAnimationType.None) return;
+                && importer.animationType == ModelImporterAnimationType.None) return false;
             importer.isReadable = true;
             importer.importTangents = ModelImporterTangents.None;
             importer.importAnimation = false;
@@ -141,7 +147,18 @@ namespace Cosmimera.Bootstrap.Demo
             importer.importLights = false;
             importer.importBlendShapes = false;
             importer.animationType = ModelImporterAnimationType.None;
-            importer.SaveAndReimport();
+            return true;
+        }
+
+        // Kit FBX are a local cache with no committed .meta, so every fresh delivery imports with defaults; setting the
+        // kit options before the first import saves EnsureReadable a second full reimport of ~700 MB.
+        private sealed class KitImport : AssetPostprocessor
+        {
+            private void OnPreprocessModel()
+            {
+                if (!assetPath.StartsWith(KitDirectory + "/", StringComparison.Ordinal)) return;
+                if (assetImporter is ModelImporter importer) Configure(importer);
+            }
         }
 
         private static List<ObjectKitPart> Read(ObjectFunction function, ArchEra era, ArchRegion? region, string asset,
