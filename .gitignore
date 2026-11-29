@@ -108,3 +108,8 @@ ehthumbs.db
 # Unreviewed AI art deliveries (tools/prompt-forge); only promoted assets under Assets/ are committed
 /Art/_incoming/*
 !/Art/_incoming/README.md
+
+# Forge object-kit FBX (~700 MB) are a local import cache: ObjectKitTableBuilder copies their geometry bit for bit into
+# Resources/ObjectKit/*.bytes (Q-A45), which is what is committed and shipped. Rebuild with forge tools/object-kit/build.py.
+/Assets/_Project/Art/Objects/**/*.fbx
+/Assets/_Project/Art/Objects/**/*.fbx.meta

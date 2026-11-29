@@ -29,7 +29,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Rebuilds the table from the manifest, enabling read/write on every kit FBX first.</summary>
         /// <remarks>
-        /// Pre: editor; object-kit.json present (forge generator 3+: one FBX per function and set, meshes named
+        /// Pre: editor; object-kit.json and the local (untracked) kit FBX present (forge generator 3+: one FBX per function and set, meshes named
         /// "&lt;Era&gt;_&lt;slot&gt;_v&lt;k&gt;" / "&lt;Era&gt;_&lt;slot&gt;_dmg").
         /// Post: one entry per delivered (function, era, region or shared, slot, variant) mesh, its geometry copied unchanged
         /// into the set blob under Resources/ObjectKit (Q-A45); throws when an FBX lacks a listed slot variant.
@@ -115,6 +115,8 @@ namespace Cosmimera.Bootstrap.Demo
         // because Read takes the slot material names from them.
         private static void EnsureReadable(string asset)
         {
+            // The kit FBX are a local, untracked cache (.gitignore); a fresh clone has only the committed blobs.
+            if (!File.Exists(asset)) throw new FileNotFoundException("kit FBX are local only: run forge tools/object-kit/build.py", asset);
             var importer = AssetImporter.GetAtPath(asset) as ModelImporter;
             if (importer == null) throw new InvalidOperationException($"{asset} is not an imported model");
             if (importer.isReadable && importer.importTangents == ModelImporterTangents.None && !importer.importAnimation

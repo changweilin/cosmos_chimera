@@ -107,6 +107,13 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // The kit FBX are a local, untracked import cache (.gitignore): a clone or CI without a forge build has none, and
+        // the committed blobs are then the only geometry. Only the FBX-side checks are skipped.
+        private static void RequireLocalFbx(string asset)
+        {
+            if (!File.Exists(asset)) Assert.Ignore($"{asset} absent: the kit FBX cache is local only; run forge tools/object-kit/build.py");
+        }
+
         [TestCaseSource(nameof(Delivered))]
         public void Imported_fbx_has_every_slot_variant_mesh(string name)
         {
@@ -115,6 +122,7 @@ namespace Cosmimera.Bootstrap.Tests
             foreach (JProperty era in ((JObject)fn["eras"]).Properties())
             {
                 string asset = $"{Root}/{(string)era.Value["file"]}";
+                RequireLocalFbx(asset);
                 Mesh[] meshes = AssetDatabase.LoadAllAssetsAtPath(asset).OfType<Mesh>().ToArray();
                 Assert.That(meshes.Length, Is.GreaterThan(0), $"{asset} not imported");
                 var names = new HashSet<string>(meshes.Select(x => x.name));
@@ -159,6 +167,7 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
                 string asset = $"{Root}/{(string)era.Value["file"]}";
+                RequireLocalFbx(asset);
                 Dictionary<string, Mesh> meshes = AssetDatabase.LoadAllAssetsAtPath(asset).OfType<Mesh>().ToDictionary(m => m.name);
                 for (int s = 0; s < slots.Length; s++)
                 {

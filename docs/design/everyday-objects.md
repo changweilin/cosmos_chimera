@@ -20,7 +20,7 @@ NPC 職業道具、聚落擺設與地城擺設，由 seed 程序化組合。差�
 3. **執行期組裝**：取底型、縮放、合併網格；共用卡通材質，以參數表現配色、新舊、毀損與發光；GPU instancing。
 4. **手工替換**（P1-16）：只換底型與貼圖。
 
-產生器在 forge 的 `tools/object-kit/`（用法與規則見該處 README），交付 `Assets/_Project/Art/Objects/<家族>/<功能>/<功能>.fbx`（一檔含 8 個時代，網格名 `<時代>_<槽>_v<k>`；四星球形體為 `<功能>_<星球>.fbx`）與 `object-kit.json`。forge 只重寫幾何雜湊有變的檔案（manifest `hashes`），重建時沒變的檔不重傳、不重匯入。匯入門檻見 `Bootstrap/Tests/EditMode/ObjectKitImportTests`：家族與部件槽要和目錄一致、8 個時代齊全、每槽 6 個變體，且不超出三角形預算。變體由局部抖動加上剖面調制（兩端固定）產生；會被其他部件槽依賴的尺寸，由（功能、時代）共用。
+產生器在 forge 的 `tools/object-kit/`（用法與規則見該處 README），交付 `Assets/_Project/Art/Objects/<家族>/<功能>/<功能>.fbx`（一檔含 8 個時代，網格名 `<時代>_<槽>_v<k>`；四星球形體為 `<功能>_<星球>.fbx`）與 `object-kit.json`。forge 只重寫幾何雜湊有變的檔案（manifest `hashes`），重建時沒變的檔不重傳、不重匯入。FBX 只是本機匯入快取（`.gitignore`，不進 repo、不進建置）：`ObjectKitTableBuilder` 把幾何逐位元抄進 `Resources/ObjectKit/*.bytes`，提交與出貨的是這 5 個集合檔；新 clone 只在要重建部件表時才需先跑 forge。匯入門檻見 `Bootstrap/Tests/EditMode/ObjectKitImportTests`：家族與部件槽要和目錄一致、8 個時代齊全、每槽 6 個變體，且不超出三角形預算。變體由局部抖動加上剖面調制（兩端固定）產生；會被其他部件槽依賴的尺寸，由（功能、時代）共用。
 
 執行期組裝（`ObjectMeshes.TryBuild`）：每次 forge 交付後跑 `-executeMethod Cosmimera.Bootstrap.Demo.ObjectKitTableBuilder.Build`（或選單 COSMIMERA/Build Object Kit Table），重建 `Art/Objects/ObjectKitTable.asset` 並開啟 FBX 的 Read/Write。規則：幾何取**形制時代**的部件（遊戲機要看得出是遊戲機）；仿製時，材質依 forge 的角色表（body／fit／grip／accent／metal）換成外觀時代的工藝，發光材質不換。顏色烘進頂點色：塗裝與布取調色地區的主色、釉取紋樣地區的強調色，木、皮、陶只偏向地區色；COLOR_0 的凹處壓暗、凸邊依新舊磨亮，毀損遮罩超過 `1 − Damage` 處變暗（金屬改生鏽）。發光部件另成子網格，亮度 = `Glow`。所有器物共用兩個材質（本體、發光），由 SRP batcher 合批；`Roundness` 與 `Ornament` 透過變體排序影響底型（Q-A44）；`Damage ≥ 0.5` 改用毀損版底型並可能少畫末端槽（Q-A43），見〈部件槽〉。
 
