@@ -197,6 +197,120 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Whether this is the slot's broken base shape (forge <c>&lt;slot&gt;_dmg</c>, Q-A43).</summary>
         /// <remarks>Pre: none. Post: Variant == 0 when true. Side effects: none.</remarks>
         public bool Damaged => _damaged;
+
+        // One set's part index (little-endian, deflated as IndexResource): int magic · strings (material names) ·
+        // float4x4 column-major matrices, deduplicated by bit pattern · parts: u16 function, u8 era, u8 slot, u8 variant,
+        // u8 flags (1 damaged, 2 normals), u8 colours, u16 matrix, u8 n + u16[n] materials, i32 offset, i32 vertices,
+        // u8 n + i32[n] index counts. The region is the set's (ObjectKitTable.SetOf).
+        private const int IndexMagic = 0x314B4F49; // "IOK1"
+
+        internal static List<ObjectKitPart> ReadIndex(byte[] bytes, int set)
+        {
+            ArchRegion? region = set == 0 ? (ArchRegion?)null : ArchRegion.Ocean + (set - 1);
+            using (var reader = new BinaryReader(new MemoryStream(bytes, false)))
+            {
+                if (reader.ReadInt32() != IndexMagic) throw new InvalidDataException($"object kit index {set}: bad magic, rebuild the table");
+                var strings = new string[reader.ReadInt32()];
+                for (int i = 0; i < strings.Length; i++) strings[i] = reader.ReadString();
+                var matrices = new Matrix4x4[reader.ReadInt32()];
+                for (int i = 0; i < matrices.Length; i++)
+                {
+                    var m = new Matrix4x4();
+                    for (int e = 0; e < 16; e++) m[e] = reader.ReadSingle();
+                    matrices[i] = m;
+                }
+
+                var parts = new List<ObjectKitPart>(reader.ReadInt32());
+                for (int count = parts.Capacity, k = 0; k < count; k++)
+                {
+                    var function = (ObjectFunction)reader.ReadUInt16();
+                    var era = (ArchEra)reader.ReadByte();
+                    int slot = reader.ReadByte();
+                    int variant = reader.ReadByte();
+                    int flags = reader.ReadByte();
+                    var colours = (ObjectKitColours)reader.ReadByte();
+                    Matrix4x4 toObject = matrices[reader.ReadUInt16()];
+                    var materials = new string[reader.ReadByte()];
+                    for (int i = 0; i < materials.Length; i++) materials[i] = strings[reader.ReadUInt16()];
+                    int offset = reader.ReadInt32();
+                    int vertexCount = reader.ReadInt32();
+                    var counts = new int[reader.ReadByte()];
+                    for (int i = 0; i < counts.Length; i++) counts[i] = reader.ReadInt32();
+                    parts.Add(new ObjectKitPart(function, era, region, slot, variant, toObject, materials, (flags & 1) != 0,
+                        offset, vertexCount, (flags & 2) != 0, colours, counts));
+                }
+
+                return parts;
+            }
+        }
+
+#if UNITY_EDITOR
+        internal static byte[] WriteIndex(List<ObjectKitPart> parts)
+        {
+            var strings = new List<string>();
+            var stringIds = new Dictionary<string, int>(StringComparer.Ordinal);
+            var matrices = new List<Matrix4x4>();
+            var matrixIds = new Dictionary<string, int>(StringComparer.Ordinal);
+            var matrixOf = new int[parts.Count];
+            for (int k = 0; k < parts.Count; k++)
+            {
+                foreach (string m in parts[k]._materials)
+                {
+                    if (stringIds.ContainsKey(m)) continue;
+                    stringIds[m] = strings.Count;
+                    strings.Add(m);
+                }
+
+                // By bit pattern, so -0 and 0 stay distinct and every part keeps its exact matrix.
+                var key = new System.Text.StringBuilder(16 * 9);
+                for (int e = 0; e < 16; e++) key.Append(BitConverter.SingleToInt32Bits(parts[k]._toObject[e])).Append(',');
+                string id = key.ToString();
+                if (!matrixIds.TryGetValue(id, out int index))
+                {
+                    index = matrixIds[id] = matrices.Count;
+                    matrices.Add(parts[k]._toObject);
+                }
+
+                matrixOf[k] = index;
+            }
+
+            using (var memory = new MemoryStream())
+            {
+                using (var writer = new BinaryWriter(memory, System.Text.Encoding.UTF8, true))
+                {
+                    writer.Write(IndexMagic);
+                    writer.Write(strings.Count);
+                    foreach (string m in strings) writer.Write(m);
+                    writer.Write(matrices.Count);
+                    foreach (Matrix4x4 m in matrices)
+                    {
+                        for (int e = 0; e < 16; e++) writer.Write(m[e]);
+                    }
+
+                    writer.Write(parts.Count);
+                    for (int k = 0; k < parts.Count; k++)
+                    {
+                        ObjectKitPart p = parts[k];
+                        writer.Write(checked((ushort)p._function));
+                        writer.Write(checked((byte)p._era));
+                        writer.Write(checked((byte)p._slot));
+                        writer.Write(checked((byte)p._variant));
+                        writer.Write((byte)((p._damaged ? 1 : 0) | (p._hasNormals ? 2 : 0)));
+                        writer.Write((byte)p._colours);
+                        writer.Write(checked((ushort)matrixOf[k]));
+                        writer.Write(checked((byte)p._materials.Length));
+                        foreach (string m in p._materials) writer.Write(checked((ushort)stringIds[m]));
+                        writer.Write(p._offset);
+                        writer.Write(p._vertexCount);
+                        writer.Write(checked((byte)p._indexCounts.Length));
+                        foreach (int c in p._indexCounts) writer.Write(c);
+                    }
+                }
+
+                return memory.ToArray();
+            }
+        }
+#endif
     }
 
     /// <summary>How a kit part stores its colour masks (Q-A45).</summary>
@@ -233,10 +347,14 @@ namespace Cosmimera.Bootstrap.Demo
         private static ObjectKitTable _shared;
         private static bool _sharedLoaded;
 
-        [SerializeField] private List<ObjectKitPart> _parts = new List<ObjectKitPart>();
+        // Part records live in one deflated index per set (IndexResource), not in this asset: 126 000 serialized parts made
+        // a ~60 MB YAML asset that Resources.Load deserialized whole, while a planet reads only the shared set and its own.
         [SerializeField] private int[] _setLengths = new int[SetCount];
+        [SerializeField] private int[] _indexLengths = new int[SetCount];
 
         [NonSerialized] private byte[][] _blobs;
+        [NonSerialized] private List<ObjectKitPart>[] _setParts;
+        [NonSerialized] private List<ObjectKitPart> _all;
 
         private Dictionary<long, ObjectKitPart> _index;
 
@@ -261,8 +379,18 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Every delivered part.</summary>
-        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
-        public IReadOnlyList<ObjectKitPart> Parts => _parts;
+        /// <remarks>Pre: main thread. Post: non-null. Side effects: loads every set's index on first call.</remarks>
+        public IReadOnlyList<ObjectKitPart> Parts
+        {
+            get
+            {
+                if (_all != null) return _all;
+                var all = new List<ObjectKitPart>();
+                for (int set = 0; set < SetCount; set++) all.AddRange(EnsureIndexed(set));
+                _all = all;
+                return _all;
+            }
+        }
 
         /// <summary>Whether every slot of (function, era) has all its variants.</summary>
         /// <remarks>Pre: function and era defined. Post: true ⇒ TryGet succeeds for every slot and variant. Side effects: may build the index.</remarks>
@@ -318,7 +446,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(!region.HasValue || Enum.IsDefined(typeof(ArchRegion), region.Value), "region must be defined");
             Contract.Requires(Enum.IsDefined(typeof(ArchEra), era), "era must be defined");
             Contract.Requires(slot >= 0, "slot >= 0");
-            return Index().TryGetValue(Key(function, era, region, slot, DamagedKey), out part);
+            return Lookup(region).TryGetValue(Key(function, era, region, slot, DamagedKey), out part);
         }
 
         public bool HasEveryEra(ObjectFunction function)
@@ -349,7 +477,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(!region.HasValue || Enum.IsDefined(typeof(ArchRegion), region.Value), "region must be defined");
             Contract.Requires(Enum.IsDefined(typeof(ArchEra), era), "era must be defined");
             Contract.Requires(slot >= 0 && variant >= 0 && variant < ObjectLooks.VariantsPerSlot, "slot >= 0, variant in range");
-            return Index().TryGetValue(Key(function, era, region, slot, variant), out part);
+            return Lookup(region).TryGetValue(Key(function, era, region, slot, variant), out part);
         }
 
         // Broken parts share the key space with a variant index no kit uses (variants stay below 64 in Key).
@@ -388,51 +516,74 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        /// <summary>Resources path of one set's deflated part index ("ObjectKit/shared_index"…).</summary>
+        /// <remarks>Pre: 0 &lt;= set &lt; SetCount. Post: non-empty. Side effects: none.</remarks>
+        public static string IndexResource(int set) => SetResource(set) + "_index";
+
         internal byte[] SetBlob(int set)
         {
             _blobs ??= new byte[SetCount][];
             if (_blobs[set] != null) return _blobs[set];
-            var asset = Resources.Load<TextAsset>(SetResource(set));
-            if (asset == null) throw new InvalidOperationException($"missing Resources/{SetResource(set)}: rebuild the object kit table");
-            var blob = new byte[_setLengths[set]];
+            _blobs[set] = Inflate(SetResource(set), _setLengths[set]);
+            return _blobs[set];
+        }
+
+        private static byte[] Inflate(string resource, int length)
+        {
+            var asset = Resources.Load<TextAsset>(resource);
+            if (asset == null) throw new InvalidOperationException($"missing Resources/{resource}: rebuild the object kit table");
+            var bytes = new byte[length];
             using (var raw = new MemoryStream(asset.bytes, false))
             using (var inflate = new DeflateStream(raw, CompressionMode.Decompress))
             {
                 int read = 0;
-                while (read < blob.Length)
+                while (read < bytes.Length)
                 {
-                    int n = inflate.Read(blob, read, blob.Length - read);
-                    if (n <= 0) throw new InvalidDataException($"{SetResource(set)} is shorter than the table expects");
+                    int n = inflate.Read(bytes, read, bytes.Length - read);
+                    if (n <= 0) throw new InvalidDataException($"{resource} is shorter than the table expects");
                     read += n;
                 }
             }
 
-            // The deflated copy is only read once; unloading it leaves one copy of the set in memory.
+            // The deflated copy is only read once; unloading it leaves one copy in memory.
             Resources.UnloadAsset(asset);
-            _blobs[set] = blob;
-            return blob;
+            return bytes;
         }
 
-        private Dictionary<long, ObjectKitPart> Index()
+        // Regions without their own kit forms (Verdant…) have no set: nothing to find, as when every part was in one list.
+        private Dictionary<long, ObjectKitPart> Lookup(ArchRegion? region)
         {
-            if (_index != null) return _index;
-            _index = new Dictionary<long, ObjectKitPart>(_parts.Count);
-            foreach (ObjectKitPart p in _parts)
+            _index ??= new Dictionary<long, ObjectKitPart>();
+            if (region.HasValue && (region.Value < ArchRegion.Ocean || region.Value > ArchRegion.Metropolis)) return _index;
+            EnsureIndexed(SetOf(region));
+            return _index;
+        }
+
+        private List<ObjectKitPart> EnsureIndexed(int set)
+        {
+            _index ??= new Dictionary<long, ObjectKitPart>();
+            _setParts ??= new List<ObjectKitPart>[SetCount];
+            if (_setParts[set] != null) return _setParts[set];
+            List<ObjectKitPart> parts = _indexLengths[set] == 0 ? new List<ObjectKitPart>()
+                : ObjectKitPart.ReadIndex(Inflate(IndexResource(set), _indexLengths[set]), set);
+            foreach (ObjectKitPart p in parts)
             {
-                if (p == null) continue;
                 p.Owner = this;
                 _index[Key(p.Function, p.Era, p.Region, p.Slot, p.Damaged ? DamagedKey : p.Variant)] = p;
             }
 
-            return _index;
+            _setParts[set] = parts;
+            return parts;
         }
 
 #if UNITY_EDITOR
-        internal void Replace(List<ObjectKitPart> parts, int[] setLengths)
+        internal void Replace(int[] setLengths, int[] indexLengths)
         {
-            _parts = parts;
             _setLengths = setLengths;
+            _indexLengths = indexLengths;
             _index = null;
+            _setParts = null;
+            _all = null;
             _blobs = null;
         }
 #endif

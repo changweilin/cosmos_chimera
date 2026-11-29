@@ -34,7 +34,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: one entry per delivered (function, era, region or shared, slot, variant) mesh, its geometry copied unchanged
         /// into the set blob under Resources/ObjectKit (Q-A45); throws when an FBX lacks a listed slot variant.
         /// Side effects: may reimport kit FBX files (read/write on; tangents, animation, cameras, lights, blend shapes off),
-        /// writes TableAssetPath and the ObjectKitTable.SetCount blobs.
+        /// writes TableAssetPath and, per ObjectKitTable.SetCount set, its geometry blob and part index.
         /// </remarks>
         [MenuItem("COSMIMERA/Build Object Kit Table")]
         public static void Build()
@@ -84,6 +84,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             var lengths = new int[sets.Length];
+            var indexLengths = new int[sets.Length];
+            var bySet = new List<ObjectKitPart>[sets.Length];
+            for (int set = 0; set < bySet.Length; set++) bySet[set] = new List<ObjectKitPart>();
+            foreach (ObjectKitPart part in parts) bySet[part.Set].Add(part);
             string folder = $"{KitDirectory}/Resources/{ObjectKitTable.SetFolder}";
             Directory.CreateDirectory(folder);
             long raw = 0, packed = 0;
@@ -100,13 +104,21 @@ namespace Cosmimera.Bootstrap.Demo
 
                 raw += lengths[set];
                 packed += new FileInfo(path).Length;
+
+                byte[] index = ObjectKitPart.WriteIndex(bySet[set]);
+                indexLengths[set] = index.Length;
+                string indexPath = $"{KitDirectory}/Resources/{ObjectKitTable.IndexResource(set)}.bytes";
+                using (FileStream file = File.Create(indexPath))
+                using (var deflate = new DeflateStream(file, System.IO.Compression.CompressionLevel.Optimal))
+                    deflate.Write(index, 0, index.Length);
+                packed += new FileInfo(indexPath).Length;
             }
 
             AssetDatabase.Refresh();
-            table.Replace(parts, lengths);
+            table.Replace(lengths, indexLengths);
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[ObjectKitTableBuilder] {parts.Count} parts → {TableAssetPath}; geometry {raw / 1e6:F1} MB, deflated {packed / 1e6:F1} MB");
+            Debug.Log($"[ObjectKitTableBuilder] {parts.Count} parts → {TableAssetPath}; geometry {raw / 1e6:F1} MB, deflated with indexes {packed / 1e6:F1} MB");
         }
 
         // The assembler reads vertices, normals, colour masks and submeshes on the CPU, which needs read/write meshes.

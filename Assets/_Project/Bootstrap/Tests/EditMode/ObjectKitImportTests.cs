@@ -205,6 +205,37 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // The part index replaced the serialized part list; every field must come back exactly, matrices bit for bit
+        // (including -0), so assembly reads the same values as before.
+        [Test]
+        public void Part_index_round_trips_every_field()
+        {
+            var a = Matrix4x4.TRS(new Vector3(0.1f, -0f, 3f), Quaternion.Euler(-90f, 0f, 0f), Vector3.one);
+            var b = Matrix4x4.identity;
+            b.m11 = -0f;
+            var written = new List<ObjectKitPart>
+            {
+                new ObjectKitPart(ObjectFunction.Hoe, ArchEra.Future, ArchRegion.Gale, 3, 5, a, new[] { "wood", "glow_cyan" },
+                    false, 128, 70000, true, ObjectKitColours.Floats, new[] { 6, 300000 }),
+                new ObjectKitPart(ObjectFunction.Airship, ArchEra.Ancient, ArchRegion.Gale, 0, 0, b, new[] { "wood" },
+                    true, 0, 3, false, ObjectKitColours.Bytes, new[] { 3 }),
+                new ObjectKitPart(ObjectFunction.Hoe, ArchEra.Ancient, ArchRegion.Gale, 1, 2, a, Array.Empty<string>(),
+                    false, 4, 0, false, ObjectKitColours.None, Array.Empty<int>()),
+            };
+            List<ObjectKitPart> read = ObjectKitPart.ReadIndex(ObjectKitPart.WriteIndex(written), ObjectKitTable.SetOf(ArchRegion.Gale));
+            Assert.That(read.Count, Is.EqualTo(written.Count));
+            for (int k = 0; k < written.Count; k++)
+            {
+                ObjectKitPart w = written[k], r = read[k];
+                Assert.That((r.Function, r.Era, r.Region, r.Slot, r.Variant, r.Damaged, r.VertexCount, r.SubmeshCount),
+                    Is.EqualTo((w.Function, w.Era, w.Region, w.Slot, w.Variant, w.Damaged, w.VertexCount, w.SubmeshCount)), $"part {k}");
+                Assert.That(r.Materials, Is.EqualTo(w.Materials), $"part {k} materials");
+                for (int sub = 0; sub < w.SubmeshCount; sub++) Assert.That(r.IndexCount(sub), Is.EqualTo(w.IndexCount(sub)), $"part {k}");
+                for (int e = 0; e < 16; e++)
+                    Assert.That(BitConverter.SingleToInt32Bits(r.ToObject[e]), Is.EqualTo(BitConverter.SingleToInt32Bits(w.ToObject[e])), $"part {k} m[{e}]");
+            }
+        }
+
         private static void AssertBits(List<Vector3> expected, List<Vector3> actual, string label)
         {
             Assert.That(actual.Count, Is.EqualTo(expected.Count), label);
