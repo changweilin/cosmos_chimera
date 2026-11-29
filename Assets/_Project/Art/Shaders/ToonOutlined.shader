@@ -117,10 +117,10 @@ Shader "Cosmimera/ToonOutlined"
                 float width = _OutlinePerMetre > 0.0
                     ? min(_OutlineWidth, dist * _OutlinePerMetre)
                     : _OutlineWidth;
-                // P1-20 D: past ~20 m a fixed-width hull falls under a pixel at 800p and flickers; thin it and let its
+                // P1-20 D: past ~12 m a fixed-width hull falls under a pixel at 800p and flickers; thin it and let its
                 // colour melt into the body's own so far creatures read as shapes, not as crawling black lines.
                 float style = _CosmiStyleB.z * _OutlineFromBase;
-                float far = smoothstep(20.0, 50.0, dist) * style;
+                float far = smoothstep(12.0, 40.0, dist) * style;
                 width *= 1.0 - 0.55 * far;
                 ws += TransformObjectToWorldNormal(i.normalOS) * width;
                 // Pushed away from the camera, hull slivers inside concave folds (a bent knee or elbow) fall behind the
@@ -130,10 +130,8 @@ Shader "Cosmimera/ToonOutlined"
                 // Anime line art is a dark shade of the fill, not black. A coarse mip averages hair strands and irises.
                 half3 base = _BaseColor.rgb * SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, TRANSFORM_TEX(i.uv, _BaseMap), 4).rgb;
                 base *= lerp(half3(1, 1, 1), SRGBToLinear(i.color.rgb), _VertexColor);
-                // Linear space: 0.015 of the fill is about an eighth of its sRGB brightness, close to the old near-black
-                // line on pale bodies while keeping the hue.
-                half3 ink = lerp(_OutlineColor.rgb, CosmiSaturate(base, 1.6) * 0.015, style);
-                o.color = half4(lerp(ink, base * 0.1, far * 0.7), _OutlineColor.a);
+                half3 ink = lerp(_OutlineColor.rgb, CosmiSaturate(base, 1.4) * 0.28, style);
+                o.color = half4(lerp(ink, base * 0.6, far * 0.7), _OutlineColor.a);
                 return o;
             }
             half4 Frag(OutlineVaryings i) : SV_Target { return i.color; }
