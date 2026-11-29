@@ -116,16 +116,6 @@
 <section>
 <h2>技術 / 工具</h2>
 <div class="cards">
-<article id="Q-T12">
-  <header><a class="id" href="#Q-T12">Q-T12</a><span class="tag">P3-14-O3</span><span class="tag">ADR-0007</span></header>
-  <p><span class="label">問題</span>聚落選址（工廠、地塊遷移、<code>FindFlatAnchor</code>）用「坡度 ≤ 8 %」判斷，高度來自 <code>PlanetTemplates.Sample</code>：浮點噪聲（振幅 0.03 R）＋模板格點以浮點雙線性混合。你選了「改用離散化高度」，但這有幾種做法，效果差很多：<br>
-  <b>A 量化高度</b>（例：四捨五入到 1 cm 再算坡度）：改動小，但跨後端（Mono／IL2CPP）翻轉的機率<b>不會降低</b>。兩端高度差 ε 在量化後，有約 ε／格距的機率落到不同格，翻轉只是換個地方發生。<br>
-  <b>B 只讀模板整數格點</b>（ushort 高度、取最近格、整數比較）：跨後端一致（只剩方向落在格界的已知風險 Q-T6-R1）。缺點：忽略噪聲起伏，模板外的地方一律當成平地，建築可能蓋在噪聲造成的陡坡上。<br>
-  <b>C 整條高度管線改定點數</b>（噪聲也改整數）：最徹底，但就是 ADR-0007 當初因成本高而不採用的 (a)。<br>
-  <b>D 不改生成</b>：在 ADR-0007 補例外，P6 握手時比對 <code>RunLayout</code> 雜湊，不一致就以主機的版面為準下發（同 Q-T6-R1 的處理）。</p>
-  <p><span class="label">影響項目</span><code>SettlementPlanner</code>（<code>IsFlatFootprint</code>、<code>FindFlatAnchor</code>、<code>PlaceFactories</code>；升 <code>GeneratorVersion</code>）、<code>LobbyPlanetPlanner</code>（同樣讀坡度）、ADR-0007、P6 握手內容</p>
-  <p><span class="label">暫定</span><span class="none">無</span>（只停 O3；其他項目照做）。建議 D：成本最低，又和現有 Q-T6-R1 的處理一致。若要多人連線時生成結果完全一致，選 C。</p>
-</article>
 </div>
 </section>
 </main>
@@ -135,7 +125,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-T12':[R('v','聚落選址的坡度判斷',['D 不改生成，ADR 補例外＋P6 以主機版面為準','C 高度管線改定點數','B 只讀模板整數格點','A 量化高度（不降低風險）'])],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
