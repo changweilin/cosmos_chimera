@@ -92,11 +92,11 @@ namespace Cosmimera.Combat.Tests
         // The wild holds the weapon under test and hits the main (whose own move cannot reach). Returns the encounter at the
         // tick of the first hit; the main optionally blocks with an ordinary shield.
         private Encounter FirstHit(WeaponTrait trait, bool block, out EncounterUnit mine, out EncounterUnit wild, out long at,
-            CombatBalance balance = null)
+            CombatBalance balance = null, float wildAtM = 1.5f)
         {
             var e = new Encounter(_planet, balance ?? _balance, new FlatSurface(), 7);
             mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 1, 600000, 100), 1), null, AtMeters(0f), 30);
-            wild = e.AddWildT(Creature("w", Move("bite", 40, 1000, 4000)), null, AtMeters(1.5f), 30);
+            wild = e.AddWildT(Creature("w", Move("bite", 40, 1000, 4000)), null, AtMeters(wildAtM), 30);
             wild.Combatant.SetWeapons(Held(trait));
             if (block) mine.Combatant.SetWeapons(new WeaponLoadout(0, default, default, 0, 0, true));
             e.Field(mine.Id, AtMeters(0f), false, 0);
@@ -246,8 +246,11 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void A_harpoon_pulls_its_target_toward_the_caster_but_not_through_it()
         {
-            FirstHit(WeaponTrait.None, false, out EncounterUnit m0, out EncounterUnit w0, out _);
-            FirstHit(WeaponTrait.Pull, false, out EncounterUnit m1, out EncounterUnit w1, out _);
+            // From 1.5 m the pair closes to contact (0.7 + 0.7 m) before the bite lands, leaving the pull no room; from
+            // 2.5 m the bite lands ~1 m short of contact and the 1.5 m pull must stop at it. The bite is too light to
+            // knock back, so the plain hit leaves the gap where it landed.
+            FirstHit(WeaponTrait.None, false, out EncounterUnit m0, out EncounterUnit w0, out _, wildAtM: 2.5f);
+            FirstHit(WeaponTrait.Pull, false, out EncounterUnit m1, out EncounterUnit w1, out _, wildAtM: 2.5f);
             Assert.That(Gap(m1, w1), Is.LessThan(Gap(m0, w0)));
             Assert.That(Gap(m1, w1), Is.GreaterThanOrEqualTo(m1.CollisionRadiusM + w1.CollisionRadiusM - 0.01f));
         }

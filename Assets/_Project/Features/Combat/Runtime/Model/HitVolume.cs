@@ -293,7 +293,7 @@ namespace Cosmimera.Combat
                 // A dash's rect is its path, so path and displacement shrink together whatever its range class.
                 int d = System.Math.Min(volume.DashDistanceMm, capMm);
                 return new HitVolume(volume.Kind, volume.Anchor, d, volume.WidthMm, volume.HalfAngleDeciDeg,
-                    volume.HalfHeightMm, volume.CastDistanceMm, d);
+                    volume.HalfHeightMm, volume.CastDistanceMm, d, volume.IsProjectile);
             }
 
             bool ranged = rangeClass != RangeClass.Melee;
@@ -302,7 +302,7 @@ namespace Cosmimera.Combat
             int reach = reachIsRange ? System.Math.Min(volume.ReachMm, capMm) : volume.ReachMm;
             int cast = castIsRange ? System.Math.Min(volume.CastDistanceMm, capMm) : volume.CastDistanceMm;
             return new HitVolume(volume.Kind, volume.Anchor, reach, volume.WidthMm, volume.HalfAngleDeciDeg,
-                volume.HalfHeightMm, cast, volume.DashDistanceMm);
+                volume.HalfHeightMm, cast, volume.DashDistanceMm, volume.IsProjectile);
         }
 
         /// <summary>Where an AimPoint-anchored volume lands for a caster aiming at <paramref name="aimPoint"/>.</summary>
