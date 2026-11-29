@@ -150,6 +150,11 @@ def trait_element(tid: str, fu_by_u: dict) -> str:
     return parts[1] if len(parts) > 1 else "metal"
 
 
+# Data/_catalog is gitignored (synced via Google Drive), so CI checkouts never have it; run locally after a catalog sync.
+CATALOG = REPO / "Data/_catalog"
+
+
+@unittest.skipUnless((CATALOG / "character-creature-links.json").is_file(), "Data/_catalog not synced (gitignored)")
 class MoveAndRosterBalanceTests(unittest.TestCase):
     def setUp(self):
         self.fus, self.fu_by_u, self.moves, self.traits, self.creatures, self.links = load_dataset()
