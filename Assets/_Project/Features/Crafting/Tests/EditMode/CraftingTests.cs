@@ -210,7 +210,9 @@ namespace Cosmimera.Crafting.Tests
             EquipmentModifiers bad = EquipmentRules.Collect(0, entries, catalog, Dual, Grips);
             Assert.That(bad.HandsValid, Is.False); Assert.That(bad.Weapons.HandCount, Is.Zero);
             Assert.That(bad.CreatureEffects.Count, Is.EqualTo(1), "armor still applies");
-            Assert.Throws<InvalidDataException>(() => EquipmentRules.Collect(1, new[] { new EquippedItem(1, "upper", "craft_down_coat") }, catalog, EquipmentRules.PlayerGrips, Grips), "creatures cannot receive equipment");
+            EquipmentModifiers wrongWearer = EquipmentRules.Collect(1, new[] { new EquippedItem(1, "upper", "craft_down_coat") }, catalog, EquipmentRules.PlayerGrips, Grips);
+            Assert.That(wrongWearer.CreatureEffects.Count + wrongWearer.PlayerHpPercent + wrongWearer.PlayerYinDefence, Is.Zero,
+                "a save whose wearer no longer matches gives nothing instead of locking the lobby");
             Assert.That(catalog.GripsOf("unknown"), Is.Empty);
             Assert.Throws<ContractException>(() => EquipmentRules.Collect(0, entries, catalog, null, Grips));
         }
@@ -247,7 +249,11 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(modified.RollCooldownMs, Is.LessThan(baseline.RollCooldownMs));
             Assert.That(modified.RollDurationMs, Is.EqualTo(baseline.RollDurationMs));
             Assert.That(EquipmentRules.ApplyPlayer(baseline, Collect(new EquippedItem(0, "upper", "retired_outfit"))).MaxHp, Is.EqualTo(baseline.MaxHp));
-            Assert.Throws<InvalidDataException>(() => Collect(new EquippedItem(0, "upper", "craft_iron_blade")));
+            Assert.That(EquipmentRules.ApplyPlayer(baseline, Collect(new EquippedItem(0, "upper", "craft_iron_blade"))).MaxHp,
+                Is.EqualTo(baseline.MaxHp), "a known item saved in a slot it no longer fits gives nothing");
+            EquipmentModifiers misplacedHand = Collect(new EquippedItem(0, "main_hand", "craft_iron_guard"));
+            Assert.That(misplacedHand.HandsValid, Is.True); Assert.That(misplacedHand.Weapons.HandCount, Is.Zero);
+            Assert.Throws<InvalidDataException>(() => Collect(new EquippedItem(0, "upper", "craft_iron_guard"), new EquippedItem(0, "upper", "craft_iron_blade")), "duplicate slots still refuse");
         }
 
         // REQ: docs/design/crafting.md#武器數值模型 — weapon_type names one of the sixteen types; its hands and range must agree.

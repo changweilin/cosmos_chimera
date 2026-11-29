@@ -615,6 +615,8 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
             if hit is None or hit.kind != "craft-items" or hit.data.get("category") != "tool":
                 findings.append(Finding("error", "dangling_ref", r.file, f"/{r.index}/gather_tool", "unknown gathering tool"))
 
+    _check_equipment_effect_total(records["craft-items"], findings)
+
     for r in records["craft-recipes"]:
         for field in ("costs", "gains"):
             for i, stack in enumerate(r.data.get(field, []) if isinstance(r.data.get(field), list) else []):
@@ -685,6 +687,40 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
                 findings.append(Finding("error", "egg_outcome_duplicate", r.file, f"/{r.index}/outcomes/{i}/species",
                                         f"'{sid}' listed twice in one egg"))
             seen_species.add(sid)
+
+
+
+# Mirrors EffectBook.MaxEquipmentEffects; EquipmentRules.Collect throws when one wearer's slots exceed it.
+MAX_EQUIPMENT_EFFECTS = 128
+EQUIPMENT_SLOT_KINDS = {
+    "main_hand": ("one_handed", "two_handed"),
+    "off_hand": ("one_handed", "shield"),
+    "head": ("head",), "upper": ("upper",), "hands": ("hands",), "lower": ("lower",), "accessory": ("accessory",),
+}
+
+
+def _check_equipment_effect_total(items: list[Record], findings: list[Finding]) -> None:
+    """Reject a catalog whose richest legal loadout exceeds the combined equipment effect cap.
+
+    Pre: items are craft-item records (schema-invalid rows are skipped).
+    Post: one equipment_effect_total error on the largest contributor when the per-slot maxima sum past the cap.
+    Side effects: appends to findings.
+    """
+    best: dict[str, tuple[int, Record]] = {}
+    for r in items:
+        eq = r.data.get("equipment")
+        if not isinstance(eq, dict) or not isinstance(eq.get("creature_effects"), list):
+            continue
+        count = len(eq["creature_effects"])
+        for slot, kinds in EQUIPMENT_SLOT_KINDS.items():
+            if eq.get("kind") in kinds and count > best.get(slot, (-1, None))[0]:
+                best[slot] = (count, r)
+    total = sum(count for count, _ in best.values())
+    if total <= MAX_EQUIPMENT_EFFECTS:
+        return
+    count, r = max(best.values(), key=lambda v: v[0])
+    findings.append(Finding("error", "equipment_effect_total", r.file, f"/{r.index}/equipment/creature_effects",
+                            f"one wearer can equip {total} creature effects across slots; cap is {MAX_EQUIPMENT_EFFECTS}"))
 
 
 def _check_material_sums(r: Record, findings: list[Finding]) -> None:

@@ -162,5 +162,40 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(mainSum, Is.EqualTo(e.MainPercentTotal));
             Assert.That(subSum, Is.EqualTo(e.SubPercentTotal));
         }
+
+        [Test]
+        public void Exposed_lists_cannot_be_cast_back_to_mutable_arrays()
+        {
+            PlanetElements e = PlanetElementDraw.Draw(3, PlanetSize.Planet, new[] { Element.Fire });
+            Assert.That(e.Shares, Is.Not.InstanceOf<PlanetElementShare[]>());
+            Assert.That(e.Elements, Is.Not.InstanceOf<Element[]>());
+            Assert.That(e.Percents, Is.Not.InstanceOf<int[]>());
+        }
+
+        [Test]
+        public void Run_plan_requires_elements()
+        {
+            Assert.Throws<ContractException>(() => new RunPlan(1, "t", "c", new RunRegion[0], 0, 0, new int[0], new RunSpawn[0],
+                new RunQuestStep[0], new Unity.Mathematics.float3(0, 1, 0), null));
+        }
+
+        [Test]
+        public void Run_plan_lists_are_copies_that_cannot_be_cast_back_to_arrays()
+        {
+            var neighbors = new[] { 0 };
+            var route = new[] { 0 };
+            var plan = new RunPlan(1, "t", "c", new[] { new RunRegion(0, new Unity.Mathematics.float3(0, 1, 0), neighbors, "x", null, 0, 0) }, 0, 0,
+                route, new RunSpawn[0], new RunQuestStep[0], new Unity.Mathematics.float3(0, 1, 0), PlanetElementDraw.Draw(1, PlanetSize.Planet, new[] { Element.Wood }));
+            route[0] = 9; neighbors[0] = 9;
+            Assert.That(plan.MainRoute[0], Is.Zero, "caller array edits must not reach the plan");
+            Assert.That(plan.Regions[0].Neighbors[0], Is.Zero);
+            Assert.That(plan.Regions, Is.Not.InstanceOf<RunRegion[]>());
+            Assert.That(plan.MainRoute, Is.Not.InstanceOf<int[]>());
+            Assert.That(plan.Regions[0].Neighbors, Is.Not.InstanceOf<int[]>());
+            Assert.That(plan.Spawns, Is.Not.InstanceOf<RunSpawn[]>());
+            Assert.That(plan.Quest, Is.Not.InstanceOf<RunQuestStep[]>());
+            Assert.That(plan.Confrontations, Is.Not.InstanceOf<RunConfrontation[]>());
+            Assert.That(plan.WithSpawns(new RunSpawn[0]).MainRoute, Is.EqualTo(new[] { 0 }));
+        }
     }
 }

@@ -91,6 +91,7 @@ namespace Cosmimera.Bootstrap.Demo
             CreateView(friendOpp, SpawnRole.Normal);
             _encounter.StartTrainerBattle(_bqFriendBattleTrainerId);
             _vessel = _setup.PlayerStarterVessel;
+            _craftedVessel = null;
 
             List<DialogueLine> intro = BeginnerQuestRules.FriendBattleIntroDialogue(_setup.FriendId ?? string.Empty);
             if (intro.Count > 0)
@@ -317,6 +318,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _bqTutorialVesselsRemaining = BeginnerQuestRules.StarterVesselGrantCount;
             _vessel = _setup.PlayerStarterVessel;
+            _craftedVessel = null;
             _foodInventory.AddFood(BeginnerQuestRules.TutorialHealItemId, BeginnerQuestRules.TutorialHealGrantCount);
         }
 

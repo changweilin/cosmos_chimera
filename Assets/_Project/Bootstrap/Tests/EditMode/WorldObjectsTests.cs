@@ -69,7 +69,7 @@ namespace Cosmimera.Bootstrap.Tests
             var road = new RunRoad(RoadClass.Main, 0, 1, 4f, new[] { VillageAt, RuinAt }, new bool[2]);
             var layout = new RunLayout(new[] { road }, new RunSettlement[0], new RunBuilding[0]);
             var plan = new RunPlan(7, "verdant_planet", null, regions, 0, 1, new[] { 0, 1 }, new RunSpawn[0],
-                new RunQuestStep[0], VillageAt);
+                new RunQuestStep[0], VillageAt, PlanetElementDraw.Draw(7, PlanetSize.Planet, new[] { Element.Wood }));
             var field = FieldSpecimen.Generate(Planet, layout, plan, plan.PlanetTypeId, 7, d => 1f, d => true, d => false);
             // Version 4 only added landform wildlife (terrainAt), version 5 only the newer planets' own traditions; on a
             // verdant planet without terrainAt the v3 replay holds.
@@ -91,7 +91,7 @@ namespace Cosmimera.Bootstrap.Tests
             var road = new RunRoad(RoadClass.Main, 0, 1, 4f, points, new bool[count]);
             var layout = new RunLayout(new[] { road }, new RunSettlement[0], new RunBuilding[0]);
             var plan = new RunPlan(7, "verdant_planet", null, regions, 0, 1, new[] { 0, 1 }, new RunSpawn[0],
-                new RunQuestStep[0], VillageAt);
+                new RunQuestStep[0], VillageAt, PlanetElementDraw.Draw(7, PlanetSize.Planet, new[] { Element.Wood }));
             Assume.That(roadM, Is.GreaterThan(FieldSpecimen.MinLongRouteM + 20f));
             System.Func<float3, bool> beyondVillage = d => math.distance(d, VillageAt) * Planet.Radius > 10f;
             var field = FieldSpecimen.Generate(Planet, layout, plan, plan.PlanetTypeId, 7, d => 1f, beyondVillage, d => false);
@@ -124,7 +124,7 @@ namespace Cosmimera.Bootstrap.Tests
             for (ulong seed = 1; seed <= 60; seed++)
             {
                 var plan = new RunPlan(seed, "verdant_planet", null, regions, 0, 1, new[] { 0, 1 }, new RunSpawn[0],
-                    new RunQuestStep[0], VillageAt);
+                    new RunQuestStep[0], VillageAt, PlanetElementDraw.Draw(7, PlanetSize.Planet, new[] { Element.Wood }));
                 foreach (FieldSpecimen s in FieldSpecimen.Generate(Planet, layout, plan, plan.PlanetTypeId, seed, d => 1f, d => true, d => false))
                 {
                     if (s.Animal || s.Form <= FieldForm.Hoist) continue;

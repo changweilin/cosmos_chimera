@@ -188,16 +188,10 @@ namespace Cosmimera.Bootstrap.Demo
             bonus = 0;
             captureSpec = null;
             if (_craftedVessel == null) return true;
-            if (!_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) ||
-                !_craftInventory.TryExchange(new[] { new CraftStack(_craftedVessel, 1) }, Array.Empty<CraftStack>()))
-            {
-                return false;
-            }
-
-            if (item.Capture == null && _craftedVessel != CraftedVesselId(_vessel))
-            {
-                return false;
-            }
+            if (!_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) || item.Category != "capture") return false;
+            // Checked before consuming: an unspecced vessel that no longer matches the chosen kind must stay in the bag.
+            if (item.Capture == null && _craftedVessel != CraftedVesselId(_vessel)) return false;
+            if (CraftRules.TryConsumeCaptureVessel(item, _craftInventory) != CraftResult.Success) return false;
 
             bonus = item.CaptureBonusPercent;
             captureSpec = item.Capture;

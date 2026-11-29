@@ -130,3 +130,13 @@ def test_starters_belong_to_distinct_grip_modes(crafting):
 def test_grip_species_listed_once(crafting):
     mutate(crafting, "craft-grips", lambda rows: rows.append(dict(rows[0])))
     assert any(f.code == "duplicate_id" for f in errors(crafting))
+
+
+def test_richest_loadout_cannot_exceed_combined_effect_cap(crafting):
+    effect = {"type": "cd_mod_percent", "params": {"element": "any", "delta": -1}}
+    def change(rows):
+        for kind in ("one_handed", "upper"):
+            item = next(row for row in rows if row.get("equipment", {}).get("kind") == kind)
+            item["equipment"]["creature_effects"] = [effect] * 128
+    mutate(crafting, "craft-items", change)
+    assert any(f.code == "equipment_effect_total" for f in errors(crafting))

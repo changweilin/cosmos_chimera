@@ -283,7 +283,7 @@ namespace Cosmimera.Capture
         /// <summary>Capture chance in percent for a tiered basic or elemental advanced vessel.</summary>
         /// <remarks>
         /// Pre: <paramref name="vessel"/>, <paramref name="target"/>, <paramref name="environment"/>, and <paramref name="stageCurve"/> satisfy their invariants.
-        /// Post: result in 0..100; PlanetBoss is 100 iff Basic &amp;&amp; vessel.Tier &gt;= target.Stage; DungeonBoss is 100 iff Advanced &amp;&amp; in matching advanced terrain/dungeon element.
+        /// Post: result in 0..100; PlanetBoss is 100 if Basic &amp;&amp; vessel.Tier &gt;= target.Stage; DungeonBoss is 100 if Advanced &amp;&amp; in matching advanced terrain/dungeon element; any target may also reach 100 through the additive terms.
         /// Side effects: none.
         /// </remarks>
         public static int ChancePercent(CaptureVesselSpec vessel, CaptureTarget target,
@@ -319,13 +319,14 @@ namespace Cosmimera.Capture
                 return 100;
             }
 
-            int chance = vessel.BasePercent;
+            // long: curve steps and environment bonus are only bounded below, so an int sum could wrap negative.
+            long chance = vessel.BasePercent;
             if (vessel.Kind == CaptureVesselKind.Basic)
             {
                 int diff = (int)vessel.Tier - (int)target.Stage;
                 chance += diff >= 0
-                    ? diff * stageCurve.HigherTierBonusPerStage
-                    : diff * stageCurve.LowerTierPenaltyPerStage;
+                    ? (long)diff * stageCurve.HigherTierBonusPerStage
+                    : (long)diff * stageCurve.LowerTierPenaltyPerStage;
             }
             else if (environment.InAdvancedTerrain && environment.TerrainElement == vessel.TerrainElement)
             {
@@ -333,7 +334,7 @@ namespace Cosmimera.Capture
             }
 
             chance += (environment.BountyAffix ? BountyBonusPercent : 0) + environment.BonusPercent;
-            return chance < 0 ? 0 : chance > 100 ? 100 : chance;
+            return chance < 0 ? 0 : chance > 100 ? 100 : (int)chance;
         }
 
         /// <summary>Capture chance in percent.</summary>
@@ -356,8 +357,8 @@ namespace Cosmimera.Capture
             Contract.Requires(basePercent >= 0 && basePercent <= 100 && bossPercent >= 0 && bossPercent <= 100,
                 "percents must be 0..100");
             Contract.Requires(utilityBonusPercent >= 0, "utilityBonusPercent must be >= 0");
-            int chance = (isBoss ? bossPercent : basePercent) + (bounty ? BountyBonusPercent : 0) + utilityBonusPercent;
-            return chance > 100 ? 100 : chance;
+            long chance = (long)(isBoss ? bossPercent : basePercent) + (bounty ? BountyBonusPercent : 0) + utilityBonusPercent;
+            return chance > 100 ? 100 : (int)chance;
         }
 
         /// <summary>Rolls one capture attempt.</summary>

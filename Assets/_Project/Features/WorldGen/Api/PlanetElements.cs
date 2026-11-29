@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 
@@ -43,28 +44,31 @@ namespace Cosmimera.WorldGen
     /// </remarks>
     public sealed class PlanetElements
     {
-        private readonly PlanetElementShare[] _shares;
-        private readonly Element[] _elements;
-        private readonly int[] _percents;
+        // Read-only wrappers, not the arrays: a caller casting IReadOnlyList back to an array could rewrite the plan.
+        private readonly ReadOnlyCollection<PlanetElementShare> _shares;
+        private readonly ReadOnlyCollection<Element> _elements;
+        private readonly ReadOnlyCollection<int> _percents;
         private readonly int[] _byElement;
 
         internal PlanetElements(PlanetElementShare[] shares, int mainCount, int subCount, int mainTotal, int subTotal)
         {
-            _shares = shares;
+            _shares = Array.AsReadOnly((PlanetElementShare[])shares.Clone());
             MainCount = mainCount;
             SubCount = subCount;
             MainPercentTotal = mainTotal;
             SubPercentTotal = subTotal;
 
-            _elements = new Element[shares.Length];
-            _percents = new int[shares.Length];
+            var elements = new Element[shares.Length];
+            var percents = new int[shares.Length];
             _byElement = new int[10];
             for (int i = 0; i < shares.Length; i++)
             {
-                _elements[i] = shares[i].Element;
-                _percents[i] = shares[i].Percent;
+                elements[i] = shares[i].Element;
+                percents[i] = shares[i].Percent;
                 _byElement[(int)shares[i].Element] = shares[i].Percent;
             }
+            _elements = Array.AsReadOnly(elements);
+            _percents = Array.AsReadOnly(percents);
         }
 
         /// <summary>Number of main elements (1 on Asteroid/Moon/Planet, 1..2 on Supergiant).</summary>

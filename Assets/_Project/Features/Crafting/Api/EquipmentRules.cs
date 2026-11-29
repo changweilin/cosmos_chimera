@@ -18,13 +18,13 @@ namespace Cosmimera.Crafting
             Weapons = weapons; HandsValid = handsValid;
         }
         /// <summary>Combined player maximum HP bonus.</summary>
-        /// <remarks>Pre: none. Post: 0..500. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0..600 (six non-weapon slots × 100). Side effects: none.</remarks>
         public int PlayerHpPercent { get; }
         /// <summary>Combined player move-speed bonus, clamped to prevent nonpositive speed.</summary>
-        /// <remarks>Pre: none. Post: -90..500. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: -90..600. Side effects: none.</remarks>
         public int PlayerSpeedPercent { get; }
         /// <summary>Combined player roll cooldown modifier.</summary>
-        /// <remarks>Pre: none. Post: -90..500. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: -90..600. Side effects: none.</remarks>
         public int PlayerRollPercent { get; }
         /// <summary>Combined player yin defence points from shield and armor (combat.md#玩家角色的守).</summary>
         /// <remarks>Pre: none. Post: 0..7 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
@@ -39,12 +39,12 @@ namespace Cosmimera.Crafting
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public WeaponLoadout Weapons { get; }
         /// <summary>False when the held hands no longer match the wearer's grips (e.g. after evolving); those hands then give nothing.</summary>
-        /// <remarks>Pre: none. Post: always true for the player. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: false when the held pair permits no grip (e.g. a two-handed main hand with any off-hand item), even for the player. Side effects: none.</remarks>
         public bool HandsValid { get; }
     }
 
     /// <summary>Resolves saved equipment against current definitions while retaining retired ids in the loadout.</summary>
-    /// <remarks>Pre: valid departure assignments. Post: unknown retired items contribute no effects; incompatible known items are refused. Side effects: allocates.</remarks>
+    /// <remarks>Pre: valid departure assignments. Post: unknown retired items and known items that no longer fit their saved slot or wearer contribute no effects. Side effects: allocates.</remarks>
     public static class EquipmentRules
     {
         private static readonly GripMode[] TwoHandedOnly = { GripMode.TwoHanded };
@@ -81,8 +81,10 @@ namespace Cosmimera.Crafting
         /// accessory effects only; two-handed adds grips.TwoHandedDamagePercent, dual wield alternates hands with
         /// grips.DualWieldSpeedPercent.
         /// Pre: owner nonnegative; entries, catalog, wearerGrips and tuning non-null.
-        /// Post: additive bonuses; duplicate slots or a known item in a slot that does not fit it throw InvalidDataException;
-        ///       if the hands do not match wearerGrips, HandsValid is false and both hands contribute nothing.
+        /// Post: additive bonuses; duplicate or invalid slots throw InvalidDataException; a retired id, or a known item whose
+        ///       current definition no longer fits its saved slot or this owner, contributes nothing and leaves its hand empty
+        ///       (it stays in the loadout so the wearer can unequip it); if the hands do not match wearerGrips, HandsValid
+        ///       is false and both hands contribute nothing.
         /// Side effects: allocates.
         /// </remarks>
         public static EquipmentModifiers Collect(int owner, IReadOnlyList<EquippedItem> entries, CraftCatalog catalog,
@@ -100,8 +102,9 @@ namespace Cosmimera.Crafting
                     throw new InvalidDataException("Invalid or duplicate equipment slot");
                 if (!catalog.TryGetItem(entry.Item, out CraftItem item)) continue;
                 EquipmentSpec spec = item.Equipment;
-                if (spec == null || !spec.Fits(entry.Slot) || !spec.Allows(owner))
-                    throw new InvalidDataException("Equipment does not match saved slot or wearer");
+                // A data update can move a saved item to another slot or wearer; throwing here would lock both the
+                // paper-doll page (no way to unequip) and departure, so it is treated like a retired id instead.
+                if (spec == null || !spec.Fits(entry.Slot) || !spec.Allows(owner)) continue;
                 known.Add((entry.Slot, spec));
                 if (entry.Slot == EquipmentSlots.MainHand) main = spec;
                 else if (entry.Slot == EquipmentSlots.OffHand) off = spec;

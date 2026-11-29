@@ -30,7 +30,8 @@ namespace Cosmimera.WorldGen.Tests
                 new RunQuestStep(QuestStepKind.CaptureOne, 1, 1, Element.Wood, -1),
                 new RunQuestStep(QuestStepKind.DefeatBoss, 2, 1, Element.Wood, 2),
             };
-            return new RunPlan(1, "t", "c", regions, 0, 2, new[] { 0, 1, 2 }, spawns, quest, new float3(0, 1, 0));
+            return new RunPlan(1, "t", "c", regions, 0, 2, new[] { 0, 1, 2 }, spawns, quest, new float3(0, 1, 0),
+                PlanetElementDraw.Draw(1, PlanetSize.Planet, new[] { Element.Wood }));
         }
 
         [Test]
