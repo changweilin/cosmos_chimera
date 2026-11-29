@@ -32,8 +32,9 @@ namespace Cosmimera.Bootstrap.Demo
     {
         internal ObjectLookSpec(ObjectFunction function, ArchEra formEra, Anachronism anachronism, GearStyle palette,
             GearStyle motif, GearStyle parts, int[] partVariants, float size, float proportion, float roundness,
-            float ornament, float hueShift, float valueShift, float age, float damage, float glow)
+            float ornament, float hueShift, float valueShift, float age, float damage, float glow, int missingSlot)
         {
+            MissingSlot = missingSlot;
             Function = function;
             FormEra = formEra;
             Anachronism = anachronism;
@@ -78,7 +79,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Base-shape index per part slot of the function's family.</summary>
         /// <remarks>
-        /// Pre: none. Post: Count == ObjectCatalog.SlotCount(family); each in [0, ObjectLooks.VariantsPerSlot).
+        /// Pre: none. Post: Count == ObjectCatalog.SlotCount(family); each in [0, ObjectLooks.VariantsPerSlot), centred on
+        /// the slot's axis value (ObjectCatalog.SlotAxis) × (VariantsPerSlot − 1).
         /// Side effects: none.
         /// </remarks>
         public IReadOnlyList<int> PartVariants { get; }
@@ -115,6 +117,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Damage { get; }
 
+        /// <summary>Whether the kit's broken base shape replaces every slot (Q-A43: Damage ≥ ObjectLooks.DamagedThreshold).</summary>
+        /// <remarks>Pre: none. Post: Damage &gt;= ObjectLooks.DamagedThreshold. Side effects: none.</remarks>
+        public bool Damaged => Damage >= ObjectLooks.DamagedThreshold;
+
+        /// <summary>The slot broken off and not drawn at all, or −1 (Q-A43).</summary>
+        /// <remarks>
+        /// Pre: none. Post: −1 unless Damaged; otherwise −1 or ObjectCatalog.EndSlot(family), more often the closer
+        ///      Damage is to 1. Side effects: none.
+        /// </remarks>
+        public int MissingSlot { get; }
+
         /// <summary>Emissive strength of lamps, open fires and 3C screens.</summary>
         /// <remarks>
         /// Pre: none. Post: in [0, 1]; 0 outside the Light and Device groups and the hearths (forge, kiln, still, stove),
@@ -135,7 +148,11 @@ namespace Cosmimera.Bootstrap.Demo
     {
         /// <summary>Bumped whenever the same inputs would sample a different look (invalidates the snapshot).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 4;
+
+        /// <summary>Damage at and above which an object is drawn from its kit's broken base shapes (Q-A43).</summary>
+        /// <remarks>Pre: none. Post: constant in (0, 1). Side effects: none.</remarks>
+        public const float DamagedThreshold = 0.5f;
 
         /// <summary>Base shapes per part slot in every kit.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -160,6 +177,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const float ValueSigma = 0.06f;
         private const float AgeSigma = 0.15f;
         private const float DamageSigma = 0.12f;
+        private const float VariantSigma = 1f; // in variant indices: about two neighbours either side
 
         private static readonly ArchEra[] Inhabited =
         {
@@ -240,9 +258,6 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            var variants = new int[ObjectCatalog.SlotCount(entry.Family)];
-            for (int i = 0; i < variants.Length; i++) variants[i] = rng.NextInt(0, VariantsPerSlot);
-
             // Irwin–Hall is bounded at ±3.47σ, so these never need clamping; the documented ranges follow from it.
             float size = 1f + SizeSigma * Gauss(ref rng);
             float proportion = 1f + ProportionSigma * Gauss(ref rng);
@@ -253,14 +268,32 @@ namespace Cosmimera.Bootstrap.Demo
             float ageGauss = Gauss(ref rng);
             float damageGauss = Gauss(ref rng);
 
+            // REQ: everyday-objects.md#抽樣 (Q-A44) — the forge orders each slot's variants by its axis, so the pick
+            // leans toward the matching band and neighbouring shapes still turn up.
+            var variants = new int[ObjectCatalog.SlotCount(entry.Family)];
+            for (int i = 0; i < variants.Length; i++)
+            {
+                float axis = ObjectCatalog.SlotAxis(entry.Family, i) == ObjectSlotAxis.Roundness ? roundness : ornament;
+                float centre = axis * (VariantsPerSlot - 1) + VariantSigma * Gauss(ref rng);
+                variants[i] = math.clamp((int)math.floor(centre + 0.5f), 0, VariantsPerSlot - 1);
+            }
+
+            float dropRoll = rng.NextFloat();
+
             float ageMean = mix.AgeMean + (kind == Anachronism.Relic ? RelicAgeAdd : kind == Anachronism.Import ? ImportAgeAdd : 0f);
             float damageMean = mix.DamageMean + (kind == Anachronism.Relic ? RelicDamageAdd : 0f);
             float age = ageMean > 0f ? math.saturate(ageMean + AgeSigma * ageGauss) : 0f;
             float damage = damageMean > 0f ? math.saturate(damageMean + DamageSigma * damageGauss) : 0f;
             float glow = GlowFor(function, entry.Group, damage);
 
+            // REQ: everyday-objects.md#抽樣 (Q-A43) — past the broken threshold the end slot is lost more often the closer
+            // Damage gets to 1 (never at exactly the threshold, always at 1).
+            int end = ObjectCatalog.EndSlot(entry.Family);
+            float lossShare = (damage - DamagedThreshold) / (1f - DamagedThreshold);
+            int missing = damage >= DamagedThreshold && end >= 0 && dropRoll < lossShare ? end : -1;
+
             return new ObjectLookSpec(function, formEra, kind, palette, motif, parts, variants, size, proportion,
-                roundness, ornament, hue, value, age, damage, glow);
+                roundness, ornament, hue, value, age, damage, glow, missing);
         }
 
         // Retrofit copies a strictly newer inhabited era's mechanism; the top tier has nothing newer to copy.

@@ -942,6 +942,8 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: everyday-objects.md#擺設點 (Q-A17) — props stand where people live, so they are planned from the
             // populace and residents walk round them; what fills a spot is limited to the delivered kits.
             ObjectKitTable kit = ObjectKitTable.Shared;
+            // REQ: Q-A45 — a planet only reads the shared kit forms and its own region's; a previous planet's set is dropped.
+            kit?.ReleaseSetsExcept(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Region);
             RunProps props = PropPlanner.Generate(config, _layout, _populace, _plan.Seed,
                 (site, stance) => SettlementProps.Stocked(site, stance, kit), standable);
             _populace.AttachProps(props);

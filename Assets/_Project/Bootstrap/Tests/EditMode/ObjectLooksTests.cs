@@ -14,7 +14,7 @@ namespace Cosmimera.Bootstrap.Tests
     // slot and an occasional anachronism, identically on every client.
     public sealed class ObjectLooksTests
     {
-        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/object-looks-v3.txt";
+        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/object-looks-v4.txt";
         private const int Seeds = 400;
 
         private static ArchMix Mixed() =>
@@ -86,6 +86,90 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        // REQ: everyday-objects.md#抽樣 (Q-A44) — slot variants lean toward the band of the slot's axis.
+        [Test]
+        public void Rounder_eras_pick_higher_roundness_variants_and_ornate_groups_higher_ornament_variants()
+        {
+            static double MeanVariant(ObjectFunction fn, ArchEra era, ObjectSlotAxis axis)
+            {
+                ObjectFamily family = ObjectCatalog.Get(fn).Family;
+                double sum = 0;
+                int n = 0;
+                for (ulong seed = 0; seed < Seeds; seed++)
+                {
+                    ObjectLookSpec s = ObjectLooks.Sample(fn, ArchRegion.Verdant, era, ArchMix.Pure(ArchRegion.Verdant, era), seed);
+                    for (int i = 0; i < s.PartVariants.Count; i++)
+                    {
+                        if (ObjectCatalog.SlotAxis(family, i) != axis) continue;
+                        sum += s.PartVariants[i];
+                        n++;
+                    }
+                }
+
+                return sum / n;
+            }
+
+            // Future craft (0.75) is soft, Industrial (0.20) boxy; a tool (0.1) is plain beside a ritual object (0.75).
+            Assert.That(MeanVariant(ObjectFunction.Barrel, ArchEra.Future, ObjectSlotAxis.Roundness),
+                Is.GreaterThan(MeanVariant(ObjectFunction.Barrel, ArchEra.Industrial, ObjectSlotAxis.Roundness) + 1.0));
+            ObjectFunction ritual = ObjectFunction.Hoe;
+            foreach (ObjectFunction fn in Enum.GetValues(typeof(ObjectFunction)))
+            {
+                if (ObjectCatalog.Get(fn).Group == ObjectGroup.Ritual) ritual = fn;
+            }
+
+            Assert.That(ObjectCatalog.Get(ritual).Group, Is.EqualTo(ObjectGroup.Ritual));
+            Assert.That(MeanVariant(ritual, ArchEra.Agrarian, ObjectSlotAxis.Ornament),
+                Is.GreaterThan(MeanVariant(ObjectFunction.Hoe, ArchEra.Agrarian, ObjectSlotAxis.Ornament) + 1.0));
+        }
+
+        // REQ: everyday-objects.md#抽樣 (Q-A43) — ruins lose their end slot more often the more damaged they are.
+        [Test]
+        public void Badly_damaged_objects_sometimes_lose_their_end_slot()
+        {
+            var ruin = new ArchMix(ArchRegion.Verdant, ArchEra.Agrarian, 0f, 0.6f, 0.85f);
+            int damaged = 0, missing = 0;
+            for (ulong seed = 0; seed < Seeds; seed++)
+            {
+                ObjectLookSpec s = ObjectLooks.Sample(ObjectFunction.Barrel, ArchRegion.Verdant, ArchEra.Agrarian, ruin, seed);
+                if (!s.Damaged) continue;
+                damaged++;
+                if (s.MissingSlot >= 0) missing++;
+            }
+
+            Assert.That(damaged, Is.GreaterThan(Seeds / 2));
+            Assert.That(missing, Is.GreaterThan(0).And.LessThan(damaged));
+            for (ulong seed = 0; seed < Seeds; seed++)
+            {
+                ObjectLookSpec lamp = ObjectLooks.Sample(ObjectFunction.Lantern, ArchRegion.Verdant, ArchEra.Agrarian, ruin, seed);
+                Assert.That(lamp.MissingSlot, Is.EqualTo(-1), "a lamp never loses its mount");
+            }
+        }
+
+        [Test]
+        public void Slot_axis_and_end_slot_cover_every_family()
+        {
+            foreach (ObjectFamily family in Enum.GetValues(typeof(ObjectFamily)))
+            {
+                int slots = ObjectCatalog.SlotCount(family);
+                bool round = false, ornate = false;
+                for (int i = 0; i < slots; i++)
+                {
+                    round |= ObjectCatalog.SlotAxis(family, i) == ObjectSlotAxis.Roundness;
+                    ornate |= ObjectCatalog.SlotAxis(family, i) == ObjectSlotAxis.Ornament;
+                }
+
+                Assert.That(round && ornate, Is.True, family.ToString());
+                int end = ObjectCatalog.EndSlot(family);
+                Assert.That(end, Is.InRange(-1, slots - 1), family.ToString());
+                Assert.That(end, Is.Not.EqualTo(0), "the main body never breaks off");
+            }
+
+            Assert.Throws<ContractException>(() => ObjectCatalog.SlotAxis(ObjectFamily.Soft, 3));
+            Assert.Throws<ContractException>(() => ObjectCatalog.SlotAxis(ObjectFamily.Hafted, -1));
+            Assert.Throws<ContractException>(() => ObjectCatalog.EndSlot((ObjectFamily)99));
+        }
+
         [TestCaseSource(nameof(EveryFunction))]
         public void Ranges_and_anachronism_rules_hold_over_many_seeds(ObjectFunction fn)
         {
@@ -105,6 +189,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(s.Age, Is.InRange(0f, 1f));
                 Assert.That(s.Damage, Is.InRange(0f, 1f));
                 Assert.That(s.Glow, Is.InRange(0f, 1f));
+                Assert.That(s.Damaged, Is.EqualTo(s.Damage >= ObjectLooks.DamagedThreshold));
+                if (!s.Damaged) Assert.That(s.MissingSlot, Is.EqualTo(-1));
+                else Assert.That(s.MissingSlot, Is.EqualTo(-1).Or.EqualTo(ObjectCatalog.EndSlot(ObjectCatalog.Get(fn).Family)));
                 switch (s.Anachronism)
                 {
                     case Anachronism.None:
@@ -234,7 +321,7 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Snapshot_matches_generator_version()
         {
-            Assert.That(ObjectLooks.GeneratorVersion, Is.EqualTo(3), "bump the snapshot file name with GeneratorVersion");
+            Assert.That(ObjectLooks.GeneratorVersion, Is.EqualTo(4), "bump the snapshot file name with GeneratorVersion");
             ArchMix mix = Mixed();
             var actual = new List<string>();
             foreach (ObjectFunction fn in Enum.GetValues(typeof(ObjectFunction)))
@@ -246,7 +333,7 @@ namespace Cosmimera.Bootstrap.Tests
             string path = Path.Combine(Application.dataPath, SnapshotPath);
             if (!File.Exists(path))
             {
-                string dump = Path.Combine(Application.dataPath, "../Logs/object-looks-v3.actual.txt");
+                string dump = Path.Combine(Application.dataPath, "../Logs/object-looks-v4.actual.txt");
                 File.WriteAllLines(dump, actual);
                 Assert.Fail($"snapshot missing; actual written to {dump}");
             }
@@ -265,7 +352,7 @@ namespace Cosmimera.Bootstrap.Tests
                 I((int)s.Palette.Region), I((int)s.Palette.Era), I((int)s.Motif.Region), I((int)s.Motif.Era),
                 I((int)s.Parts.Region), I((int)s.Parts.Era), string.Join("", s.PartVariants),
                 Q(s.Size), Q(s.Proportion), Q(s.Roundness), Q(s.Ornament), Q(s.HueShift), Q(s.ValueShift),
-                Q(s.Age), Q(s.Damage), Q(s.Glow),
+                Q(s.Age), Q(s.Damage), Q(s.Glow), I(s.MissingSlot),
             });
         }
     }

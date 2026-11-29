@@ -65,6 +65,17 @@ namespace Cosmimera.Bootstrap.Demo
         Figure = 8, Soft = 9,
     }
 
+    /// <summary>The look axis a part slot's base shapes are ordered by (Q-A44).</summary>
+    /// <remarks>REQ: everyday-objects.md#部件槽. Pre: none. Post: stable values. Side effects: none.</remarks>
+    public enum ObjectSlotAxis
+    {
+        /// <summary>Structural part: v0 boxy … v5 full and rounded.</summary>
+        Roundness = 0,
+
+        /// <summary>Trim part: v0 plain … v5 most relief.</summary>
+        Ornament = 1,
+    }
+
     /// <summary>Where an object may appear (用途).</summary>
     /// <remarks>REQ: everyday-objects.md#範圍. Pre: none. Post: flag values stable. Side effects: none.</remarks>
     [Flags]
@@ -171,6 +182,57 @@ namespace Cosmimera.Bootstrap.Demo
                 default:
                     return 4;
             }
+        }
+
+        // REQ: everyday-objects.md#部件槽 (Q-A44) — structural slots follow Roundness, trim slots follow Ornament. Must
+        // match forge tools/object-kit/kit_lib.py SLOT_AXIS: the forge sorts each slot's six variants by the same axis.
+        private static readonly ObjectSlotAxis[][] Axes =
+        {
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Ornament, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament },
+            new[] { ObjectSlotAxis.Roundness, ObjectSlotAxis.Ornament, ObjectSlotAxis.Ornament },
+        };
+
+        /// <summary>Which look axis orders the base shapes of one part slot (Q-A44).</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#部件槽. Pre: family defined; slot in [0, SlotCount(family)).
+        /// Post: the forge's variant v0 … v5 of this slot run from least to most of the returned axis. Side effects: none.
+        /// </remarks>
+        public static ObjectSlotAxis SlotAxis(ObjectFamily family, int slot)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(ObjectFamily), family), "family must be defined");
+            Contract.Requires(slot >= 0 && slot < SlotCount(family), "slot must be in range");
+            return Axes[(int)family][slot];
+        }
+
+        /// <summary>The outermost slot a badly damaged object may lose entirely (Q-A43), or −1 when none may go.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#部件槽. Pre: family defined.
+        /// Post: −1 for Lamp (its mount is often the base it stands on); else a slot in [0, SlotCount(family)) whose
+        ///       loss leaves the rest standing: butt, attachment, page edge, handle, trim or top. Side effects: none.
+        /// </remarks>
+        public static int EndSlot(ObjectFamily family)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(ObjectFamily), family), "family must be defined");
+            return family switch
+            {
+                ObjectFamily.Hafted => 3,
+                ObjectFamily.Device => 4,
+                ObjectFamily.Document => 3,
+                ObjectFamily.Vessel => 2,
+                ObjectFamily.Lamp => -1,
+                ObjectFamily.Furniture => 3,
+                ObjectFamily.Machine => 4,
+                ObjectFamily.Vehicle => 4,
+                _ => 2,
+            };
         }
 
         /// <summary>Profession props a resident of <paramref name="role"/> may carry.</summary>

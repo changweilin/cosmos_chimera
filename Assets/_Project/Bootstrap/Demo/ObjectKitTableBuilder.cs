@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -23,11 +25,16 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const string TableAssetPath = KitDirectory + "/Resources/" + ObjectKitTable.ResourceName + ".asset";
 
+        private const string DamagedSuffix = "_dmg";
+
         /// <summary>Rebuilds the table from the manifest, enabling read/write on every kit FBX first.</summary>
         /// <remarks>
-        /// Pre: editor; object-kit.json present.
-        /// Post: one entry per delivered (function, era, region or shared, slot, variant) mesh; throws when an FBX lacks a listed slot variant.
-        /// Side effects: may reimport kit FBX files (isReadable), writes TableAssetPath.
+        /// Pre: editor; object-kit.json present (forge generator 3+: one FBX per function and set, meshes named
+        /// "&lt;Era&gt;_&lt;slot&gt;_v&lt;k&gt;" / "&lt;Era&gt;_&lt;slot&gt;_dmg").
+        /// Post: one entry per delivered (function, era, region or shared, slot, variant) mesh, its geometry copied unchanged
+        /// into the set blob under Resources/ObjectKit (Q-A45); throws when an FBX lacks a listed slot variant.
+        /// Side effects: may reimport kit FBX files (read/write on; tangents, animation, cameras, lights, blend shapes off),
+        /// writes TableAssetPath and the ObjectKitTable.SetCount blobs.
         /// </remarks>
         [MenuItem("COSMIMERA/Build Object Kit Table")]
         public static void Build()
@@ -37,6 +44,8 @@ namespace Cosmimera.Bootstrap.Demo
             JObject manifest = JObject.Parse(File.ReadAllText(manifestPath));
 
             var parts = new List<ObjectKitPart>();
+            var sets = new MemoryStream[ObjectKitTable.SetCount];
+            for (int i = 0; i < sets.Length; i++) sets[i] = new MemoryStream();
             foreach (JProperty fn in ((JObject)manifest["functions"]).Properties())
             {
                 var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), fn.Name);
@@ -47,7 +56,7 @@ namespace Cosmimera.Bootstrap.Demo
                     var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
                     string asset = $"{KitDirectory}/{(string)era.Value["file"]}";
                     EnsureReadable(asset);
-                    parts.AddRange(Read(function, archEra, null, asset, slots));
+                    parts.AddRange(Read(function, archEra, null, asset, slots, sets[0]));
                 }
 
                 // REQ: everyday-objects.md#四星球形體 — the four newer planets' own forms, delivered per function in batches.
@@ -61,7 +70,7 @@ namespace Cosmimera.Bootstrap.Demo
                             var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
                             string asset = $"{KitDirectory}/{(string)era.Value["file"]}";
                             EnsureReadable(asset);
-                            parts.AddRange(Read(function, archEra, archRegion, asset, slots));
+                            parts.AddRange(Read(function, archEra, archRegion, asset, slots, sets[ObjectKitTable.SetOf(archRegion)]));
                         }
                     }
                 }
@@ -74,33 +83,71 @@ namespace Cosmimera.Bootstrap.Demo
                 AssetDatabase.CreateAsset(table, TableAssetPath);
             }
 
-            table.Replace(parts);
+            var lengths = new int[sets.Length];
+            string folder = $"{KitDirectory}/Resources/{ObjectKitTable.SetFolder}";
+            Directory.CreateDirectory(folder);
+            long raw = 0, packed = 0;
+            for (int set = 0; set < sets.Length; set++)
+            {
+                lengths[set] = checked((int)sets[set].Length);
+                string path = $"{KitDirectory}/Resources/{ObjectKitTable.SetResource(set)}.bytes";
+                using (FileStream file = File.Create(path))
+                using (var deflate = new DeflateStream(file, System.IO.Compression.CompressionLevel.Optimal))
+                {
+                    sets[set].Position = 0;
+                    sets[set].CopyTo(deflate);
+                }
+
+                raw += lengths[set];
+                packed += new FileInfo(path).Length;
+            }
+
+            AssetDatabase.Refresh();
+            table.Replace(parts, lengths);
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[ObjectKitTableBuilder] {parts.Count} parts → {TableAssetPath}");
+            Debug.Log($"[ObjectKitTableBuilder] {parts.Count} parts → {TableAssetPath}; geometry {raw / 1e6:F1} MB, deflated {packed / 1e6:F1} MB");
         }
 
-        // The assembler reads vertices, colour masks and submeshes on the CPU, which needs read/write meshes.
+        // The assembler reads vertices, normals, colour masks and submeshes on the CPU, which needs read/write meshes.
+        // Kit meshes are never rendered or animated themselves, so tangents (16 B per vertex over ~126k meshes), cameras,
+        // lights, blend shapes and rigs are dropped at import: the assembled meshes come out identical. Materials stay,
+        // because Read takes the slot material names from them.
         private static void EnsureReadable(string asset)
         {
             var importer = AssetImporter.GetAtPath(asset) as ModelImporter;
             if (importer == null) throw new InvalidOperationException($"{asset} is not an imported model");
-            if (importer.isReadable) return;
+            if (importer.isReadable && importer.importTangents == ModelImporterTangents.None && !importer.importAnimation
+                && !importer.importCameras && !importer.importLights && !importer.importBlendShapes
+                && importer.animationType == ModelImporterAnimationType.None) return;
             importer.isReadable = true;
+            importer.importTangents = ModelImporterTangents.None;
+            importer.importAnimation = false;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importBlendShapes = false;
+            importer.animationType = ModelImporterAnimationType.None;
             importer.SaveAndReimport();
         }
 
-        private static IEnumerable<ObjectKitPart> Read(ObjectFunction function, ArchEra era, ArchRegion? region, string asset,
-            List<string> slots)
+        private static List<ObjectKitPart> Read(ObjectFunction function, ArchEra era, ArchRegion? region, string asset,
+            List<string> slots, MemoryStream set)
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(asset);
             if (root == null) throw new InvalidOperationException($"{asset} not imported");
+            // One file holds every era (fewer files, faster reimport); this era's meshes carry its name as a prefix.
+            string prefix = era + "_";
             var found = new Dictionary<string, ObjectKitPart>();
             foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
             {
-                string name = filter.sharedMesh != null ? filter.sharedMesh.name : filter.name;
-                int cut = name.LastIndexOf("_v", StringComparison.Ordinal);
-                if (cut < 0 || !int.TryParse(name.Substring(cut + 2), out int variant)) continue;
+                string full = filter.sharedMesh != null ? filter.sharedMesh.name : filter.name;
+                if (!full.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                string name = full.Substring(prefix.Length);
+                // Q-A43: "<slot>_dmg" is the slot's one broken base shape.
+                bool damaged = name.EndsWith(DamagedSuffix, StringComparison.Ordinal);
+                int variant = 0;
+                int cut = damaged ? name.Length - DamagedSuffix.Length : name.LastIndexOf("_v", StringComparison.Ordinal);
+                if (cut < 0 || (!damaged && !int.TryParse(name.Substring(cut + 2), out variant))) continue;
                 int slot = slots.IndexOf(name.Substring(0, cut));
                 if (slot < 0 || variant < 0 || variant >= ObjectLooks.VariantsPerSlot) continue;
 
@@ -115,18 +162,99 @@ namespace Cosmimera.Bootstrap.Demo
                 // The whole chain up to and including the asset root: the importer may put the Blender Z-up → Unity
                 // Y-up conversion on the root itself, and the root of an imported model always sits at the origin.
                 Matrix4x4 toObject = filter.transform.localToWorldMatrix;
-                found[name] = new ObjectKitPart(function, era, region, slot, variant, filter.sharedMesh, toObject, materials);
+                found[name] = WritePart(function, era, region, slot, variant, filter.sharedMesh, toObject, materials, damaged, set);
             }
+
+            var parts = new List<ObjectKitPart>();
 
             for (int s = 0; s < slots.Count; s++)
             {
                 for (int v = 0; v < ObjectLooks.VariantsPerSlot; v++)
                 {
                     string key = $"{slots[s]}_v{v}";
-                    if (!found.TryGetValue(key, out ObjectKitPart part)) throw new InvalidOperationException($"{asset} lacks {key}");
-                    yield return part;
+                    if (!found.TryGetValue(key, out ObjectKitPart part)) throw new InvalidOperationException($"{asset} lacks {prefix}{key}");
+                    parts.Add(part);
+                }
+
+                string broken = slots[s] + DamagedSuffix;
+                if (!found.TryGetValue(broken, out ObjectKitPart damagedPart)) throw new InvalidOperationException($"{asset} lacks {prefix}{broken}");
+                parts.Add(damagedPart);
+            }
+
+            return parts;
+        }
+
+        // Copies the imported mesh's arrays verbatim, so the assembler reads the same floats as from the Mesh; the layout is
+        // documented on ObjectKitPart. Variants an FBX carries but the manifest does not list still take blob space; the forge
+        // only exports listed ones.
+        private static ObjectKitPart WritePart(ObjectFunction function, ArchEra era, ArchRegion? region, int slot, int variant,
+            Mesh mesh, Matrix4x4 toObject, string[] materials, bool damaged, MemoryStream set)
+        {
+            int offset = checked((int)set.Length);
+            int n = mesh.vertexCount;
+            var pos = new List<Vector3>(n);
+            var nrm = new List<Vector3>(n);
+            var col = new List<Color>(n);
+            mesh.GetVertices(pos);
+            mesh.GetNormals(nrm);
+            mesh.GetColors(col);
+            if (nrm.Count != 0 && nrm.Count != n) throw new InvalidOperationException($"{mesh.name}: {nrm.Count} normals for {n} vertices");
+            if (col.Count != 0 && col.Count != n) throw new InvalidOperationException($"{mesh.name}: {col.Count} colours for {n} vertices");
+
+            Write(set, MemoryMarshal.AsBytes(pos.ToArray().AsSpan()));
+            if (nrm.Count == n && n > 0) Write(set, MemoryMarshal.AsBytes(nrm.ToArray().AsSpan()));
+            ObjectKitColours colours = col.Count == 0 ? ObjectKitColours.None : ExactInBytes(col) ? ObjectKitColours.Bytes : ObjectKitColours.Floats;
+            if (colours == ObjectKitColours.Bytes)
+            {
+                var packed = new Color32[n];
+                for (int i = 0; i < n; i++) packed[i] = col[i];
+                Write(set, MemoryMarshal.AsBytes(packed.AsSpan()));
+            }
+            else if (colours == ObjectKitColours.Floats)
+            {
+                Write(set, MemoryMarshal.AsBytes(col.ToArray().AsSpan()));
+            }
+
+            var counts = new int[mesh.subMeshCount];
+            var tri = new List<int>();
+            for (int sub = 0; sub < counts.Length; sub++)
+            {
+                mesh.GetTriangles(tri, sub);
+                counts[sub] = tri.Count;
+                if (ObjectKitPart.IndexSize(n) == 2)
+                {
+                    var narrow = new ushort[tri.Count];
+                    for (int i = 0; i < narrow.Length; i++) narrow[i] = checked((ushort)tri[i]);
+                    Write(set, MemoryMarshal.AsBytes(narrow.AsSpan()));
+                }
+                else
+                {
+                    Write(set, MemoryMarshal.AsBytes(tri.ToArray().AsSpan()));
                 }
             }
+
+            return new ObjectKitPart(function, era, region, slot, variant, toObject, materials, damaged, offset, n,
+                nrm.Count == n && n > 0, colours, counts);
+        }
+
+        // Bytes only when Color32 → Color gives back the identical float, so the assembled vertex colours stay bit-equal.
+        private static bool ExactInBytes(List<Color> colours)
+        {
+            // Component-wise: Color's == is approximate.
+            foreach (Color c in colours)
+            {
+                Color back = (Color32)c;
+                if (back.r != c.r || back.g != c.g || back.b != c.b || back.a != c.a) return false;
+            }
+
+            return true;
+        }
+
+        private static void Write(MemoryStream set, ReadOnlySpan<byte> bytes)
+        {
+            set.Write(bytes);
+            int pad = ObjectKitPart.Align4(bytes.Length) - bytes.Length;
+            for (int i = 0; i < pad; i++) set.WriteByte(0);
         }
     }
 }

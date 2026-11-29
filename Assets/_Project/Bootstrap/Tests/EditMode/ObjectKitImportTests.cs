@@ -65,7 +65,8 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Assert.That(((JArray)era.Value["tris"][slot]).Count, Is.EqualTo(ObjectLooks.VariantsPerSlot), $"{name}/{era.Name}/{region}/{slot}");
                     for (int k = 0; k < ObjectLooks.VariantsPerSlot; k++)
-                        Assert.That(names, Does.Contain($"{slot}_v{k}"), asset);
+                        Assert.That(names, Does.Contain($"{era.Name}_{slot}_v{k}"), asset);
+                    Assert.That(names, Does.Contain($"{era.Name}_{slot}_dmg"), asset);
                 }
             }
         }
@@ -74,6 +75,9 @@ namespace Cosmimera.Bootstrap.Tests
         public void Manifest_matches_generator_budget_and_variant_count()
         {
             JObject m = Manifest();
+            // 3: one file per (function, set) holding every era, with per-file geometry hashes (lighter delivery).
+            Assert.That((int)m["generator_version"], Is.GreaterThanOrEqualTo(3));
+            Assert.That(m["hashes"] is JObject h && h.Count > 0, Is.True, "hashes missing: rebuild with forge generator 3");
             Assert.That((int)m["variants"], Is.EqualTo(ObjectLooks.VariantsPerSlot));
             Assert.That(((JObject)m["functions"]).Count, Is.GreaterThan(0));
         }
@@ -95,7 +99,11 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 Assert.That((int)era.Value["max_assembled"], Is.LessThanOrEqualTo(budget), $"{name}/{era.Name}");
                 foreach (string slot in slots)
+                {
                     Assert.That(((JArray)era.Value["tris"][slot]).Count, Is.EqualTo(ObjectLooks.VariantsPerSlot), $"{name}/{era.Name}/{slot}");
+                    // Q-A43: the broken shape counts toward the same budget (max_assembled takes it into each slot's max).
+                    Assert.That(era.Value["tris_dmg"]?[slot], Is.Not.Null, $"{name}/{era.Name}/{slot} broken shape");
+                }
             }
         }
 
@@ -113,12 +121,86 @@ namespace Cosmimera.Bootstrap.Tests
                 foreach (string slot in slots)
                 {
                     for (int k = 0; k < ObjectLooks.VariantsPerSlot; k++)
-                        Assert.That(names, Does.Contain($"{slot}_v{k}"), asset);
+                        Assert.That(names, Does.Contain($"{era.Name}_{slot}_v{k}"), asset);
+                    Assert.That(names, Does.Contain($"{era.Name}_{slot}_dmg"), asset);
                 }
 
                 // COLOR_0 carries the cavity / edge / damage masks the runtime material reads.
                 foreach (Mesh mesh in meshes) Assert.That(mesh.colors.Length, Is.EqualTo(mesh.vertexCount), $"{asset}/{mesh.name}");
             }
+        }
+
+        // REQ: Q-A45 — the runtime reads geometry from the deflated set blobs instead of the FBX meshes; the art must not
+        // change, so every blob array equals the imported mesh exactly (floats compared bit for bit).
+        [TestCaseSource(nameof(Delivered))]
+        public void Kit_blob_geometry_equals_the_imported_fbx(string name)
+        {
+            var function = (ObjectFunction)Enum.Parse(typeof(ObjectFunction), name);
+            JObject fn = (JObject)Manifest()["functions"][name];
+            string[] slots = fn["slots"].Select(s => (string)s).ToArray();
+            ObjectKitTable kit = ObjectKitTable.Shared;
+            Assert.That(kit, Is.Not.Null, "rebuild the object kit table");
+            var files = new List<(ArchRegion? region, JProperty era)>();
+            foreach (JProperty era in ((JObject)fn["eras"]).Properties()) files.Add((null, era));
+            if (fn["regions"] is JObject regions)
+            {
+                foreach (JProperty region in regions.Properties())
+                foreach (JProperty era in ((JObject)region.Value).Properties())
+                    files.Add(((ArchRegion)Enum.Parse(typeof(ArchRegion), region.Name), era));
+            }
+
+            var pa = new List<Vector3>();
+            var pb = new List<Vector3>();
+            var ca = new List<Color>();
+            var cb = new List<Color>();
+            var ta = new List<int>();
+            var tb = new List<int>();
+            foreach ((ArchRegion? region, JProperty era) in files)
+            {
+                var archEra = (ArchEra)Enum.Parse(typeof(ArchEra), era.Name);
+                string asset = $"{Root}/{(string)era.Value["file"]}";
+                Dictionary<string, Mesh> meshes = AssetDatabase.LoadAllAssetsAtPath(asset).OfType<Mesh>().ToDictionary(m => m.name);
+                for (int s = 0; s < slots.Length; s++)
+                {
+                    for (int v = 0; v <= ObjectLooks.VariantsPerSlot; v++)
+                    {
+                        bool broken = v == ObjectLooks.VariantsPerSlot;
+                        string meshName = broken ? $"{era.Name}_{slots[s]}_dmg" : $"{era.Name}_{slots[s]}_v{v}";
+                        string label = $"{asset}/{meshName}";
+                        ObjectKitPart part;
+                        bool found = broken ? kit.TryGetDamaged(function, archEra, region, s, out part)
+                            : kit.TryGet(function, archEra, region, s, v, out part);
+                        Assert.That(found, Is.True, label);
+                        Mesh mesh = meshes[meshName];
+                        Assert.That(part.VertexCount, Is.EqualTo(mesh.vertexCount), label);
+                        Assert.That(part.SubmeshCount, Is.EqualTo(mesh.subMeshCount), label);
+                        mesh.GetVertices(pa);
+                        part.GetVertices(pb);
+                        AssertBits(pa, pb, label + " positions");
+                        mesh.GetNormals(pa);
+                        part.GetNormals(pb);
+                        AssertBits(pa, pb, label + " normals");
+                        mesh.GetColors(ca);
+                        part.GetColors(cb);
+                        Assert.That(cb.Count, Is.EqualTo(ca.Count), label + " colours");
+                        for (int i = 0; i < ca.Count; i++)
+                            Assert.That(cb[i].r == ca[i].r && cb[i].g == ca[i].g && cb[i].b == ca[i].b && cb[i].a == ca[i].a, Is.True, $"{label} colour {i}");
+                        for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                        {
+                            mesh.GetTriangles(ta, sub);
+                            part.GetTriangles(tb, sub);
+                            Assert.That(tb, Is.EqualTo(ta), $"{label} submesh {sub}");
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void AssertBits(List<Vector3> expected, List<Vector3> actual, string label)
+        {
+            Assert.That(actual.Count, Is.EqualTo(expected.Count), label);
+            for (int i = 0; i < expected.Count; i++)
+                Assert.That(actual[i].x == expected[i].x && actual[i].y == expected[i].y && actual[i].z == expected[i].z, Is.True, $"{label} {i}");
         }
     }
 }

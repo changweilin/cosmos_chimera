@@ -218,11 +218,15 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Whether <paramref name="kit"/> can assemble <paramref name="spec"/>.</summary>
-        /// <remarks>Pre: spec and kit non-null. Post: true ⇒ TryBuild succeeds. Side effects: may build the kit index.</remarks>
+        /// <remarks>
+        /// Pre: spec and kit non-null. Post: true ⇒ TryBuild succeeds; a Damaged spec also needs every slot's broken shape
+        /// (Q-A43; contract change). Side effects: may build the kit index.
+        /// </remarks>
         public static bool CanBuild(ObjectLookSpec spec, ObjectKitTable kit)
         {
             Contract.Requires(spec != null && kit != null, "spec and kit required");
-            return kit.Has(spec.Function, spec.FormEra);
+            if (!kit.Has(spec.Function, spec.FormEra)) return false;
+            return !spec.Damaged || kit.HasDamaged(spec.Function, spec.FormEra, KitRegion(spec, kit));
         }
 
         /// <summary>Assembles the object's mesh at life size in metres: +Y up, front −Z, grip or ground point at the origin.</summary>
@@ -277,13 +281,18 @@ namespace Cosmimera.Bootstrap.Demo
             ObjectColours colours = ColoursFor(spec);
             ArchRegion? kitRegion = KitRegion(spec, kit);
 
+            // REQ: everyday-objects.md#抽樣 (Q-A43) — a broken object takes every slot's broken base shape and may lose
+            // its end slot (CanBuild guarantees the broken shapes were delivered).
+            bool broken = spec.Damaged;
             for (int slot = 0; slot < spec.PartVariants.Count; slot++)
             {
-                kit.TryGet(spec.Function, spec.FormEra, kitRegion, slot, spec.PartVariants[slot], out ObjectKitPart part);
-                Mesh src = part.Mesh;
-                src.GetVertices(srcPos);
-                src.GetNormals(srcNrm);
-                src.GetColors(srcCol);
+                if (broken && slot == spec.MissingSlot) continue;
+                ObjectKitPart part;
+                if (broken) kit.TryGetDamaged(spec.Function, spec.FormEra, kitRegion, slot, out part);
+                else kit.TryGet(spec.Function, spec.FormEra, kitRegion, slot, spec.PartVariants[slot], out part);
+                part.GetVertices(srcPos);
+                part.GetNormals(srcNrm);
+                part.GetColors(srcCol);
                 Matrix4x4 m = Matrix4x4.Scale(scale) * part.ToObject;
                 Matrix4x4 n = m.inverse.transpose;
                 int baseIndex = pos.Count;
@@ -297,11 +306,11 @@ namespace Cosmimera.Bootstrap.Demo
                 // splits vertices per material, so in practice each vertex belongs to one submesh.
                 var vertexCol = new Color[srcPos.Count];
                 for (int i = 0; i < vertexCol.Length; i++) vertexCol[i] = new Color(0f, 0f, 0f, 1f);
-                for (int sub = 0; sub < src.subMeshCount; sub++)
+                for (int sub = 0; sub < part.SubmeshCount; sub++)
                 {
                     string material = KitMaterial(sub < part.Materials.Count ? part.Materials[sub] : "", spec.FormEra, spec.Parts.Era, kitRegion);
                     bool lit = IsGlow(material);
-                    src.GetTriangles(srcTri, sub);
+                    part.GetTriangles(srcTri, sub);
                     List<int> into = lit ? glow : body;
                     foreach (int t in srcTri)
                     {

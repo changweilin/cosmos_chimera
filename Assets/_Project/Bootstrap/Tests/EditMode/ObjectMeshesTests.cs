@@ -59,8 +59,8 @@ namespace Cosmimera.Bootstrap.Tests
 
             foreach (ObjectKitPart part in kit.Parts)
             {
-                Assert.That(part.Mesh.isReadable, Is.True, part.Mesh.name);
-                Assert.That(part.Materials.Count, Is.EqualTo(part.Mesh.subMeshCount), part.Mesh.name);
+                string label = $"{part.Function}/{part.Era}/{part.Region}/{part.Slot}/{part.Variant}";
+                Assert.That(part.Materials.Count, Is.EqualTo(part.SubmeshCount), label);
             }
         }
 
@@ -164,6 +164,46 @@ namespace Cosmimera.Bootstrap.Tests
             Object.DestroyImmediate(b);
         }
 
+        // REQ: everyday-objects.md#抽樣 (Q-A43) — past the threshold every slot takes its broken base shape and the
+        // end slot may be gone entirely; the broken shapes stay inside the same budget.
+        [Test]
+        public void Broken_objects_use_the_broken_shapes_and_may_lose_their_end_slot()
+        {
+            ObjectKitTable kit = Kit();
+            Assert.That(kit.HasDamaged(ObjectFunction.Barrel, ArchEra.Agrarian, null), Is.True, "rebuild the kit after the forge delivery");
+            var ruin = new ArchMix(ArchRegion.Verdant, ArchEra.Agrarian, 0f, 0.6f, 0.9f);
+            ObjectLookSpec whole = null, lost = null;
+            for (ulong seed = 1; seed < 4000 && (whole == null || lost == null); seed++)
+            {
+                ObjectLookSpec s = ObjectLooks.Sample(ObjectFunction.Barrel, ArchRegion.Verdant, ArchEra.Agrarian, ruin, seed);
+                if (!s.Damaged || s.FormEra != ArchEra.Agrarian || s.Anachronism != Anachronism.None) continue;
+                if (s.MissingSlot < 0) whole ??= s;
+                else lost ??= s;
+            }
+
+            Assert.That(whole, Is.Not.Null);
+            Assert.That(lost, Is.Not.Null);
+            int Tris(ObjectLookSpec s)
+            {
+                Assert.That(ObjectMeshes.TryBuild(s, kit, out Mesh m), Is.True);
+                int t = (m.GetTriangles(ObjectMeshes.BodySubmesh).Length + m.GetTriangles(ObjectMeshes.GlowSubmesh).Length) / 3;
+                Object.DestroyImmediate(m);
+                return t;
+            }
+
+            int expected = 0;
+            for (int slot = 0; slot < ObjectCatalog.SlotCount(ObjectFamily.Vessel); slot++)
+            {
+                Assert.That(kit.TryGetDamaged(ObjectFunction.Barrel, ArchEra.Agrarian, null, slot, out ObjectKitPart part), Is.True);
+                Assert.That(part.Damaged, Is.True);
+                for (int sub = 0; sub < part.SubmeshCount; sub++) expected += part.IndexCount(sub) / 3;
+            }
+
+            Assert.That(Tris(whole), Is.EqualTo(expected));
+            Assert.That(Tris(lost), Is.LessThan(expected));
+            Assert.That(expected, Is.LessThanOrEqualTo((int)Manifest()["budget"]["scene"]));
+        }
+
         [Test]
         public void Missing_kit_is_reported_not_faked()
         {
@@ -235,7 +275,7 @@ namespace Cosmimera.Bootstrap.Tests
                 for (int slot = 0; slot < spec.PartVariants.Count; slot++)
                 {
                     Assert.That(kit.TryGet(spec.Function, spec.FormEra, region, slot, spec.PartVariants[slot], out ObjectKitPart part), Is.True);
-                    expected += part.Mesh.vertexCount;
+                    expected += part.VertexCount;
                 }
 
                 Assert.That(mesh.vertexCount, Is.EqualTo(expected), $"{region}: vertices come from the regional parts");
