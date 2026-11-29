@@ -107,6 +107,7 @@ namespace Cosmimera.Bootstrap.Tests
                 cameras[c].targetTexture = target;
             }
 
+            var gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", SampleFrames);
             var frames = new List<float>(SampleFrames);
             for (int i = 0; i < SampleFrames; i++)
             {
@@ -120,12 +121,28 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             rendered = $"cameras rendered {cameras.Length} into 1920x1080";
+            long allocated = 0, allocMax = 0;
+            for (int i = 0; i < gcAlloc.Count; i++)
+            {
+                long a = gcAlloc.GetSample(i).Value;
+                allocated += a;
+                allocMax = System.Math.Max(allocMax, a);
+            }
+
+            int allocFrames = gcAlloc.Count;
+            gcAlloc.Dispose();
 
             frames.Sort();
             var report = new StringBuilder();
             report.AppendLine($"planet {planet} · seed 2026 · R 640 · landing {landing:F1} s · {rendered}");
             report.AppendLine($"frame ms over {SampleFrames}: median {frames[SampleFrames / 2]:F2} · p95 {frames[SampleFrames * 95 / 100]:F2} · max {frames[SampleFrames - 1]:F2}");
-            report.AppendLine($"managed heap growth {(Profiler.GetMonoUsedSizeLong() - gcBefore) / 1e6:F1} MB");
+            report.AppendLine($"GC allocated per frame over {allocFrames}: mean {allocated / (double)System.Math.Max(1, allocFrames) / 1e3:F1} KB · max {allocMax / 1e3:F1} KB");
+            // Uncollected garbage made the raw growth swing by ~100 MB between runs; the live figure is the one to compare.
+            report.AppendLine($"managed heap growth {(Profiler.GetMonoUsedSizeLong() - gcBefore) / 1e6:F1} MB raw");
+            System.GC.Collect();
+            System.GC.WaitForPendingFinalizers();
+            System.GC.Collect();
+            report.AppendLine($"managed heap growth {(Profiler.GetMonoUsedSizeLong() - gcBefore) / 1e6:F1} MB live (after a full collect)");
             for (int i = 0; i < Counters.Length; i++)
             {
                 long v = recorders[i].Valid ? recorders[i].LastValue : -1;
@@ -142,6 +159,7 @@ namespace Cosmimera.Bootstrap.Tests
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, $"perf-{planet}.txt"), report.ToString(), new UTF8Encoding(false));
             Debug.Log(report.ToString());
+            File.WriteAllText(Path.Combine(dir, $"perf-{planet}-meshes.txt"), MeshDigest(), new UTF8Encoding(false));
 
             // The last rendered frame, so a rendering change can be compared before and after on the same seed.
             RenderTexture.active = target;
@@ -159,6 +177,50 @@ namespace Cosmimera.Bootstrap.Tests
             target.Release();
             Object.Destroy(target);
             Object.Destroy(session.gameObject);
+        }
+
+        // Bit-level fingerprint of every generated mesh except terrain leaves (their set depends on streaming timing),
+        // so a change meant to be invisible (welding, allocation work) can be proven identical across two runs.
+        private static string MeshDigest()
+        {
+            var digests = new List<string>();
+            var v3 = new List<Vector3>();
+            var v4 = new List<Vector4>();
+            var colors = new List<Color>();
+            var indices = new List<int>();
+            foreach (Mesh m in Resources.FindObjectsOfTypeAll<Mesh>())
+            {
+                if (EditorUtility.IsPersistent(m) || string.IsNullOrEmpty(m.name) || !m.isReadable) continue;
+                ulong h = 14695981039346656037ul;
+                void Mix(int x)
+                {
+                    h = (h ^ (uint)x) * 1099511628211ul;
+                }
+
+                m.GetVertices(v3);
+                foreach (Vector3 a in v3) { Mix(System.BitConverter.SingleToInt32Bits(a.x)); Mix(System.BitConverter.SingleToInt32Bits(a.y)); Mix(System.BitConverter.SingleToInt32Bits(a.z)); }
+                m.GetNormals(v3);
+                foreach (Vector3 a in v3) { Mix(System.BitConverter.SingleToInt32Bits(a.x)); Mix(System.BitConverter.SingleToInt32Bits(a.y)); Mix(System.BitConverter.SingleToInt32Bits(a.z)); }
+                m.GetColors(colors);
+                foreach (Color c in colors) { Mix(System.BitConverter.SingleToInt32Bits(c.r)); Mix(System.BitConverter.SingleToInt32Bits(c.g)); Mix(System.BitConverter.SingleToInt32Bits(c.b)); Mix(System.BitConverter.SingleToInt32Bits(c.a)); }
+                for (int channel = 0; channel < 2; channel++)
+                {
+                    m.GetUVs(channel, v4);
+                    foreach (Vector4 a in v4) { Mix(System.BitConverter.SingleToInt32Bits(a.x)); Mix(System.BitConverter.SingleToInt32Bits(a.y)); Mix(System.BitConverter.SingleToInt32Bits(a.z)); Mix(System.BitConverter.SingleToInt32Bits(a.w)); }
+                }
+
+                for (int sub = 0; sub < m.subMeshCount; sub++)
+                {
+                    m.GetIndices(indices, sub);
+                    Mix(-1 - sub);
+                    foreach (int i in indices) Mix(i);
+                }
+
+                digests.Add($"{h:x16} {m.vertexCount,7} {m.name}");
+            }
+
+            digests.Sort(System.StringComparer.Ordinal);
+            return string.Join("\n", digests) + "\n";
         }
 
         // Grouped by name with trailing digits and "(Clone)" stripped, so 2 000 "Tree_17" meshes read as one line.

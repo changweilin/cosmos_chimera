@@ -426,6 +426,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             var data = new SceneryMeshes.MeshData(2);
+            data.Reserve(stone.Part.T.Count + glow.Part.T.Count);
             data.EmitFaceted(stone.Part, 0, 0.8f, null);
             data.EmitFaceted(glow.Part, 1, 0.8f, null);
             Mesh mesh = data.ToMesh("Bridge");

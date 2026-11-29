@@ -691,6 +691,7 @@ namespace Cosmimera.Bootstrap.Demo
             Confine(glow, top);
 
             var data = new SceneryMeshes.MeshData(SubMeshCount);
+            data.Reserve(body.Part.T.Count + glow.Part.T.Count);
             data.EmitFaceted(body.Part, BodySubMesh, FacetCos, null);
             data.EmitFaceted(glow.Part, GlowSubMesh, FacetCos, null);
             emitted = data.EmittedVertexCount;
