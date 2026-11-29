@@ -109,6 +109,12 @@ namespace Cosmimera.Bootstrap.Tests
 
             var gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", SampleFrames);
             var frames = new List<float>(SampleFrames);
+            // Profile the sampled frames to a binary log so the slowest one can be broken down by marker afterwards.
+            string rawPath = Path.Combine(Directory.GetCurrentDirectory(), "Logs", $"perf-{planet}.raw");
+            Directory.CreateDirectory(Path.GetDirectoryName(rawPath));
+            Profiler.logFile = Path.ChangeExtension(rawPath, null);
+            Profiler.enableBinaryLog = true;
+            Profiler.enabled = true;
             for (int i = 0; i < SampleFrames; i++)
             {
                 foreach (Camera cam in cameras)
@@ -120,6 +126,9 @@ namespace Cosmimera.Bootstrap.Tests
                 frames.Add(Time.unscaledDeltaTime * 1000f);
             }
 
+            Profiler.enabled = false;
+            Profiler.enableBinaryLog = false;
+            Profiler.logFile = "";
             rendered = $"cameras rendered {cameras.Length} into 1920x1080";
             long allocated = 0, allocMax = 0;
             for (int i = 0; i < gcAlloc.Count; i++)
@@ -163,6 +172,7 @@ namespace Cosmimera.Bootstrap.Tests
             File.WriteAllText(Path.Combine(dir, $"perf-{planet}.txt"), report.ToString(), new UTF8Encoding(false));
             Debug.Log(report.ToString());
             File.WriteAllText(Path.Combine(dir, $"perf-{planet}-meshes.txt"), MeshDigest(), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(dir, $"perf-{planet}-spike.txt"), SlowestFrame(rawPath), new UTF8Encoding(false));
 
             // The last rendered frame, so a rendering change can be compared before and after on the same seed.
             RenderTexture.active = target;
@@ -180,6 +190,73 @@ namespace Cosmimera.Bootstrap.Tests
             target.Release();
             Object.Destroy(target);
             Object.Destroy(session.gameObject);
+        }
+
+        // Loads the profiler log of the sampled frames and lists, for the slowest main-thread frame, every marker taking
+        // ≥ 2 % of it (inclusive time) with its GC allocation, indented by depth.
+        private static string SlowestFrame(string rawPath)
+        {
+            var report = new StringBuilder();
+            if (!File.Exists(rawPath)) return $"no profiler log at {rawPath}\n";
+            if (!UnityEditorInternal.ProfilerDriver.LoadProfile(rawPath, false)) return $"could not load {rawPath}\n";
+            int first = UnityEditorInternal.ProfilerDriver.firstFrameIndex, last = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+            int slowest = -1;
+            float slowestMs = -1f;
+            var frameMs = new List<(int frame, float ms)>();
+            for (int f = first; f <= last; f++)
+            {
+                using (var view = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0,
+                           UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName,
+                           UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime, false))
+                {
+                    if (!view.valid) continue;
+                    float ms = view.frameTimeMs;
+                    frameMs.Add((f, ms));
+                    if (ms > slowestMs) { slowestMs = ms; slowest = f; }
+                }
+            }
+
+            report.AppendLine($"frames {first}..{last}; slowest {slowest} at {slowestMs:F1} ms; next slowest: "
+                + string.Join(", ", frameMs.OrderByDescending(x => x.ms).Skip(1).Take(5).Select(x => $"{x.frame} {x.ms:F1}")));
+            if (slowest < 0) return report.ToString();
+            Breakdown(report, slowest, slowestMs);
+            // The first frames carry one-off warm-up (Editor JIT, render graph compile, the probe's new target); the slowest
+            // frame after them is the one a player would feel repeatedly.
+            (int frame, float ms) steady = frameMs.Where(x => x.frame > first + 5).OrderByDescending(x => x.ms).FirstOrDefault();
+            if (steady.ms > 0f)
+            {
+                report.AppendLine($"-- slowest after warm-up: frame {steady.frame} at {steady.ms:F1} ms");
+                Breakdown(report, steady.frame, steady.ms);
+            }
+
+            UnityEditorInternal.ProfilerDriver.ClearAllFrames();
+            return report.ToString();
+        }
+
+        // Markers taking ≥ 2 % of the frame or allocating ≥ 64 KB, indented by depth.
+        private static void Breakdown(StringBuilder report, int frame, float frameMs)
+        {
+            using (var view = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(frame, 0,
+                       UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName,
+                       UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime, false))
+            {
+                var children = new List<int>();
+                void Walk(int id, int depth)
+                {
+                    children.Clear();
+                    view.GetItemChildren(id, children);
+                    foreach (int c in children.ToArray())
+                    {
+                        float ms = view.GetItemColumnDataAsFloat(c, UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime);
+                        float gc = view.GetItemColumnDataAsFloat(c, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory);
+                        if (ms < frameMs * 0.02f && gc < 64e3f) continue;
+                        report.AppendLine($"{new string(' ', depth * 2)}{ms,8:F1} ms {gc / 1e3,9:F0} KB  {view.GetItemName(c)}");
+                        if (depth < 16) Walk(c, depth + 1);
+                    }
+                }
+
+                Walk(view.GetRootItemID(), 0);
+            }
         }
 
         // Terrain leaves are unnamed meshes under PlanetTerrain; pooled (inactive) leaves keep their last geometry, so the
