@@ -151,6 +151,8 @@ namespace Cosmimera.Bootstrap.Tests
                 recorders[i].Dispose();
             }
 
+            AppendMaterials(report);
+            AppendVisible(report);
             AppendLargest<Mesh>(report, "meshes");
             AppendLargest<Texture>(report, "textures");
             AppendLargest<AudioClip>(report, "audio clips");
@@ -177,6 +179,78 @@ namespace Cosmimera.Bootstrap.Tests
             target.Release();
             Object.Destroy(target);
             Object.Destroy(session.gameObject);
+        }
+
+        // Materials in use by renderers and how many are exact copies of another (same shader, keywords, queue and every
+        // property value): copies cost SetPass calls and batching without changing a pixel.
+        private static void AppendMaterials(StringBuilder report)
+        {
+            Dictionary<string, List<Material>> groups = GroupMaterials(out HashSet<Material> used);
+            report.AppendLine($"-- materials: {used.Count} in use, {groups.Count} distinct");
+            foreach (List<Material> g in groups.Values.Where(g => g.Count > 1).OrderByDescending(g => g.Count).Take(15))
+                report.AppendLine($"   ×{g.Count,-5} {g[0].shader.name} · {g[0].name}");
+        }
+
+        // Renderers the last frame drew, by top-level scene group: where the batches come from. Sub-meshes × materials
+        // approximate draws per pass; "shadow" counts the ones that also enter the shadow map.
+        private static void AppendVisible(StringBuilder report)
+        {
+            var groups = new Dictionary<string, (int renderers, int draws, int shadow)>();
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.isVisible) continue;
+                Transform t = r.transform;
+                while (t.parent != null && t.parent.parent != null) t = t.parent;
+                string key = System.Text.RegularExpressions.Regex.Replace(t.name, @"[_\s-]*\d+$", "") + " / "
+                    + System.Text.RegularExpressions.Regex.Replace(r.name, @"[_\s-]*\d+$", "");
+                groups.TryGetValue(key, out (int renderers, int draws, int shadow) g);
+                int draws = r.sharedMaterials.Length;
+                groups[key] = (g.renderers + 1, g.draws + draws,
+                    g.shadow + (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? draws : 0));
+            }
+
+            report.AppendLine($"-- visible renderers: {groups.Values.Sum(g => g.renderers)}, draws ~{groups.Values.Sum(g => g.draws)}, shadow draws ~{groups.Values.Sum(g => g.shadow)}; top 20");
+            foreach (KeyValuePair<string, (int renderers, int draws, int shadow)> g in groups.OrderByDescending(x => x.Value.draws).Take(20))
+                report.AppendLine($"   {g.Value.draws,6} draws {g.Value.shadow,6} shadow ×{g.Value.renderers,-5} {g.Key}");
+        }
+
+        private static Dictionary<string, List<Material>> GroupMaterials(out HashSet<Material> used)
+        {
+            used = new HashSet<Material>();
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!r.enabled) continue;
+                foreach (Material m in r.sharedMaterials)
+                    if (m != null) used.Add(m);
+            }
+
+            var groups = new Dictionary<string, List<Material>>();
+            foreach (Material m in used)
+            {
+                var sig = new StringBuilder(m.shader.name).Append('|').Append(m.renderQueue).Append('|');
+                foreach (string k in m.shaderKeywords.OrderBy(k => k)) sig.Append(k).Append(',');
+                Shader sh = m.shader;
+                for (int i = 0; i < sh.GetPropertyCount(); i++)
+                {
+                    int id = sh.GetPropertyNameId(i);
+                    sig.Append('|');
+                    switch (sh.GetPropertyType(i))
+                    {
+                        case UnityEngine.Rendering.ShaderPropertyType.Color: sig.Append(m.GetColor(id).ToString("R")); break;
+                        case UnityEngine.Rendering.ShaderPropertyType.Vector: sig.Append(m.GetVector(id).ToString("R")); break;
+                        case UnityEngine.Rendering.ShaderPropertyType.Float:
+                        case UnityEngine.Rendering.ShaderPropertyType.Range: sig.Append(m.GetFloat(id).ToString("R")); break;
+                        case UnityEngine.Rendering.ShaderPropertyType.Texture: sig.Append(m.GetTexture(id) != null ? m.GetTexture(id).GetInstanceID() : 0); break;
+                        case UnityEngine.Rendering.ShaderPropertyType.Int: sig.Append(m.GetInteger(id)); break;
+                    }
+                }
+
+                string key = sig.ToString();
+                if (!groups.TryGetValue(key, out List<Material> list)) groups[key] = list = new List<Material>();
+                list.Add(m);
+            }
+
+            return groups;
         }
 
         // Bit-level fingerprint of every generated mesh except terrain leaves (their set depends on streaming timing),
