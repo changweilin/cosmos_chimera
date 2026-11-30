@@ -1,0 +1,294 @@
+using System;
+using System.Collections.Generic;
+using Cosmimera.Combat;
+using Cosmimera.Creatures;
+using Cosmimera.GameData;
+using Cosmimera.WorldGen;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Cosmimera.Bootstrap.Demo
+{
+    public sealed partial class RunSession
+    {
+        private void CreateView(EncounterUnit u, SpawnRole role)
+        {
+            // REQ: art-asset-pipeline.md#佔位模型 — the factory is the model-replacement seam; D0 uses placeholders.
+            ICreatureView view = _viewFactory.Create(
+                new CreatureViewRequest(u.Def, u.Side == EncounterSide.Player, role, u.BodyRadiusM, LookOf(u)));
+            _views[u.Id] = view;
+            _viewDefs[u.Id] = u.Def;
+            _viewRoles[u.Id] = role;
+            EnsureViewCacheCapacity(u.Id);
+            _viewSynced[u.Id] = false;
+            AttachUnitGearAndShield(u, view.Root);
+            // Combat can attach the camera before the first render-frame pose update.
+            view.Root.position = u.Position;
+            view.Root.gameObject.SetActive(u.Fielded);
+        }
+
+        // REQ: planet-world.md#自然生物 — wild units show their drawn look, party creatures the look kept from capture.
+        private IndividualLook LookOf(EncounterUnit u)
+        {
+            if (u.Individual != null)
+            {
+                return u.Individual.Look;
+            }
+
+            if (_setup.Owned != null && _unitSaveIds.TryGetValue(u.Id, out int saveId))
+            {
+                foreach (OwnedCreature o in _setup.Owned)
+                {
+                    if (o.InstanceId == saveId && o.Look.HasValue)
+                    {
+                        return o.Look.Value;
+                    }
+                }
+            }
+
+            return IndividualLook.Neutral;
+        }
+
+        // REQ: gear-looks.md#範圍, #宙獸格擋護盾 — party creatures carry their equipped weapons/shields in virtual big
+        // hands, hang their charm in front, and show their armour-derived pattern on the block shield VFX.
+        private void AttachUnitGearAndShield(EncounterUnit u, Transform root)
+        {
+            GearLookSpec upper = null;
+            GearLookSpec lower = null;
+            if (_unitSaveIds.TryGetValue(u.Id, out int saveId) && _setup.Equipment != null && _craftCatalog != null)
+            {
+                List<PaperdollGear> worn = CreatureGearAttachments.CollectFor(saveId, _setup.Equipment, _craftCatalog);
+                if (worn.Count > 0)
+                {
+                    var gearRoot = new GameObject("CreatureGear").transform;
+                    gearRoot.SetParent(root, false);
+                    Bounds body = CreatureGearAttachments.ComputeBounds(root.gameObject);
+                    for (int i = 0; i < worn.Count; i++)
+                    {
+                        PaperdollGear g = worn[i];
+                        if (g.Slot == Crafting.EquipmentSlots.Upper) upper = g.Spec;
+                        else if (g.Slot == Crafting.EquipmentSlots.Lower) lower = g.Spec;
+                        else CreatureGearAttachments.AttachCreatureGear(root, gearRoot, g, _gearMaterial, _handMaterial, body, _gearMeshes);
+                    }
+                }
+            }
+
+            if (_gearMaterial != null)
+            {
+                BlockShieldSpec shieldSpec = GearLooks.BlockShieldFor(upper, lower, PlaceholderCreatureViewFactory.ColorOf(u.Def));
+                _blockShields[u.Id] = CreatureGearAttachments.AttachBlockShield(root, shieldSpec, _gearMaterial, u.BodyRadiusM, _gearMeshes);
+            }
+        }
+
+        private void SyncViews()
+        {
+            foreach (EncounterUnit u in _encounter.Units)
+            {
+                if (!_views.TryGetValue(u.Id, out ICreatureView view))
+                {
+                    continue;
+                }
+
+                if (_viewDefs.TryGetValue(u.Id, out CreatureDef shownDef) && shownDef != u.Def)
+                {
+                    view.Dispose();
+                    CreateView(u, _viewRoles[u.Id]);
+                    view = _views[u.Id];
+                }
+
+                Transform t = view.Root;
+                bool wildGone = _wild.TryGetValue(u.Id, out WildInfo wi) && wi.Gone;
+                bool visible = (u.Fielded || (_wild.ContainsKey(u.Id) && !wildGone)) && !wildGone && !u.IsHidden &&
+                    !IsHiddenByTrial(u);
+
+                _objectPhysics?.SyncPusher(u.Id, visible && !u.Combatant.IsFainted, u.Position, u.CollisionRadiusM);
+                if (IsFleeing(u.Id))
+                {
+                    continue;
+                }
+
+                if (t.gameObject.activeSelf != visible)
+                {
+                    t.gameObject.SetActive(visible);
+                    if (u.Id < _viewSynced.Length) _viewSynced[u.Id] = false;
+                }
+
+                if (!visible)
+                {
+                    continue;
+                }
+
+                EnsureViewCacheCapacity(u.Id);
+                float3 up = _rig.Config.ToDirection(u.Position);
+                if (HoldForHitstop(u, t))
+                {
+                    continue;
+                }
+
+                float3 viewPos = u.Position;
+                bool overloaded = u.Combatant.IsOverloaded && u.Def == u.BaseDef;
+                if (!_viewSynced[u.Id] ||
+                    math.distancesq(_viewLastPos[u.Id], viewPos) > 1e-10f ||
+                    math.distancesq(_viewLastFwd[u.Id], u.Forward) > 1e-10f)
+                {
+                    t.SetPositionAndRotation(viewPos, quaternion.LookRotationSafe(u.Forward, up));
+                    _viewLastPos[u.Id] = viewPos;
+                    _viewLastFwd[u.Id] = u.Forward;
+                }
+
+                if (!_viewSynced[u.Id] || _viewLastOverload[u.Id] != overloaded)
+                {
+                    t.localScale = overloaded ? new Vector3(1.15f, 1.15f, 1.15f) : Vector3.one;
+                    _viewLastOverload[u.Id] = overloaded;
+                }
+
+                _viewSynced[u.Id] = true;
+                if (u.Combatant.IsFainted)
+                {
+                    view.ShowFainted();
+                }
+
+                if (_blockShields.TryGetValue(u.Id, out GameObject shield) && shield != null)
+                {
+                    bool showShield = u.IsBlocking && !u.Combatant.IsFainted;
+                    if (shield.activeSelf != showShield)
+                    {
+                        shield.SetActive(showShield);
+                    }
+                }
+            }
+        }
+
+        private void EnsureViewCacheCapacity(int unitId)
+        {
+            if (unitId < _viewSynced.Length)
+            {
+                return;
+            }
+
+            int size = math.max(unitId + 1, math.max(_viewSynced.Length * 2, 16));
+            Array.Resize(ref _viewHeld, size);
+            Array.Resize(ref _heldViewPos, size);
+            Array.Resize(ref _viewSynced, size);
+            Array.Resize(ref _viewLastPos, size);
+            Array.Resize(ref _viewLastFwd, size);
+            Array.Resize(ref _viewLastOverload, size);
+        }
+
+        // REQ: combat-feel.md#分層 — hitstop holds only the view (pose + small jitter); u.Position and the tick keep running,
+        // so the view snaps to the rule position when the hold ends. Fainted units are never held (ShowFainted must run).
+        private bool HoldForHitstop(EncounterUnit u, Transform t)
+        {
+            EnsureViewCacheCapacity(u.Id);
+            if (_hitFeel == null || u.Combatant.IsFainted || !_hitFeel.IsFrozen(u.Id))
+            {
+                if (_viewHeld[u.Id])
+                {
+                    _viewHeld[u.Id] = false;
+                    _viewSynced[u.Id] = false;
+                }
+
+                return false;
+            }
+
+            if (!_viewHeld[u.Id])
+            {
+                _viewHeld[u.Id] = true;
+                _heldViewPos[u.Id] = t.position;
+                _viewSynced[u.Id] = false;
+            }
+
+            t.position = _heldViewPos[u.Id] + _hitFeel.Jitter(u.BodyRadiusM * 0.06f);
+            return true;
+        }
+
+        private bool IsFleeing(int unitId)
+        {
+            for (int i = 0; i < _fleeing.Count; i++)
+            {
+                if (_fleeing[i].UnitId == unitId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void StartFleeing(int unitId)
+        {
+            if (!_views.TryGetValue(unitId, out ICreatureView view))
+            {
+                return;
+            }
+
+            EncounterUnit u = _encounter.Units[unitId];
+            float3 pos = u.Position;
+            float3 up = _rig.Config.ToDirection(pos);
+            float3 away = pos - PlayerPosition();
+            away -= up * math.dot(away, up);
+            if (math.lengthsq(away) < 1e-6f)
+            {
+                away = u.Forward - up * math.dot(u.Forward, up);
+            }
+
+            if (math.lengthsq(away) < 1e-6f)
+            {
+                away = math.cross(up, math.abs(up.x) < 0.9f ? new float3(1f, 0f, 0f) : new float3(0f, 1f, 0f));
+            }
+
+            float3 dir = math.normalize(away);
+            view.Root.gameObject.SetActive(true);
+            _fleeing.Add(new FleeingView
+            {
+                UnitId = unitId,
+                Position = pos,
+                Direction = dir,
+                BodyRadiusM = u.BodyRadiusM,
+                RemainingSec = FleeDurationSec,
+            });
+        }
+
+        private void UpdateFleeingViews(float dt)
+        {
+            if (_fleeing.Count == 0 || dt <= 0f)
+            {
+                return;
+            }
+
+            for (int i = _fleeing.Count - 1; i >= 0; i--)
+            {
+                FleeingView f = _fleeing[i];
+                f.RemainingSec -= dt;
+                if (!_views.TryGetValue(f.UnitId, out ICreatureView view))
+                {
+                    _fleeing.RemoveAt(i);
+                    continue;
+                }
+
+                Transform t = view.Root;
+                if (f.RemainingSec <= 0f)
+                {
+                    t.gameObject.SetActive(false);
+                    _fleeing.RemoveAt(i);
+                    continue;
+                }
+
+                float3 up = _rig.Config.ToDirection(f.Position);
+                // Re-project the tangent direction onto the sphere as the creature runs across the curved surface.
+                float3 dir = f.Direction - up * math.dot(f.Direction, up);
+                dir = math.lengthsq(dir) > 1e-6f ? math.normalize(dir) : f.Direction;
+                f.Direction = dir;
+
+                float3 stepped = f.Position + dir * (FleeSpeedMps * dt);
+                float3 surfaceDir = _rig.Config.ToDirection(stepped);
+                float alt = _surface != null ? _surface.GroundAltitude(surfaceDir) : 0f;
+                f.Position = _rig.Config.ToWorld(surfaceDir, alt + f.BodyRadiusM);
+
+                t.SetPositionAndRotation(f.Position, quaternion.LookRotationSafe(dir, surfaceDir));
+                float scale = f.RemainingSec < FleeFadeSec ? math.saturate(f.RemainingSec / FleeFadeSec) : 1f;
+                t.localScale = new Vector3(scale, scale, scale);
+            }
+        }
+    }
+}
