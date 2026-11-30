@@ -45,7 +45,6 @@ namespace Cosmimera.Bootstrap.Demo
             _codex = new CodexPanel(_database, _copy, IsOwnedSpecies, _portraits, _save.Codex,
                 FoodCatalog.CreateDefault(), _save.IsRecipeDiscovered);
             _partnerMain = _save.Party.Count > 0 ? _save.Party[0] : 0;
-            _confirmPending = false;
         }
 
         private void CloseJournal()
@@ -54,7 +53,6 @@ namespace Cosmimera.Bootstrap.Demo
             _paperdollPreview = null;
             _journal?.Dispose();
             _journal = null;
-            _confirmPending = false;
             if (_screen == Screen.Results)
             {
                 ShowResultsOverlay();

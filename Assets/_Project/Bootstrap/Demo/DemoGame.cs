@@ -91,7 +91,6 @@ namespace Cosmimera.Bootstrap.Demo
         private string _partyMsg = string.Empty;
         private InputActionMap _menuInput;
         private InputHints _menuHints;
-        private bool _confirmPending;
         private GameOverlayView _overlay;
         private RunCheckpointSave _pendingResumeCheckpoint;
         private MainWorldServices _services;
@@ -245,7 +244,6 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _overlay?.Hide();
             _menuInput?.Disable();
-            _confirmPending = false;
         }
 
         private void OnDestroy()
@@ -671,7 +669,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             _activeRunIsBeginnerQuest = o.IsBeginnerQuest;
             _menuInput.Disable();
-            _confirmPending = false;
             _overlay?.Hide();
             _save.SetLastPlanet(new GearOrigin(o.Type.Id, o.Seed));
             RunCheckpointSave resumeCheckpoint = _pendingResumeCheckpoint;
