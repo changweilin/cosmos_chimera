@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cosmimera.Combat;
+using Cosmimera.Core.Contracts;
 using Cosmimera.Food;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
@@ -33,6 +34,25 @@ namespace Cosmimera.Bootstrap.Demo
             CropKind.Olive => "ing_olive",
             _ => null,
         };
+
+        // REQ: planet-world.md#作物田 (Q-W72) — the wild crop pool a wild field adds one roll of: the harvest_crops
+        // grains, tubers and oil crops (field-utilities.md) that no crop field grows on its own, plus wheat.
+        private static readonly string[] WildCropIngredientIds = { "ing_sun_wheat", "ing_golden_oilseed", "ing_wild_root" };
+        private IngredientSpec[] _wildCropPool;
+
+        private IReadOnlyList<IngredientSpec> WildCropPool()
+        {
+            if (_wildCropPool != null) return _wildCropPool;
+            var pool = new IngredientSpec[WildCropIngredientIds.Length];
+            for (int i = 0; i < pool.Length; i++)
+            {
+                bool known = _foodCatalog.TryGetIngredient(WildCropIngredientIds[i], out pool[i]);
+                Contract.Requires(known, "wild crop ingredient missing from the food catalog: " + WildCropIngredientIds[i]);
+            }
+
+            _wildCropPool = pool;
+            return _wildCropPool;
+        }
 
         private void BuildCropView(in PlanetConfig config, System.Func<float3, float> groundAltitude, Shader sceneryShader)
         {
@@ -71,8 +91,9 @@ namespace Cosmimera.Bootstrap.Demo
             bool done = _harvestedCropFields.Contains(field);
             if (ui.Button(_copy.Ui("ui.skills.use"), !done))
             {
+                IReadOnlyList<IngredientSpec> wildPool = _layout.CropFields[field].Settlement < 0 ? WildCropPool() : null;
                 GatheringRefusalReason refusal = FoodGatheringRules.TryHarvestField(method, orchard, CropIngredient(field),
-                    environment, _foodInventory, ref _foodRng, _gathered);
+                    environment, _foodInventory, ref _foodRng, _gathered, wildPool);
                 if (refusal == GatheringRefusalReason.None) _harvestedCropFields.Add(field);
                 ui.Message = refusal == GatheringRefusalReason.None ? GatheredMessage() : _copy.Ui("gather.reason." + refusal);
                 GUIUtility.ExitGUI();

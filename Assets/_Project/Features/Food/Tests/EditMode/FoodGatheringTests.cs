@@ -105,6 +105,49 @@ namespace Cosmimera.Food.Tests
                 ctx, null, ref rng, yields));
         }
 
+        // REQ: planet-world.md#作物田 (Q-W72).
+        [Test]
+        public void TryHarvestField_on_a_wild_field_adds_one_wild_crop_roll_by_harvest_crops_only()
+        {
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_orchard_apple", out IngredientSpec apple));
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_golden_oilseed", out IngredientSpec oilseed));
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_wild_root", out IngredientSpec root));
+            var pool = new[] { oilseed, root };
+            var ctx = new GatheringContext(AllGatheringSkills(), true, true, false, false, true);
+            var inv = new FoodInventory();
+            var rng = new Pcg32(5UL, 5UL);
+            var yields = new List<GatheredStack>();
+            var seen = new HashSet<string>();
+            for (int i = 0; i < 40; i++)
+            {
+                Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops,
+                    true, apple, ctx, inv, ref rng, yields, pool));
+                Assert.AreEqual(3, yields.Count, "two crop rolls, then one wild roll");
+                Assert.AreSame(apple, yields[0].Ingredient);
+                Assert.AreSame(apple, yields[1].Ingredient);
+                Assert.That(System.Array.IndexOf(pool, yields[2].Ingredient), Is.GreaterThanOrEqualTo(0));
+                Assert.That(yields[2].Quantity, Is.InRange(1, 2));
+                seen.Add(yields[2].Ingredient.Id);
+            }
+
+            Assert.AreEqual(2, seen.Count, "every wild crop can come up");
+
+            Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.ForageBerries,
+                true, apple, ctx, inv, ref rng, yields, pool));
+            Assert.AreEqual(2, yields.Count, "foraging an orchard reaps no wild crop");
+
+            Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops,
+                false, null, ctx, inv, ref rng, yields, pool), "a wild tobacco field still gives its wild crop");
+            Assert.AreEqual(1, yields.Count);
+            Assert.AreEqual(GatheringRefusalReason.NoPoolAvailable, FoodGatheringRules.TryHarvestField(
+                FoodAcquisitionMethod.ForageBerries, true, null, ctx, inv, ref rng, yields, pool));
+
+            Assert.Throws<ContractException>(() => FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops, true, apple,
+                ctx, inv, ref rng, yields, new IngredientSpec[0]));
+            Assert.Throws<ContractException>(() => FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops, true, apple,
+                ctx, inv, ref rng, yields, new IngredientSpec[] { null }));
+        }
+
         [Test]
         public void Every_crop_ingredient_is_a_harvest_crops_raw_ingredient()
         {

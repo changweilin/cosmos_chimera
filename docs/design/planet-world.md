@@ -191,6 +191,7 @@ PlanetSeed + PlanetType + GeneratorVersion
   | 煙草、樟樹 | 不給 Food；打壞只掉一般素材 |
 
 - **收成資格（Q-W71）**：站在田邊（互動距離內有完好的作物），冒險手冊「生活技能」：草原型用 `harvest_crops`，樹林型用 `harvest_crops` 或 `forage_berries`；一次得 2 份該作物、各 1–2 個（× 拾取倍率）。**每塊田每場一次**。主動技打壞作物照擊倒＝收成規則（施放者有 `forage_berries`，[destructibles.md#傷害](destructibles.md#傷害)）：給 1 個該作物，同樣算掉這塊田的一次。草原型作物可燃、會延燒。
+- **野外田的野生作物（Q-W72，數值暫定）**：野外梯田／果園（不屬聚落）就是 `harvest_crops` 的「野生作物區」。用 `harvest_crops` 收成時，除了該田作物，再從野生作物池（太陽麥 `ing_sun_wheat`、金色油籽 `ing_golden_oilseed`、野生根菜 `ing_wild_root`，照星等權重）抽 1 份 1–2 個（× 拾取倍率）；野外的煙草／樟樹田只給這一份。用 `forage_berries` 採果園、主動技打壞作物都不給野生作物。聚落田照舊只給自己的作物。
 - 表現：`CropFieldView`，每種作物一個共用網格（頂點色），離玩家 220 m 外整塊關掉。
 
 ### <a id="火山地熱"></a>火山地熱地物（P3-22）
