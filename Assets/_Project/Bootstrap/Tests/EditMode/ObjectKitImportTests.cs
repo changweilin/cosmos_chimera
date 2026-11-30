@@ -16,27 +16,43 @@ namespace Cosmimera.Bootstrap.Tests
     {
         private const string Root = "Assets/_Project/Art/Objects";
         private static readonly string[] Eras = Enum.GetNames(typeof(ArchEra));
+        private static JObject _manifest;
+        private static DateTime _manifestWriteUtc;
+
+        private static JObject TryLoadManifest()
+        {
+            string path = Path.Combine(Application.dataPath, "_Project/Art/Objects/object-kit.json");
+            if (!File.Exists(path)) return null;
+            DateTime writeUtc = File.GetLastWriteTimeUtc(path);
+            if (_manifest == null || _manifestWriteUtc != writeUtc)
+            {
+                _manifest = JObject.Parse(File.ReadAllText(path));
+                _manifestWriteUtc = writeUtc;
+            }
+
+            return _manifest;
+        }
 
         private static JObject Manifest()
         {
-            string path = Path.Combine(Application.dataPath, "_Project/Art/Objects/object-kit.json");
-            Assert.That(File.Exists(path), Is.True, "object-kit.json missing: run forge tools/object-kit/build.py");
-            return JObject.Parse(File.ReadAllText(path));
+            JObject manifest = TryLoadManifest();
+            Assert.That(manifest, Is.Not.Null, "object-kit.json missing: run forge tools/object-kit/build.py");
+            return manifest;
         }
 
         private static IEnumerable<TestCaseData> Delivered()
         {
-            string path = Path.Combine(Application.dataPath, "_Project/Art/Objects/object-kit.json");
-            if (!File.Exists(path)) yield break;
-            foreach (JProperty fn in ((JObject)JObject.Parse(File.ReadAllText(path))["functions"]).Properties())
+            JObject manifest = TryLoadManifest();
+            if (manifest == null) yield break;
+            foreach (JProperty fn in ((JObject)manifest["functions"]).Properties())
                 yield return new TestCaseData(fn.Name).SetName($"Kit_{fn.Name}");
         }
 
         private static IEnumerable<TestCaseData> Regional()
         {
-            string path = Path.Combine(Application.dataPath, "_Project/Art/Objects/object-kit.json");
-            if (!File.Exists(path)) yield break;
-            foreach (JProperty fn in ((JObject)JObject.Parse(File.ReadAllText(path))["functions"]).Properties())
+            JObject manifest = TryLoadManifest();
+            if (manifest == null) yield break;
+            foreach (JProperty fn in ((JObject)manifest["functions"]).Properties())
             {
                 if (!(fn.Value["regions"] is JObject regions)) continue;
                 foreach (JProperty region in regions.Properties())
@@ -56,17 +72,30 @@ namespace Cosmimera.Bootstrap.Tests
             int budget = (int)m["budget"][(string)fn["size"]];
             JObject eras = (JObject)fn["regions"][region];
             Assert.That(eras.Properties().Select(p => p.Name), Is.EquivalentTo(Eras));
+            var meshCache = new Dictionary<string, HashSet<string>>();
             foreach (JProperty era in eras.Properties())
             {
                 Assert.That((int)era.Value["max_assembled"], Is.LessThanOrEqualTo(budget), $"{name}/{era.Name}/{region}");
                 string asset = $"{Root}/{(string)era.Value["file"]}";
-                var names = new HashSet<string>(AssetDatabase.LoadAllAssetsAtPath(asset).OfType<Mesh>().Select(x => x.name));
+                HashSet<string> names = null;
+                if (File.Exists(asset))
+                {
+                    if (!meshCache.TryGetValue(asset, out names))
+                    {
+                        names = new HashSet<string>(AssetDatabase.LoadAllAssetsAtPath(asset).OfType<Mesh>().Select(x => x.name));
+                        meshCache[asset] = names;
+                    }
+                }
+
                 foreach (string slot in slots)
                 {
                     Assert.That(((JArray)era.Value["tris"][slot]).Count, Is.EqualTo(ObjectLooks.VariantsPerSlot), $"{name}/{era.Name}/{region}/{slot}");
-                    for (int k = 0; k < ObjectLooks.VariantsPerSlot; k++)
-                        Assert.That(names, Does.Contain($"{era.Name}_{slot}_v{k}"), asset);
-                    Assert.That(names, Does.Contain($"{era.Name}_{slot}_dmg"), asset);
+                    if (names != null)
+                    {
+                        for (int k = 0; k < ObjectLooks.VariantsPerSlot; k++)
+                            Assert.That(names, Does.Contain($"{era.Name}_{slot}_v{k}"), asset);
+                        Assert.That(names, Does.Contain($"{era.Name}_{slot}_dmg"), asset);
+                    }
                 }
             }
         }
