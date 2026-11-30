@@ -113,3 +113,7 @@ ehthumbs.db
 # Resources/ObjectKit/*.bytes (Q-A45), which is what is committed and shipped. Rebuild with forge tools/object-kit/build.py.
 /Assets/_Project/Art/Objects/**/*.fbx
 /Assets/_Project/Art/Objects/**/*.fbx.meta
+
+# Stray test-runner output (CLI runs write to Logs/, which is already ignored)
+/test-results.xml
+/TestResults/
