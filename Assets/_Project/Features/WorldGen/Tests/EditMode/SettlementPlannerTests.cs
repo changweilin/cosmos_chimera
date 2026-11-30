@@ -1017,7 +1017,9 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(11), "bump the pin with the version");
+            // Version 12 only changed the terrain-following road relaxation (groundAltitude != null); without a ground
+            // function the v11 digest holds.
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(12), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
             Assert.That(h, Is.EqualTo(SnapshotSeed12345V11), "actual " + h);
         }

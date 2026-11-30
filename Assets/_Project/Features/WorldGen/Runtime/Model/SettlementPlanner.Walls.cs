@@ -239,17 +239,25 @@ namespace Cosmimera.WorldGen
             gates = gateList.ToArray();
         }
 
-        private static void AddRing(RunSettlement s, WallKind kind, List<RunBuilding> buildings, List<RunRoad> roads,
-            float radius, Func<float3, bool> isLand, float3 landing, ref Pcg32 rng, List<RunWall> walls, List<RunGate> gates)
+        // Geodesic radius (m) of the settlement's enclosing ring around its buildings.
+        private static float RingRadiusM(RunSettlement s, List<RunBuilding> buildings, float radius)
         {
-            float3 c = s.Center;
             float ringM = LayoutClearance.MinSettlementRadiusM;
             for (int i = s.FirstBuilding; i < s.FirstBuilding + s.BuildingCount; i++)
             {
                 RunBuilding b = buildings[i];
                 float halfDiagonal = 0.5f * math.sqrt(b.WidthM * b.WidthM + b.DepthM * b.DepthM);
-                ringM = math.max(ringM, ArcM(c, b.Direction, radius) + halfDiagonal + WallClearM);
+                ringM = math.max(ringM, ArcM(s.Center, b.Direction, radius) + halfDiagonal + WallClearM);
             }
+
+            return ringM;
+        }
+
+        private static void AddRing(RunSettlement s, WallKind kind, List<RunBuilding> buildings, List<RunRoad> roads,
+            float radius, Func<float3, bool> isLand, float3 landing, ref Pcg32 rng, List<RunWall> walls, List<RunGate> gates)
+        {
+            float3 c = s.Center;
+            float ringM = RingRadiusM(s, buildings, radius);
 
             // Exact small circle at geodesic distance ringM, so the clearance holds on the smallest planet too.
             float phi = ringM / radius;

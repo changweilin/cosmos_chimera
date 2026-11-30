@@ -145,15 +145,16 @@ namespace Cosmimera.WorldGen
             var placements = new List<TemplatePlacement>(count);
             int polarCursor = 0;
             int tempCursor = 0;
+            var kinds = new string[count];
             for (int slot = 0; slot < count; slot++)
             {
                 int pointIdx = orderByLat[slot];
-                string kind = polarCursor < polar.Count ? polar[polarCursor++] : temperate[tempCursor++];
+                kinds[slot] = polarCursor < polar.Count ? polar[polarCursor++] : temperate[tempCursor++];
                 float rot = rng.NextFloat() * 2f * math.PI;
-                sources.Add(LandformSynth.Generate(kind, seed, slot));
                 placements.Add(new TemplatePlacement(slot, centers[pointIdx], rot, LobbyPlanet.StampHalfAngleRad));
             }
 
+            sources.AddRange(LandformSynth.GenerateAll(kinds, seed));
             return PlanetTemplates.Create(config, sources, placements);
         }
 
@@ -192,12 +193,13 @@ namespace Cosmimera.WorldGen
         /// linking all settlements across the lobby planet.
         /// </summary>
         /// <remarks>
-        /// Pre: config valid; plan non-null; isLand null or deterministic; groundAltitude null or deterministic.
+        /// Pre: config valid; plan non-null; isLand null or deterministic; groundAltitude null or deterministic, free of
+        ///      side effects and safe to call from several threads at once (roads sample it in parallel).
         /// Post: Settlements contains exactly 8 major settlements matching <see cref="LobbyPlanet.SettlementRoster"/>
         ///       (1 CityState, 2 Cities, 3 Towns, 2 Tribes), all in SettlementDomain.Land; Roads forms a connected graph
         ///       spanning every region (and therefore every settlement), with Main roads forming the backbone connecting
         ///       all 8 settlements. Same inputs → same layout.
-        /// Side effects: allocates; calls isLand and groundAltitude.
+        /// Side effects: allocates; calls isLand; calls groundAltitude on the calling and thread-pool threads.
         /// </remarks>
         public static RunLayout BuildLayout(in PlanetConfig config, RunPlan plan, Func<float3, bool> isLand,
             Func<float3, float> groundAltitude = null)

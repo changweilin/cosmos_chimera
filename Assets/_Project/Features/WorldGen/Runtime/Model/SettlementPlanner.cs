@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.GameData;
@@ -22,7 +23,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 11;
+        public const int GeneratorVersion = 12;
 
         /// <summary>Maximum allowed terrain grade (rise/run = 8%) for settlements and building footprints.</summary>
         /// <remarks>Pre: none. Post: constant 0.08f. Side effects: none.</remarks>
@@ -99,13 +100,14 @@ namespace Cosmimera.WorldGen
         /// <summary>Generates the layout of <paramref name="plan"/> with terrain-aware settlements and roads.</summary>
         /// <remarks>
         /// REQ: planet-world.md#道路與建築 (聚落坡度 ≤ 8%、道路依坡度繞行; 數值暫定).
-        /// Pre: as the three-argument overload; groundAltitude null or deterministic (altitude in m of a unit direction).
+        /// Pre: as the three-argument overload; groundAltitude null or deterministic (altitude in m of a unit direction),
+        ///      free of side effects and safe to call from several threads at once (roads sample it in parallel).
         /// Post: as the three-argument overload, which this equals when groundAltitude is null. Otherwise inhabited
         ///       surface settlements relocate onto the nearest flat land anchor (slope ≤ MaxSettlementSlope) via
         ///       FindFlatAnchor, roads connect to those relocated site anchors and relax sideways along contours to
         ///       lower grade, and building lots that exceed MaxSettlementSlope relocate within the settlement or drop
         ///       without shifting subsequent RNG draws.
-        /// Side effects: allocates; calls isLand and groundAltitude.
+        /// Side effects: allocates; calls isLand and groundAltitude (including on thread-pool threads).
         /// </remarks>
         public static RunLayout Generate(in PlanetConfig planet, RunPlan plan, Func<float3, bool> isLand,
             Func<float3, float> groundAltitude)
@@ -442,7 +444,9 @@ namespace Cosmimera.WorldGen
 
         // REQ: planet-world.md#道路與建築 (道路依坡度繞行; 數值暫定).
         private const int RelaxSteps = 32;
-        private const float RelaxProbeM = 1.5f;
+        // Lattice pitch of the per-vertex height spline; finer than the shortest terrain wavelength that matters for
+        // grade (top fBm octave ≈ 31 m at R = 320) and equal to the v11 central-difference probe.
+        private const float RelaxNodeM = 1.5f;
         private const float RelaxStepCapM = 1.5f;
         private const float RelaxRate = 70f;
         private const float GradeWeight = 1f;
@@ -453,9 +457,11 @@ namespace Cosmimera.WorldGen
         private const float MaxShiftShare = 0.18f;
         private const float MainPinM = 40f;
         private const float TrailPinM = 24f;
+        // Below this a road's per-step sampling is cheaper than handing it to the thread pool.
+        private const int ParallelMinVertices = 32;
 
         // Bends a road round hills instead of over them: lateral offsets x_i (m) along each vertex's own sideways axis
-        // minimise Σ grade² + bend·(Δ²x)² + anchor·x² + sea·depth², by gradient steps with numeric height derivatives.
+        // minimise Σ grade² + bend·(Δ²x)² + anchor·x² + sea·depth², by gradient steps on a sampled height spline.
         // A separate stream ('MEAN', road index) seeds a small meander first, so tree roads and settlements keep their
         // v4 draws.
         private static void FollowTerrain(float3[] points, RoadClass roadClass, float spanM, float radius,
@@ -497,20 +503,66 @@ namespace Cosmimera.WorldGen
                 x[i] = amp * (0.7f * math.sin(t * w1 * math.PI * 2f + p1) + 0.3f * math.sin(t * w2 * math.PI * 2f + p2)) * weight[i];
             }
 
+            // v12: each vertex samples the ground on a fixed lateral lattice (RelaxNodeM) and relaxes on its Catmull-Rom
+            // spline, so the 32 steps reuse the few nodes the offset actually passes (≈ 8–15 queries instead of 96)
+            // and the slope is the spline's exact derivative. The spline is C¹ in x, so the cost stays continuous and
+            // millimetre height changes still move vertices millimetres. Lattice nodes are filled lazily; each vertex
+            // owns its row, so the parallel sampling below writes disjoint memory and is thread-count independent.
+            int halfNodes = (int)math.ceil(maxShift / RelaxNodeM) + 3;
+            int rowNodes = 2 * halfNodes + 1;
+            var lattice = new float[n * rowNodes];
+            var filled = new bool[n * rowNodes];
+
+            float Node(int i, int k)
+            {
+                int at = i * rowNodes + k + halfNodes;
+                if (!filled[at])
+                {
+                    lattice[at] = ground(At(points[i], sideAxis[i], k * RelaxNodeM, radius));
+                    filled[at] = true;
+                }
+
+                return lattice[at];
+            }
+
+            void SampleVertex(int i)
+            {
+                if (weight[i] <= 0f)
+                {
+                    // Pinned vertices never move (x stays 0), so their height is the lattice origin itself.
+                    h[i] = Node(i, 0);
+                    slope[i] = 0f;
+                    return;
+                }
+
+                float t = x[i] / RelaxNodeM;
+                int k0 = (int)math.floor(t);
+                float f = t - k0;
+                float p0 = Node(i, k0 - 1);
+                float p1 = Node(i, k0);
+                float p2 = Node(i, k0 + 1);
+                float p3 = Node(i, k0 + 2);
+                float c1 = p2 - p0;
+                float c2 = 2f * p0 - 5f * p1 + 4f * p2 - p3;
+                float c3 = -p0 + 3f * p1 - 3f * p2 + p3;
+                h[i] = p1 + 0.5f * f * (c1 + f * (c2 + f * c3));
+                slope[i] = 0.5f * (c1 + f * (2f * c2 + f * 3f * c3)) / RelaxNodeM;
+            }
+
+            Action<int> sampleVertex = SampleVertex;
+            bool parallel = n >= ParallelMinVertices && Environment.ProcessorCount > 1;
             for (int step = 0; step < RelaxSteps; step++)
             {
-                for (int i = 0; i < n; i++)
+                if (parallel)
                 {
-                    h[i] = ground(At(points[i], sideAxis[i], x[i], radius));
-                    if (weight[i] <= 0f)
+                    Parallel.For(0, n, sampleVertex);
+                }
+                else
+                {
+                    for (int i = 0; i < n; i++)
                     {
-                        slope[i] = 0f;
-                        continue;
+                        SampleVertex(i);
                     }
-
-                    float up = ground(At(points[i], sideAxis[i], x[i] + RelaxProbeM, radius));
-                    float down = ground(At(points[i], sideAxis[i], x[i] - RelaxProbeM, radius));
-                    slope[i] = (up - down) / (2f * RelaxProbeM);
                 }
 
                 for (int i = 1; i < n - 1; i++)

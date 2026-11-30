@@ -112,23 +112,8 @@ namespace Cosmimera.WorldGen
         }
 
         // The wall ring radius of AddRing, also for settlements that build no wall, so fields always sit outside town.
-        private static float RingReachM(RunSettlement s, List<RunBuilding> buildings, float radius)
-        {
-            if (s.BuildingCount == 0)
-            {
-                return 0f;
-            }
-
-            float ringM = LayoutClearance.MinSettlementRadiusM;
-            for (int i = s.FirstBuilding; i < s.FirstBuilding + s.BuildingCount; i++)
-            {
-                RunBuilding b = buildings[i];
-                float halfDiagonal = 0.5f * math.sqrt(b.WidthM * b.WidthM + b.DepthM * b.DepthM);
-                ringM = math.max(ringM, ArcM(s.Center, b.Direction, radius) + halfDiagonal + WallClearM);
-            }
-
-            return ringM + 1.5f;
-        }
+        private static float RingReachM(RunSettlement s, List<RunBuilding> buildings, float radius) =>
+            s.BuildingCount == 0 ? 0f : RingRadiusM(s, buildings, radius) + 1.5f;
 
         private static bool FieldFits(float3 pos, float3 facing, float size, List<RunCropField> fields,
             List<RunSettlement> settlements, float[] reach, int owner, List<RunBuilding> buildings, List<RunRoad> roads,

@@ -76,6 +76,29 @@ namespace Cosmimera.WorldGen
             return kind;
         }
 
+        /// <summary>The stamps <see cref="Generate"/> makes for kinds[0..n) at indices 0..n, in that order.</summary>
+        /// <remarks>
+        /// Pre: kinds non-null; every entry one of <see cref="Kinds"/>; kinds.Count - 1 &lt;= MaxIndex.
+        /// Post: result[i] is bit-identical to Generate(kinds[i], seed, i) (integer synthesis with no shared mutable
+        ///       state, so running the stamps on several threads cannot change them).
+        /// Side effects: allocates; uses thread-pool threads.
+        /// </remarks>
+        public static TemplateSource[] GenerateAll(IReadOnlyList<string> kinds, ulong seed)
+        {
+            Contract.Requires(kinds != null, "kinds must not be null");
+            Contract.Requires(kinds.Count - 1 <= MaxIndex, "too many stamps for MaxIndex");
+            // Checked here, not inside the tasks, so a bad kind surfaces as ContractException rather than AggregateException.
+            for (int i = 0; i < kinds.Count; i++)
+            {
+                Contract.Requires(System.Array.IndexOf(KindIds, kinds[i]) >= 0, "kind must be one of LandformSynth.Kinds");
+            }
+
+            var result = new TemplateSource[kinds.Count];
+            // A stamp grid is ~15-25 ms of integer work and a planet has at most 8, so one task per stamp.
+            System.Threading.Tasks.Parallel.For(0, kinds.Count, i => result[i] = Generate(kinds[i], seed, i));
+            return result;
+        }
+
         /// <summary>Builds one stamp grid of landform <paramref name="kind"/>.</summary>
         /// <remarks>
         /// Pre: kind is one of <see cref="Kinds"/>; 0 &lt;= index &lt;= MaxIndex.

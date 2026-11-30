@@ -456,5 +456,30 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() =>
                 TemplatePlanner.Build(default, 1UL, new List<string>(), PlanetSize.Moon));
         }
+
+        [Test]
+        public void GenerateAll_is_bit_identical_to_Generate_and_checks_preconditions()
+        {
+            var kinds = new[] { "volcano", "glacier", "canyon", "forest", "karst", "swamp" };
+            TemplateSource[] batch = LandformSynth.GenerateAll(kinds, 98765UL);
+            Assert.That(batch.Length, Is.EqualTo(kinds.Length));
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                TemplateSource single = LandformSynth.Generate(kinds[i], 98765UL, i);
+                Assert.That(batch[i].Id, Is.EqualTo(single.Id));
+                CollectionAssert.AreEqual(single.Heights, batch[i].Heights);
+                CollectionAssert.AreEqual(single.Water, batch[i].Water);
+            }
+
+            Assert.Throws<ContractException>(() => LandformSynth.GenerateAll(null, 1UL));
+            Assert.Throws<ContractException>(() => LandformSynth.GenerateAll(new[] { "forest", "moon_crater" }, 1UL));
+            var tooMany = new string[LandformSynth.MaxIndex + 2];
+            for (int i = 0; i < tooMany.Length; i++)
+            {
+                tooMany[i] = "forest";
+            }
+
+            Assert.Throws<ContractException>(() => LandformSynth.GenerateAll(tooMany, 1UL));
+        }
     }
 }
