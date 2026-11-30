@@ -56,8 +56,10 @@
 
 ## 驗證
 - 依 `c6fa6000` 記錄：本機 EditMode 5007/5007 通過、PlayMode 193 通過／29 略過／0 失敗。
+- 遠端 CI 實測（`P0-07a` 改 `✅`）：
+  - `46437299080`（失敗 run）：`editmode-tests` 由 32m 12s（1931.7 s）縮短至 23m 13s（1393.3 s，−28%），`Save Library cache` 在紅燈後成功上傳 1.2 GB 快取。
+  - `46459878161`（全綠 run）：`Restore Library cache` 命中上輪失敗快取，`ObjectKitImportTests` 215.0 s → 0.76 s，EditMode 4,793 通過／0 失敗／215 略過，`editmode-tests` 27m 21s、`ci-required` 通過。
 - 待補驗證：
-  - `P0-07a`：推送分支跑遠端 GitHub Actions CI，確認 `editmode-tests` 縮短且全綠、紅燈仍保留 Library cache。
   - `P7-01a`：遊戲內道路 v12 外觀目視與 R=1280 實機載入時間確認。
 
 ## 修正（2026-11-30）
