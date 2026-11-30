@@ -10,7 +10,7 @@ D0 demo 前 Sol 審查只修 high 與阻礙遊玩的問題；其餘 med/low 記�
 | `docs/reviews/P3-04b-opus.md` | P3-04b-O1 | low | `WeatherControl` 時段長度寫死為預設 180 秒，與 `WeatherPlanner` 可傳入的 `slotDurationMs` 脫鉤 |
 | `docs/reviews/P1-15-opus.md` | P1-15-O1／O2 | low | 遠景淡入用 3D 距離，大高差處與近景真物件疊畫；天氣縮短視野時霧中 tile 仍照常繪製（量 Steam Deck 幀率時一併看） |
 | `docs/reviews/D0-U2-opus.md` | D0-U2-O2 | med | 資料更新使存檔裝備欄位／穿戴者不符時 `EquipmentRules.Collect` 丟例外，大廳裝備頁與出發都卡死；應比照退役物品不給加成並可卸下 |
-| `docs/reviews/D0-U2-opus.md` | D0-U2-O3／O4 | low | 三件裝備效果合計可合法超過 32 而丟例外（資料驗證補檢查）；`CraftRules.TryConsumeCaptureVessel` 與 `RunSession` 器皿扣除重複 |
+| `docs/reviews/D0-U2-opus.md` | D0-U2-O3 | low | 三件裝備效果合計可合法超過 32 而丟例外（資料驗證補檢查） |
 | `docs/reviews/capture-elements-opus.md` | CE-O3 | med | 分階器皿規則已定案寫入 `lobby-meta.md#收服器皿分階`（Q-C41）；+15／−25 仍寫死於 `CaptureRules.DefaultStageCurve`，接線時移到 `balance.json`；接線待 Q-C43（與三類別的關係） |
 | `docs/reviews/capture-elements-opus.md` | CE-O5 | med | `creatures.md` 掉落規則仍寫依 `element_bias` 等機率，與主副屬性加權掉落矛盾；需使用者同意後改為連結 `planet-world.md#星球屬性` |
 | `docs/reviews/capture-elements-opus.md` | CE-O4／O6／O7／O8 | low | 收服率加總可溢位；`RunPlanner`／`SettlementPlanner` 以半徑反推尺寸（應用 `BossDraw.SizeFor`，下次升版時改）；`RunPlan.Elements` 預設 null 違反 Post；`PlanetElements` 回傳可變內部陣列 |

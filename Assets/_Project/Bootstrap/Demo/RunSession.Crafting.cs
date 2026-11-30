@@ -169,7 +169,7 @@ namespace Cosmimera.Bootstrap.Demo
             bonus = 0;
             if (_craftedVessel == null) return true;
             if (_craftedVessel != CraftedVesselId(_vessel) || !_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) ||
-                !_craftInventory.TryExchange(new[] { new CraftStack(_craftedVessel, 1) }, Array.Empty<CraftStack>())) return false;
+                CraftRules.TryConsumeCaptureVessel(item, _craftInventory) != CraftResult.Success) return false;
             bonus = item.CaptureBonusPercent;
             _craftedVessel = null;
             return true;
