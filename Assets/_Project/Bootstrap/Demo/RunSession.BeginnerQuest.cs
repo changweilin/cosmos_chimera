@@ -476,31 +476,6 @@ namespace Cosmimera.Bootstrap.Demo
             return line.FallbackText;
         }
 
-        private void DrawBeginnerQuestHud()
-        {
-            if (!_setup.IsBeginnerQuest || _bqTracker == null)
-            {
-                return;
-            }
-
-            string instruction = _bqTracker.CurrentInstruction(
-                _setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
-            GUILayout.Label($"<b>[新手教學]</b> {instruction}", new GUIStyle(_label) { wordWrap = true });
-            if (_bqTracker.Stage == BeginnerQuestStage.FriendFieldTutorial &&
-                _bqTracker.FieldStep == BeginnerFieldStep.ReachBossLair &&
-                _bqBossDef != null)
-            {
-                float3 here = _rig.Config.ToDirection(PlayerPosition());
-                float meters = math.acos(math.clamp(math.dot(here, _bqBossDirection), -1f, 1f)) * _rig.Config.Radius;
-                bool hasBearing = DemoNavigation.TryBearing(here, _bqBossDirection, _rig.CameraRig.Heading, out float angle);
-                string bearing = !hasBearing ? _copy.Ui("ui.hud.bearing_unavailable")
-                    : math.abs(angle) < 10f ? _copy.Ui("ui.hud.bearing_ahead")
-                    : _copy.Ui(angle < 0f ? "ui.hud.bearing_left" : "ui.hud.bearing_right")
-                        .Replace("{angle}", math.abs(angle).ToString("0"));
-                GUILayout.Label($"BOSS 巢穴：{bearing} · {meters:0} m", _label);
-            }
-        }
-
         private sealed class LobbyGatekeeperState
         {
             public int SettlementIndex;

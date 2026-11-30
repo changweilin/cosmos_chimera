@@ -443,8 +443,6 @@ namespace Cosmimera.Bootstrap.Demo
         internal RunTrainers TrainersForTests => _trainers;
         internal TrainerView TrainerViewForTests => _trainerView;
         internal int ActiveWanderingTrainerIndexForTests => _activeWanderingTrainerIndex;
-        internal bool TriggerWanderingTrainerBattleForTests(int trainerIndex) => StartWanderingTrainerBattle(trainerIndex);
-
         /// <summary>Whether this run planned a terrain trial at its dungeon entrance.</summary>
         /// <remarks>Pre: configured. Post: none. Side effects: none.</remarks>
         internal bool HasTrialForTests => _trial != null;
@@ -564,10 +562,6 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Whether wild unit <paramref name="unitId"/> has been marked gone (captured, fled, or unloaded).</summary>
         /// <remarks>Pre: Configure ran. Post: true iff wild is tracked and Gone. Side effects: none.</remarks>
         internal bool IsWildGoneForTests(int unitId) => _wild.TryGetValue(unitId, out WildInfo w) && w.Gone;
-
-        /// <summary>Knockout timestamp for wild unit <paramref name="unitId"/>, or -1 if conscious/unknown.</summary>
-        /// <remarks>Pre: Configure ran. Post: >= 0 once knocked out. Side effects: none.</remarks>
-        internal long KnockedOutAtMsForTests(int unitId) => _wild.TryGetValue(unitId, out WildInfo w) ? w.KnockedOutAtMs : -1L;
 
         /// <summary>Finds the nearest capturable wild within <paramref name="reach"/> metres.</summary>
         /// <remarks>Pre: the run landed; reach > 0. Post: wild unit id or -1. Side effects: none.</remarks>

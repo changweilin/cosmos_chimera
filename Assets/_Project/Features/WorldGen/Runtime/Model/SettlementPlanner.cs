@@ -805,12 +805,6 @@ namespace Cosmimera.WorldGen
         }
 
         // Lots line both sides of a road through the centre: even lots on one side, odd on the other, centred on it.
-        internal static void AddLots(List<RunSettlement> settlements, List<RunBuilding> buildings, int region,
-            SettlementKind kind, float3 center, float3 roadAxis, float roadWidthM, int count, float radius,
-            Func<float3, bool> isLand, ref Pcg32 rng) =>
-            AddLotsWithDomain(settlements, buildings, region, kind, SettlementDomain.Land, 0f, center, roadAxis,
-                roadWidthM, count, radius, isLand, null, LotSurfaceRule.DryLandOnly, allowEmpty: true, ref rng);
-
         private static bool AddLotsWithDomain(List<RunSettlement> settlements, List<RunBuilding> buildings, int region,
             SettlementKind kind, SettlementDomain domain, float altitudeM, float3 center, float3 roadAxis,
             float roadWidthM, int count, float radius, Func<float3, bool> isLand, Func<float3, float> groundAltitude,

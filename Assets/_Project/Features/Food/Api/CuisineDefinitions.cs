@@ -185,26 +185,6 @@ namespace Cosmimera.Food
         /// <remarks>Pre: none. Post: true iff family is Mastery or Resist. Side effects: none.</remarks>
         public bool IsElementalEffect => EffectFamily == FoodEffectFamily.Mastery || EffectFamily == FoodEffectFamily.Resist;
 
-        /// <summary>Copy with tags replaced.</summary>
-        /// <remarks>Pre: none. Post: other fields unchanged. Side effects: none.</remarks>
-        public CuisineTraits WithTags(IngredientTags tags) =>
-            new CuisineTraits(Role, tags, CookHealPercent, EffectFamily, EffectElement, EffectPoints, DurationAddMs);
-
-        /// <summary>Copy with effect points and duration extension replaced.</summary>
-        /// <remarks>Pre: same as constructor for the new values. Post: other fields unchanged. Side effects: none.</remarks>
-        public CuisineTraits WithPotency(int effectPoints, int durationAddMs) =>
-            new CuisineTraits(Role, Tags, CookHealPercent, EffectFamily, EffectElement, effectPoints, durationAddMs);
-
-        /// <summary>Copy with cook heal replaced.</summary>
-        /// <remarks>Pre: 0..100. Post: other fields unchanged. Side effects: none.</remarks>
-        public CuisineTraits WithCookHeal(int cookHealPercent) =>
-            new CuisineTraits(Role, Tags, cookHealPercent, EffectFamily, EffectElement, EffectPoints, DurationAddMs);
-
-        /// <summary>Copy with role replaced (keeps effect; Base/Effect and Seasoning/Critter must stay consistent).</summary>
-        /// <remarks>Pre: role consistent with EffectFamily. Post: other fields unchanged. Side effects: none.</remarks>
-        public CuisineTraits WithRole(IngredientRole role) =>
-            new CuisineTraits(role, Tags, CookHealPercent, EffectFamily, EffectElement, EffectPoints, DurationAddMs);
-
         /// <summary>Neutral traits derived from a category for ingredients registered without explicit cuisine data.</summary>
         /// <remarks>
         /// Pre: category defined; 0 &lt;= rawHealPercent &lt;= 100.

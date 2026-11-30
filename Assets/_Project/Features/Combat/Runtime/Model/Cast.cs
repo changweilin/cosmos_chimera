@@ -1246,12 +1246,6 @@ namespace Cosmimera.Combat
             _acceptedCasts = 0;
         }
 
-        internal void SetElementMasteryFloorRuntime(Element element, bool enabled)
-        {
-            Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
-            _elementFloor100[(int)element] = enabled;
-        }
-
         /// <summary>Replaces the departure weapon loadout; default(WeaponLoadout) is unarmed.</summary>
         /// <remarks>
         /// REQ: docs/design/crafting.md#穿戴與數值.

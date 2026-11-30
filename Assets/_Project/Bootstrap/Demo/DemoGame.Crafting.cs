@@ -506,19 +506,5 @@ namespace Cosmimera.Bootstrap.Demo
 
             _paperdollPreview.SyncPose();
         }
-
-        private void DrawLobbyCrafting(AdventurePanel ui, HashSet<GameData.FieldUtility> utilities)
-        {
-            if (ui.Button(_copy.Ui(_showLockedCrafts ? "ui.skills.hide_locked" : "ui.skills.show_locked")))
-            { _showLockedCrafts = !_showLockedCrafts; GUIUtility.ExitGUI(); }
-            CraftRecipe recipe = CraftJournal.DrawRecipes(ui, _copy, CraftCatalog, _save.CraftStock, utilities, _showLockedCrafts);
-            if (recipe == null) return;
-            var candidate = _save.Clone();
-            // REQ: gear-looks.md#外觀與數值 — lobby crafting takes its style from the most recently departed planet.
-            CraftResult result = CraftRules.TryCraft(recipe, utilities, candidate.CraftStock, CraftCatalog, _save.LastPlanet);
-            ui.Message = result == CraftResult.Success
-                ? (CommitLobby(candidate) ? _copy.Ui("craft.result.Success") : _partyMsg) : _copy.Ui("craft.result." + result);
-            GUIUtility.ExitGUI();
-        }
     }
 }

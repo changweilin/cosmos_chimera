@@ -137,10 +137,6 @@ namespace Cosmimera.Bootstrap.Demo
             return unit;
         }
 
-        // Runs without owned individuals (smoke tests) have no species to look up; they hold no equipment either.
-        private IReadOnlyCollection<GripMode> GripsAtDeparture(int ownedId) =>
-            _setup.Owned == null ? (IReadOnlyCollection<GripMode>)Array.Empty<GripMode>() : _craftCatalog.GripsOf(OwnedAtDeparture(ownedId).SpeciesId);
-
         private OwnedCreature OwnedAtDeparture(int id)
         {
             foreach (OwnedCreature creature in _setup.Owned) if (creature.InstanceId == id) return creature;

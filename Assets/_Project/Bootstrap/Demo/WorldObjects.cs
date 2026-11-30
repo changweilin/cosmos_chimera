@@ -516,8 +516,6 @@ namespace Cosmimera.Bootstrap.Demo
             return i < _cropPlantField.Length ? _cropPlantField[i] : -1;
         }
 
-        internal bool IsCropDestroyed(int plant) => _table.IsDestroyed(CropIdBase + plant);
-
         /// <summary>The crop field with an intact plant nearest <paramref name="direction"/> within <paramref name="reachM"/>.</summary>
         /// <remarks>
         /// REQ: planet-world.md#作物田 (Q-W71 站在田邊收成).

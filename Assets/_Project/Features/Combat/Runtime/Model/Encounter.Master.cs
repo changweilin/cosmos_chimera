@@ -476,17 +476,6 @@ namespace Cosmimera.Combat
             return master.MasterStance == null ? 0 : master.MasterStance.SwitchLockoutRemainingMs(nowMs);
         }
 
-        /// <summary>Remaining cooldown (ms) on master <paramref name="masterUnitId"/>'s move slot for <paramref name="sourceUnitId"/>.</summary>
-        /// <remarks>Pre: master has registered sourceUnitId; slot valid; nowMs in CombatTime. Post: >= 0. Side effects: none.</remarks>
-        public long MasterMoveCooldownRemainingMs(int masterUnitId, int sourceUnitId, int slot, long nowMs)
-        {
-            EncounterUnit master = Get(masterUnitId);
-            Contract.Requires(master.MasterStance != null && master.MasterStance.HasSource(sourceUnitId),
-                "source is not registered on this master");
-            CombatTime.Require(nowMs, _lastTickMs >= 0 ? _lastTickMs : 0);
-            return master.MasterStance.GetCooldowns(sourceUnitId).RemainingMs(slot, nowMs);
-        }
-
         private void EnsurePlayerMasterInitialized()
         {
             if (_playerMaster == null)
