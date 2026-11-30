@@ -5,6 +5,11 @@ D0 demo 前 Sol 審查只修 high 與阻礙遊玩的問題；其餘 med/low 記�
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T12-R1 | med | 聚落選址（地塊遷移、工廠、`FindFlatAnchor`、大廳星球）依浮點坡度門檻，跨後端可能翻轉（Q-T12 定案 D：ADR 例外）；P6 握手比對 `SettlementPlanner.Hash`，不一致時改用主機下發的版面 |
+| `docs/reviews/P0-07a-P7-01a-gemini.md` | P0-07a-G1 | med | `.github/workflows/ci.yml` `Save Library cache` 缺少 `steps.library-cache.outcome == 'success'` 與 `continue-on-error: true`，前置步驟失敗會產生空 key 次生錯、Cache 服務暫時異常會把綠燈 `editmode-tests` 翻紅 |
+| `docs/reviews/P0-07a-P7-01a-gemini.md` | P0-07a-G2／G3 | low | `DungeonPlannerTests` 7 處浮點比較改寫漏攔 `NaN`（應改 `!(x < y)`）；洪水測試以 `gateBoundSq` 跳過 `locksClosed` 查詢、耦合 `WallView` 單一門栓實作 |
+| `docs/reviews/P0-07a-P7-01a-gemini.md` | P7-01a-G1 | med | `LobbyPlanetPlanner.BuildLayout` 呼叫 `SettlementPlanner.Road` v12 改變母星球帶地形道路，但 `LobbyPlanetPlanner.GeneratorVersion` 停在 `4` 未升至 `5` |
+| `docs/reviews/P0-07a-P7-01a-gemini.md` | P7-01a-G2 | med | `SettlementPlannerTests:371` 只比對不含浮點頂點的 `Hash`，尚無 `ground != null` 且 `Points.Count >= 32` 的道路頂點逐位元重現性測試 |
+| `docs/reviews/P0-07a-P7-01a-gemini.md` | P7-01a-G3 | low | `LobbyPlanetPlanner.BuildTemplates` 多包一層 `List<TemplateSource>`；`TemplatePlanner.Build`／`LobbyPlanetPlanner.BuildTemplates` `Side effects:` 未註明使用 thread-pool |
 | `docs/reviews/P3-21-P3-27-opus.md` | P3-21-O2～O4／P3-27-O1 | low | 訓練家／生成點／區域牆不避作物田；煙草／樟樹田收成列只回 NoPool；收成紀錄只存本機（P6）；額外原礦依收成順序挑 |
 | `docs/reviews/P3-14-P3-15-opus.md` | P3-14-O4／O5 | low | 相鄰聚落圍牆可能相交（1／532）；`LayoutClearanceTests` 未測牆段邊界，`SettlementApronM` 4.5 與 `WallClearM` 4 兩常數未連動 |
 | `docs/reviews/P3-25-sol.md` | P3-25-S1 | med | 人工林限制只套樹位；地貌表直接列出的傘形樹、倒木仍生成，違反同林班單一樹種／無死木；原主責修正並升 ScatterPlanner 版本 |
