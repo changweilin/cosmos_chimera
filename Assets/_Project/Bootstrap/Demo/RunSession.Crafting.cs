@@ -153,16 +153,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private static string CraftedVesselId(VesselKind vessel)
-        {
-            switch (vessel)
-            {
-                case VesselKind.TalismanCard: return "craft_talisman_card";
-                case VesselKind.GlassBead: return "craft_glass_bead";
-                case VesselKind.MagicCube: return "craft_magic_cube";
-                default: throw new ArgumentOutOfRangeException(nameof(vessel));
-            }
-        }
+        private static string CraftedVesselId(VesselKind vessel) => "craft_" + VesselKey(vessel);
 
         private bool TryConsumeCraftedVessel(out int bonus)
         {

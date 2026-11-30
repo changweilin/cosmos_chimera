@@ -68,7 +68,6 @@ namespace Cosmimera.Crafting
         {
             Contract.Requires(item != null && inventory != null, "item and inventory required");
             Contract.Requires(item.Category == "capture", "item must be a capture vessel");
-            if (inventory.Count(item.Id) == 0) return CraftResult.MissingMaterials;
             return inventory.TryExchange(new[] { new CraftStack(item.Id, 1) }, Array.Empty<CraftStack>())
                 ? CraftResult.Success
                 : CraftResult.MissingMaterials;
