@@ -24,6 +24,7 @@ namespace Cosmimera.Planet.Model
     {
         private readonly PlanetConfig _config;
         private readonly ChunkLodSettings _settings;
+        private readonly float[] _splitThresholds;
 
         // Leaf key → coarser-neighbour mask (bit (int)CubeEdge set when the leaf across that edge is one level up).
         // Explicit comparer: the default ulong hash (hi ^ lo) collides systematically for packed keys (sol review F4).
@@ -56,6 +57,11 @@ namespace Cosmimera.Planet.Model
                 "settings outside the supported workload domain (HeightMargin, SplitDistanceFactor); see Supports");
             _config = config;
             _settings = settings;
+            _splitThresholds = new float[_settings.MaxLevel + 1];
+            for (int level = 0; level <= _settings.MaxLevel; level++)
+            {
+                _splitThresholds[level] = _settings.SplitDistanceFactor * ChunkLodSettings.NodeEdgeLength(_config, level);
+            }
         }
 
         /// <summary>True when a tree with these settings keeps its leaf count bounded independently of MaxLevel.</summary>
@@ -124,9 +130,11 @@ namespace Cosmimera.Planet.Model
             maskChanged.Clear();
 
             _target.Clear();
+            float3 camLocal = cameraWorldPosition - _config.Center;
+            bool empty = _leaves.Count == 0;
             for (int f = 0; f < CubeSphere.FaceCount; f++)
             {
-                Refine(ChunkId.Root((CubeFace)f), cameraWorldPosition);
+                Refine(ChunkId.Root((CubeFace)f), camLocal, empty);
             }
 
             Balance();
@@ -217,13 +225,16 @@ namespace Cosmimera.Planet.Model
             destination.Sort(ByKey);
         }
 
-        private void Refine(ChunkId node, float3 camera)
+        private void Refine(ChunkId node, float3 camLocal, bool ancestorWasLeaf)
         {
-            if (node.Level < _settings.MaxLevel && WantsSplit(node, camera))
+            bool isLeafNow = !ancestorWasLeaf && _leaves.ContainsKey(node.Key);
+            bool currentlySplit = !ancestorWasLeaf && !isLeafNow;
+            if (node.Level < _settings.MaxLevel && WantsSplit(node, camLocal, currentlySplit))
             {
+                bool childAncestorWasLeaf = ancestorWasLeaf || isLeafNow;
                 for (int q = 0; q < 4; q++)
                 {
-                    Refine(node.Child(q), camera);
+                    Refine(node.Child(q), camLocal, childAncestorWasLeaf);
                 }
 
                 return;
@@ -232,13 +243,13 @@ namespace Cosmimera.Planet.Model
             _target[node.Key] = 0;
         }
 
-        private bool WantsSplit(ChunkId node, float3 camera)
+        private bool WantsSplit(ChunkId node, float3 camLocal, bool currentlySplit)
         {
-            float distance = DistanceToNode(node, camera);
-            float threshold = _settings.SplitDistanceFactor * ChunkLodSettings.NodeEdgeLength(_config, node.Level);
+            float distance = DistanceToNode(node, camLocal);
+            float threshold = _splitThresholds[node.Level];
             // Hysteresis: a node that is split now only merges once the camera is clearly past the split distance,
             // so hovering on the boundary does not rebuild meshes every frame.
-            if (IsCurrentlySplit(node))
+            if (currentlySplit)
             {
                 threshold *= 1f + _settings.MergeHysteresis;
             }
@@ -246,42 +257,22 @@ namespace Cosmimera.Planet.Model
             return distance < threshold;
         }
 
-        private bool IsCurrentlySplit(ChunkId node)
-        {
-            if (_leaves.Count == 0 || _leaves.ContainsKey(node.Key))
-            {
-                return false;
-            }
-
-            ChunkId cursor = node;
-            while (cursor.Level > 0)
-            {
-                cursor = cursor.Parent();
-                if (_leaves.ContainsKey(cursor.Key))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private float DistanceToNode(ChunkId node, float3 camera)
+        private float DistanceToNode(ChunkId node, float3 camLocal)
         {
             node.GetBounds(out float2 min, out float2 max);
             float2 mid = (min + max) * 0.5f;
             CubeFace face = node.Face;
             float r = _config.Radius;
-            float3 center = CubeSphere.FaceToDirection(face, mid.x, mid.y) * r;
-            float bound = math.max(
-                math.max(math.distance(center, CubeSphere.FaceToDirection(face, min.x, min.y) * r),
-                         math.distance(center, CubeSphere.FaceToDirection(face, max.x, min.y) * r)),
-                math.max(math.distance(center, CubeSphere.FaceToDirection(face, min.x, max.y) * r),
-                         math.distance(center, CubeSphere.FaceToDirection(face, max.x, max.y) * r)));
+            float3 dirMid = CubeSphere.FaceToDirection(face, mid.x, mid.y);
+            float maxSq = math.max(
+                math.max(math.distancesq(dirMid, CubeSphere.FaceToDirection(face, min.x, min.y)),
+                         math.distancesq(dirMid, CubeSphere.FaceToDirection(face, max.x, min.y))),
+                math.max(math.distancesq(dirMid, CubeSphere.FaceToDirection(face, min.x, max.y)),
+                         math.distancesq(dirMid, CubeSphere.FaceToDirection(face, max.x, max.y))));
             // Corner distance underestimates the bulge of the curved patch by at most the sagitta, which is below
             // the height margin at every level that can split near the camera; the margin covers both.
-            bound += _settings.HeightMargin;
-            return math.max(0f, math.distance(camera - _config.Center, center) - bound);
+            float bound = math.sqrt(maxSq) * r + _settings.HeightMargin;
+            return math.max(0f, math.distance(camLocal, dirMid * r) - bound);
         }
 
         // Splits coarse leaves until no two edge-adjacent leaves differ by more than one level. Only ever splits,
