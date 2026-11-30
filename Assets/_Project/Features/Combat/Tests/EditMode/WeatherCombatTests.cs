@@ -191,6 +191,53 @@ namespace Cosmimera.Combat.Tests
             Assert.That(wild.Engaged, Is.EqualTo(!concealed));
         }
 
+        // REQ: planet-world.md#地貌行動影響 (樹後隱蔽).
+        [TestCase(0f, true)]
+        [TestCase(2f, true)]
+        [TestCase(2.01f, false)]
+        public void A_tree_between_the_wild_and_a_slow_player_halves_detection(float speedMs, bool concealed)
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
+            EncounterUnit wild = e.AddWildT(MakeCreature(Element.Fire), null, AtMeters(0f), 10);
+            e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800)), 100, 100);
+            float3 playerAt = AtMeters(20f) * R;
+            e.SetTreeCoverProvider((observer, intruder) =>
+                math.distance(observer, wild.Position) < 1e-3f && math.distance(intruder, playerAt) < 1e-3f);
+            e.SetPlayerMoveSpeedMs(speedMs);
+            e.Tick(Dt, Dt, playerAt, new AiCommand(AiCommandKind.Follow, CombatAi.NoTarget), CombatAi.NoTarget);
+            Assert.That(wild.Engaged, Is.EqualTo(!concealed));
+        }
+
+        [Test]
+        public void Tree_cover_is_per_observer_and_hides_allies_too()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
+            EncounterUnit screened = e.AddWildT(MakeCreature(Element.Fire), null, AtMeters(0f), 10);
+            EncounterUnit open = e.AddWildT(MakeCreature(Element.Fire), null, AtMeters(40f), 10);
+            EncounterUnit ally = e.AddCreature(EncounterSide.Player, MakeCreature(Element.Wood), null, AtMeters(20f), 10);
+            ally.Fielded = true;
+            ally.LastMoveSpeedMs = 0f;
+            // Only the wild at 0 m has a tree in its sight line; the one at 40 m sees the ally in the open.
+            e.SetTreeCoverProvider((observer, _) => math.distance(observer, screened.Position) < 1e-3f);
+            e.SetPlayerMoveSpeedMs(5f);
+            e.Tick(Dt, Dt, AtMeters(100f) * R, new AiCommand(AiCommandKind.Follow, CombatAi.NoTarget), ally.Id);
+            Assert.That(screened.Engaged, Is.False);
+            Assert.That(open.Engaged, Is.True);
+        }
+
+        [Test]
+        public void Tree_and_grass_cover_do_not_compound()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
+            EncounterUnit wild = e.AddWildT(MakeCreature(Element.Fire), null, AtMeters(0f), 10);
+            e.SetGrassCoverProvider(_ => true);
+            e.SetTreeCoverProvider((_, _) => true);
+            e.SetPlayerMoveSpeedMs(0f);
+            // 12 m: inside one halving (14 m), outside two (7 m).
+            e.Tick(Dt, Dt, AtMeters(12f) * R, new AiCommand(AiCommandKind.Follow, CombatAi.NoTarget), CombatAi.NoTarget);
+            Assert.That(wild.Engaged, Is.True);
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void Grass_and_fog_enable_one_concealment_effect(bool fog)

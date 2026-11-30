@@ -4148,5 +4148,140 @@
     "zh-TW": "碗盤",
     "en": "Tableware",
     "ja": "食器"
+  },
+  "ing_paddy_rice": {
+    "zh-TW": "稻米",
+    "en": "Paddy rice",
+    "ja": "稲"
+  },
+  "ing_field_maize": {
+    "zh-TW": "玉米",
+    "en": "Field maize",
+    "ja": "トウモロコシ"
+  },
+  "ing_cane_sugar": {
+    "zh-TW": "蔗糖",
+    "en": "Cane sugar",
+    "ja": "きび砂糖"
+  },
+  "ing_tea_leaf": {
+    "zh-TW": "茶葉",
+    "en": "Tea leaf",
+    "ja": "茶葉"
+  },
+  "ing_coffee_bean": {
+    "zh-TW": "咖啡豆",
+    "en": "Coffee bean",
+    "ja": "コーヒー豆"
+  },
+  "ing_cacao_bean": {
+    "zh-TW": "可可豆",
+    "en": "Cacao bean",
+    "ja": "カカオ豆"
+  },
+  "ing_vine_grape": {
+    "zh-TW": "葡萄",
+    "en": "Vine grape",
+    "ja": "ブドウ"
+  },
+  "ing_orchard_apple": {
+    "zh-TW": "蘋果",
+    "en": "Orchard apple",
+    "ja": "リンゴ"
+  },
+  "ing_olive": {
+    "zh-TW": "橄欖",
+    "en": "Olive",
+    "ja": "オリーブ"
+  },
+  "ing_rice_flour": {
+    "zh-TW": "米粉",
+    "en": "Rice flour",
+    "ja": "米粉"
+  },
+  "ing_corn_flour": {
+    "zh-TW": "玉米粉",
+    "en": "Corn flour",
+    "ja": "コーンフラワー"
+  },
+  "ing_olive_oil": {
+    "zh-TW": "橄欖油",
+    "en": "Olive oil",
+    "ja": "オリーブオイル"
+  },
+  "ing_dried_apple": {
+    "zh-TW": "蘋果乾",
+    "en": "Dried apple",
+    "ja": "干しリンゴ"
+  },
+  "ui.object.crop_rice": {
+    "zh-TW": "稻田",
+    "en": "Rice paddy",
+    "ja": "田んぼ"
+  },
+  "ui.object.crop_wheat": {
+    "zh-TW": "麥田",
+    "en": "Wheat field",
+    "ja": "麦畑"
+  },
+  "ui.object.crop_sugar_cane": {
+    "zh-TW": "甘蔗田",
+    "en": "Sugar cane field",
+    "ja": "サトウキビ畑"
+  },
+  "ui.object.crop_maize": {
+    "zh-TW": "玉米田",
+    "en": "Maize field",
+    "ja": "トウモロコシ畑"
+  },
+  "ui.object.crop_tobacco": {
+    "zh-TW": "煙草田",
+    "en": "Tobacco field",
+    "ja": "タバコ畑"
+  },
+  "ui.object.crop_tea": {
+    "zh-TW": "茶園",
+    "en": "Tea garden",
+    "ja": "茶畑"
+  },
+  "ui.object.crop_cacao": {
+    "zh-TW": "可可樹",
+    "en": "Cacao tree",
+    "ja": "カカオの木"
+  },
+  "ui.object.crop_coffee": {
+    "zh-TW": "咖啡樹",
+    "en": "Coffee tree",
+    "ja": "コーヒーの木"
+  },
+  "ui.object.crop_camphor": {
+    "zh-TW": "樟樹",
+    "en": "Camphor tree",
+    "ja": "クスノキ"
+  },
+  "ui.object.crop_grape": {
+    "zh-TW": "葡萄棚",
+    "en": "Grapevine",
+    "ja": "ブドウ棚"
+  },
+  "ui.object.crop_apple": {
+    "zh-TW": "蘋果樹",
+    "en": "Apple tree",
+    "ja": "リンゴの木"
+  },
+  "ui.object.crop_olive": {
+    "zh-TW": "橄欖樹",
+    "en": "Olive tree",
+    "ja": "オリーブの木"
+  },
+  "ui.skills.crop_field": {
+    "zh-TW": "附近的田：{crop}",
+    "en": "Nearby field: {crop}",
+    "ja": "近くの畑：{crop}"
+  },
+  "ui.skills.field_harvested": {
+    "zh-TW": "這塊田這場已經收成過了。",
+    "en": "This field has already been harvested this run.",
+    "ja": "この畑は今回すでに収穫済みです。"
   }
 }

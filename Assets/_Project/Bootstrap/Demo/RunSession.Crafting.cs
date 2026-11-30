@@ -69,6 +69,7 @@ namespace Cosmimera.Bootstrap.Demo
                 result = _craftGathering.TryGather(node.Id, node.Source, season, _craftCatalog, _enabledUtilities,
                     _craftInventory, _craftYields);
                 ui.Message = _copy.Ui("craft.result." + result);
+                if (result == CraftResult.Success) MiningBonus(node.Id);
                 GUIUtility.ExitGUI();
             }
             if (!any) ui.Label(_copy.Ui("ui.craft.no_nodes"));
@@ -94,7 +95,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (!_worldObjects.TryGetGatherSource(ev.ObjectId, out string source) ||
                 !_worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate c)) return;
             CraftResult result = _craftGathering.HarvestOnKnockdown(ev.ObjectId, source, SeasonId(), _craftCatalog,
-                _encounter.Units[ev.SourceId].HarvestUtilities, _craftInventory, _craftYields);
+                ev.Mined ? (IReadOnlyCollection<FieldUtility>)MiningUtilities(_encounter.Units[ev.SourceId].HarvestUtilities) : _encounter.Units[ev.SourceId].HarvestUtilities,
+                _craftInventory, _craftYields);
             if (result == CraftResult.Success)
             {
                 Toast(_copy.Ui("ui.craft.harvest").Replace("{items}", HarvestText(_craftYields)));
@@ -104,6 +106,41 @@ namespace Cosmimera.Bootstrap.Demo
                 int id = _harvestPiles.Add(c.Center, _craftYields);
                 _harvestPileViews[id] = PileView(c.Center);
                 Toast(_copy.Ui("ui.craft.harvest_ground").Replace("{items}", HarvestText(_craftYields)));
+            }
+        }
+
+        // REQ: planet-world.md#礦物 (Q-W66) — an earth or metal move mines every ore, as if it held both mining skills.
+        // Allocates per knockdown event only, never per frame.
+        private static HashSet<FieldUtility> MiningUtilities(IReadOnlyCollection<FieldUtility> caster)
+        {
+            var utilities = new HashSet<FieldUtility>(caster) { FieldUtility.DropRateUp, FieldUtility.MagnetPickupDouble };
+            return utilities;
+        }
+
+        // REQ: planet-world.md#礦物 (P3-27, Q-W65 暫定) — mining a mineral by hand (life skill or pickaxe) may give one
+        // more raw ore and a jewel. Drawn from the host drop stream in a fixed order so peers agree.
+        private void MiningBonus(long nodeId)
+        {
+            if (_worldObjects == null || !_worldObjects.TryGet(nodeId, out DestructibleCandidate c) || !c.Mineral) return;
+            _envMaterials.Mining.RollInteraction(ref _materialRng, out bool extraOre, out bool jewel);
+            if (extraOre)
+            {
+                foreach (CraftStack stack in _craftYields)
+                {
+                    if (!_craftCatalog.TryGetItem(stack.Id, out CraftItem item) ||
+                        (item.Utility != FieldUtility.DropRateUp && item.Utility != FieldUtility.MagnetPickupDouble)) continue;
+                    // A full bag only loses the bonus ore; the gather itself already succeeded.
+                    if (_craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(stack.Id, 1) }))
+                        Toast(_copy.Ui("ui.craft.harvest").Replace("{items}", _copy.Ui(stack.Id) + " ×1"));
+                    break;
+                }
+            }
+
+            if (jewel)
+            {
+                var drop = new MaterialStack(new MaterialKey(c.GemElement ?? c.Composition.Dominant.Element, 3), 1);
+                _outcome.Materials.Add(drop);
+                Toast(_copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key)));
             }
         }
 

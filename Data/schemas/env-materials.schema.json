@@ -114,7 +114,7 @@
     "drops": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["material", "gem", "shadow"],
+      "required": ["material", "gem", "shadow", "mining"],
       "properties": {
         "material": { "description": "Tier-1 material roll.", "$ref": "#/$defs/volumeChance" },
         "gem": { "description": "Tier-3 gem roll (very rare).", "$ref": "#/$defs/volumeChance" },
@@ -126,6 +126,18 @@
           "properties": {
             "per_m2_permille": { "$ref": "#/$defs/permille" },
             "cap_permille": { "$ref": "#/$defs/permille" }
+          }
+        },
+        "mining": {
+          "description": "Mineral objects (ore veins, coal, oil shale, gem geodes; planet-world.md#礦物, P3-27). Replaces the volume gem roll when a move destroys one; interaction mining (life skill or pickaxe) rolls extra ore then a jewel.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["interaction_jewel_permille", "interaction_extra_ore_permille", "earth_metal_jewel_permille", "other_jewel_permille"],
+          "properties": {
+            "interaction_jewel_permille": { "$ref": "#/$defs/permille" },
+            "interaction_extra_ore_permille": { "description": "Chance of one more of the first mined raw ore.", "$ref": "#/$defs/permille" },
+            "earth_metal_jewel_permille": { "description": "An earth or metal move destroyed it (counts as mining, Q-W66).", "$ref": "#/$defs/permille" },
+            "other_jewel_permille": { "description": "Any other move destroyed it.", "$ref": "#/$defs/permille" }
           }
         }
       }

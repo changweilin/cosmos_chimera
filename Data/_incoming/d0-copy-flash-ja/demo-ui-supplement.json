@@ -2362,5 +2362,86 @@
   },
   "ui.object.tableware": {
     "ja": "食器"
+  },
+  "ing_paddy_rice": {
+    "ja": "稲"
+  },
+  "ing_field_maize": {
+    "ja": "トウモロコシ"
+  },
+  "ing_cane_sugar": {
+    "ja": "きび砂糖"
+  },
+  "ing_tea_leaf": {
+    "ja": "茶葉"
+  },
+  "ing_coffee_bean": {
+    "ja": "コーヒー豆"
+  },
+  "ing_cacao_bean": {
+    "ja": "カカオ豆"
+  },
+  "ing_vine_grape": {
+    "ja": "ブドウ"
+  },
+  "ing_orchard_apple": {
+    "ja": "リンゴ"
+  },
+  "ing_olive": {
+    "ja": "オリーブ"
+  },
+  "ing_rice_flour": {
+    "ja": "米粉"
+  },
+  "ing_corn_flour": {
+    "ja": "コーンフラワー"
+  },
+  "ing_olive_oil": {
+    "ja": "オリーブオイル"
+  },
+  "ing_dried_apple": {
+    "ja": "干しリンゴ"
+  },
+  "ui.object.crop_rice": {
+    "ja": "田んぼ"
+  },
+  "ui.object.crop_wheat": {
+    "ja": "麦畑"
+  },
+  "ui.object.crop_sugar_cane": {
+    "ja": "サトウキビ畑"
+  },
+  "ui.object.crop_maize": {
+    "ja": "トウモロコシ畑"
+  },
+  "ui.object.crop_tobacco": {
+    "ja": "タバコ畑"
+  },
+  "ui.object.crop_tea": {
+    "ja": "茶畑"
+  },
+  "ui.object.crop_cacao": {
+    "ja": "カカオの木"
+  },
+  "ui.object.crop_coffee": {
+    "ja": "コーヒーの木"
+  },
+  "ui.object.crop_camphor": {
+    "ja": "クスノキ"
+  },
+  "ui.object.crop_grape": {
+    "ja": "ブドウ棚"
+  },
+  "ui.object.crop_apple": {
+    "ja": "リンゴの木"
+  },
+  "ui.object.crop_olive": {
+    "ja": "オリーブの木"
+  },
+  "ui.skills.crop_field": {
+    "ja": "近くの畑：{crop}"
+  },
+  "ui.skills.field_harvested": {
+    "ja": "この畑は今回すでに収穫済みです。"
   }
 }

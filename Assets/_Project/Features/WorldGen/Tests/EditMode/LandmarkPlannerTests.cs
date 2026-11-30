@@ -10,8 +10,8 @@ namespace Cosmimera.WorldGen.Tests
 {
     public sealed class LandmarkPlannerTests
     {
-        // Pinned discrete digest of seed 12345 on the SettlementPlannerTests fixture, isBuildable null (LandmarkPlanner v4: Q-W43 entrance landmark per planet).
-        private const ulong SnapshotSeed12345V6 = 17112283333160205198UL;
+        // Pinned discrete digest of seed 12345 on the SettlementPlannerTests fixture, isBuildable null (LandmarkPlanner v7: solid wonders also keep off crop fields, planet-world.md#作物田).
+        private const ulong SnapshotSeed12345V7 = 14730135657328244509UL;
 
         private readonly List<Object> _created = new List<Object>();
         private PlanetTypeDef _type;
@@ -367,9 +367,9 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(LandmarkPlanner.GeneratorVersion, Is.EqualTo(6), "bump the pin with the version");
+            Assert.That(LandmarkPlanner.GeneratorVersion, Is.EqualTo(7), "bump the pin with the version");
             ulong h = LandmarkPlanner.Hash(Make(12345).marks);
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V6), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V7), "actual " + h);
         }
 
         // REQ: planet-world.md#進階地形地城 (Q-W45) — nothing of the planet stands inside a surface maze.

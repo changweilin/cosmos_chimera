@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
@@ -50,8 +51,16 @@ namespace Cosmimera.Bootstrap.Demo
         public static bool IsSettlementProp(long id) => id >= SettlementPropIdBase && id < WallIdBase;
 
         /// <summary>Whether <paramref name="id"/> names a wall segment (RunLayout.Walls index = id − WallIdBase).</summary>
-        /// <remarks>Pre: none. Post: true iff id ≥ WallIdBase. Side effects: none.</remarks>
-        public static bool IsWall(long id) => id >= WallIdBase;
+        /// <remarks>Pre: none. Post: true iff WallIdBase ≤ id &lt; CropIdBase. Side effects: none.</remarks>
+        public static bool IsWall(long id) => id >= WallIdBase && id < CropIdBase;
+
+        /// <summary>First crop-plant id (planet-world.md#作物田); above every wall id.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const long CropIdBase = 1L << 46;
+
+        /// <summary>Whether <paramref name="id"/> names a crop plant: a grassland patch or an orchard tree.</summary>
+        /// <remarks>Pre: none. Post: true iff id ≥ CropIdBase. Side effects: none.</remarks>
+        public static bool IsCrop(long id) => id >= CropIdBase;
 
         /// <summary>Rule-layer body of one dungeon prop.</summary>
         /// <remarks>Pre: none. Post: immutable. Side effects: none.</remarks>
@@ -104,6 +113,9 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly PropGroup _dungeonProps = new PropGroup(DungeonPropIdBase);
         private readonly PropGroup _settlementProps = new PropGroup(SettlementPropIdBase);
         private readonly PropGroup _walls = new PropGroup(WallIdBase);
+        private readonly PropGroup _crops = new PropGroup(CropIdBase);
+        private int[] _cropPlantField = Array.Empty<int>();
+        private bool[] _cropBlocks = Array.Empty<bool>();
 
         /// <summary>
         /// While true the party is in the indoor dungeon (ADR-0011): only interior props exist; the planet surface
@@ -360,6 +372,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly EnvMaterials _env;
         private readonly DestructibleTable _table;
         private readonly Composition[] _kindComposition;
+        private readonly bool[] _kindMineral;
+        private readonly int _geodeKind;
         private readonly string[] _kindNameKey;
         private readonly float _maxBuildingHitM;
         private readonly float _maxGrassCoverM;
@@ -392,6 +406,8 @@ namespace Cosmimera.Bootstrap.Demo
             _env = env;
             _table = table;
             _kindComposition = new Composition[scatter.Kinds.Count];
+            _kindMineral = new bool[scatter.Kinds.Count];
+            _geodeKind = -1;
             _kindNameKey = new string[scatter.Kinds.Count];
             float maxScatter = 0f;
             for (int k = 0; k < _kindComposition.Length; k++)
@@ -400,6 +416,9 @@ namespace Cosmimera.Bootstrap.Demo
                 Contract.Requires(env.TryGetSubstance(kind.SubstanceId, out Substance sub),
                     "scatter substance " + kind.SubstanceId + " missing from env-materials");
                 _kindComposition[k] = Composition.Of(sub);
+                // REQ: planet-world.md#礦物 — every ore-vein-shaped kind (ores, coal, oil shale, geodes) is a mineral.
+                _kindMineral[k] = kind.Shape == ScatterShape.OreVein;
+                if (kind.Id == MineralGems.GeodeKind) _geodeKind = k;
                 _kindNameKey[k] = "ui.object." + kind.Id;
                 maxScatter = math.max(maxScatter, HitRadius(kind.Shape, kind.MaxSizeM));
                 if (kind.Shape == ScatterShape.TallGrass)
@@ -425,6 +444,163 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             MaxHitRadiusM = math.max(maxScatter, math.max(_maxBuildingHitM, math.max(TreasureHitRadiusM, 0.1f)));
+            AttachCrops();
+        }
+
+        // Grassland patch hit radius: a 4 m grid of 2.3 m discs leaves no gap a body could stand in uncovered.
+        private const float CropPatchRadiusM = 2.3f;
+        private const float OrchardTrunkRadiusM = 0.5f;
+
+        /// <summary>Tree-cover reach: a tree this close to an intruder can screen it (planet-world.md#地貌行動影響).</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const float TreeCoverReachM = 3f;
+
+        // Slack beyond the trunk's collision radius: the canopy is wider than the trunk.
+        private const float TreeCoverSlackM = 0.6f;
+
+        // REQ: planet-world.md#作物田 (Q-W68) — one destructible per grid cell: grassland patches never block, orchard
+        // trees block like scatter trees. Ids follow RunLayout.CropFields order, row-major within a field; one cluster
+        // per field, so cluster index == field index.
+        private void AttachCrops()
+        {
+            IReadOnlyList<RunCropField> fields = _layout.CropFields;
+            var bodies = new List<PropBody>();
+            var plantField = new List<int>();
+            var blocks = new List<bool>();
+            var starts = new List<int> { 0 };
+            var points = new List<float3>();
+            for (int f = 0; f < fields.Count; f++)
+            {
+                RunCropField field = fields[f];
+                bool orchard = field.Form == CropForm.Orchard;
+                float height = CropFields.HeightM(field.Kind);
+                points.Clear();
+                CropFields.Plants(field, _planet.Radius, points);
+                foreach (float3 d in points)
+                {
+                    float r = orchard ? OrchardTrunkRadiusM : CropPatchRadiusM;
+                    int volumeL = orchard
+                        ? (int)(60f * height)
+                        : (int)(CropFields.PlantSpacingM * CropFields.PlantSpacingM * height * 40f);
+                    bodies.Add(new PropBody(d, _groundAltitude(d), r, height, orchard ? "wood" : "plant", volumeL, false,
+                        "ui.object.crop_" + CropKey(field.Kind)));
+                    plantField.Add(f);
+                    blocks.Add(orchard);
+                }
+
+                starts.Add(bodies.Count);
+            }
+
+            _cropPlantField = plantField.ToArray();
+            _cropBlocks = blocks.ToArray();
+            Attach(_crops, bodies, starts.ToArray(), null);
+        }
+
+        /// <summary>Snake-case key of <paramref name="kind"/> (ui.object.crop_*, crop ingredient lookup).</summary>
+        /// <remarks>Pre: kind defined. Post: lower snake case of the enum name. Side effects: none.</remarks>
+        internal static string CropKey(CropKind kind) => kind switch
+        {
+            CropKind.SugarCane => "sugar_cane",
+            _ => kind.ToString().ToLowerInvariant(),
+        };
+
+        /// <summary>Number of crop plants registered for this run.</summary>
+        internal int CropPlantCount => _cropPlantField.Length;
+
+        /// <summary>Crop field index of plant <paramref name="id"/>, or −1 when id is not a crop plant of this run.</summary>
+        /// <remarks>Pre: none. Post: −1 or a RunLayout.CropFields index. Side effects: none.</remarks>
+        internal int CropFieldOf(long id)
+        {
+            if (!IsCrop(id)) return -1;
+            long i = id - CropIdBase;
+            return i < _cropPlantField.Length ? _cropPlantField[i] : -1;
+        }
+
+        internal bool IsCropDestroyed(int plant) => _table.IsDestroyed(CropIdBase + plant);
+
+        /// <summary>The crop field with an intact plant nearest <paramref name="direction"/> within <paramref name="reachM"/>.</summary>
+        /// <remarks>
+        /// REQ: planet-world.md#作物田 (Q-W71 站在田邊收成).
+        /// Pre: direction unit and finite; reachM ≥ 0. Post: −1 when none (or inside the dungeon). Side effects: none.
+        /// </remarks>
+        internal int NearestCropField(float3 direction, float reachM)
+        {
+            if (InsideDungeon) return -1;
+            int best = -1;
+            float bestM = float.PositiveInfinity;
+            for (int c = 0; c < _crops.ReachM.Length; c++)
+            {
+                if (_crops.ReachM[c] < 0f ||
+                    math.distance(direction, _crops.Anchor[c]) * _planet.Radius > _crops.ReachM[c] + reachM)
+                    continue;
+                for (int i = _crops.ClusterStart[c]; i < _crops.ClusterStart[c + 1]; i++)
+                {
+                    PropBody p = _crops.Bodies[i];
+                    float m = math.distance(direction, p.Direction) * _planet.Radius - p.RadiusM;
+                    if (m <= reachM && m < bestM && !_table.IsDestroyed(CropIdBase + i))
+                    {
+                        bestM = m;
+                        best = c;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Whether an intact tree stands between <paramref name="observer"/> and <paramref name="intruder"/>, close to the intruder.</summary>
+        /// <remarks>
+        /// REQ: planet-world.md#地貌行動影響 (樹後隱蔽; 數值暫定).
+        /// Pre: both world points finite and off the planet centre.
+        /// Post: true iff some intact scatter tree or orchard tree has its trunk within TreeCoverReachM of the intruder,
+        ///       between the two along the sight line, and within its block radius + 0.6 m of that line; false inside the
+        ///       dungeon. Side effects: caches scatter cells and reuses the query buffer.
+        /// </remarks>
+        public bool HasTreeCover(float3 observer, float3 intruder)
+        {
+            Contract.Requires(math.all(math.isfinite(observer)) && math.all(math.isfinite(intruder)) &&
+                math.lengthsq(observer - _planet.Center) > 0f && math.lengthsq(intruder - _planet.Center) > 0f,
+                "points must be finite and off-centre");
+            if (InsideDungeon) return false;
+            float3 o = _planet.ToDirection(observer) * _planet.Radius;
+            float3 up = _planet.ToDirection(intruder);
+            float3 t = up * _planet.Radius;
+            float sightM = math.distance(o, t);
+            if (sightM <= 1e-3f) return false;
+
+            _items.Clear();
+            _scatter.Query(up, TreeCoverReachM + _scatter.MaxBlockRadiusM, _items);
+            foreach (ScatterItem it in _items)
+            {
+                if (it.Shape != ScatterShape.Tree || _table.IsDestroyed(it.CellKey)) continue;
+                if (Screens(o, t, sightM, it.Direction * _planet.Radius, it.BlockRadiusM)) return true;
+            }
+
+            for (int c = 0; c < _crops.ReachM.Length; c++)
+            {
+                if (_crops.ReachM[c] < 0f ||
+                    math.distance(up, _crops.Anchor[c]) * _planet.Radius > _crops.ReachM[c] + TreeCoverReachM)
+                    continue;
+                for (int i = _crops.ClusterStart[c]; i < _crops.ClusterStart[c + 1]; i++)
+                {
+                    if (!_cropBlocks[i] || _table.IsDestroyed(CropIdBase + i)) continue;
+                    if (Screens(o, t, sightM, _crops.Bodies[i].Direction * _planet.Radius, _crops.Bodies[i].RadiusM))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Points on the sphere surface: at ≤ 40 m sight lines the chord sags < 1 mm below the ground on R ≥ 320 m.
+        private static bool Screens(float3 observer, float3 intruder, float sightM, float3 trunk, float trunkRadiusM)
+        {
+            if (math.distance(trunk, intruder) > TreeCoverReachM) return false;
+            float3 dir = (intruder - observer) / sightM;
+            float along = math.dot(trunk - observer, dir);
+            if (along <= 0f || along >= sightM) return false;
+            float lateral = math.length(trunk - observer - dir * along);
+            return lateral <= trunkRadiusM + TreeCoverSlackM;
         }
 
         /// <inheritdoc />
@@ -476,11 +652,12 @@ namespace Cosmimera.Bootstrap.Demo
             nodes.Sort((a, b) => a.Id.CompareTo(b.Id));
         }
 
-        /// <summary>Whether intact tall grass covers a ground direction.</summary>
+        /// <summary>Whether intact tall grass or a grassland crop covers a ground direction.</summary>
         /// <remarks>
-        /// REQ: docs/design/destructibles.md#碰撞.
+        /// REQ: docs/design/destructibles.md#碰撞, planet-world.md#作物田.
         /// Pre: direction unit length and finite.
-        /// Post: true iff direction is inside an intact tall-grass item's hit-radius footprint; does not register objects.
+        /// Post: true iff direction is inside an intact tall-grass item's or grassland crop patch's hit-radius footprint;
+        ///       does not register objects.
         /// Side effects: caches scatter cells and reuses the query buffer.
         /// </remarks>
         public bool HasGrassCover(float3 direction)
@@ -503,6 +680,19 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            // REQ: planet-world.md#作物田 (Q-W68) — a grassland crop hides like tall grass.
+            for (int c = 0; c < _crops.ReachM.Length; c++)
+            {
+                if (_crops.ReachM[c] < 0f || math.distance(direction, _crops.Anchor[c]) * _planet.Radius > _crops.ReachM[c])
+                    continue;
+                for (int i = _crops.ClusterStart[c]; i < _crops.ClusterStart[c + 1]; i++)
+                {
+                    if (_cropBlocks[i] || _table.IsDestroyed(CropIdBase + i)) continue;
+                    if (math.distance(direction, _crops.Bodies[i].Direction) * _planet.Radius <= _crops.Bodies[i].RadiusM)
+                        return true;
+                }
+            }
+
             return false;
         }
 
@@ -515,6 +705,7 @@ namespace Cosmimera.Bootstrap.Demo
             QueryProps(_dungeonProps, worldPoint, up, radiusM, into);
             QueryProps(_settlementProps, worldPoint, up, radiusM, into);
             QueryProps(_walls, worldPoint, up, radiusM, into);
+            if (!InsideDungeon) QueryProps(_crops, worldPoint, up, radiusM, into);
             // REQ: ADR-0011 — inside the indoor dungeon nothing of the planet surface stands at these world points.
             if (InsideDungeon)
             {
@@ -568,9 +759,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public bool TryGet(long id, out DestructibleCandidate candidate)
         {
-            if (IsWall(id) || IsSettlementProp(id) || IsDungeonProp(id))
+            if (IsCrop(id) || IsWall(id) || IsSettlementProp(id) || IsDungeonProp(id))
             {
-                PropGroup group = IsWall(id) ? _walls : IsSettlementProp(id) ? _settlementProps : _dungeonProps;
+                PropGroup group = IsCrop(id) ? _crops : IsWall(id) ? _walls : IsSettlementProp(id) ? _settlementProps : _dungeonProps;
                 long i = id - group.IdBase;
                 bool ok = i < group.Bodies.Count && Solid(group, (int)i);
                 candidate = ok ? PropCandidate(group, (int)i) : default;
@@ -612,7 +803,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         private DestructibleCandidate ScatterCandidate(in ScatterItem it) =>
             new DestructibleCandidate(it.CellKey, _planet.ToWorld(it.Direction, it.AltitudeM + HitHeight(it.Shape, it.SizeM)),
-                HitRadius(it.Shape, it.SizeM), _kindComposition[it.KindIndex], it.VolumeL);
+                HitRadius(it.Shape, it.SizeM), _kindComposition[it.KindIndex], it.VolumeL,
+                _kindMineral[it.KindIndex], GemElementOf(it));
+
+        // Null without a plan (headless tests): the geode's jewel then follows its crystal substance as before P3-27.
+        private Element? GemElementOf(in ScatterItem it) =>
+            it.KindIndex == _geodeKind && _plan != null
+                ? MineralGems.ElementFor(_plan.Seed, it.CellKey, _plan.Elements)
+                : (Element?)null;
 
         private DestructibleCandidate TreasureCandidate(int region)
         {
@@ -651,7 +849,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 up = math.normalize(direction);
             if (IsBlockedByProps(_dungeonProps, up, clearanceM, false) ||
                 IsBlockedByProps(_settlementProps, up, clearanceM, false) ||
-                IsBlockedByProps(_walls, up, clearanceM, false))
+                IsBlockedByProps(_walls, up, clearanceM, false) || IsBlockedByOrchard(up, clearanceM))
             {
                 return true;
             }
@@ -686,6 +884,25 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
+        private bool IsBlockedByOrchard(float3 up, float clearanceM)
+        {
+            if (InsideDungeon) return false;
+            for (int c = 0; c < _crops.ReachM.Length; c++)
+            {
+                if (_crops.ReachM[c] < 0f ||
+                    math.distance(up, _crops.Anchor[c]) * _planet.Radius > _crops.ReachM[c] + clearanceM)
+                    continue;
+                for (int i = _crops.ClusterStart[c]; i < _crops.ClusterStart[c + 1]; i++)
+                {
+                    if (_cropBlocks[i] &&
+                        math.distance(up, _crops.Bodies[i].Direction) * _planet.Radius <= _crops.Bodies[i].RadiusM + clearanceM &&
+                        !_table.IsDestroyed(CropIdBase + i)) return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>UI copy key naming what <paramref name="candidate"/> is (target HUD line).</summary>
         /// <remarks>
         /// Pre: candidate came from this instance's Query.
@@ -694,6 +911,11 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public string NameKey(in DestructibleCandidate candidate)
         {
+            if (IsCrop(candidate.Id))
+            {
+                return _crops.Bodies[(int)(candidate.Id - CropIdBase)].NameKey;
+            }
+
             if (IsWall(candidate.Id))
             {
                 return _walls.Bodies[(int)(candidate.Id - WallIdBase)].NameKey;

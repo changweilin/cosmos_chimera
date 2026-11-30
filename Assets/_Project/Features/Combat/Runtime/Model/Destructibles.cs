@@ -66,29 +66,45 @@ namespace Cosmimera.Combat
         public DestroyCause Cause { get; }
     }
 
+    /// <summary>How a move broke a mineral object; picks its jewel chance (planet-world.md#礦物, P3-27).</summary>
+    public enum MiningHit
+    {
+        /// <summary>Not a mineral, or not broken by a move: the volume gem curve applies.</summary>
+        None = 0,
+        /// <summary>A move of any element but earth and metal.</summary>
+        OtherMove = 1,
+        /// <summary>An earth or metal move: counts as mining (Q-W66).</summary>
+        EarthMetalMove = 2,
+    }
+
     /// <summary>What a destroyed object drops. All rolls come from the host's drop stream.</summary>
     /// <remarks>Pre: none. Post: immutable value. Side effects: none.</remarks>
     public readonly struct ObjectDrop
     {
         /// <summary>Creates a drop.</summary>
-        /// <remarks>Pre: none. Post: fields echo the arguments. Side effects: none.</remarks>
-        public ObjectDrop(Element element, bool material, bool gem, bool shadow)
+        /// <remarks>Pre: none. Post: fields echo the arguments; GemElement = gemElement ?? element. Side effects: none.</remarks>
+        public ObjectDrop(Element element, bool material, bool gem, bool shadow, Element? gemElement = null)
         {
             Element = element;
+            GemElement = gemElement ?? element;
             Material = material;
             Gem = gem;
             Shadow = shadow;
         }
 
-        /// <summary>Element of the tier-1 material and the tier-3 gem (after reaction conversion).</summary>
+        /// <summary>Element of the tier-1 material (after reaction conversion).</summary>
         /// <remarks>Pre: none. Post: never Shadow. Side effects: none.</remarks>
         public Element Element { get; }
+
+        /// <summary>Element of the tier-3 gem: a broken geode's gem element (may be Shadow, Q-W64), else <see cref="Element"/>.</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public Element GemElement { get; }
 
         /// <summary>One tier-1 material of <see cref="Element"/> dropped.</summary>
         /// <remarks>Pre: none. Post: stable. Side effects: none.</remarks>
         public bool Material { get; }
 
-        /// <summary>One tier-3 gem of <see cref="Element"/> dropped.</summary>
+        /// <summary>One tier-3 gem of <see cref="GemElement"/> dropped.</summary>
         /// <remarks>Pre: none. Post: stable. Side effects: none.</remarks>
         public bool Gem { get; }
 
@@ -471,11 +487,14 @@ namespace Cosmimera.Combat
         ///      generation and combat); call at most once per destruction.
         /// Post: Element = Fire if Burnt, Water if Melted, else the single substance's element or a weight-proportional
         ///       pick among a composite's parts; Material/Gem follow <see cref="EnvMaterials.Material"/>/<see cref="EnvMaterials.Gem"/>
-        ///       at the object's volume; Shadow is false unless night, else
+        ///       at the object's volume, except that a mineral broken by a move (mining != None) rolls the gem at
+        ///       EnvMaterials.Mining's EarthMetal/Other chance instead; GemElement = gemElement when the object was broken
+        ///       by plain damage and gemElement is set, else Element; Shadow is false unless night, else
         ///       chance = min(cap, ShadowPerM2 × area_m² × opacity / 1000) with area = volume^(2/3).
         /// Side effects: advances rng by a fixed draw order: [composite pick], material, gem, [shadow if night].
         /// </remarks>
-        public ObjectDrop RollDrop(int index, bool night, ref Pcg32 rng)
+        public ObjectDrop RollDrop(int index, bool night, ref Pcg32 rng, MiningHit mining = MiningHit.None,
+            Element? gemElement = null)
         {
             Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
             Slot s = _slots[index];
@@ -509,9 +528,14 @@ namespace Cosmimera.Combat
             }
 
             bool material = Roll(ref rng, _env.Material.ChancePermille(s.VolumeL));
-            bool gem = Roll(ref rng, _env.Gem.ChancePermille(s.VolumeL));
+            int gemChance = mining == MiningHit.EarthMetalMove ? _env.Mining.EarthMetalJewelPermille
+                : mining == MiningHit.OtherMove ? _env.Mining.OtherJewelPermille
+                : _env.Gem.ChancePermille(s.VolumeL);
+            bool gem = Roll(ref rng, gemChance);
             bool shadow = night && Roll(ref rng, ShadowChancePermille(s.VolumeL, c.OpacityPermille));
-            return new ObjectDrop(element, material, gem, shadow);
+            // A geode burnt or melted away keeps the conversion rule: only a broken one yields its own gem.
+            Element? jewel = s.Cause == DestroyCause.Damage ? gemElement : null;
+            return new ObjectDrop(element, material, gem, shadow, jewel);
         }
 
         /// <summary>Night shadow chance for an object of the given volume and opacity.</summary>

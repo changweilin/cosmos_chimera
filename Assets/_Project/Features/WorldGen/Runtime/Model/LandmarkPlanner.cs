@@ -24,7 +24,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 6;
+        public const int GeneratorVersion = 7;
 
         /// <summary>Free ground kept between a solid landmark's footprint and any road or building (m).</summary>
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>

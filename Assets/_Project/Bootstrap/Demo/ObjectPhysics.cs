@@ -451,7 +451,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (drop.Gem)
             {
-                SpawnGroundBody(drop.Element, GroundDropKind.Gem, _env.GemSubstance, GemEdgeM, center, hitRadiusM, carried, up);
+                SpawnGroundBody(drop.GemElement, GroundDropKind.Gem, _env.GemSubstance, GemEdgeM, center, hitRadiusM, carried, up);
                 count--;
             }
 

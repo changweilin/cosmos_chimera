@@ -493,8 +493,9 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (float3 tangent in new[] { frame.North, -frame.North, frame.East, -frame.East })
                 nearWater |= _rig.IsSea(math.normalize(direction + tangent * Encounter.InteractRadiusM / _rig.Config.Radius));
             bool foliage = _worldObjects != null && _worldObjects.HasFoliage(direction, Encounter.InteractRadiusM);
-            // Crop fields are not generated yet; settlement proximity alone must not fabricate a crop source.
-            return new GatheringContext(_utilityModifiers, !sea, true, nearWater, foliage, false,
+            // REQ: planet-world.md#作物田 — farmland is an intact crop field within reach, never settlement proximity alone.
+            bool farmland = _worldObjects != null && _worldObjects.NearestCropField(direction, Encounter.InteractRadiusM) >= 0;
+            return new GatheringContext(_utilityModifiers, !sea, true, nearWater, foliage, farmland,
                 _foodBuffs.GetDropRateBonusPercent(_nowMs));
         }
 
@@ -606,6 +607,7 @@ namespace Cosmimera.Bootstrap.Demo
             GatheringContext environment = GatheringEnvironment();
             foreach (FoodAcquisitionMethod method in Enum.GetValues(typeof(FoodAcquisitionMethod)))
             {
+                if (DrawFieldHarvest(ui, method, environment)) continue;
                 GatheringRefusalReason refusal = FoodGatheringRules.CanGather(method, environment);
                 if (refusal == GatheringRefusalReason.MissingSkill && !_showLockedGathering) continue;
                 ui.Label(_copy.Ui("gather." + method) + " · " + _copy.Ui("gather.reason." + refusal));

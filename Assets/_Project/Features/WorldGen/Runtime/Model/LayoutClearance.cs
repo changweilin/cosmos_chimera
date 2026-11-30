@@ -74,6 +74,7 @@ namespace Cosmimera.WorldGen
         private readonly float3[] _wallCenters;
         private readonly float[] _wallReachM;
         private bool[] _removed;
+        private readonly RunCropField[] _cropFields;
 
         /// <summary>Clearance ring added around the farthest building corner of an inhabited settlement (m).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -248,6 +249,11 @@ namespace Cosmimera.WorldGen
             _wallFirst = firsts.ToArray();
             _wallCenters = centers.ToArray();
             _wallReachM = reaches.ToArray();
+            _cropFields = new RunCropField[layout.CropFields.Count];
+            for (int i = 0; i < _cropFields.Length; i++)
+            {
+                _cropFields[i] = layout.CropFields[i];
+            }
         }
 
         /// <summary>True when <paramref name="direction"/> is farther than the margin from every road and building.</summary>
@@ -255,7 +261,8 @@ namespace Cosmimera.WorldGen
         /// Pre: direction finite and non-zero (normalized internally).
         /// Post: false iff the point lies within (half road width + margin) of a road's centre line, inside a building
         ///       footprint grown by the margin on every side, or within (half wall thickness + margin) of a wall segment
-        ///       (settlement-structures.md#城牆). Bridge vertices count as road (the deck still needs room).
+        ///       (settlement-structures.md#城牆), or inside a crop field grown by the margin (planet-world.md#作物田).
+        ///       Bridge vertices count as road (the deck still needs room).
         /// Side effects: none.
         /// </remarks>
         public bool IsClear(float3 direction)
@@ -268,7 +275,33 @@ namespace Cosmimera.WorldGen
                 return false;
             }
 
-            return !OnRoad(p, _marginM) && !OnWall(p, _marginM);
+            return !OnRoad(p, _marginM) && !OnWall(p, _marginM) && !OnCropField(p, _marginM);
+        }
+
+        /// <summary>True when <paramref name="direction"/> lies inside a crop field grown by <paramref name="marginM"/>.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized internally); marginM finite and ≥ 0.
+        /// Post: independent of the constructor margin. Side effects: none.
+        /// </remarks>
+        public bool IsOnCropField(float3 direction, float marginM)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            return OnCropField(math.normalize(direction), marginM);
+        }
+
+        private bool OnCropField(float3 p, float marginM)
+        {
+            foreach (RunCropField f in _cropFields)
+            {
+                if (CropFields.Contains(f, p, _radius, marginM))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool OnWall(float3 p, float marginM)

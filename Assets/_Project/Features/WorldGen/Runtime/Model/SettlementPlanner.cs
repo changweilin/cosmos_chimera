@@ -22,7 +22,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 10;
+        public const int GeneratorVersion = 11;
 
         /// <summary>Maximum allowed terrain grade (rise/run = 8%) for settlements and building footprints.</summary>
         /// <remarks>Pre: none. Post: constant 0.08f. Side effects: none.</remarks>
@@ -88,7 +88,9 @@ namespace Cosmimera.WorldGen
         ///       isLand; buildings of one settlement do not overlap. A City or CityState town holds one Factory and 30 %
         ///       of Ruins one, where a dry (and flat) 20 × 14 m lot clear of every road exists within 80 m of the centre. Every land
         ///       CityState, Town, Village and Ruins with buildings is ringed by Walls with a Gate at every road crossing
-        ///       (settlement-structures.md#城牆). Same inputs → same layout.
+        ///       (settlement-structures.md#城牆). Every inhabited land settlement then gets CropFieldCount(kind) fields
+        ///       outside its ring and the planet 6–10 wild ones, fewer where no try fits (planet-world.md#作物田). Same
+        ///       inputs → same layout.
         /// Side effects: allocates; calls isLand.
         /// </remarks>
         public static RunLayout Generate(in PlanetConfig planet, RunPlan plan, Func<float3, bool> isLand) =>
@@ -228,7 +230,8 @@ namespace Cosmimera.WorldGen
 
             PlaceFactories(factorySites, settlements, buildings, roads, radius, isLand, groundAltitude);
             AddWalls(settlements, buildings, roads, radius, isLand, plan.Seed, plan.LandingDirection, out RunWall[] walls, out RunGate[] gates);
-            return new RunLayout(roads.ToArray(), settlements.ToArray(), buildings.ToArray(), walls, gates);
+            RunCropField[] crops = PlaceCropFields(settlements, buildings, roads, radius, isLand, groundAltitude, plan.Seed);
+            return new RunLayout(roads.ToArray(), settlements.ToArray(), buildings.ToArray(), walls, gates, crops);
         }
 
         private const int MaxLoopRoads = 4;
@@ -357,6 +360,14 @@ namespace Cosmimera.WorldGen
             foreach (RunGate g in layout.Gates)
             {
                 Mix(ref h, (ulong)g.Settlement);
+            }
+
+            Mix(ref h, (ulong)layout.CropFields.Count);
+            foreach (RunCropField f in layout.CropFields)
+            {
+                Mix(ref h, (ulong)(f.Settlement + 1));
+                Mix(ref h, (ulong)f.Kind);
+                Mix(ref h, (ulong)math.round(f.SizeM));
             }
 
             return h;

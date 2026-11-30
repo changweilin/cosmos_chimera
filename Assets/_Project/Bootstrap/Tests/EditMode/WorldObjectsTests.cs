@@ -522,5 +522,91 @@ namespace Cosmimera.Bootstrap.Tests
                 }
             }
         }
+
+        // REQ: planet-world.md#作物田 (Q-W68) and #地貌行動影響 (樹後隱蔽).
+        private static readonly float3 FieldAt = math.normalize(new float3(0f, 1f, 1f));
+
+        private static WorldObjects CropObjects(CropKind kind, out RunCropField field, out DestructibleTable table,
+            System.Func<float3, bool> scatterClear = null)
+        {
+            float3 facing = math.normalize(math.cross(FieldAt, new float3(1f, 0f, 0f)));
+            field = new RunCropField(-1, kind, FieldAt, facing, CropFields.SizeOf(CropFields.FormOf(kind)));
+            var layout = new RunLayout(new RunRoad[0], new RunSettlement[0], new RunBuilding[0], null, null, new[] { field });
+            var clearance = new LayoutClearance(Planet, layout, 1.5f);
+            var scatter = new ScatterPlanner(Planet, 99, "verdant_planet", _ => 0f, null, scatterClear ?? (_ => false));
+            EnvMaterials env = Env();
+            table = new DestructibleTable(env);
+            return new WorldObjects(Planet, scatter, layout, clearance, _ => 0f, env, table);
+        }
+
+        [Test]
+        public void A_grassland_crop_hides_and_never_blocks_and_each_patch_is_one_destructible()
+        {
+            WorldObjects objects = CropObjects(CropKind.Wheat, out RunCropField field, out DestructibleTable table);
+            var plants = new List<float3>();
+            CropFields.Plants(field, Planet.Radius, plants);
+            Assert.That(objects.CropPlantCount, Is.EqualTo(plants.Count));
+            Assert.That(objects.HasGrassCover(FieldAt), Is.True);
+            Assert.That(objects.IsBlocked(FieldAt, 0.5f), Is.False);
+            Assert.That(objects.NearestCropField(FieldAt, 1f), Is.EqualTo(0));
+            Assert.That(objects.TryGet(WorldObjects.CropIdBase, out DestructibleCandidate c), Is.True);
+            Assert.That(objects.CropFieldOf(c.Id), Is.EqualTo(0));
+            Assert.That(objects.NameKey(c), Is.EqualTo("ui.object.crop_wheat"));
+            Assert.That(objects.CanBeShoved(c.Id), Is.False, "crops are rooted");
+            var near = new List<DestructibleCandidate>();
+            objects.Query(Planet.ToWorld(plants[0], 0f), 0.5f, near);
+            Assert.That(near.Exists(x => x.Id == WorldObjects.CropIdBase), Is.True);
+
+            for (int i = 0; i < plants.Count; i++)
+            {
+                Assert.That(objects.TryGet(WorldObjects.CropIdBase + i, out DestructibleCandidate patch), Is.True);
+                table.ApplyHit(table.Register(patch.Id, patch.Composition, patch.VolumeL, patch.Center), Element.Fire, 100_000, 0, 0);
+            }
+
+            Assert.That(objects.HasGrassCover(FieldAt), Is.False, "a burnt field hides nobody");
+            Assert.That(objects.NearestCropField(FieldAt, 1f), Is.EqualTo(-1));
+            Assert.That(objects.CropFieldOf(1), Is.EqualTo(-1));
+            Assert.That(WorldObjects.IsWall(WorldObjects.CropIdBase), Is.False);
+        }
+
+        [Test]
+        public void An_orchard_tree_blocks_and_screens_an_intruder_behind_it()
+        {
+            WorldObjects objects = CropObjects(CropKind.Apple, out RunCropField field, out DestructibleTable _);
+            var plants = new List<float3>();
+            CropFields.Plants(field, Planet.Radius, plants);
+            float3 tree = plants[0];
+            Assert.That(objects.IsBlocked(tree, 0.3f), Is.True);
+            Assert.That(objects.HasGrassCover(tree), Is.False);
+
+
+            // The orchard grid runs along Facing, so step out across the field's outer edge to stay clear of its rows.
+            float3 away = -math.normalize(field.Facing - tree * math.dot(field.Facing, tree));
+            float3 At(float m) => math.normalize(tree + away * (m / Planet.Radius));
+            float3 intruder = Planet.ToWorld(At(-1.5f), 0f);
+            float3 observer = Planet.ToWorld(At(15f), 0f);
+            Assert.That(objects.HasTreeCover(observer, intruder), Is.True, "the tree is between them, 1.5 m from the intruder");
+            Assert.That(objects.HasTreeCover(intruder, observer), Is.False, "the tree is 15 m from the observer, not near it");
+            Assert.Throws<ContractException>(() => objects.HasTreeCover(Planet.Center, intruder));
+        }
+
+        [Test]
+        public void A_scatter_tree_screens_only_along_the_sight_line()
+        {
+            ScatterItem tree = FirstTree(Build().Scatter);
+            WorldObjects objects = CropObjects(CropKind.Rice, out _, out DestructibleTable _,
+                d => math.distance(d, tree.Direction) * Planet.Radius < 0.01f);
+            float3 east = PlanetFrame.FromUp(tree.Direction).East;
+            float3 At(float m, float sideM = 0f)
+            {
+                float3 north = math.normalize(math.cross(east, tree.Direction));
+                return Planet.ToWorld(math.normalize(tree.Direction + (east * m + north * sideM) / Planet.Radius), 0f);
+            }
+
+            Assert.That(objects.HasTreeCover(At(20f), At(-2f)), Is.True);
+            Assert.That(objects.HasTreeCover(At(20f), At(-4f)), Is.False, "the intruder is too far behind the tree");
+            Assert.That(objects.HasTreeCover(At(20f), At(-2f, 3f)), Is.False, "the sight line passes beside the trunk");
+            Assert.That(objects.HasTreeCover(At(-20f), At(-2f)), Is.False, "the observer is on the intruder's side");
+        }
     }
 }

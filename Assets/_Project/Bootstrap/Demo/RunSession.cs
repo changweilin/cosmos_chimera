@@ -1132,6 +1132,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _fieldView = fieldRoot.AddComponent<FieldSpecimenView>();
                     _fieldView.Configure(field, fieldShader, ObjectKitTable.Shared);
                 }
+                BuildCropView(config, surface.GroundAltitude, fieldShader);
                 var landmarkRoot = new GameObject("Landmarks");
                 landmarkRoot.transform.SetParent(transform, false);
                 _landmarkView = landmarkRoot.AddComponent<LandmarkView>();
@@ -1167,7 +1168,8 @@ namespace Cosmimera.Bootstrap.Demo
 
                 _scatterField = gameObject.AddComponent<ScatterField>();
                 _scatterField.Configure(config, scatter, setup.PlanetType.Id, PlayerPosition, toonShader,
-                    objects != null ? objects.IsDestroyed : (System.Func<long, bool>)null, scenery?.Props, season);
+                    objects != null ? objects.IsDestroyed : (System.Func<long, bool>)null, scenery?.Props, season,
+                    key => MineralGems.ElementFor(_plan.Seed, key, _plan.Elements));
                 if (scenery?.Props != null)
                 {
                     // REQ: vision.md#美術投資 第 5 項 (P1-15) — tree and rock silhouettes past the near field. Ends
@@ -1215,6 +1217,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // REQ: destructibles.md#影素材 — night where the object stands: the sun is below its local horizon.
                 _encounter.AttachDestructibles(objects, _worldObjects, d => IsNight(d));
                 _encounter.SetGrassCoverProvider(_worldObjects.HasGrassCover);
+                _encounter.SetTreeCoverProvider(_worldObjects.HasTreeCover);
             }
             // REQ: combat.md#野生領域 (Q-C33) — wild creatures may target the character; 0 HP loses the run.
             ConfigureCrafting();
@@ -1790,6 +1793,7 @@ namespace Cosmimera.Bootstrap.Demo
             _worldObjects?.StepField(_nowMs);
             float3 player = PlayerPosition();
             _fieldView?.Sync(_nowMs, player, 180f);
+            _cropView?.Sync(player);
             UpdateEnvironment(player);
             TrackWalk(player);
             // SOL P2-12 R3-02: a switch made by input since the last tick must count before this tick's region payout.
@@ -3525,7 +3529,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _worldObjects.OnDestroyed(ev.ObjectId);
-                if (ev.Harvested) HarvestKnockdown(ev);
+                if (ev.Harvested && WorldObjects.IsCrop(ev.ObjectId)) HarvestCropKnockdown(ev);
+                else if (ev.Harvested) HarvestKnockdown(ev);
                 ShatterObject(ev);
                 if (WorldObjects.IsTreasure(ev.ObjectId))
             {
@@ -3541,7 +3546,11 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
-            else if (WorldObjects.IsWall(ev.ObjectId))
+            else if (WorldObjects.IsCrop(ev.ObjectId))
+                {
+                    _cropView?.Remove((int)(ev.ObjectId - WorldObjects.CropIdBase));
+                }
+                else if (WorldObjects.IsWall(ev.ObjectId))
                 {
                     // ShatterObject already threw the debris and dropped the collider; fold the drawn stretch away.
                     _settlementView?.RemoveWall((int)(ev.ObjectId - WorldObjects.WallIdBase));
@@ -3667,6 +3676,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return woken;
             }
 
+            if (WorldObjects.IsCrop(id)) return _cropView?.Root((int)(id - WorldObjects.CropIdBase));
             if (WorldObjects.IsWall(id))
             {
                 int wall = (int)(id - WorldObjects.WallIdBase);

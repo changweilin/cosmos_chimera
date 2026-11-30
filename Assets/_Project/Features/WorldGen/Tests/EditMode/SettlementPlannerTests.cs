@@ -10,9 +10,9 @@ namespace Cosmimera.WorldGen.Tests
 {
     public sealed class SettlementPlannerTests
     {
-        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v10: walls,
-        // factories clear of every road, gates widened to their road + 3 m, a gate for every ring no road reaches).
-        private const ulong SnapshotSeed12345V10 = 14162336141231817786UL;
+        // Pinned discrete digest of seed 12345 on the RunPlannerTests fixture, isLand null (SettlementPlanner v11: v10 walls,
+        // factories and gates plus crop fields, planet-world.md#作物田).
+        private const ulong SnapshotSeed12345V11 = 11606166391934522617UL;
 
         private const float Radius = 640f;
         private readonly List<Object> _created = new List<Object>();
@@ -929,12 +929,97 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => new WallRoutes(planet, null));
         }
 
+        // REQ: planet-world.md#作物田 (P3-21, Q-W69).
+        [Test]
+        public void Crop_fields_lie_on_land_outside_their_town_and_clear_of_roads_buildings_and_each_other()
+        {
+            int settled = 0, wild = 0;
+            for (ulong seed = 0; seed < 8; seed++)
+            {
+                foreach (bool terrain in new[] { false, true })
+                {
+                    RunLayout layout = BigLayout(seed, terrain, out PlanetConfig planet);
+                    var clearance = new LayoutClearance(planet, layout, 0f);
+                    var perSettlement = new Dictionary<int, int>();
+                    int wildHere = 0;
+                    var plants = new List<float3>();
+                    for (int i = 0; i < layout.CropFields.Count; i++)
+                    {
+                        RunCropField f = layout.CropFields[i];
+                        float halfDiag = 0.5f * f.SizeM * math.SQRT2;
+                        Assert.That(f.SizeM, Is.EqualTo(CropFields.SizeOf(f.Form)));
+                        Assert.That(math.abs(math.dot(f.Facing, f.Direction)), Is.LessThan(1e-3f));
+                        Assert.That(clearance.IsOnCropField(f.Direction, 0f) && !clearance.IsClear(f.Direction), Is.True,
+                            "scatter keeps out of fields");
+                        if (f.Settlement >= 0)
+                        {
+                            RunSettlement s = layout.Settlements[f.Settlement];
+                            Assert.That(LayoutClearance.IsInhabited(s.Kind) && s.Domain == SettlementDomain.Land, Is.True);
+                            perSettlement[f.Settlement] = perSettlement.TryGetValue(f.Settlement, out int n) ? n + 1 : 1;
+                            foreach (RunWall w in layout.Walls)
+                            {
+                                if (w.Settlement != f.Settlement) continue;
+                                Assert.That(SegmentDistanceM(f.Direction, w.A, w.B, planet.Radius), Is.GreaterThan(halfDiag),
+                                    $"seed {seed}: field {i} reaches into its wall ring");
+                            }
+                        }
+                        else
+                        {
+                            wildHere++;
+                        }
+
+                        plants.Clear();
+                        CropFields.Plants(f, planet.Radius, plants);
+                        foreach (float3 p in plants)
+                        {
+                            Assert.That(clearance.IsOnRoad(p, 0f), Is.False, $"seed {seed}: field {i} on a road");
+                            Assert.That(clearance.IsInsideBuilding(p, 0f), Is.False, $"seed {seed}: field {i} in a building");
+                            if (terrain) Assert.That(TerrainLand(p), Is.True, $"seed {seed}: field {i} in the sea");
+                            for (int j = 0; j < layout.CropFields.Count; j++)
+                            {
+                                if (j != i) Assert.That(CropFields.Contains(layout.CropFields[j], p, planet.Radius, 0f), Is.False,
+                                    $"seed {seed}: fields {i} and {j} overlap");
+                            }
+                        }
+                    }
+
+                    foreach (KeyValuePair<int, int> kv in perSettlement)
+                    {
+                        Assert.That(kv.Value, Is.LessThanOrEqualTo(SettlementPlanner.CropFieldCount(layout.Settlements[kv.Key].Kind)));
+                    }
+
+                    Assert.That(wildHere, Is.LessThanOrEqualTo(10));
+                    settled += perSettlement.Count;
+                    wild += wildHere;
+                }
+            }
+
+            Assert.That(settled, Is.GreaterThan(8), "settlements get fields");
+            Assert.That(wild, Is.GreaterThan(8), "the wild gets terraces and orchards");
+        }
+
+        [Test]
+        public void Crop_fields_are_reproducible_and_drawn_on_their_own_stream()
+        {
+            RunLayout a = BigLayout(5, true, out _), b = BigLayout(5, true, out _);
+            Assert.That(SettlementPlanner.Hash(b), Is.EqualTo(SettlementPlanner.Hash(a)));
+            Assert.That(b.CropFields.Count, Is.EqualTo(a.CropFields.Count));
+            for (int i = 0; i < a.CropFields.Count; i++)
+            {
+                Assert.That(b.CropFields[i].Direction, Is.EqualTo(a.CropFields[i].Direction));
+                Assert.That(b.CropFields[i].Kind, Is.EqualTo(a.CropFields[i].Kind));
+            }
+
+            Assert.That(SettlementPlanner.CropFieldCount(SettlementKind.Village), Is.LessThan(SettlementPlanner.CropFieldCount(SettlementKind.City)));
+            Assert.That(SettlementPlanner.CropFieldCount(SettlementKind.Ruins) + SettlementPlanner.CropFieldCount(SettlementKind.Lair), Is.Zero);
+        }
+
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(10), "bump the pin with the version");
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(11), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V10), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V11), "actual " + h);
         }
     }
 }

@@ -1371,6 +1371,7 @@ namespace Cosmimera.Combat
         private Func<float3, long, WeatherProfile> _weatherProvider;
         private float _playerMoveSpeedMs = 5.0f;
         private Func<float3, bool> _grassCoverAt;
+        private Func<float3, float3, bool> _treeCoverBetween;
         private int _partyDetectionPermille = 1000;
         private bool _preventWildEscape;
 
@@ -1462,6 +1463,20 @@ namespace Cosmimera.Combat
         public void SetGrassCoverProvider(Func<float3, bool> grassCoverAt)
         {
             _grassCoverAt = grassCoverAt;
+        }
+
+        /// <summary>Sets the rule-layer lookup for an intact tree screening an intruder from an observer.</summary>
+        /// <remarks>
+        /// REQ: docs/design/planet-world.md#地貌行動影響 (樹後隱蔽).
+        /// Pre: treeCoverBetween may be null (no trees); otherwise deterministic for (observer, intruder) world points and the
+        ///      current destroyed set.
+        /// Post: subsequent ticks halve a wild unit's detection distance for a slow-moving player or ally that a tree hides
+        ///       from that unit; tree, grass and fog cover do not compound. Existing engagements and provocation are unchanged.
+        /// Side effects: stores the callback; Tick queries it only for an intruder inside the full detection distance.
+        /// </remarks>
+        public void SetTreeCoverProvider(Func<float3, float3, bool> treeCoverBetween)
+        {
+            _treeCoverBetween = treeCoverBetween;
         }
 
         /// <summary>Updates the player character's current ground speed (m/s) for grass and fog stealth checks.</summary>
@@ -3240,8 +3255,10 @@ namespace Cosmimera.Combat
                 }
 
                 // REQ: destructibles.md#傷害 — the caster's life skill on its matching substance: ×harvest, and a break is a harvest.
-                bool harvest = casterId >= 0 && casterId < _units.Count &&
-                    HarvestRules.AnyHarvests(_units[casterId].HarvestUtilities, c.Composition.Dominant.Id);
+                // REQ: planet-world.md#礦物 (Q-W66) — an earth or metal move mines any mineral the same way.
+                bool mined = c.Mineral && HarvestRules.MinesByMove(ctx.Move.Element);
+                bool harvest = casterId >= 0 && casterId < _units.Count && (mined ||
+                    HarvestRules.AnyHarvests(_units[casterId].HarvestUtilities, c.Composition.Dominant.Id));
                 int scalePermille = harvest ? _balance.HarvestDamagePermille : 1000;
                 if (ctx.DamageScalePermille != 1000)
                 {
@@ -3254,7 +3271,8 @@ namespace Cosmimera.Combat
                     default, ctx.Move.Power));
                 if (r.Destroyed)
                 {
-                    EmitDestroyed(index, casterId, ctx.Move.Power, harvest);
+                    MiningHit mining = !c.Mineral ? MiningHit.None : mined ? MiningHit.EarthMetalMove : MiningHit.OtherMove;
+                    EmitDestroyed(index, casterId, ctx.Move.Power, harvest, harvest && mined, mining, c.GemElement);
                 }
 
                 if ((r.Reactions & ObjectReaction.Blasted) != 0)
@@ -3264,12 +3282,14 @@ namespace Cosmimera.Combat
             }
         }
 
-        private void EmitDestroyed(int index, int sourceId, int power, bool harvested = false)
+        private void EmitDestroyed(int index, int sourceId, int power, bool harvested = false, bool mined = false,
+            MiningHit mining = MiningHit.None, Element? gemElement = null)
         {
             // REQ: destructibles.md#影素材 — night is judged where the object stood.
-            ObjectDrop drop = _objects.RollDrop(index, _isNight(_planet.ToDirection(_objects.CenterOf(index))), ref _objectRng);
+            ObjectDrop drop = _objects.RollDrop(index, _isNight(_planet.ToDirection(_objects.CenterOf(index))), ref _objectRng,
+                mining, gemElement);
             _objectEvents.Add(new ObjectEvent(ObjectEventKind.Destroyed, _objects.IdOf(index), sourceId, 0,
-                ObjectReaction.None, _objects.CauseOf(index), drop, power, harvested));
+                ObjectReaction.None, _objects.CauseOf(index), drop, power, harvested, mined));
         }
 
         /// <summary>
@@ -3968,9 +3988,18 @@ namespace Cosmimera.Combat
                 bool intruderInRange = false;
                 if (territoryMm > 0 && !playerSafe)
                 {
-                    int playerThresholdMm = (weather.StealthEnabled || playerInGrass) && _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs
+                    bool playerSlow = _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs;
+                    int playerThresholdMm = (weather.StealthEnabled || playerInGrass) && playerSlow
                         ? territoryMm / 2
                         : territoryMm;
+                    // Tree cover depends on where the observer stands, so it is asked per pair, and only when it matters.
+                    if (playerThresholdMm == territoryMm && playerSlow && _treeCoverBetween != null &&
+                        playerDist <= territoryMm * 0.001f && playerDist > territoryMm / 2 * 0.001f &&
+                        _treeCoverBetween(w.Position, playerPosition))
+                    {
+                        playerThresholdMm = territoryMm / 2;
+                    }
+
                     if (playerDist <= playerThresholdMm * 0.001f)
                     {
                         intruderInRange = true;
@@ -3986,9 +4015,17 @@ namespace Cosmimera.Combat
 
                     EncounterUnit p = _engParty[j];
                     float d = math.distance(w.Position, p.Position);
-                    int petThresholdMm = (weather.StealthEnabled || p.HasGrassCover) && p.LastMoveSpeedMs <= SlowStealthSpeedThresholdMs
+                    bool petSlow = p.LastMoveSpeedMs <= SlowStealthSpeedThresholdMs;
+                    int petThresholdMm = (weather.StealthEnabled || p.HasGrassCover) && petSlow
                         ? territoryMm / 2
                         : territoryMm;
+                    if (petThresholdMm == territoryMm && petSlow && _treeCoverBetween != null &&
+                        d <= territoryMm * 0.001f && d > territoryMm / 2 * 0.001f &&
+                        _treeCoverBetween(w.Position, p.Position))
+                    {
+                        petThresholdMm = territoryMm / 2;
+                    }
+
                     if (d <= petThresholdMm * 0.001f)
                     {
                         intruderInRange = true;

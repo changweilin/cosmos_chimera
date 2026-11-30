@@ -304,13 +304,14 @@ namespace Cosmimera.WorldGen
     public sealed class RunLayout
     {
         internal RunLayout(RunRoad[] roads, RunSettlement[] settlements, RunBuilding[] buildings, RunWall[] walls = null,
-            RunGate[] gates = null)
+            RunGate[] gates = null, RunCropField[] cropFields = null)
         {
             Roads = roads;
             Settlements = settlements;
             Buildings = buildings;
             Walls = walls ?? System.Array.Empty<RunWall>();
             Gates = gates ?? System.Array.Empty<RunGate>();
+            CropFields = cropFields ?? System.Array.Empty<RunCropField>();
         }
 
         /// <summary>Main roads in route order, then trails in ascending ToRegion order, then loop roads.</summary>
@@ -341,5 +342,12 @@ namespace Cosmimera.WorldGen
         ///      no road reaches gets one facing the nearest road, Q-W63). Side effects: none.
         /// </remarks>
         public IReadOnlyList<RunGate> Gates { get; }
+
+        /// <summary>Crop fields: each inhabited land settlement's in settlement order, then the wild ones (P3-21).</summary>
+        /// <remarks>
+        /// Pre: none. Post: every field lies on land outside its settlement's wall ring, clear of every road, building and
+        ///      other field. Side effects: none.
+        /// </remarks>
+        public IReadOnlyList<RunCropField> CropFields { get; }
     }
 }
