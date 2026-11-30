@@ -5,6 +5,9 @@ D0 demo 前 Sol 審查只修 high 與阻礙遊玩的問題；其餘 med/low 記�
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T12-R1 | med | 聚落選址（地塊遷移、工廠、`FindFlatAnchor`、大廳星球）依浮點坡度門檻，跨後端可能翻轉（Q-T12 定案 D：ADR 例外）；P6 握手比對 `SettlementPlanner.Hash`，不一致時改用主機下發的版面 |
+| `docs/reviews/P3-21-P3-27-opus.md` | P3-21-O1 | med | `RingReachM` 複製 `AddRing` 圈半徑公式；抽共用 `RingRadiusM`（逐位元不變、不必升版） |
+| `docs/reviews/P3-21-P3-27-opus.md` | P3-21-O2～O4／P3-27-O1 | low | 訓練家／生成點／區域牆不避作物田；煙草／樟樹田收成列只回 NoPool；收成紀錄只存本機（P6）；額外原礦依收成順序挑 |
+| `docs/reviews/P3-21-P3-27-opus.md` | pre | low | `ing_golden_oilseed`、`ing_wild_root` 在 D0 無來源，三道食譜做不出來；來源待使用者決定 |
 | `docs/reviews/P3-14-P3-15-opus.md` | P3-14-O4／O5 | low | 相鄰聚落圍牆可能相交（1／532）；`LayoutClearanceTests` 未測牆段邊界，`SettlementApronM` 4.5 與 `WallClearM` 4 兩常數未連動 |
 | `docs/reviews/P3-25-sol.md` | P3-25-S1 | med | 人工林限制只套樹位；地貌表直接列出的傘形樹、倒木仍生成，違反同林班單一樹種／無死木；原主責修正並升 ScatterPlanner 版本 |
 | `docs/reviews/P3-25-sol.md` | P3-25-S2 | med | 倒木規則阻擋半徑 0.3S，小於實體 CapsuleCollider 長軸半長 0.4S；規則／物理阻擋與下層避讓須同步，改半徑需升生成版本 |
