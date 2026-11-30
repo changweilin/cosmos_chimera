@@ -9,7 +9,7 @@
 | `validate-data` | Ubuntu、Python 3.12；`pip install -r tools/requirements.txt`，執行 `tools/validate-data` 與 `python -m pytest tools/tests -v`；任一非零退出即失敗。 |
 | `ci-scope` | 不 checkout PR 程式碼，透過 GitHub API 檢查變更清單；僅當非空、`changed_files < 300` 且全部 `filename`／`previous_filename` 符合 `docs/.+` 或根目錄 `*.md` 時輸出 `needs_unity=false`，任何異常或非預期事件皆 fail-closed 設為 `true`。 |
 | `unity-license` | 不 checkout PR 程式碼，只輸出三個 secrets 是否齊全的布林值；fork PR／Dependabot 一律不放行。缺少時在 summary 說明 Unity 未執行。 |
-| `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`），`UMA_CACHE_DIR` 指向 `runner.temp` 避免把 ~950 MB `.unitypackage` 重複塞進 `Library` cache（並清掉舊快取殘留的 `Library/UMA-cache`）；`tools/install-uma --unpack-only` 排除 `Assets/UMA` 內四個測試目錄（含 `[InitializeOnLoad]` 逐筆 `fsync` 磁碟的 `TestRunnerIntegration`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera` EditMode 測試；測試／啟用／容器失敗皆保留失敗狀態。 |
+| `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`），`UMA_CACHE_DIR` 指向 `runner.temp` 避免把 ~950 MB `.unitypackage` 重複塞進 `Library` cache（並清掉舊快取殘留的 `Library/UMA-cache`）；`tools/install-uma --unpack-only` 排除 `Assets/UMA` 內四個測試目錄（含 `[InitializeOnLoad]` 逐筆 `fsync` 磁碟的 `TestRunnerIntegration`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera -releaseCodeOptimization` EditMode 測試（Editor 預設 Debug 程式碼最佳化會關閉 Mono JIT 最佳化，WorldGen／Planet 生成類測試實測慢 15–20 倍）；測試／啟用／容器失敗皆保留失敗狀態。 |
 | `ci-required` | `always()` 匯總以上四者：`validate-data`、`ci-scope`、`unity-license` 皆須為 `success`；當 `needs_unity == 'false'` 時允許 `editmode-tests` 為 `skipped`（或 `success`），否則必須為 `success`。設為 required check，避免未測試或條件異常時放行合併。 |
 
 `tools/validate-data` 是 POSIX shell wrapper，轉交 `tools/validate_data.py`。預設 root 為 `Data`；只掃支援的資料種類目錄，不把 `_incoming` 的負例當成正式資料。支援 `--root`、`--schemas`、`--retired-ids`；退出碼 0＝無 error（允許 warning），1＝資料錯誤，2＝輸入／環境錯誤。
@@ -18,7 +18,7 @@
 
 GameCI 釘選 [`v4.3.2`](https://github.com/game-ci/unity-test-runner/releases/tag/v4.3.2)，使用既有 action 架構；該版本發行說明指出 `v4.4.0` 改為 CLI wrapper。本次未採用浮動 `@v4`／`@main`。
 
-兩個 checkout 都啟用 LFS 並關閉 credential 持久化。Library cache key 包含 OS、模式、`Packages/manifest.json`、`Packages/packages-lock.json`、`ProjectSettings/ProjectVersion.txt` 雜湊與 commit SHA；restore 只接受同一套套件／Editor 版本，新的 SHA 可更新快取。測試失敗後仍嘗試上傳 `artifacts/editmode/` 與 `Logs/`，artifact 名為 `editmode-results`，保留 14 天；若啟動前已失敗，可能沒有檔案。
+兩個 checkout 都啟用 LFS 並關閉 credential 持久化。Library cache key 包含 OS、模式、`Packages/manifest.json`、`Packages/packages-lock.json`、`ProjectSettings/ProjectVersion.txt` 雜湊與 commit SHA；restore 只接受同一套套件／Editor 版本，新的 SHA 可更新快取。restore 與 save 分開（`actions/cache/restore` + `actions/cache/save`），測試失敗時仍會儲存 Library（取消時不存），避免紅燈 PR 每次都從較舊的 Library 重新匯入。測試失敗後仍嘗試上傳 `artifacts/editmode/` 與 `Logs/`，artifact 名為 `editmode-results`，保留 14 天；若啟動前已失敗，可能沒有檔案。
 
 權限僅 `contents: read`（`ci-scope` 另含 `pull-requests: read` 且不 checkout 程式碼）；無 checkout 與無 API 查詢的 `unity-license`、`ci-required` 為 `permissions: {}`。不傳 GameCI 的 `githubToken`，不用額外建立 check 的寫入權限；測試結果由 job 狀態與 artifact 提供。[GameCI Test runner 文件](https://game.ci/docs/github/test-runner/)
 

@@ -166,7 +166,11 @@ jobs:
           version=$(awk '/^m_EditorVersion: / {gsub(/\r/, "", $2); print $2}' ProjectSettings/ProjectVersion.txt)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[abfp][0-9]+$ ]] || exit 1
           echo "unity=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      # restore/save split: the combined action skips saving when tests fail, so every red PR run would
+      # re-import from an older Library on the next push.
+      - name: Restore Library cache
+        id: library-cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-${{ runner.os }}-editmode-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt', 'tools/install-uma') }}-${{ github.sha }}
@@ -203,7 +207,15 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ steps.version.outputs.unity }}-base-3
           testMode: editmode
           artifactsPath: artifacts/editmode
-          customParameters: -testFilter Cosmimera
+          # Editor defaults to Debug code optimization, which disables Mono JIT optimizations; the generation-heavy
+          # WorldGen/Planet fixtures measured ~15-20x slower than the same code under an optimizing JIT.
+          customParameters: -testFilter Cosmimera -releaseCodeOptimization
+      - name: Save Library cache
+        if: ${{ !cancelled() && steps.library-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.library-cache.outputs.cache-primary-key }}
       - name: Upload test results and logs
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
