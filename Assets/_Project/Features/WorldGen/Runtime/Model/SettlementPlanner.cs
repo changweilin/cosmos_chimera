@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.GameData;
@@ -90,7 +91,8 @@ namespace Cosmimera.WorldGen
         /// <summary>Generates the layout of <paramref name="plan"/> with roads that follow the terrain.</summary>
         /// <remarks>
         /// REQ: planet-world.md#道路與建築 (道路依坡度繞行). Pre: as the three-argument overload; groundAltitude null or
-        ///      deterministic (altitude in m of a unit direction).
+        ///      deterministic (altitude in m of a unit direction), free of side effects and safe to call from several
+        ///      threads at once (it is sampled in parallel).
         /// Post: as the three-argument overload, which this equals when groundAltitude is null. Otherwise every road
         ///       first gains a small natural meander and is then relaxed sideways along the contours: interior vertices
         ///       move along their own sideways axis by at most min(36 m, 18 % of the road's span) to lower the grade
@@ -99,7 +101,7 @@ namespace Cosmimera.WorldGen
         ///       the road. The relaxation is a fixed number of gradient steps on a continuous cost, so heights a few
         ///       millimetres apart (ADR-0007 §2) move vertices millimetres, never to a different valley. Bridge flags
         ///       are taken after relaxing. Settlements are identical to the three-argument overload's.
-        /// Side effects: allocates; calls isLand and groundAltitude.
+        /// Side effects: allocates; calls isLand on the calling thread and groundAltitude on thread-pool threads.
         /// </remarks>
         public static RunLayout Generate(in PlanetConfig planet, RunPlan plan, Func<float3, bool> isLand,
             Func<float3, float> groundAltitude)
@@ -379,6 +381,8 @@ namespace Cosmimera.WorldGen
         private const float MaxShiftShare = 0.18f;
         private const float MainPinM = 40f;
         private const float TrailPinM = 24f;
+        // Below this a road's per-step sampling (~3 µs a query) is cheaper than handing it to the thread pool.
+        private const int ParallelMinVertices = 32;
 
         // Bends a road round hills instead of over them: lateral offsets x_i (m) along each vertex's own sideways axis
         // minimise Σ grade² + bend·(Δ²x)² + anchor·x² + sea·depth², by gradient steps with numeric height derivatives.
@@ -423,20 +427,37 @@ namespace Cosmimera.WorldGen
                 x[i] = amp * (0.7f * math.sin(t * w1 * math.PI * 2f + p1) + 0.3f * math.sin(t * w2 * math.PI * 2f + p2)) * weight[i];
             }
 
+            // Ground sampling is ~95 % of layout time (three 6-octave height queries per vertex per step) and every
+            // vertex reads only the previous step's x, so it runs in parallel; each index writes only its own h/slope,
+            // so the result is bit-identical to a serial scan whatever the thread count.
+            void SampleVertex(int i)
+            {
+                h[i] = ground(At(points[i], sideAxis[i], x[i], radius));
+                if (weight[i] <= 0f)
+                {
+                    slope[i] = 0f;
+                    return;
+                }
+
+                float up = ground(At(points[i], sideAxis[i], x[i] + RelaxProbeM, radius));
+                float down = ground(At(points[i], sideAxis[i], x[i] - RelaxProbeM, radius));
+                slope[i] = (up - down) / (2f * RelaxProbeM);
+            }
+
+            Action<int> sampleVertex = SampleVertex;
+            bool parallel = n >= ParallelMinVertices && Environment.ProcessorCount > 1;
             for (int step = 0; step < RelaxSteps; step++)
             {
-                for (int i = 0; i < n; i++)
+                if (parallel)
                 {
-                    h[i] = ground(At(points[i], sideAxis[i], x[i], radius));
-                    if (weight[i] <= 0f)
+                    Parallel.For(0, n, sampleVertex);
+                }
+                else
+                {
+                    for (int i = 0; i < n; i++)
                     {
-                        slope[i] = 0f;
-                        continue;
+                        SampleVertex(i);
                     }
-
-                    float up = ground(At(points[i], sideAxis[i], x[i] + RelaxProbeM, radius));
-                    float down = ground(At(points[i], sideAxis[i], x[i] - RelaxProbeM, radius));
-                    slope[i] = (up - down) / (2f * RelaxProbeM);
                 }
 
                 for (int i = 1; i < n - 1; i++)
