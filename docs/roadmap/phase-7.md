@@ -5,7 +5,7 @@
 | ID | 項目 | 驗收條件 | 狀態 |
 |---|---|---|---|
 | P7-01 | 效能剖析與最佳化（GPU/CPU/記憶體） | PC 最低規格 60 fps；Steam Deck 800p 穩定 30–40 fps；無 GC 尖峰 | 🟦 |
-| P7-01a | 星球載入生成平行化（P7-01 子項）：將 PR #14（`claude/sharp-hamilton-zoet2a`）的道路側向格點延遲取樣＋樣條鬆弛平行化與 `LandformSynth.GenerateAll` rebase 移植至 `SettlementPlanner` v11＋（含城牆／工廠／作物田整合） | R=1280 載入時間大幅縮短（參考 PR #14 1.6 s → 0.33 s）；`LandformSynth.GenerateAll` 逐位元一致；EditMode／PlayMode 全綠且道路外觀目視通過 | ⬜ |
+| P7-01a | 星球載入生成平行化（P7-01 子項）：將 PR #14（`claude/sharp-hamilton-zoet2a`）的道路側向格點延遲取樣＋樣條鬆弛平行化與 `LandformSynth.GenerateAll` rebase 移植至 `SettlementPlanner` v11＋（含城牆／工廠／作物田整合） | R=1280 載入時間大幅縮短（參考 PR #14 1.6 s → 0.33 s）；`LandformSynth.GenerateAll` 逐位元一致；EditMode／PlayMode 全綠且道路外觀目視通過 | 🟨 |
 | P7-07 | Steam Deck Verified 檢查（手把、字級、預設檔、Proton 相容） | 通過 Valve Deck 相容性檢查清單 | 🟦 |
 | P7-02 | 新手任務（規格 [beginner-quest.md](../design/beginner-quest.md)；子項 P7-02a～i） | 新玩家 10 分鐘內理解召喚與輪替 | 🟨 |
 | P7-02a | 新手存檔與流程狀態機：角色／好友／宿敵／三御三家／`tutorial_done`、0～8 階段、大廳鎖定、舊存檔遷移 | 新存檔進新手、舊存檔直入大廳；遷移測試 | 🟨 |
@@ -22,7 +22,7 @@
 | P7-05 | 發行建置管線與版本號 | CI 產出可安裝建置 | 🟦 |
 | P7-05a | D0 打包發布失敗回復（P7-05 子項） | checksum／目錄／ZIP 發布失敗後可重試；競態版本保留檔不被誤刪 | ✅ |
 | P7-06 | 全域程式碼審查：契約、FENCE 標記、測試覆蓋 | 無未標記 workaround；public API 契約 100% | ⬜ |
-| P7-06a | 程式碼維護性收斂（P7-06 子項）：比照 `RunSession.cs` 拆出 `NpcMeshes.cs`（~4,500 行）主題 partial，並核對／接線死碼掃描發現的 3 處未呼叫規格規則（`Ailments.OnMoveDistance`、`ArenaMatch.SetAiCommand`、`BgmResolver.IsTerrainUnlockedOnPlanet`） | `NpcMeshes` 拆檔逐行純搬移無行為變更；3 處規則確認接線或明確定案移除；EditMode／PlayMode 全綠 | ⬜ |
+| P7-06a | 程式碼維護性收斂（P7-06 子項）：比照 `RunSession.cs` 拆出 `NpcMeshes.cs`（~4,500 行）主題 partial，並核對／接線死碼掃描發現的 3 處未呼叫規格規則（`Ailments.OnMoveDistance`、`ArenaMatch.SetAiCommand`、`BgmResolver.IsTerrainUnlockedOnPlanet`） | `NpcMeshes` 拆檔逐行純搬移無行為變更；3 處規則確認接線或明確定案移除；EditMode／PlayMode 全綠 | ✅ |
 
 ## 未收尾紀錄
 [log/phase-7.md](log/phase-7.md)（partial／blocked 才寫；舊紀錄為封存）。
