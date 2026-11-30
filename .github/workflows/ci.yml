@@ -207,8 +207,9 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ steps.version.outputs.unity }}-base-3
           testMode: editmode
           artifactsPath: artifacts/editmode
-          # Editor defaults to Debug code optimization, which disables Mono JIT optimizations; the generation-heavy
-          # WorldGen/Planet fixtures measured ~15-20x slower than the same code under an optimizing JIT.
+          # Editor defaults to Debug code optimization. Measured on CI (run 46348972034 vs 45369799057): fixture total
+          # 620 s -> 579 s, WorldGen 479 s -> 380 s. Most of the gap to .NET 8 (15-20x faster on the same fixtures) is
+          # Mono's JIT itself, not the optimization mode.
           customParameters: -testFilter Cosmimera -releaseCodeOptimization
       - name: Save Library cache
         if: ${{ !cancelled() && steps.library-cache.outputs.cache-hit != 'true' }}

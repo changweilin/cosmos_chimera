@@ -9,7 +9,7 @@
 | `validate-data` | Ubuntu、Python 3.12；`pip install -r tools/requirements.txt`，執行 `tools/validate-data` 與 `python -m pytest tools/tests -v`；任一非零退出即失敗。 |
 | `ci-scope` | 不 checkout PR 程式碼，透過 GitHub API 檢查變更清單；僅當非空、`changed_files < 300` 且全部 `filename`／`previous_filename` 符合 `docs/.+` 或根目錄 `*.md` 時輸出 `needs_unity=false`，任何異常或非預期事件皆 fail-closed 設為 `true`。 |
 | `unity-license` | 不 checkout PR 程式碼，只輸出三個 secrets 是否齊全的布林值；fork PR／Dependabot 一律不放行。缺少時在 summary 說明 Unity 未執行。 |
-| `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`），`UMA_CACHE_DIR` 指向 `runner.temp` 避免把 ~950 MB `.unitypackage` 重複塞進 `Library` cache（並清掉舊快取殘留的 `Library/UMA-cache`）；`tools/install-uma --unpack-only` 排除 `Assets/UMA` 內四個測試目錄（含 `[InitializeOnLoad]` 逐筆 `fsync` 磁碟的 `TestRunnerIntegration`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera -releaseCodeOptimization` EditMode 測試（Editor 預設 Debug 程式碼最佳化會關閉 Mono JIT 最佳化，WorldGen／Planet 生成類測試實測慢 15–20 倍）；測試／啟用／容器失敗皆保留失敗狀態。 |
+| `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`），`UMA_CACHE_DIR` 指向 `runner.temp` 避免把 ~950 MB `.unitypackage` 重複塞進 `Library` cache（並清掉舊快取殘留的 `Library/UMA-cache`）；`tools/install-uma --unpack-only` 排除 `Assets/UMA` 內四個測試目錄（含 `[InitializeOnLoad]` 逐筆 `fsync` 磁碟的 `TestRunnerIntegration`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera -releaseCodeOptimization` EditMode 測試（Editor 預設 Debug 程式碼最佳化；CI 實測 fixture 總時長 620 s → 579 s、WorldGen 479 s → 380 s。同一批 fixture 在 .NET 8 快 15–20 倍，差距主要來自 Mono JIT 本身，不是最佳化模式）；測試／啟用／容器失敗皆保留失敗狀態。 |
 | `ci-required` | `always()` 匯總以上四者：`validate-data`、`ci-scope`、`unity-license` 皆須為 `success`；當 `needs_unity == 'false'` 時允許 `editmode-tests` 為 `skipped`（或 `success`），否則必須為 `success`。設為 required check，避免未測試或條件異常時放行合併。 |
 
 `tools/validate-data` 是 POSIX shell wrapper，轉交 `tools/validate_data.py`。預設 root 為 `Data`；只掃支援的資料種類目錄，不把 `_incoming` 的負例當成正式資料。支援 `--root`、`--schemas`、`--retired-ids`；退出碼 0＝無 error（允許 warning），1＝資料錯誤，2＝輸入／環境錯誤。
@@ -54,7 +54,8 @@ fork PR／Dependabot 仍跑資料驗證，但缺 Unity 測試就不能直接通�
 
 ## 已知限制與本機驗證
 
-- 本機 EditMode 與 `validate-data`／`pytest` 皆可驗證，但調整後的 `ci-scope` 純文件略過邏輯、`UMA_CACHE_DIR` 遷移與 `unityci/editor:ubuntu-6000.3.28f1-base-3` 映像切換仍需在第一次 GitHub Actions run 上實測確認。CI 的 EditMode 不替代 Windows／IL2CPP／Burst／PlayMode 測試。
+- 本機 EditMode 與 `validate-data`／`pytest` 皆可驗證，但調整後的 `ci-scope` 純文件略過邏輯、`UMA_CACHE_DIR` 遷移與 `unityci/editor:ubuntu-6000.3.28f1-base-3` 映像切換仍需在第一次 GitHub Actions run 上實測確認。
+- 2026-11-30 實測（run `46348972034`，對照 `45369799057`）：「Run EditMode tests」23.5 → 21.5 min；第一個測試前的啟動 12.8 → 11.4 min；測試 10.5 → 9.9 min。剩餘時間主要在容器／Editor 啟動與 Mono 執行生成類測試；啟動階段細項無法從 job log API（只回最後 5000 行）取得。CI 的 EditMode 不替代 Windows／IL2CPP／Burst／PlayMode 測試。
 - Unity batchmode 已知可能將 `PC_RPAsset.asset` 的 `k_AssetPreviousVersion` 由 12 改成 13；runner 工作目錄為暫時性，CI 不應 commit／push 資產遷移回 repository。本 workflow 沒有 commit 或 push 步驟。
 - 尚未支援 merge queue 的 `merge_group` 事件；啟用 merge queue 前需補該觸發器，否則 required check 不會出現。[GitHub merge queue 限制](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 
