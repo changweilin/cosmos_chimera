@@ -1258,6 +1258,20 @@ namespace Cosmimera.Combat
             u.Combatant.Book.SetPhaseEffects(_enrageEffects[stage]);
         }
 
+        private void ApplySunderDamage(EncounterUnit u, long nowMs)
+        {
+            int sunderDmg = u.Combatant.Ailments.ComputeSunderDamage(
+                u.Combatant.EffectiveResistPercent(Element.Metal, nowMs),
+                u.Combatant.Core.YangDef);
+            int dealt = u.Combatant.ApplyDirectDamage(sunderDmg, nowMs);
+            UpdateBossStage(u);
+            _events.Add(new EncounterEvent(EncounterEventKind.Hit, u.Id, u.Id, 0, dealt));
+            if (u.Combatant.IsFainted)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.Faint, u.Id, u.Id, 0, 0));
+            }
+        }
+
         private void UpdateUnitAilments(EncounterUnit u, long nowMs)
         {
             AilmentStepResult step = u.Combatant.Ailments.Step(
@@ -2577,15 +2591,7 @@ namespace Cosmimera.Combat
 
             if (u.Combatant.Ailments.OnRoll(nowMs))
             {
-                int sunderDmg = u.Combatant.Ailments.ComputeSunderDamage(
-                    u.Combatant.EffectiveResistPercent(Element.Metal, nowMs),
-                    u.Combatant.Core.YangDef);
-                int dealt = u.Combatant.ApplyDirectDamage(sunderDmg, nowMs);
-                _events.Add(new EncounterEvent(EncounterEventKind.Hit, u.Id, u.Id, 0, dealt));
-                if (u.Combatant.IsFainted)
-                {
-                    _events.Add(new EncounterEvent(EncounterEventKind.Faint, u.Id, u.Id, 0, 0));
-                }
+                ApplySunderDamage(u, nowMs);
             }
 
             return true;
@@ -3133,6 +3139,15 @@ namespace Cosmimera.Combat
                     {
                         float3 destDir = math.normalize(up + math.normalize(moveTan) * 0.25f);
                         Steer(u, destDir, nowMs, dtMs, BlockMoveSpeedPermille(u));
+                        if (!u.IsActive)
+                        {
+                            if (u.WindupSlot != EncounterUnit.NoWindup)
+                            {
+                                CancelWindup(u, nowMs);
+                            }
+
+                            continue;
+                        }
                     }
 
                     float3 faceTan = _directFacingTangent - up * math.dot(up, _directFacingTangent);
@@ -3178,6 +3193,16 @@ namespace Cosmimera.Combat
                 u.TargetId = d.TargetId;
 
                 Steer(u, d.DestinationDirection, nowMs, dtMs, BlockMoveSpeedPermille(u));
+                if (!u.IsActive)
+                {
+                    if (u.WindupSlot != EncounterUnit.NoWindup)
+                    {
+                        CancelWindup(u, nowMs);
+                    }
+
+                    continue;
+                }
+
                 if (d.TargetId != CombatAi.NoTarget)
                 {
                     u.Forward = TangentToward(u.Position, TargetPosition(d.TargetId), u.Forward);
@@ -4754,6 +4779,11 @@ namespace Cosmimera.Combat
 
                 u.Position = GroundPoint(next, u.BodyRadiusM);
                 u.Forward = Tangent(next, heading);
+                if (u.Combatant.Ailments.OnMoveDistance(step * r, nowMs))
+                {
+                    ApplySunderDamage(u, nowMs);
+                }
+
                 // A slide does not head at the destination, so measure what is actually left.
                 float left = math.acos(math.clamp(math.dot(next, dest), -1f, 1f));
                 return left * r <= ArriveM ? SteerResult.Arrived : SteerResult.Moving;
@@ -4761,6 +4791,11 @@ namespace Cosmimera.Combat
 
             u.Position = GroundPoint(next, u.BodyRadiusM);
             u.Forward = Tangent(next, heading);
+            if (u.Combatant.Ailments.OnMoveDistance(step * r, nowMs))
+            {
+                ApplySunderDamage(u, nowMs);
+            }
+
             if (!aim.Equals(dest))
             {
                 float rest = math.acos(math.clamp(math.dot(next, dest), -1f, 1f));

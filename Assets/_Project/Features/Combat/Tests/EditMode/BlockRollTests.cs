@@ -776,5 +776,68 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => new WeaponLoadout(0, default, default, 0, 0, true, false, (ShieldTrait)9));
             Assert.That(new WeaponLoadout(0, default, default, 0, 0, true).ShieldTrait, Is.EqualTo(ShieldTrait.None));
         }
+
+        [Test]
+        public void Sundered_unit_takes_laceration_damage_per_2m_moved_and_faints_without_casting()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 11);
+            EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 10, 1000, 0, 100), agi: 60),
+                null, AtMeters(0f), 30);
+            EncounterUnit wild = e.AddWildT(Creature("w", Move("bite", 1, 600000, 0, 100), agi: 1),
+                null, AtMeters(12f), 30);
+            e.Field(mine.Id, AtMeters(0f), false, 0);
+
+            mine.Combatant.Ailments.ApplyBuildup(Ailment.Sunder, 100, 100, 0, false, false,
+                1000, 1000, 100, 100, LevelCurve.PpmOne, mine.Combatant.MaxHp, 0);
+            int hpBefore = mine.Combatant.Hp;
+            bool sawHit = false;
+
+            e.SetDirectControl(true);
+            for (long t = Dt; t <= 1000; t += Dt)
+            {
+                e.SetDirectInput(TowardWild, TowardWild, wild.Id);
+                e.Tick(t, Dt, Feet, Free, mine.Id);
+                foreach (EncounterEvent ev in e.Events)
+                {
+                    if (ev.Kind == EncounterEventKind.Hit && ev.TargetId == mine.Id && ev.Amount > 0)
+                    {
+                        sawHit = true;
+                    }
+                }
+            }
+
+            Assert.That(sawHit, Is.True, "moving >= 2 m while Sundered must deal laceration damage");
+            Assert.That(mine.Combatant.Hp, Is.LessThan(hpBefore));
+
+            // Reduce HP to 1 and verify moving past 2 m faints cleanly without resolving windup.
+            mine.Combatant.ApplyDirectDamage(mine.Combatant.Hp - 1, 1050);
+            bool sawFaint = false;
+            bool sawCastOrHitByMine = false;
+            for (long t = 1050 + Dt; t <= 2000; t += Dt)
+            {
+                if (mine.IsActive)
+                {
+                    e.SetDirectInput(TowardWild, TowardWild, wild.Id);
+                }
+
+                e.Tick(t, Dt, Feet, Free, mine.Id);
+                foreach (EncounterEvent ev in e.Events)
+                {
+                    if (ev.Kind == EncounterEventKind.Faint && ev.TargetId == mine.Id)
+                    {
+                        sawFaint = true;
+                    }
+
+                    if (ev.Kind == EncounterEventKind.Cast && ev.SourceId == mine.Id)
+                    {
+                        sawCastOrHitByMine = true;
+                    }
+                }
+            }
+
+            Assert.That(sawFaint, Is.True, "Sunder move damage should faint a 1 HP unit");
+            Assert.That(mine.IsActive, Is.False);
+            Assert.That(sawCastOrHitByMine, Is.False);
+        }
     }
 }
