@@ -57,5 +57,14 @@
 ## 驗證
 - 依 `c6fa6000` 記錄：本機 EditMode 5007/5007 通過、PlayMode 193 通過／29 略過／0 失敗。
 - 待補驗證：
-  - `P0-07a`：建議修補 `P0-07a-G1` 後推送分支跑遠端 GitHub Actions CI，確認 `editmode-tests` 縮短且全綠、紅燈仍保留 Library cache。
+  - `P0-07a`：推送分支跑遠端 GitHub Actions CI，確認 `editmode-tests` 縮短且全綠、紅燈仍保留 Library cache。
   - `P7-01a`：遊戲內道路 v12 外觀目視與 R=1280 實機載入時間確認。
+
+## 修正（2026-11-30）
+- **P0-07a-G1**：`.github/workflows/ci.yml` `Save Library cache` 加上 `steps.library-cache.outcome == 'success'` 與 `continue-on-error: true`；同步更新 `docs/architecture/ci.md`。
+- **P0-07a-G2**：`DungeonPlannerTests.cs` 7 處浮點比較改為 `!(...)` 正向否定，不再漏攔 `NaN`。
+- **P7-01a-G1**：`LobbyPlanetPlanner.GeneratorVersion` 由 `4` 升為 `5`。
+- **P7-01a-G2**：`SettlementPlannerTests.cs` 新增 `Terrain_following_parallel_roads_are_bit_identical_across_runs`（R=1280 帶地形 `Points.Count >= 32` 逐位元比對）。
+- **P7-01a-G3**：`LobbyPlanetPlanner.BuildTemplates` 改為直接傳入 `LandformSynth.GenerateAll` 結果，並於 `BuildTemplates`／`TemplatePlanner.Build` 的 `Side effects:` 補註使用 thread-pool。
+- **仍留技術債**：`P0-07a-G3`（`docs/tech-debt.md`）。
+- **驗證**：`ci.yml` YAML 檢查通過；Unity EditMode `Cosmimera.WorldGen.Tests` 379/379 通過（0 警告於改動檔）。

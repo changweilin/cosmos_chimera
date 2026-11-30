@@ -22,7 +22,8 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any lobby planet output changes.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 4;
+        // v5 (P7-01a): roads with groundAltitude != null now use SettlementPlanner v12 Catmull-Rom relaxation.
+        public const int GeneratorVersion = 5;
 
         /// <summary>Minimum terrain altitude (m) considered dry buildable ground above sea level and wave crests.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -106,7 +107,7 @@ namespace Cosmimera.WorldGen
         /// Pre: config valid.
         /// Post: exactly LandformSynth.Kinds.Count (24) distinct stamps, one per landform kind; the 5 cold/polar kinds
         ///       occupy the 5 highest-|y| Fibonacci lattice points. Same inputs → same stamps.
-        /// Side effects: allocates persistent native memory owned by the result (Dispose required).
+        /// Side effects: allocates persistent native memory owned by the result (Dispose required); uses thread-pool threads.
         /// </remarks>
         public static PlanetTemplates BuildTemplates(in PlanetConfig config, ulong seed = LobbyPlanet.Seed)
         {
@@ -141,7 +142,6 @@ namespace Cosmimera.WorldGen
                 (PolarKinds.Contains(kind) ? polar : temperate).Add(kind);
             }
 
-            var sources = new List<TemplateSource>(count);
             var placements = new List<TemplatePlacement>(count);
             int polarCursor = 0;
             int tempCursor = 0;
@@ -154,8 +154,7 @@ namespace Cosmimera.WorldGen
                 placements.Add(new TemplatePlacement(slot, centers[pointIdx], rot, LobbyPlanet.StampHalfAngleRad));
             }
 
-            sources.AddRange(LandformSynth.GenerateAll(kinds, seed));
-            return PlanetTemplates.Create(config, sources, placements);
+            return PlanetTemplates.Create(config, LandformSynth.GenerateAll(kinds, seed), placements);
         }
 
         /// <summary>Builds the region graph and wild creature spawns for the lobby planet.</summary>

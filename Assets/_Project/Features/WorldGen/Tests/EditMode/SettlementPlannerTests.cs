@@ -1015,6 +1015,34 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Terrain_following_parallel_roads_are_bit_identical_across_runs()
+        {
+            RunLayout a = BigLayout(5, true, out _);
+            RunLayout b = BigLayout(5, true, out _);
+            Assert.That(b.Roads.Count, Is.EqualTo(a.Roads.Count));
+            int parallelRoads = 0;
+            for (int r = 0; r < a.Roads.Count; r++)
+            {
+                RunRoad ra = a.Roads[r];
+                RunRoad rb = b.Roads[r];
+                Assert.That(rb.Points.Count, Is.EqualTo(ra.Points.Count));
+                if (ra.Points.Count >= 32)
+                {
+                    parallelRoads++;
+                }
+
+                for (int i = 0; i < ra.Points.Count; i++)
+                {
+                    Assert.That(rb.Bridge[i], Is.EqualTo(ra.Bridge[i]));
+                    Assert.That(math.all(math.asuint(rb.Points[i]) == math.asuint(ra.Points[i])), Is.True,
+                        $"road {r} vertex {i} diverged");
+                }
+            }
+
+            Assert.That(parallelRoads, Is.GreaterThan(0), "expected at least one road >= 32 vertices to hit Parallel.For");
+        }
+
+        [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
             // Version 12 only changed the terrain-following road relaxation (groundAltitude != null); without a ground

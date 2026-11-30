@@ -18,7 +18,7 @@
 
 GameCI 釘選 [`v4.3.2`](https://github.com/game-ci/unity-test-runner/releases/tag/v4.3.2)，使用既有 action 架構；該版本發行說明指出 `v4.4.0` 改為 CLI wrapper。本次未採用浮動 `@v4`／`@main`。
 
-兩個 checkout 都啟用 LFS 並關閉 credential 持久化。Library cache key 包含 OS、模式、`Packages/manifest.json`、`Packages/packages-lock.json`、`ProjectSettings/ProjectVersion.txt` 雜湊與 commit SHA；restore 只接受同一套套件／Editor 版本，新的 SHA 可更新快取。restore 與 save 分開（`actions/cache/restore` + `actions/cache/save`），測試失敗時仍會儲存 Library（取消時不存），避免紅燈 PR 每次都從較舊的 Library 重新匯入。測試失敗後仍嘗試上傳 `artifacts/editmode/` 與 `Logs/`，artifact 名為 `editmode-results`，保留 14 天；若啟動前已失敗，可能沒有檔案。
+兩個 checkout 都啟用 LFS 並關閉 credential 持久化。Library cache key 包含 OS、模式、`Packages/manifest.json`、`Packages/packages-lock.json`、`ProjectSettings/ProjectVersion.txt` 雜湊與 commit SHA；restore 只接受同一套套件／Editor 版本，新的 SHA 可更新快取。restore 與 save 分開（`actions/cache/restore` + `actions/cache/save`），測試失敗時仍會儲存 Library（僅在 restore 成功且未取消時執行，並設 `continue-on-error: true` 以免 Cache 服務暫時異常使綠燈測試翻紅），避免紅燈 PR 每次都從較舊的 Library 重新匯入。測試失敗後仍嘗試上傳 `artifacts/editmode/` 與 `Logs/`，artifact 名為 `editmode-results`，保留 14 天；若啟動前已失敗，可能沒有檔案。
 
 權限僅 `contents: read`（`ci-scope` 另含 `pull-requests: read` 且不 checkout 程式碼）；無 checkout 與無 API 查詢的 `unity-license`、`ci-required` 為 `permissions: {}`。不傳 GameCI 的 `githubToken`，不用額外建立 check 的寫入權限；測試結果由 job 狀態與 artifact 提供。[GameCI Test runner 文件](https://game.ci/docs/github/test-runner/)
 

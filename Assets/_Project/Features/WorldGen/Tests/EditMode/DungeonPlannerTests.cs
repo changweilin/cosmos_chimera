@@ -154,7 +154,7 @@ namespace Cosmimera.WorldGen.Tests
                 {
                     World w = GetLand(seed, radius);
                     float3 boss = BossSpawn(w.Plan);
-                    if (math.distance(w.Dungeon.ArenaCenter, boss) >= 1e-6f)
+                    if (!(math.distance(w.Dungeon.ArenaCenter, boss) < 1e-6f))
                     {
                         Assert.Fail($"R {radius} seed {seed}");
                     }
@@ -177,17 +177,17 @@ namespace Cosmimera.WorldGen.Tests
                     }
 
                     float keepOut = (DungeonPlanner.ArenaRadiusM + 12f) / radius;
-                    if (math.distance(key.Direction, boss) <= keepOut * 0.99f)
+                    if (!(math.distance(key.Direction, boss) > keepOut * 0.99f))
                     {
                         Assert.Fail($"R {radius} seed {seed}: key inside the arena");
                     }
 
-                    if (math.distance(w.Plan.LandingDirection, boss) <= keepOut * 0.99f)
+                    if (!(math.distance(w.Plan.LandingDirection, boss) > keepOut * 0.99f))
                     {
                         Assert.Fail($"R {radius} seed {seed}");
                     }
 
-                    if (math.abs(math.distance(w.Dungeon.ArenaGate, boss) * radius - DungeonPlanner.ArenaRadiusM) > 0.1f)
+                    if (!(math.abs(math.distance(w.Dungeon.ArenaGate, boss) * radius - DungeonPlanner.ArenaRadiusM) <= 0.1f))
                     {
                         Assert.Fail($"R {radius} seed {seed}: gate not on the arena wall");
                     }
@@ -207,7 +207,7 @@ namespace Cosmimera.WorldGen.Tests
                         nearest = math.min(nearest, math.distance(p, w.Dungeon.ArenaGate) * radius);
                     }
 
-                    if (nearest >= 4.5f)
+                    if (!(nearest < 4.5f))
                     {
                         Assert.Fail($"R {radius} seed {seed}: gate off the boss road");
                     }
@@ -401,7 +401,7 @@ namespace Cosmimera.WorldGen.Tests
                     using PlanetWalls walls = DungeonPlanner.BuildWalls(w.Planet, w.Plan, w.Dungeon);
                     WallView view = walls.View;
                     float clearance = DungeonPlanner.SpawnBorderClearanceRad(w.Planet);
-                    if (view.BorderDistance(w.Plan.LandingDirection) <= clearance)
+                    if (!(view.BorderDistance(w.Plan.LandingDirection) > clearance))
                     {
                         Assert.Fail($"R {radius} seed {seed}: landing border distance");
                     }
@@ -413,7 +413,7 @@ namespace Cosmimera.WorldGen.Tests
 
                     foreach (RunSpawn s in w.Plan.Spawns)
                     {
-                        if (view.BorderDistance(s.Direction) <= clearance)
+                        if (!(view.BorderDistance(s.Direction) > clearance))
                         {
                             Assert.Fail($"R {radius} seed {seed}: spawn border distance");
                         }

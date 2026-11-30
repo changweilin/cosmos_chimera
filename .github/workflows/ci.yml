@@ -193,7 +193,8 @@ jobs:
           # 620 s -> 579 s, WorldGen 479 s -> 380 s.
           customParameters: -testFilter Cosmimera -releaseCodeOptimization
       - name: Save Library cache
-        if: ${{ !cancelled() && steps.library-cache.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && steps.library-cache.outcome == 'success' && steps.library-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: Library

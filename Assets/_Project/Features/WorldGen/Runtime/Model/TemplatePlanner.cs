@@ -58,7 +58,7 @@ namespace Cosmimera.WorldGen
         /// Pre: config valid; typeTags non-null, no null entries.
         /// Post: CountFor(size) stamps; stamp i is LandformSynth.Generate(Kinds(...)[i], seed, i) at Choose's i-th
         ///       placement. Same inputs → same stamps.
-        /// Side effects: allocates persistent native memory owned by the result (Dispose required).
+        /// Side effects: allocates persistent native memory owned by the result (Dispose required); uses thread-pool threads.
         /// </remarks>
         public static PlanetTemplates Build(in PlanetConfig config, ulong seed, IReadOnlyList<string> typeTags,
             GameData.PlanetSize size)
