@@ -473,8 +473,8 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            // Version 5 only changed the terrain-following overload; without a ground function the v4 digest holds.
-            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(5), "bump the pin with the version");
+            // Versions 5 and 6 only changed the terrain-following overload; without a ground function the v4 digest holds.
+            Assert.That(SettlementPlanner.GeneratorVersion, Is.EqualTo(6), "bump the pin with the version");
             ulong h = SettlementPlanner.Hash(SettlementPlanner.Generate(_planet, Plan(12345), null));
             Assert.That(h, Is.EqualTo(SnapshotSeed12345V4), "actual " + h);
         }

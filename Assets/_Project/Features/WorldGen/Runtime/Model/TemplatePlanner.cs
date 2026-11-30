@@ -66,17 +66,15 @@ namespace Cosmimera.WorldGen
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(typeTags != null, "typeTags must not be null");
             string[] kinds = Kinds(seed, typeTags, CountFor(size), out List<TemplatePlacement> chosen);
-            var sources = new List<TemplateSource>(chosen.Count);
             var placements = new List<TemplatePlacement>(chosen.Count);
             for (int i = 0; i < chosen.Count; i++)
             {
                 TemplatePlacement c = chosen[i];
-                // One grid per stamp (not per kind): two volcanoes on one planet must not be copies.
-                sources.Add(LandformSynth.Generate(kinds[i], seed, i));
                 placements.Add(new TemplatePlacement(i, c.Center, c.RotationRad, c.HalfAngleRad));
             }
 
-            return PlanetTemplates.Create(config, sources, placements);
+            // One grid per stamp (not per kind): two volcanoes on one planet must not be copies.
+            return PlanetTemplates.Create(config, LandformSynth.GenerateAll(kinds, seed), placements);
         }
 
         /// <summary>The landform kind of each stamp <see cref="Build"/> places, and where.</summary>

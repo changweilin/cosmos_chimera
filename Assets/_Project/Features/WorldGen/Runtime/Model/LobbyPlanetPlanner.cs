@@ -145,15 +145,16 @@ namespace Cosmimera.WorldGen
             var placements = new List<TemplatePlacement>(count);
             int polarCursor = 0;
             int tempCursor = 0;
+            var kinds = new string[count];
             for (int slot = 0; slot < count; slot++)
             {
                 int pointIdx = orderByLat[slot];
-                string kind = polarCursor < polar.Count ? polar[polarCursor++] : temperate[tempCursor++];
+                kinds[slot] = polarCursor < polar.Count ? polar[polarCursor++] : temperate[tempCursor++];
                 float rot = rng.NextFloat() * 2f * math.PI;
-                sources.Add(LandformSynth.Generate(kind, seed, slot));
                 placements.Add(new TemplatePlacement(slot, centers[pointIdx], rot, LobbyPlanet.StampHalfAngleRad));
             }
 
+            sources.AddRange(LandformSynth.GenerateAll(kinds, seed));
             return PlanetTemplates.Create(config, sources, placements);
         }
 

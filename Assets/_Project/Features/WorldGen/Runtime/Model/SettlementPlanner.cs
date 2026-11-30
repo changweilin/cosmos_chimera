@@ -23,7 +23,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 5;
+        public const int GeneratorVersion = 6;
 
         /// <summary>Minimum planet radius (m) where non-mainland settlements and space stations appear (Planet size+).</summary>
         /// <remarks>Pre: none. Post: constant 960 m. Side effects: none.</remarks>
@@ -370,7 +370,9 @@ namespace Cosmimera.WorldGen
 
         // REQ: planet-world.md#道路與建築 (道路依坡度繞行; 數值暫定).
         private const int RelaxSteps = 32;
-        private const float RelaxProbeM = 1.5f;
+        // Lattice pitch of the per-vertex height spline; finer than the shortest terrain wavelength that matters for
+        // grade (top fBm octave ≈ 31 m at R = 320) and equal to the v5 central-difference probe.
+        private const float RelaxNodeM = 1.5f;
         private const float RelaxStepCapM = 1.5f;
         private const float RelaxRate = 70f;
         private const float GradeWeight = 1f;
@@ -381,11 +383,11 @@ namespace Cosmimera.WorldGen
         private const float MaxShiftShare = 0.18f;
         private const float MainPinM = 40f;
         private const float TrailPinM = 24f;
-        // Below this a road's per-step sampling (~3 µs a query) is cheaper than handing it to the thread pool.
+        // Below this a road's per-step sampling is cheaper than handing it to the thread pool.
         private const int ParallelMinVertices = 32;
 
         // Bends a road round hills instead of over them: lateral offsets x_i (m) along each vertex's own sideways axis
-        // minimise Σ grade² + bend·(Δ²x)² + anchor·x² + sea·depth², by gradient steps with numeric height derivatives.
+        // minimise Σ grade² + bend·(Δ²x)² + anchor·x² + sea·depth², by gradient steps on a sampled height spline.
         // A separate stream ('MEAN', road index) seeds a small meander first, so tree roads and settlements keep their
         // v4 draws.
         private static void FollowTerrain(float3[] points, RoadClass roadClass, float spanM, float radius,
@@ -427,21 +429,50 @@ namespace Cosmimera.WorldGen
                 x[i] = amp * (0.7f * math.sin(t * w1 * math.PI * 2f + p1) + 0.3f * math.sin(t * w2 * math.PI * 2f + p2)) * weight[i];
             }
 
-            // Ground sampling is ~95 % of layout time (three 6-octave height queries per vertex per step) and every
-            // vertex reads only the previous step's x, so it runs in parallel; each index writes only its own h/slope,
-            // so the result is bit-identical to a serial scan whatever the thread count.
+            // v6: each vertex samples the ground on a fixed lateral lattice (RelaxNodeM) and relaxes on its Catmull-Rom
+            // spline, so the 32 steps reuse the few nodes the offset actually passes (≈ 8–15 queries instead of 96)
+            // and the slope is the spline's exact derivative. The spline is C¹ in x, so the cost stays continuous and
+            // millimetre height changes still move vertices millimetres. Lattice nodes are filled lazily; each vertex
+            // owns its row, so the parallel sampling below writes disjoint memory and is thread-count independent.
+            int halfNodes = (int)math.ceil(maxShift / RelaxNodeM) + 3;
+            int rowNodes = 2 * halfNodes + 1;
+            var lattice = new float[n * rowNodes];
+            var filled = new bool[n * rowNodes];
+
+            float Node(int i, int k)
+            {
+                int at = i * rowNodes + k + halfNodes;
+                if (!filled[at])
+                {
+                    lattice[at] = ground(At(points[i], sideAxis[i], k * RelaxNodeM, radius));
+                    filled[at] = true;
+                }
+
+                return lattice[at];
+            }
+
             void SampleVertex(int i)
             {
-                h[i] = ground(At(points[i], sideAxis[i], x[i], radius));
                 if (weight[i] <= 0f)
                 {
+                    // Pinned vertices never move (x stays 0), so their height is the lattice origin itself.
+                    h[i] = Node(i, 0);
                     slope[i] = 0f;
                     return;
                 }
 
-                float up = ground(At(points[i], sideAxis[i], x[i] + RelaxProbeM, radius));
-                float down = ground(At(points[i], sideAxis[i], x[i] - RelaxProbeM, radius));
-                slope[i] = (up - down) / (2f * RelaxProbeM);
+                float t = x[i] / RelaxNodeM;
+                int k0 = (int)math.floor(t);
+                float f = t - k0;
+                float p0 = Node(i, k0 - 1);
+                float p1 = Node(i, k0);
+                float p2 = Node(i, k0 + 1);
+                float p3 = Node(i, k0 + 2);
+                float c1 = p2 - p0;
+                float c2 = 2f * p0 - 5f * p1 + 4f * p2 - p3;
+                float c3 = -p0 + 3f * p1 - 3f * p2 + p3;
+                h[i] = p1 + 0.5f * f * (c1 + f * (c2 + f * c3));
+                slope[i] = 0.5f * (c1 + f * (2f * c2 + f * 3f * c3)) / RelaxNodeM;
             }
 
             Action<int> sampleVertex = SampleVertex;
