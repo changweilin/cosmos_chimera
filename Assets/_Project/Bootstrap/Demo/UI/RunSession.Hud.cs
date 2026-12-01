@@ -81,6 +81,13 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _hudQuestHasBearing;
         private int _hudQuestBearingKind = int.MinValue;
         private int _hudQuestAngle = int.MinValue;
+        private string _hudNavQuestId;
+        private bool _hudNavIsMain;
+        private bool _hudNavArrived;
+        private string _hudNavCrossNote;
+        private string _hudNavObjective;
+        private string _hudNavTitle;
+        private int _hudQuestArrowSector = int.MinValue;
 
         private int _hudPromptCaptureId = int.MinValue;
         private int _hudPromptCaptureTenths = int.MinValue;
@@ -159,6 +166,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             RefreshCachedWeatherStrings();
             bool beginner = _setup.IsBeginnerQuest && _bqTracker != null;
+            bool overworldNav = !beginner && (_setup.IsLobbyPlanet || IsOverworldCradle);
             BeginnerQuestStage bqStage = beginner ? _bqTracker.Stage : BeginnerQuestStage.PlanetGen;
             BeginnerFieldStep bqStep = beginner ? _bqTracker.FieldStep : BeginnerFieldStep.AdventureControls;
             int stepIndex = _quest.StepIndex;
@@ -171,9 +179,41 @@ namespace Cosmimera.Bootstrap.Demo
             bool hasBearing = false;
             int bearingKind = 0;
             int angleRounded = 0;
+            int arrowSector = 0;
             float angleRaw = 0f;
 
-            if (beginner && bqStage == BeginnerQuestStage.FriendFieldTutorial &&
+            QuestHintDetail navDetail = default;
+            string navCrossNote = string.Empty;
+            bool navArrived = false;
+            string navQuestId = string.Empty;
+            bool navIsMain = false;
+            string navTitle = string.Empty;
+            string navObjective = string.Empty;
+
+            if (overworldNav)
+            {
+                ResolveActiveNavigation(out navDetail, out bool navHasTarget, out float3 navTargetDir, out navCrossNote);
+                navQuestId = navDetail.QuestId ?? string.Empty;
+                navIsMain = navDetail.Kind == QuestCategoryKind.MainStory;
+                navTitle = navDetail.Title ?? string.Empty;
+                navObjective = navDetail.CurrentObjective ?? string.Empty;
+                if (navHasTarget)
+                {
+                    hasTarget = true;
+                    float3 here = _rig.Config.ToDirection(PlayerPosition());
+                    float meters = math.acos(math.clamp(math.dot(here, navTargetDir), -1f, 1f)) * _rig.Config.Radius;
+                    metersRounded = (int)Math.Round(meters, MidpointRounding.AwayFromZero);
+                    navArrived = metersRounded <= 25;
+                    hasBearing = !navArrived && DemoNavigation.TryBearing(here, navTargetDir, _rig.CameraRig.Heading, out angleRaw);
+                    if (hasBearing)
+                    {
+                        bearingKind = math.abs(angleRaw) < 10f ? 1 : (angleRaw < 0f ? 2 : 3);
+                        angleRounded = bearingKind >= 2 ? (int)Math.Round(math.abs(angleRaw), MidpointRounding.AwayFromZero) : 0;
+                        arrowSector = (int)Math.Round(angleRaw / 45f, MidpointRounding.AwayFromZero);
+                    }
+                }
+            }
+            else if (beginner && bqStage == BeginnerQuestStage.FriendFieldTutorial &&
                 bqStep == BeginnerFieldStep.ReachBossLair && _bqBossDef != null)
             {
                 hasTarget = true;
@@ -185,6 +225,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     bearingKind = math.abs(angleRaw) < 10f ? 1 : (angleRaw < 0f ? 2 : 3);
                     angleRounded = bearingKind >= 2 ? (int)Math.Round(math.abs(angleRaw), MidpointRounding.AwayFromZero) : 0;
+                    arrowSector = (int)Math.Round(angleRaw / 45f, MidpointRounding.AwayFromZero);
                 }
             }
             else if (!beginner && !complete && TryQuestTarget(_quest.Current, out float3 target))
@@ -198,6 +239,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     bearingKind = math.abs(angleRaw) < 10f ? 1 : (angleRaw < 0f ? 2 : 3);
                     angleRounded = bearingKind >= 2 ? (int)Math.Round(math.abs(angleRaw), MidpointRounding.AwayFromZero) : 0;
+                    arrowSector = (int)Math.Round(angleRaw / 45f, MidpointRounding.AwayFromZero);
                 }
             }
 
@@ -215,7 +257,14 @@ namespace Cosmimera.Bootstrap.Demo
                 _hudQuestMeters == metersRounded &&
                 _hudQuestHasBearing == hasBearing &&
                 _hudQuestBearingKind == bearingKind &&
-                _hudQuestAngle == angleRounded)
+                _hudQuestAngle == angleRounded &&
+                _hudQuestArrowSector == arrowSector &&
+                string.Equals(_hudNavQuestId, navQuestId, StringComparison.Ordinal) &&
+                _hudNavIsMain == navIsMain &&
+                _hudNavArrived == navArrived &&
+                string.Equals(_hudNavCrossNote, navCrossNote, StringComparison.Ordinal) &&
+                string.Equals(_hudNavObjective, navObjective, StringComparison.Ordinal) &&
+                string.Equals(_hudNavTitle, navTitle, StringComparison.Ordinal))
             {
                 return;
             }
@@ -235,38 +284,89 @@ namespace Cosmimera.Bootstrap.Demo
             _hudQuestHasBearing = hasBearing;
             _hudQuestBearingKind = bearingKind;
             _hudQuestAngle = angleRounded;
+            _hudQuestArrowSector = arrowSector;
+            _hudNavQuestId = navQuestId;
+            _hudNavIsMain = navIsMain;
+            _hudNavArrived = navArrived;
+            _hudNavCrossNote = navCrossNote;
+            _hudNavObjective = navObjective;
+            _hudNavTitle = navTitle;
 
-            string tag = beginner
-                ? _copy.Ui("ui.beginner_quest.planet_tag").Trim('【', '】', '[', ']')
-                : _copy.Ui("ui.hud.quest_tracker");
-            string title = _copy.ChainTitle(_plan.ChainId);
+            string tag;
+            string title;
             string objective;
-            if (beginner)
+            string compass = string.Empty;
+
+            if (overworldNav)
             {
-                objective = _bqTracker.CurrentInstruction(_setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
-            }
-            else if (!complete)
-            {
-                RunQuestStep s = _quest.Current;
-                objective = _copy.Step(StepType(s.Kind), (int)(_plan.Seed % 3))
-                    .Replace("{count}", (s.Count - progress).ToString())
-                    .Replace("{element}", _copy.Element(s.Element.ToString()))
-                    .Replace("{poi}", _copy.Theme(_plan.Regions[s.Region].ThemeId))
-                    .Replace("{boss}", _copy.Name(_plan.Spawns[_plan.Quest[_plan.Quest.Count - 1].TargetSpawn].CreatureId));
+                tag = navIsMain ? _copy.Ui("ui.hud.quest_main_tag") : _copy.Ui("ui.hud.quest_side_tag");
+                title = navTitle;
+                objective = string.IsNullOrEmpty(navCrossNote)
+                    ? navObjective
+                    : $"{navObjective}\n{navCrossNote}";
+
+                if (hasTarget)
+                {
+                    if (navArrived)
+                    {
+                        compass = "★ " + _copy.Ui("ui.quests.arrived");
+                    }
+                    else
+                    {
+                        string distStr = DemoNavigation.FormatDistance(metersRounded);
+                        if (hasBearing)
+                        {
+                            string arrow = DemoNavigation.CompassArrow(angleRaw);
+                            string bearing = bearingKind == 1 ? _copy.Ui("ui.hud.bearing_ahead")
+                                : _copy.Ui(bearingKind == 2 ? "ui.hud.bearing_left" : "ui.hud.bearing_right")
+                                    .Replace("{angle}", angleRounded.ToString());
+                            compass = $"{arrow} {bearing} · {distStr}";
+                        }
+                        else
+                        {
+                            compass = $"{_copy.Ui("ui.hud.bearing_unavailable")} · {distStr}";
+                        }
+                    }
+                }
+                else if (!string.IsNullOrEmpty(navCrossNote))
+                {
+                    compass = "跨天體目標";
+                }
             }
             else
             {
-                objective = _copy.Ui("ui.hud.quest_complete").Replace("{capture}", BindingLabel(_captureAction));
-            }
+                tag = beginner
+                    ? _copy.Ui("ui.beginner_quest.planet_tag").Trim('【', '】', '[', ']')
+                    : _copy.Ui("ui.hud.quest_tracker");
+                title = _copy.ChainTitle(_plan.ChainId);
+                if (beginner)
+                {
+                    objective = _bqTracker.CurrentInstruction(_setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
+                }
+                else if (!complete)
+                {
+                    RunQuestStep s = _quest.Current;
+                    objective = _copy.Step(StepType(s.Kind), (int)(_plan.Seed % 3))
+                        .Replace("{count}", (s.Count - progress).ToString())
+                        .Replace("{element}", _copy.Element(s.Element.ToString()))
+                        .Replace("{poi}", _copy.Theme(_plan.Regions[s.Region].ThemeId))
+                        .Replace("{boss}", _copy.Name(_plan.Spawns[_plan.Quest[_plan.Quest.Count - 1].TargetSpawn].CreatureId));
+                }
+                else
+                {
+                    objective = _copy.Ui("ui.hud.quest_complete").Replace("{capture}", BindingLabel(_captureAction));
+                }
 
-            string compass = string.Empty;
-            if (hasTarget)
-            {
-                string bearing = !hasBearing ? _copy.Ui("ui.hud.bearing_unavailable")
-                    : bearingKind == 1 ? _copy.Ui("ui.hud.bearing_ahead")
-                    : _copy.Ui(bearingKind == 2 ? "ui.hud.bearing_left" : "ui.hud.bearing_right")
-                        .Replace("{angle}", angleRounded.ToString());
-                compass = $"{bearing} · {metersRounded} m";
+                if (hasTarget)
+                {
+                    string distStr = DemoNavigation.FormatDistance(metersRounded);
+                    string arrow = hasBearing ? DemoNavigation.CompassArrow(angleRaw) + " " : string.Empty;
+                    string bearing = !hasBearing ? _copy.Ui("ui.hud.bearing_unavailable")
+                        : bearingKind == 1 ? _copy.Ui("ui.hud.bearing_ahead")
+                        : _copy.Ui(bearingKind == 2 ? "ui.hud.bearing_left" : "ui.hud.bearing_right")
+                            .Replace("{angle}", angleRounded.ToString());
+                    compass = $"{arrow}{bearing} · {distStr}";
+                }
             }
 
             string meta = string.Empty;
@@ -284,7 +384,7 @@ namespace Cosmimera.Bootstrap.Demo
                 meta = string.IsNullOrEmpty(meta) ? _hudWeatherMoveCached : meta + " · " + _hudWeatherMoveCached;
             }
 
-            _hud.SetQuest(tag, title, objective, compass, meta, beginner || _setup.IsLobbyPlanet);
+            _hud.SetQuest(tag, title, objective, compass, meta, beginner || (overworldNav && navIsMain));
         }
 
         private void SyncBossHud()

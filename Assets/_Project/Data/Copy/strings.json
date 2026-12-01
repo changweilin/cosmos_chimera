@@ -4283,5 +4283,55 @@
     "zh-TW": "這塊田這場已經收成過了。",
     "en": "This field has already been harvested this run.",
     "ja": "この畑は今回すでに収穫済みです。"
+  },
+  "ui.journal.tab.Quests": {
+    "zh-TW": "任務清單",
+    "en": "Quests",
+    "ja": "クエスト"
+  },
+  "ui.quests.main_tab": {
+    "zh-TW": "主線劇情",
+    "en": "Main Story",
+    "ja": "メインストーリー"
+  },
+  "ui.quests.side_tab": {
+    "zh-TW": "支線任務",
+    "en": "Side Quests",
+    "ja": "サブクエスト"
+  },
+  "ui.quests.track_btn": {
+    "zh-TW": "設為導航",
+    "en": "Track",
+    "ja": "ナビ設定"
+  },
+  "ui.quests.tracking": {
+    "zh-TW": "★ 導航中",
+    "en": "★ Tracking",
+    "ja": "★ ナビ中"
+  },
+  "ui.quests.auto_track": {
+    "zh-TW": "恢復自動主線導航",
+    "en": "Auto-track Main Story",
+    "ja": "メイン自動ナビに戻す"
+  },
+  "ui.quests.hints_heading": {
+    "zh-TW": "任務提示與線索",
+    "en": "Quest Hints",
+    "ja": "ヒント・手がかり"
+  },
+  "ui.quests.arrived": {
+    "zh-TW": "已抵達目標附近",
+    "en": "Near destination",
+    "ja": "目的地付近に到達"
+  },
+  "ui.hud.quest_main_tag": {
+    "zh-TW": "主線導航",
+    "en": "Main Story",
+    "ja": "メインナビ"
+  },
+  "ui.hud.quest_side_tag": {
+    "zh-TW": "支線導航",
+    "en": "Side Quest",
+    "ja": "サブナビ"
   }
 }

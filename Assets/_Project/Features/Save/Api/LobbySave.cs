@@ -87,13 +87,16 @@ namespace Cosmimera.Save
     /// formats 1–22 load with empty/false defaults.
     /// Version 24 (creatures.md#個體詞綴): creature entries add optional <c>affix</c> (1 slot: category/tier/floor_element/effects),
     /// and egg entries add <c>affix_tier</c> (1..3); formats 1–23 load creatures with Affix null and eggs with AffixTier 1.
+    /// Version 25 (ui.md, field-utility-side-quests.md): adds <c>tracked_quest_id</c> (pinned navigation target, or empty
+    /// for automatic main-story tracking) and <c>completed_side_quests</c> (completed field-utility side quest ids);
+    /// formats 1–24 load with empty defaults.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 24;
+        public const int FormatVersion = 25;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -241,6 +244,7 @@ namespace Cosmimera.Save
         private readonly HashSet<string> _completedStoryEvents = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> _capturedMythics = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<RoamingMythicSaveEntry> _roamingMythics = new List<RoamingMythicSaveEntry>();
+        private readonly HashSet<string> _completedSideQuests = new HashSet<string>(StringComparer.Ordinal);
 
         /// <summary>True when signature recipe <paramref name="recipeId"/> has been cooked in some run.</summary>
         /// <remarks>REQ: docs/design/cuisine.md#6. Pre: recipeId non-empty. Post: discovery state. Side effects: none.</remarks>
@@ -441,6 +445,10 @@ namespace Cosmimera.Save
         /// <remarks>REQ: docs/design/lobby-meta.md#神獸劇情. Pre: none. Post: empty, "thunder", or "shadow". Side effects: none.</remarks>
         public string FirstLoopPolarMythic { get; private set; } = string.Empty;
 
+        /// <summary>Pinned quest id for navigation, or empty string for automatic main-story tracking.</summary>
+        /// <remarks>REQ: docs/design/ui.md. Pre: none. Post: non-null string. Side effects: none.</remarks>
+        public string TrackedQuestId { get; private set; } = string.Empty;
+
         /// <summary>True once New Game+ (二周目) is unlocked after completing the first loop.</summary>
         /// <remarks>REQ: docs/design/lobby-meta.md#進度保存. Pre: none. Post: boolean state. Side effects: none.</remarks>
         public bool NgPlusUnlocked { get; private set; }
@@ -617,6 +625,53 @@ namespace Cosmimera.Save
             }
 
             var list = new List<string>(_completedStoryEvents);
+            list.Sort(StringComparer.Ordinal);
+            return list;
+        }
+
+        /// <summary>Sets the pinned navigation quest id, or clears it back to automatic main-story tracking when null or empty.</summary>
+        /// <remarks>
+        /// Pre: questId is null/empty or a valid snake_case id (<see cref="CraftInventory.ValidId"/>).
+        /// Post: TrackedQuestId == (questId ?? string.Empty).
+        /// Side effects: mutates this save.
+        /// </remarks>
+        public void SetTrackedQuest(string questId)
+        {
+            Contract.Requires(string.IsNullOrEmpty(questId) || CraftInventory.ValidId(questId),
+                "questId must be empty or a valid snake_case id");
+            TrackedQuestId = questId ?? string.Empty;
+        }
+
+        /// <summary>True when side quest <paramref name="questId"/> has been completed.</summary>
+        /// <remarks>Pre: questId valid snake_case id. Post: boolean state. Side effects: none.</remarks>
+        public bool HasCompletedSideQuest(string questId)
+        {
+            Contract.Requires(CraftInventory.ValidId(questId), "questId must be valid snake_case id");
+            return _completedSideQuests.Contains(questId);
+        }
+
+        /// <summary>Records completion of side quest <paramref name="questId"/>.</summary>
+        /// <remarks>
+        /// Pre: questId valid snake_case id.
+        /// Post: HasCompletedSideQuest(questId) == true; returns true iff newly recorded.
+        /// Side effects: mutates this save.
+        /// </remarks>
+        public bool RecordSideQuestCompleted(string questId)
+        {
+            Contract.Requires(CraftInventory.ValidId(questId), "questId must be valid snake_case id");
+            return _completedSideQuests.Add(questId);
+        }
+
+        /// <summary>Sorted snapshot of completed side quest ids.</summary>
+        /// <remarks>Pre: none. Post: sorted ordinal list. Side effects: allocates.</remarks>
+        public IReadOnlyList<string> CompletedSideQuestsSnapshot()
+        {
+            if (_completedSideQuests.Count == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var list = new List<string>(_completedSideQuests);
             list.Sort(StringComparer.Ordinal);
             return list;
         }
@@ -1064,6 +1119,7 @@ namespace Cosmimera.Save
                 WeaponQuestDone = WeaponQuestDone, ArmorQuestDone = ArmorQuestDone,
                 CradleFriendDuelDone = CradleFriendDuelDone,
                 FirstLoopPolarMythic = FirstLoopPolarMythic,
+                TrackedQuestId = TrackedQuestId,
                 ActiveCheckpoint = ActiveCheckpoint?.Clone(),
                 Gold = Gold,
                 CosmeticCharacterId = CosmeticCharacterId,
@@ -1107,6 +1163,10 @@ namespace Cosmimera.Save
                 c._capturedMythics.Add(m);
             }
             c._roamingMythics.AddRange(_roamingMythics);
+            foreach (string sq in _completedSideQuests)
+            {
+                c._completedSideQuests.Add(sq);
+            }
             Array.Copy(_presets, c._presets, MaxPresets); // LoadoutPreset is immutable
 
             return c;
@@ -1346,6 +1406,7 @@ namespace Cosmimera.Save
                 armor_quest_done = ArmorQuestDone,
                 cradle_friend_duel_done = CradleFriendDuelDone,
                 first_loop_polar_mythic = FirstLoopPolarMythic ?? string.Empty,
+                tracked_quest_id = TrackedQuestId ?? string.Empty,
                 has_checkpoint = ActiveCheckpoint != null,
                 active_checkpoint = ActiveCheckpoint != null ? ToCheckpointDto(ActiveCheckpoint) : null,
                 gold = Gold,
@@ -1409,6 +1470,13 @@ namespace Cosmimera.Save
                     hp_permille = r.HpPermille,
                     status_ailment_id = r.StatusAilmentId ?? string.Empty,
                 };
+            }
+
+            IReadOnlyList<string> completedSideQuests = CompletedSideQuestsSnapshot();
+            dto.completed_side_quests = new string[completedSideQuests.Count];
+            for (int i = 0; i < completedSideQuests.Count; i++)
+            {
+                dto.completed_side_quests[i] = completedSideQuests[i];
             }
             var presetDtos = new List<PresetDto>();
             for (int slot = 0; slot < MaxPresets; slot++)
@@ -1904,6 +1972,20 @@ namespace Cosmimera.Save
                 }
             }
 
+            if (dto.version >= 25)
+            {
+                string tracked = dto.tracked_quest_id ?? string.Empty;
+                Check(tracked.Length == 0 || CraftInventory.ValidId(tracked), "invalid tracked_quest_id");
+                save.TrackedQuestId = tracked;
+
+                var seenSideQuests = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string sq in dto.completed_side_quests ?? Array.Empty<string>())
+                {
+                    Check(CraftInventory.ValidId(sq) && seenSideQuests.Add(sq), "invalid completed side quest id");
+                    save._completedSideQuests.Add(sq);
+                }
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -2137,6 +2219,8 @@ namespace Cosmimera.Save
             public string[] completed_story_events;
             public string[] captured_mythics;
             public RoamingMythicDto[] roaming_mythics;
+            public string tracked_quest_id;
+            public string[] completed_side_quests;
         }
 
         [Serializable] private sealed class RoamingMythicDto

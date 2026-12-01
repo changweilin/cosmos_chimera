@@ -618,7 +618,10 @@ namespace Cosmimera.Bootstrap.Demo
         private void BuildQuestGuideOverlay(string title, int settlementIndex)
         {
             StoryProgressSnapshot snapshot = BuildStorySnapshot();
-            _serviceOverlay.Show(title, $"主世界主線進度 · 已完成地形試煉：{snapshot.CompletedTrialsCount} / 10");
+            string sub = string.IsNullOrEmpty(_npcFeedback)
+                ? $"主世界主線進度 · 地形試煉：{snapshot.CompletedTrialsCount} / 10 · 支線完成：{snapshot.CompletedSideQuestsCount} / {SideQuestCatalog.All.Count}"
+                : _npcFeedback;
+            _serviceOverlay.Show(title, sub);
 
             if (settlementIndex == 7 || settlementIndex == 8)
             {
@@ -668,14 +671,44 @@ namespace Cosmimera.Bootstrap.Demo
                 _serviceOverlay.AddCard("漫遊神獸追尋（金銀制）", sb.ToString());
             }
 
-            List<StoryTrackStatus> tracks = MainStoryRules.BuildStoryTracks(snapshot);
-            for (int i = 0; i < tracks.Count; i++)
+            _serviceOverlay.AddCard(
+                $"生活技支線任務總覽（{snapshot.CompletedSideQuestsCount} / {SideQuestCatalog.All.Count}）",
+                "可於冒險手冊「任務清單」查看 60 項支線任務提示、委託角色與設為球面導航目標。",
+                "開啟任務清單與支線總覽",
+                () =>
+                {
+                    CloseServiceOverlay();
+                    OpenJournal(AdventurePanel.Page.Quests);
+                });
+
+            PlanetSize maxUnlocked = ResolveUnlockedPlanetSize(_setup.Services?.Save);
+            QuestHintDetail activeTrack = QuestNavigationRules.ResolveTrackedQuest(
+                snapshot, maxUnlocked, StoryFriendDisplayName(), StoryRivalDisplayName());
+            List<QuestHintDetail> mainDetails = QuestNavigationRules.BuildMainQuestDetails(
+                snapshot, StoryFriendDisplayName(), StoryRivalDisplayName());
+            for (int i = 0; i < mainDetails.Count; i++)
             {
-                StoryTrackStatus t = tracks[i];
-                string badge = t.Completed ? "[已完成]" : (t.Unlocked ? "[進行中]" : "[未解鎖]");
-                _serviceOverlay.AddCard(
-                    $"{badge} {ResolveStoryText(t.TitleKey, t.PlaceholderTitle)}",
-                    ResolveStoryText(t.SummaryKey, t.PlaceholderSummary));
+                QuestHintDetail q = mainDetails[i];
+                bool isTracked = string.Equals(activeTrack.QuestId, q.QuestId, StringComparison.Ordinal);
+                string badge = isTracked ? "[導航中]" : (q.Completed ? "[已完成]" : (q.Unlocked ? "[進行中]" : "[未解鎖]"));
+                string hintLine = q.Hints.Count > 0 ? $"\n提示：{q.Hints[0]}" : string.Empty;
+                string body = $"目標：{q.CurrentObjective}\n地點：{q.TargetLabel}{hintLine}";
+                string questId = q.QuestId;
+                _serviceOverlay.AddActionCard(
+                    $"{badge} {q.Title}",
+                    body,
+                    (isTracked ? "★ 導航中" : "設為導航目標", () =>
+                    {
+                        if (SetTrackedQuestFromUi(questId, out string err))
+                        {
+                            _npcFeedback = $"已將導航目標設為：{q.Title}";
+                        }
+                        else if (!string.IsNullOrEmpty(err))
+                        {
+                            _npcFeedback = err;
+                        }
+                        BuildQuestGuideOverlay(title, settlementIndex);
+                    }, !isTracked, true));
             }
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }

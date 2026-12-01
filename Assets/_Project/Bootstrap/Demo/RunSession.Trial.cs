@@ -1373,6 +1373,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     _outcome.CompletedTrials.Add(v.BadgeTerrainId);
                     _trial.BadgeHeld = true;
+                    InvalidateNavigationCache();
                 }
 
                 Toast(TrialLine(v.FirstWin ? "ui.trial.victory_first" : "ui.trial.victory"));

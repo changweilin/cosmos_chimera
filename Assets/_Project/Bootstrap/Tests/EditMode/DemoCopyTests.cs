@@ -159,5 +159,25 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(copy.Ui(key), Is.Not.Empty, key);
             }
         }
+
+        [TestCase("zh-TW")]
+        [TestCase("en")]
+        [TestCase("ja")]
+        public void Shipped_quests_and_navigation_copy_resolves(string language)
+        {
+            string strings = File.ReadAllText(Path.Combine(Application.dataPath, "_Project", "Data", "Copy", "strings.json"));
+            var copy = new DemoCopy(language, strings, "{\"entries\":[]}", "[]", "[]", "{\"steps\":[],\"chains\":[]}", "[]");
+            foreach (string key in new[]
+                     {
+                         "ui.journal.tab.Quests", "ui.quests.main_tab", "ui.quests.side_tab",
+                         "ui.quests.track_btn", "ui.quests.tracking", "ui.quests.auto_track",
+                         "ui.quests.hints_heading", "ui.quests.arrived",
+                         "ui.hud.quest_main_tag", "ui.hud.quest_side_tag",
+                     })
+            {
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+        }
     }
 }

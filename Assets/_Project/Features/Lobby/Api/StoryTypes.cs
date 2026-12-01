@@ -259,6 +259,8 @@ namespace Cosmimera.Lobby
         private readonly HashSet<int> _defeatedGatekeepers;
         private readonly HashSet<string> _completedEvents;
         private readonly HashSet<string> _capturedMythics;
+        private readonly HashSet<string> _completedTrials;
+        private readonly HashSet<string> _completedSideQuests;
 
         /// <summary>True once the Cradle Moon beginner quest is completed.</summary>
         /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
@@ -304,6 +306,14 @@ namespace Cosmimera.Lobby
         /// <remarks>Pre: none. Post: non-null read-only list. Side effects: none.</remarks>
         public IReadOnlyList<RoamingMythicState> RoamingMythics { get; }
 
+        /// <summary>Pinned quest id for navigation, or empty string for automatic main-story tracking.</summary>
+        /// <remarks>Pre: none. Post: non-null string. Side effects: none.</remarks>
+        public string TrackedQuestId { get; }
+
+        /// <summary>Total count of completed side quests.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int CompletedSideQuestsCount => _completedSideQuests.Count;
+
         /// <summary>Constructs an immutable story progress snapshot.</summary>
         /// <remarks>
         /// Pre: completedTrialsCount &gt;= 0; firstLoopPolarMythic is null, Thunder, or Shadow.
@@ -323,7 +333,10 @@ namespace Cosmimera.Lobby
             IEnumerable<int> defeatedGatekeepers = null,
             IEnumerable<string> completedEvents = null,
             IEnumerable<string> capturedMythics = null,
-            IReadOnlyList<RoamingMythicState> roamingMythics = null)
+            IReadOnlyList<RoamingMythicState> roamingMythics = null,
+            IEnumerable<string> completedTrials = null,
+            IEnumerable<string> completedSideQuests = null,
+            string trackedQuestId = null)
         {
             Contract.Requires(completedTrialsCount >= 0, "completedTrialsCount must be >= 0");
             Contract.Requires(!firstLoopPolarMythic.HasValue ||
@@ -339,8 +352,6 @@ namespace Cosmimera.Lobby
             ArmorQuestDone = armorQuestDone;
             RivalQuestDone = rivalQuestDone;
             NgPlusUnlocked = ngPlusUnlocked;
-            CompletedTrialsCount = completedTrialsCount;
-            FirstLoopPolarMythic = firstLoopPolarMythic;
 
             _defeatedGatekeepers = defeatedGatekeepers != null
                 ? new HashSet<int>(defeatedGatekeepers)
@@ -351,7 +362,16 @@ namespace Cosmimera.Lobby
             _capturedMythics = capturedMythics != null
                 ? new HashSet<string>(capturedMythics, StringComparer.Ordinal)
                 : new HashSet<string>(StringComparer.Ordinal);
+            _completedTrials = completedTrials != null
+                ? new HashSet<string>(completedTrials, StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            _completedSideQuests = completedSideQuests != null
+                ? new HashSet<string>(completedSideQuests, StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            CompletedTrialsCount = Math.Max(completedTrialsCount, _completedTrials.Count);
+            FirstLoopPolarMythic = firstLoopPolarMythic;
             RoamingMythics = roamingMythics ?? Array.Empty<RoamingMythicState>();
+            TrackedQuestId = trackedQuestId ?? string.Empty;
         }
 
         /// <summary>True when companion gatekeeper at <paramref name="settlementIndex"/> (1..8) was defeated.</summary>
@@ -376,6 +396,22 @@ namespace Cosmimera.Lobby
         {
             Contract.Requires(Enum.IsDefined(typeof(MythicBeastId), beast), "beast must be defined");
             return _capturedMythics.Contains(MythicBeastIds.ToId(beast));
+        }
+
+        /// <summary>True when terrain trial <paramref name="terrainId"/> badge has been earned.</summary>
+        /// <remarks>Pre: terrainId non-empty. Post: boolean. Side effects: none.</remarks>
+        public bool HasTrialBadge(string terrainId)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(terrainId), "terrainId must be non-empty");
+            return _completedTrials.Contains(terrainId);
+        }
+
+        /// <summary>True when side quest <paramref name="questId"/> has been completed.</summary>
+        /// <remarks>Pre: questId non-empty. Post: boolean. Side effects: none.</remarks>
+        public bool HasCompletedSideQuest(string questId)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(questId), "questId must be non-empty");
+            return _completedSideQuests.Contains(questId);
         }
     }
 

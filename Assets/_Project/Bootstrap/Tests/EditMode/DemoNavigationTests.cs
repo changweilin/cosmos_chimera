@@ -42,5 +42,30 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(DemoNavigation.TryBearing(up, forward, up, out _), Is.False);
             Assert.That(DemoNavigation.TryBearing(float3.zero, forward, forward, out _), Is.False);
         }
+
+        [TestCase(0f, "↑")]
+        [TestCase(45f, "↗")]
+        [TestCase(90f, "→")]
+        [TestCase(135f, "↘")]
+        [TestCase(180f, "↓")]
+        [TestCase(-45f, "↖")]
+        [TestCase(-90f, "←")]
+        [TestCase(-135f, "↙")]
+        [TestCase(-180f, "↓")]
+        public void Compass_arrow_maps_bearing_to_eight_directions(float angle, string expected)
+        {
+            Assert.That(DemoNavigation.CompassArrow(angle), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Compass_arrow_and_distance_handle_edge_values()
+        {
+            Assert.That(DemoNavigation.CompassArrow(float.NaN), Is.EqualTo("•"));
+            Assert.That(DemoNavigation.FormatDistance(-5), Is.EqualTo("0 m"));
+            Assert.That(DemoNavigation.FormatDistance(0), Is.EqualTo("0 m"));
+            Assert.That(DemoNavigation.FormatDistance(999), Is.EqualTo("999 m"));
+            Assert.That(DemoNavigation.FormatDistance(1000), Is.EqualTo("1.0 km"));
+            Assert.That(DemoNavigation.FormatDistance(1250), Is.EqualTo("1.3 km"));
+        }
     }
 }

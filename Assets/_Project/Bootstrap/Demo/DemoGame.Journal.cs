@@ -14,6 +14,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private AdventurePanel _journal;
         private CodexPanel _codex;
+        private QuestJournalView _questJournal;
         private int _partnerMain;
 
         /// <summary>Persists the first successful conversation with a named encyclopedia character.</summary>
@@ -110,6 +111,9 @@ namespace Cosmimera.Bootstrap.Demo
                     DrawPartnersInMenu(ui, allowEdit: true, onPartyChanged: null);
                     break;
                 case AdventurePanel.Page.Codex: _codex.Draw(ui); break;
+                case AdventurePanel.Page.Quests:
+                    DrawQuestsInMenu(ui);
+                    break;
                 case AdventurePanel.Page.Items:
                     ui.Heading(_copy.Ui("ui.journal.tab.Items"));
                     DrawMaterialsInMenu(ui);
@@ -153,6 +157,79 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             ui.Label("· " + string.Join("  ", parts));
+        }
+
+        private void DrawQuestsInMenu(AdventurePanel ui)
+        {
+            _questJournal ??= new QuestJournalView();
+            var completedTrials = _save.CompletedTrialsSnapshot();
+            MythicBeastId? firstPolar = null;
+            if (MythicBeastIds.TryParse(_save.FirstLoopPolarMythic, out MythicBeastId parsedPolar) &&
+                (parsedPolar == MythicBeastId.Thunder || parsedPolar == MythicBeastId.Shadow))
+            {
+                firstPolar = parsedPolar;
+            }
+
+            IReadOnlyList<LobbySave.RoamingMythicSaveEntry> savedRoamers = _save.RoamingMythicsSnapshot();
+            var roamers = new List<RoamingMythicState>(savedRoamers.Count);
+            for (int i = 0; i < savedRoamers.Count; i++)
+            {
+                LobbySave.RoamingMythicSaveEntry r = savedRoamers[i];
+                if (MythicBeastIds.TryParse(r.Id, out MythicBeastId beast) &&
+                    MythicBeastIds.TryParsePlanet(r.PlanetId, out StoryPlanetId planet))
+                {
+                    roamers.Add(new RoamingMythicState(beast, planet, r.RegionIndex, r.HpPermille, r.StatusAilmentId));
+                }
+            }
+
+            var snapshot = new StoryProgressSnapshot(
+                _save.TutorialDone,
+                _save.FoodQuestDone,
+                _save.MigratoryReturnDone,
+                _save.CradleFriendDuelDone,
+                _save.WeaponQuestDone,
+                _save.ArmorQuestDone,
+                _save.RivalQuestDone,
+                _save.NgPlusUnlocked,
+                completedTrials.Count,
+                firstPolar,
+                _save.DefeatedGatekeepersSnapshot(),
+                _save.CompletedStoryEventsSnapshot(),
+                _save.CapturedMythicsSnapshot(),
+                roamers,
+                completedTrials,
+                _save.CompletedSideQuestsSnapshot(),
+                _save.TrackedQuestId);
+
+            PlanetSize byTrials = StarSelectRules.MaxUnlockedSize(_save.TutorialDone, completedTrials.Count);
+            PlanetSize byStory = StarSelectRules.MaxUnlockedSize(
+                _save.TutorialDone, _save.FoodQuestDone, completedTrials.Count, _save.MigratoryReturnDone, _save.RivalQuestDone);
+            PlanetSize maxUnlocked = (int)byStory > (int)byTrials ? byStory : byTrials;
+
+            string friendName = string.IsNullOrEmpty(_save.FriendId) ? "好友" : BeginnerQuestRules.CharacterDisplayName(_save.FriendId);
+            string rivalName = string.IsNullOrEmpty(_save.RivalId) ? "宿敵" : BeginnerQuestRules.CharacterDisplayName(_save.RivalId);
+
+            _questJournal.Draw(
+                ui,
+                _copy,
+                snapshot,
+                maxUnlocked,
+                friendName,
+                rivalName,
+                string.Empty,
+                questId =>
+                {
+                    LobbySave candidate = _save.Clone();
+                    candidate.SetTrackedQuest(questId);
+                    if (CommitLobby(candidate))
+                    {
+                        ui.Message = string.IsNullOrEmpty(questId) ? "已恢復自動主線導航" : "已更新導航目標！";
+                    }
+                    else
+                    {
+                        ui.Message = _copy.Ui("ui.results.save_failed");
+                    }
+                });
         }
 
         private void DrawSystemMenuPage(AdventurePanel ui)

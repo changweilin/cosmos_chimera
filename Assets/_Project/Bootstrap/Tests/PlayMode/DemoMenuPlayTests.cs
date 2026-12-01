@@ -171,6 +171,11 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(run.OpenStarRiftForTests(0), Is.True);
                 Assert.That(run.ServiceOverlayOpenForTests, Is.True);
 
+                // Verify quest tracking on Mother Planet
+                Assert.That(run.ActiveNavigationQuestIdForTests, Is.EqualTo("story_food_line"));
+                Assert.That(run.TryGetActiveNavigationTargetForTests(out float3 navFoodDir), Is.True);
+                Assert.That(math.length(navFoodDir), Is.EqualTo(1f).Within(0.01f));
+
                 run.AbandonForTests();
                 yield return null;
             }
@@ -279,6 +284,13 @@ namespace Cosmimera.Bootstrap.Tests
                 }
                 run.StepCombatForTests();
                 Assert.That(run.DiscoveredSettlementsForTests, Contains.Item(1), "defeating gatekeeper #2 must unlock settlement #2");
+
+                // Verify side-quest navigation pinning and target resolution with tutorial completed
+                Assert.That(run.SetTrackedQuestForTests("side_mount"), Is.True);
+                Assert.That(run.ActiveNavigationQuestIdForTests, Is.EqualTo("side_mount"));
+                Assert.That(game.LiveSave.TrackedQuestId, Is.EqualTo("side_mount"));
+                Assert.That(run.TryGetActiveNavigationTargetForTests(out float3 navSideDir), Is.True);
+                Assert.That(math.length(navSideDir), Is.EqualTo(1f).Within(0.01f));
 
                 run.enabled = true;
                 run.AbandonForTests();

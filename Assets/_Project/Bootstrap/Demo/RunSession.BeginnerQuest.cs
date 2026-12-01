@@ -805,6 +805,7 @@ namespace Cosmimera.Bootstrap.Demo
                     candidate.RecordGatekeeperDefeated(settlementIndex);
                     candidate.RecordStoryEvent($"settlement_{settlementIndex + 1}_gatekeeper");
                     _setup.Services.CommitSave(candidate, out _);
+                    InvalidateNavigationCache();
                 }
 
                 for (int i = 0; i < _lobbyGatekeepers.Count; i++)

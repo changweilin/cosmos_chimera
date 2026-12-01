@@ -109,5 +109,50 @@ namespace Cosmimera.Save.Tests
                 ",\"next_instance_id\":1,\"roaming_mythics\":[{\"id\":\"wind\",\"planet_id\":\"mother_planet\",\"region_index\":0,\"hp_permille\":0,\"status_ailment_id\":\"\"}]}";
             Assert.Throws<InvalidDataException>(() => Load(badRoamerHp));
         }
+
+        [Test]
+        public void Format_version_25_round_trips_tracked_quest_and_completed_side_quests_and_migrates_v24()
+        {
+            Assert.That(LobbySave.FormatVersion, Is.GreaterThanOrEqualTo(25));
+
+            var save = new LobbySave();
+            save.SetTrackedQuest("side_mount");
+            Assert.That(save.RecordSideQuestCompleted("side_mount"), Is.True);
+            Assert.That(save.RecordSideQuestCompleted("side_mount"), Is.False);
+            Assert.That(save.RecordSideQuestCompleted("side_fly"), Is.True);
+
+            LobbySave cloned = save.Clone();
+            Assert.That(cloned.ToJson(), Is.EqualTo(save.ToJson()));
+
+            LobbySave loaded = Load(save.ToJson());
+            Assert.That(loaded.TrackedQuestId, Is.EqualTo("side_mount"));
+            Assert.That(loaded.HasCompletedSideQuest("side_mount"), Is.True);
+            Assert.That(loaded.HasCompletedSideQuest("side_fly"), Is.True);
+            Assert.That(loaded.HasCompletedSideQuest("side_dive"), Is.False);
+            Assert.That(loaded.CompletedSideQuestsSnapshot(), Is.EqualTo(new[] { "side_fly", "side_mount" }));
+
+            loaded.SetTrackedQuest(string.Empty);
+            Assert.That(loaded.TrackedQuestId, Is.Empty);
+
+            string v24Json = new LobbySave().ToJson().Replace(
+                "\"version\": " + LobbySave.FormatVersion,
+                "\"version\": 24");
+            LobbySave migrated = Load(v24Json);
+            Assert.That(migrated.LoadedFormatVersion, Is.EqualTo(24));
+            Assert.That(migrated.TrackedQuestId, Is.Empty);
+            Assert.That(migrated.CompletedSideQuestsSnapshot(), Is.Empty);
+
+            Assert.Throws<ContractException>(() => save.SetTrackedQuest("Invalid-ID"));
+            Assert.Throws<ContractException>(() => save.RecordSideQuestCompleted("Invalid-ID"));
+            Assert.Throws<ContractException>(() => save.HasCompletedSideQuest(string.Empty));
+
+            string badTracked = "{\"version\":" + LobbySave.FormatVersion +
+                ",\"next_instance_id\":1,\"tracked_quest_id\":\"Bad ID\"}";
+            Assert.Throws<InvalidDataException>(() => Load(badTracked));
+
+            string dupSide = "{\"version\":" + LobbySave.FormatVersion +
+                ",\"next_instance_id\":1,\"completed_side_quests\":[\"side_mount\",\"side_mount\"]}";
+            Assert.Throws<InvalidDataException>(() => Load(dupSide));
+        }
     }
 }

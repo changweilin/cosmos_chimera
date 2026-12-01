@@ -21,6 +21,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private AdventurePanel _journal;
         private CodexPanel _codex;
+        private QuestJournalView _questJournal;
         private readonly HashSet<int> _codexEncountered = new HashSet<int>();
         private InputAction _journalAction;
         private InputAction _codexAction;
@@ -319,10 +320,42 @@ namespace Cosmimera.Bootstrap.Demo
                     if (_codex != null) _codex.Draw(ui);
                     else ui.Label(_copy.Ui("ui.journal.empty"));
                     break;
+                case AdventurePanel.Page.Quests:
+                    DrawQuestsTab(ui);
+                    break;
                 case AdventurePanel.Page.System:
                     DrawSystemTab(ui);
                     break;
             }
+        }
+
+        private void DrawQuestsTab(AdventurePanel ui)
+        {
+            _questJournal ??= new QuestJournalView();
+            StoryProgressSnapshot snapshot = BuildStorySnapshot();
+            PlanetSize maxUnlocked = ResolveUnlockedPlanetSize(_setup.Services?.Save);
+            string navSummary = FormatActiveNavigationSummaryForJournal();
+            _questJournal.Draw(
+                ui,
+                _copy,
+                snapshot,
+                maxUnlocked,
+                StoryFriendDisplayName(),
+                StoryRivalDisplayName(),
+                navSummary,
+                questId =>
+                {
+                    if (SetTrackedQuestFromUi(questId, out string error))
+                    {
+                        ui.Message = string.IsNullOrEmpty(questId)
+                            ? "已恢復自動主線導航"
+                            : "已更新導航目標！";
+                    }
+                    else if (!string.IsNullOrEmpty(error))
+                    {
+                        ui.Message = error;
+                    }
+                });
         }
 
         private void DrawSystemTab(AdventurePanel ui)

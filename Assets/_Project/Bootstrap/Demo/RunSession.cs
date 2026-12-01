@@ -1510,6 +1510,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             SyncViews();
             UpdateFleeingViews(Time.deltaTime);
+            StepNavigationBeacon(_rig.Config.ToDirection(PlayerPosition()));
             if (_trial != null)
             {
                 SyncTrialMaster();
@@ -2932,6 +2933,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeLobbyGatekeepers();
             DisposeMainWorldNpcs();
             DisposeStarRifts();
+            DisposeNavigationBeacon();
             DisposeBeginnerVillage();
             _rig?.Dispose();
             PlanetLook.ClearGeology();

@@ -2443,5 +2443,35 @@
   },
   "ui.skills.field_harvested": {
     "ja": "この畑は今回すでに収穫済みです。"
+  },
+  "ui.journal.tab.Quests": {
+    "ja": "クエスト"
+  },
+  "ui.quests.main_tab": {
+    "ja": "メインストーリー"
+  },
+  "ui.quests.side_tab": {
+    "ja": "サブクエスト"
+  },
+  "ui.quests.track_btn": {
+    "ja": "ナビ設定"
+  },
+  "ui.quests.tracking": {
+    "ja": "★ ナビ中"
+  },
+  "ui.quests.auto_track": {
+    "ja": "メイン自動ナビに戻す"
+  },
+  "ui.quests.hints_heading": {
+    "ja": "ヒント・手がかり"
+  },
+  "ui.quests.arrived": {
+    "ja": "目的地付近に到達"
+  },
+  "ui.hud.quest_main_tag": {
+    "ja": "メインナビ"
+  },
+  "ui.hud.quest_side_tag": {
+    "ja": "サブナビ"
   }
 }

@@ -15,7 +15,7 @@ namespace Cosmimera.Bootstrap.Demo
     internal sealed class AdventurePanel : IDisposable
     {
         private static readonly string[] NavigationActions = { "Up", "Down", "Left", "Right" };
-        internal enum Page { Partners, Items, Skills, Codex, System }
+        internal enum Page { Partners, Items, Skills, Codex, Quests, System }
 
         private readonly DemoCopy _copy;
         private readonly MenuFocus _focus = new MenuFocus();
@@ -224,6 +224,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _root.Q<Button>("tabItems"),
                 _root.Q<Button>("tabSkills"),
                 _root.Q<Button>("tabCodex"),
+                _root.Q<Button>("tabQuests"),
                 _root.Q<Button>("tabSystem"),
             };
 

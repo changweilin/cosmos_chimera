@@ -3258,5 +3258,45 @@
   "ui.skills.field_harvested": {
     "zh-TW": "這塊田這場已經收成過了。",
     "en": "This field has already been harvested this run."
+  },
+  "ui.journal.tab.Quests": {
+    "zh-TW": "任務清單",
+    "en": "Quests"
+  },
+  "ui.quests.main_tab": {
+    "zh-TW": "主線劇情",
+    "en": "Main Story"
+  },
+  "ui.quests.side_tab": {
+    "zh-TW": "支線任務",
+    "en": "Side Quests"
+  },
+  "ui.quests.track_btn": {
+    "zh-TW": "設為導航",
+    "en": "Track"
+  },
+  "ui.quests.tracking": {
+    "zh-TW": "★ 導航中",
+    "en": "★ Tracking"
+  },
+  "ui.quests.auto_track": {
+    "zh-TW": "恢復自動主線導航",
+    "en": "Auto-track Main Story"
+  },
+  "ui.quests.hints_heading": {
+    "zh-TW": "任務提示與線索",
+    "en": "Quest Hints"
+  },
+  "ui.quests.arrived": {
+    "zh-TW": "已抵達目標附近",
+    "en": "Near destination"
+  },
+  "ui.hud.quest_main_tag": {
+    "zh-TW": "主線導航",
+    "en": "Main Story"
+  },
+  "ui.hud.quest_side_tag": {
+    "zh-TW": "支線導航",
+    "en": "Side Quest"
   }
 }

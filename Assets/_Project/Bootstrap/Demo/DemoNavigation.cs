@@ -30,5 +30,26 @@ namespace Cosmimera.Bootstrap.Demo
             angle = math.degrees(math.atan2(math.dot(toward, math.cross(up, forward)), math.dot(toward, forward)));
             return true;
         }
+
+        internal static string CompassArrow(float angleDeg)
+        {
+            if (!math.isfinite(angleDeg))
+            {
+                return "•";
+            }
+
+            float abs = math.abs(angleDeg);
+            if (abs < 22.5f) return "↑";
+            if (abs < 67.5f) return angleDeg < 0f ? "↖" : "↗";
+            if (abs < 112.5f) return angleDeg < 0f ? "←" : "→";
+            if (abs < 157.5f) return angleDeg < 0f ? "↙" : "↘";
+            return "↓";
+        }
+
+        internal static string FormatDistance(int meters)
+        {
+            int clamped = meters < 0 ? 0 : meters;
+            return clamped >= 1000 ? $"{clamped / 1000f:0.0} km" : $"{clamped} m";
+        }
     }
 }

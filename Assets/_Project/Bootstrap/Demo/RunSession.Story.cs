@@ -28,7 +28,14 @@ namespace Cosmimera.Bootstrap.Demo
                     false,
                     false,
                     _setup.TrialBadges?.Count ?? 0,
-                    null);
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    _setup.TrialBadges,
+                    null,
+                    _trackedQuestFallback);
             }
 
             MythicBeastId? firstPolar = null;
@@ -50,6 +57,16 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            IReadOnlyList<string> savedTrials = save.CompletedTrialsSnapshot();
+            IEnumerable<string> mergedTrials = savedTrials;
+            if (_outcome != null && _outcome.CompletedTrials.Count > 0)
+            {
+                var set = new HashSet<string>(savedTrials, StringComparer.Ordinal);
+                foreach (string t in _outcome.CompletedTrials) set.Add(t);
+                mergedTrials = set;
+            }
+            int trialCount = mergedTrials is ICollection<string> c ? c.Count : savedTrials.Count;
+
             return new StoryProgressSnapshot(
                 save.TutorialDone,
                 save.FoodQuestDone,
@@ -59,12 +76,15 @@ namespace Cosmimera.Bootstrap.Demo
                 save.ArmorQuestDone,
                 save.RivalQuestDone,
                 save.NgPlusUnlocked,
-                save.CompletedTrialsSnapshot().Count,
+                trialCount,
                 firstPolar,
                 save.DefeatedGatekeepersSnapshot(),
                 save.CompletedStoryEventsSnapshot(),
                 save.CapturedMythicsSnapshot(),
-                roamers);
+                roamers,
+                mergedTrials,
+                save.CompletedSideQuestsSnapshot(),
+                save.TrackedQuestId);
         }
 
         private void SyncDiscoveredSettlementsFromSave()
@@ -263,6 +283,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _setup.Services.CommitSave(candidate, out _);
+            InvalidateNavigationCache();
             IReadOnlyList<MythicBeastId> pair = MythicStoryRules.RoamingPairForPolarMythic(polarBeast);
             Toast($"收服 {MythicDisplayName(polarBeast)}！同隊的 {MythicDisplayName(pair[0])} 與 {MythicDisplayName(pair[1])} 已於母星／搖籃星展開隨機移動！");
         }
@@ -279,6 +300,7 @@ namespace Cosmimera.Bootstrap.Demo
             candidate.CompleteCradleFriendDuel();
             candidate.RecordStoryEvent("cradle_friend_duel");
             _setup.Services.CommitSave(candidate, out _);
+            InvalidateNavigationCache();
             Toast("完成搖籃星好友正式對戰！");
         }
 
@@ -294,6 +316,7 @@ namespace Cosmimera.Bootstrap.Demo
             candidate.CompleteRivalQuest();
             candidate.RecordStoryEvent("rival_finale");
             _setup.Services.CommitSave(candidate, out _);
+            InvalidateNavigationCache();
             Toast("宿敵終戰勝利！已解鎖二周目（另一極點神獸已開放觸發）。");
         }
 
@@ -309,6 +332,7 @@ namespace Cosmimera.Bootstrap.Demo
             candidate.RecordMythicCaptured(MythicBeastIds.ToId(MythicBeastId.ArtOfWar));
             candidate.RecordStoryEvent("mythic_art_of_war");
             _setup.Services.CommitSave(candidate, out _);
+            InvalidateNavigationCache();
             Toast("已捕捉第 7 隻神獸「孫子兵法」！");
         }
 
@@ -351,6 +375,7 @@ namespace Cosmimera.Bootstrap.Demo
                     r.StatusAilmentId));
             }
             _setup.Services.CommitSave(candidate, out _);
+            InvalidateNavigationCache();
 
             if ((_setup.IsLobbyPlanet || IsOverworldCradle) && _region >= 0)
             {
