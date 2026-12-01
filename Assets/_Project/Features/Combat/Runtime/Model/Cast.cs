@@ -642,6 +642,8 @@ namespace Cosmimera.Combat
         private readonly int[] _mastery = new int[ElementCount];
         private readonly int[] _resist = new int[ElementCount];
         private readonly ModifierTotals _totals = new ModifierTotals();
+        private readonly AilmentBook _ownAilments;
+        private AilmentBook _boundAilments;
         private int _hpMultiplier = 1;
         private int _gearHpPoints;
         private int _gearHpPercent;
@@ -686,15 +688,23 @@ namespace Cosmimera.Combat
             _rules = rules;
             _core = core;
             Book = book;
-            Ailments = new AilmentBook();
+            _ownAilments = new AilmentBook();
             MaxHp = stats.MaxHpFromPoints(core.Hp);
             Hp = MaxHp;
             Cooldowns = new MoveCooldowns(moveSlots);
         }
 
-        /// <summary>This combatant's elemental status ailment gauges and active windows.</summary>
+        /// <summary>This combatant's elemental status ailment gauges and active windows (follows the bound creature when synced).</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
-        public AilmentBook Ailments { get; }
+        public AilmentBook Ailments => _boundAilments ?? _ownAilments;
+
+        /// <summary>Binds this combatant's <see cref="Ailments"/> view to <paramref name="source"/> (null restores own).</summary>
+        /// <remarks>Pre: source != _ownAilments. Post: Ailments returns source ?? _ownAilments. Side effects: stores reference.</remarks>
+        internal void BindAilments(AilmentBook source)
+        {
+            Contract.Requires(source != _ownAilments, "cannot bind Ailments to own book");
+            _boundAilments = source;
+        }
 
         /// <summary>Max HP from the HP stat (× the boss multiplier).</summary>
         /// <remarks>Pre: none. Post: >= 1. Side effects: none.</remarks>

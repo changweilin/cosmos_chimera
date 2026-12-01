@@ -263,14 +263,17 @@ namespace Cosmimera.Combat
         private void OpenCracks(Quake quake, long nowMs)
         {
             float reach = QuakeSchedule.CrackHalfWidthM;
+            float3 player = _planet.ToDirection(_playerCenter);
+            QuakeCrack under = default;
+            bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                NearestCrack(quake, player, reach + PlayerBodyRadiusM, out under);
+            int selectedId = SelectedPlayerUnitId();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
                 if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM)) continue;
                 float3 dir = _planet.ToDirection(u.Position);
                 if (!NearestCrack(quake, dir, reach + u.BodyRadiusM, out QuakeCrack crack)) continue;
-                int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Earth, QuakeSchedule.CrackPermille, nowMs);
-                _events.Add(new EncounterEvent(EncounterEventKind.Quaked, NoSource, u.Id, 0, dealt));
                 if (!u.IsBoss)
                 {
                     float3 away = AwayFromCrack(crack, dir);
@@ -278,12 +281,18 @@ namespace Cosmimera.Combat
                     PlaceIfAllowed(u, math.normalize(dir * math.cos(step) + away * math.sin(step)));
                 }
 
-                if (u.Combatant.IsFainted) _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                if (playerInHazard && u.Id == selectedId) continue;
+
+                int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Earth, QuakeSchedule.CrackPermille, nowMs);
+                _events.Add(new EncounterEvent(EncounterEventKind.Quaked, NoSource, u.Id, 0, dealt));
+                if (u.Combatant.IsFainted)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                    if (u.Side == EncounterSide.Player) OnPlayerSideUnitFainted(nowMs);
+                }
             }
 
-            float3 player = _planet.ToDirection(_playerCenter);
-            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
-                NearestCrack(quake, player, reach + PlayerBodyRadiusM, out QuakeCrack under))
+            if (playerInHazard)
             {
                 int amount = (int)(((long)PlayerDamageBasisMaxHp() * QuakeSchedule.CrackPermille + 500) / 1000);
                 int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
@@ -336,17 +345,20 @@ namespace Cosmimera.Combat
         private void LandBomb(in VolcanicBomb bomb, long nowMs)
         {
             float reach = QuakeSchedule.BombRadiusM;
+            bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                SurfaceDistanceM(_playerCenter, bomb.Direction) <= reach + PlayerBodyRadiusM;
+            int selectedId = SelectedPlayerUnitId();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
                 if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
                     SurfaceDistanceM(u.Position, bomb.Direction) > reach + u.BodyRadiusM) continue;
+                if (playerInHazard && u.Id == selectedId) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, QuakeSchedule.BombPermille, nowMs);
-                ScorchEvents(u, dealt);
+                ScorchEvents(u, dealt, nowMs);
             }
 
-            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
-                SurfaceDistanceM(_playerCenter, bomb.Direction) <= reach + PlayerBodyRadiusM)
+            if (playerInHazard)
             {
                 ScorchPlayer(QuakeSchedule.BombPermille, nowMs);
             }
@@ -366,17 +378,20 @@ namespace Cosmimera.Combat
         private void BurnInLava(Quake quake, long nowMs)
         {
             float reach = QuakeSchedule.LavaHalfWidthM;
+            bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                NearestCrack(quake, _planet.ToDirection(_playerCenter), reach, out _);
+            int selectedId = SelectedPlayerUnitId();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
                 if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
                     !NearestCrack(quake, _planet.ToDirection(u.Position), reach, out _)) continue;
+                if (playerInHazard && u.Id == selectedId) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, QuakeSchedule.LavaPermillePerS, nowMs);
-                ScorchEvents(u, dealt);
+                ScorchEvents(u, dealt, nowMs);
             }
 
-            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
-                NearestCrack(quake, _planet.ToDirection(_playerCenter), reach, out _))
+            if (playerInHazard)
             {
                 ScorchPlayer(QuakeSchedule.LavaPermillePerS, nowMs);
             }

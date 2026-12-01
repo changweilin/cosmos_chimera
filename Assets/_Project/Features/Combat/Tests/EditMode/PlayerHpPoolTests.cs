@@ -506,5 +506,111 @@ namespace Cosmimera.Combat.Tests
             Assert.That(u0.Combatant.EffectiveMasteryPercent(Element.Fire, 100), Is.EqualTo(baseMastery + 25),
                 "pooled player damage crossing below 50% must fire the selected unit's on_hp_cross_below trait");
         }
+
+        [Test]
+        public void Non_master_pooled_aoe_overlapping_player_and_selected_hits_once_and_syncs_status()
+        {
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 22);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+
+            var debuff = new EffectDef(EffectType.ResistMod, false, Element.Fire, -10, 0, 3);
+            var burst = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(burst);
+            burst.SetId("pool_aoe_burst");
+            burst.Set(Element.Fire, MoveKind.Both, 40, debuff, 5000, 0, 500, 100, RangeClass.Melee, MoveShape.Burst,
+                8000, MoveMovement.None, BurstOrigin.Caster);
+
+            MoveDef allyMove = MakeMove("pool_tap", Element.Metal, 10, 60000);
+            CreatureDef pDef = MakeCreature("pool_c", 200, 100, 100, allyMove);
+            EncounterUnit u0 = enc.AddCreature(EncounterSide.Player, pDef, null, Dir(0f), 15);
+            EncounterUnit u1 = enc.AddCreature(EncounterSide.Player, pDef, null, Dir(20f), 15);
+            enc.Field(u0.Id, Dir(0f), false, 0);
+            enc.SetPlayerHpPool(new[] { u0.Id, u1.Id });
+
+            EncounterUnit wild = enc.AddWildT(MakeCreature("pool_w", 400, 100, 100, burst, Habit.Avoidant), null, Dir(1f), 15);
+            wild.Combatant.Book.SetEquipmentEffects(new[]
+            {
+                new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1),
+                new EffectSpec(EffectType.CritRateMod, false, default, -100, 0, 1),
+            });
+
+            float3 pos = _planet.ToWorld(Dir(0f), 0f);
+            enc.Tick(50, Dt, pos, Free, u0.Id);
+            enc.Provoke(wild.Id);
+            u0.Combatant.Cooldowns.Start(0, 0, 60000);
+            int hpBefore = u0.Combatant.Hp;
+            Pcg32 rngBefore = enc.RngForTests;
+            enc.Tick(100, Dt, pos, Free, u0.Id);
+
+            int hitsFromWild = 0;
+            int u0Hits = 0;
+            int playerHits = 0;
+            for (int i = 0; i < enc.Events.Count; i++)
+            {
+                if (enc.Events[i].Kind == EncounterEventKind.Hit && enc.Events[i].SourceId == wild.Id)
+                {
+                    hitsFromWild++;
+                    if (enc.Events[i].TargetId == u0.Id) u0Hits++;
+                    if (enc.Events[i].TargetId == Encounter.PlayerCharacterId) playerHits++;
+                }
+            }
+
+            Assert.That(hitsFromWild, Is.EqualTo(1));
+            Assert.That(u0Hits, Is.EqualTo(1));
+            Assert.That(playerHits, Is.EqualTo(0));
+            Pcg32 expectedRng = rngBefore;
+            expectedRng.NextUInt(1000);
+            Assert.That(enc.RngForTests, Is.EqualTo(expectedRng), "non-master pooled AoE must draw RNG once");
+            Assert.That(u0.Combatant.Hp, Is.LessThan(hpBefore));
+            Assert.That(u0.Combatant.Book.StacksOf("pool_aoe_burst", 0, 100), Is.EqualTo(1));
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("pool_aoe_burst", 0, 100), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Environmental_blast_overlapping_player_and_selected_damages_once()
+        {
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 23);
+            MoveDef m = MakeMove("m_env", Element.Fire, 100, 1000);
+            EncounterUnit u0 = enc.AddCreature(EncounterSide.Player, MakeCreature("c0", 150, 100, 100, m), null, Dir(3.5f), 10);
+            EncounterUnit u1 = enc.AddCreature(EncounterSide.Player, MakeCreature("c1", 250, 100, 100, m), null, Dir(-80f), 10);
+            enc.Field(u0.Id, Dir(3.5f), false, 0);
+
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            enc.SetPlayerHpPool(new[] { u0.Id, u1.Id });
+
+            var index = new ListIndex();
+            var table = new DestructibleTable(MakeEnvMaterials());
+            enc.AttachDestructibles(table, index, _ => false);
+            enc.SetFireEnvironment(5, (_, _) => int2.zero, (_, _) => 0);
+
+            var plant = new Substance("plant", Element.Wood, Flammability.Fast, false, Brittleness.Never, 500, 400, 300, None);
+            var kerosene = new Substance("kerosene", Element.Fire, Flammability.Blast, false, Brittleness.Never, 500, 800, 300, None);
+            var cPlant = new DestructibleCandidate(1, _planet.ToWorld(Dir(0f), 0.5f), 0.5f, Composition.Of(plant), 100_000);
+            var cDrum = new DestructibleCandidate(2, _planet.ToWorld(Dir(2f), 0.5f), 0.5f, Composition.Of(kerosene), 100_000);
+            index.Items.Add(cPlant);
+            index.Items.Add(cDrum);
+            table.Ignite(table.Register(cPlant.Id, cPlant.Composition, cPlant.VolumeL, cPlant.Center), 0);
+
+            int hpBefore = u0.Combatant.Hp;
+            int expectedBlast = math.max(1, (int)(((long)u0.Combatant.MaxHp * FireRules.BlastPermilleOfMaxHp + 500) / 1000));
+            int scorchedCount = 0;
+            float3 playerPos = _planet.ToWorld(Dir(3.5f), 0f);
+            for (long t = Dt; t <= 6_000 && scorchedCount == 0; t += Dt)
+            {
+                enc.Tick(t, Dt, playerPos, Free, CombatAi.NoTarget);
+                for (int i = 0; i < enc.Events.Count; i++)
+                {
+                    if (enc.Events[i].Kind == EncounterEventKind.Scorched)
+                    {
+                        scorchedCount++;
+                    }
+                }
+            }
+
+            Assert.That(scorchedCount, Is.EqualTo(1), "overlapping blast must scorch (player, selected) once");
+            Assert.That(hpBefore - u0.Combatant.Hp, Is.EqualTo(expectedBlast));
+        }
     }
 }

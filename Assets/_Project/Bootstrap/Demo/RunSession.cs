@@ -1569,9 +1569,11 @@ namespace Cosmimera.Bootstrap.Demo
             if (_rollRequested)
             {
                 _rollRequested = false;
-                if (_vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs)) == RollResult.Ok)
+                bool playerFrozen = _encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsFrozen(_nowMs);
+                if (!playerFrozen && _vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs)) == RollResult.Ok)
                 {
                     _lastRollAtMs = _nowMs;
+                    _encounter.NotifyPlayerRolled(_nowMs);
                     NotifyBeginnerAdventureControl();
                 }
             }
@@ -1642,8 +1644,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_rig != null && _rig.Character != null) _encounter.SetPlayerForward((float3)_rig.Character.transform.forward);
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
-            // REQ: combat.md#格擋 (Q-A41) — a planted pavise roots the character until the guard drops.
-            bool rooted = _encounter.IsPlayerRooted;
+            // REQ: combat.md#格擋 (Q-A41) — a planted pavise (or frozen ailment synced from the selected creature) roots the character.
+            bool rooted = _encounter.IsPlayerRooted ||
+                (_encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsFrozen(_nowMs));
             if (rooted != _playerRootedByShield && _rig != null && _rig.Input != null && _rig.Character != null)
             {
                 _playerRootedByShield = rooted;

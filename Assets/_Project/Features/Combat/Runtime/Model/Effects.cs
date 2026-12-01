@@ -513,10 +513,24 @@ namespace Cosmimera.Combat
         private long _watermarkMs;
         private bool _crossBelowSpent;
         private readonly List<EffectBook> _partnerTraits = new List<EffectBook>(4);
+        private EffectBook _delegateBook;
 
         /// <summary>Latest simulation time this book has seen; zero before combat starts.</summary>
         /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
-        internal long WatermarkMs => _watermarkMs;
+        internal long WatermarkMs => _delegateBook != null ? _delegateBook._watermarkMs : _watermarkMs;
+
+        /// <summary>Binds this book to delegate timed slots, traits, and event notifications to <paramref name="target"/> while retaining own equipment/phase layers.</summary>
+        /// <remarks>Pre: target != this and target does not delegate. Post: subsequent queries/mutations forward to target until unbound (null). Side effects: stores reference.</remarks>
+        internal void BindDelegate(EffectBook target)
+        {
+            Contract.Requires(target != this && (target == null || target._delegateBook == null),
+                "cannot create EffectBook delegation cycle");
+            _delegateBook = target;
+        }
+
+        /// <summary>True when this book currently delegates to <paramref name="target"/>.</summary>
+        /// <remarks>Pre: none. Post: true iff target != null and bound. Side effects: none.</remarks>
+        internal bool IsDelegatedTo(EffectBook target) => target != null && ReferenceEquals(_delegateBook, target);
 
         /// <summary>Replaces departure equipment modifiers independently of innate and partner traits.</summary>
         /// <remarks>
@@ -609,7 +623,7 @@ namespace Cosmimera.Combat
 
         /// <summary>Whether this combatant has a trait.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
-        public bool HasTrait => _traitId != null || _partnerTraits.Count > 0;
+        public bool HasTrait => _delegateBook != null ? _delegateBook.HasTrait : (_traitId != null || _partnerTraits.Count > 0);
 
         /// <summary>Replaces the innate trait (e.g. during temporary overload form switching), keeping timed slots and partner traits.</summary>
         /// <remarks>
@@ -692,6 +706,11 @@ namespace Cosmimera.Combat
         /// </remarks>
         public ApplyOutcome Apply(string sourceId, int effectIndex, in EffectSpec spec, int durationMs, long nowMs)
         {
+            if (_delegateBook != null)
+            {
+                return _delegateBook.Apply(sourceId, effectIndex, spec, durationMs, nowMs);
+            }
+
             Contract.Requires(!string.IsNullOrEmpty(sourceId), "sourceId must be non-empty");
             Contract.Requires(effectIndex >= 0, "effectIndex must be nonnegative");
             Contract.Requires(!spec.IsInstant, "instant effects are not stored");
@@ -731,6 +750,11 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: sourceId non-null; nowMs in CombatTime and >= watermark. Post: 0..MaxStacksLimit. Side effects: none.</remarks>
         public int StacksOf(string sourceId, int effectIndex, long nowMs)
         {
+            if (_delegateBook != null)
+            {
+                return _delegateBook.StacksOf(sourceId, effectIndex, nowMs);
+            }
+
             Contract.Requires(sourceId != null, "sourceId must not be null");
             CombatTime.Require(nowMs, _watermarkMs);
             foreach (Slot s in _slots)
@@ -758,6 +782,11 @@ namespace Cosmimera.Combat
         /// </remarks>
         public int RemoveNegativeTimedEffects(long nowMs)
         {
+            if (_delegateBook != null)
+            {
+                return _delegateBook.RemoveNegativeTimedEffects(nowMs);
+            }
+
             Advance(nowMs);
             int removed = 0;
             for (int i = _slots.Count - 1; i >= 0; i--)
@@ -790,6 +819,12 @@ namespace Cosmimera.Combat
         /// </remarks>
         public void NotifySummoned(long nowMs, out int healPercent)
         {
+            if (_delegateBook != null)
+            {
+                _delegateBook.NotifySummoned(nowMs, out healPercent);
+                return;
+            }
+
             Fire(TriggerType.OnSummon, true, nowMs, out healPercent);
             foreach (EffectBook partner in _partnerTraits)
             { partner.NotifySummoned(nowMs, out int heal); healPercent += heal; }
@@ -802,6 +837,12 @@ namespace Cosmimera.Combat
         /// </remarks>
         public void NotifySwappedIn(long nowMs, out int healPercent)
         {
+            if (_delegateBook != null)
+            {
+                _delegateBook.NotifySwappedIn(nowMs, out healPercent);
+                return;
+            }
+
             Fire(TriggerType.OnAllySwap, true, nowMs, out healPercent);
             foreach (EffectBook partner in _partnerTraits)
             { partner.NotifySwappedIn(nowMs, out int heal); healPercent += heal; }
@@ -814,6 +855,12 @@ namespace Cosmimera.Combat
         /// </remarks>
         public void NotifyHitTaken(Element moveElement, long nowMs, out int healPercent)
         {
+            if (_delegateBook != null)
+            {
+                _delegateBook.NotifyHitTaken(moveElement, nowMs, out healPercent);
+                return;
+            }
+
             // Checked before matching: an 'any' trait would otherwise fire for an undefined element (SOL P2-09 E3).
             Contract.Requires(moveElement >= Element.Metal && moveElement <= Element.Shadow, "undefined Element");
             bool match = _traitId != null && _trigger.Type == TriggerType.OnHitTaken
@@ -827,6 +874,12 @@ namespace Cosmimera.Combat
         /// <remarks>Pre/Post/Side effects: as NotifyHitTaken (no 'any' scope).</remarks>
         public void NotifyMoveUsed(Element moveElement, long nowMs, out int healPercent)
         {
+            if (_delegateBook != null)
+            {
+                _delegateBook.NotifyMoveUsed(moveElement, nowMs, out healPercent);
+                return;
+            }
+
             Contract.Requires(moveElement >= Element.Metal && moveElement <= Element.Shadow, "undefined Element");
             bool match = _traitId != null && _trigger.Type == TriggerType.OnMoveUsed && _trigger.Element == moveElement;
             Fire(TriggerType.OnMoveUsed, match, nowMs, out healPercent);
@@ -846,6 +899,12 @@ namespace Cosmimera.Combat
         /// </remarks>
         public void NotifyHpChanged(int previousHp, int hp, int maxHp, long nowMs, out int healPercent)
         {
+            if (_delegateBook != null)
+            {
+                _delegateBook.NotifyHpChanged(previousHp, hp, maxHp, nowMs, out healPercent);
+                return;
+            }
+
             Contract.Requires(maxHp >= 1 && previousHp >= 0 && previousHp <= maxHp && hp >= 0 && hp <= maxHp,
                 "need 0 <= previousHp, hp <= maxHp, maxHp >= 1");
             long threshold = (long)_trigger.Percent * maxHp;
@@ -867,6 +926,12 @@ namespace Cosmimera.Combat
         /// </remarks>
         public void Clear(long nowMs)
         {
+            if (_delegateBook != null)
+            {
+                _delegateBook.Clear(nowMs);
+                return;
+            }
+
             Advance(nowMs);
             _slots.Clear();
             _crossBelowSpent = false;
@@ -884,6 +949,17 @@ namespace Cosmimera.Combat
         {
             Contract.Requires(into != null, "into must not be null");
             Contract.Requires(maxHp >= 1 && hp >= 0 && hp <= maxHp, "need 0 <= hp <= maxHp, maxHp >= 1");
+            if (_delegateBook != null)
+            {
+                CombatTime.Require(nowMs, _delegateBook._watermarkMs);
+                into.Clear();
+                foreach (EffectSpec effect in _equipmentEffects) into.Add(effect, 1);
+                foreach (EffectSpec effect in _phaseEffects) into.Add(effect, 1);
+                _delegateBook.CollectInto(nowMs, hp, maxHp, into);
+                foreach (EffectBook partner in _delegateBook._partnerTraits) partner.CollectInto(nowMs, hp, maxHp, into);
+                return;
+            }
+
             CombatTime.Require(nowMs, _watermarkMs);
             into.Clear();
             CollectInto(nowMs, hp, maxHp, into);
@@ -954,7 +1030,7 @@ namespace Cosmimera.Combat
         // Lets Combatant check its Pre before an early return without moving the watermark (ARGON cast review K1).
         internal void RequireTime(long nowMs)
         {
-            CombatTime.Require(nowMs, _watermarkMs);
+            CombatTime.Require(nowMs, WatermarkMs);
         }
 
         private void Advance(long nowMs)

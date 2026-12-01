@@ -304,17 +304,20 @@ namespace Cosmimera.Combat
             for (int b = 0; b < _blasts.Count; b++)
             {
                 float3 center = _blasts[b];
+                bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                    math.distance(_playerCenter, center) <= FireRules.BlastRadiusM + PlayerBodyRadiusM;
+                int selectedId = SelectedPlayerUnitId();
                 for (int i = 0; i < _units.Count; i++)
                 {
                     EncounterUnit u = _units[i];
                     if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
                         math.distance(u.Position, center) > FireRules.BlastRadiusM + u.BodyRadiusM) continue;
+                    if (playerInHazard && u.Id == selectedId) continue;
                     int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, FireRules.BlastPermilleOfMaxHp, nowMs);
-                    ScorchEvents(u, dealt);
+                    ScorchEvents(u, dealt, nowMs);
                 }
 
-                if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
-                    math.distance(_playerCenter, center) <= FireRules.BlastRadiusM + PlayerBodyRadiusM)
+                if (playerInHazard)
                 {
                     ScorchPlayer(FireRules.BlastPermilleOfMaxHp, nowMs);
                 }
@@ -336,28 +339,35 @@ namespace Cosmimera.Combat
         private void BurnUnits(float3 center, FireKind kind, long nowMs)
         {
             float reach = FireRules.FlameReachM(kind);
+            bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                SurfaceDistanceM(_playerCenter, _planet.ToDirection(center)) <= reach + PlayerBodyRadiusM;
+            int selectedId = SelectedPlayerUnitId();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
                 if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
                     SurfaceDistanceM(u.Position, _planet.ToDirection(center)) > reach + u.BodyRadiusM) continue;
+                if (playerInHazard && u.Id == selectedId) continue;
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, FireRules.BurnPermilleOfMaxHpPerS, nowMs);
-                ScorchEvents(u, dealt);
+                ScorchEvents(u, dealt, nowMs);
             }
 
-            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
-                SurfaceDistanceM(_playerCenter, _planet.ToDirection(center)) <= reach + PlayerBodyRadiusM)
+            if (playerInHazard)
             {
                 ScorchPlayer(FireRules.BurnPermilleOfMaxHpPerS, nowMs);
             }
         }
 
-        private void ScorchEvents(EncounterUnit u, int dealt)
+        private void ScorchEvents(EncounterUnit u, int dealt, long nowMs)
         {
             _events.Add(new EncounterEvent(EncounterEventKind.Scorched, NoSource, u.Id, 0, dealt));
             if (u.Combatant.IsFainted)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                if (u.Side == EncounterSide.Player)
+                {
+                    OnPlayerSideUnitFainted(nowMs);
+                }
             }
         }
 

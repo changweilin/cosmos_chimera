@@ -60,12 +60,12 @@ namespace Cosmimera.Combat.Tests
             return t;
         }
 
-        private CreatureDef MakeCreature(string id, int hp, int speed, int atk, MoveDef sig, TraitDef trait, Element elem = Element.Fire, int mastery = 20)
+        private CreatureDef MakeCreature(string id, int hp, int speed, int atk, MoveDef sig, TraitDef trait, Element elem = Element.Fire, int mastery = 20, Habit habit = Habit.Tolerant)
         {
             var c = ScriptableObject.CreateInstance<CreatureDef>();
             _created.Add(c);
             c.SetId(id);
-            TestWild.WithHabit(c, Habit.Tolerant).Set("line_" + id, CreatureStage.Juvenile, CreatureSizeClass.M, AiStyle.Hold, null, null, 0,
+            TestWild.WithHabit(c, habit).Set("line_" + id, CreatureStage.Juvenile, CreatureSizeClass.M, AiStyle.Hold, null, null, 0,
                 new List<EvolutionMaterial>(), new int[10], new List<ElementValue> { new ElementValue(elem, mastery) },
                 new CreatureStats(hp, speed, atk, atk, 50, 50), sig, trait, "{}", false);
             return c;
@@ -463,17 +463,25 @@ namespace Cosmimera.Combat.Tests
                     new[] { new EffectSpec(EffectType.CritRateMod, false, default, -100, 0, 1) },
                     loadout);
                 EncounterUnit foe = enc.AddWildT(foeDef, null, foeDir, 10);
-                int hpBefore = foe.Combatant.Hp;
                 enc.SetPlayerBlockHeld(holdBlock, 100);
                 enc.Tick(100, 50, playerPos, Free, follower.Id);
                 castAccepted = enc.TryPlayerCast(0, foe.Id, playerPos, fwd, 100);
+                int playerDamage = 0;
                 for (long t = 150; t <= 350; t += 50)
                 {
                     enc.Tick(t, 50, playerPos, Free, follower.Id);
+                    for (int i = 0; i < enc.Events.Count; i++)
+                    {
+                        EncounterEvent ev = enc.Events[i];
+                        if (ev.Kind == EncounterEventKind.Hit && ev.SourceId == Encounter.PlayerCharacterId)
+                        {
+                            playerDamage += ev.Amount;
+                        }
+                    }
                 }
 
                 stillBlocking = enc.IsPlayerBlocking;
-                return hpBefore - foe.Combatant.Hp;
+                return playerDamage;
             }
 
             var sword = new WeaponProfile(Element.Metal, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
@@ -554,6 +562,403 @@ namespace Cosmimera.Combat.Tests
                 }
             }
             Assert.That(interrupted, Is.True);
+        }
+
+        [Test]
+        public void Aoe_overlapping_player_and_selected_creature_resolves_once_while_unselected_resolves_independently()
+        {
+            var debuff = new EffectDef(EffectType.ResistMod, false, Element.Fire, -15, 0, 3);
+            var burst = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(burst);
+            burst.SetId("aoe_burst_debuff");
+            burst.Set(Element.Fire, MoveKind.Both, 40, debuff, 5000, 0, 500, 100, RangeClass.Melee, MoveShape.Burst,
+                8000, MoveMovement.None, BurstOrigin.Caster);
+
+            var ailmentMove = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(ailmentMove);
+            ailmentMove.SetId("aoe_burst_burn");
+            ailmentMove.Set(Element.Fire, MoveKind.Both, 25,
+                new EffectDef(EffectType.ApplyAilment, false, default, 0, 0, 1, false, Ailment.Burn, 120),
+                0, 0, 500, 100, RangeClass.Melee, MoveShape.Burst, 8000, MoveMovement.None, BurstOrigin.Caster);
+
+            MoveDef allyMove = MakeMove("p_tap", Element.Metal, 10, 60000);
+            CreatureDef pDef = MakeCreature("aoe_p", 200, 100, 100, allyMove, null, Element.Metal, 20);
+            CreatureDef foeDef = MakeCreature("aoe_foe", 500, 100, 100, burst, null, Element.Fire, 20);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 401UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 pos = _planet.ToWorld(dir, 0f);
+            EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, pDef, null, dir, 15);
+            EncounterUnit f2 = enc.AddCreature(EncounterSide.Player, pDef, null, dir, 15);
+            enc.Field(f1.Id, dir, false, 0);
+            enc.Field(f2.Id, dir, false, 0);
+            enc.SetPlayerHpPool(new[] { f1.Id, f2.Id });
+            enc.SetPlayerMasterMode(true);
+
+            EncounterUnit foe = enc.AddWildT(foeDef, ailmentMove, math.normalize(new float3(0.001f, 1f, 0f)), 15);
+            foe.Combatant.Book.SetEquipmentEffects(new[]
+            {
+                new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1),
+                new EffectSpec(EffectType.CritRateMod, false, default, -100, 0, 1),
+            });
+            enc.Provoke(foe.Id);
+
+            // Place all units and player right on top of each other so both f1, f2, and player are in the 8m burst.
+            enc.Tick(50, 50, pos, Free, f1.Id);
+            Assert.That(enc.ActivePlayerMoveSetUnitId, Is.EqualTo(f1.Id));
+
+            // Compare damage of a single ReceiveHostile against f1's actual HP loss.
+            int f1HpBefore = f1.Combatant.Hp;
+            int f2HpBefore = f2.Combatant.Hp;
+            Pcg32 rngBefore = enc.RngForTests;
+
+            // Force foe to cast burst (slot 0) via Tick AI.
+            bool castSeen = false;
+            for (long t = 100; t <= 1000 && !castSeen; t += 50)
+            {
+                rngBefore = enc.RngForTests;
+                enc.Tick(t, 50, pos, Free, f1.Id);
+                for (int i = 0; i < enc.Events.Count; i++)
+                {
+                    if (enc.Events[i].Kind == EncounterEventKind.Hit && enc.Events[i].SourceId == foe.Id)
+                    {
+                        castSeen = true;
+                        break;
+                    }
+                }
+            }
+
+            Assert.That(castSeen, Is.True, "foe must resolve its burst AoE");
+            int hitsFromFoe = 0;
+            int playerHits = 0;
+            int f1UnitHits = 0;
+            int f2UnitHits = 0;
+            for (int i = 0; i < enc.Events.Count; i++)
+            {
+                EncounterEvent ev = enc.Events[i];
+                if (ev.Kind == EncounterEventKind.Hit && ev.SourceId == foe.Id)
+                {
+                    hitsFromFoe++;
+                    if (ev.TargetId == Encounter.PlayerCharacterId) playerHits++;
+                    if (ev.TargetId == f1.Id) f1UnitHits++;
+                    if (ev.TargetId == f2.Id) f2UnitHits++;
+                }
+            }
+
+            // Only 2 Hit resolutions (f2 + (player, f1) once), not 3!
+            Assert.That(hitsFromFoe, Is.EqualTo(2));
+            Assert.That(playerHits, Is.EqualTo(1));
+            Assert.That(f1UnitHits, Is.EqualTo(0));
+            Assert.That(f2UnitHits, Is.EqualTo(1));
+
+            // Exact RNG oracle: 2 targets with 100% hit and 0% crit draw exactly 2 NextUInt(1000) calls.
+            Pcg32 expectedAfterTwo = rngBefore;
+            expectedAfterTwo.NextUInt(1000);
+            expectedAfterTwo.NextUInt(1000);
+            Assert.That(enc.RngForTests, Is.EqualTo(expectedAfterTwo), "RNG must draw once for (player, f1) and once for f2");
+
+            int f1Loss = f1HpBefore - f1.Combatant.Hp;
+            int f2Loss = f2HpBefore - f2.Combatant.Hp;
+            Assert.That(f1Loss, Is.GreaterThan(0));
+            Assert.That(f1Loss, Is.EqualTo(f2Loss), "f1 takes damage once (same as f2), not twice");
+
+            long nowMs = 1000;
+            for (int i = 0; i < enc.Events.Count; i++) { _ = enc.Events[i]; }
+            Assert.That(f1.Combatant.Book.StacksOf("aoe_burst_debuff", 0, nowMs), Is.EqualTo(1),
+                "debuff must stack once, not twice");
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("aoe_burst_debuff", 0, nowMs), Is.EqualTo(1));
+            Assert.That(f2.Combatant.Book.StacksOf("aoe_burst_debuff", 0, nowMs), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Aoe_overlapping_player_and_selected_respects_player_roll_iframes_and_block()
+        {
+            var debuff = new EffectDef(EffectType.ApplyAilment, false, default, 0, 0, 1, false, Ailment.Burn, 150);
+            var burst = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(burst);
+            burst.SetId("aoe_iframe_burst");
+            burst.Set(Element.Fire, MoveKind.Both, 60, debuff, 0, 0, 500, 100, RangeClass.Melee, MoveShape.Burst,
+                8000, MoveMovement.None, BurstOrigin.Caster);
+
+            MoveDef allyMove = MakeMove("p_tap2", Element.Metal, 10, 60000);
+            CreatureDef pDef = MakeCreature("iframe_p", 200, 100, 100, allyMove, null);
+            CreatureDef foeDef = MakeCreature("iframe_foe", 500, 100, 100, burst, null, habit: Habit.Avoidant);
+
+            // Case 1: rolling player i-frames protect the (player, selected) pair with zero RNG draws and PerfectDodge.
+            {
+                var enc = new Encounter(_planet, _balance, new FlatSurface(), 402UL);
+                var vitals = new PlayerVitals(_balance.Player);
+                enc.AttachPlayer(vitals, 100, 100);
+                float3 dir = math.normalize(new float3(0f, 1f, 0f));
+                float3 pos = _planet.ToWorld(dir, 0f);
+                EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, pDef, null, dir, 15);
+                enc.Field(f1.Id, dir, false, 0);
+                enc.SetPlayerHpPool(new[] { f1.Id });
+                enc.SetPlayerMasterMode(true);
+
+                EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.001f, 1f, 0f)), 15);
+                enc.Tick(50, 50, pos, Free, f1.Id);
+                enc.Provoke(foe.Id);
+
+                Assert.That(vitals.TryRoll(100), Is.EqualTo(RollResult.Ok));
+                f1.Combatant.Cooldowns.Start(0, 0, 60000);
+                int hpBefore = f1.Combatant.Hp;
+                Pcg32 rngBefore = enc.RngForTests;
+                enc.Tick(100, 50, pos, Free, f1.Id);
+
+                Assert.That(f1.Combatant.Hp, Is.EqualTo(hpBefore), "rolling i-frames prevent AoE damage to selected beast");
+                Assert.That(f1.Combatant.Ailments.IsActive(Ailment.Burn, 100), Is.False);
+                Assert.That(enc.RngForTests, Is.EqualTo(rngBefore), "invulnerable player+selected consumes zero RNG draws");
+                bool sawPerfectDodge = false;
+                for (int i = 0; i < enc.Events.Count; i++)
+                {
+                    if (enc.Events[i].Kind == EncounterEventKind.PerfectDodge &&
+                        enc.Events[i].TargetId == Encounter.PlayerCharacterId)
+                    {
+                        sawPerfectDodge = true;
+                    }
+                }
+                Assert.That(sawPerfectDodge, Is.True);
+            }
+
+            // Case 2: blocking player mitigates the single AoE hit (no unblocked secondary hit on f1).
+            {
+                var enc = new Encounter(_planet, _balance, new FlatSurface(), 403UL);
+                var vitals = new PlayerVitals(_balance.Player);
+                enc.AttachPlayer(vitals, 100, 100);
+                float3 dir = math.normalize(new float3(0f, 1f, 0f));
+                float3 pos = _planet.ToWorld(dir, 0f);
+                EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, pDef, null, dir, 15);
+                enc.Field(f1.Id, dir, false, 0);
+                enc.SetPlayerHpPool(new[] { f1.Id });
+                enc.SetPlayerMasterMode(true);
+                var shieldLoadout = new WeaponLoadout(0, default, default, 0, 0, hasShield: true);
+                enc.SetPlayerEquipment(new[] { new EffectSpec(EffectType.EvasionModPercent, false, default, -100, 0, 1) },
+                    shieldLoadout);
+
+                EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.001f, 1f, 0f)), 15);
+                foe.Combatant.Book.SetEquipmentEffects(new[]
+                {
+                    new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1),
+                    new EffectSpec(EffectType.CritRateMod, false, default, -100, 0, 1),
+                });
+                enc.Tick(50, 50, pos, Free, f1.Id);
+                enc.Provoke(foe.Id);
+
+                enc.SetPlayerBlockHeld(true, 100);
+                int hpBefore = f1.Combatant.Hp;
+                enc.Tick(100, 50, pos, Free, f1.Id);
+
+                int hitCount = 0;
+                int blockedCount = 0;
+                int blockedDamage = 0;
+                for (int i = 0; i < enc.Events.Count; i++)
+                {
+                    if (enc.Events[i].Kind == EncounterEventKind.Hit && enc.Events[i].SourceId == foe.Id) hitCount++;
+                    if (enc.Events[i].Kind == EncounterEventKind.Blocked && enc.Events[i].TargetId == Encounter.PlayerCharacterId)
+                    {
+                        blockedCount++;
+                        blockedDamage = enc.Events[i].Amount;
+                    }
+                }
+
+                Assert.That(hitCount, Is.EqualTo(1));
+                Assert.That(blockedCount, Is.EqualTo(1));
+                Assert.That(hpBefore - f1.Combatant.Hp, Is.EqualTo(blockedDamage));
+            }
+        }
+
+        [Test]
+        public void Ground_field_overlapping_player_and_selected_resolves_once_per_tick()
+        {
+            var fieldMove = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(fieldMove);
+            fieldMove.SetId("aoe_field_test");
+            fieldMove.Set(Element.Fire, MoveKind.Damage, 30, null, 0, 2500, 10000, 100, RangeClass.Mid, MoveShape.Field,
+                12000, MoveMovement.None, BurstOrigin.Caster);
+
+            MoveDef allyMove = MakeMove("p_tap3", Element.Metal, 10, 60000);
+            CreatureDef pDef = MakeCreature("fld_p", 200, 100, 100, allyMove, null);
+            CreatureDef foeDef = MakeCreature("fld_foe", 500, 100, 100, fieldMove, null);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 404UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 pos = _planet.ToWorld(dir, 0f);
+            EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, pDef, null, dir, 15);
+            enc.Field(f1.Id, dir, false, 0);
+            enc.SetPlayerHpPool(new[] { f1.Id });
+            enc.SetPlayerMasterMode(true);
+
+            EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.001f, 1f, 0f)), 15);
+            foe.Combatant.Book.SetEquipmentEffects(new[]
+            {
+                new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1),
+                new EffectSpec(EffectType.CritRateMod, false, default, -100, 0, 1),
+            });
+            enc.Provoke(foe.Id);
+            enc.Tick(50, 50, pos, Free, f1.Id);
+
+            int hitEvents = 0;
+            for (int i = 0; i < enc.Events.Count; i++)
+            {
+                if (enc.Events[i].Kind == EncounterEventKind.Hit && enc.Events[i].SourceId == foe.Id) hitEvents++;
+            }
+
+            Assert.That(hitEvents, Is.EqualTo(1), "ground field placement tick hits (player, f1) once");
+
+            // Advance to next field tick (placed at 50 ms -> next tick at 1050 ms) while both still stand inside the field.
+            int totalHitsAfter = 0;
+            for (long t = 100; t <= 1100; t += 50)
+            {
+                enc.Tick(t, 50, pos, Free, f1.Id);
+                for (int i = 0; i < enc.Events.Count; i++)
+                {
+                    if (enc.Events[i].Kind == EncounterEventKind.Hit && enc.Events[i].SourceId == foe.Id) totalHitsAfter++;
+                }
+            }
+
+            Assert.That(totalHitsAfter, Is.EqualTo(1), "second field tick also hits (player, f1) once");
+        }
+
+        [Test]
+        public void Player_status_and_ailments_follow_selected_creature_and_change_on_switch()
+        {
+            var debuffDef = new EffectDef(EffectType.MoveSpeedModPercent, false, default, -25, 0, 2);
+            var debuffMove = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(debuffMove);
+            debuffMove.SetId("status_debuff_move");
+            debuffMove.Set(Element.Fire, MoveKind.Both, 10, debuffDef, 8000, 0, 500, 100, RangeClass.Melee, MoveShape.Front,
+                5000, MoveMovement.None, BurstOrigin.Caster);
+
+            var burnMove = new CastMove("status_burn_move", Element.Fire, MoveKind.Both, 10, 100, 500, true,
+                new EffectSpec(EffectType.ApplyAilment, false, default, 0, 0, 1, false, Ailment.Burn, 150), 0);
+
+            MoveDef allyMove = MakeMove("p_status_tap", Element.Metal, 10, 60000);
+            CreatureDef d1 = MakeCreature("st_d1", 300, 100, 100, allyMove, null);
+            CreatureDef d2 = MakeCreature("st_d2", 300, 120, 110, allyMove, null);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 405UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 pos = _planet.ToWorld(dir, 0f);
+            EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, d1, null, dir, 15);
+            EncounterUnit f2 = enc.AddCreature(EncounterSide.Player, d2, null, dir, 15);
+            enc.Field(f1.Id, dir, false, 0);
+            enc.Field(f2.Id, dir, false, 0);
+            enc.SetPlayerHpPool(new[] { f1.Id, f2.Id });
+            // Player 7-slot equipment grants +20% move speed that must persist across switches.
+            enc.SetPlayerEquipment(new[] { new EffectSpec(EffectType.MoveSpeedModPercent, false, default, 20, 0, 1) }, default);
+            enc.SetPlayerMasterMode(true);
+
+            var attacker = new Combatant(_balance.Stats, _balance.Effects, new CreatureStats(500, 100, 100, 100, 50, 50),
+                new int[10], new int[10], new EffectBook(), 2);
+            attacker.Book.SetEquipmentEffects(new[] { new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1) });
+            var rng = new Pcg32(77UL, 'S');
+
+            // 1. Direct hit on f1 immediately reflects on PlayerCombatant.
+            Assert.That(attacker.BeginCast(0, CastMove.FromDef(debuffMove), 100, out CastContext debuffCtx), Is.EqualTo(CastResult.Accepted));
+            f1.Combatant.ReceiveHostile(debuffCtx, true, ref rng, 100);
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("status_debuff_move", 0, 100), Is.EqualTo(1));
+
+            // 2. Direct hit on player (HitPlayerMaster) immediately reflects on f1.
+            EncounterUnit wild = enc.AddWildT(MakeCreature("st_wild", 500, 100, 100, allyMove, null), null, dir, 15);
+            Assert.That(attacker.BeginCast(1, burnMove, 120, out CastContext burnCtx), Is.EqualTo(CastResult.Accepted));
+            enc.HitPlayerMaster(wild.Id, 1, burnCtx, 120);
+            Assert.That(f1.Combatant.Ailments.IsActive(Ailment.Burn, 120), Is.True, "ailment landed on player reflects on f1");
+            Assert.That(enc.PlayerCombatant.Ailments.IsActive(Ailment.Burn, 120), Is.True);
+
+            // Give f2 a distinct buff + Water soaked ailment.
+            f2.Combatant.Book.Apply("f2_haste", 0, new EffectSpec(EffectType.MoveSpeedModPercent, false, default, 40, 0, 1), 8000, 120);
+            f2.Combatant.Ailments.ApplyBuildup(Ailment.Soaked, 150, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, f2.Combatant.MaxHp, 120);
+
+            // 3. Switch to f2: player status switches to f2's status while keeping player's +20% gear speed.
+            Assert.That(enc.TrySwitchPlayerMoveSet(f2.Id, 200), Is.True);
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("status_debuff_move", 0, 200), Is.Zero);
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("f2_haste", 0, 200), Is.EqualTo(1));
+            Assert.That(enc.PlayerCombatant.Ailments.IsActive(Ailment.Burn, 200), Is.False);
+            Assert.That(enc.PlayerCombatant.Ailments.IsActive(Ailment.Soaked, 200), Is.True);
+            // f1 retains its own status while off-selected.
+            Assert.That(f1.Combatant.Book.StacksOf("status_debuff_move", 0, 200), Is.EqualTo(1));
+            Assert.That(f1.Combatant.Ailments.IsActive(Ailment.Burn, 200), Is.True);
+
+            var totals = new ModifierTotals();
+            enc.PlayerCombatant.Book.Collect(200, enc.PlayerCombatant.Hp, enc.PlayerCombatant.MaxHp, totals);
+            Assert.That(totals.MoveSpeedPercent, Is.EqualTo(20 + 40), "player gear + f2 buff both apply");
+
+            // 4. Switch back after 2s lockout: player status returns to f1's status.
+            enc.Tick(2250, 50, pos, Free, f2.Id);
+            Assert.That(enc.TrySwitchPlayerMoveSet(f1.Id, 2250), Is.True);
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("status_debuff_move", 0, 2250), Is.EqualTo(1));
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("f2_haste", 0, 2250), Is.Zero);
+            Assert.That(enc.PlayerCombatant.Ailments.IsActive(Ailment.Burn, 2250), Is.True);
+            Assert.That(enc.PlayerCombatant.Ailments.IsActive(Ailment.Soaked, 2250), Is.False);
+
+            // 5. Forced switch on f1 faint immediately syncs player status back to f2.
+            KnockOutUnit(enc, f1.Id, 2300);
+            enc.Tick(2350, 50, pos, Free, f1.Id);
+            Assert.That(enc.ActivePlayerMoveSetUnitId, Is.EqualTo(f2.Id));
+            Assert.That(enc.PlayerCombatant.Book.StacksOf("f2_haste", 0, 2350), Is.EqualTo(1));
+            Assert.That(enc.PlayerCombatant.Ailments.IsActive(Ailment.Soaked, 2350), Is.True);
+        }
+
+        [Test]
+        public void Frozen_follows_selected_creature_and_NotifyPlayerRolled_updates_burn_and_sunder()
+        {
+            MoveDef allyMove = MakeMove("p_frz_tap", Element.Metal, 10, 1000);
+            CreatureDef d1 = MakeCreature("frz_d1", 300, 100, 100, allyMove, null);
+            CreatureDef d2 = MakeCreature("frz_d2", 300, 100, 100, allyMove, null);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 406UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 pos = _planet.ToWorld(dir, 0f);
+            EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, d1, null, dir, 15);
+            EncounterUnit f2 = enc.AddCreature(EncounterSide.Player, d2, null, dir, 15);
+            enc.Field(f1.Id, dir, false, 0);
+            enc.Field(f2.Id, dir, false, 0);
+            enc.SetPlayerHpPool(new[] { f1.Id, f2.Id });
+            enc.SetPlayerMasterMode(true);
+
+            MoveDef wildMove = MakeMove("w_frz_tap", Element.Water, 10, 1000);
+            wildMove.SetWindup(5000);
+            EncounterUnit wild = enc.AddWildT(MakeCreature("frz_w", 500, 100, 100, wildMove, null), null,
+                math.normalize(new float3(0.002f, 1f, 0f)), 15);
+            enc.Provoke(wild.Id);
+
+            // Freeze f1 -> player cannot cast or block.
+            f1.Combatant.Ailments.ApplyBuildup(Ailment.Frostbite, 150, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, f1.Combatant.MaxHp, 100);
+            enc.SetPlayerBlockHeld(true, 100);
+            enc.Tick(100, 50, pos, Free, f1.Id);
+            Assert.That(enc.PlayerCombatant.Ailments.IsFrozen(100), Is.True);
+            Assert.That(enc.IsPlayerBlocking, Is.False);
+            Assert.That(enc.TryPlayerCast(0, wild.Id, pos, new float3(1f, 0f, 0f), 100), Is.False);
+
+            // Switch to unfrozen f2 -> player can block and cast immediately.
+            Assert.That(enc.TrySwitchPlayerMoveSet(f2.Id, 150), Is.True);
+            enc.Tick(150, 50, pos, Free, f2.Id);
+            Assert.That(enc.PlayerCombatant.Ailments.IsFrozen(150), Is.False);
+            Assert.That(enc.IsPlayerBlocking, Is.True);
+            enc.SetPlayerBlockHeld(false, 200);
+            enc.Tick(200, 50, pos, Free, f2.Id);
+            Assert.That(enc.TryPlayerCast(0, wild.Id, pos, new float3(1f, 0f, 0f), 200), Is.True);
+
+            // NotifyPlayerRolled contracts & effects: Burn shortened by 2s and Sunder triggers laceration damage.
+            Assert.Throws<ContractException>(() => enc.NotifyPlayerRolled(150));
+            f2.Combatant.Ailments.ApplyBuildup(Ailment.Burn, 150, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, f2.Combatant.MaxHp, 200);
+            f2.Combatant.Ailments.ApplyBuildup(Ailment.Sunder, 150, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, f2.Combatant.MaxHp, 200);
+            int hpBeforeSunder = f2.Combatant.Hp;
+            // Base burn duration 6000 ms -> after 3 rolls (3 x 2000 ms) at 200 ms, burn expires immediately.
+            enc.NotifyPlayerRolled(200);
+            Assert.That(f2.Combatant.Hp, Is.LessThan(hpBeforeSunder), "Sunder laceration damages selected beast on roll");
+            enc.NotifyPlayerRolled(200);
+            enc.NotifyPlayerRolled(200);
+            Assert.That(f2.Combatant.Ailments.IsActive(Ailment.Burn, 200), Is.False, "3 rolls extinguish 6s Burn");
         }
     }
 }

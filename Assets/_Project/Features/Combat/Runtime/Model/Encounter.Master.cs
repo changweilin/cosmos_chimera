@@ -32,6 +32,7 @@ namespace Cosmimera.Combat
         private int _playerWindupSlot = EncounterUnit.NoWindup;
         private int _playerWindupTargetId = CombatAi.NoTarget;
         private long _playerWindupEndsAtMs;
+        private int _playerWindupDurationMs;
         private CastContext _playerWindupContext;
         private float3 _playerWindupForward;
         private int _playerWindupSourceUnitId = CombatAi.NoTarget;
@@ -75,8 +76,8 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: true iff nowMs &lt; guard broken end. Side effects: none.</remarks>
         public bool IsPlayerGuardBroken(long nowMs) => nowMs < _playerGuardBrokenUntilMs;
 
-        /// <summary>Player's current combatant stance HP/stats when in Player Master mode, or null.</summary>
-        /// <remarks>Pre: none. Post: null unless PlayerMasterMode was enabled. Side effects: none.</remarks>
+        /// <summary>Player's current combatant stance HP/stats when in Player Master or pooled mode, or null.</summary>
+        /// <remarks>Pre: none. Post: null until SetPlayerMasterMode, SetPlayerEquipment, or SetPlayerHpPool runs. Side effects: none.</remarks>
         public Combatant PlayerCombatant => _playerCombatant;
 
         /// <summary>Primary weapon animation group equipped by the player in Player Master mode.</summary>
@@ -112,6 +113,11 @@ namespace Cosmimera.Combat
                 _playerWindupIsGuardAttack = false;
                 LastPlayerCastAnimGroup = WeaponAnimGroup.UnarmedFist;
                 LastPlayerCastWasGuardAttack = false;
+                if (_playerHpPool != null && _playerCombatant != null)
+                {
+                    SyncPlayerStatusToSelected();
+                }
+
                 return;
             }
 
@@ -360,6 +366,7 @@ namespace Cosmimera.Combat
                 _playerWindupSlot = slot;
                 _playerWindupTargetId = resolvedTarget;
                 _playerWindupEndsAtMs = nowMs + windupMs;
+                _playerWindupDurationMs = windupMs;
                 _playerWindupContext = ctx;
                 _playerWindupForward = forward;
                 _playerWindupSourceUnitId = activeId;
@@ -571,20 +578,104 @@ namespace Cosmimera.Combat
                     _player.SetDynamicMaxHp(fallbackMax, nowMs);
                     _playerCombatant.SyncHpExternal(_player.Hp, _player.MaxHp);
                 }
-                var neutralResist = new int[10];
-                for (int i = 0; i < 10; i++) neutralResist[i] = DamageModel.NeutralStat;
-                int armorYin = math.max(0, _playerYinDefence - _balance.PlayerBaseDefence);
-                int armorYang = math.max(0, _playerYangDefence - _balance.PlayerBaseDefence);
-                var fallbackCore = new CreatureStats(
-                    100 + _playerGearFlatHp,
-                    100 + _playerGearFlatSpeed,
-                    100 + _playerGearFlatYangAtk,
-                    100 + _playerGearFlatYinAtk,
-                    _balance.PlayerBaseDefence + armorYang + _playerGearFlatYangDef,
-                    _balance.PlayerBaseDefence + armorYin + _playerGearFlatYinDef);
-                _playerCombatant.SetActiveStanceStats(100, fallbackCore, new int[10], neutralResist);
-                _playerCombatant.Book.ClearInnateTrait();
-                _playerCombatant.Book.ClearPartnerTraits();
+
+                int poolSel = _playerHpPool != null ? PlayerSelectedUnitId : CombatAi.NoTarget;
+                if (poolSel >= 0)
+                {
+                    SyncPlayerCombatantToFollower(_units[poolSel]);
+                }
+                else
+                {
+                    var neutralResist = new int[10];
+                    for (int i = 0; i < 10; i++) neutralResist[i] = DamageModel.NeutralStat;
+                    int armorYin = math.max(0, _playerYinDefence - _balance.PlayerBaseDefence);
+                    int armorYang = math.max(0, _playerYangDefence - _balance.PlayerBaseDefence);
+                    var fallbackCore = new CreatureStats(
+                        100 + _playerGearFlatHp,
+                        100 + _playerGearFlatSpeed,
+                        100 + _playerGearFlatYangAtk,
+                        100 + _playerGearFlatYinAtk,
+                        _balance.PlayerBaseDefence + armorYang + _playerGearFlatYangDef,
+                        _balance.PlayerBaseDefence + armorYin + _playerGearFlatYinDef);
+                    _playerCombatant.SetActiveStanceStats(100, fallbackCore, new int[10], neutralResist);
+                    UnbindPlayerCombatantStatus();
+                }
+            }
+        }
+
+        private int SelectedPlayerUnitId()
+        {
+            if (_playerHpPool != null)
+            {
+                return PlayerSelectedUnitId;
+            }
+
+            if (_playerMasterMode && _playerMaster != null)
+            {
+                int srcId = _playerMaster.ActiveSourceUnitId;
+                if (srcId >= 0 && srcId < _units.Count && _units[srcId].Side == EncounterSide.Player && _units[srcId].IsActive)
+                {
+                    return srcId;
+                }
+            }
+
+            return CombatAi.NoTarget;
+        }
+
+        private void UnbindPlayerCombatantStatus()
+        {
+            if (_playerCombatant == null)
+            {
+                return;
+            }
+
+            _playerCombatant.Book.BindDelegate(null);
+            _playerCombatant.Book.ClearInnateTrait();
+            _playerCombatant.Book.ClearPartnerTraits();
+            _playerCombatant.BindAilments(null);
+        }
+
+        private void SyncPlayerStatusToSelected()
+        {
+            if (_playerCombatant == null)
+            {
+                return;
+            }
+
+            int selId = SelectedPlayerUnitId();
+            if (selId >= 0)
+            {
+                SyncPlayerCombatantToFollower(_units[selId]);
+            }
+            else
+            {
+                UnbindPlayerCombatantStatus();
+            }
+        }
+
+        private void EnsureActivePlayerSourceValid(long nowMs)
+        {
+            if (!_playerMasterMode || _playerMaster == null)
+            {
+                return;
+            }
+
+            int srcId = _playerMaster.ActiveSourceUnitId;
+            if (srcId < 0 || srcId >= _units.Count || !_units[srcId].IsActive)
+            {
+                RefreshPlayerMasterState(nowMs, emitSwitchEvent: true);
+            }
+        }
+
+        private void OnPlayerSideUnitFainted(long nowMs)
+        {
+            if (_playerMasterMode)
+            {
+                RefreshPlayerMasterState(nowMs, emitSwitchEvent: true);
+            }
+            else if (_playerHpPool != null)
+            {
+                SyncPlayerStatusToSelected();
             }
         }
 
@@ -608,7 +699,13 @@ namespace Cosmimera.Combat
             }
 
             _playerCombatant.SetActiveStanceStats(follower.Combatant.Level, syncedCore, _masterMasteryScratch, _masterResistScratch);
-            SyncTraitBooks(_playerCombatant.Book, follower);
+            if (_playerHpPool != null)
+            {
+                _playerCombatant.SyncHpExternal(follower.Combatant.Hp, follower.Combatant.MaxHp);
+            }
+
+            _playerCombatant.Book.BindDelegate(follower.Combatant.Book);
+            _playerCombatant.BindAilments(follower.Combatant.Ailments);
         }
 
         private static void SyncTraitBooks(EffectBook target, EncounterUnit source)
@@ -667,7 +764,8 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            bool blocking = !_player.IsDowned && !IsPlayerGuardBroken(nowMs) && !_player.IsRolling(nowMs) && _playerBlockHeld;
+            bool blocking = !_player.IsDowned && !IsPlayerGuardBroken(nowMs) && !_player.IsRolling(nowMs) &&
+                !_playerCombatant.Ailments.IsFrozen(nowMs) && _playerBlockHeld;
             _playerIsBlocking = blocking;
             if (blocking)
             {
@@ -808,12 +906,45 @@ namespace Cosmimera.Combat
             }
         }
 
+        /// <summary>Notifies the encounter that the player character started a dodge roll, applying Burn extinguish and Sunder laceration to the selected creature.</summary>
+        /// <remarks>
+        /// REQ: docs/design/status-ailments.md.
+        /// Pre: nowMs in CombatTime and >= LastTickMs (or >= 0 before first Tick).
+        /// Post: if a selected creature is active, its Burn remaining time drops by 2 s and active Sunder deals laceration damage (possibly fainting it).
+        /// Side effects: mutates the selected creature's AilmentBook and HP; may append Hit/Faint/PlayerDowned events.
+        /// </remarks>
+        public void NotifyPlayerRolled(long nowMs)
+        {
+            CombatTime.Require(nowMs, _lastTickMs >= 0 ? _lastTickMs : 0);
+            int selId = SelectedPlayerUnitId();
+            if (selId < 0)
+            {
+                return;
+            }
+
+            EncounterUnit sel = _units[selId];
+            if (sel.Combatant.IsFainted)
+            {
+                return;
+            }
+
+            if (sel.Combatant.Ailments.OnRoll(nowMs))
+            {
+                ApplySunderDamage(sel, nowMs);
+                if (sel.Combatant.IsFainted && _player != null && _player.IsDowned)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, sel.Id, PlayerCharacterId, 0, 0));
+                }
+            }
+        }
+
         // A hit with no volume (tests, scripted damage) is not a projectile and takes its direction from the caster.
         internal void HitPlayerMaster(int casterId, int slot, in CastContext ctx, long nowMs) =>
             HitPlayerMaster(casterId, slot, ctx, default, _playerCenter, nowMs);
 
         internal void HitPlayerMaster(int casterId, int slot, in CastContext ctx, in HitVolume volume, float3 anchor, long nowMs)
         {
+            SyncPlayerStatusToSelected();
             EncounterUnit hpUnit = BeginPlayerHp();
             bool invulnerable = _player.IsInvulnerable(nowMs);
             bool perfectDodge = invulnerable && _player.IsPerfectDodge(nowMs, _balance.CreatureRoll.PerfectDodgeMs);
@@ -831,7 +962,18 @@ namespace Cosmimera.Combat
                     (int)math.clamp(total, 0L, 2000L), casterId, anchor, _playerCenter, _playerForward));
             }
 
-            HitReport r = _playerCombatant.ReceiveHostile(ctx, true, ref _rng, nowMs, 0, math.min(1000, blockTotal), invulnerable);
+            int bonus = 0;
+            if (_playerCombatant.Ailments.IsActive(Ailment.Eclipse, nowMs))
+            {
+                float3 toAttacker = anchor - _playerCenter;
+                if (math.lengthsq(toAttacker) > 1e-6f && math.lengthsq(_playerForward) > 1e-6f &&
+                    math.dot(math.normalize(toAttacker), math.normalize(_playerForward)) <= 0.35f)
+                {
+                    bonus += 15;
+                }
+            }
+
+            HitReport r = _playerCombatant.ReceiveHostile(ctx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal), invulnerable);
             CommitPlayerHp(hpUnit, nowMs);
             bool hit = r.Outcome == HitOutcome.Hit;
             _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
@@ -854,7 +996,13 @@ namespace Cosmimera.Combat
                 {
                     BlockTuning b = _balance.Block;
                     long capMilli = (long)b.CapacityHp(_player.MaxHp) * 1000;
-                    _playerStanceGaugeMilli = math.min(capMilli, _playerStanceGaugeMilli + (long)r.PreBlockDamage * 1000);
+                    long preBlock = r.PreBlockDamage;
+                    if (_playerCombatant.Ailments.IsActive(Ailment.Sunder, nowMs))
+                    {
+                        preBlock = preBlock * 135 / 100;
+                    }
+
+                    _playerStanceGaugeMilli = math.min(capMilli, _playerStanceGaugeMilli + preBlock * 1000);
                     if (_playerStanceGaugeMilli >= capMilli)
                     {
                         _playerStanceGaugeMilli = 0;
@@ -867,6 +1015,20 @@ namespace Cosmimera.Combat
 
                 Reflect(casterId, PlayerCharacterId, slot, ctx,
                     BlockReturnPercent(_playerCombatant.ShieldTrait, perfectBlock, volume.IsProjectile, blockTotal), nowMs);
+            }
+
+            if (hit && r.Damage > 0 && !r.Fainted)
+            {
+                if (ctx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
+                {
+                    TryBleed(_playerCombatant, r.Damage, nowMs);
+                }
+
+                if (r.AilmentResult.SpreadTriggered)
+                {
+                    int excludeId = hpUnit != null ? hpUnit.Id : SelectedPlayerUnitId();
+                    SpreadAilmentsFrom(excludeId, _playerCenter, EncounterSide.Player, _playerCombatant.Ailments, ctx, nowMs);
+                }
             }
 
             if (_player.IsDowned)

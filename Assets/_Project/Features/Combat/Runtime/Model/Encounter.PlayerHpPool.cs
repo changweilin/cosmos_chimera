@@ -35,6 +35,8 @@ namespace Cosmimera.Combat
                 }
             }
 
+            EnsurePlayerMasterInitialized();
+
             if (_playerHpPool != null)
             {
                 for (int i = 0; i < _playerHpPool.Count; i++)
@@ -66,6 +68,10 @@ namespace Cosmimera.Combat
             {
                 long nowMs = _lastTickMs >= 0 ? _lastTickMs : 0;
                 RefreshPlayerMasterState(nowMs, emitSwitchEvent: false);
+            }
+            else
+            {
+                SyncPlayerStatusToSelected();
             }
         }
 
@@ -197,6 +203,10 @@ namespace Cosmimera.Combat
                     long refreshMs = _lastTickMs > nowMs ? _lastTickMs : nowMs;
                     RefreshPlayerMasterState(refreshMs, emitSwitchEvent: true);
                 }
+                else
+                {
+                    SyncPlayerStatusToSelected();
+                }
             }
             else if (dealt > 0)
             {
@@ -314,8 +324,13 @@ namespace Cosmimera.Combat
                             long refreshMs = _lastTickMs > nowMs ? _lastTickMs : nowMs;
                             RefreshPlayerMasterState(refreshMs, emitSwitchEvent: true);
                         }
+                        else
+                        {
+                            SyncPlayerStatusToSelected();
+                        }
                     }
-                    else if (!sel.Combatant.IsFainted && sel.Combatant.Hp != hpBefore)
+                    else if (!sel.Combatant.IsFainted && sel.Combatant.Hp != hpBefore &&
+                        !_playerCombatant.Book.IsDelegatedTo(sel.Combatant.Book))
                     {
                         NotifyPoolHpChanged(sel.Combatant, hpBefore, nowMs);
                     }

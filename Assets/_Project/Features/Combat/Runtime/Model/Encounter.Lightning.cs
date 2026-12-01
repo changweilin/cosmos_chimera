@@ -186,6 +186,9 @@ namespace Cosmimera.Combat
         private void Land(in LightningStrike strike, in DestructibleCandidate c, long nowMs)
         {
             float reachM = LightningSchedule.WarningRadiusM;
+            bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                SurfaceDistanceM(_playerCenter, strike.Direction) <= reachM + PlayerBodyRadiusM;
+            int selectedId = SelectedPlayerUnitId();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
@@ -195,16 +198,24 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
+                if (playerInHazard && u.Id == selectedId)
+                {
+                    continue;
+                }
+
                 int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Thunder, LightningSchedule.DamagePermilleOfMaxHp, nowMs);
                 _events.Add(new EncounterEvent(EncounterEventKind.Struck, NoSource, u.Id, 0, dealt));
                 if (u.Combatant.IsFainted)
                 {
                     _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                    if (u.Side == EncounterSide.Player)
+                    {
+                        OnPlayerSideUnitFainted(nowMs);
+                    }
                 }
             }
 
-            if (_player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
-                SurfaceDistanceM(_playerCenter, strike.Direction) <= reachM + PlayerBodyRadiusM)
+            if (playerInHazard)
             {
                 int amount = (int)(((long)PlayerDamageBasisMaxHp() * LightningSchedule.DamagePermilleOfMaxHp + 500) / 1000);
                 int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);

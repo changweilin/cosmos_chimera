@@ -1143,7 +1143,9 @@ namespace Cosmimera.Combat
 
         // REQ: crafting.md#武器數值模型 (Q-A42) — a sickle / scythe hit may add a bleed stack worth bleed_tick_percent of the
         // hit per second. Rolled on the encounter stream only for bleed casts, so other casts keep their roll order.
-        private void TryBleed(EncounterUnit t, int damage, long nowMs)
+        private void TryBleed(EncounterUnit t, int damage, long nowMs) => TryBleed(t.Combatant, damage, nowMs);
+
+        private void TryBleed(Combatant target, int damage, long nowMs)
         {
             WeaponTraitTuning w = _balance.WeaponTraits;
             if (w.BleedChancePercent == 0 || !HitResolver.RollEffectChance(w.BleedChancePercent, ref _rng))
@@ -1152,7 +1154,7 @@ namespace Cosmimera.Combat
             }
 
             int perTick = (int)math.max(1L, (long)damage * w.BleedTickPercent / 100);
-            t.Combatant.Ailments.AddBleed(perTick, w.BleedDurationMs, w.BleedMaxStacks, nowMs);
+            target.Ailments.AddBleed(perTick, w.BleedDurationMs, w.BleedMaxStacks, nowMs);
         }
 
         // REQ: crafting.md#武器數值模型 (Q-A42) — a harpoon hit pulls a non-boss target toward the caster (replacing its
@@ -1269,6 +1271,10 @@ namespace Cosmimera.Combat
             if (u.Combatant.IsFainted)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.Faint, u.Id, u.Id, 0, 0));
+                if (u.Side == EncounterSide.Player)
+                {
+                    OnPlayerSideUnitFainted(nowMs);
+                }
             }
         }
 
@@ -1291,6 +1297,11 @@ namespace Cosmimera.Combat
                 if (u.Combatant.IsFainted)
                 {
                     _events.Add(new EncounterEvent(EncounterEventKind.Faint, u.Id, u.Id, 0, 0));
+                    if (u.Side == EncounterSide.Player)
+                    {
+                        OnPlayerSideUnitFainted(nowMs);
+                    }
+
                     return;
                 }
             }
@@ -1300,6 +1311,13 @@ namespace Cosmimera.Combat
                 if (u.WindupSlot != EncounterUnit.NoWindup && u.WindupDurationMs >= AilmentTuning.ShockInterruptWindupMs)
                 {
                     CancelWindup(u, nowMs);
+                }
+
+                if (_playerMasterMode && u.Id == SelectedPlayerUnitId() &&
+                    _playerWindupSlot != EncounterUnit.NoWindup &&
+                    _playerWindupDurationMs >= AilmentTuning.ShockInterruptWindupMs)
+                {
+                    CancelPlayerWindup(nowMs);
                 }
 
                 // Chain lightning to nearby same-side units that are Soaked or Shocked.
@@ -1329,19 +1347,27 @@ namespace Cosmimera.Combat
                         if (other.Combatant.IsFainted)
                         {
                             _events.Add(new EncounterEvent(EncounterEventKind.Faint, u.Id, other.Id, 0, 0));
+                            if (other.Side == EncounterSide.Player)
+                            {
+                                OnPlayerSideUnitFainted(nowMs);
+                            }
                         }
                     }
                 }
             }
         }
 
-        private void SpreadAilments(EncounterUnit source, int casterId, in CastContext ctx, long nowMs)
+        private void SpreadAilments(EncounterUnit source, int casterId, in CastContext ctx, long nowMs) =>
+            SpreadAilmentsFrom(source.Id, source.Position, source.Side, source.Combatant.Ailments, ctx, nowMs);
+
+        private void SpreadAilmentsFrom(int excludeUnitId, float3 position, EncounterSide side,
+            AilmentBook sourceAilments, in CastContext ctx, long nowMs)
         {
-            float3 srcDir = Up(source.Position);
+            float3 srcDir = Up(position);
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit other = _units[i];
-                if (other.Id == source.Id || !other.IsActive || other.Side != source.Side)
+                if (other.Id == excludeUnitId || !other.IsActive || other.Side != side)
                 {
                     continue;
                 }
@@ -1351,18 +1377,18 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
-                SpreadSingleAilment(source, other, Ailment.Burn, ctx, nowMs);
-                SpreadSingleAilment(source, other, Ailment.Soaked, ctx, nowMs);
-                SpreadSingleAilment(source, other, Ailment.Frostbite, ctx, nowMs);
-                SpreadSingleAilment(source, other, Ailment.Toxin, ctx, nowMs);
-                SpreadSingleAilment(source, other, Ailment.Shock, ctx, nowMs);
+                SpreadSingleAilment(sourceAilments, other, Ailment.Burn, ctx, nowMs);
+                SpreadSingleAilment(sourceAilments, other, Ailment.Soaked, ctx, nowMs);
+                SpreadSingleAilment(sourceAilments, other, Ailment.Frostbite, ctx, nowMs);
+                SpreadSingleAilment(sourceAilments, other, Ailment.Toxin, ctx, nowMs);
+                SpreadSingleAilment(sourceAilments, other, Ailment.Shock, ctx, nowMs);
             }
         }
 
-        private static void SpreadSingleAilment(EncounterUnit source, EncounterUnit target, Ailment ailment,
+        private static void SpreadSingleAilment(AilmentBook sourceAilments, EncounterUnit target, Ailment ailment,
             in CastContext ctx, long nowMs)
         {
-            if (!source.Combatant.Ailments.IsActive(ailment, nowMs))
+            if (!sourceAilments.IsActive(ailment, nowMs))
             {
                 return;
             }
@@ -2513,6 +2539,10 @@ namespace Cosmimera.Combat
             {
                 RefreshPlayerMasterState(nowMs, emitSwitchEvent: false);
             }
+            else if (_playerHpPool != null)
+            {
+                SyncPlayerStatusToSelected();
+            }
         }
 
         /// <summary>Takes a player-side unit off the field (recall or switch out).</summary>
@@ -2529,6 +2559,10 @@ namespace Cosmimera.Combat
             if (_playerMasterMode)
             {
                 RefreshPlayerMasterState(_lastTickMs >= 0 ? _lastTickMs : 0, emitSwitchEvent: true);
+            }
+            else if (_playerHpPool != null)
+            {
+                SyncPlayerStatusToSelected();
             }
         }
 
@@ -3034,6 +3068,15 @@ namespace Cosmimera.Combat
             _playerCenter = playerPosition + Up(playerPosition) * PlayerBodyRadiusM;
             _mainId = mainId;
             UpdateEngagement(playerPosition, nowMs);
+            if (_playerMasterMode)
+            {
+                EnsureActivePlayerSourceValid(nowMs);
+            }
+            else if (_playerHpPool != null)
+            {
+                SyncPlayerStatusToSelected();
+            }
+
             UpdateBlocking(nowMs, dtMs);
             UpdatePlayerMasterBlocking(nowMs, dtMs);
 
@@ -3687,6 +3730,18 @@ namespace Cosmimera.Combat
         {
             bool casterIsAlly = side == EncounterSide.Player ||
                 (casterId >= 0 && casterId < _units.Count && _units[casterId].IsConfrontationAlly);
+            if (!casterIsAlly && _playerMasterMode)
+            {
+                EnsureActivePlayerSourceValid(nowMs);
+            }
+
+            bool playerOverlaps = !casterIsAlly &&
+                (_activeTrainer >= 0 || !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM)) &&
+                PlayerTargetable() &&
+                MoveGeometry.Overlaps(volume, _planet, anchor, forward, _playerCenter, PlayerBodyRadiusM);
+            int selectedPlayerId = !casterIsAlly ? SelectedPlayerUnitId() : CombatAi.NoTarget;
+            bool selectedResolvedInLoop = false;
+
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit t = _units[i];
@@ -3700,6 +3755,17 @@ namespace Cosmimera.Combat
                     !MoveGeometry.Overlaps(volume, _planet, anchor, forward, t.Position, t.BodyRadiusM))
                 {
                     continue;
+                }
+
+                // Deduplicate AoE hits overlapping both the player character and the selected Cosmos Beast: resolve once.
+                if (_playerMasterMode && playerOverlaps && t.Id == selectedPlayerId)
+                {
+                    continue;
+                }
+
+                if (t.Id == selectedPlayerId)
+                {
+                    selectedResolvedInLoop = true;
                 }
 
                 int bonus = t.IsStaggered(nowMs) ? _balance.Stagger.DamageTakenBonusPercent : 0;
@@ -3754,6 +3820,10 @@ namespace Cosmimera.Combat
                 if (r.Fainted)
                 {
                     _events.Add(new EncounterEvent(EncounterEventKind.Faint, casterId, t.Id, slot, 0));
+                    if (t.Side == EncounterSide.Player)
+                    {
+                        OnPlayerSideUnitFainted(nowMs);
+                    }
                 }
                 else if (hit && t.Side == EncounterSide.Wild)
                 {
@@ -3806,8 +3876,7 @@ namespace Cosmimera.Combat
             }
 
             // The player character resolves last: its id is above every unit id, and targets resolve in id order.
-            if (!casterIsAlly && (_activeTrainer >= 0 || !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM)) &&
-                PlayerTargetable() && MoveGeometry.Overlaps(volume, _planet, anchor, forward, _playerCenter, PlayerBodyRadiusM))
+            if (playerOverlaps && !selectedResolvedInLoop && PlayerTargetable())
             {
                 HitPlayer(casterId, slot, ctx, volume, anchor, nowMs);
             }
