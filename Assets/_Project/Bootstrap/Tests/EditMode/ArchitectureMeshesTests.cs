@@ -643,5 +643,39 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => new ArchSpec(BuildingKind.House, (ArchRegion)99, ArchEra.Agrarian, 4f, 4f, 1, 0f, 0));
             Assert.Throws<ContractException>(() => new ArchSpec(BuildingKind.House, ArchRegion.Verdant, (ArchEra)99, 4f, 4f, 1, 0f, 0));
         }
+
+        [Test]
+        public void LobbySettlementStyleFor_builds_distinct_meshes_and_interstellar_city_uses_metropolis_future()
+        {
+            var traditions = new HashSet<ArchRegion>();
+            for (int i = 0; i < LobbyPlanet.SettlementCultures.Count; i++)
+            {
+                LobbySettlementCulture culture = LobbyPlanet.CultureForSettlement(i);
+                SettlementKind kind = LobbyPlanet.SettlementRoster[i];
+                ArchitectureMeshes.LobbySettlementStyleFor(culture, kind, "canyon", out ArchPlanetStyle style, out ArchMix mix);
+                traditions.Add(style.Tradition);
+
+                ArchEra era = ArchitectureMeshes.SettlementEra(style, kind);
+                foreach (BuildingKind bk in new[] { BuildingKind.Tent, BuildingKind.House, BuildingKind.Hall, BuildingKind.Tower })
+                {
+                    Mesh m = Build(new ArchSpec(bk, style.Tradition, era, 5f, 4f, bk == BuildingKind.Tower ? 3 : 2, 0.4f,
+                        (ulong)(i + 1), mix));
+                    Assert.That(m.vertexCount, Is.GreaterThan(0), $"settlement #{i + 1} {bk}");
+                }
+            }
+
+            Assert.That(traditions.Count, Is.EqualTo(9), "all 9 Mother Planet settlements use distinct traditions");
+
+            ArchitectureMeshes.LobbySettlementStyleFor(LobbyPlanet.CultureForSettlement(6), SettlementKind.City, "canyon",
+                out ArchPlanetStyle city7Style, out ArchMix city7Mix);
+            Assert.That(city7Style.Tradition, Is.EqualTo(ArchRegion.Metropolis));
+            Assert.That(city7Style.Era, Is.EqualTo(ArchEra.Future));
+            Assert.That(city7Mix.SecondaryRegion, Is.EqualTo(ArchRegion.Crystal));
+            Assert.That(city7Mix.TertiaryRegion, Is.EqualTo(ArchRegion.Twilight));
+
+            Assert.Throws<ContractException>(() =>
+                ArchitectureMeshes.LobbySettlementStyleFor(LobbyPlanet.CultureForSettlement(0), (SettlementKind)99, null,
+                    out _, out _));
+        }
     }
 }

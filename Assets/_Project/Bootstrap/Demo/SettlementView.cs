@@ -67,6 +67,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Shader _shader;
         private Shader _sceneryShader;
         private ArchPlanetStyle _style;
+        private ArchPlanetStyle[] _settlementStyles;
         private ArchMix[] _mixes;
         private ulong _seed;
 
@@ -98,7 +99,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void Configure(in PlanetConfig config, RunLayout layout, Func<float3, float> groundAltitude, Shader shader,
             Shader sceneryShader = null, string planetTypeId = null, ulong seed = 0, RunPlan plan = null,
-            Func<float3, string> terrainAt = null)
+            Func<float3, string> terrainAt = null,
+            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(layout != null && groundAltitude != null && shader != null,
@@ -110,12 +112,23 @@ namespace Cosmimera.Bootstrap.Demo
             _sceneryShader = sceneryShader;
             _style = ArchitectureMeshes.PlanetStyleFor(planetTypeId, seed);
             _seed = seed;
+            _settlementStyles = new ArchPlanetStyle[layout.Settlements.Count];
             _mixes = new ArchMix[layout.Settlements.Count];
             for (int i = 0; i < _mixes.Length; i++)
             {
                 RunSettlement s = layout.Settlements[i];
                 string theme = plan != null && s.Region < plan.Regions.Count ? plan.Regions[s.Region].ThemeId : null;
-                _mixes[i] = ArchitectureMeshes.MixFor(_style, s.Kind, theme, seed, i);
+                (ArchPlanetStyle style, ArchMix mix)? over = settlementStyleOverride?.Invoke(i);
+                if (over.HasValue)
+                {
+                    _settlementStyles[i] = over.Value.style;
+                    _mixes[i] = over.Value.mix;
+                }
+                else
+                {
+                    _settlementStyles[i] = _style;
+                    _mixes[i] = ArchitectureMeshes.MixFor(_style, s.Kind, theme, seed, i);
+                }
             }
 
             _terrainAt = terrainAt;
@@ -596,9 +609,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Local frame: +Z = Facing (entrance), +Y = planet up, +X = across. The slope (hi − lo) is added below the
             // entrance floor so the uphill side still shows full storeys.
-            ArchEra era = ArchitectureMeshes.SettlementEra(_style, settlement.Kind);
+            ArchPlanetStyle settlementStyle = _settlementStyles[settlement.Index];
+            ArchEra era = ArchitectureMeshes.SettlementEra(settlementStyle, settlement.Kind);
             // Golden-ratio stride: neighbouring lots get unrelated variation streams from one planet seed.
-            var spec = new ArchSpec(b.Kind, _style.Tradition, era, b.WidthM, b.DepthM, b.Storeys, hi - lo + SinkM,
+            var spec = new ArchSpec(b.Kind, settlementStyle.Tradition, era, b.WidthM, b.DepthM, b.Storeys, hi - lo + SinkM,
                 _seed ^ ((ulong)(index + 1) * 0x9E3779B97F4A7C15ul), _mixes[settlement.Index]);
             Mesh mesh = ArchitectureMeshes.Build(spec);
             _meshes.Add(mesh);
@@ -711,7 +725,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return set;
             }
 
-            ArchPalette p = ArchitectureMeshes.PaletteFor(_style.Tradition, era, kind, _mixes[settlement]);
+            ArchPlanetStyle settlementStyle = _settlementStyles[settlement];
+            ArchPalette p = ArchitectureMeshes.PaletteFor(settlementStyle.Tradition, era, kind, _mixes[settlement]);
             set = new Material[ArchitectureMeshes.SubMeshCount];
             if (_sceneryShader != null)
             {

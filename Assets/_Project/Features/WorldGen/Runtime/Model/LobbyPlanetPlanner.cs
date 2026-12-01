@@ -22,8 +22,8 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any lobby planet output changes.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        // v6: split polar hubs into #8 Tribe (North Pole eternal_day, temple) & #9 Tribe (South Pole eternal_night, labyrinth).
-        public const int GeneratorVersion = 6;
+        // v7: Option A city latitude swap (#3 mid-high latitude, #7 low-latitude spaceport) and #8 coastal anchor + pier.
+        public const int GeneratorVersion = 7;
 
         /// <summary>Minimum terrain altitude (m) considered dry buildable ground above sea level and wave crests.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -266,7 +266,9 @@ namespace Cosmimera.WorldGen
             {
                 int r = townRegions[i];
                 float3 rawAnchor = i == 0 ? plan.LandingDirection : regions[r].Center;
-                float3 anchor = EnsureFlatLandAnchor(rawAnchor, radius, dryLand, groundAltitude);
+                float3 anchor = i == 7 && dryLand != null
+                    ? EnsureCoastalLandAnchor(rawAnchor, radius, dryLand, groundAltitude)
+                    : EnsureFlatLandAnchor(rawAnchor, radius, dryLand, groundAltitude);
                 townAnchors[i] = anchor;
                 siteOverrides[r] = anchor;
             }
@@ -328,6 +330,12 @@ namespace Cosmimera.WorldGen
                         break;
                     }
                 }
+            }
+
+            if (townRegions.Length > 7 &&
+                TryBuildCoastalPierRoad(townRegions[7], townAnchors[7], regions, radius, dryLand, out RunRoad pier))
+            {
+                roads.Add(pier);
             }
 
             // 4. Place the 8 major settlements along their connected road tangents on verified flat dry ground.
@@ -864,10 +872,10 @@ namespace Cosmimera.WorldGen
                 return picked;
             }
 
-            // REQ: docs/design/lobby-meta.md#地球大廳 — map picked land hubs to #1..#9 by latitude and sequence:
+            // REQ: docs/design/lobby-meta.md#母星球-9-座聚落、守關對戰與一週目主線動線 — Option A city swap:
             // #8 Tribe (index 7) takes North Pole (+y), #9 Tribe (index 8) takes South Pole (-y),
-            // #7 City (index 6) takes the highest-|y| remaining hub,
-            // while #3 City (index 2) and #5 CityState (index 4) occupy lower latitudes (never polar).
+            // #3 City (index 2) takes the highest-|y| mid-high latitude hub,
+            // while #7 City (index 6, equatorial desert spaceport) and #5 CityState (index 4) occupy lower latitudes.
             var nonPolar = new List<int>(6);
             for (int i = 0; i < picked.Length; i++)
             {
@@ -886,22 +894,22 @@ namespace Cosmimera.WorldGen
 
             var ordered = new int[9];
             ordered[0] = landingRegion;   // #1 1號小鎮
-            ordered[7] = northPoleRegion; // #8 8號部落（北極永晝）
-            ordered[8] = southPoleRegion; // #9 9號部落（南極永夜）
-            ordered[6] = nonPolar[0];     // #7 7號城市（次高緯度極境樞紐）
+            ordered[7] = northPoleRegion; // #8 8號部落（北極永晝海岸）
+            ordered[8] = southPoleRegion; // #9 9號部落（南極永夜斷崖）
+            ordered[2] = nonPolar[0];     // #3 3號城市（中高緯五象樞紐）
 
-            // Assign the two lowest-latitude hubs to #3 City (closer to #1) and #5 CityState.
+            // Assign the two lowest-latitude hubs to #7 City (farther from #1) and #5 CityState.
             int lowA = nonPolar[4];
             int lowB = nonPolar[5];
             float3 landDir = regions[landingRegion].Center;
-            if (math.dot(regions[lowA].Center, landDir) >= math.dot(regions[lowB].Center, landDir))
+            if (math.dot(regions[lowA].Center, landDir) <= math.dot(regions[lowB].Center, landDir))
             {
-                ordered[2] = lowA; // #3 3號城市
+                ordered[6] = lowA; // #7 7號城市（低緯赤道沙海星際城）
                 ordered[4] = lowB; // #5 5號城邦
             }
             else
             {
-                ordered[2] = lowB;
+                ordered[6] = lowB;
                 ordered[4] = lowA;
             }
 
@@ -1010,6 +1018,171 @@ namespace Cosmimera.WorldGen
             }
 
             return regions[region].Neighbors.Count > 0 ? regions[region].Neighbors[0] : -1;
+        }
+
+        private static float3 EnsureCoastalLandAnchor(float3 center, float radius, Func<float3, bool> dryLand,
+            Func<float3, float> groundAltitude)
+        {
+            if (dryLand == null)
+            {
+                return EnsureFlatLandAnchor(center, radius, null, groundAltitude);
+            }
+
+            float3 up = math.normalize(center);
+            PlanetFrame frame = PlanetFrame.FromUp(up);
+            bool found = false;
+            float3 bestDir = up;
+            float bestSeaDist = float.PositiveInfinity;
+            float bestSlope = float.PositiveInfinity;
+            float bestOffset = float.PositiveInfinity;
+
+            const float maxSearchM = 320f;
+            const float stepM = 20f;
+            for (float distM = 0f; distM <= maxSearchM; distM += stepM)
+            {
+                int samples = distM <= 0f ? 1 : math.max(12, (int)math.floor(2f * math.PI * distM / stepM));
+                float rad = distM / radius;
+                for (int i = 0; i < samples; i++)
+                {
+                    float3 p;
+                    if (distM <= 0f)
+                    {
+                        p = up;
+                    }
+                    else
+                    {
+                        float a = i * (2f * math.PI / samples);
+                        p = math.normalize(up * math.cos(rad) +
+                                           (frame.East * math.cos(a) + frame.North * math.sin(a)) * math.sin(rad));
+                    }
+
+                    if (!HasDryCross(p, radius, 14f, dryLand))
+                    {
+                        continue;
+                    }
+
+                    float slope = groundAltitude != null
+                        ? SettlementPlanner.SiteSlopeScore(p, radius, 14f, groundAltitude)
+                        : 0f;
+                    if (slope > SettlementPlanner.MaxSettlementSlope)
+                    {
+                        continue;
+                    }
+
+                    float seaDist = NearestNonDryDistanceM(p, radius, 160f, 12f, dryLand, out _);
+                    if (seaDist < 24f || seaDist > 160f)
+                    {
+                        continue;
+                    }
+
+                    bool better = !found ||
+                                  seaDist < bestSeaDist - 1e-3f ||
+                                  (math.abs(seaDist - bestSeaDist) <= 1e-3f &&
+                                   (slope < bestSlope - 1e-4f ||
+                                    (math.abs(slope - bestSlope) <= 1e-4f && distM < bestOffset)));
+                    if (better)
+                    {
+                        found = true;
+                        bestDir = p;
+                        bestSeaDist = seaDist;
+                        bestSlope = slope;
+                        bestOffset = distM;
+                    }
+                }
+            }
+
+            return found ? bestDir : EnsureFlatLandAnchor(center, radius, dryLand, groundAltitude);
+        }
+
+        private static float NearestNonDryDistanceM(float3 origin, float radius, float maxDistM, float stepM,
+            Func<float3, bool> dryLand, out float3 seaDir)
+        {
+            PlanetFrame frame = PlanetFrame.FromUp(origin);
+            for (float distM = stepM; distM <= maxDistM; distM += stepM)
+            {
+                float rad = distM / radius;
+                int samples = math.max(12, (int)math.floor(2f * math.PI * distM / stepM));
+                for (int i = 0; i < samples; i++)
+                {
+                    float a = i * (2f * math.PI / samples);
+                    float3 q = math.normalize(origin * math.cos(rad) +
+                                              (frame.East * math.cos(a) + frame.North * math.sin(a)) * math.sin(rad));
+                    if (!dryLand(q))
+                    {
+                        seaDir = q;
+                        return distM;
+                    }
+                }
+            }
+
+            seaDir = origin;
+            return float.PositiveInfinity;
+        }
+
+        private static bool TryBuildCoastalPierRoad(int northRegion, float3 anchor, IReadOnlyList<RunRegion> regions,
+            float radius, Func<float3, bool> dryLand, out RunRoad pier)
+        {
+            if (dryLand == null || regions.Count < 2)
+            {
+                pier = null;
+                return false;
+            }
+
+            float seaDist = NearestNonDryDistanceM(anchor, radius, 200f, 8f, dryLand, out float3 seaDir);
+            if (float.IsInfinity(seaDist))
+            {
+                pier = null;
+                return false;
+            }
+
+            float3 up = math.normalize(anchor);
+            float3 tangent = seaDir - up * math.dot(seaDir, up);
+            if (math.lengthsq(tangent) < 1e-10f)
+            {
+                pier = null;
+                return false;
+            }
+
+            tangent = math.normalize(tangent);
+            float totalDist = seaDist + 18f;
+            int steps = math.max(3, (int)math.ceil(totalDist / 5f));
+            var points = new float3[steps + 1];
+            var bridge = new bool[steps + 1];
+            for (int k = 0; k <= steps; k++)
+            {
+                float d = totalDist * k / steps;
+                float rad = d / radius;
+                float3 p = math.normalize(up * math.cos(rad) + tangent * math.sin(rad));
+                points[k] = p;
+                bridge[k] = !dryLand(p);
+            }
+
+            float3 pierEnd = points[points.Length - 1];
+            int toRegion = -1;
+            float bestDot = float.NegativeInfinity;
+            for (int r = 0; r < regions.Count; r++)
+            {
+                if (r == northRegion)
+                {
+                    continue;
+                }
+
+                float d = math.dot(regions[r].Center, pierEnd);
+                if (d > bestDot)
+                {
+                    bestDot = d;
+                    toRegion = r;
+                }
+            }
+
+            if (toRegion < 0)
+            {
+                pier = null;
+                return false;
+            }
+
+            pier = new RunRoad(RoadClass.Trail, northRegion, toRegion, SettlementPlanner.TrailWidthM, points, bridge);
+            return true;
         }
 
         private static float3 EnsureFlatLandAnchor(float3 center, float radius, Func<float3, bool> dryLand,

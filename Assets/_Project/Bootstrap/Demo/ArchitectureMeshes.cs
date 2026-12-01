@@ -671,6 +671,72 @@ namespace Cosmimera.Bootstrap.Demo
             return mix.WithTertiary(thirdRegion, thirdEra, math.clamp(0.10f + reach + 0.25f * third.NextFloat(), 0f, 0.5f));
         }
 
+        /// <summary>Builds the presentation style and mix for one numbered Mother Planet settlement.</summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#母星球-9-座聚落、守關對戰與一週目主線動線.
+        /// Pre: culture has valid eras and mix weights; kind defined; themeId null or region theme id.
+        /// Post: style.Tradition == TraditionFor(culture.PrimaryTraditionPlanetId);
+        ///       style.Era == EraLook(culture.PrimaryEra);
+        ///       mix.Weight == culture.MixWeight.
+        /// Side effects: none.
+        /// </remarks>
+        public static void LobbySettlementStyleFor(in LobbySettlementCulture culture, SettlementKind kind, string themeId,
+            out ArchPlanetStyle style, out ArchMix mix)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(SettlementKind), kind), "kind must be defined");
+            Contract.Requires(Enum.IsDefined(typeof(WorldEra), culture.PrimaryEra) &&
+                              Enum.IsDefined(typeof(WorldEra), culture.SecondaryEra), "eras must be defined");
+            ArchRegion region = RegionFor(culture.PrimaryTraditionPlanetId);
+            ArchRegion tradition = TraditionFor(culture.PrimaryTraditionPlanetId);
+            ArchEra era = EraLook(culture.PrimaryEra);
+            ArchRegion secondaryRegion = RegionFor(culture.SecondaryRegionPlanetId);
+            ArchEra secondaryEra = EraLook(culture.SecondaryEra);
+            style = new ArchPlanetStyle(region, tradition, era, secondaryRegion, secondaryEra, culture.MixWeight,
+                culture.PrimaryEra);
+
+            (float ageBase, float damageBase) = EraWear(era);
+            (float themeAge, float themeDamage, float pitch, float plinth) = themeId switch
+            {
+                "forest" => (0.1f, 0f, 1.05f, 0f),
+                "riverbank" => (0.05f, 0f, 1f, 0.5f),
+                "highland" => (0f, 0f, 1.2f, 0f),
+                "coast" => (0.05f, 0f, 0.9f, 0.2f),
+                "crater" => (0f, 0.08f, 1f, 0f),
+                "ice_shelf" => (0f, 0f, 1.15f, 0f),
+                "canyon" => (0.05f, 0f, 0.95f, 0f),
+                "ruins" => (0.2f, 0.15f, 1f, 0f),
+                _ => (0f, 0f, 1f, 0f),
+            };
+            float upkeep = kind switch
+            {
+                SettlementKind.Tribe => 0.05f,
+                SettlementKind.IslandSettlement => 0.05f,
+                SettlementKind.SkyTribe => 0.05f,
+                SettlementKind.Village => 0.1f,
+                SettlementKind.City => -0.05f,
+                SettlementKind.DeepSeaCity => -0.05f,
+                SettlementKind.CityState => -0.1f,
+                _ => 0f,
+            };
+
+            mix = new ArchMix(
+                secondaryRegion,
+                secondaryEra,
+                culture.MixWeight,
+                math.saturate(ageBase + upkeep + themeAge),
+                math.saturate(damageBase + themeDamage),
+                pitch,
+                plinth);
+            if (!string.IsNullOrEmpty(culture.TertiaryRegionPlanetId) && culture.TertiaryEra.HasValue &&
+                culture.TertiaryShare > 0f)
+            {
+                mix = mix.WithTertiary(
+                    RegionFor(culture.TertiaryRegionPlanetId),
+                    EraLook(culture.TertiaryEra.Value),
+                    culture.TertiaryShare);
+            }
+        }
+
         // Irwin–Hall(4) scaled to unit variance: bounded (|g| ≤ 3.47), so no draw can push a roof past MaxOverhangM,
         // and free of log/sqrt whose last bit could differ between clients.
         private static float Gauss(ref Pcg32 rng) =>

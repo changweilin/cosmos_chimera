@@ -18,6 +18,137 @@ namespace Cosmimera.WorldGen
         Rival = 2,
     }
 
+    /// <summary>One race entry and its permille share in a Mother Planet settlement's population.</summary>
+    /// <remarks>
+    /// REQ: docs/design/lobby-meta.md#母星球-9-座聚落、守關對戰與一週目主線動線.
+    /// Pre: race defined; permille in (0, 1000].
+    /// Post: immutable; Race and Permille equal the constructor arguments.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct LobbyRaceShare
+    {
+        /// <summary>Creates a race share entry.</summary>
+        /// <remarks>
+        /// Pre: race defined; permille in (0, 1000].
+        /// Post: Race == race; Permille == permille.
+        /// Side effects: none.
+        /// </remarks>
+        public LobbyRaceShare(NpcRace race, int permille)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(NpcRace), race), "race must be defined");
+            Contract.Requires(permille > 0 && permille <= 1000, "permille must be in (0, 1000]");
+            Race = race;
+            Permille = permille;
+        }
+
+        /// <summary>Resident race.</summary>
+        /// <remarks>Pre: none. Post: defined NpcRace. Side effects: none.</remarks>
+        public NpcRace Race { get; }
+
+        /// <summary>Target population share in permille (out of 1000).</summary>
+        /// <remarks>Pre: none. Post: in (0, 1000]. Side effects: none.</remarks>
+        public int Permille { get; }
+    }
+
+    /// <summary>Fixed cultural, architectural, era and populace profile for one numbered Mother Planet settlement.</summary>
+    /// <remarks>
+    /// REQ: docs/design/lobby-meta.md#母星球-9-座聚落、守關對戰與一週目主線動線.
+    /// Pre: built through constructor with valid settlementIndex (0..8), eras, mix weights, and raceShares summing to 1000.
+    /// Post: immutable culture descriptor.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct LobbySettlementCulture
+    {
+        /// <summary>Creates a Mother Planet settlement culture profile.</summary>
+        /// <remarks>
+        /// Pre: settlementIndex in [0, 8]; primaryTraditionPlanetId and secondaryRegionPlanetId non-empty;
+        ///      primaryEra and secondaryEra defined; if tertiaryRegionPlanetId != null then tertiaryEra.HasValue and defined;
+        ///      mixWeight in [0, 1]; tertiaryShare in [0, 0.5]; raceShares non-null, non-empty, summing to 1000.
+        /// Post: properties equal constructor arguments.
+        /// Side effects: none.
+        /// </remarks>
+        public LobbySettlementCulture(
+            int settlementIndex,
+            string primaryTraditionPlanetId,
+            string secondaryRegionPlanetId,
+            string tertiaryRegionPlanetId,
+            WorldEra primaryEra,
+            WorldEra secondaryEra,
+            WorldEra? tertiaryEra,
+            float mixWeight,
+            float tertiaryShare,
+            IReadOnlyList<LobbyRaceShare> raceShares)
+        {
+            Contract.Requires(settlementIndex >= 0 && settlementIndex < 9, "settlementIndex must be within 0..8");
+            Contract.Requires(!string.IsNullOrEmpty(primaryTraditionPlanetId), "primaryTraditionPlanetId required");
+            Contract.Requires(!string.IsNullOrEmpty(secondaryRegionPlanetId), "secondaryRegionPlanetId required");
+            Contract.Requires(Enum.IsDefined(typeof(WorldEra), primaryEra), "primaryEra must be defined");
+            Contract.Requires(Enum.IsDefined(typeof(WorldEra), secondaryEra), "secondaryEra must be defined");
+            Contract.Requires(tertiaryRegionPlanetId == null || (tertiaryEra.HasValue && Enum.IsDefined(typeof(WorldEra), tertiaryEra.Value)),
+                "tertiaryEra must be defined when tertiaryRegionPlanetId is set");
+            Contract.Requires(mixWeight >= 0f && mixWeight <= 1f, "mixWeight must be in [0, 1]");
+            Contract.Requires(tertiaryShare >= 0f && tertiaryShare <= 0.5f, "tertiaryShare must be in [0, 0.5]");
+            Contract.Requires(raceShares != null && raceShares.Count > 0, "raceShares must be non-empty");
+            int sum = 0;
+            for (int i = 0; i < raceShares.Count; i++)
+            {
+                sum += raceShares[i].Permille;
+            }
+            Contract.Requires(sum == 1000, "raceShares permilles must sum to 1000");
+
+            SettlementIndex = settlementIndex;
+            PrimaryTraditionPlanetId = primaryTraditionPlanetId;
+            SecondaryRegionPlanetId = secondaryRegionPlanetId;
+            TertiaryRegionPlanetId = tertiaryRegionPlanetId;
+            PrimaryEra = primaryEra;
+            SecondaryEra = secondaryEra;
+            TertiaryEra = tertiaryEra;
+            MixWeight = mixWeight;
+            TertiaryShare = tertiaryShare;
+            RaceShares = raceShares;
+        }
+
+        /// <summary>Zero-based Mother Planet settlement index (0..8).</summary>
+        /// <remarks>Pre: none. Post: in [0, 8]. Side effects: none.</remarks>
+        public int SettlementIndex { get; }
+
+        /// <summary>Planet type id providing the settlement's primary architectural/costume tradition.</summary>
+        /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
+        public string PrimaryTraditionPlanetId { get; }
+
+        /// <summary>Planet type id providing the settlement's secondary architectural/costume style.</summary>
+        /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
+        public string SecondaryRegionPlanetId { get; }
+
+        /// <summary>Optional planet type id providing the settlement's tertiary style (null when unused).</summary>
+        /// <remarks>Pre: none. Post: null or non-empty. Side effects: none.</remarks>
+        public string TertiaryRegionPlanetId { get; }
+
+        /// <summary>Primary cultural timeline era of the settlement.</summary>
+        /// <remarks>Pre: none. Post: defined WorldEra. Side effects: none.</remarks>
+        public WorldEra PrimaryEra { get; }
+
+        /// <summary>Secondary cultural timeline era blended into the settlement.</summary>
+        /// <remarks>Pre: none. Post: defined WorldEra. Side effects: none.</remarks>
+        public WorldEra SecondaryEra { get; }
+
+        /// <summary>Optional tertiary cultural timeline era (non-null when <see cref="TertiaryRegionPlanetId"/> is set).</summary>
+        /// <remarks>Pre: none. Post: null or defined WorldEra. Side effects: none.</remarks>
+        public WorldEra? TertiaryEra { get; }
+
+        /// <summary>Mean blend weight toward secondary/tertiary styles in [0, 1].</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
+        public float MixWeight { get; }
+
+        /// <summary>Share of borrowed traits drawn from the tertiary style instead of the secondary in [0, 0.5].</summary>
+        /// <remarks>Pre: none. Post: in [0, 0.5]. Side effects: none.</remarks>
+        public float TertiaryShare { get; }
+
+        /// <summary>Ordered target race distribution summing to 1000 permille.</summary>
+        /// <remarks>Pre: none. Post: non-empty list summing to 1000. Side effects: none.</remarks>
+        public IReadOnlyList<LobbyRaceShare> RaceShares { get; }
+    }
+
     /// <summary>
     /// Immutable constants and rules describing the fixed single-player lobby planet (mother planet, R = 2560 m).
     /// REQ: docs/design/lobby-meta.md#地球大廳.
@@ -66,6 +197,123 @@ namespace Cosmimera.WorldGen
             SettlementKind.Tribe,     // #8 8號部落（北極永晝）
             SettlementKind.Tribe,     // #9 9號部落（南極永夜）
         };
+
+        /// <summary>
+        /// Fixed ordered cultural profiles for the 9 Mother Planet settlements (#1..#9), referencing distinct
+        /// real-world regions and historical/futuristic eras with #7 serving as the interstellar freeport.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#母星球-9-座聚落、守關對戰與一週目主線動線.
+        /// Pre: none. Post: length 9; SettlementIndex == i for each entry i in 0..8; RaceShares sum to 1000.
+        /// Side effects: none.
+        /// </remarks>
+        public static readonly IReadOnlyList<LobbySettlementCulture> SettlementCultures = new[]
+        {
+            // #1 1號小鎮：東亞・江戶末期～明治初海港宿場
+            new LobbySettlementCulture(0, "twilight_planet", "verdant_planet", "storm_planet",
+                WorldEra.AgeOfSail, WorldEra.ClassicalEmpire, WorldEra.AetherSteam, 0.30f, 0.15f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 800),
+                    new LobbyRaceShare(NpcRace.Merfolk, 120),
+                    new LobbyRaceShare(NpcRace.Shrimpfolk, 80),
+                }),
+            // #2 2號部落：北美洲・太平洋西北岸原住民峽灣木構部落（當代融合）
+            new LobbySettlementCulture(1, "ice_crystal_planet", "storm_planet", "verdant_planet",
+                WorldEra.StoneTotem, WorldEra.BronzeHeroic, WorldEra.ClassicalEmpire, 0.25f, 0.12f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 750),
+                    new LobbyRaceShare(NpcRace.Werewolf, 150),
+                    new LobbyRaceShare(NpcRace.Avian, 100),
+                }),
+            // #3 3號城市：南美洲・安地斯高地古都（印加庫斯科×銀礦商都）
+            new LobbySettlementCulture(2, "lava_planet", "storm_planet", "mineral_planet",
+                WorldEra.ClassicalEmpire, WorldEra.AgeOfSail, WorldEra.BronzeHeroic, 0.35f, 0.20f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 700),
+                    new LobbyRaceShare(NpcRace.Dwarf, 100),
+                    new LobbyRaceShare(NpcRace.Elf, 80),
+                    new LobbyRaceShare(NpcRace.Lizardfolk, 60),
+                    new LobbyRaceShare(NpcRace.Avian, 60),
+                }),
+            // #4 4號小鎮：大洋洲／東南亞・大航海星象風帆台地
+            new LobbySettlementCulture(3, "ocean_planet", "twilight_planet", "verdant_planet",
+                WorldEra.AgeOfSail, WorldEra.Solarpunk, WorldEra.ClassicalEmpire, 0.30f, 0.15f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 700),
+                    new LobbyRaceShare(NpcRace.Avian, 180),
+                    new LobbyRaceShare(NpcRace.Simian, 120),
+                }),
+            // #5 5號城邦：歐洲・19世紀工業革命／維多利亞重工鑄造城邦
+            new LobbySettlementCulture(4, "verdant_planet", "lava_planet", "mineral_planet",
+                WorldEra.AetherSteam, WorldEra.DieselIron, WorldEra.AgeOfSail, 0.35f, 0.22f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 550),
+                    new LobbyRaceShare(NpcRace.Dwarf, 200),
+                    new LobbyRaceShare(NpcRace.Goblin, 130),
+                    new LobbyRaceShare(NpcRace.Automaton, 120),
+                }),
+            // #6 6號小鎮：南亞・古典～前工業染織花園市鎮
+            new LobbySettlementCulture(5, "radiant_planet", "verdant_planet", "twilight_planet",
+                WorldEra.MedievalHighFantasy, WorldEra.AgeOfSail, WorldEra.ClassicalEmpire, 0.30f, 0.15f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 750),
+                    new LobbyRaceShare(NpcRace.Elf, 100),
+                    new LobbyRaceShare(NpcRace.Angel, 80),
+                    new LobbyRaceShare(NpcRace.Simian, 70),
+                }),
+            // #7 7號城市（星際城市）：高原藏族版沙漠星際自由港 ＋ 東京富士美學 ＋ 新加坡濱海灣盛況（50% 非人類類人族群）
+            new LobbySettlementCulture(6, "metal_planet", "mineral_planet", "twilight_planet",
+                WorldEra.SpaceOpera, WorldEra.NearOrbit, WorldEra.Solarpunk, 0.38f, 0.25f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 500),
+                    new LobbyRaceShare(NpcRace.Starborn, 150),
+                    new LobbyRaceShare(NpcRace.Android, 150),
+                    new LobbyRaceShare(NpcRace.Elf, 80),
+                    new LobbyRaceShare(NpcRace.Angel, 60),
+                    new LobbyRaceShare(NpcRace.Vampire, 60),
+                }),
+            // #8 8號部落：極地／北歐・維京～近代白夜海岸漁港
+            new LobbySettlementCulture(7, "storm_planet", "ice_crystal_planet", "twilight_planet",
+                WorldEra.BronzeHeroic, WorldEra.MedievalHighFantasy, WorldEra.StoneTotem, 0.40f, 0.15f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 650),
+                    new LobbyRaceShare(NpcRace.Werewolf, 150),
+                    new LobbyRaceShare(NpcRace.Merfolk, 120),
+                    new LobbyRaceShare(NpcRace.Angel, 80),
+                }),
+            // #9 9號部落：非洲高地・遠古巨石／星夜觀象部落
+            new LobbySettlementCulture(8, "gale_planet", "lava_planet", "mineral_planet",
+                WorldEra.MythicDawn, WorldEra.BronzeHeroic, WorldEra.StoneTotem, 0.35f, 0.15f,
+                new[]
+                {
+                    new LobbyRaceShare(NpcRace.Human, 650),
+                    new LobbyRaceShare(NpcRace.Tengu, 130),
+                    new LobbyRaceShare(NpcRace.Oxhead, 80),
+                    new LobbyRaceShare(NpcRace.Horseface, 70),
+                    new LobbyRaceShare(NpcRace.Vampire, 70),
+                }),
+        };
+
+        /// <summary>Returns the fixed cultural profile for Mother Planet settlement <paramref name="settlementIndex"/> (0..8).</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= settlementIndex &lt; SettlementCultures.Count (9).
+        /// Post: result.SettlementIndex == settlementIndex.
+        /// Side effects: none.
+        /// </remarks>
+        public static LobbySettlementCulture CultureForSettlement(int settlementIndex)
+        {
+            Contract.Requires(settlementIndex >= 0 && settlementIndex < SettlementCultures.Count,
+                "settlementIndex must be within 0..8");
+            return SettlementCultures[settlementIndex];
+        }
 
         /// <summary>Returns the companion gatekeeper battle required before entering settlement <paramref name="settlementIndex"/> (0..8).</summary>
         /// <remarks>

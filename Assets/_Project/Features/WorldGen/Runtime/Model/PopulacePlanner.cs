@@ -360,7 +360,18 @@ namespace Cosmimera.WorldGen
         /// Side effects: allocates; calls isStandable.
         /// </remarks>
         public static RunPopulace Generate(in PlanetConfig planet, RunPlan plan, RunLayout layout, in PopulaceTemper temper,
-            Func<float3, bool> isStandable)
+            Func<float3, bool> isStandable) =>
+            Generate(planet, plan, layout, temper, isStandable, null);
+
+        /// <summary>Peoples every inhabited settlement of <paramref name="layout"/>, allowing per-settlement culture overrides.</summary>
+        /// <remarks>
+        /// Pre: same as the 5-argument overload; settlementOverride null or pure selector returning an override for a settlement index.
+        /// Post: identical to the 5-argument overload when settlementOverride is null or returns null for every settlement;
+        ///       overridden settlements apply their own age/health shifts and target race proportions.
+        /// Side effects: allocates; calls isStandable and settlementOverride.
+        /// </remarks>
+        public static RunPopulace Generate(in PlanetConfig planet, RunPlan plan, RunLayout layout, in PopulaceTemper temper,
+            Func<float3, bool> isStandable, Func<int, PopulaceSettlementOverride?> settlementOverride)
         {
             Contract.Requires(planet.IsValid, "planet must be valid");
             Contract.Requires(plan != null && layout != null, "plan and layout must not be null");
@@ -417,9 +428,35 @@ namespace Cosmimera.WorldGen
                     math.max(0, regionalTextile - 85), math.min(1000, regionalTextile + 85));
                 int secondaryShare = math.clamp(planetSecondary + GaussMilli(ref rng) * 80 / 1000, 0, 480);
                 int minorityShare = math.clamp(planetMinority + GaussMilli(ref rng) * 40 / 1000, 0, 250);
-                int meanAge = math.clamp(KindAge(s.Kind) + planetAge + temper.AgeShiftPermille + GaussMilli(ref rng) * 40 / 1000, 200, 650);
+                int ageShift = temper.AgeShiftPermille;
+                int healthShift = temper.HealthShiftPermille;
+
+                PopulaceSettlementOverride? ov = settlementOverride?.Invoke(s.Index);
+                NpcRace[] raceDeck = null;
+                int[] households = null;
+                var deckRng = new Pcg32(plan.Seed ^ (ulong)(s.Index + 1), 'Q');
+                int deckCursor = 0;
+                if (ov.HasValue)
+                {
+                    ageShift = ov.Value.AgeShiftPermille;
+                    healthShift = ov.Value.HealthShiftPermille;
+                    SummarizeOverrideRaces(ov.Value.RaceShares, out local, out second, out secondaryShare, out minorityShare);
+                    households = new int[s.BuildingCount];
+                    int totalSlots = 0;
+                    for (int idx = 0; idx < s.BuildingCount; idx++)
+                    {
+                        int h = Household(layout.Buildings[s.FirstBuilding + idx].Kind, ref rng);
+                        households[idx] = h;
+                        totalSlots += h;
+                    }
+
+                    int deckSize = math.max(1, math.min(MaxPerSettlement, totalSlots));
+                    raceDeck = BuildRaceDeck(ov.Value.RaceShares, deckSize, ref deckRng);
+                }
+
+                int meanAge = math.clamp(KindAge(s.Kind) + planetAge + ageShift + GaussMilli(ref rng) * 40 / 1000, 200, 650);
                 int meanHealth = math.clamp(
-                    KindHealth(s.Kind) + planetHealth + ThemeHealth(theme) + temper.HealthShiftPermille + GaussMilli(ref rng) * 50 / 1000, 300, 950);
+                    KindHealth(s.Kind) + planetHealth + ThemeHealth(theme) + healthShift + GaussMilli(ref rng) * 50 / 1000, 300, 950);
 
                 int first = residents.Count;
                 placed.Clear();
@@ -432,12 +469,24 @@ namespace Cosmimera.WorldGen
                 for (int b = s.FirstBuilding; b < s.FirstBuilding + s.BuildingCount; b++)
                 {
                     RunBuilding building = layout.Buildings[b];
-                    int household = Household(building.Kind, ref rng);
+                    int household = households != null ? households[b - s.FirstBuilding] : Household(building.Kind, ref rng);
                     for (int i = 0; i < household; i++)
                     {
+                        NpcRace? forcedRace = null;
+                        if (raceDeck != null)
+                        {
+                            if (deckCursor >= raceDeck.Length)
+                            {
+                                ShuffleRaces(raceDeck, ref deckRng);
+                                deckCursor = 0;
+                            }
+
+                            forcedRace = raceDeck[deckCursor++];
+                        }
+
                         // Drawn even when the settlement is full: the cap must not shift later settlements' streams.
                         Identity id = Identity.Draw(local, second, secondaryShare, minorityShare, meanAge, meanHealth, weights, roles,
-                            ref rng);
+                            ref rng, forcedRace);
                         if (residents.Count - first >= MaxPerSettlement)
                         {
                             continue;
@@ -532,14 +581,14 @@ namespace Cosmimera.WorldGen
             public ulong Seed;
 
             public static Identity Draw(NpcRace primary, NpcRace secondary, int secondaryShare, int minorityShare, int meanAge,
-                int meanHealth, int[] raceWeights, int[] roleWeights, ref Pcg32 rng)
+                int meanHealth, int[] raceWeights, int[] roleWeights, ref Pcg32 rng, NpcRace? forcedRace = null)
             {
                 var id = default(Identity);
                 uint raceRoll = rng.NextUInt(1000);
                 NpcRace stranger = Pick(raceWeights, -1, ref rng);
-                id.Race = raceRoll < minorityShare ? stranger
+                id.Race = forcedRace ?? (raceRoll < minorityShare ? stranger
                     : raceRoll < minorityShare + secondaryShare ? secondary
-                    : primary;
+                    : primary);
                 id.Sex = (NpcSex)rng.NextUInt(2);
                 id.AgePermille = math.clamp(meanAge + GaussMilli(ref rng) * AgeSigma / 1000, 40, 980);
                 NpcLifeStage stage = StageFor(id.AgePermille);
@@ -552,6 +601,99 @@ namespace Cosmimera.WorldGen
                 id.Style = GaussMilli(ref rng);
                 id.Seed = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
                 return id;
+            }
+        }
+
+        private static void SummarizeOverrideRaces(IReadOnlyList<LobbyRaceShare> shares, out NpcRace primary,
+            out NpcRace secondary, out int secondaryShare, out int minorityShare)
+        {
+            int bestIdx = 0;
+            for (int i = 1; i < shares.Count; i++)
+            {
+                if (shares[i].Permille > shares[bestIdx].Permille)
+                {
+                    bestIdx = i;
+                }
+            }
+
+            primary = shares[bestIdx].Race;
+            int secondIdx = -1;
+            for (int i = 0; i < shares.Count; i++)
+            {
+                if (shares[i].Race == primary)
+                {
+                    continue;
+                }
+
+                if (secondIdx < 0 || shares[i].Permille > shares[secondIdx].Permille)
+                {
+                    secondIdx = i;
+                }
+            }
+
+            if (secondIdx >= 0)
+            {
+                secondary = shares[secondIdx].Race;
+                secondaryShare = math.clamp(shares[secondIdx].Permille, 0, 480);
+                minorityShare = math.clamp(1000 - shares[bestIdx].Permille - shares[secondIdx].Permille, 0, 250);
+            }
+            else
+            {
+                secondary = (NpcRace)(((int)primary + 1) % RaceCount);
+                secondaryShare = 0;
+                minorityShare = 0;
+            }
+        }
+
+        private static NpcRace[] BuildRaceDeck(IReadOnlyList<LobbyRaceShare> shares, int deckSize, ref Pcg32 rng)
+        {
+            var counts = new int[shares.Count];
+            var remainders = new int[shares.Count];
+            int assigned = 0;
+            for (int i = 0; i < shares.Count; i++)
+            {
+                int scaled = shares[i].Permille * deckSize;
+                counts[i] = scaled / 1000;
+                remainders[i] = scaled % 1000;
+                assigned += counts[i];
+            }
+
+            while (assigned < deckSize)
+            {
+                int best = 0;
+                for (int i = 1; i < shares.Count; i++)
+                {
+                    if (remainders[i] > remainders[best])
+                    {
+                        best = i;
+                    }
+                }
+
+                counts[best]++;
+                remainders[best] = -1;
+                assigned++;
+            }
+
+            var deck = new NpcRace[deckSize];
+            int cursor = 0;
+            for (int i = 0; i < shares.Count; i++)
+            {
+                for (int c = 0; c < counts[i]; c++)
+                {
+                    deck[cursor++] = shares[i].Race;
+                }
+            }
+
+            ShuffleRaces(deck, ref rng);
+            return deck;
+        }
+
+        private static void ShuffleRaces(NpcRace[] deck, ref Pcg32 rng)
+        {
+            for (int i = deck.Length - 1; i > 0; i--)
+            {
+                int j = (int)rng.NextUInt((uint)(i + 1));
+                (deck[i], deck[j]) = (deck[j], deck[i]);
             }
         }
 

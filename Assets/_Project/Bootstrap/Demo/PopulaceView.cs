@@ -65,7 +65,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void Configure(in PlanetConfig config, RunPopulace populace, RunLayout layout, Func<float3, float> groundAltitude,
             Shader shader, Shader sceneryShader = null, string planetTypeId = null, ulong seed = 0, RunPlan plan = null,
-            Func<float3> focus = null)
+            Func<float3> focus = null,
+            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(populace != null && layout != null && groundAltitude != null && shader != null,
@@ -95,13 +96,15 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 RunSettlement settlement = layout.Settlements[home.Settlement];
                 string theme = plan != null && settlement.Region < plan.Regions.Count ? plan.Regions[settlement.Region].ThemeId : null;
-                ArchMix mix = ArchitectureMeshes.MixFor(style, settlement.Kind, theme, seed, settlement.Index);
-                ArchEra era = ArchitectureMeshes.SettlementEra(style, settlement.Kind);
+                (ArchPlanetStyle style, ArchMix mix)? over = settlementStyleOverride?.Invoke(home.Settlement);
+                ArchPlanetStyle settlementStyle = over?.style ?? style;
+                ArchMix mix = over?.mix ?? ArchitectureMeshes.MixFor(settlementStyle, settlement.Kind, theme, seed, settlement.Index);
+                ArchEra era = ArchitectureMeshes.SettlementEra(settlementStyle, settlement.Kind);
                 bool isSky = settlement.Domain == SettlementDomain.SkyIsland;
                 for (int i = home.FirstResident; i < home.FirstResident + home.ResidentCount; i++)
                 {
                     RunResident resident = populace.Residents[i];
-                    NpcSpec spec = NpcMeshes.SpecFor(resident, style.Tradition, era, mix);
+                    NpcSpec spec = NpcMeshes.SpecFor(resident, settlementStyle.Tradition, era, mix);
                     float alt = isSky ? settlement.AltitudeM : groundAltitude(resident.Direction);
                     float3 world = config.ToWorld(resident.Direction, alt - SinkM);
                     var root = new GameObject("Resident_" + resident.Race + "_" + resident.Role);

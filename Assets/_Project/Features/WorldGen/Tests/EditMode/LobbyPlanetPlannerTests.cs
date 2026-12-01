@@ -179,8 +179,9 @@ namespace Cosmimera.WorldGen.Tests
             float city7AbsY = math.abs(layout.Settlements[6].Center.y);
             float city3AbsY = math.abs(layout.Settlements[2].Center.y);
             float cityState5AbsY = math.abs(layout.Settlements[4].Center.y);
-            Assert.That(city7AbsY, Is.GreaterThanOrEqualTo(city3AbsY), "#7 City must sit at higher latitude than #3 City");
-            Assert.That(city7AbsY, Is.GreaterThanOrEqualTo(cityState5AbsY), "#7 City must sit at higher latitude than #5 CityState");
+            Assert.That(city3AbsY, Is.GreaterThanOrEqualTo(city7AbsY), "#3 City must sit at higher latitude than #7 City");
+            Assert.That(city3AbsY, Is.GreaterThanOrEqualTo(cityState5AbsY), "#3 City must sit at higher latitude than #5 CityState");
+            Assert.That(city7AbsY, Is.LessThanOrEqualTo(0.45f), "#7 City must sit at low latitude for equatorial spaceport");
 
             // Verify all 8 settlements are mutually reachable along Main roads alone.
             var mainAdj = new Dictionary<int, List<int>>();
@@ -524,6 +525,158 @@ namespace Cosmimera.WorldGen.Tests
                 LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, new CreatureDef[0], null));
             Assert.Throws<ContractException>(() =>
                 LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, new CreatureDef[] { null }, null));
+        }
+
+        [Test]
+        public void NorthPole_settlement_sits_near_coast_with_pier_reaching_sea()
+        {
+            PlanetHeight lobbyHeight = PlanetHeight.ForPlanet(_lobbyConfig, LobbyPlanet.Seed);
+            using PlanetTemplates lobbyTemplates = LobbyPlanetPlanner.BuildTemplates(_lobbyConfig);
+            TemplateView lobbyView = lobbyTemplates.View;
+            Func<float3, float> lobbyGround = d => lobbyTemplates.Sample(lobbyHeight, d);
+            Func<float3, bool> lobbyDry = d => !lobbyView.IsSea(d) && lobbyView.River(d) <= 0.05f &&
+                                               lobbyGround(d) >= LobbyPlanetPlanner.MinDryAltitudeM;
+
+            RunPlan plan = LobbyPlanetPlanner.BuildPlan(_lobbyConfig, _type, _pool, _vocab, lobbyDry);
+            RunLayout layout = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, lobbyDry, lobbyGround);
+
+            RunSettlement north = layout.Settlements[7];
+            Assert.That(lobbyDry(north.Center), Is.True, "#8 North Pole settlement center must sit on dry land");
+            Assert.That(north.BuildingCount, Is.GreaterThan(0), "#8 must keep dry flat buildings");
+
+            PlanetFrame frame = PlanetFrame.FromUp(north.Center);
+            float nearestSeaM = float.PositiveInfinity;
+            for (float distM = 8f; distM <= 160f; distM += 8f)
+            {
+                float rad = distM / _lobbyConfig.Radius;
+                int samples = math.max(12, (int)math.floor(2f * math.PI * distM / 8f));
+                for (int i = 0; i < samples; i++)
+                {
+                    float a = i * (2f * math.PI / samples);
+                    float3 q = math.normalize(north.Center * math.cos(rad) +
+                                              (frame.East * math.cos(a) + frame.North * math.sin(a)) * math.sin(rad));
+                    if (!lobbyDry(q))
+                    {
+                        nearestSeaM = distM;
+                        break;
+                    }
+                }
+
+                if (!float.IsInfinity(nearestSeaM))
+                {
+                    break;
+                }
+            }
+
+            Assert.That(nearestSeaM, Is.LessThanOrEqualTo(140f), "#8 North Pole settlement must overlook the northern coast");
+
+            bool hasCoastalPier = false;
+            foreach (RunRoad r in layout.Roads)
+            {
+                if (r.Class != RoadClass.Trail || r.FromRegion != north.Region || r.ToRegion == north.Region)
+                {
+                    continue;
+                }
+
+                int consecutiveSea = 0;
+                int maxConsecutiveSea = 0;
+                for (int k = 0; k < r.Bridge.Count; k++)
+                {
+                    consecutiveSea = r.Bridge[k] ? consecutiveSea + 1 : 0;
+                    maxConsecutiveSea = math.max(maxConsecutiveSea, consecutiveSea);
+                }
+
+                if (maxConsecutiveSea >= 2)
+                {
+                    hasCoastalPier = true;
+                    break;
+                }
+            }
+
+            Assert.That(hasCoastalPier, Is.True, "#8 must connect to the northern sea via a coastal pier trail");
+        }
+
+        [Test]
+        public void SettlementCultures_define_nine_distinct_profiles_and_interstellar_city_is_half_non_human_humanoid()
+        {
+            Assert.That(LobbyPlanet.SettlementCultures.Count, Is.EqualTo(LobbyPlanet.SettlementRoster.Count));
+            var primaries = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < 9; i++)
+            {
+                LobbySettlementCulture c = LobbyPlanet.CultureForSettlement(i);
+                Assert.That(c.SettlementIndex, Is.EqualTo(i));
+                primaries.Add(c.PrimaryTraditionPlanetId);
+
+                int sum = 0;
+                foreach (LobbyRaceShare share in c.RaceShares)
+                {
+                    sum += share.Permille;
+                }
+
+                Assert.That(sum, Is.EqualTo(1000), $"settlement #{i + 1} race permilles");
+            }
+
+            Assert.That(primaries.Count, Is.EqualTo(9), "all 9 settlements use distinct primary traditions");
+            Assert.Throws<ContractException>(() => LobbyPlanet.CultureForSettlement(-1));
+            Assert.Throws<ContractException>(() => LobbyPlanet.CultureForSettlement(9));
+            Assert.Throws<ContractException>(() =>
+                new PopulaceSettlementOverride(-250, 0, new[] { new LobbyRaceShare(NpcRace.Human, 1000) }));
+            Assert.Throws<ContractException>(() =>
+                new PopulaceSettlementOverride(0, 0, new[] { new LobbyRaceShare(NpcRace.Human, 500) }));
+
+            LobbySettlementCulture city7 = LobbyPlanet.CultureForSettlement(6);
+            var allowed7 = new HashSet<NpcRace>
+            {
+                NpcRace.Human, NpcRace.Starborn, NpcRace.Android, NpcRace.Elf, NpcRace.Angel, NpcRace.Vampire,
+            };
+            int humanPermille = 0;
+            int nonHumanPermille = 0;
+            foreach (LobbyRaceShare share in city7.RaceShares)
+            {
+                Assert.That(allowed7.Contains(share.Race), Is.True, "unexpected non-humanoid race in #7: " + share.Race);
+                if (share.Race == NpcRace.Human)
+                {
+                    humanPermille += share.Permille;
+                }
+                else
+                {
+                    nonHumanPermille += share.Permille;
+                }
+            }
+
+            Assert.That(humanPermille, Is.EqualTo(500));
+            Assert.That(nonHumanPermille, Is.EqualTo(500));
+
+            PlanetHeight lobbyHeight = PlanetHeight.ForPlanet(_lobbyConfig, LobbyPlanet.Seed);
+            using PlanetTemplates lobbyTemplates = LobbyPlanetPlanner.BuildTemplates(_lobbyConfig);
+            TemplateView lobbyView = lobbyTemplates.View;
+            Func<float3, float> lobbyGround = d => lobbyTemplates.Sample(lobbyHeight, d);
+            Func<float3, bool> lobbyDry = d => !lobbyView.IsSea(d) && lobbyView.River(d) <= 0.05f &&
+                                               lobbyGround(d) >= LobbyPlanetPlanner.MinDryAltitudeM;
+
+            RunPlan plan = LobbyPlanetPlanner.BuildPlan(_lobbyConfig, _type, _pool, _vocab, lobbyDry);
+            RunLayout layout = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, lobbyDry, lobbyGround);
+            RunPopulace populace = PopulacePlanner.Generate(_lobbyConfig, plan, layout, default, lobbyDry, idx =>
+            {
+                LobbySettlementCulture c = LobbyPlanet.CultureForSettlement(idx);
+                return new PopulaceSettlementOverride(0, 0, c.RaceShares);
+            });
+
+            SettlementPopulace pop7 = populace.Settlements[6];
+            Assert.That(pop7.ResidentCount, Is.GreaterThan(0));
+            int nonHumanCount = 0;
+            for (int r = pop7.FirstResident; r < pop7.FirstResident + pop7.ResidentCount; r++)
+            {
+                NpcRace race = populace.Residents[r].Race;
+                Assert.That(allowed7.Contains(race), Is.True, "disallowed resident race in #7: " + race);
+                if (race != NpcRace.Human)
+                {
+                    nonHumanCount++;
+                }
+            }
+
+            float ratio = (float)nonHumanCount / pop7.ResidentCount;
+            Assert.That(ratio, Is.InRange(0.42f, 0.58f), "#7 interstellar city must realize ~50% non-human humanoid residents");
         }
     }
 }

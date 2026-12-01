@@ -937,18 +937,50 @@ namespace Cosmimera.Bootstrap.Demo
                 (isLand != null ? isLand(d) : surface.GroundAltitude(d) >= LobbyPlanetPlanner.MinDryAltitudeM) &&
                 surface.IsOffWalls(d) && !landmarks.IsBlocked(d, 0.5f) &&
                 math.distancesq(d, landingAt) > landingGap * landingGap;
+            Func<int, PopulaceSettlementOverride?> populaceOverride = setup.IsLobbyPlanet
+                ? idx =>
+                {
+                    if (idx < 0 || idx >= LobbyPlanet.SettlementCultures.Count) return null;
+                    LobbySettlementCulture culture = LobbyPlanet.CultureForSettlement(idx);
+                    PopulaceTemper ct = NpcMeshes.TemperFor(culture.PrimaryEra);
+                    return new PopulaceSettlementOverride(ct.AgeShiftPermille, ct.HealthShiftPermille, culture.RaceShares);
+                }
+                : null;
             _populace = PopulacePlanner.Generate(config, _plan, _layout,
-                NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).WorldEra), standable);
+                NpcMeshes.TemperFor(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).WorldEra),
+                standable, populaceOverride);
             surface.Populace = _populace;
             // REQ: everyday-objects.md#擺設點 (Q-A17) — props stand where people live, so they are planned from the
             // populace and residents walk round them; what fills a spot is limited to the delivered kits.
             ObjectKitTable kit = ObjectKitTable.Shared;
             // REQ: Q-A45 — a planet only reads the shared kit forms and its own region's; a previous planet's set is dropped.
-            kit?.ReleaseSetsExcept(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Region);
+            if (!setup.IsLobbyPlanet)
+            {
+                kit?.ReleaseSetsExcept(ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Region);
+            }
+
+            Func<int, (ArchPlanetStyle style, ArchMix mix)?> lobbyStyleOverride = setup.IsLobbyPlanet
+                ? idx =>
+                {
+                    if (idx < 0 || idx >= _layout.Settlements.Count || idx >= LobbyPlanet.SettlementCultures.Count)
+                    {
+                        return null;
+                    }
+
+                    RunSettlement settlement = _layout.Settlements[idx];
+                    string theme = _plan != null && settlement.Region < _plan.Regions.Count
+                        ? _plan.Regions[settlement.Region].ThemeId
+                        : null;
+                    ArchitectureMeshes.LobbySettlementStyleFor(LobbyPlanet.CultureForSettlement(idx), settlement.Kind,
+                        theme, out ArchPlanetStyle sStyle, out ArchMix sMix);
+                    return (sStyle, sMix);
+                }
+                : null;
             RunProps props = PropPlanner.Generate(config, _layout, _populace, _plan.Seed,
                 (site, stance) => SettlementProps.Stocked(site, stance, kit), standable);
             _populace.AttachProps(props);
-            _placedProps = SettlementProps.Fill(props, _layout, _plan, setup.PlanetType.Id, setup.Seed, kit);
+            _placedProps = SettlementProps.Fill(props, _layout, _plan, setup.PlanetType.Id, setup.Seed, kit,
+                lobbyStyleOverride);
             if (wildPool != null && wildPool.Count > 0)
             {
                 int maxTier = 1;
@@ -1124,7 +1156,7 @@ namespace Cosmimera.Bootstrap.Demo
                 settlements.transform.SetParent(transform, false);
                 _settlementView = settlements.AddComponent<SettlementView>();
                 _settlementView.Configure(config, _layout, surface.GroundAltitude, toonShader, scenery?.Props,
-                    setup.PlanetType.Id, setup.Seed, _plan, d => _terrainAt(d).Id);
+                    setup.PlanetType.Id, setup.Seed, _plan, d => _terrainAt(d).Id, lobbyStyleOverride);
                 Shader fieldShader = scenery?.Props ?? Shader.Find("Cosmimera/ToonScenery");
                 if (field != null && fieldShader != null)
                 {
@@ -1143,7 +1175,7 @@ namespace Cosmimera.Bootstrap.Demo
                 populaceRoot.transform.SetParent(transform, false);
                 _populaceView = populaceRoot.AddComponent<PopulaceView>();
                 _populaceView.Configure(config, _populace, _layout, surface.GroundAltitude, toonShader, scenery?.Props,
-                    setup.PlanetType.Id, setup.Seed, _plan, PlayerPosition);
+                    setup.PlanetType.Id, setup.Seed, _plan, PlayerPosition, lobbyStyleOverride);
                 if (_placedProps.Count > 0 && fieldShader != null)
                 {
                     var propRoot = new GameObject("SettlementProps");

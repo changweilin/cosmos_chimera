@@ -231,6 +231,51 @@ namespace Cosmimera.WorldGen
         public int HealthShiftPermille { get; }
     }
 
+    /// <summary>Per-settlement override for era age/health shifts and exact target race composition.</summary>
+    /// <remarks>
+    /// REQ: docs/design/lobby-meta.md#母星球-9-座聚落、守關對戰與一週目主線動線.
+    /// Pre: ageShiftPermille and healthShiftPermille in [−200, 200]; raceShares non-null, non-empty, permilles sum to 1000.
+    /// Post: immutable override descriptor consumed by <see cref="PopulacePlanner.Generate"/>.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct PopulaceSettlementOverride
+    {
+        /// <summary>Creates a per-settlement populace override.</summary>
+        /// <remarks>
+        /// Pre: ageShiftPermille and healthShiftPermille in [−200, 200]; raceShares non-null, non-empty, summing to 1000.
+        /// Post: properties equal constructor arguments.
+        /// Side effects: none.
+        /// </remarks>
+        public PopulaceSettlementOverride(int ageShiftPermille, int healthShiftPermille, IReadOnlyList<LobbyRaceShare> raceShares)
+        {
+            Contract.Requires(ageShiftPermille >= -200 && ageShiftPermille <= 200 &&
+                              healthShiftPermille >= -200 && healthShiftPermille <= 200, "shifts must be in [-200, 200]");
+            Contract.Requires(raceShares != null && raceShares.Count > 0, "raceShares must be non-empty");
+            int sum = 0;
+            for (int i = 0; i < raceShares.Count; i++)
+            {
+                sum += raceShares[i].Permille;
+            }
+
+            Contract.Requires(sum == 1000, "raceShares permilles must sum to 1000");
+            AgeShiftPermille = ageShiftPermille;
+            HealthShiftPermille = healthShiftPermille;
+            RaceShares = raceShares;
+        }
+
+        /// <summary>Added to this settlement's mean age (permille of lifespan).</summary>
+        /// <remarks>Pre: none. Post: in [−200, 200]. Side effects: none.</remarks>
+        public int AgeShiftPermille { get; }
+
+        /// <summary>Added to this settlement's mean health (permille).</summary>
+        /// <remarks>Pre: none. Post: in [−200, 200]. Side effects: none.</remarks>
+        public int HealthShiftPermille { get; }
+
+        /// <summary>Target race composition for this settlement, summing to 1000 permille.</summary>
+        /// <remarks>Pre: none. Post: non-empty list summing to 1000. Side effects: none.</remarks>
+        public IReadOnlyList<LobbyRaceShare> RaceShares { get; }
+    }
+
     /// <summary>One resident: who it is and where it stands.</summary>
     /// <remarks>
     /// Pre: produced by PopulacePlanner. Post: immutable.

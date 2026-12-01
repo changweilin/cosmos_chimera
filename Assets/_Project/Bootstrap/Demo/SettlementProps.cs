@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
@@ -67,7 +68,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: allocates.
         /// </remarks>
         public static List<Placed> Fill(RunProps props, RunLayout layout, RunPlan plan, string planetTypeId, ulong seed,
-            ObjectKitTable kit)
+            ObjectKitTable kit,
+            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null)
         {
             Contract.Requires(props != null && layout != null, "props and layout required");
             var result = new List<Placed>(props.Props.Count);
@@ -82,13 +84,15 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 RunSettlement s = layout.Settlements[p.Settlement];
                 string theme = plan != null && s.Region < plan.Regions.Count ? plan.Regions[s.Region].ThemeId : null;
-                ArchMix mix = ArchitectureMeshes.MixFor(style, s.Kind, theme, seed, s.Index);
-                ArchEra era = ArchitectureMeshes.SettlementEra(style, s.Kind);
+                (ArchPlanetStyle style, ArchMix mix)? over = settlementStyleOverride?.Invoke(s.Index);
+                ArchPlanetStyle settlementStyle = over?.style ?? style;
+                ArchMix mix = over?.mix ?? ArchitectureMeshes.MixFor(settlementStyle, s.Kind, theme, seed, s.Index);
+                ArchEra era = ArchitectureMeshes.SettlementEra(settlementStyle, s.Kind);
                 List<ObjectFunction> pool = Pool(p.Site, p.Stance, kit);
                 Contract.Requires(pool.Count > 0, "spot " + p.Site + "/" + p.Stance + " is not stocked");
                 var rng = new Pcg32(p.Seed, 'F');
                 ObjectFunction fn = pool[rng.NextInt(0, pool.Count)];
-                ObjectLookSpec look = ObjectLooks.Sample(fn, style.Tradition, era, mix, p.Seed);
+                ObjectLookSpec look = ObjectLooks.Sample(fn, settlementStyle.Tradition, era, mix, p.Seed);
 
                 bool fitInside = p.Stance == PropStance.Floor || p.Stance == PropStance.Furniture || p.Stance == PropStance.Machine;
                 Fit(look, kit, p.RadiusM, fitInside, out float scale, out float half, out float height, out int volume);

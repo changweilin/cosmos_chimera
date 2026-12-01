@@ -46,9 +46,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 RunSettlement settlement = layout.Settlements[s];
-                ArchEra era = ArchitectureMeshes.SettlementEra(_style, settlement.Kind);
+                ArchPlanetStyle settlementStyle = _settlementStyles[s];
+                ArchEra era = ArchitectureMeshes.SettlementEra(settlementStyle, settlement.Kind);
                 float3 origin = _config.ToWorld(settlement.Center, _groundAltitude(settlement.Center));
-                Mesh mesh = ArchitectureMeshes.BuildWalls(_config, walls, first, end, gates, _groundAltitude, origin, _style.Era);
+                Mesh mesh = ArchitectureMeshes.BuildWalls(_config, walls, first, end, gates, _groundAltitude, origin, settlementStyle.Era);
                 _meshes.Add(mesh);
                 var ring = new WallRing { Mesh = mesh, First = first, BySegment = SegmentVertices(mesh, end - first) };
                 ring.Vertices = mesh.vertices;
@@ -140,7 +141,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private Material[] WallMaterialsFor(WallKind kind, ArchEra era, int settlement)
         {
-            ArchPalette p = ArchitectureMeshes.PaletteFor(_style.Tradition, era, BuildingKind.Tower, _mixes[settlement]);
+            ArchPlanetStyle settlementStyle = _settlementStyles[settlement];
+            ArchPalette p = ArchitectureMeshes.PaletteFor(settlementStyle.Tradition, era, BuildingKind.Tower, _mixes[settlement]);
             (Color body, Color cap, Color trim, Color glow) = ArchitectureMeshes.WallColors(kind, p);
             var set = new Material[ArchitectureMeshes.SubMeshCount];
             if (_sceneryShader != null)
