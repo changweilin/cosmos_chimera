@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_solar_burst
   element: 8
   kind: 0
-  power: 75
+  power: 105
   hasEffect: 0
   effect:
     type: 0
@@ -37,10 +37,10 @@ MonoBehaviour:
   baseRangeMm: 12000
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 89
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

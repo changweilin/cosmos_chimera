@@ -133,6 +133,51 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void The_outline_hull_repeats_the_body_and_leaves_the_rest_alone()
+        {
+            Mesh mesh = Build(Spec(NpcRace.Human, NpcRole.Guard, ArchEra.Agrarian));
+            int[] body = mesh.GetTriangles(NpcMeshes.BodySubMesh);
+            int[] glow = mesh.GetTriangles(NpcMeshes.GlowSubMesh);
+            int vertices = mesh.vertexCount;
+
+            NpcMeshes.AddOutlineHull(mesh);
+
+            Assert.That(mesh.subMeshCount, Is.EqualTo(NpcMeshes.OutlineSubMesh + 1));
+            Assert.That(mesh.vertexCount, Is.EqualTo(vertices));
+            Assert.That(mesh.GetTriangles(NpcMeshes.BodySubMesh), Is.EqualTo(body));
+            Assert.That(mesh.GetTriangles(NpcMeshes.GlowSubMesh), Is.EqualTo(glow));
+            Assert.That(mesh.GetTriangles(NpcMeshes.OutlineSubMesh), Is.EqualTo(body));
+            Assert.Throws<ContractException>(() => NpcMeshes.AddOutlineHull(mesh), "a second hull");
+            Assert.Throws<ContractException>(() => NpcMeshes.AddOutlineHull(null));
+        }
+
+        [Test]
+        public void The_outline_hull_material_draws_only_the_hull()
+        {
+            Shader toon = Shader.Find("Cosmimera/ToonOutlined");
+            Assert.That(toon, Is.Not.Null);
+            Material m = PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
+                NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre);
+            try
+            {
+                Assert.That(m.GetShaderPassEnabled("UniversalForward"), Is.False);
+                Assert.That(m.GetShaderPassEnabled("ShadowCaster"), Is.False);
+                Assert.That(m.GetShaderPassEnabled("SRPDefaultUnlit"), Is.True);
+                Assert.That(m.GetFloat("_OutlineWidth"), Is.EqualTo(NpcMeshes.OutlineWidthM));
+                Assert.That(m.GetFloat("_OutlineDepthBias"), Is.EqualTo(NpcMeshes.OutlineDepthBiasM));
+                Assert.That(m.GetFloat("_OutlinePerMetre"), Is.EqualTo(NpcMeshes.OutlinePerMetre));
+                Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0.02f, 0f, -1f));
+                Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0f, 0f));
+                Shader scenery = Shader.Find("Cosmimera/ToonScenery");
+                Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(scenery, Color.black, 0.02f, 0f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(m);
+            }
+        }
+
+        [Test]
         public void Every_role_region_and_extreme_keeps_the_mesh_contracts()
         {
             foreach (NpcRole role in Enum.GetValues(typeof(NpcRole)))
@@ -154,6 +199,26 @@ namespace Cosmimera.Bootstrap.Tests
                 AssertContracts(Build(giant), giant);
                 AssertContracts(Build(child), child);
                 AssertContracts(Build(frail), frail);
+            }
+        }
+
+        // Skeleton, crabfolk and automaton draw region trappings of their own instead of the regional garment; each
+        // region's set (seven in ten draw one) must stay inside the envelope, smallest child to tallest giant.
+        [Test]
+        public void Region_trappings_of_bone_shell_and_machine_races_keep_the_mesh_contracts()
+        {
+            foreach (NpcRace race in new[] { NpcRace.Skeleton, NpcRace.Crabfolk, NpcRace.Automaton })
+            {
+                foreach (ArchRegion region in Enum.GetValues(typeof(ArchRegion)))
+                {
+                    for (ulong seed = 0; seed < 6; seed++)
+                    {
+                        float corner = seed == 0 ? 3.46f : seed == 1 ? -3.46f : 0f;
+                        NpcSpec spec = Spec(race, NpcRole.None, Eras[(int)(seed + (ulong)region) % Eras.Length], region, (NpcSex)(seed & 1),
+                            stature: corner, bulk: corner, seed: 700 + seed * 31 + (ulong)region);
+                        AssertContracts(Build(spec), spec);
+                    }
+                }
             }
         }
 
@@ -279,7 +344,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(Build(Spec(NpcRace.Human, NpcRole.Miner, ArchEra.Agrarian)).GetTriangles(NpcMeshes.GlowSubMesh).Length,
                 Is.GreaterThan(0), "helmet lamp");
             Assert.That(Build(Spec(NpcRace.Human, NpcRole.None, ArchEra.Future)).GetTriangles(NpcMeshes.GlowSubMesh).Length,
-                Is.GreaterThan(0), "light bands");
+                Is.Zero, "future clothes do not glow");
         }
 
         [Test]
@@ -393,7 +458,8 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Assert.That(h.BloodShare(i), Is.GreaterThanOrEqualTo(1f / 16f - 1e-5f));
                     Assert.That(i == 0 || h.BloodShare(i) <= h.BloodShare(i - 1), Is.True, "strongest line first");
-                    Assert.That(h.BloodRace(i), Is.Not.EqualTo(NpcRace.Human).And.Not.EqualTo(NpcRace.Zombie).And.Not.EqualTo(NpcRace.Skeleton));
+                    Assert.That(h.BloodRace(i), Is.Not.EqualTo(NpcRace.Human).And.Not.EqualTo(NpcRace.Zombie).And.Not.EqualTo(NpcRace.Skeleton)
+                        .And.Not.EqualTo(NpcRace.Android).And.Not.EqualTo(NpcRace.Automaton), "machines give no blood");
                     Assert.That(races.Add(h.BloodRace(i)), Is.True, "each blood line once");
                 }
 
@@ -459,19 +525,24 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void A_family_culture_dresses_some_garments_in_its_own_era()
         {
-            // Future light bands are the one garment trace a primal village never makes on its own.
-            int lit = 0, plainLit = 0;
+            // Read the garment eras, not the glow submesh: future clothes no longer glow (user, 2026-11-27), and what
+            // still glows (a crystal brow gem, a visor hat, a carried toy) is not the garment.
+            int family = 0;
             const int Count = 40;
             for (ulong seed = 1; seed <= Count; seed++)
             {
                 NpcSpec plain = Spec(NpcRace.Human, NpcRole.None, ArchEra.Primal, seed: seed);
-                NpcSpec family = WithHeritage(plain, NpcHeritage.Pure.WithCulture(ArchRegion.Crystal, ArchEra.Future, 0.6f), seed);
-                plainLit += Build(plain).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
-                lit += Build(family).GetTriangles(NpcMeshes.GlowSubMesh).Length > 0 ? 1 : 0;
+                var (upper, lower, head) = NpcMeshes.GarmentErasOf(plain);
+                Assert.That(upper != ArchEra.Future && lower != ArchEra.Future && head != ArchEra.Future, Is.True,
+                    $"seed {seed}: a primal village makes no future garment on its own");
+
+                // Upper, lower and head each take the family era with p = share: at 0.3 about two thirds show one.
+                NpcSpec withFamily = WithHeritage(plain, NpcHeritage.Pure.WithCulture(ArchRegion.Crystal, ArchEra.Future, 0.3f), seed);
+                (upper, lower, head) = NpcMeshes.GarmentErasOf(withFamily);
+                family += upper == ArchEra.Future || lower == ArchEra.Future || head == ArchEra.Future ? 1 : 0;
             }
 
-            Assert.That(plainLit, Is.Zero);
-            Assert.That(lit, Is.InRange(Count / 5, Count - 1), "some garments, not the whole wardrobe");
+            Assert.That(family, Is.InRange(Count / 5, Count - 1), "some garments, not the whole wardrobe");
         }
 
         [Test]
@@ -560,7 +631,8 @@ namespace Cosmimera.Bootstrap.Tests
                 Color[] c = mesh.colors;
                 for (int i = 0; i < v.Length; i++)
                 {
-                    if (v[i].y < h * 0.82f || v[i].z <= 0f)
+                    // Stay inside the head: a carried kite or banner held up at the hand shares the whites' paint.
+                    if (v[i].y < h * 0.82f || v[i].y > h || v[i].z <= 0f || math.abs(v[i].x) > 0.1f * h)
                     {
                         continue;
                     }
@@ -650,6 +722,13 @@ namespace Cosmimera.Bootstrap.Tests
                 Is.LessThan(NpcMeshes.TemperFor(ArchEra.Future).HealthShiftPermille));
             Assert.That(NpcMeshes.TemperFor(ArchEra.Agrarian).AgeShiftPermille, Is.Zero);
             Assert.That(NpcMeshes.TemperFor(ArchEra.Ancient).HealthShiftPermille, Is.Zero);
+            for (int i = 0; i < WorldEras.Count; i++)
+            {
+                var era = (WorldEra)i;
+                PopulaceTemper look = NpcMeshes.TemperFor(ArchitectureMeshes.EraLook(era)), t = NpcMeshes.TemperFor(era);
+                Assert.That((t.AgeShiftPermille, t.HealthShiftPermille, t.TechTier, t.Era),
+                    Is.EqualTo((look.AgeShiftPermille, look.HealthShiftPermille, look.TechTier, (WorldEra?)era)), era.ToString());
+            }
         }
 
         [Test]
@@ -664,7 +743,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => Spec(NpcRace.Human, NpcRole.None, ArchEra.Agrarian, borrow: 1.5f));
             ArchMix pure = ArchMix.Pure(ArchRegion.Ice, ArchEra.Agrarian);
             Assert.Throws<ContractException>(() => pure.WithTertiary(ArchRegion.Lava, ArchEra.Future, 0.6f));
-            Assert.Throws<ContractException>(() => pure.WithTertiary((ArchRegion)9, ArchEra.Future, 0.2f));
+            Assert.Throws<ContractException>(() => pure.WithTertiary((ArchRegion)99, ArchEra.Future, 0.2f));
         }
 
         [Test]

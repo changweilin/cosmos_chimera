@@ -36,7 +36,7 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 15
+          "delta": 20
         }
       }
     ]
@@ -88,7 +88,7 @@
   },
   {
     "id": "trait_wood_bark_reinforcement",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "always",
       "params": {}
@@ -98,7 +98,7 @@
         "type": "resist_mod",
         "params": {
           "element": "earth",
-          "delta": 20
+          "delta": 49
         }
       },
       {
@@ -108,7 +108,25 @@
           "delta": -15
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "earth",
+            "delta": 39
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "fire",
+            "delta": -15
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wood_verdant_resonance",
@@ -131,7 +149,7 @@
   },
   {
     "id": "trait_water_fluid_stance",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "always",
       "params": {}
@@ -140,7 +158,7 @@
       {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 6
+          "delta": 19
         }
       },
       {
@@ -150,7 +168,24 @@
           "delta": -15
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 15
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "thunder",
+            "delta": -15
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_water_torrent_flow",
@@ -174,7 +209,7 @@
   },
   {
     "id": "trait_water_cleansing_tide",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_cross_below",
       "params": {
@@ -186,14 +221,24 @@
       {
         "type": "heal_percent_max_hp",
         "params": {
-          "percent": 12
+          "percent": 30
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 24
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_fire_blazing_fury",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_below",
       "params": {
@@ -205,7 +250,7 @@
         "type": "mastery_mod",
         "params": {
           "element": "fire",
-          "delta": 30
+          "delta": 60
         }
       },
       {
@@ -215,7 +260,25 @@
           "delta": -20
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 60
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "water",
+            "delta": -20
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_fire_heat_exhaust",
@@ -360,7 +423,7 @@
   },
   {
     "id": "trait_ice_flash_freeze",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_summon",
       "params": {
@@ -372,10 +435,21 @@
         "type": "resist_mod",
         "params": {
           "element": "ice",
-          "delta": 35
+          "delta": 60
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "ice",
+            "delta": 60
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wind_tailwind_glide",
@@ -397,7 +471,7 @@
   },
   {
     "id": "trait_wind_cyclone_instability",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_move_used",
       "params": {
@@ -409,7 +483,7 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 20
+          "delta": 49
         }
       },
       {
@@ -418,7 +492,23 @@
           "delta": -5
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 39
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": -5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wind_feather_grace",
@@ -472,7 +562,7 @@
       "type": "on_hit_taken",
       "params": {
         "element": "thunder",
-        "duration_ms": 1000
+        "duration_ms": 4000
       }
     },
     "effects": [
@@ -480,6 +570,13 @@
         "type": "heal_percent_max_hp",
         "params": {
           "percent": 6
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "shock",
+          "delta": 20
         }
       }
     ]
@@ -505,7 +602,7 @@
   },
   {
     "id": "trait_light_aurora_veil",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_ally_swap",
       "params": {
@@ -517,10 +614,21 @@
         "type": "resist_mod",
         "params": {
           "element": "shadow",
-          "delta": 25
+          "delta": 60
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 49
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_light_solar_overdrive",
@@ -549,7 +657,7 @@
   },
   {
     "id": "trait_light_dawn_renewal",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hit_taken",
       "params": {
@@ -562,10 +670,21 @@
         "type": "cd_mod_percent",
         "params": {
           "element": "light",
-          "delta": -15
+          "delta": -38
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "light",
+            "delta": -30
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_shadow_void_embrace",
@@ -613,7 +732,7 @@
   },
   {
     "id": "trait_shadow_dusk_flicker",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_above",
       "params": {
@@ -624,9 +743,19 @@
       {
         "type": "move_speed_mod_percent",
         "params": {
-          "delta": 20
+          "delta": 49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 39
+          }
+        }
+      ]
+    }
   }
 ]

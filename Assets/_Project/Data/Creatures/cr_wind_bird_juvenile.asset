@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 0
   sizeClass: 4
   aiStyle: 0
+  bodyPlan: 2
   niches:
   - niche: {fileID: 11400000, guid: 8ea272888593fbc47a22e6faa533325b, type: 2}
     weight: 3
@@ -41,14 +42,14 @@ MonoBehaviour:
   - element: 8
     value: 70
   stats:
-    hp: 46
-    speed: 128
-    yinAtk: 112
-    yangAtk: 37
-    yinDef: 50
-    yangDef: 41
-  signatureMove: {fileID: 11400000, guid: 9bbe5bbc2eaf65d4680fb3443998fe86, type: 2}
-  trait: {fileID: 11400000, guid: 52407eb3c5ea1a4418d5c6b13188d842, type: 2}
+    hp: 42
+    speed: 116
+    yinAtk: 101
+    yangAtk: 33
+    yinDef: 45
+    yangDef: 37
+  signatureMove: {fileID: 11400000, guid: 331ec26301e961a4badbf7ed22df6201, type: 2}
+  trait: {fileID: 11400000, guid: b6e32ee15e8239f40a0e4a0180116085, type: 2}
   fieldUtility: 26
   conceptJson: "{\"name_zh\":\"\u7D68\u96F2\u65CB\u5C3E\u96DB\u96C0\",\"name_en\":null,\"stage_look\":\"*
     \u5713\u6EFE\u84EC\u9B06\u7684\u9023\u9AD4\u5C0F\u96F2\u5718\u8EAB\u8EC0 (Body_Cloud

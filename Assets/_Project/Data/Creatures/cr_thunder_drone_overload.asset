@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 3
   sizeClass: 2
   aiStyle: 0
+  bodyPlan: 14
   niches:
   - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
     weight: 3
@@ -40,14 +41,14 @@ MonoBehaviour:
   - element: 8
     value: 80
   stats:
-    hp: 64
-    speed: 206
-    yinAtk: 227
-    yangAtk: 50
-    yinDef: 113
-    yangDef: 50
-  signatureMove: {fileID: 11400000, guid: 3c1647dcf2fa7f14483eba91f2de84de, type: 2}
-  trait: {fileID: 11400000, guid: 43da7c9e8d6b7424ead7e33f57b4835e, type: 2}
+    hp: 58
+    speed: 185
+    yinAtk: 203
+    yangAtk: 45
+    yinDef: 102
+    yangDef: 45
+  signatureMove: {fileID: 11400000, guid: 90bde4d10db7ffb40b30649130b1fea8, type: 2}
+  trait: {fileID: 11400000, guid: 407fab7f88e5d684ba0df77c61f7d5fd, type: 2}
   fieldUtility: 7
   conceptJson: "{\"name_zh\":\"\u5929\u9802\u8ECC\u9053\u96FB\u78C1\u885B\u661F\",\"name_en\":null,\"stage_look\":\"-
     **\u96D9\u5EA7\u524D\u50BE\u9AD8\u58D3\u7279\u65AF\u62C9\u7DDA\u5708\u5854 (`Drone_Chassis`

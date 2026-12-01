@@ -79,6 +79,29 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: detached list. Side effects: allocates a snapshot.</remarks>
         internal IReadOnlyList<RunSpawn> SpawnsForTests => new List<RunSpawn>(_plan.Spawns).ToArray();
 
+        /// <summary>Turns diel hiding on or off (fixtures that fight fixed spawns at any time of day turn it off).</summary>
+        /// <remarks>Pre: none. Post: StepWildPresence runs iff true. Side effects: none until the next tick.</remarks>
+        internal bool WildPresenceEnabledForTests
+        {
+            get => _wildPresenceEnabled;
+            set => _wildPresenceEnabled = value;
+        }
+
+        /// <summary>Whether plan spawn <paramref name="spawnIndex"/> is on the map now (not gone, not hidden by its diel activity).</summary>
+        /// <remarks>Pre: Configure ran; spawnIndex indexes the plan. Post: none. Side effects: none.</remarks>
+        internal bool IsSpawnPresentForTests(int spawnIndex)
+        {
+            foreach (KeyValuePair<int, WildInfo> kv in _wild)
+            {
+                if (kv.Value.Spawn == spawnIndex && !kv.Value.Gone && !_encounter.Units[kv.Key].IsHidden)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Observes the landing direction.</summary>
         /// <remarks>Pre: Configure ran. Post: unit direction. Side effects: none.</remarks>
         internal float3 LandingDirectionForTests => _plan.LandingDirection;
@@ -195,15 +218,24 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: >= 1. Side effects: none.</remarks>
         internal int PlayerMaxHpForTests => _vitals.MaxHp;
 
-        /// <summary>Lowers the player character to <paramref name="hp"/> outside any Tick, so the next real hit downs it.</summary>
+        /// <summary>Selected pool unit id that currently absorbs player damage, or <see cref="CombatAi.NoTarget"/>.</summary>
+        /// <remarks>Pre: Configure ran. Post: CombatAi.NoTarget or active selected Player unit id. Side effects: none.</remarks>
+        internal int PlayerSelectedUnitForTests => _encounter.PlayerSelectedUnitId;
+
+        /// <summary>Lowers the selected pool unit to <paramref name="hp"/> outside any Tick, so the next real hit downs it.</summary>
         /// <remarks>
-        /// Pre: Configure ran; 1 &lt;= hp &lt;= current Hp. Post: PlayerHpForTests == hp; no PlayerDowned event is raised.
-        /// Side effects: player HP; advances the vitals time watermark to NowMsForTests.
+        /// Pre: Configure ran; PlayerSelectedUnitForTests >= 0; 1 &lt;= hp &lt;= selected unit HP.
+        /// Post: selected unit HP == hp; no PlayerDowned or Faint event is raised.
+        /// Side effects: mutates selected unit HP via ApplyDamage; advances the vitals time watermark to NowMsForTests.
         /// </remarks>
         internal void WoundPlayerForTests(int hp)
         {
-            Contract.Requires(_vitals != null && hp >= 1 && hp <= _vitals.Hp, "1 <= hp <= current player HP");
-            _vitals.ApplyDamage(_vitals.Hp - hp, _nowMs);
+            Contract.Requires(_vitals != null && _encounter != null, "Configure must run first");
+            int selId = _encounter.PlayerSelectedUnitId;
+            Contract.Requires(selId >= 0, "an alive selected pool unit is required");
+            int current = _encounter.Units[selId].Combatant.Hp;
+            Contract.Requires(hp >= 1 && hp <= current, "1 <= hp <= selected unit HP");
+            _vitals.ApplyDamage(current - hp, _nowMs);
         }
 
         /// <summary>Copies the active team ids.</summary>
@@ -385,6 +417,18 @@ namespace Cosmimera.Bootstrap.Demo
             RenderCameraTo(path);
         }
 
+        // From head height behind the player, tilted up: the sky shots need the moon above the treeline in frame.
+        internal void CaptureSkyForTests(string path, float3 toward, float pitchDeg)
+        {
+            float3 player = PlayerPosition();
+            float3 up = _rig.Config.ToDirection(player);
+            float3 ahead = math.normalize(toward - math.dot(toward, up) * up);
+            _rig.Camera.transform.position = player - ahead * 4f + up * 1.7f;
+            float p = math.radians(pitchDeg);
+            _rig.Camera.transform.rotation = Quaternion.LookRotation(ahead * math.cos(p) + up * math.sin(p), up);
+            RenderCameraTo(path);
+        }
+
         internal void CaptureSpecimenForTests(string path, Transform specimen)
         {
             Vector3 focus = specimen.position + specimen.up * 0.95f;
@@ -399,19 +443,22 @@ namespace Cosmimera.Bootstrap.Demo
         internal RunTrainers TrainersForTests => _trainers;
         internal TrainerView TrainerViewForTests => _trainerView;
         internal int ActiveWanderingTrainerIndexForTests => _activeWanderingTrainerIndex;
-        internal bool TriggerWanderingTrainerBattleForTests(int trainerIndex) => StartWanderingTrainerBattle(trainerIndex);
-
         /// <summary>Whether this run planned a terrain trial at its dungeon entrance.</summary>
         /// <remarks>Pre: configured. Post: none. Side effects: none.</remarks>
         internal bool HasTrialForTests => _trial != null;
 
         internal string TrialTerrainForTests => _trial?.Spec.Id;
+        internal DungeonBossMode TrialModeForTests => _trial.Progress.Mode;
+        internal int TrialRegularBossUnitForTests => _trial?.RegularBossUnitId ?? -1;
         internal TrialStep TrialStepForTests => _trial.Progress.Step;
         internal bool TrialInsideForTests => TrialInside;
         internal bool TrialTransitPendingForTests => _trial.TransitPending;
         internal float3 TrialMasterDirectionForTests => _trial.MasterDir;
         internal RoomDungeonGeometry TrialGeometryForTests => _trial.Geometry;
         internal IReadOnlyList<int> TrialInteriorUnitsForTests => new List<int>(_trial.InteriorUnits).ToArray();
+
+        /// <summary>Number of dungeon trainers spawned inside the current trial dungeon.</summary>
+        internal int TrialDungeonTrainerCountForTests => _trial?.DungeonTrainers.Count ?? 0;
         internal IReadOnlyList<int> TrialFinalUnitsForTests => new List<int>(_trial.FinalUnits).ToArray();
         internal int TrialGuardUnitForTests => _trial.GuardUnit;
         internal bool SurfaceTerrainActiveForTests => _rig.Terrain.gameObject.activeSelf;
@@ -431,6 +478,27 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Wall / ceiling meshes built for the trial's dungeon (0 before an indoor dungeon is first entered).</summary>
         internal int DungeonDressingMeshesForTests => _trial != null ? _trial.DressingMeshes : 0;
         internal bool SurfaceBlockedForTests(float3 direction, float clearanceM) => _surface.IsBlocked(direction, clearanceM);
+
+        /// <summary>Settlement props placed, how many are drawn, and the index of the first Floor prop (−1 if none).</summary>
+        /// <remarks>Pre: Configure ran. Post: drawn ≤ placed. Side effects: none.</remarks>
+        internal (int placed, int drawn, int firstFloor) SettlementPropsForTests
+        {
+            get
+            {
+                int drawn = 0, firstFloor = -1;
+                for (int i = 0; i < _placedProps.Count; i++)
+                {
+                    if (_propView != null && _propView.Root(i) != null) drawn++;
+                    if (firstFloor < 0 && _placedProps[i].Prop.Stance == PropStance.Floor) firstFloor = i;
+                }
+
+                return (_placedProps.Count, drawn, firstFloor);
+            }
+        }
+
+        /// <summary>Foot direction of settlement prop <paramref name="index"/>.</summary>
+        /// <remarks>Pre: 0 ≤ index &lt; placed. Post: unit. Side effects: none.</remarks>
+        internal float3 SettlementPropDirectionForTests(int index) => _placedProps[index].Prop.Direction;
 
         /// <summary>Wall-foot props planned for the trial dungeon, and how many are drawn with a collider now.</summary>
         internal (int planned, int drawn) DungeonPropsForTests
@@ -495,10 +563,6 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: true iff wild is tracked and Gone. Side effects: none.</remarks>
         internal bool IsWildGoneForTests(int unitId) => _wild.TryGetValue(unitId, out WildInfo w) && w.Gone;
 
-        /// <summary>Knockout timestamp for wild unit <paramref name="unitId"/>, or -1 if conscious/unknown.</summary>
-        /// <remarks>Pre: Configure ran. Post: >= 0 once knocked out. Side effects: none.</remarks>
-        internal long KnockedOutAtMsForTests(int unitId) => _wild.TryGetValue(unitId, out WildInfo w) ? w.KnockedOutAtMs : -1L;
-
         /// <summary>Finds the nearest capturable wild within <paramref name="reach"/> metres.</summary>
         /// <remarks>Pre: the run landed; reach > 0. Post: wild unit id or -1. Side effects: none.</remarks>
         internal int FindCaptureTargetForTests(float reach = CaptureReachM) => FindCaptureTarget(reach);
@@ -518,6 +582,18 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(deltaMs >= 0, "deltaMs >= 0");
             _nowMs += deltaMs;
         }
+
+        /// <summary>Forces the fog medium the atmosphere draws, or null to follow the local weather again (P1-14 captures).</summary>
+        /// <remarks>Pre: none. Post: applied from the next environment tick. Side effects: overrides the weather's medium.</remarks>
+        internal FogMedium? FogMediumForTests
+        {
+            get => _fogMediumForTests;
+            set => _fogMediumForTests = value;
+        }
+
+        /// <summary>The atmosphere driver of this run.</summary>
+        /// <remarks>Pre: Configure ran. Post: non-null. Side effects: none.</remarks>
+        internal AtmosphereDriver AtmosphereForTests => _atmosphere;
 
         /// <summary>Queues a unit faint to be settled on the next Update tick.</summary>
         /// <remarks>Pre: Configure ran; id indexes _encounter.Units and unit is fainted. Post: queued for OnFaint. Side effects: _injectedFaints.</remarks>

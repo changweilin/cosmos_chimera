@@ -69,5 +69,23 @@ namespace Cosmimera.Combat
 
             return rng.NextUInt(DerivedStats.Permille) < (uint)critRatePermille;
         }
+
+        /// <summary>Rolls whether a move's secondary or status effect applies on a landed hit.</summary>
+        /// <remarks>
+        /// Pre: 1 &lt;= effectChancePercent &lt;= 100.
+        /// Post: true always when effectChancePercent == 100; otherwise true with probability effectChancePercent / 100.
+        /// Side effects: advances rng by one bounded draw iff effectChancePercent &lt; 100 (100 consumes nothing so deterministic replays stay identical).
+        /// </remarks>
+        public static bool RollEffectChance(int effectChancePercent, ref Pcg32 rng)
+        {
+            Contract.Requires(effectChancePercent >= 1 && effectChancePercent <= 100,
+                "effectChancePercent must be 1..100");
+            if (effectChancePercent == 100)
+            {
+                return true;
+            }
+
+            return rng.NextUInt(100u) < (uint)effectChancePercent;
+        }
     }
 }

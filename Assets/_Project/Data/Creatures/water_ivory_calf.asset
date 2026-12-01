@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 0
   sizeClass: 0
   aiStyle: 3
+  bodyPlan: 6
   niches:
   - niche: {fileID: 11400000, guid: 15ae3551e17c51b4e8ccac0140008d91, type: 2}
     weight: 3
@@ -45,8 +46,8 @@ MonoBehaviour:
     yangAtk: 101
     yinDef: 42
     yangDef: 72
-  signatureMove: {fileID: 11400000, guid: b2b28081bb461d84487d401ae33b9017, type: 2}
-  trait: {fileID: 11400000, guid: fd5eda0f74eb90240ba41bdb08c57cfd, type: 2}
+  signatureMove: {fileID: 11400000, guid: 08462b283868db245a2d218dfe067078, type: 2}
+  trait: {fileID: 11400000, guid: e31cec3dd0b58fc4e9526e575d68786f, type: 2}
   fieldUtility: 35
   conceptJson: "{\"base\":\"\u767D\u819A\u62B9\u9999\u5C0F\u9BE8 \xD7 \u80CC\u9C2D\u63D2\u8457\u4E00\u5C0F\u622A\u920D\u5316\u9752\u9285\u9B5A\u53C9\",\"stage_look\":\"\u5713\u6F64\u96EA\u767D\u7684\u5C0F\u9BE8\u9B5A\uFF0C\u984D\u982D\u6709\u6DE1\u6DE1\u820A\u50B7\u75D5\u8207\u5C0F\u578B\u6C34\u82B1\u5674\u5B54\uFF0C\u9B5A\u53C9\u98FE\u89D2\u9583\u720D\u5FAE\u5149\",\"archetype\":\"arch_moby_dick\",\"region\":\"\u7F8E\u6D32\",\"motifs_used\":[\"\u50B7\u75D5\u767D\u62B9\u9999\u9BE8\",\"\u65B7\u88C2\u9B5A\u53C9\"],\"role\":\"\u524D\u6392\u8089\u640F\uFF1A\u8FD1\u8DDD\u524D\u65B9\u6C34\u7011\u885D\u649E\uFF08\u751F\u547D\u9996\u6B21\u8DCC\u7834\u9580\u6ABB\u6642\u56DE\u5FA9
     12%\uFF09\",\"palette\":\"\u6708\u83EF\u767D\u3001\u6E05\u900F\u5929\u85CD\u3001\u53E4\u9285\u7DA0\"}"

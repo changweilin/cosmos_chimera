@@ -7,7 +7,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_laboratory",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "always",
         "params": {}
@@ -17,16 +17,33 @@
           "type": "resist_mod",
           "params": {
             "element": "metal",
-            "delta": 14
+            "delta": 20
           }
         },
         {
           "type": "accuracy_mod",
           "params": {
-            "delta": 8
+            "delta": 12
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "resist_mod",
+            "params": {
+              "element": "metal",
+              "delta": 14
+            }
+          },
+          {
+            "type": "accuracy_mod",
+            "params": {
+              "delta": 8
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -37,7 +54,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_rainforest",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "on_summon",
         "params": {
@@ -48,10 +65,20 @@
         {
           "type": "heal_percent_max_hp",
           "params": {
-            "percent": 9
+            "percent": 14
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "heal_percent_max_hp",
+            "params": {
+              "percent": 9
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -62,7 +89,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_deep_sea",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "always",
         "params": {}
@@ -72,16 +99,33 @@
           "type": "resist_mod",
           "params": {
             "element": "water",
-            "delta": 14
+            "delta": 20
           }
         },
         {
           "type": "stagger_capacity_mod_percent",
           "params": {
-            "delta": 12
+            "delta": 18
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "resist_mod",
+            "params": {
+              "element": "water",
+              "delta": 14
+            }
+          },
+          {
+            "type": "stagger_capacity_mod_percent",
+            "params": {
+              "delta": 12
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -92,7 +136,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_volcano",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "on_hit_taken",
         "params": {
@@ -105,10 +149,21 @@
           "type": "mastery_mod",
           "params": {
             "element": "fire",
-            "delta": 22
+            "delta": 30
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "fire",
+              "delta": 22
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -119,7 +174,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_cave",
-      "star": 1,
+      "star": 2,
       "trigger": {
         "type": "always",
         "params": {}
@@ -129,16 +184,33 @@
           "type": "resist_mod",
           "params": {
             "element": "earth",
-            "delta": 14
+            "delta": 20
           }
         },
         {
           "type": "block_reduction_mod",
           "params": {
-            "delta": 8
+            "delta": 12
           }
         }
-      ]
+      ],
+      "downgraded": {
+        "effects": [
+          {
+            "type": "resist_mod",
+            "params": {
+              "element": "earth",
+              "delta": 14
+            }
+          },
+          {
+            "type": "block_reduction_mod",
+            "params": {
+              "delta": 8
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -340,7 +412,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_immune_temple",
-      "star": 3,
+      "star": 2,
       "trigger": {
         "type": "on_hp_above",
         "params": {
@@ -352,14 +424,14 @@
           "type": "mastery_mod",
           "params": {
             "element": "light",
-            "delta": 24
+            "delta": 20
           }
         },
         {
           "type": "cd_mod_percent",
           "params": {
             "element": "any",
-            "delta": -14
+            "delta": -10
           }
         }
       ],
@@ -396,14 +468,14 @@
       "star": 2,
       "element": "metal",
       "kind": "both",
-      "power": 77,
+      "power": 72,
       "cooldown_ms": 2700,
       "windup_ms": 300,
       "accuracy": 95,
       "range_class": "melee",
       "shape": "front",
       "base_range_mm": 2400,
-      "polarity": "yin",
+      "polarity": "yang",
       "effect": {
         "type": "apply_ailment",
         "params": {
@@ -412,15 +484,14 @@
         }
       },
       "downgraded": {
-        "power": 65,
-        "cooldown_ms": 2700,
         "effect": {
           "type": "apply_ailment",
           "params": {
             "ailment": "sunder",
-            "buildup": 45
+            "buildup": 47
           }
-        }
+        },
+        "power": 69
       }
     }
   },
@@ -435,7 +506,7 @@
       "star": 2,
       "element": "water",
       "kind": "both",
-      "power": 72,
+      "power": 67,
       "cooldown_ms": 3200,
       "windup_ms": 300,
       "accuracy": 95,
@@ -450,19 +521,17 @@
           "delta": -16
         }
       },
-      "effect_duration_ms": 5000,
+      "effect_duration_ms": 4500,
       "origin": "caster",
       "downgraded": {
-        "power": 60,
-        "cooldown_ms": 3200,
         "effect": {
           "type": "resist_mod",
           "params": {
             "element": "water",
-            "delta": -10
+            "delta": -12
           }
         },
-        "effect_duration_ms": 4000
+        "power": 61
       }
     }
   },
@@ -479,18 +548,17 @@
       "star": 2,
       "element": "light",
       "kind": "damage",
-      "power": 76,
+      "power": 74,
       "cooldown_ms": 3500,
       "windup_ms": 450,
       "accuracy": 95,
       "range_class": "mid",
       "shape": "line",
       "base_range_mm": 16000,
-      "polarity": "yang",
+      "polarity": "yin",
       "movement": "dash",
       "downgraded": {
-        "power": 64,
-        "cooldown_ms": 3500
+        "power": 63
       }
     }
   },
@@ -504,17 +572,17 @@
     ],
     "combat_move": {
       "id": "fu_move_levitate",
-      "star": 3,
+      "star": 2,
       "element": "wind",
       "kind": "both",
-      "power": 11,
+      "power": 8,
       "cooldown_ms": 11500,
       "windup_ms": 700,
       "accuracy": 95,
       "range_class": "long",
       "shape": "field",
       "base_range_mm": 18000,
-      "polarity": "yin",
+      "polarity": "yang",
       "effect": {
         "type": "apply_ailment",
         "params": {
@@ -524,15 +592,14 @@
       },
       "field_duration_ms": 6000,
       "downgraded": {
-        "power": 8,
-        "cooldown_ms": 12000,
         "effect": {
           "type": "apply_ailment",
           "params": {
             "ailment": "turbulent",
             "buildup": 20
           }
-        }
+        },
+        "power": 7
       }
     }
   },
@@ -575,7 +642,7 @@
       "star": 2,
       "element": "shadow",
       "kind": "both",
-      "power": 46,
+      "power": 48,
       "cooldown_ms": 1600,
       "windup_ms": 300,
       "accuracy": 100,
@@ -589,18 +656,18 @@
           "delta": -18
         }
       },
-      "effect_duration_ms": 5000,
+      "effect_duration_ms": 4500,
       "downgraded": {
-        "power": 38,
-        "cooldown_ms": 1600,
         "effect": {
           "type": "evasion_mod_percent",
           "params": {
-            "delta": -12
+            "delta": -13
           }
         },
-        "effect_duration_ms": 4000
-      }
+        "effect_chance": 65,
+        "power": 44
+      },
+      "effect_chance": 75
     }
   },
   {
@@ -612,7 +679,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_prevent_escape",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_move_used",
         "params": {
@@ -624,32 +691,16 @@
         {
           "type": "range_mod_percent",
           "params": {
-            "delta": 14
+            "delta": 8
           }
         },
         {
           "type": "accuracy_mod",
           "params": {
-            "delta": 12
+            "delta": 6
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "range_mod_percent",
-            "params": {
-              "delta": 8
-            }
-          },
-          {
-            "type": "accuracy_mod",
-            "params": {
-              "delta": 6
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -665,7 +716,7 @@
       "star": 1,
       "element": "thunder",
       "kind": "both",
-      "power": 44,
+      "power": 45,
       "cooldown_ms": 2700,
       "windup_ms": 300,
       "accuracy": 100,
@@ -721,7 +772,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_scout_potential",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_summon",
         "params": {
@@ -732,32 +783,16 @@
         {
           "type": "accuracy_mod",
           "params": {
-            "delta": 16
+            "delta": 10
           }
         },
         {
           "type": "crit_rate_mod",
           "params": {
-            "delta": 12
+            "delta": 6
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "accuracy_mod",
-            "params": {
-              "delta": 10
-            }
-          },
-          {
-            "type": "crit_rate_mod",
-            "params": {
-              "delta": 6
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -774,7 +809,7 @@
       "star": 1,
       "element": "thunder",
       "kind": "damage",
-      "power": 58,
+      "power": 54,
       "cooldown_ms": 2100,
       "windup_ms": 450,
       "accuracy": 95,
@@ -795,11 +830,11 @@
     ],
     "combat_move": {
       "id": "fu_move_return_village",
-      "star": 1,
+      "star": 2,
       "element": "wood",
       "kind": "effect",
       "power": 0,
-      "cooldown_ms": 8500,
+      "cooldown_ms": 8000,
       "windup_ms": 200,
       "accuracy": 100,
       "range_class": "melee",
@@ -808,10 +843,20 @@
       "effect": {
         "type": "move_speed_mod_percent",
         "params": {
-          "delta": 22
+          "delta": 30
         }
       },
-      "effect_duration_ms": 5000
+      "effect_duration_ms": 6000,
+      "downgraded": {
+        "effect": {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 20
+          }
+        },
+        "effect_duration_ms": 5000,
+        "cooldown_ms": 9000
+      }
     }
   },
   {
@@ -824,11 +869,11 @@
     ],
     "combat_move": {
       "id": "fu_move_party_stealth",
-      "star": 2,
-      "element": "shadow",
+      "star": 1,
+      "element": "wood",
       "kind": "effect",
       "power": 0,
-      "cooldown_ms": 9000,
+      "cooldown_ms": 9500,
       "windup_ms": 200,
       "accuracy": 100,
       "range_class": "melee",
@@ -837,20 +882,10 @@
       "effect": {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 28
+          "delta": 18
         }
       },
-      "effect_duration_ms": 5000,
-      "downgraded": {
-        "cooldown_ms": 9500,
-        "effect": {
-          "type": "evasion_mod_percent",
-          "params": {
-            "delta": 18
-          }
-        },
-        "effect_duration_ms": 4000
-      }
+      "effect_duration_ms": 4000
     }
   },
   {
@@ -862,7 +897,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_egg_hatch_boost",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_hp_cross_below",
         "params": {
@@ -874,20 +909,10 @@
         {
           "type": "heal_percent_max_hp",
           "params": {
-            "percent": 20
+            "percent": 12
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "heal_percent_max_hp",
-            "params": {
-              "percent": 12
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -899,7 +924,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_magnet_pickup_double",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "on_hit_taken",
         "params": {
@@ -912,35 +937,17 @@
           "type": "mastery_mod",
           "params": {
             "element": "metal",
-            "delta": 10
+            "delta": 7
           },
-          "max_stacks": 3
+          "max_stacks": 2
         },
         {
           "type": "stagger_capacity_mod_percent",
           "params": {
-            "delta": 12
+            "delta": 6
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "mastery_mod",
-            "params": {
-              "element": "metal",
-              "delta": 7
-            },
-            "max_stacks": 2
-          },
-          {
-            "type": "stagger_capacity_mod_percent",
-            "params": {
-              "delta": 6
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -953,7 +960,7 @@
     ],
     "combat_move": {
       "id": "fu_move_weather_control",
-      "star": 3,
+      "star": 2,
       "element": "wind",
       "kind": "effect",
       "power": 0,
@@ -972,15 +979,15 @@
       },
       "effect_duration_ms": 8000,
       "downgraded": {
-        "cooldown_ms": 13000,
         "effect": {
           "type": "cd_mod_percent",
           "params": {
             "element": "any",
-            "delta": -14
+            "delta": -16
           }
         },
-        "effect_duration_ms": 6000
+        "effect_duration_ms": 7000,
+        "cooldown_ms": 13000
       }
     }
   },
@@ -995,22 +1002,15 @@
       "id": "fu_move_fishing",
       "star": 1,
       "element": "ice",
-      "kind": "both",
-      "power": 44,
+      "kind": "damage",
+      "power": 60,
       "cooldown_ms": 2800,
       "windup_ms": 450,
       "accuracy": 95,
       "range_class": "mid",
       "shape": "line",
       "base_range_mm": 16000,
-      "polarity": "yang",
-      "effect": {
-        "type": "move_speed_mod_percent",
-        "params": {
-          "delta": -15
-        }
-      },
-      "effect_duration_ms": 4000
+      "polarity": "yang"
     }
   },
   {
@@ -1049,7 +1049,7 @@
       "star": 1,
       "element": "fire",
       "kind": "both",
-      "power": 47,
+      "power": 48,
       "cooldown_ms": 2600,
       "windup_ms": 300,
       "accuracy": 95,
@@ -1116,18 +1116,18 @@
       "effect": {
         "type": "heal_percent_max_hp",
         "params": {
-          "percent": 28
+          "percent": 29
         }
       },
       "downgraded": {
-        "cooldown_ms": 12000,
         "effect": {
           "type": "heal_percent_max_hp",
           "params": {
-            "percent": 18
+            "percent": 24
           }
         }
-      }
+      },
+      "self_cost_hp_percent": 8
     }
   },
   {
@@ -1141,10 +1141,10 @@
     ],
     "combat_move": {
       "id": "fu_move_hunt_ground",
-      "star": 1,
+      "star": 2,
       "element": "thunder",
-      "kind": "both",
-      "power": 48,
+      "kind": "damage",
+      "power": 71,
       "cooldown_ms": 2300,
       "windup_ms": 450,
       "accuracy": 95,
@@ -1152,15 +1152,10 @@
       "shape": "line",
       "base_range_mm": 3000,
       "polarity": "yang",
-      "effect": {
-        "type": "resist_mod",
-        "params": {
-          "element": "thunder",
-          "delta": -12
-        }
-      },
-      "effect_duration_ms": 4000,
-      "movement": "dash"
+      "movement": "dash",
+      "downgraded": {
+        "power": 60
+      }
     }
   },
   {
@@ -1174,8 +1169,8 @@
       "id": "fu_move_hunt_sky",
       "star": 2,
       "element": "wind",
-      "kind": "both",
-      "power": 50,
+      "kind": "damage",
+      "power": 64,
       "cooldown_ms": 3800,
       "windup_ms": 450,
       "accuracy": 100,
@@ -1183,23 +1178,8 @@
       "shape": "line",
       "base_range_mm": 22000,
       "polarity": "yang",
-      "effect": {
-        "type": "evasion_mod_percent",
-        "params": {
-          "delta": -16
-        }
-      },
-      "effect_duration_ms": 5000,
       "downgraded": {
-        "power": 42,
-        "cooldown_ms": 3800,
-        "effect": {
-          "type": "evasion_mod_percent",
-          "params": {
-            "delta": -10
-          }
-        },
-        "effect_duration_ms": 4000
+        "power": 54
       }
     }
   },
@@ -1212,25 +1192,33 @@
     ],
     "combat_move": {
       "id": "fu_move_set_trap",
-      "star": 1,
+      "star": 2,
       "element": "earth",
-      "kind": "both",
-      "power": 8,
-      "cooldown_ms": 11500,
+      "kind": "effect",
+      "power": 0,
+      "cooldown_ms": 10500,
       "windup_ms": 700,
       "accuracy": 95,
       "range_class": "mid",
       "shape": "field",
       "base_range_mm": 12000,
-      "polarity": "yin",
       "effect": {
         "type": "move_speed_mod_percent",
         "params": {
-          "delta": -15
+          "delta": -32
         }
       },
-      "effect_duration_ms": 3000,
-      "field_duration_ms": 6000
+      "effect_duration_ms": 4000,
+      "field_duration_ms": 6000,
+      "downgraded": {
+        "effect": {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": -22
+          }
+        },
+        "cooldown_ms": 11500
+      }
     }
   },
   {
@@ -1243,22 +1231,15 @@
       "id": "fu_move_cast_net",
       "star": 1,
       "element": "water",
-      "kind": "both",
-      "power": 44,
+      "kind": "damage",
+      "power": 63,
       "cooldown_ms": 3400,
       "windup_ms": 600,
       "accuracy": 90,
       "range_class": "mid",
       "shape": "arc",
       "base_range_mm": 14000,
-      "polarity": "yang",
-      "effect": {
-        "type": "move_speed_mod_percent",
-        "params": {
-          "delta": -18
-        }
-      },
-      "effect_duration_ms": 4500
+      "polarity": "yang"
     }
   },
   {
@@ -1274,7 +1255,7 @@
       "star": 1,
       "element": "wood",
       "kind": "both",
-      "power": 48,
+      "power": 51,
       "cooldown_ms": 2300,
       "windup_ms": 300,
       "accuracy": 95,
@@ -1388,10 +1369,10 @@
       "star": 1,
       "element": "metal",
       "kind": "damage",
-      "power": 62,
+      "power": 56,
       "cooldown_ms": 2500,
       "windup_ms": 300,
-      "accuracy": 95,
+      "accuracy": 100,
       "range_class": "melee",
       "shape": "burst",
       "base_range_mm": 2600,
@@ -1410,7 +1391,7 @@
       "star": 1,
       "element": "thunder",
       "kind": "both",
-      "power": 40,
+      "power": 41,
       "cooldown_ms": 3600,
       "windup_ms": 450,
       "accuracy": 95,
@@ -1487,22 +1468,16 @@
       "id": "fu_move_craft_weave_shadow",
       "star": 1,
       "element": "shadow",
-      "kind": "both",
+      "kind": "damage",
       "power": 46,
-      "cooldown_ms": 2300,
-      "windup_ms": 300,
+      "cooldown_ms": 3400,
+      "windup_ms": 450,
       "accuracy": 95,
-      "range_class": "melee",
-      "shape": "sweep",
-      "base_range_mm": 2400,
+      "range_class": "long",
+      "shape": "cone",
+      "base_range_mm": 20000,
       "polarity": "yang",
-      "effect": {
-        "type": "move_speed_mod_percent",
-        "params": {
-          "delta": -15
-        }
-      },
-      "effect_duration_ms": 4000
+      "movement": "none"
     }
   },
   {
@@ -1546,14 +1521,16 @@
       "star": 1,
       "element": "shadow",
       "kind": "both",
-      "power": 36,
-      "cooldown_ms": 1500,
+      "power": 49,
+      "cooldown_ms": 2100,
       "windup_ms": 300,
       "accuracy": 100,
       "range_class": "melee",
-      "shape": "front",
-      "base_range_mm": 2000,
-      "polarity": "yang",
+      "shape": "sweep",
+      "base_range_mm": 2400,
+      "polarity": "yin",
+      "effect_chance": 75,
+      "movement": "none",
       "effect": {
         "type": "accuracy_mod",
         "params": {
@@ -1581,7 +1558,7 @@
       "range_class": "long",
       "shape": "line",
       "base_range_mm": 22000,
-      "polarity": "yang"
+      "polarity": "yin"
     }
   },
   {
@@ -1623,23 +1600,16 @@
       "id": "fu_move_craft_smith_fire",
       "star": 1,
       "element": "fire",
-      "kind": "both",
-      "power": 54,
-      "cooldown_ms": 2500,
-      "windup_ms": 300,
+      "kind": "damage",
+      "power": 59,
+      "cooldown_ms": 3400,
+      "windup_ms": 600,
       "accuracy": 95,
-      "range_class": "melee",
-      "shape": "sweep",
-      "base_range_mm": 2300,
+      "range_class": "mid",
+      "shape": "arc",
+      "base_range_mm": 14000,
       "polarity": "yang",
-      "effect": {
-        "type": "resist_mod",
-        "params": {
-          "element": "fire",
-          "delta": -14
-        }
-      },
-      "effect_duration_ms": 4500
+      "movement": "none"
     }
   },
   {
@@ -1653,7 +1623,7 @@
       "star": 1,
       "element": "earth",
       "kind": "both",
-      "power": 64,
+      "power": 66,
       "cooldown_ms": 2800,
       "windup_ms": 300,
       "accuracy": 95,
@@ -1704,7 +1674,7 @@
       "star": 1,
       "element": "earth",
       "kind": "damage",
-      "power": 42,
+      "power": 44,
       "cooldown_ms": 1300,
       "windup_ms": 300,
       "accuracy": 95,
@@ -1769,7 +1739,7 @@
       "star": 1,
       "element": "earth",
       "kind": "damage",
-      "power": 68,
+      "power": 69,
       "cooldown_ms": 4000,
       "windup_ms": 600,
       "accuracy": 90,
@@ -1791,14 +1761,14 @@
       "star": 1,
       "element": "ice",
       "kind": "both",
-      "power": 34,
+      "power": 35,
       "cooldown_ms": 3600,
       "windup_ms": 600,
       "accuracy": 95,
       "range_class": "long",
       "shape": "arc",
       "base_range_mm": 18000,
-      "polarity": "yang",
+      "polarity": "yin",
       "effect": {
         "type": "apply_ailment",
         "params": {
@@ -1845,7 +1815,7 @@
       "star": 1,
       "element": "water",
       "kind": "both",
-      "power": 47,
+      "power": 49,
       "cooldown_ms": 3200,
       "windup_ms": 450,
       "accuracy": 95,
@@ -1873,8 +1843,8 @@
       "star": 1,
       "element": "light",
       "kind": "both",
-      "power": 36,
-      "cooldown_ms": 4200,
+      "power": 33,
+      "cooldown_ms": 3800,
       "windup_ms": 600,
       "accuracy": 95,
       "range_class": "long",
@@ -1944,7 +1914,24 @@
           "buildup": 55
         }
       },
-      "origin": "caster"
+      "origin": "caster",
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 14
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "fire",
+            "delta": -12
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
     }
   },
   {
@@ -1957,20 +1944,19 @@
       "id": "fu_move_craft_enchant_shadow",
       "star": 1,
       "element": "shadow",
-      "kind": "both",
-      "power": 11,
-      "cooldown_ms": 12500,
+      "kind": "effect",
+      "power": 0,
+      "cooldown_ms": 11500,
       "windup_ms": 700,
       "accuracy": 95,
       "range_class": "long",
       "shape": "field",
       "base_range_mm": 16000,
-      "polarity": "yin",
       "effect": {
         "type": "apply_ailment",
         "params": {
           "ailment": "eclipse",
-          "buildup": 28
+          "buildup": 32
         }
       },
       "field_duration_ms": 5000
@@ -1988,14 +1974,14 @@
       "star": 1,
       "element": "water",
       "kind": "both",
-      "power": 47,
+      "power": 49,
       "cooldown_ms": 2300,
       "windup_ms": 450,
       "accuracy": 95,
       "range_class": "melee",
       "shape": "line",
       "base_range_mm": 2800,
-      "polarity": "yin",
+      "polarity": "yang",
       "effect": {
         "type": "apply_ailment",
         "params": {
@@ -2134,7 +2120,7 @@
       "star": 2,
       "element": "ice",
       "kind": "both",
-      "power": 54,
+      "power": 49,
       "cooldown_ms": 4200,
       "windup_ms": 600,
       "accuracy": 95,
@@ -2151,15 +2137,14 @@
       },
       "origin": "target",
       "downgraded": {
-        "power": 46,
-        "cooldown_ms": 4200,
         "effect": {
           "type": "apply_ailment",
           "params": {
             "ailment": "frostbite",
             "buildup": 50
           }
-        }
+        },
+        "cooldown_ms": 4500
       }
     }
   },
@@ -2222,7 +2207,7 @@
     ],
     "combat_trait": {
       "id": "fu_trait_weather_ward",
-      "star": 2,
+      "star": 1,
       "trigger": {
         "type": "always",
         "params": {}
@@ -2232,63 +2217,31 @@
           "type": "resist_mod",
           "params": {
             "element": "ice",
-            "delta": 10
+            "delta": 6
           }
         },
         {
           "type": "resist_mod",
           "params": {
             "element": "thunder",
-            "delta": 10
+            "delta": 6
           }
         },
         {
           "type": "resist_mod",
           "params": {
             "element": "water",
-            "delta": 10
+            "delta": 6
           }
         },
         {
           "type": "ailment_resist_mod",
           "params": {
             "ailment": "any",
-            "delta": 20
+            "delta": 12
           }
         }
-      ],
-      "downgraded": {
-        "effects": [
-          {
-            "type": "resist_mod",
-            "params": {
-              "element": "ice",
-              "delta": 6
-            }
-          },
-          {
-            "type": "resist_mod",
-            "params": {
-              "element": "thunder",
-              "delta": 6
-            }
-          },
-          {
-            "type": "resist_mod",
-            "params": {
-              "element": "water",
-              "delta": 6
-            }
-          },
-          {
-            "type": "ailment_resist_mod",
-            "params": {
-              "ailment": "any",
-              "delta": 12
-            }
-          }
-        ]
-      }
+      ]
     }
   },
   {
@@ -2312,6 +2265,225 @@
         {
           "type": "block_reduction_mod",
           "params": {
+            "delta": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "repair_weapon",
+    "kind": "move",
+    "aligned_elements": [
+      "metal",
+      "fire"
+    ],
+    "combat_move": {
+      "id": "fu_move_repair_weapon",
+      "star": 1,
+      "element": "metal",
+      "kind": "damage",
+      "power": 54,
+      "cooldown_ms": 1600,
+      "windup_ms": 300,
+      "accuracy": 95,
+      "range_class": "melee",
+      "shape": "front",
+      "base_range_mm": 2200,
+      "polarity": "yang"
+    }
+  },
+  {
+    "utility": "repair_armor",
+    "kind": "move",
+    "aligned_elements": [
+      "metal",
+      "wood",
+      "earth"
+    ],
+    "combat_move": {
+      "id": "fu_move_repair_armor",
+      "star": 1,
+      "element": "wood",
+      "kind": "effect",
+      "power": 0,
+      "cooldown_ms": 9000,
+      "windup_ms": 200,
+      "accuracy": 100,
+      "range_class": "melee",
+      "shape": "self",
+      "base_range_mm": 0,
+      "effect": {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 20
+        }
+      },
+      "effect_duration_ms": 6000,
+      "self_effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 14
+          }
+        }
+      ],
+      "self_effect_duration_ms": 6000
+    }
+  },
+  {
+    "utility": "cliff_climb",
+    "kind": "move",
+    "aligned_elements": [
+      "earth",
+      "wind",
+      "ice"
+    ],
+    "combat_move": {
+      "id": "fu_move_cliff_climb",
+      "star": 1,
+      "element": "ice",
+      "kind": "damage",
+      "power": 63,
+      "cooldown_ms": 2400,
+      "windup_ms": 450,
+      "accuracy": 95,
+      "range_class": "melee",
+      "shape": "line",
+      "base_range_mm": 3000,
+      "polarity": "yin",
+      "movement": "dash"
+    }
+  },
+  {
+    "utility": "illuminate",
+    "kind": "move",
+    "aligned_elements": [
+      "light"
+    ],
+    "combat_move": {
+      "id": "fu_move_illuminate",
+      "star": 1,
+      "element": "light",
+      "kind": "effect",
+      "power": 0,
+      "cooldown_ms": 8500,
+      "windup_ms": 500,
+      "accuracy": 100,
+      "range_class": "long",
+      "shape": "cone",
+      "base_range_mm": 18000,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "dazzle",
+          "buildup": 75
+        }
+      }
+    }
+  },
+  {
+    "utility": "salvage_gear",
+    "kind": "trait",
+    "aligned_elements": [
+      "metal",
+      "fire",
+      "ice"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_salvage_gear",
+      "star": 1,
+      "trigger": {
+        "type": "on_move_used",
+        "params": {
+          "element": "metal",
+          "duration_ms": 4000
+        }
+      },
+      "effects": [
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "merchant_haggle",
+    "kind": "trait",
+    "aligned_elements": [
+      "water",
+      "wind"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_merchant_haggle",
+      "star": 1,
+      "trigger": {
+        "type": "on_ally_swap",
+        "params": {
+          "duration_ms": 5000
+        }
+      },
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "any",
+            "delta": -10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "vessel_salvage",
+    "kind": "trait",
+    "aligned_elements": [
+      "shadow",
+      "thunder"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_vessel_salvage",
+      "star": 1,
+      "trigger": {
+        "type": "on_hp_below",
+        "params": {
+          "percent": 50
+        }
+      },
+      "effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "utility": "mentor_train",
+    "kind": "trait",
+    "aligned_elements": [
+      "light",
+      "wood"
+    ],
+    "combat_trait": {
+      "id": "fu_trait_mentor_train",
+      "star": 1,
+      "trigger": {
+        "type": "on_summon",
+        "params": {
+          "duration_ms": 5000
+        }
+      },
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
             "delta": 14
           }
         }

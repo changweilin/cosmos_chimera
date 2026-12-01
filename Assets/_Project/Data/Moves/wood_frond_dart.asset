@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_frond_dart
   element: 1
   kind: 0
-  power: 36
+  power: 52
   hasEffect: 0
   effect:
     type: 0
@@ -29,18 +29,18 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1150
-  windupMs: 450
+  cooldownMs: 1400
+  windupMs: 800
   accuracy: 100
   rangeClass: 0
   shape: 0
-  baseRangeMm: 4500
+  baseRangeMm: 3200
   movement: 1
   origin: 0
-  star: 1
+  star: 2
   polarity: 1
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 42
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,30 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: -16
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 4000
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: -12
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: -1

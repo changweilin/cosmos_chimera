@@ -376,7 +376,13 @@
     "shadow": {
       "per_m2_permille": 30,
       "cap_permille": 500
-    }
+    },
+        "mining": {
+          "interaction_jewel_permille": 250,
+          "interaction_extra_ore_permille": 500,
+          "earth_metal_jewel_permille": 100,
+          "other_jewel_permille": 10
+        }
   },
   "buildings": [
     {

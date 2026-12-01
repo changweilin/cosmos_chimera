@@ -24,6 +24,10 @@ namespace Cosmimera.Combat
             }
         }
 
+        /// <summary>Whether a move of <paramref name="moveElement"/> mines a mineral object (Q-W66: earth and metal mine every ore).</summary>
+        /// <remarks>REQ: planet-world.md#礦物. Pre: none. Post: true iff Earth or Metal. Side effects: none.</remarks>
+        public static bool MinesByMove(Element moveElement) => moveElement == Element.Earth || moveElement == Element.Metal;
+
         /// <summary>Whether any of <paramref name="utilities"/> harvests <paramref name="substanceId"/>.</summary>
         /// <remarks>Pre: utilities and substanceId non-null. Post: true iff some element satisfies Harvests. Side effects: none.</remarks>
         public static bool AnyHarvests(IReadOnlyList<FieldUtility> utilities, string substanceId)

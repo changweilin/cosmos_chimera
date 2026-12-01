@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Cosmimera.Core.Random;
 using Cosmimera.GameData;
 using UnityEngine;
 
@@ -207,6 +208,53 @@ namespace Cosmimera.Combat
         }
     }
 
+    /// <summary>Jewel and extra-ore chances for mineral objects. REQ: planet-world.md#礦物 (P3-27, Q-W65 暫定).</summary>
+    /// <remarks>Pre: none. Post: immutable value; default = every chance 0. Side effects: none.</remarks>
+    public readonly struct MiningDrops
+    {
+        /// <summary>Creates the table.</summary>
+        /// <remarks>Pre: all four in 0..1000. Post: fields echo arguments. Side effects: none.</remarks>
+        public MiningDrops(int interactionJewelPermille, int interactionExtraOrePermille, int earthMetalJewelPermille,
+            int otherJewelPermille)
+        {
+            Contract.Requires(InPermille(interactionJewelPermille) && InPermille(interactionExtraOrePermille) &&
+                              InPermille(earthMetalJewelPermille) && InPermille(otherJewelPermille), "mining chances must be in 0..1000");
+            InteractionJewelPermille = interactionJewelPermille;
+            InteractionExtraOrePermille = interactionExtraOrePermille;
+            EarthMetalJewelPermille = earthMetalJewelPermille;
+            OtherJewelPermille = otherJewelPermille;
+        }
+
+        /// <summary>Jewel chance of mining by interaction (life skill or pickaxe).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int InteractionJewelPermille { get; }
+
+        /// <summary>Chance of one more raw ore when mining by interaction.</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int InteractionExtraOrePermille { get; }
+
+        /// <summary>Jewel chance when an earth or metal move destroys the object (that counts as mining, Q-W66).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int EarthMetalJewelPermille { get; }
+
+        /// <summary>Jewel chance when any other move destroys the object.</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int OtherJewelPermille { get; }
+
+        /// <summary>Rolls the interaction-mining bonus: extra ore first, then the jewel.</summary>
+        /// <remarks>
+        /// Pre: rng is the host's drop stream. Post: each flag true with its chance.
+        /// Side effects: advances rng by exactly two draws, in that order, so peers replay the same stream.
+        /// </remarks>
+        public void RollInteraction(ref Pcg32 rng, out bool extraOre, out bool jewel)
+        {
+            extraOre = rng.NextUInt(1000) < (uint)InteractionExtraOrePermille;
+            jewel = rng.NextUInt(1000) < (uint)InteractionJewelPermille;
+        }
+
+        private static bool InPermille(int p) => p >= 0 && p <= 1000;
+    }
+
     /// <summary>
     /// Everything Data/env-materials holds: substances, reaction tuning, drop curves, building compositions and the
     /// representative substance of each ground material. REQ: docs/design/destructibles.md; schema
@@ -231,7 +279,7 @@ namespace Cosmimera.Combat
         public EnvMaterials(int burnSlowPermillePerS, int burnFastPermillePerS, int meltPercent, int freezeMs,
             int shatterPercent, int conductPercent, int gustImpulsePercent, VolumeChance material, VolumeChance gem,
             int shadowPerM2Permille, int shadowCapPermille, Composition[] buildings, Substance[] ground, Substance gemSubstance,
-            IReadOnlyList<Substance> substances = null)
+            IReadOnlyList<Substance> substances = null, MiningDrops mining = default)
         {
             Contract.Requires(burnSlowPermillePerS >= 1 && burnSlowPermillePerS <= 1000
                               && burnFastPermillePerS >= 1 && burnFastPermillePerS <= 1000, "burn rates must be in 1..1000");
@@ -265,6 +313,7 @@ namespace Cosmimera.Combat
             _buildings = (Composition[])buildings.Clone();
             _ground = (Substance[])ground.Clone();
             GemSubstance = gemSubstance;
+            Mining = mining;
             if (substances != null)
             {
                 foreach (Substance sub in substances)
@@ -295,7 +344,7 @@ namespace Cosmimera.Combat
             Contract.Requires(!string.IsNullOrEmpty(json), "env-materials json must not be empty");
             Dto d = JsonUtility.FromJson<Dto>(json);
             Contract.Requires(d != null && d.substances != null && d.substances.Length > 0 && d.reactions != null &&
-                d.drops != null && d.drops.material != null && d.drops.gem != null && d.drops.shadow != null &&
+                d.drops != null && d.drops.material != null && d.drops.gem != null && d.drops.shadow != null && d.drops.mining != null &&
                 d.buildings != null && d.ground_materials != null, "env-materials json is missing a section");
 
             var byId = new Dictionary<string, Substance>(StringComparer.Ordinal);
@@ -345,7 +394,9 @@ namespace Cosmimera.Combat
                 r.shatter_percent, r.conduct_percent, r.gust_impulse_percent,
                 new VolumeChance(dr.material.base_permille, dr.material.per_m3_permille, dr.material.cap_permille),
                 new VolumeChance(dr.gem.base_permille, dr.gem.per_m3_permille, dr.gem.cap_permille),
-                dr.shadow.per_m2_permille, dr.shadow.cap_permille, buildings, ground, Ref(g.gem), list);
+                dr.shadow.per_m2_permille, dr.shadow.cap_permille, buildings, ground, Ref(g.gem), list,
+                new MiningDrops(dr.mining.interaction_jewel_permille, dr.mining.interaction_extra_ore_permille,
+                    dr.mining.earth_metal_jewel_permille, dr.mining.other_jewel_permille));
         }
 
         private static Element ParseElement(string s)
@@ -404,6 +455,8 @@ namespace Cosmimera.Combat
                 case "tower": return BuildingMaterial.Tower;
                 case "pillar": return BuildingMaterial.Pillar;
                 case "ruin_wall": return BuildingMaterial.RuinWall;
+                case "factory_early": return BuildingMaterial.FactoryEarly;
+                case "factory": return BuildingMaterial.Factory;
                 default:
                     Contract.Requires(false, "unknown building kind " + s);
                     return default;
@@ -469,6 +522,16 @@ namespace Cosmimera.Combat
             public ChanceDto material;
             public ChanceDto gem;
             public ShadowDto shadow;
+            public MiningDto mining;
+        }
+
+        [Serializable]
+        private sealed class MiningDto
+        {
+            // JsonUtility never leaves a nested [Serializable] field null, so a missing section or key must fail
+            // MiningDrops' 0..1000 precondition instead of silently reading 0.
+            public int interaction_jewel_permille = -1, interaction_extra_ore_permille = -1, earth_metal_jewel_permille = -1,
+                other_jewel_permille = -1;
         }
 
         [Serializable]
@@ -494,7 +557,7 @@ namespace Cosmimera.Combat
 
         /// <summary>Number of <see cref="BuildingMaterial"/> values.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int BuildingMaterialCount = 6;
+        public const int BuildingMaterialCount = 8;
 
         /// <summary>Burn loss per second, flammable = slow, as per-mille of max HP.</summary>
         /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
@@ -536,6 +599,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
         public int ShadowPerM2Permille { get; }
 
+        /// <summary>Mineral-object chances (P3-27).</summary>
+        /// <remarks>Pre: none. Post: stable. Side effects: none.</remarks>
+        public MiningDrops Mining { get; }
+
         /// <summary>Night shadow roll cap.</summary>
         /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
         public int ShadowCapPermille { get; }
@@ -571,5 +638,9 @@ namespace Cosmimera.Combat
         Tower = 3,
         Pillar = 4,
         RuinWall = 5,
+        /// <summary>Factory of a pre-industrial era (Primal–Mercantile): workshop, mill, foundry.</summary>
+        FactoryEarly = 6,
+        /// <summary>Factory of an industrial or later era (and a ruined one).</summary>
+        Factory = 7,
     }
 }

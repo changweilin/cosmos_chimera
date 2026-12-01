@@ -20,9 +20,25 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<CraftStack> _craftYields = new List<CraftStack>();
         private string _craftedVessel;
         private EquipmentModifiers _playerEquipment;
+        private int _playerWeaponTypeParam;
         private readonly HarvestPiles _harvestPiles = new HarvestPiles();
         private readonly Dictionary<int, GameObject> _harvestPileViews = new Dictionary<int, GameObject>();
         private readonly List<int> _harvestPicked = new List<int>(4);
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — Animator WeaponType is the main-hand weapon type + 1 (0 for unarmed or an
+        // untyped draft weapon); it picks the weapon-type clips inside the shared weapon_anim_group.
+        private int MainHandWeaponTypeParam(IReadOnlyList<EquippedItem> equipment)
+        {
+            if (equipment == null || _craftCatalog == null) return 0;
+            foreach (EquippedItem e in equipment)
+            {
+                if (e.Owner != 0 || e.Slot != "main_hand") continue;
+                if (_craftCatalog.TryGetItem(e.Item, out CraftItem item) && item.Equipment != null && item.Equipment.HasWeaponType)
+                    return (int)item.Equipment.WeaponType + 1;
+            }
+
+            return 0;
+        }
 
         private void ConfigureCrafting()
         {
@@ -53,6 +69,7 @@ namespace Cosmimera.Bootstrap.Demo
                 result = _craftGathering.TryGather(node.Id, node.Source, season, _craftCatalog, _enabledUtilities,
                     _craftInventory, _craftYields);
                 ui.Message = _copy.Ui("craft.result." + result);
+                if (result == CraftResult.Success) MiningBonus(node.Id);
                 GUIUtility.ExitGUI();
             }
             if (!any) ui.Label(_copy.Ui("ui.craft.no_nodes"));
@@ -78,7 +95,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (!_worldObjects.TryGetGatherSource(ev.ObjectId, out string source) ||
                 !_worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate c)) return;
             CraftResult result = _craftGathering.HarvestOnKnockdown(ev.ObjectId, source, SeasonId(), _craftCatalog,
-                _encounter.Units[ev.SourceId].HarvestUtilities, _craftInventory, _craftYields);
+                ev.Mined ? (IReadOnlyCollection<FieldUtility>)MiningUtilities(_encounter.Units[ev.SourceId].HarvestUtilities) : _encounter.Units[ev.SourceId].HarvestUtilities,
+                _craftInventory, _craftYields);
             if (result == CraftResult.Success)
             {
                 Toast(_copy.Ui("ui.craft.harvest").Replace("{items}", HarvestText(_craftYields)));
@@ -88,6 +106,41 @@ namespace Cosmimera.Bootstrap.Demo
                 int id = _harvestPiles.Add(c.Center, _craftYields);
                 _harvestPileViews[id] = PileView(c.Center);
                 Toast(_copy.Ui("ui.craft.harvest_ground").Replace("{items}", HarvestText(_craftYields)));
+            }
+        }
+
+        // REQ: planet-world.md#礦物 (Q-W66) — an earth or metal move mines every ore, as if it held both mining skills.
+        // Allocates per knockdown event only, never per frame.
+        private static HashSet<FieldUtility> MiningUtilities(IReadOnlyCollection<FieldUtility> caster)
+        {
+            var utilities = new HashSet<FieldUtility>(caster) { FieldUtility.DropRateUp, FieldUtility.MagnetPickupDouble };
+            return utilities;
+        }
+
+        // REQ: planet-world.md#礦物 (P3-27, Q-W65 暫定) — mining a mineral by hand (life skill or pickaxe) may give one
+        // more raw ore and a jewel. Drawn from the host drop stream in a fixed order so peers agree.
+        private void MiningBonus(long nodeId)
+        {
+            if (_worldObjects == null || !_worldObjects.TryGet(nodeId, out DestructibleCandidate c) || !c.Mineral) return;
+            _envMaterials.Mining.RollInteraction(ref _materialRng, out bool extraOre, out bool jewel);
+            if (extraOre)
+            {
+                foreach (CraftStack stack in _craftYields)
+                {
+                    if (!_craftCatalog.TryGetItem(stack.Id, out CraftItem item) ||
+                        (item.Utility != FieldUtility.DropRateUp && item.Utility != FieldUtility.MagnetPickupDouble)) continue;
+                    // A full bag only loses the bonus ore; the gather itself already succeeded.
+                    if (_craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(stack.Id, 1) }))
+                        Toast(_copy.Ui("ui.craft.harvest").Replace("{items}", _copy.Ui(stack.Id) + " ×1"));
+                    break;
+                }
+            }
+
+            if (jewel)
+            {
+                var drop = new MaterialStack(new MaterialKey(c.GemElement ?? c.Composition.Dominant.Element, 3), 1);
+                _outcome.Materials.Add(drop);
+                Toast(_copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key)));
             }
         }
 
@@ -164,13 +217,21 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private bool TryConsumeCraftedVessel(out int bonus)
+        private bool TryConsumeCraftedVessel(out int bonus) =>
+            TryConsumeCraftedVessel(out bonus, out _);
+
+        private bool TryConsumeCraftedVessel(out int bonus, out CraftCaptureSpec captureSpec)
         {
             bonus = 0;
+            captureSpec = null;
             if (_craftedVessel == null) return true;
-            if (_craftedVessel != CraftedVesselId(_vessel) || !_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) ||
-                !_craftInventory.TryExchange(new[] { new CraftStack(_craftedVessel, 1) }, Array.Empty<CraftStack>())) return false;
+            if (!_craftCatalog.TryGetItem(_craftedVessel, out CraftItem item) || item.Category != "capture") return false;
+            // Checked before consuming: an unspecced vessel that no longer matches the chosen kind must stay in the bag.
+            if (item.Capture == null && _craftedVessel != CraftedVesselId(_vessel)) return false;
+            if (CraftRules.TryConsumeCaptureVessel(item, _craftInventory) != CraftResult.Success) return false;
+
             bonus = item.CaptureBonusPercent;
+            captureSpec = item.Capture;
             _craftedVessel = null;
             return true;
         }

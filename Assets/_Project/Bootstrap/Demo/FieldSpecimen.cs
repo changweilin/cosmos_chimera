@@ -13,7 +13,8 @@ namespace Cosmimera.Bootstrap.Demo
 
     internal sealed class FieldSpecimen
     {
-        internal const int GeneratorVersion = 4;
+        // v5: the newer planets' vehicles follow their own tradition (metal_planet no longer draws ice sleds).
+        internal const int GeneratorVersion = 5;
         internal const int LoopPercent = 30;
         internal readonly FieldForm Form;
         internal readonly int Style, Age, Damage, Duty;
@@ -45,7 +46,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Loop = loop;
             Form = form;
-            Region = culture.Region;
+            // REQ: planet-world.md#十星球 — vehicles, their kit look and the draft beast follow the planet's own tradition.
+            Region = culture.Tradition;
             Era = culture.Era;
             DetailEra = detailEra;
             Mix = mix;
@@ -336,7 +338,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (family == 2) return water ? FieldForm.Fish : duty < 345 ? FieldForm.Beetle : duty > 655 ? FieldForm.Heron : FieldForm.Hare;
             if (water) return FieldForm.Skiff;
             if (duty > 760) return FieldForm.Balloon;
-            if (culture.Region == ArchRegion.Ice) return FieldForm.Sled;
+            if (culture.Tradition == ArchRegion.Ice) return FieldForm.Sled;
             if (culture.Era == ArchEra.Steampunk || culture.Era == ArchEra.Industrial)
                 return duty < 500 ? FieldForm.MineCart : FieldForm.SteamCar;
             return FieldForm.Wagon;

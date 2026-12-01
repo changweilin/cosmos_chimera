@@ -15,26 +15,26 @@ MonoBehaviour:
   id: wood_tangle_grove
   element: 1
   kind: 2
-  power: 8
+  power: 98
   hasEffect: 1
   effect:
-    type: 3
+    type: 11
     anyElement: 0
     element: 0
-    delta: -10
+    delta: -16
     percent: 0
     maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 2500
-  fieldDurationMs: 4000
-  cooldownMs: 10500
-  windupMs: 700
+  effectDurationMs: 4500
+  fieldDurationMs: 0
+  cooldownMs: 3600
+  windupMs: 300
   accuracy: 90
-  rangeClass: 1
-  shape: 10
-  baseRangeMm: 12000
+  rangeClass: 0
+  shape: 5
+  baseRangeMm: 2200
   movement: 0
   origin: 0
   star: 1
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 50
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

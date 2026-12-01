@@ -362,18 +362,57 @@ namespace Cosmimera.Combat
     /// <remarks>Pre: build through the constructor. Post: immutable. Side effects: none.</remarks>
     public sealed class BlockTuning
     {
+        /// <summary>Default sword+shield guard-attack damage multiplier, permille (half damage).</summary>
+        /// <remarks>Pre: none. Post: constant 500. Side effects: none.</remarks>
+        public const int DefaultGuardAttackDamagePermille = 500;
+
+        /// <summary>Default spiked-shield return on every blocked hit, percent of the move's damage.</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
+        public const int DefaultThornsPercent = 10;
+
+        /// <summary>Default mirror-shield return on a perfect block of a projectile, percent of the move's damage.</summary>
+        /// <remarks>Pre: none. Post: constant 100. Side effects: none.</remarks>
+        public const int DefaultMirrorReflectPercent = 100;
+
+        /// <summary>Default pavise front cone half angle, degrees.</summary>
+        /// <remarks>Pre: none. Post: constant 60. Side effects: none.</remarks>
+        public const int DefaultPlantedFrontHalfAngleDeg = 60;
+
         /// <summary>Creates validated block tuning.</summary>
         /// <remarks>
         /// Pre: basePermille 0..1000; stanceHpPermille 1..10000; stanceRegenDelayMs 0..600000; stanceRegenPermillePerS
         ///      0..1000; guardBreakMs 1..600000; perfectWindowMs 0..1000; moveSpeedPermille 0..1000; reflectPercent 0..1000;
-        ///      basePermille &lt;= shieldPermille &lt;= 1000.
-        /// Post: properties equal the arguments. Side effects: none.
+        ///      basePermille &lt;= shieldPermille &lt;= 1000; guardAttackDamagePermille 1..1000; thornsPercent 0..1000;
+        ///      mirrorReflectPercent 0..1000; plantedFrontHalfAngleDeg 1..180; spikedShieldPermille, mirrorShieldPermille
+        ///      and plantedShieldPermille are -1 (= shieldPermille) or basePermille..shieldPermille.
+        /// Post: properties equal the arguments (-1 replaced by shieldPermille). Side effects: none.
         /// </remarks>
         public BlockTuning(int basePermille, int stanceHpPermille, int stanceRegenDelayMs, int stanceRegenPermillePerS,
-            int guardBreakMs, int perfectWindowMs, int moveSpeedPermille, int reflectPercent, int shieldPermille)
+            int guardBreakMs, int perfectWindowMs, int moveSpeedPermille, int reflectPercent, int shieldPermille,
+            int guardAttackDamagePermille = DefaultGuardAttackDamagePermille, int thornsPercent = DefaultThornsPercent,
+            int mirrorReflectPercent = DefaultMirrorReflectPercent,
+            int plantedFrontHalfAngleDeg = DefaultPlantedFrontHalfAngleDeg, int spikedShieldPermille = -1,
+            int mirrorShieldPermille = -1, int plantedShieldPermille = -1)
         {
+            Contract.Requires(thornsPercent >= 0 && thornsPercent <= 1000, "block.thorns_percent must be 0..1000");
+            Contract.Requires(mirrorReflectPercent >= 0 && mirrorReflectPercent <= 1000,
+                "block.mirror_reflect_percent must be 0..1000");
+            Contract.Requires(plantedFrontHalfAngleDeg >= 1 && plantedFrontHalfAngleDeg <= 180,
+                "block.planted_front_half_angle_deg must be 1..180");
+            ThornsPercent = thornsPercent;
+            MirrorReflectPercent = mirrorReflectPercent;
+            PlantedFrontHalfAngleDeg = plantedFrontHalfAngleDeg;
             Contract.Requires(shieldPermille >= basePermille && shieldPermille <= 1000, "block.shield_permille must be base_permille..1000");
             ShieldPermille = shieldPermille;
+            SpikedShieldPermille = SpecialShieldPermille(spikedShieldPermille, basePermille, shieldPermille,
+                "block.spiked_shield_permille");
+            MirrorShieldPermille = SpecialShieldPermille(mirrorShieldPermille, basePermille, shieldPermille,
+                "block.mirror_shield_permille");
+            PlantedShieldPermille = SpecialShieldPermille(plantedShieldPermille, basePermille, shieldPermille,
+                "block.pavise_shield_permille");
+            Contract.Requires(guardAttackDamagePermille >= 1 && guardAttackDamagePermille <= 1000,
+                "block.guard_attack_damage_permille must be 1..1000");
+            GuardAttackDamagePermille = guardAttackDamagePermille;
             Contract.Requires(reflectPercent >= 0 && reflectPercent <= 1000, "block.reflect_percent must be 0..1000");
             ReflectPercent = reflectPercent;
             Contract.Requires(basePermille >= 0 && basePermille <= 1000, "block.base_permille must be 0..1000");
@@ -402,6 +441,48 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: BasePermille..1000. Side effects: none.</remarks>
         public int ShieldPermille { get; }
 
+        /// <summary>Spiked shield block value, permille; at most ShieldPermille because thorns are its gain (Q-A41).</summary>
+        /// <remarks>Pre: none. Post: BasePermille..ShieldPermille. Side effects: none.</remarks>
+        public int SpikedShieldPermille { get; }
+
+        /// <summary>Mirror shield block value, permille; at most ShieldPermille because the projectile reflect is its gain.</summary>
+        /// <remarks>Pre: none. Post: BasePermille..ShieldPermille. Side effects: none.</remarks>
+        public int MirrorShieldPermille { get; }
+
+        /// <summary>Pavise block value outside its front cone, permille; at most ShieldPermille (Q-A41).</summary>
+        /// <remarks>Pre: none. Post: BasePermille..ShieldPermille. Side effects: none.</remarks>
+        public int PlantedShieldPermille { get; }
+
+        /// <summary>Block value of a shield with <paramref name="trait"/>; None (incl. grimoire) is ShieldPermille.</summary>
+        /// <remarks>Pre: trait is a defined ShieldTrait. Post: BasePermille..ShieldPermille. Side effects: none.</remarks>
+        public int ShieldPermilleFor(ShieldTrait trait)
+        {
+            Contract.Requires(System.Enum.IsDefined(typeof(ShieldTrait), trait), "trait must be a defined ShieldTrait");
+            switch (trait)
+            {
+                case ShieldTrait.Thorns: return SpikedShieldPermille;
+                case ShieldTrait.Mirror: return MirrorShieldPermille;
+                case ShieldTrait.Planted: return PlantedShieldPermille;
+                default: return ShieldPermille;
+            }
+        }
+
+        // REQ: combat.md#格擋 (Q-A41) — a shield with an extra mechanic never blocks more than an ordinary shield.
+        private static int SpecialShieldPermille(int value, int basePermille, int shieldPermille, string key)
+        {
+            if (value == -1)
+            {
+                return shieldPermille;
+            }
+
+            Contract.Requires(value >= basePermille && value <= shieldPermille, key + " must be base_permille..shield_permille");
+            return value;
+        }
+
+        /// <summary>Damage scale for sword+shield guard-attacks performed while blocking, permille (combat.md#格擋).</summary>
+        /// <remarks>Pre: none. Post: 1..1000 (default 500 = half damage). Side effects: none.</remarks>
+        public int GuardAttackDamagePermille { get; }
+
         /// <summary>Stance gauge capacity as permille of max HP.</summary>
         /// <remarks>Pre: none. Post: 1..10000. Side effects: none.</remarks>
         public int StanceHpPermille { get; }
@@ -426,6 +507,18 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
         public int ReflectPercent { get; }
 
+        /// <summary>Spiked shield: counter-damage on every blocked hit, percent of the blocked move's damage (Q-A41).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int ThornsPercent { get; }
+
+        /// <summary>Mirror shield: perfect-block counter-damage against a projectile, replacing ReflectPercent (Q-A41).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int MirrorReflectPercent { get; }
+
+        /// <summary>Pavise: half angle of the front cone whose hits a planted block stops completely (Q-A41).</summary>
+        /// <remarks>Pre: none. Post: 1..180. Side effects: none.</remarks>
+        public int PlantedFrontHalfAngleDeg { get; }
+
         /// <summary>Move speed while blocking, permille of normal.</summary>
         /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
         public int MoveSpeedPermille { get; }
@@ -437,6 +530,83 @@ namespace Cosmimera.Combat
             Contract.Requires(maxHp >= 1, "maxHp must be >= 1");
             return (int)System.Math.Max(1L, (long)maxHp * StanceHpPermille / 1000);
         }
+    }
+
+    /// <summary>
+    /// Numbers of the unconventional-weapon mechanics (<c>Data/balance.json#weapon_traits</c>; crafting.md#武器數值模型,
+    /// Q-A42). The weapons pay for them with a lower base multiplier in their item data.
+    /// </summary>
+    /// <remarks>Pre: build through the constructor. Post: immutable. Side effects: none.</remarks>
+    public sealed class WeaponTraitTuning
+    {
+        /// <summary>Creates validated weapon-trait tuning.</summary>
+        /// <remarks>
+        /// Pre: bleedChancePercent 0..100; bleedTickPercent 1..100; bleedDurationMs 1000..60000; bleedMaxStacks 1..20;
+        ///      ailmentBuildupBonusPercent 0..1000; buffBonusPercent 0..1000; blockPiercePoints 0..100;
+        ///      staggerBonusPercent 0..1000; pullMm 0..20000.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public WeaponTraitTuning(int bleedChancePercent, int bleedTickPercent, int bleedDurationMs, int bleedMaxStacks,
+            int ailmentBuildupBonusPercent, int buffBonusPercent, int blockPiercePoints, int staggerBonusPercent, int pullMm)
+        {
+            Contract.Requires(bleedChancePercent >= 0 && bleedChancePercent <= 100, "weapon_traits.bleed_chance_percent must be 0..100");
+            Contract.Requires(bleedTickPercent >= 1 && bleedTickPercent <= 100, "weapon_traits.bleed_tick_percent must be 1..100");
+            Contract.Requires(bleedDurationMs >= 1000 && bleedDurationMs <= 60000,
+                "weapon_traits.bleed_duration_ms must be 1000..60000");
+            Contract.Requires(bleedMaxStacks >= 1 && bleedMaxStacks <= 20, "weapon_traits.bleed_max_stacks must be 1..20");
+            Contract.Requires(ailmentBuildupBonusPercent >= 0 && ailmentBuildupBonusPercent <= 1000,
+                "weapon_traits.ailment_buildup_bonus_percent must be 0..1000");
+            Contract.Requires(buffBonusPercent >= 0 && buffBonusPercent <= 1000, "weapon_traits.buff_bonus_percent must be 0..1000");
+            Contract.Requires(blockPiercePoints >= 0 && blockPiercePoints <= 100, "weapon_traits.block_pierce_points must be 0..100");
+            Contract.Requires(staggerBonusPercent >= 0 && staggerBonusPercent <= 1000,
+                "weapon_traits.stagger_bonus_percent must be 0..1000");
+            Contract.Requires(pullMm >= 0 && pullMm <= 20000, "weapon_traits.pull_mm must be 0..20000");
+            BleedChancePercent = bleedChancePercent;
+            BleedTickPercent = bleedTickPercent;
+            BleedDurationMs = bleedDurationMs;
+            BleedMaxStacks = bleedMaxStacks;
+            AilmentBuildupBonusPercent = ailmentBuildupBonusPercent;
+            BuffBonusPercent = buffBonusPercent;
+            BlockPiercePoints = blockPiercePoints;
+            StaggerBonusPercent = staggerBonusPercent;
+            PullMm = pullMm;
+        }
+
+        /// <summary>Bleed: chance that a damaging hit adds a stack, percent.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int BleedChancePercent { get; }
+
+        /// <summary>Bleed: damage per stack per second, percent of the hit that added the stack.</summary>
+        /// <remarks>Pre: none. Post: 1..100. Side effects: none.</remarks>
+        public int BleedTickPercent { get; }
+
+        /// <summary>Bleed: time after the latest stack until every stack ends.</summary>
+        /// <remarks>Pre: none. Post: 1000..60000. Side effects: none.</remarks>
+        public int BleedDurationMs { get; }
+
+        /// <summary>Bleed: most stacks at once; a hit at the cap only refreshes the duration.</summary>
+        /// <remarks>Pre: none. Post: 1..20. Side effects: none.</remarks>
+        public int BleedMaxStacks { get; }
+
+        /// <summary>Blowgun: extra ailment buildup on its casts, percent.</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int AilmentBuildupBonusPercent { get; }
+
+        /// <summary>War banner: extra magnitude of the timed effects its casts give, percent.</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int BuffBonusPercent { get; }
+
+        /// <summary>Flail: block value points removed from a blocking target.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int BlockPiercePoints { get; }
+
+        /// <summary>Sling: extra stagger gauge fill from its hits, percent.</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int StaggerBonusPercent { get; }
+
+        /// <summary>Harpoon gun: pull distance toward the caster, millimetres.</summary>
+        /// <remarks>Pre: none. Post: 0..20000. Side effects: none.</remarks>
+        public int PullMm { get; }
     }
 
     /// <summary>
@@ -500,12 +670,14 @@ namespace Cosmimera.Combat
     public sealed class CombatBalance
     {
         private CombatBalance(DerivedStats stats, HitVolumeDefaults hit, EffectRulesConfig effects, AiTuning ai,
-            int switchCooldownMs, PlayerVitalsConfig player, int captureBasePercent, int captureBossPercent,
+            int switchCooldownMs, int moveSetSwitchCooldownMs, PlayerVitalsConfig player, int captureBasePercent, int captureBossPercent,
             int captureFriendlyBonusPercent,
             TerritoryTuning territory, CollisionTuning collision, HorizonRangeTuning horizon,
             BossEnrageTuning enrage, int bossWindupPermille, StaggerTuning stagger, BlockTuning block,
-            CreatureRollTuning creatureRoll, GripTuning grips, int playerBaseDefence, int harvestDamagePermille)
+            CreatureRollTuning creatureRoll, GripTuning grips, int playerBaseDefence, int harvestDamagePermille,
+            WeaponTraitTuning weaponTraits)
         {
+            WeaponTraits = weaponTraits;
             PlayerBaseDefence = playerBaseDefence;
             HarvestDamagePermille = harvestDamagePermille;
             Block = block;
@@ -522,6 +694,7 @@ namespace Cosmimera.Combat
             Effects = effects;
             Ai = ai;
             SwitchCooldownMs = switchCooldownMs;
+            MoveSetSwitchCooldownMs = moveSetSwitchCooldownMs;
             Player = player;
             CaptureBasePercent = captureBasePercent;
             CaptureBossPercent = captureBossPercent;
@@ -543,6 +716,10 @@ namespace Cosmimera.Combat
         /// <summary>Stagger gauge and knockback.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public StaggerTuning Stagger { get; }
+
+        /// <summary>Unconventional-weapon mechanics (weapon_traits).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public WeaponTraitTuning WeaponTraits { get; }
 
         /// <summary>Block, stance gauge and perfect block.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
@@ -591,6 +768,10 @@ namespace Cosmimera.Combat
         /// <summary>Switch cooldown in ms (team.switch_cooldown_ms).</summary>
         /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
         public int SwitchCooldownMs { get; }
+
+        /// <summary>Move-set switch lockout in ms (team.moveset_switch_cooldown_ms, default 2000).</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int MoveSetSwitchCooldownMs { get; }
 
         /// <summary>Player-character HP and roll timings.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
@@ -650,6 +831,7 @@ namespace Cosmimera.Combat
             var player = new PlayerVitalsConfig(d.player.max_hp, d.player.roll_duration_ms, d.player.roll_invulnerable_ms,
                 d.player.roll_cooldown_ms);
             Contract.Requires(d.team.switch_cooldown_ms >= 0, "switch cooldown must be >= 0");
+            Contract.Requires(d.team.moveset_switch_cooldown_ms >= 0, "moveset switch cooldown must be >= 0");
             var territory = new TerritoryTuning(
                 d.ai.territory_mm.avoidant,
                 d.ai.territory_mm.vigilant,
@@ -684,17 +866,31 @@ namespace Cosmimera.Combat
                 st.damage_taken_bonus_percent, st.knockback_hp_permille, st.knockback_mm);
             Contract.Requires(d.block != null, "balance json is missing block");
             BlockDto bk = d.block;
+            int guardAttackDmg = bk.guard_attack_damage_permille == 0
+                ? BlockTuning.DefaultGuardAttackDamagePermille
+                : bk.guard_attack_damage_permille;
             var block = new BlockTuning(bk.base_permille, bk.stance_hp_permille, bk.stance_regen_delay_ms,
                 bk.stance_regen_permille_per_s, bk.guard_break_ms, bk.perfect_window_ms, bk.move_speed_permille,
-                bk.reflect_percent, bk.shield_permille);
+                bk.reflect_percent, bk.shield_permille, guardAttackDmg, bk.thorns_percent, bk.mirror_reflect_percent,
+                bk.planted_front_half_angle_deg, OrShield(bk.spiked_shield_permille), OrShield(bk.mirror_shield_permille),
+                OrShield(bk.pavise_shield_permille));
             Contract.Requires(d.creature_roll != null, "balance json is missing creature_roll");
             CreatureRollDto cr = d.creature_roll;
             var creatureRoll = new CreatureRollTuning(cr.duration_ms, cr.invulnerable_ms, cr.cooldown_ms, cr.perfect_dodge_ms,
                 cr.distance_height_permille);
-            return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, d.team.switch_cooldown_ms, player,
+            return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, d.team.switch_cooldown_ms,
+                d.team.moveset_switch_cooldown_ms, player,
                 d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
-                RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille);
+                RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille,
+                RequireWeaponTraits(d.weapon_traits));
+        }
+
+        private static WeaponTraitTuning RequireWeaponTraits(WeaponTraitsDto w)
+        {
+            Contract.Requires(w != null, "balance json is missing weapon_traits");
+            return new WeaponTraitTuning(w.bleed_chance_percent, w.bleed_tick_percent, w.bleed_duration_ms, w.bleed_max_stacks,
+                w.ailment_buildup_bonus_percent, w.buff_bonus_percent, w.block_pierce_points, w.stagger_bonus_percent, w.pull_mm);
         }
 
         // Field names mirror balance.json keys because JsonUtility maps by name.
@@ -724,6 +920,7 @@ namespace Cosmimera.Combat
             public BossDto boss;
             public StaggerDto stagger;
             public BlockDto block;
+            public WeaponTraitsDto weapon_traits;
             public CreatureRollDto creature_roll;
             public EquipmentDto equipment;
         }
@@ -743,7 +940,7 @@ namespace Cosmimera.Combat
         [Serializable] private sealed class SpeedDto { public int base_mm_s; public int gain_mm_s; public int half_stat; }
         [Serializable] private sealed class EvasionDto { public int cap_permille; public int half_stat; }
         [Serializable] private sealed class HitDto { public int floor_permille; }
-        [Serializable] private sealed class TeamDto { public int switch_cooldown_ms; }
+        [Serializable] private sealed class TeamDto { public int switch_cooldown_ms; public int moveset_switch_cooldown_ms = 2000; }
         [Serializable] private sealed class FieldDto { public int tick_ms; }
         [Serializable] private sealed class EffectsDto { public int multiplier_min_percent; public int multiplier_max_percent; }
         [Serializable] private sealed class CritDto { public int base_rate_permille; public int base_damage_percent; }
@@ -809,6 +1006,9 @@ namespace Cosmimera.Combat
             public int knockback_mm;
         }
 
+        // An absent key deserializes to 0; it means "same as shield_permille", not "blocks nothing".
+        private static int OrShield(int value) => value == 0 ? -1 : value;
+
         private static GripTuning RequireGrips(EquipmentDto e)
         {
             Contract.Requires(e != null, "balance json is missing equipment");
@@ -819,6 +1019,19 @@ namespace Cosmimera.Combat
         {
             public int two_handed_damage_percent;
             public int dual_wield_speed_percent;
+        }
+
+        [Serializable] private sealed class WeaponTraitsDto
+        {
+            public int bleed_chance_percent;
+            public int bleed_tick_percent;
+            public int bleed_duration_ms;
+            public int bleed_max_stacks;
+            public int ailment_buildup_bonus_percent;
+            public int buff_bonus_percent;
+            public int block_pierce_points;
+            public int stagger_bonus_percent;
+            public int pull_mm;
         }
 
         [Serializable] private sealed class BlockDto
@@ -832,6 +1045,13 @@ namespace Cosmimera.Combat
             public int move_speed_permille;
             public int reflect_percent;
             public int shield_permille;
+            public int guard_attack_damage_permille;
+            public int thorns_percent;
+            public int mirror_reflect_percent;
+            public int planted_front_half_angle_deg;
+            public int spiked_shield_permille;
+            public int mirror_shield_permille;
+            public int pavise_shield_permille;
         }
 
         [Serializable] private sealed class CreatureRollDto

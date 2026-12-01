@@ -15,26 +15,26 @@ MonoBehaviour:
   id: water_vortex_basin
   element: 2
   kind: 2
-  power: 10
+  power: 118
   hasEffect: 1
   effect:
     type: 4
     anyElement: 0
     element: 0
-    delta: -15
+    delta: -18
     percent: 0
     maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 3000
-  fieldDurationMs: 5000
-  cooldownMs: 12000
-  windupMs: 700
+  effectDurationMs: 4500
+  fieldDurationMs: 0
+  cooldownMs: 3600
+  windupMs: 300
   accuracy: 85
-  rangeClass: 2
-  shape: 10
-  baseRangeMm: 24000
+  rangeClass: 0
+  shape: 4
+  baseRangeMm: 2200
   movement: 0
   origin: 0
   star: 1
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 75
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

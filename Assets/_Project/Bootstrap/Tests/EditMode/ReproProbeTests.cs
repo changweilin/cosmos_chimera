@@ -33,7 +33,7 @@ namespace Cosmimera.Bootstrap.Tests
             _niche = ScriptableObject.CreateInstance<NicheDef>();
             string kindsJson = "[\"" + string.Join("\",\"", LandformSynth.Kinds) + "\"]";
             JsonUtility.FromJsonOverwrite("{\"id\":\"niche_probe\",\"nameZh\":\"niche_probe\",\"habitatKinds\":" + kindsJson +
-                ",\"habits\":[{\"habit\":0,\"weight\":1}],\"mode\":2,\"radiusMm\":10000," +
+                ",\"habits\":[{\"habit\":0,\"weight\":1}],\"diels\":[{\"activity\":3,\"weight\":1}],\"mode\":2,\"radiusMm\":10000," +
                 "\"speedPermille\":{\"mean\":300,\"individualSd\":40,\"actionSd\":50,\"min\":50,\"max\":900}," +
                 "\"moveMs\":{\"mean\":5000,\"individualSd\":1000,\"actionSd\":1500,\"min\":500,\"max\":60000}," +
                 "\"pauseMs\":{\"mean\":5000,\"individualSd\":1200,\"actionSd\":2000,\"min\":250,\"max\":60000}}", _niche);

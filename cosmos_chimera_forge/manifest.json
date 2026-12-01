@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "batch_id": "forge-object-kit-qa43-qa44",
+  "target_repo_name": "cosmos_chimera_forge",
+  "default_commit_subject": "feat(object-kit): broken shapes, axis-ordered variants, one reproducible file per set (Q-A43, Q-A44)",
+  "default_commit_body": [
+    "- Q-A44: each slot's six variants are ordered v0..v5 by kit_lib.SLOT_AXIS (structural slots by fill ratio,",
+    "  trim slots by relief area), mirroring the game's ObjectCatalog.SlotAxis.",
+    "- Q-A43: one broken base shape <slot>_dmg per slot: a planar chip inside a height band clear of the joints,",
+    "  plus shallow dents; no added triangles, counted in max_assembled; manifest gains tris_dmg.",
+    "- GENERATOR_VERSION 3, lighter delivery: one FBX per (function, set) holding every era as <Era>_<slot>_v<k>",
+    "  (4,200 -> 525 files); manifest \"hashes\" keeps a canonical geometry hash and unchanged files are not rewritten.",
+    "- Reproducible output: bevel creates faces in pointer-hash order, so finish() rebuilds each part in position",
+    "  order (kit_lib.canonical) and bevel input edges are sorted by index; two builds now match file for file.",
+    "- --render's third row shows the broken shapes.",
+    "",
+    "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  ],
+  "files": [
+    {
+      "path": "tools/object-kit/build.py",
+      "action": "update",
+      "staged_sha256": "5a0af7a5755d8a49850a107d7e5b2e5aa3cebab0260a4236fb8a40c66086e5a9",
+      "expected_base_sha256": "a183465d4833e364e10f062b8b92e34a475986f6f7f52aeebc3f8d7180835fde",
+      "base_path": "_base/tools/object-kit/build.py"
+    },
+    {
+      "path": "tools/object-kit/kit_lib.py",
+      "action": "update",
+      "staged_sha256": "9a565ca2f120fb4ac01072f765f0b2aceb7d27ba48fc2a3238d98be9802a5848",
+      "expected_base_sha256": "ddc2b4405a277cd455f14855e227ebb03ed8d9bc63153238ece6b58396207dc5",
+      "base_path": "_base/tools/object-kit/kit_lib.py"
+    },
+    {
+      "path": "tools/object-kit/README.md",
+      "action": "update",
+      "staged_sha256": "fc7722e4f14a02de4538d81f57407061cff3e6d1037a991892fe8fbbebb00d34",
+      "expected_base_sha256": "5aad11926a6ebdf4b58f9b365951f31b9889e9baf656c44879fe85962d492fd6",
+      "base_path": "_base/tools/object-kit/README.md"
+    }
+  ]
+}

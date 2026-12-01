@@ -18,33 +18,33 @@ namespace Cosmimera.Crafting
             Weapons = weapons; HandsValid = handsValid;
         }
         /// <summary>Combined player maximum HP bonus.</summary>
-        /// <remarks>Pre: none. Post: 0..500. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0..600 (six non-weapon slots × 100). Side effects: none.</remarks>
         public int PlayerHpPercent { get; }
         /// <summary>Combined player move-speed bonus, clamped to prevent nonpositive speed.</summary>
-        /// <remarks>Pre: none. Post: -90..500. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: -90..600. Side effects: none.</remarks>
         public int PlayerSpeedPercent { get; }
         /// <summary>Combined player roll cooldown modifier.</summary>
-        /// <remarks>Pre: none. Post: -90..500. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: -90..600. Side effects: none.</remarks>
         public int PlayerRollPercent { get; }
         /// <summary>Combined player yin defence points from shield and armor (combat.md#玩家角色的守).</summary>
-        /// <remarks>Pre: none. Post: 0..5 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0..7 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
         public int PlayerYinDefence { get; }
         /// <summary>Combined player yang defence points from shield and armor (combat.md#玩家角色的守).</summary>
-        /// <remarks>Pre: none. Post: 0..5 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0..7 × EquipmentSpec.MaxPlayerDefence. Side effects: none.</remarks>
         public int PlayerYangDefence { get; }
-        /// <summary>Creature effects to apply without using partner slots.</summary>
-        /// <remarks>Pre: constructed modifiers. Post: immutable, at most 32 entries. Side effects: none.</remarks>
+        /// <summary>Combat modifiers applied to the player master combatant from equipped gear.</summary>
+        /// <remarks>Pre: constructed modifiers. Post: immutable, at most EffectBook.MaxEquipmentEffects entries. Side effects: none.</remarks>
         public IReadOnlyList<EffectSpec> CreatureEffects { get; }
-        /// <summary>Weapons and shield for a creature wearer; unarmed (default) for the player or invalid hands.</summary>
+        /// <summary>Weapons and shield for the player wearer; unarmed (default) for non-player owners or invalid hands.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public WeaponLoadout Weapons { get; }
         /// <summary>False when the held hands no longer match the wearer's grips (e.g. after evolving); those hands then give nothing.</summary>
-        /// <remarks>Pre: none. Post: always true for the player. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: false when the held pair permits no grip (e.g. a two-handed main hand with any off-hand item), even for the player. Side effects: none.</remarks>
         public bool HandsValid { get; }
     }
 
     /// <summary>Resolves saved equipment against current definitions while retaining retired ids in the loadout.</summary>
-    /// <remarks>Pre: valid departure assignments. Post: unknown retired items contribute no effects; incompatible known items are refused. Side effects: allocates.</remarks>
+    /// <remarks>Pre: valid departure assignments. Post: unknown retired items and known items that no longer fit their saved slot or wearer contribute no effects. Side effects: allocates.</remarks>
     public static class EquipmentRules
     {
         private static readonly GripMode[] TwoHandedOnly = { GripMode.TwoHanded };
@@ -81,8 +81,10 @@ namespace Cosmimera.Crafting
         /// accessory effects only; two-handed adds grips.TwoHandedDamagePercent, dual wield alternates hands with
         /// grips.DualWieldSpeedPercent.
         /// Pre: owner nonnegative; entries, catalog, wearerGrips and tuning non-null.
-        /// Post: additive bonuses; duplicate slots or a known item in a slot that does not fit it throw InvalidDataException;
-        ///       if the hands do not match wearerGrips, HandsValid is false and both hands contribute nothing.
+        /// Post: additive bonuses; duplicate or invalid slots throw InvalidDataException; a retired id, or a known item whose
+        ///       current definition no longer fits its saved slot or this owner, contributes nothing and leaves its hand empty
+        ///       (it stays in the loadout so the wearer can unequip it); if the hands do not match wearerGrips, HandsValid
+        ///       is false and both hands contribute nothing.
         /// Side effects: allocates.
         /// </remarks>
         public static EquipmentModifiers Collect(int owner, IReadOnlyList<EquippedItem> entries, CraftCatalog catalog,
@@ -100,15 +102,16 @@ namespace Cosmimera.Crafting
                     throw new InvalidDataException("Invalid or duplicate equipment slot");
                 if (!catalog.TryGetItem(entry.Item, out CraftItem item)) continue;
                 EquipmentSpec spec = item.Equipment;
-                if (spec == null || !spec.Fits(entry.Slot) || !spec.Allows(owner))
-                    throw new InvalidDataException("Equipment does not match saved slot or wearer");
+                // A data update can move a saved item to another slot or wearer; throwing here would lock both the
+                // paper-doll page (no way to unequip) and departure, so it is treated like a retired id instead.
+                if (spec == null || !spec.Fits(entry.Slot) || !spec.Allows(owner)) continue;
                 known.Add((entry.Slot, spec));
                 if (entry.Slot == EquipmentSlots.MainHand) main = spec;
                 else if (entry.Slot == EquipmentSlots.OffHand) off = spec;
             }
 
             GripMode[] required = RequiredGrips(main?.Kind, off?.Kind);
-            bool handsValid = owner == 0 || required == null || Allowed(required, wearerGrips);
+            bool handsValid = required == null || Allowed(required, wearerGrips);
             int hp = 0, speed = 0, roll = 0, yinDef = 0, yangDef = 0;
             var effects = new List<EffectSpec>();
             foreach ((string slot, EquipmentSpec spec) in known)
@@ -117,10 +120,11 @@ namespace Cosmimera.Crafting
                 if (hand && !handsValid) continue;
                 hp += spec.PlayerHpPercent; speed += spec.PlayerSpeedPercent; roll += spec.PlayerRollPercent;
                 yinDef += spec.PlayerYinDefence; yangDef += spec.PlayerYangDefence;
-                if (owner != 0) effects.AddRange(spec.CreatureEffects);
+                if (owner == 0) effects.AddRange(spec.CreatureEffects);
             }
-            if (effects.Count > 32) throw new InvalidDataException("Combined equipment has more than 32 effects");
-            WeaponLoadout weapons = owner == 0 || !handsValid ? default : BuildWeapons(main, off, tuning);
+            if (effects.Count > EffectBook.MaxEquipmentEffects)
+                throw new InvalidDataException($"Combined equipment has more than {EffectBook.MaxEquipmentEffects} effects");
+            WeaponLoadout weapons = owner != 0 || !handsValid ? default : BuildWeapons(main, off, tuning);
             return new EquipmentModifiers(hp, Math.Max(-90, speed), Math.Max(-90, roll), yinDef, yangDef, effects, weapons,
                 handsValid);
         }
@@ -128,6 +132,7 @@ namespace Cosmimera.Crafting
         private static WeaponLoadout BuildWeapons(EquipmentSpec main, EquipmentSpec off, GripTuning tuning)
         {
             bool shield = off != null && off.Kind == EquipmentKind.Shield;
+            ShieldTrait trait = shield && off.HasShieldType ? CraftingExpansionRules.ShieldTraitFor(off.ShieldType) : ShieldTrait.None;
             bool mainWeapon = main != null && main.IsWeapon, offWeapon = off != null && off.IsWeapon;
             if (mainWeapon && offWeapon)
                 return new WeaponLoadout(2, main.Weapon, off.Weapon, 0, tuning.DualWieldSpeedPercent, false);
@@ -135,9 +140,10 @@ namespace Cosmimera.Crafting
             {
                 EquipmentSpec hand = mainWeapon ? main : off;
                 int power = hand.Kind == EquipmentKind.TwoHanded ? tuning.TwoHandedDamagePercent : 0;
-                return new WeaponLoadout(1, hand.Weapon, default, power, 0, shield);
+                bool canGuardAttack = CraftingExpansionRules.SupportsGuardAttack(shield, main, off);
+                return new WeaponLoadout(1, hand.Weapon, default, power, 0, shield, canGuardAttack, trait);
             }
-            return new WeaponLoadout(0, default, default, 0, 0, shield);
+            return new WeaponLoadout(0, default, default, 0, 0, shield, false, trait);
         }
 
         private static bool Allowed(GripMode[] required, IReadOnlyCollection<GripMode> grips)

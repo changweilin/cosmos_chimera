@@ -1,0 +1,297 @@
+using Cosmimera.Combat;
+using Cosmimera.Creatures;
+using Cosmimera.Planet;
+using Cosmimera.Player;
+using Cosmimera.WorldGen;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Cosmimera.Bootstrap.Demo
+{
+    public sealed partial class RunSession
+    {
+        private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
+            _setup.IsBeginnerQuest || TrialInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
+
+        private WeatherControlResult TryControlWeather(WeatherKind kind)
+        {
+            float3 player = PlayerPosition();
+            float3 direction = _rig.Config.ToDirection(player);
+            int region = _weather.RegionAt(direction);
+            bool native = WeatherProfiles.IsExotic(kind) && _weather.IsNativeExotic(direction, kind);
+            WeatherControlResult result = _weatherControl.TryApply(region, kind, _nowMs, _utilityModifiers.CanWeatherControl,
+                native, _weather.IsIndoor(direction));
+            if (result == WeatherControlResult.Applied) UpdateEnvironment(player);
+            return result;
+        }
+
+        private WeatherControlResult TryDispelExotics()
+        {
+            float3 player = PlayerPosition();
+            int region = _weather.RegionAt(_rig.Config.ToDirection(player));
+            WeatherControlResult result = _weatherControl.TryDispelExotics(region, _nowMs, _utilityModifiers.CanWeatherControl);
+            if (result == WeatherControlResult.Applied) UpdateEnvironment(player);
+            return result;
+        }
+
+        // REQ: planet-world.md#海浪 — every frame (not per tick): swells move continuously. Follows the eased heading the
+        // grass bends to, so the sea and the meadow never disagree about the wind.
+        private void TickSea(float dt)
+        {
+            if (_sea == null || _atmosphere == null) return;
+            float3 player = PlayerPosition();
+            float3 direction = _rig.Config.ToDirection(player);
+            PlanetFrame frame = PlanetFrame.FromUp(direction);
+            float heading = _atmosphere.WindHeadingRad;
+            float3 downwind = frame.East * math.cos(heading) + frame.North * math.sin(heading);
+            WeatherState s = _playerWeatherState;
+            float wind = TrialInside ? 0f : math.saturate(math.max(0.12f, math.max(s.WindPermille, s.ThunderPermille) / 1000f) + 0.35f * _playerGust);
+            _sea.Step(_rig.Config.ToWorld(direction, PlanetLook.SeaLevelM), direction, downwind, wind, _playerGust, dt);
+            _sea.Publish(_playerGust);
+            if (_surface == null || TrialInside) return;
+            _groundAltitudeOrZero ??= _surface.GroundAltitude;
+            _spray.Tick(dt, _rig.Config, player, downwind, _sea, _groundAltitudeOrZero, PlanetLook.SeaLevelM);
+        }
+
+        // REQ: planet-world.md 潛水視覺 — measured at the camera against the swell above it, so a wave washing over a
+        // low camera dunks the view for a moment the way a real one would.
+        private void TickDive(float dt)
+        {
+            if (_underwater == null || _atmosphere == null) return;
+            Transform camera = _rig.Camera.transform;
+            float3 eye = camera.position;
+            float3 direction = _rig.Config.ToDirection(eye);
+            float surface = PlanetLook.SeaLevelM + _sea.HeightAt(_rig.Config.ToWorld(direction, PlanetLook.SeaLevelM));
+            float depth = TrialInside ? 0f : surface - _rig.Config.Altitude(eye);
+            _atmosphere.SetUnderwater(depth, _shallowWater, _deepWater);
+            float3 toSun = -(float3)_rig.Sun.transform.forward;
+            float daylight = math.saturate((math.dot(direction, toSun) + 0.05f) / 0.3f);
+            // Indoors the floor sits below sea level: no sea there, so no caustics on dungeon floors.
+            float seaRadius = TrialInside ? 0f : _rig.Config.Radius + PlanetLook.SeaLevelM;
+            _underwater.Tick(dt, _rig.Config, camera, PlayerPosition(), depth, seaRadius, toSun, daylight);
+        }
+
+        private void TickLightning(float dt)
+        {
+            if (_lightning == null || _atmosphere == null) return;
+            float3 direction = _rig.Config.ToDirection(PlayerPosition());
+            float thunder = TrialInside ? 0f : _playerWeatherState.ThunderPermille / 1000f;
+            // Cached delegate: a method group here would allocate every frame.
+            _groundAltitudeAt ??= BoltGround;
+            float shake = _lightning.Tick(dt, _rig.Config, direction, thunder, _groundAltitudeAt);
+            if (shake > 0f) _hitFeel?.PlayEnvironmentShake(shake);
+            _atmosphere.SetStorm(_stormDarkness, _lightning.Flash);
+        }
+
+        // REQ: weather.md#落雷 — open sky only: no strikes in indoor dungeons, trials inside, or the cradle planet's tutorial.
+        private int2 StormAt(float3 direction, long timeMs)
+        {
+            if (_setup.IsBeginnerQuest || TrialInside || _weather.IsIndoor(direction)) return int2.zero;
+            WeatherState state = _weather.StateAt(direction, timeMs);
+            int ion = state.Exotic == WeatherKind.IonStorm ? state.ExoticStrengthPermille : 0;
+            return new int2(state.ThunderPermille, ion);
+        }
+
+        private bool VolcanicAt(float3 direction)
+        {
+            if (_setup.IsBeginnerQuest || TrialInside || _weather.IsIndoor(direction) || _rig.IsSea(direction)) return false;
+            if (_setup.PlanetType.Id == "lava_planet") return true;
+            return _terrainAt(direction).Id is "volcano" or "volcano_foothills" or "rift_valley";
+        }
+
+        private int2 FireWindAt(float3 direction, long timeMs)
+        {
+            if (TrialInside || _weather.IsIndoor(direction)) return int2.zero;
+            return new int2(_weather.WindHeadingAt(direction, timeMs), _weather.StateAt(direction, timeMs).WindPermille);
+        }
+
+        private int FireWetAt(float3 direction, long timeMs)
+        {
+            if (TrialInside || _weather.IsIndoor(direction)) return 0;
+            WeatherState state = _weather.StateAt(direction, timeMs);
+            return math.max(state.RainPermille, state.SnowPermille);
+        }
+
+        private void DrawFires(float3 player)
+        {
+            if (_fireView == null || _objectTable == null || _worldObjects == null) return;
+            _burning.Clear();
+            for (int i = 0; i < _objectTable.Count; i++)
+            {
+                if (!_objectTable.IsBurning(i)) continue;
+                long id = _objectTable.IdOf(i);
+                float radius = _worldObjects.TryGet(id, out DestructibleCandidate c) ? c.HitRadiusM : 0.6f;
+                _burning.Add(new FireView.Burning
+                {
+                    Id = id, Center = _objectTable.CenterOf(i), RadiusM = radius,
+                    Kind = FireRules.KindOf(_objectTable.CompositionOf(i)),
+                });
+            }
+
+            _burnFocus = player;
+            _byPlayerDistance ??= (a, b) => math.distancesq(a.Center, _burnFocus).CompareTo(math.distancesq(b.Center, _burnFocus));
+            if (_burning.Count > 1) _burning.Sort(_byPlayerDistance);
+            float3 direction = _rig.Config.ToDirection(player);
+            float3 downwind = WindField.Tangent(direction, _weather.WindHeadingAt(direction, _nowMs));
+            float darkness = IsNight(direction) ? 1f : _stormDarkness * 0.6f;
+            _fireView.Sync(_burning, _rig.Config, downwind, _playerWeatherState.WindPermille / 1000f, darkness, TickMs / 1000f);
+        }
+
+        private void DrawQuakes(float3 player)
+        {
+            if (_quakeView == null || _encounter == null) return;
+            _groundAltitudeAt ??= BoltGround;
+            float3 direction = _rig.Config.ToDirection(player);
+            float darkness = IsNight(direction) ? 1f : _stormDarkness * 0.6f;
+            float shake = _quakeView.Sync(_encounter.Quakes, _encounter.PendingBombs, _rig.Config, _groundAltitudeAt, _nowMs,
+                player, _weather.RegionAt(direction), darkness, TickMs / 1000f);
+            if (shake > 0f) _hitFeel?.PlayEnvironmentShake(shake);
+            if (_fireView == null) return;
+            foreach (VolcanicBomb bomb in _encounter.LandedBombs)
+            {
+                float ground = _groundAltitudeAt(bomb.Direction);
+                float3 at = _rig.Config.ToWorld(bomb.Direction, ground);
+                _fireView.Blast(at, bomb.Direction);
+                _fireView.Scorch(at, bomb.Direction, QuakeSchedule.BombRadiusM * 0.6f, FireKind.Lava);
+            }
+        }
+
+        // REQ: destructibles.md#延燒 — a kerosene blast flashes; anything that burnt down leaves scorched ground.
+        private void FireAftermath(in ObjectEvent ev)
+        {
+            if (_fireView == null || !_worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate c)) return;
+            float3 up = _rig.Config.ToDirection(c.Center);
+            if ((ev.Reactions & ObjectReaction.Blasted) != 0) _fireView.Blast(c.Center, up);
+            if (ev.Kind != ObjectEventKind.Destroyed || ev.Cause != DestroyCause.Burnt) return;
+            float ground = _surface != null ? _surface.GroundAltitude(up) : 0f;
+            _fireView.Scorch(_rig.Config.ToWorld(up, ground), up, math.max(0.4f, c.HitRadiusM), FireRules.KindOf(c.Composition));
+        }
+
+        private void DrawStrikes(float3 playerDirection)
+        {
+            if (_lightning == null || _encounter == null) return;
+            _groundAltitudeAt ??= BoltGround;
+            foreach (LightningStrike strike in _encounter.LandedStrikes)
+                _lightning.StrikeAt(_rig.Config, strike.Direction, playerDirection, _groundAltitudeAt);
+            _warningDirections.Clear();
+            _warningProgress.Clear();
+            foreach (LightningStrike strike in _encounter.PendingStrikes)
+            {
+                _warningDirections.Add(strike.Direction);
+                _warningProgress.Add(1f - (strike.LandsAtMs - _nowMs) / (float)LightningSchedule.WarningMs);
+            }
+
+            _lightning.ShowWarnings(_rig.Config, _warningDirections, _warningProgress, _groundAltitudeAt);
+        }
+
+        // Bolts over the sea end on the water, not on the sea floor.
+        private float BoltGround(float3 direction)
+        {
+            float ground = _surface != null ? _surface.GroundAltitude(direction) : 0f;
+            return _hasOcean ? math.max(ground, PlanetLook.SeaLevelM) : ground;
+        }
+
+        // Presentation: how deep under a cyclone's cloud shield a point is (0 outside, 1 near the eye wall).
+        private float CycloneCover(float3 direction)
+        {
+            float cover = 0f;
+            foreach (WindVortex v in _vortexScratch)
+            {
+                if (v.Kind != VortexKind.Cyclone) continue;
+                float r = math.distance(direction, v.Center) * _rig.Config.Radius;
+                float shield = 1f - math.smoothstep(0.35f * v.OuterM, 0.85f * v.OuterM, r);
+                // The eye is clear.
+                shield *= math.smoothstep(0.5f * v.CoreM, v.CoreM, r);
+                cover = math.max(cover, shield * v.PeakPermille / 1000f);
+            }
+
+            return cover;
+        }
+
+        private void UpdateEnvironment(float3 player)
+        {
+            float3 direction = _rig.Config.ToDirection(player);
+            _playerTerrain = _terrainAt(direction);
+            _playerAltitudeM = _rig.Config.Altitude(player);
+            float groundAltM = _surface != null ? _surface.GroundAltitude(direction) : _playerAltitudeM;
+            // Indoors there is no sea: the flat floor sits at altitude 0, below the planet's sea level.
+            _playerWaterDepthM = _hasOcean && !TrialInside && (_rig.IsSea(direction) || groundAltM < PlanetLook.SeaLevelM)
+                ? math.max(0f, PlanetLook.SeaLevelM - groundAltM)
+                : 0f;
+            _playerWeather = WeatherAt(direction, _nowMs);
+            WeatherState state = _weather.StateAt(direction, _nowMs);
+            _playerWeatherState = state;
+            bool volcanic = _setup.PlanetType.Id == "lava_planet" || _playerTerrain.Id is "volcano" or "volcano_foothills";
+            // REQ: weather.md#風向 — one rule-layer wind field drives grass, trees, particles and debris together. The
+            // shaders take the prevailing heading and add each vortex's swirl per vertex; particles take the local wind.
+            WindSample windHere = _weather.WindAt(direction, _nowMs);
+            int heading = windHere.HeadingTenths;
+            float vortex = TrialInside ? 0f : windHere.VortexPermille / 1000f;
+            _vortexScratch.Clear();
+            if (!TrialInside) _weather.VorticesAround(direction, _nowMs, VortexViewReachM, _vortexScratch);
+            _atmosphere.SetVortices(_vortexScratch, direction);
+            _vortexView?.Sync(_vortexScratch, _rig.Config, player, _groundAltitudeAt ??= BoltGround);
+            float gust = TrialInside ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);
+            _playerGust = gust;
+            if (_weatherView != null)
+            {
+                bool foliage = _worldObjects != null && _worldObjects.HasFoliage(direction, DebrisFoliageReachM);
+                bool settlement = _nearSettlement != null && _nearSettlement(direction);
+                _weatherView.Apply(player, PlanetFrame.FromUp(direction), state, volcanic, WindField.Tangent(direction, heading),
+                    gust, foliage, settlement);
+            }
+
+            float cloud = math.max(_baseCloud, state.CloudsPermille / 1000f);
+            float storm = math.max(math.max(state.RainPermille, state.SnowPermille), math.max(state.SandPermille, state.ThunderPermille)) / 1000f;
+            _atmosphere.SetWindHeading(TrialInside ? heading : _weather.PrevailingHeadingAt(direction, _nowMs));
+            // Under a cyclone's bands the sky closes in even when the local weather vector is fair.
+            float cyclone = TrialInside ? 0f : CycloneCover(direction);
+            cloud = math.max(cloud, cyclone);
+            _atmosphere.SetWeather(math.lerp(cloud, 0.96f, storm),
+                _baseWind + 1.4f * math.max(storm, state.WindPermille / 1000f) + 1.6f * gust);
+            // A violent gust is felt as well as seen (weather.md#風向 暴風碎片).
+            if (gust > 0.7f && !TrialInside) _hitFeel?.PlayEnvironmentShake(0.03f * (gust - 0.7f) / 0.3f);
+            _stormDarkness = TrialInside ? 0f : math.saturate(math.max(math.max(state.RainPermille, state.ThunderPermille) / 1000f,
+                cyclone * 0.7f));
+            _atmosphere.SetSimulationTime(_nowMs);
+            // REQ: vision.md#美術投資 第 4 項 — indoors the dungeon keeps its own air (DungeonAtmosphere): no height fog, no shafts.
+            _atmosphere.SetFogMedium(_fogMediumForTests ?? (TrialInside ? FogMedium.None : FogMedium.FromWeather(state)));
+            ApplyPlayerEnvironment();
+            _atmosphere.SetVisibilityRadius(_playerWeather.PlayerVisibilityRadiusM);
+        }
+
+        private bool _playerRootedByShield;
+
+        private void ApplyPlayerEnvironment()
+        {
+            if (_rig == null || _rig.Character == null) return;
+            float terrain = _utilityModifiers.IgnoresTerrainSlow ? math.max(1f, _playerTerrain.MoveSpeedMultiplier) : _playerTerrain.MoveSpeedMultiplier;
+            float sprint = _utilityModifiers.IgnoresTerrainSlow ? math.max(1f, _playerTerrain.SprintSpeedMultiplier) : _playerTerrain.SprintSpeedMultiplier;
+            float acceleration = _utilityModifiers.IgnoresTerrainSlow ? math.max(1f, _playerTerrain.GroundAccelerationMultiplier) : _playerTerrain.GroundAccelerationMultiplier;
+            // REQ: weather.md#地表累積 — water, snow, sand or ash on the ground slows walking, sprinting and jumping alike.
+            float ground = _playerWeather.PlayerGroundMultiplier;
+            WaterAccessResult water = SpatialTraversalRules.EvaluateWaterAccess(_utilityModifiers, math.max(0f, _playerWaterDepthM));
+            AltitudeAccessResult altitude = SpatialTraversalRules.EvaluateAltitudeAccess(_utilityModifiers, _rig.Config.Radius, math.max(0f, _playerAltitudeM));
+            float wadeScale = _hasOcean && _playerWaterDepthM > 0.05f && _playerWaterDepthM <= FieldUtilityRules.DiveDepthThresholdM &&
+                              !_utilityModifiers.CanSwim && !_utilityModifiers.CanDive
+                ? water.SurfaceSpeedPermille / 1000f
+                : 1f;
+            _rig.Character.SetTerrainModifiers(
+                terrain * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
+                sprint * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
+            _rig.Character.SetJumpHeightMultiplier(ground);
+            bool enforceWater = _hasOcean && (_playerWaterDepthM > 0f || _playerAltitudeM <= PlanetLook.SeaLevelM + 0.5f);
+            _rig.Character.SetTraversalEnvelope(new TraversalEnvelope(
+                altitude.CanLiftOff,
+                altitude.MaxAltitudeM,
+                altitude.AirSpeedPermille / 1000f,
+                water.CanCrossSurface && (_utilityModifiers.CanSwim || _utilityModifiers.CanDive),
+                water.CanSubmerge,
+                PlanetLook.SeaLevelM,
+                FieldUtilityRules.DiveDepthThresholdM,
+                water.SurfaceSpeedPermille / 1000f,
+                water.UnderwaterSpeedPermille / 1000f,
+                enforceWater));
+        }
+    }
+}

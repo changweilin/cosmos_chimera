@@ -170,7 +170,7 @@ namespace Cosmimera.Combat.Tests
         {
             Encounter e = NewEncounter();
             EncounterUnit wild = e.AddWild(Creature("w"), null, AtMeters(30f), 10,
-                new WildIndividual(_niche, Habit.Aggressive, 300, 500, 500, 7));
+                new WildIndividual(_niche, Habit.Aggressive, DielActivity.Cathemeral, 300, 500, 500, 7));
             int a = e.RegisterTrainer();
             int b = e.RegisterTrainer();
             EncounterUnit a0 = e.AddTrainerCreature(Creature("a0"), null, AtMeters(1f), 10, a, 0);
@@ -290,7 +290,7 @@ namespace Cosmimera.Combat.Tests
             Encounter e = NewEncounter();
             EncounterUnit p = Player(e, Creature("p"), 0f);
             EncounterUnit wild = e.AddWild(Creature("w"), null, AtMeters(2f), 10,
-                new WildIndividual(_niche, Habit.Aggressive, 300, 500, 500, 7));
+                new WildIndividual(_niche, Habit.Aggressive, DielActivity.Cathemeral, 300, 500, 500, 7));
             int t = e.RegisterTrainer();
             e.AddTrainerCreature(Creature("c0"), null, AtMeters(1f), 10, t, 0);
             Assert.That(e.StartTrainerBattle(t), Is.True);
@@ -311,7 +311,7 @@ namespace Cosmimera.Combat.Tests
             return c;
         }
 
-        private WildIndividual Individual() => new WildIndividual(_niche, Habit.Aggressive, 300, 500, 500, 7);
+        private WildIndividual Individual() => new WildIndividual(_niche, Habit.Aggressive, DielActivity.Cathemeral, 300, 500, 500, 7);
 
         private static void Faint(in CastContext ctx, EncounterUnit target, long nowMs)
         {

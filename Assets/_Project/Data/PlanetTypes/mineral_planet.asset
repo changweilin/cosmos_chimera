@@ -16,4 +16,4 @@ MonoBehaviour:
   terrainTags:
   - canyon
   - cave
-  elementBias: 0000000004000000
+  elementBias: 0400000000000000

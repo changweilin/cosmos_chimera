@@ -40,6 +40,7 @@ namespace Cosmimera.Planet
         //        unread. Buffers are immutable after Create and PlanetRig frees them after the terrain jobs completed.
         //        Verify: remove the attributes and run ChunkMeshTests (schedules ChunkMeshJob with a default view).
         [NativeDisableContainerSafetyRestriction] private readonly NativeArray<float3>.ReadOnly _sites;
+        [NativeDisableContainerSafetyRestriction] private readonly NativeArray<float3>.ReadOnly _borderNormals;
         [NativeDisableContainerSafetyRestriction] private readonly NativeArray<byte>.ReadOnly _open;
         [NativeDisableContainerSafetyRestriction] private readonly NativeArray<float3x2>.ReadOnly _corridors;
         private readonly int _count;
@@ -54,11 +55,12 @@ namespace Cosmimera.Planet
         private readonly float _ringGateInnerRad;
         private readonly float _ringGateOuterRad;
 
-        internal WallView(NativeArray<float3> sites, NativeArray<byte> open, NativeArray<float3x2> corridors,
-            int corridorCount, float heightM, float halfRad, float topRad, float corridorInnerRad, float corridorOuterRad,
-            bool hasRing, in WallRing ring, float radius)
+        internal WallView(NativeArray<float3> sites, NativeArray<float3> borderNormals, NativeArray<byte> open,
+            NativeArray<float3x2> corridors, int corridorCount, float heightM, float halfRad, float topRad,
+            float corridorInnerRad, float corridorOuterRad, bool hasRing, in WallRing ring, float radius)
         {
             _sites = sites.AsReadOnly();
+            _borderNormals = borderNormals.AsReadOnly();
             _open = open.AsReadOnly();
             _corridors = corridors.GetSubArray(0, corridorCount).AsReadOnly();
             _count = sites.Length;
@@ -121,38 +123,15 @@ namespace Cosmimera.Planet
 
         private float StrengthSubset(float3 dir, float growRad, bool checkRing, in FixedList512Bytes<int> corridorIndices)
         {
-            float ring = 0f;
-            if (checkRing)
-            {
-                float d = math.abs(math.distance(dir, _ringCenter) - _ringRad) - growRad;
-                ring = 1f - math.smoothstep(_topRad, _halfRad, d);
-                if (ring > 0f)
-                {
-                    ring *= math.smoothstep(_ringGateInnerRad - growRad, _ringGateOuterRad - growRad,
-                        math.distance(dir, _ringGate));
-                }
-            }
-
-            int a = Nearest(dir);
-            float3 sa = _sites[a];
-            float wall = 0f;
-            for (int k = 0; k < _count; k++)
-            {
-                if (k == a || _open[a * _count + k] != 0)
-                {
-                    continue;
-                }
-
-                float3 diff = sa - _sites[k];
-                float d = math.dot(dir, diff) / math.length(diff) - growRad;
-                wall = math.max(wall, 1f - math.smoothstep(_topRad, _halfRad, d));
-            }
-
+            float ring = checkRing ? RingStrength(dir, growRad) : 0f;
+            float wall = CellWallStrength(dir, growRad);
             if (wall <= ring || corridorIndices.Length == 0)
             {
                 return math.max(wall, ring);
             }
 
+            float inner = _corridorInnerRad - growRad;
+            float innerSq = inner > 0f ? inner * inner : -1f;
             float nearest = float.MaxValue;
             for (int idx = 0; idx < corridorIndices.Length; idx++)
             {
@@ -160,10 +139,16 @@ namespace Cosmimera.Planet
                 float3 ab = seg.c1 - seg.c0;
                 float len2 = math.lengthsq(ab);
                 float t = len2 > 0f ? math.saturate(math.dot(dir - seg.c0, ab) / len2) : 0f;
-                nearest = math.min(nearest, math.distancesq(dir, seg.c0 + ab * t));
+                float d2 = math.distancesq(dir, seg.c0 + ab * t);
+                if (d2 <= innerSq)
+                {
+                    return ring;
+                }
+
+                nearest = math.min(nearest, d2);
             }
 
-            wall *= math.smoothstep(_corridorInnerRad - growRad, _corridorOuterRad - growRad, math.sqrt(nearest));
+            wall *= math.smoothstep(inner, _corridorOuterRad - growRad, math.sqrt(nearest));
             return math.max(wall, ring);
         }
 
@@ -186,7 +171,36 @@ namespace Cosmimera.Planet
                 return true;
             }
 
-            return Strength(dir, clearanceRad) >= BlockStrength;
+            if (RingStrength(dir, clearanceRad) >= BlockStrength)
+            {
+                return true;
+            }
+
+            float wall = CellWallStrength(dir, clearanceRad);
+            if (wall < BlockStrength)
+            {
+                return false;
+            }
+
+            float inner = _corridorInnerRad - clearanceRad;
+            float innerSq = inner > 0f ? inner * inner : -1f;
+            float nearest = float.MaxValue;
+            for (int c = 0; c < _corridors.Length; c++)
+            {
+                float3x2 seg = _corridors[c];
+                float3 ab = seg.c1 - seg.c0;
+                float len2 = math.lengthsq(ab);
+                float t = len2 > 0f ? math.saturate(math.dot(dir - seg.c0, ab) / len2) : 0f;
+                float d2 = math.distancesq(dir, seg.c0 + ab * t);
+                if (d2 <= innerSq)
+                {
+                    return false;
+                }
+
+                nearest = math.min(nearest, d2);
+            }
+
+            return wall * math.smoothstep(inner, _corridorOuterRad - clearanceRad, math.sqrt(nearest)) >= BlockStrength;
         }
 
         /// <summary>Angular distance (rad) from <paramref name="dir"/> to the nearest cell border, walled or not.</summary>
@@ -194,14 +208,13 @@ namespace Cosmimera.Planet
         public float BorderDistance(float3 dir)
         {
             int a = Nearest(dir);
-            float3 sa = _sites[a];
+            int rowOffset = a * _count;
             float best = float.MaxValue;
             for (int k = 0; k < _count; k++)
             {
                 if (k != a)
                 {
-                    float3 diff = sa - _sites[k];
-                    best = math.min(best, math.dot(dir, diff) / math.length(diff));
+                    best = math.min(best, math.dot(dir, _borderNormals[rowOffset + k]));
                 }
             }
 
@@ -225,38 +238,50 @@ namespace Cosmimera.Planet
             return a;
         }
 
-        private float Strength(float3 dir, float growRad)
+        private float RingStrength(float3 dir, float growRad)
         {
-            float ring = 0f;
-            if (_ringRad > 0f)
+            if (_ringRad <= 0f)
             {
-                float d = math.abs(math.distance(dir, _ringCenter) - _ringRad) - growRad;
-                ring = 1f - math.smoothstep(_topRad, _halfRad, d);
-                if (ring > 0f)
-                {
-                    ring *= math.smoothstep(_ringGateInnerRad - growRad, _ringGateOuterRad - growRad,
-                        math.distance(dir, _ringGate));
-                }
+                return 0f;
             }
 
+            float d = math.abs(math.distance(dir, _ringCenter) - _ringRad) - growRad;
+            float ring = 1f - math.smoothstep(_topRad, _halfRad, d);
+            if (ring > 0f)
+            {
+                ring *= math.smoothstep(_ringGateInnerRad - growRad, _ringGateOuterRad - growRad,
+                    math.distance(dir, _ringGate));
+            }
+
+            return ring;
+        }
+
+        private float CellWallStrength(float3 dir, float growRad)
+        {
             // The border between cells a and k is the great circle normal to (sa − sk); for a point in cell a,
-            // dot(dir, sa − sk) / |sa − sk| is the sine of its angular distance to that circle — no acos, and exact
+            // dot(dir, (sa − sk) / |sa − sk|) is the sine of its angular distance to that circle — no acos, and exact
             // enough at wall scale (≤ 0.05 rad, error < 0.05 %).
             int a = Nearest(dir);
-            float3 sa = _sites[a];
+            int rowOffset = a * _count;
             float wall = 0f;
             for (int k = 0; k < _count; k++)
             {
-                if (k == a || _open[a * _count + k] != 0)
+                if (k == a || _open[rowOffset + k] != 0)
                 {
                     continue;
                 }
 
-                float3 diff = sa - _sites[k];
-                float d = math.dot(dir, diff) / math.length(diff) - growRad;
+                float d = math.dot(dir, _borderNormals[rowOffset + k]) - growRad;
                 wall = math.max(wall, 1f - math.smoothstep(_topRad, _halfRad, d));
             }
 
+            return wall;
+        }
+
+        private float Strength(float3 dir, float growRad)
+        {
+            float ring = RingStrength(dir, growRad);
+            float wall = CellWallStrength(dir, growRad);
             if (wall <= ring)
             {
                 return ring;
@@ -265,6 +290,8 @@ namespace Cosmimera.Planet
             // A corridor removes every cell wall it meets, not only the one between the two rooms its road joins: next to
             // a three-room corner the neighbouring pair's ridge would otherwise stand in the road (measured: 0.8 % of
             // roads with round, per-pair openings).
+            float inner = _corridorInnerRad - growRad;
+            float innerSq = inner > 0f ? inner * inner : -1f;
             float nearest = float.MaxValue;
             for (int c = 0; c < _corridors.Length; c++)
             {
@@ -272,10 +299,16 @@ namespace Cosmimera.Planet
                 float3 ab = seg.c1 - seg.c0;
                 float len2 = math.lengthsq(ab);
                 float t = len2 > 0f ? math.saturate(math.dot(dir - seg.c0, ab) / len2) : 0f;
-                nearest = math.min(nearest, math.distancesq(dir, seg.c0 + ab * t));
+                float d2 = math.distancesq(dir, seg.c0 + ab * t);
+                if (d2 <= innerSq)
+                {
+                    return ring;
+                }
+
+                nearest = math.min(nearest, d2);
             }
 
-            wall *= math.smoothstep(_corridorInnerRad - growRad, _corridorOuterRad - growRad, math.sqrt(nearest));
+            wall *= math.smoothstep(inner, _corridorOuterRad - growRad, math.sqrt(nearest));
             return math.max(wall, ring);
         }
     }
@@ -289,6 +322,7 @@ namespace Cosmimera.Planet
     public sealed class PlanetWalls : IDisposable
     {
         private NativeArray<float3> _sites;
+        private NativeArray<float3> _borderNormals;
         private NativeArray<byte> _open;
         private NativeArray<float3x2> _corridors;
         private readonly int _corridorCount;
@@ -300,11 +334,12 @@ namespace Cosmimera.Planet
         private readonly bool _hasRing;
         private readonly WallRing _ring;
 
-        private PlanetWalls(NativeArray<float3> sites, NativeArray<byte> open, NativeArray<float3x2> corridors,
-            int corridorCount, float radius, float heightM, float halfRad, float topRad, float corridorInnerRad,
-            float corridorOuterRad, bool hasRing, WallRing ring)
+        private PlanetWalls(NativeArray<float3> sites, NativeArray<float3> borderNormals, NativeArray<byte> open,
+            NativeArray<float3x2> corridors, int corridorCount, float radius, float heightM, float halfRad, float topRad,
+            float corridorInnerRad, float corridorOuterRad, bool hasRing, WallRing ring)
         {
             _sites = sites;
+            _borderNormals = borderNormals;
             _open = open;
             _corridors = corridors;
             _corridorCount = corridorCount;
@@ -320,8 +355,8 @@ namespace Cosmimera.Planet
 
         /// <summary>Burst view of the walls.</summary>
         /// <remarks>Pre: not disposed. Post: Count == sites. Side effects: none.</remarks>
-        public WallView View => new WallView(_sites, _open, _corridors, _corridorCount, HeightM, _halfRad, _topRad,
-            _corridorInnerRad, _corridorOuterRad, _hasRing, _ring, _radius);
+        public WallView View => new WallView(_sites, _borderNormals, _open, _corridors, _corridorCount, HeightM, _halfRad,
+            _topRad, _corridorInnerRad, _corridorOuterRad, _hasRing, _ring, _radius);
 
         /// <summary>Full wall height (m): the bound on how far walls raise the surface.</summary>
         /// <remarks>Pre: none. Post: > 0; View.Height ≤ this. Side effects: none.</remarks>
@@ -363,11 +398,30 @@ namespace Cosmimera.Planet
             }
 
             var nativeSites = new NativeArray<float3>(n, Allocator.Persistent);
+            var borderNormals = new NativeArray<float3>(n * n, Allocator.Persistent);
             var open = new NativeArray<byte>(n * n, Allocator.Persistent);
             var nativeCorridors = new NativeArray<float3x2>(math.max(corridors.Count, 1), Allocator.Persistent);
             for (int a = 0; a < n; a++)
             {
                 nativeSites[a] = sites[a];
+            }
+
+            for (int a = 0; a < n; a++)
+            {
+                float3 sa = nativeSites[a];
+                for (int k = 0; k < n; k++)
+                {
+                    if (a == k)
+                    {
+                        borderNormals[a * n + k] = float3.zero;
+                    }
+                    else
+                    {
+                        float3 diff = sa - nativeSites[k];
+                        float len = math.length(diff);
+                        borderNormals[a * n + k] = len > 0f ? diff / len : float3.zero;
+                    }
+                }
             }
 
             for (int i = 0; i < openPairs.Length; i++)
@@ -381,8 +435,9 @@ namespace Cosmimera.Planet
             }
 
             float r = config.Radius;
-            return new PlanetWalls(nativeSites, open, nativeCorridors, corridors.Count, r, heightM, halfWidthM / r,
-                topHalfWidthM / r, corridorInnerM / r, corridorOuterM / r, ring.HasValue, ring.GetValueOrDefault());
+            return new PlanetWalls(nativeSites, borderNormals, open, nativeCorridors, corridors.Count, r, heightM,
+                halfWidthM / r, topHalfWidthM / r, corridorInnerM / r, corridorOuterM / r, ring.HasValue,
+                ring.GetValueOrDefault());
         }
 
         /// <summary>Releases native memory.</summary>
@@ -392,6 +447,7 @@ namespace Cosmimera.Planet
             if (_sites.IsCreated)
             {
                 _sites.Dispose();
+                _borderNormals.Dispose();
                 _open.Dispose();
                 _corridors.Dispose();
             }

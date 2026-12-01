@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
@@ -81,7 +82,7 @@ namespace Cosmimera.Combat.Tests
         private float3 Feet(float meters) => _planet.ToWorld(AtMeters(meters), 0f);
 
         private WildIndividual Individual(NicheDef niche, ulong key)
-            => new WildIndividual(niche, Habit.Aggressive, 300, 500, 500, key);
+            => new WildIndividual(niche, Habit.Aggressive, DielActivity.Cathemeral, 300, 500, 500, key);
 
         [Test]
         public void Standoff_units_do_not_aggro_by_territory_and_remain_interactable()
@@ -97,6 +98,36 @@ namespace Cosmimera.Combat.Tests
             Assert.That(b.Engaged, Is.False);
             Assert.That(e.IsConfrontationStandoff(a.Id), Is.True);
             Assert.That(e.NearestInteractable(Feet(1f)), Is.EqualTo(a.Id));
+        }
+
+        [Test]
+        public void Open_confrontation_covers_standoff_and_active_until_resolved()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 1);
+            EncounterUnit p = e.AddCreature(EncounterSide.Player, Creature("p", 5000), null, AtMeters(0f), 10);
+            e.Field(p.Id, AtMeters(0f), false, 0);
+            EncounterUnit loner = e.AddWild(Creature("loner"), null, AtMeters(20f), 10, Individual(_basalNiche, 9));
+            int cid = e.RegisterConfrontation(ConfrontationKind.SameNiche, AtMeters(3f));
+            EncounterUnit a = e.AddWildInConfrontation(Creature("a", 1), null, AtMeters(2f), 10, Individual(_basalNiche, 1), cid, 0, 0);
+            EncounterUnit b = e.AddWildInConfrontation(Creature("b", 1), null, AtMeters(4f), 10, Individual(_basalNiche, 2), cid, 1, 0);
+
+            Assert.That(e.IsInOpenConfrontation(loner.Id), Is.False);
+            Assert.That(e.IsInOpenConfrontation(a.Id) && e.IsInOpenConfrontation(b.Id), Is.True, "standoff");
+
+            Assert.That(e.JoinConfrontation(a.Id), Is.True);
+            Assert.That(e.IsInOpenConfrontation(b.Id), Is.True, "active");
+
+            p.Combatant.BeginCast(0, p.Moves[0], 0, out CastContext ctx);
+            b.Combatant.ReceiveReflect(in ctx, 1000, 10);
+            e.Tick(50, 50, Feet(0f), Free, p.Id);
+            Assert.That(e.IsInOpenConfrontation(a.Id), Is.False, "resolved survivors follow the normal diel rule");
+        }
+
+        [Test]
+        public void Open_confrontation_rejects_unknown_unit()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 1);
+            Assert.Throws<ContractException>(() => e.IsInOpenConfrontation(0));
         }
 
         [Test]

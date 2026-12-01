@@ -135,18 +135,6 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
-        /// <summary>Checks whether the advanced terrain can appear on a planet of size <paramref name="planetSize"/>.</summary>
-        /// <remarks>Pre: none. Post: true iff planet tier is at or above required minimum tier. Side effects: none.</remarks>
-        public static bool IsTerrainUnlockedOnPlanet(string terrainOrTheme, PlanetSize planetSize)
-        {
-            if (!TryGetAdvancedTerrainRule(terrainOrTheme, out AdvancedTerrainRule rule))
-            {
-                return true;
-            }
-
-            return planetSize >= rule.MinPlanetTier;
-        }
-
         /// <summary>Resolves the boss battle BGM based on planet size.</summary>
         /// <remarks>Pre: size defined. Post: non-null track id. Side effects: none.</remarks>
         public static string ResolveBossBgm(PlanetSize size)

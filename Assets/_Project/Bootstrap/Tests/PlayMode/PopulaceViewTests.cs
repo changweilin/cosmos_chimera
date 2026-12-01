@@ -82,7 +82,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(Vector3.Dot(t.forward, (Vector3)r.Facing), Is.GreaterThan(0.999f));
                 float altitude = t.position.magnitude - Radius;
                 Assert.That(altitude, Is.EqualTo(Hills(r.Direction)).Within(0.1f));
-                Assert.That(t.GetComponent<SkinnedMeshRenderer>().sharedMaterials.Length, Is.EqualTo(NpcMeshes.SubMeshCount));
+                var skinned = t.GetComponent<SkinnedMeshRenderer>();
+                Assert.That(skinned.sharedMesh.subMeshCount, Is.EqualTo(NpcMeshes.OutlineSubMesh + 1), "outline hull");
+                Assert.That(skinned.sharedMaterials.Length, Is.EqualTo(skinned.sharedMesh.subMeshCount));
                 var capsule = t.GetComponent<CapsuleCollider>();
                 Assert.That(capsule.radius, Is.EqualTo(PopulacePlanner.BodyRadiusM));
                 Assert.That(capsule.height, Is.InRange(0.8f, 2.7f));
@@ -166,6 +168,9 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 0f),
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 1.2f),
+                // The same hull PopulaceView adds, so the lineup shows the outline residents wear in a run.
+                PlanetLook.OutlineHullMaterial(Shader.Find("Cosmimera/ToonOutlined"), NpcMeshes.OutlineColor,
+                    NpcMeshes.OutlineWidthM, NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre),
             };
 
             ArchEra[] eras =
@@ -211,6 +216,40 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             rows.Add(("regions", byRegion));
+
+            // REQ: planet-world.md#四星球時代造型 — each of the four newer planets dresses its own way in every era: two seeds
+            // per era, so the hat and signature-piece draws show at least once.
+            foreach (ArchRegion region in new[] { ArchRegion.Ocean, ArchRegion.Gale, ArchRegion.Radiant, ArchRegion.Metropolis })
+            {
+                var planetEras = new List<NpcSpec>();
+                foreach (ArchEra era in eras)
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        planetEras.Add(new NpcSpec(NpcRace.Human, NpcRole.None, (NpcSex)(i & 1), 0.4f, 0.85f, 0f, 0f, region, era,
+                            region, era, 0f, (ulong)(400 + 20 * (int)era + 2 * (int)region + i)));
+                    }
+                }
+
+                rows.Add(("planet-eras-" + region, planetEras));
+            }
+
+            // Region trappings of the races that wear no regional garment, on the four planets added last: two seeds each,
+            // so the seven-in-ten draw shows at least one per region.
+            foreach (NpcRace race in new[] { NpcRace.Skeleton, NpcRace.Crabfolk, NpcRace.Automaton })
+            {
+                var trappings = new List<NpcSpec>();
+                foreach (ArchRegion region in new[] { ArchRegion.Ocean, ArchRegion.Gale, ArchRegion.Radiant, ArchRegion.Metropolis })
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        trappings.Add(new NpcSpec(race, NpcRole.None, (NpcSex)(i & 1), 0.4f, 0.85f, 0f, 0f, region, ArchEra.Mercantile,
+                            region, ArchEra.Mercantile, 0f, (ulong)(320 + 2 * (int)region + i)));
+                    }
+                }
+
+                rows.Add(("trappings-" + race, trappings));
+            }
             for (int half = 0; half < 2; half++)
             {
                 var roles = new List<NpcSpec>();
@@ -304,6 +343,16 @@ namespace Cosmimera.Bootstrap.Tests
 
             rows.Add(("builds", builds));
 
+            // From behind: wings, tails, capes and the back of the hair, which every front-facing row hides.
+            var backs = new List<NpcSpec>();
+            foreach (NpcRace race in new[] { NpcRace.Angel, NpcRace.Avian, NpcRace.Demon, NpcRace.Dragonkin, NpcRace.Vampire, NpcRace.Lizardfolk, NpcRace.Human })
+            {
+                backs.Add(new NpcSpec(race, NpcRole.None, (NpcSex)((int)race & 1), 0.4f, 0.85f, 0f, 0f, ArchRegion.Storm,
+                    ArchEra.Agrarian, ArchRegion.Storm, ArchEra.Agrarian, 0f, 1400ul + (ulong)race));
+            }
+
+            rows.Add(("backs", backs));
+
             // One village as the planner draws it: same race mix, age and health spread, and style borrowing.
             var (_, layout, people) = Make(7);
             ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor("verdant_planet", 7);
@@ -345,10 +394,16 @@ namespace Cosmimera.Bootstrap.Tests
                     go.transform.SetParent(stage.transform, false);
                     go.transform.localPosition = new Vector3((i - (specs.Count - 1) * 0.5f) * spacing, 0f, r * RowGap);
                     go.transform.localRotation = Quaternion.Euler(0f, 180f + (i - (specs.Count - 1) * 0.5f) * 5f - (rows[r].name.StartsWith("faces-") ? 8f : 20f), 0f);
+                    if (rows[r].name == "backs")
+                    {
+                        go.transform.localRotation = Quaternion.Euler(0f, (i - (specs.Count - 1) * 0.5f) * 5f + 25f, 0f);
+                    }
+
                     if (rows[r].name == "stride")
                     {
                         go.transform.localRotation = Quaternion.Euler(0f, 117f, 0f);
                         Mesh mesh = NpcMeshes.Build(specs[i], go.transform, out ResidentStride gait);
+                        NpcMeshes.AddOutlineHull(mesh);
                         var skinned = go.AddComponent<SkinnedMeshRenderer>();
                         skinned.sharedMesh = mesh;
                         skinned.bones = gait.Bones;
@@ -357,7 +412,9 @@ namespace Cosmimera.Bootstrap.Tests
                         gait.Pose((i - 1) * math.PI * 0.5f, 1f);
                         continue;
                     }
-                    go.AddComponent<MeshFilter>().sharedMesh = NpcMeshes.Build(specs[i]);
+                    Mesh still = NpcMeshes.Build(specs[i]);
+                    NpcMeshes.AddOutlineHull(still);
+                    go.AddComponent<MeshFilter>().sharedMesh = still;
                     go.AddComponent<MeshRenderer>().sharedMaterials = materials;
                 }
             }

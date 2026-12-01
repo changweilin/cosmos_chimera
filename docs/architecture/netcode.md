@@ -16,6 +16,7 @@
 
 ## 握手
 `{protocol_version, generator_version, data_hash, planet_seed, planet_type}` — 任一版本/雜湊不符即拒絕，避免兩端星球或數值不同步。
+生成後再比對離散內容（`planDiscrete`）與聚落版面雜湊（`SettlementPlanner.Hash`）。兩者跨後端可能因浮點門檻翻轉（ADR-0007 Q-T6-R1、Q-T12），所以不一致時不拒絕，而是由主機下發計畫與版面，客戶端照用。
 
 ## 規則層要求
 戰鬥規則是純 C#（見 overview.md），主機與單機走同一套程式碼；單機 = 本地主機，不另寫一份邏輯。

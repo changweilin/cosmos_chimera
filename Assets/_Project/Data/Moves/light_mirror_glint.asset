@@ -14,33 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: light_mirror_glint
   element: 8
-  kind: 2
-  power: 38
-  hasEffect: 1
+  kind: 0
+  power: 54
+  hasEffect: 0
   effect:
-    type: 3
+    type: 0
     anyElement: 0
     element: 0
-    delta: -10
+    delta: 0
     percent: 0
-    maxStacks: 1
+    maxStacks: 0
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 3000
+  effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1500
-  windupMs: 450
+  cooldownMs: 2800
+  windupMs: 600
   accuracy: 100
   rangeClass: 2
-  shape: 0
-  baseRangeMm: 24000
+  shape: 1
+  baseRangeMm: 22000
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 46
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 10
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

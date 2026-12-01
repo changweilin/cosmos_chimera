@@ -1,0 +1,296 @@
+[
+  {
+    "id": "trait_thunder_swift_squall",
+    "star": 3,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "wind",
+        "duration_ms": 4500
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 18
+        },
+        "max_stacks": 2
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "any",
+          "delta": -12
+        },
+        "max_stacks": 2
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 10
+          },
+          "max_stacks": 2
+        },
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "any",
+            "delta": -7
+          },
+          "max_stacks": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_water_verdant_tide",
+    "star": 3,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 60,
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 18
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": 20
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 10
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "wood",
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_earth_molten_rampage",
+    "star": 3,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 65
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 20
+        }
+      },
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 35
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 20
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 12
+          }
+        },
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 20
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_metal_immovable_peak",
+    "star": 3,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 45
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 20
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 25
+          }
+        },
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_light_zenith_thunder",
+    "star": 3,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "thunder",
+          "delta": 25
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "light",
+          "delta": 25
+        }
+      },
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 20
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "thunder",
+            "delta": 15
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 15
+          }
+        },
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_shadow_unfathomable_abyss",
+    "star": 3,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "any",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "water",
+          "delta": 25
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 25
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 20
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "water",
+            "delta": 15
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 15
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        }
+      ]
+    }
+  }
+]

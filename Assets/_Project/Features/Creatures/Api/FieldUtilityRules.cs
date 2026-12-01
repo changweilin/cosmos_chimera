@@ -51,7 +51,15 @@ namespace Cosmimera.Creatures
             bool canIceStride = false,
             bool canSenseTreasure = false,
             bool canWeatherWard = false,
-            bool canCampBeacon = false)
+            bool canCampBeacon = false,
+            bool canRepairWeapon = false,
+            bool canRepairArmor = false,
+            bool canSalvageGear = false,
+            bool hasMerchantHaggle = false,
+            bool canCliffClimb = false,
+            bool hasVesselSalvage = false,
+            bool hasMentorTrain = false,
+            bool canIlluminate = false)
         {
             CatchRateBonusPercent = catchRateBonusPercent;
             DropRateBonusPercent = dropRateBonusPercent;
@@ -92,6 +100,14 @@ namespace Cosmimera.Creatures
             CanSenseTreasure = canSenseTreasure;
             CanWeatherWard = canWeatherWard;
             CanCampBeacon = canCampBeacon;
+            CanRepairWeapon = canRepairWeapon;
+            CanRepairArmor = canRepairArmor;
+            CanSalvageGear = canSalvageGear;
+            HasMerchantHaggle = hasMerchantHaggle;
+            CanCliffClimb = canCliffClimb;
+            HasVesselSalvage = hasVesselSalvage;
+            HasMentorTrain = hasMentorTrain;
+            CanIlluminate = canIlluminate;
         }
 
         /// <summary>Flat bonus (percentage points) added to capture rolls.</summary>
@@ -249,6 +265,38 @@ namespace Cosmimera.Creatures
         /// <summary>True when the team wards off low-tier wilds during camp and sets a field recall beacon.</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool CanCampBeacon { get; }
+
+        /// <summary>True when the team can repair weapons at the discounted 25% damage-scaled material cost.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanRepairWeapon { get; }
+
+        /// <summary>True when the team can repair armor (shields, upper, lower) at the discounted 25% damage-scaled material cost.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanRepairArmor { get; }
+
+        /// <summary>True when the team can salvage spare equipment back into partial crafting materials.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanSalvageGear { get; }
+
+        /// <summary>True when the team receives merchant buy discounts and material sell bonuses.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool HasMerchantHaggle { get; }
+
+        /// <summary>True when the team can scale steep cliffs and escarpments without flight.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanCliffClimb { get; }
+
+        /// <summary>True when failed capture attempts have a chance to recover crafted capture vessels.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool HasVesselSalvage { get; }
+
+        /// <summary>True when the team gains bonus XP and sidekick XP sharing.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool HasMentorTrain { get; }
+
+        /// <summary>True when the team expands night, cave, dungeon, and deep-sea illumination radius.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanIlluminate { get; }
     }
 
     /// <summary>
@@ -323,6 +371,22 @@ namespace Cosmimera.Creatures
         /// <remarks>Pre: none. Post: constant 1.6f. Side effects: none.</remarks>
         public const float SpaceCeilingRadiusFactor = 1.6f;
 
+        /// <summary>Gold purchase discount percentage granted by <see cref="FieldUtility.MerchantHaggle"/>.</summary>
+        /// <remarks>Pre: none. Post: constant 15. Side effects: none.</remarks>
+        public const int MerchantBuyDiscountPercent = 15;
+
+        /// <summary>Gold sell bonus percentage granted by <see cref="FieldUtility.MerchantHaggle"/>.</summary>
+        /// <remarks>Pre: none. Post: constant 20. Side effects: none.</remarks>
+        public const int MerchantSellBonusPercent = 20;
+
+        /// <summary>Percentage chance to recover a crafted capture vessel on failed capture when <see cref="FieldUtility.VesselSalvage"/> is active.</summary>
+        /// <remarks>Pre: none. Post: constant 35. Side effects: none.</remarks>
+        public const int VesselSalvageChancePercent = 35;
+
+        /// <summary>Bonus XP share percentage granted when <see cref="FieldUtility.MentorTrain"/> is active.</summary>
+        /// <remarks>Pre: none. Post: constant 15. Side effects: none.</remarks>
+        public const int MentorTrainXpBonusPercent = 15;
+
         private static readonly FieldUtility[] TerrainImmunityByElement =
         {
             FieldUtility.ImmuneLaboratory, // Metal = 0
@@ -387,6 +451,10 @@ namespace Cosmimera.Creatures
                 case FieldUtility.CraftDyeLight:
                 case FieldUtility.CraftEnchantFire:
                 case FieldUtility.CraftEnchantShadow:
+                case FieldUtility.RepairWeapon:
+                case FieldUtility.RepairArmor:
+                case FieldUtility.CliffClimb:
+                case FieldUtility.Illuminate:
                     return FieldUtilityKind.Move;
 
                 default:
@@ -625,6 +693,14 @@ namespace Cosmimera.Creatures
             bool senseTreasure = false;
             bool weatherWard = false;
             bool campBeacon = false;
+            bool repairWeapon = false;
+            bool repairArmor = false;
+            bool salvageGear = false;
+            bool merchantHaggle = false;
+            bool cliffClimb = false;
+            bool vesselSalvage = false;
+            bool mentorTrain = false;
+            bool illuminate = false;
 
             foreach (FieldUtility u in activeUtilities)
             {
@@ -678,6 +754,14 @@ namespace Cosmimera.Creatures
                     case FieldUtility.SenseTreasure: senseTreasure = true; break;
                     case FieldUtility.WeatherWard: weatherWard = true; break;
                     case FieldUtility.CampBeacon: campBeacon = true; break;
+                    case FieldUtility.RepairWeapon: repairWeapon = true; break;
+                    case FieldUtility.RepairArmor: repairArmor = true; break;
+                    case FieldUtility.SalvageGear: salvageGear = true; break;
+                    case FieldUtility.MerchantHaggle: merchantHaggle = true; break;
+                    case FieldUtility.CliffClimb: cliffClimb = true; break;
+                    case FieldUtility.VesselSalvage: vesselSalvage = true; break;
+                    case FieldUtility.MentorTrain: mentorTrain = true; break;
+                    case FieldUtility.Illuminate: illuminate = true; break;
                 }
             }
 
@@ -720,7 +804,15 @@ namespace Cosmimera.Creatures
                 iceStride,
                 senseTreasure,
                 weatherWard,
-                campBeacon);
+                campBeacon,
+                repairWeapon,
+                repairArmor,
+                salvageGear,
+                merchantHaggle,
+                cliffClimb,
+                vesselSalvage,
+                mentorTrain,
+                illuminate);
         }
 
         /// <summary>Checks whether <paramref name="utility"/> aligns thematically and mechanically with <paramref name="element"/>.</summary>
@@ -809,6 +901,14 @@ namespace Cosmimera.Creatures
                 case FieldUtility.CraftJewelcraftEarth: return element == Element.Earth;
                 case FieldUtility.CraftJewelcraftIce: return element == Element.Ice;
                 case FieldUtility.CraftDyeWater: return element == Element.Water;
+                case FieldUtility.RepairWeapon: return element == Element.Metal || element == Element.Fire;
+                case FieldUtility.RepairArmor: return element == Element.Metal || element == Element.Wood || element == Element.Earth;
+                case FieldUtility.SalvageGear: return element == Element.Metal || element == Element.Fire || element == Element.Ice;
+                case FieldUtility.MerchantHaggle: return element == Element.Water || element == Element.Wind;
+                case FieldUtility.CliffClimb: return element == Element.Earth || element == Element.Wind || element == Element.Ice;
+                case FieldUtility.VesselSalvage: return element == Element.Shadow || element == Element.Thunder;
+                case FieldUtility.MentorTrain: return element == Element.Light || element == Element.Wood;
+                case FieldUtility.Illuminate: return element == Element.Light;
                 default: return false;
             }
         }

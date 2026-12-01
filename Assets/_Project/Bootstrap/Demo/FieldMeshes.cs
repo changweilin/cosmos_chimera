@@ -26,6 +26,10 @@ namespace Cosmimera.Bootstrap.Demo
                 ArchRegion.Crystal => new Color(0.17f,0.58f,0.57f),
                 ArchRegion.Twilight => new Color(0.47f,0.23f,0.51f),
                 ArchRegion.Storm => new Color(0.27f,0.34f,0.56f),
+                ArchRegion.Ocean => new Color(0.05f,0.52f,0.58f),
+                ArchRegion.Gale => new Color(0.66f,0.36f,0.12f),
+                ArchRegion.Radiant => new Color(0.86f,0.5f,0.08f),
+                ArchRegion.Metropolis => new Color(0.18f,0.62f,0.72f),
                 _ => new Color(0.08f,0.46f,0.40f),
             };
             _accent = Color.Lerp(pigment, _accent, 0.24f + spec.Age * 0.00021f);
@@ -58,6 +62,17 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         internal float3 RotorPivot => P(0,1.9f + _spec.Style * 0.00055f,0.22f);
+
+        /// <summary>Only the draft beast and its traces, in the same frame as <see cref="Build"/> (cart centre at the origin).</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#交通工具併入 — the part kits leave the beast to P3-17. Pre: spec.Drafted.
+        /// Post: a mesh the caller owns. Side effects: allocates a Mesh.
+        /// </remarks>
+        internal Mesh BuildDraftBeast()
+        {
+            DraftBeast(_spec.Form == FieldForm.Sled ? 0.28f : 0.55f);
+            return Finish();
+        }
 
         internal Mesh BuildMovingPart(int side = 0)
         {
@@ -363,12 +378,17 @@ namespace Cosmimera.Bootstrap.Demo
             if (f == FieldForm.Wagon || f == FieldForm.Sled) DraftBeast(deck);
         }
 
-        internal enum DraftKind { Ox, Horse, Reindeer, Lizard }
+        // Buffalo (海洋), camel (疾風), zebu (日耀) and a plated mechanical horse (鋼鐵) are the newer planets' own beasts.
+        internal enum DraftKind { Ox, Horse, Reindeer, Lizard, Buffalo, Camel, Zebu, MechHorse }
 
         internal static DraftKind DraftFor(FieldSpecimen spec) => spec.Region switch
         {
             ArchRegion.Ice => DraftKind.Reindeer,
             ArchRegion.Lava => DraftKind.Lizard,
+            ArchRegion.Ocean => DraftKind.Buffalo,
+            ArchRegion.Gale => DraftKind.Camel,
+            ArchRegion.Radiant => DraftKind.Zebu,
+            ArchRegion.Metropolis => DraftKind.MechHorse,
             _ => spec.Style < 500 ? DraftKind.Ox : DraftKind.Horse,
         };
 
@@ -382,13 +402,18 @@ namespace Cosmimera.Bootstrap.Demo
                 DraftKind.Reindeer => new Color(0.46f,0.36f,0.27f),
                 DraftKind.Lizard => new Color(0.42f,0.16f,0.11f),
                 DraftKind.Horse => new Color(0.52f,0.29f,0.15f),
+                DraftKind.Buffalo => new Color(0.22f,0.22f,0.24f),
+                DraftKind.Camel => new Color(0.72f,0.56f,0.36f),
+                DraftKind.Zebu => new Color(0.86f,0.84f,0.78f),
+                DraftKind.MechHorse => new Color(0.55f,0.58f,0.62f),
                 _ => new Color(0.36f,0.24f,0.17f),
             };
             coat = Color.Lerp(coat, new Color(0.78f,0.72f,0.62f), _spec.Age * 0.00035f);
             Color hoof = Color.Lerp(coat, Ink, 0.6f);
             bool lizard = kind == DraftKind.Lizard;
+            bool horse = kind == DraftKind.Horse || kind == DraftKind.MechHorse;
             float build = 0.9f + _spec.Style * 0.0002f;
-            float legY = lizard ? 0.32f : kind == DraftKind.Horse ? 0.78f : 0.66f;
+            float legY = lizard ? 0.32f : kind == DraftKind.Camel ? 0.95f : horse ? 0.78f : kind == DraftKind.Zebu ? 0.7f : 0.66f;
             float3 torso = P(0, legY + (lizard ? 0.05f : 0.22f), 2.45f);
             float3 bodyR = lizard ? P(0.34f,0.2f,0.78f) * build : P(0.36f,0.36f,0.72f) * build;
             Oval(torso, bodyR, coat);
@@ -399,12 +424,18 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float3 hip = torso + P(s * bodyR.x * 0.62f, -bodyR.y * 0.4f, end * bodyR.z * 0.6f);
                     float3 foot = lizard ? hip + P(s * 0.28f,-legY + 0.04f,0) : P(hip.x,0.06f,hip.z);
-                    Spar(hip, foot, lizard ? 0.075f : 0.085f, 0.055f, coat);
-                    Oval(foot, P(0.07f,0.05f,0.08f), hoof);
+                    Spar(hip, foot, lizard ? 0.075f : kind == DraftKind.Camel ? 0.07f : 0.085f, 0.055f, coat);
+                    Oval(foot, kind == DraftKind.Camel ? P(0.1f,0.04f,0.11f) : P(0.07f,0.05f,0.08f), hoof);
+                    // The mechanical horse's joints are dark drums, so the legs read as linkage, not a grey horse.
+                    if (kind == DraftKind.MechHorse)
+                    {
+                        Oval(hip, P(0.1f,0.1f,0.1f), _frame);
+                        Oval(math.lerp(hip, foot, 0.5f), P(0.075f,0.075f,0.075f), _frame);
+                    }
                 }
             }
             float3 neck = torso + P(0, lizard ? 0.02f : bodyR.y * 0.6f, bodyR.z * 0.85f);
-            float3 head = neck + (lizard ? P(0,0.02f,0.32f) : kind == DraftKind.Horse ? P(0,0.42f,0.3f) : P(0,0.12f,0.34f));
+            float3 head = neck + (lizard ? P(0,0.02f,0.32f) : kind == DraftKind.Camel ? P(0,0.55f,0.42f) : horse ? P(0,0.42f,0.3f) : P(0,0.12f,0.34f));
             Spar(neck, head, lizard ? 0.17f : 0.2f, 0.13f, coat);
             Oval(head + P(0,0,0.1f), lizard ? P(0.15f,0.1f,0.24f) : P(0.15f,0.16f,0.26f), coat);
             for (int s = -1; s <= 1; s += 2)
@@ -418,12 +449,31 @@ namespace Cosmimera.Bootstrap.Demo
                     Spar(head + P(s * 0.08f,0.14f,0f), beam, 0.035f, 0.022f, _pale);
                     Spar(math.lerp(head, beam, 0.6f) + P(0,0.1f,0), beam + P(s * 0.05f,0.12f,0.2f), 0.02f, 0.01f, _pale);
                 }
-                if (kind == DraftKind.Horse)
+                if (horse)
                     Spar(head + P(s * 0.06f,0.14f,-0.08f), head + P(s * 0.07f,0.3f,-0.1f), 0.035f, 0.01f, coat);
+                if (kind == DraftKind.Buffalo)
+                {
+                    // Crescent horns swept out and back, the water buffalo's silhouette.
+                    float3 bend = head + P(s * 0.42f,0.12f,-0.1f);
+                    Spar(head + P(s * 0.1f,0.1f,0f), bend, 0.06f, 0.04f, _pale);
+                    Spar(bend, bend + P(-s * 0.06f,0.12f,-0.24f), 0.04f, 0.012f, _pale);
+                }
+                if (kind == DraftKind.Zebu)
+                    Spar(head + P(s * 0.08f,0.12f,-0.02f), head + P(s * 0.16f,0.34f,-0.06f), 0.04f, 0.015f, _pale);
             }
+            if (kind == DraftKind.Camel)
+                Oval(torso + P(0,bodyR.y * 0.95f,0.05f), P(0.22f,0.26f,0.3f), coat);
+            if (kind == DraftKind.Zebu)
+            {
+                // Shoulder hump and a dewlap hanging under the neck.
+                Oval(torso + P(0,bodyR.y * 0.85f,bodyR.z * 0.5f), P(0.17f,0.18f,0.17f), coat);
+                Oval(neck + P(0,-0.16f,0.08f), P(0.06f,0.14f,0.16f), Color.Lerp(coat, Ink, 0.08f));
+            }
+            if (kind == DraftKind.MechHorse)
+                Oval(head + P(0,0.02f,0.18f), P(0.16f,0.06f,0.12f), _frame);
             float3 tailRoot = torso - P(0, lizard ? 0f : -bodyR.y * 0.2f, bodyR.z * 0.95f);
             Spar(tailRoot, tailRoot + (lizard ? P(0,-0.12f,-0.85f) : P(0,-0.45f,-0.12f)),
-                lizard ? 0.13f : 0.045f, 0.015f, kind == DraftKind.Horse ? Color.Lerp(coat, Ink, 0.45f) : coat);
+                lizard ? 0.13f : 0.045f, 0.015f, horse ? Color.Lerp(coat, Ink, 0.45f) : coat);
             Oval(torso + P(0,bodyR.y * 0.75f,-0.1f), P(0.22f,0.06f,0.18f), _accent);
         }
 

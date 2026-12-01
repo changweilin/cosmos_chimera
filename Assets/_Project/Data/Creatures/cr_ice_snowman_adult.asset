@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 2
   sizeClass: 1
   aiStyle: 3
+  bodyPlan: 16
   niches:
   - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
     weight: 3
@@ -40,14 +41,14 @@ MonoBehaviour:
   - element: 8
     value: 40
   stats:
-    hp: 141
-    speed: 53
-    yinAtk: 140
-    yangAtk: 41
-    yinDef: 117
-    yangDef: 94
-  signatureMove: {fileID: 11400000, guid: 0024125075b9aec4faac8cbdbf38f8e5, type: 2}
-  trait: {fileID: 11400000, guid: 95cc5be1bdd9dfd46b9a09ffe55cf438, type: 2}
+    hp: 126
+    speed: 48
+    yinAtk: 126
+    yangAtk: 37
+    yinDef: 105
+    yangDef: 84
+  signatureMove: {fileID: 11400000, guid: 90bde4d10db7ffb40b30649130b1fea8, type: 2}
+  trait: {fileID: 11400000, guid: c28d45c7a205da24392dcdb796cbdd3a, type: 2}
   fieldUtility: 6
   conceptJson: "{\"name_zh\":\"\u51DC\u98A8\u51B0\u93A7\u885B\",\"name_en\":null,\"stage_look\":\"*
     \u65CB\u8F49\u66B4\u98A8\u96EA\u9310\u5E95\u76E4 (Snow_Base)\uFF1A\u4E0B\u534A\u8EAB\u5FB9\u5E95\u544A\u5225\u7403\u5F62\u96EA\u5718\uFF0C\u91CD\u5851\u70BA\u4E00\u679A\u5012\u7ACB\u7684\u516B\u7A1C\u65CB\u8F49\u66B4\u98A8\u96EA\u9310\u3002\u96EA\u9310\u5C16\u7AEF\u8207\u5730\u8868\u4FDD\u6301\u6975\u5C0F\u6469\u64E6\u9762\uFF0C\u53EF\u5316\u70BA\u9AD8\u901F\u81EA\u8F49\u7684\u51B0\u971C\u947D\u982D\u7834\u98A8\u63A8\u9032\u3002\\n*

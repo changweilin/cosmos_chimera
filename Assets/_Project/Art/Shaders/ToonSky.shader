@@ -23,6 +23,73 @@ Shader "Cosmimera/ToonSky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CosmiAtmosphere.hlsl"
 
+            float4 _CosmiSunDir;   // xyz = toward the sun (unit); zero outside a run → fall back to the main light
+            float4 _CosmiSunDisc;  // rgb = sun disc tint × daylight, a = daylight
+            float4 _CosmiMoon;     // xyz = toward the moon (unit), w = angular radius (rad; 0 = no moon)
+            float _CosmiMoonLook;  // SkyBody: 1 = cradle star, 2 = mother planet, 3 + tint = rocky moon (Q-A39)
+            float4 _CosmiMoonB;    // a second rocky moon, same layout (w = 0: none)
+            float _CosmiMoonLookB;
+
+            // Q-V17: the cradle star (forest, river valleys, plateaus) or the mother planet (seas, continents, clouds,
+            // ice caps, an air rim), phase-lit by the real sun with a toon terminator. The surface frame is fixed to the
+            // line of sight: the cradle star is tidally locked, so the same face always looks back.
+            half3 MoonDisc(float3 dir, half3 col, float3 sun, float4 moon, float look)
+            {
+                float r = moon.w;
+                if (r <= 0.0) return col;
+                float3 m = moon.xyz;
+                float c = dot(dir, m);
+                if (c < cos(r * 1.02)) return col;
+                float3 t = (dir - m * c) / sin(r);
+                float rho2 = dot(t, t);
+                if (rho2 >= 1.0) return col;
+                float3 n = normalize(t - m * sqrt(1.0 - rho2));
+                float3 east = cross(float3(0, 1, 0), m);
+                east = dot(east, east) < 1e-4 ? float3(1, 0, 0) : normalize(east);
+                float3 north = cross(m, east);
+                float3 q = float3(dot(n, east), dot(n, north), dot(n, m));
+                float lit = dot(n, sun);
+                half3 albedo;
+                bool mother = look > 1.5 && look < 2.5;
+                if (look > 2.5)
+                {
+                    // Q-A39: grey-brown regolith, dark maria and craters (a dark floor inside a lighter rim). The tint
+                    // also offsets the pattern so two moons in one sky never look alike.
+                    float tint = frac(look);
+                    float3 o = float3(tint * 37.0, tint * 11.0, tint * 23.0);
+                    albedo = lerp(half3(0.55, 0.54, 0.52), half3(0.58, 0.47, 0.36), tint);
+                    float mare = CosmiNoise(q * 3.2 + o) + 0.5 * CosmiNoise(q * 6.5 + o);
+                    albedo *= mare < 0.62 ? 0.72 : 1.0;
+                    float pit = CosmiNoise(q * 13.0 + o.zxy);
+                    albedo *= pit > 0.8 ? 0.68 : pit > 0.72 ? 1.18 : 1.0;
+                }
+                else if (look < 1.5)
+                {
+                    float h = CosmiNoise(q * 4.5 + 7.0) + 0.5 * CosmiNoise(q * 10.0 + 3.0);
+                    albedo = h < 0.62 ? half3(0.32, 0.50, 0.74) : h > 1.02 ? half3(0.72, 0.64, 0.46) : half3(0.30, 0.52, 0.30);
+                }
+                else
+                {
+                    float h = CosmiNoise(q * 3.0 + 11.0) + 0.5 * CosmiNoise(q * 7.0 + 5.0);
+                    albedo = h < 0.80 ? half3(0.16, 0.34, 0.70) : h > 1.05 ? half3(0.58, 0.50, 0.34) : half3(0.32, 0.55, 0.30);
+                    if (abs(q.y) > 0.86) albedo = half3(0.92, 0.95, 1.0);
+                    float cloud = CosmiNoise(float3(q.x * 5.0, q.y * 11.0, q.z * 5.0) + 21.0);
+                    albedo = cloud > 0.74 ? half3(0.95, 0.96, 1.0) : albedo;
+                }
+
+                // Three toon steps: sunlit, a narrow terminator band, and the night side faintly lit by planetshine.
+                half shade = lit > 0.1 ? 1.0 : lit > -0.02 ? 0.55 : 0.1;
+                half3 surf = albedo * shade * 1.15;
+                if (mother)
+                {
+                    surf += half3(0.45, 0.65, 1.0) * (pow(rho2, 3.0) * 0.55 * saturate(lit + 0.35));
+                }
+
+                // By day the sky's own light washes the disc out, as the daytime Moon looks.
+                half a = lerp(1.0, 0.6, _CosmiSunDisc.a) * (1.0 - smoothstep(0.94, 1.0, rho2) * 0.6);
+                return lerp(col, surf, a);
+            }
+
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
 
@@ -40,16 +107,21 @@ Shader "Cosmimera/ToonSky"
             {
                 float3 dir = normalize(i.dir);
                 float3 up = CosmiUp(_WorldSpaceCameraPos);
-                float3 sun = GetMainLight().direction;
+                // The main light is the moon at night (AtmosphereDriver.SetSkyBody); the disc and the phase follow the sun.
+                float3 key = GetMainLight().direction;
+                float3 sun = dot(_CosmiSunDir.xyz, _CosmiSunDir.xyz) > 0.5 ? _CosmiSunDir.xyz : key;
                 float e = dot(dir, up); // sin(elevation of this pixel)
 
-                half3 horizon = CosmiFogColor(dir, _CosmiSkyHorizon.rgb, sun);
+                half3 horizon = CosmiFogColor(dir, _CosmiSkyHorizon.rgb, key);
                 // Most of the gradient sits in the first ~25° above the horizon, as in a real (and a painted) sky.
                 half3 col = lerp(horizon, _CosmiSkyZenith.rgb, pow(saturate(e), 0.5));
 
                 float toSun = saturate(dot(dir, sun));
-                col += _CosmiSunColor.rgb * (pow(toSun, 28.0) * 0.22 + pow(toSun, 220.0) * 0.5);
-                col = lerp(col, _CosmiSunColor.rgb * 1.6 + 0.25, smoothstep(0.99955, 0.9997, toSun));
+                col += _CosmiSunDisc.rgb * (pow(toSun, 28.0) * 0.22 + pow(toSun, 220.0) * 0.5);
+                col = lerp(col, _CosmiSunDisc.rgb * 1.6 + 0.25, smoothstep(0.99955, 0.9997, toSun));
+                // B first: the key moon (A) is drawn over it where two discs overlap.
+                col = MoonDisc(dir, col, sun, _CosmiMoonB, _CosmiMoonLookB);
+                col = MoonDisc(dir, col, sun, _CosmiMoon, _CosmiMoonLook);
 
                 if (e > 0.0 && _CosmiPlanet.w > 0.0)
                 {
@@ -62,7 +134,7 @@ Shader "Cosmimera/ToonSky"
                     if (d > 0.001)
                     {
                         // Two flat tones: sunlit tops where the field thins toward the sun, shaded bases elsewhere.
-                        float lit = smoothstep(0.0, 0.5, d - CosmiCloudDensity(normalize(hitUp + sun * 0.025)) + 0.12);
+                        float lit = smoothstep(0.0, 0.5, d - CosmiCloudDensity(normalize(hitUp + key * 0.025)) + 0.12);
                         half3 cloud = lerp(_CosmiSkyHorizon.rgb * 0.7 + _CosmiSkyZenith.rgb * 0.22,
                             _CosmiSunColor.rgb * 0.9 + _CosmiSkyHorizon.rgb * 0.4, lit);
                         col = lerp(col, cloud, d * smoothstep(0.015, 0.12, e) * 0.95);

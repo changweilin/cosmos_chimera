@@ -42,12 +42,13 @@ namespace Cosmimera.Combat.Tests
             _created.Clear();
         }
 
-        private MoveDef Move(string id, int power, int cooldownMs, int windupMs, int rangeMm = 4000)
+        private MoveDef Move(string id, int power, int cooldownMs, int windupMs, int rangeMm = 4000,
+            MoveShape shape = MoveShape.Front)
         {
             var m = ScriptableObject.CreateInstance<MoveDef>();
             _created.Add(m);
             m.SetId(id);
-            m.Set(Element.Fire, MoveKind.Damage, power, null, 0, 0, cooldownMs, 100, RangeClass.Melee, MoveShape.Front, rangeMm,
+            m.Set(Element.Fire, MoveKind.Damage, power, null, 0, 0, cooldownMs, 100, RangeClass.Melee, shape, rangeMm,
                 MoveMovement.None, BurstOrigin.Caster);
             m.SetWindup(windupMs);
             return m;
@@ -67,7 +68,7 @@ namespace Cosmimera.Combat.Tests
         // The defender's own move cannot reach (0.1 m), so it never draws from the combat stream and two runs that differ
         // only in blocking consume the same rolls.
         private Encounter Arena(int wildPower, int wildCooldownMs, int wildWindupMs, out EncounterUnit mine,
-            out EncounterUnit wild, ulong seed = 7, int blockReductionMod = 0)
+            out EncounterUnit wild, ulong seed = 7, int blockReductionMod = 0, MoveShape wildShape = MoveShape.Front)
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), seed);
             mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 1, 600000, 0, 100), 1), null, AtMeters(0f), 30);
@@ -77,7 +78,7 @@ namespace Cosmimera.Combat.Tests
                     { new EffectSpec(EffectType.BlockReductionMod, false, default, blockReductionMod, 0, 1) });
             }
 
-            wild = e.AddWildT(Creature("w", Move("bite", wildPower, wildCooldownMs, wildWindupMs)), null,
+            wild = e.AddWildT(Creature("w", Move("bite", wildPower, wildCooldownMs, wildWindupMs, 4000, wildShape)), null,
                 AtMeters(1.5f), 30);
             e.Field(mine.Id, AtMeters(0f), false, 0);
             return e;
@@ -294,9 +295,10 @@ namespace Cosmimera.Combat.Tests
         }
 
         private Encounter ReleaseBeforeHit(int releaseBeforeHitMs, out bool perfect, out bool blocked, out EncounterUnit mine,
-            out EncounterUnit wild, int blockReductionMod = 0)
+            out EncounterUnit wild, int blockReductionMod = 0, ShieldTrait? shield = null, MoveShape wildShape = MoveShape.Front)
         {
-            Encounter e = Arena(40, 2000, 300, out mine, out wild, 7, blockReductionMod);
+            Encounter e = Arena(40, 2000, 300, out mine, out wild, 7, blockReductionMod, wildShape);
+            if (shield.HasValue) mine.Combatant.SetWeapons(ShieldOnly(shield.Value));
             e.SetBlockHeld(mine.Id, true, 0);
             long hitAt = -1;
             for (long t = Dt; t <= 8000; t += Dt)
@@ -561,11 +563,281 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => new BlockTuning(350, 0, 2000, 250, 1500, 150, 500, 25, 750));
             Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 0, 150, 500, 25, 750));
             Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, -1, 750));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 0));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 1001));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, -1));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, 10, 1001));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, 10, 100, 0));
+            Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, 10, 100, 181));
+            Assert.Throws<ContractException>(() =>
+                new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, 10, 100, 60, 751));
+            Assert.Throws<ContractException>(() =>
+                new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, 10, 100, 60, -1, 349));
+            Assert.Throws<ContractException>(() =>
+                new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750, 500, 10, 100, 60, -1, -1, 0));
+            Assert.Throws<ContractException>(() =>
+                new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750).ShieldPermilleFor((ShieldTrait)9));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 400, 800, 401, 1500));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 601, 800, 150, 1500));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 400, 599, 150, 1500));
             Assert.Throws<ContractException>(() => new CreatureRollTuning(600, 400, 800, 150, 10001));
             Assert.Throws<ContractException>(() => new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750).CapacityHp(0));
+        }
+
+        [Test]
+        public void Direct_control_sword_and_shield_guard_attack_keeps_windup_and_deals_half_damage()
+        {
+            int RunDirect(in WeaponLoadout loadout, bool holdBlock, out bool castAccepted, out bool stayedBlocking)
+            {
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 19);
+                EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("slash", 80, 2000, 200, 4000), 30),
+                    null, AtMeters(0f), 30);
+                EncounterUnit wild = e.AddWildT(Creature("w", Move("nap", 1, 600000, 0, 100)), null, AtMeters(1.5f), 30);
+                e.Field(mine.Id, AtMeters(0f), false, 0);
+                mine.Combatant.SetWeapons(loadout);
+                e.SetDirectControl(true);
+                e.SetBlockHeld(mine.Id, holdBlock, Dt);
+                e.Tick(Dt, Dt, Feet, Free, mine.Id);
+                castAccepted = e.TryDirectCast(mine.Id, 0, wild.Id, Dt);
+                int before = wild.Combatant.Hp;
+                for (long t = Dt * 2; t <= Dt * 8; t += Dt)
+                {
+                    e.Tick(t, Dt, Feet, Free, mine.Id);
+                }
+
+                stayedBlocking = mine.IsBlocking;
+                return before - wild.Combatant.Hp;
+            }
+
+            var sword = new WeaponProfile(Element.Fire, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Sword1H);
+            var fist = new WeaponProfile(Element.Fire, 0, 780, 1260, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.UnarmedFist);
+
+            var swordShield = new WeaponLoadout(1, sword, default, 0, 0, true);
+            int fullDamage = RunDirect(swordShield, holdBlock: false, out bool normalOk, out _);
+            Assert.That(normalOk, Is.True);
+            Assert.That(fullDamage, Is.GreaterThan(5));
+
+            int guardDamage = RunDirect(swordShield, holdBlock: true, out bool guardOk, out bool stillBlocking);
+            Assert.That(guardOk, Is.True);
+            Assert.That(stillBlocking, Is.True);
+            int expectedHalf = (fullDamage * _balance.Block.GuardAttackDamagePermille + 500) / 1000;
+            Assert.That(guardDamage, Is.InRange(expectedHalf - 1, expectedHalf + 1));
+
+            RunDirect(new WeaponLoadout(1, fist, default, 0, 0, true), holdBlock: true, out bool fistOk, out _);
+            Assert.That(fistOk, Is.False);
+            RunDirect(default, holdBlock: true, out bool unarmedOk, out _);
+            Assert.That(unarmedOk, Is.False);
+        }
+
+        // ---------------------------------------------------------------- special shields (combat.md#格擋, Q-A41)
+
+        private static WeaponLoadout ShieldOnly(ShieldTrait trait) =>
+            new WeaponLoadout(0, default, default, 0, 0, true, false, trait);
+
+        private static readonly float3 TowardWild = new float3(1f, 0f, 0f);
+
+        // Direct control fixes the main's facing (toward the wild at +x, or away) and holds block until the first hit.
+        private Encounter DirectHeldBlockHit(ShieldTrait trait, float3 facing, out EncounterUnit mine, out EncounterUnit wild)
+        {
+            Encounter e = Arena(40, 1000, 0, out mine, out wild);
+            mine.Combatant.SetWeapons(ShieldOnly(trait));
+            e.SetDirectControl(true);
+            e.SetBlockHeld(mine.Id, true, 0);
+            for (long t = Dt; t <= 5000; t += Dt)
+            {
+                e.SetDirectInput(float3.zero, facing, wild.Id);
+                e.Tick(t, Dt, Feet, Free, mine.Id);
+                if (Has(e, EncounterEventKind.Hit, wild.Id, mine.Id)) return e;
+            }
+
+            Assert.Fail("wild never hit");
+            return e;
+        }
+
+        [Test]
+        public void A_spiked_shield_returns_damage_on_every_blocked_hit()
+        {
+            Encounter plain = DirectHeldBlockHit(ShieldTrait.None, TowardWild, out EncounterUnit m0, out EncounterUnit w0);
+            Assert.That(Has(plain, EncounterEventKind.Reflected, m0.Id, w0.Id), Is.False, "an ordinary held block returns nothing");
+            Encounter spiked = DirectHeldBlockHit(ShieldTrait.Thorns, TowardWild, out EncounterUnit m1, out EncounterUnit w1);
+            int thorns = Amount(spiked, EncounterEventKind.Reflected, m1.Id, w1.Id);
+            Assert.That(thorns, Is.GreaterThan(0));
+            Assert.That(w1.Combatant.MaxHp - w1.Combatant.Hp, Is.EqualTo(thorns));
+            Assert.That(Amount(spiked, EncounterEventKind.Hit, w1.Id, m1.Id),
+                Is.GreaterThanOrEqualTo(Amount(plain, EncounterEventKind.Hit, w0.Id, m0.Id)),
+                "a spiked shield never blocks more than an ordinary one");
+        }
+
+        [Test]
+        public void A_spiked_shield_adds_thorns_to_the_perfect_block_reflect()
+        {
+            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+                out EncounterUnit w0, 0, ShieldTrait.None);
+            Encounter spiked = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _, out EncounterUnit m1,
+                out EncounterUnit w1, 0, ShieldTrait.Thorns);
+            Assert.That(perfect, Is.True);
+            Assert.That(Amount(spiked, EncounterEventKind.Reflected, m1.Id, w1.Id),
+                Is.GreaterThan(Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id)));
+        }
+
+        [Test]
+        public void A_mirror_shield_returns_a_perfectly_blocked_projectile_in_full()
+        {
+            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+                out EncounterUnit w0, 0, ShieldTrait.None, MoveShape.Line);
+            Encounter mirror = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _, out EncounterUnit m1,
+                out EncounterUnit w1, 0, ShieldTrait.Mirror, MoveShape.Line);
+            Assert.That(perfect, Is.True);
+            int baseReflect = Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id);
+            int mirrored = Amount(mirror, EncounterEventKind.Reflected, m1.Id, w1.Id);
+            Assert.That(baseReflect, Is.GreaterThan(0));
+            int ratio = _balance.Block.MirrorReflectPercent / _balance.Block.ReflectPercent;
+            Assert.That(mirrored, Is.InRange(baseReflect * ratio - ratio, baseReflect * ratio + ratio));
+        }
+
+        [Test]
+        public void A_mirror_shield_reflects_a_melee_blow_like_any_shield()
+        {
+            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+                out EncounterUnit w0, 0, ShieldTrait.None);
+            Encounter mirror = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m1,
+                out EncounterUnit w1, 0, ShieldTrait.Mirror);
+            Assert.That(Amount(mirror, EncounterEventKind.Reflected, m1.Id, w1.Id),
+                Is.EqualTo(Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id)));
+        }
+
+        [Test]
+        public void A_planted_pavise_stops_frontal_hits_but_not_hits_from_behind()
+        {
+            Encounter front = DirectHeldBlockHit(ShieldTrait.Planted, TowardWild, out EncounterUnit m0, out EncounterUnit w0);
+            Assert.That(Has(front, EncounterEventKind.Blocked, w0.Id, m0.Id), Is.True);
+            Assert.That(Amount(front, EncounterEventKind.Hit, w0.Id, m0.Id), Is.Zero);
+            Assert.That(m0.StanceGaugeMilli, Is.GreaterThan(0L), "the stance gauge still fills, so a pavise can break");
+
+            Encounter plain = DirectHeldBlockHit(ShieldTrait.None, -TowardWild, out EncounterUnit m1, out EncounterUnit w1);
+            Encounter back = DirectHeldBlockHit(ShieldTrait.Planted, -TowardWild, out EncounterUnit m2, out EncounterUnit w2);
+            int shieldDamage = Amount(plain, EncounterEventKind.Hit, w1.Id, m1.Id);
+            Assert.That(shieldDamage, Is.GreaterThan(0));
+            Assert.That(Amount(back, EncounterEventKind.Hit, w2.Id, m2.Id), Is.GreaterThanOrEqualTo(shieldDamage),
+                "outside its front a pavise blocks no more than an ordinary shield");
+        }
+
+        [Test]
+        public void A_planted_pavise_roots_its_holder_while_blocking()
+        {
+            float3 Moved(ShieldTrait trait)
+            {
+                Encounter e = Arena(1, 600000, 0, out EncounterUnit mine, out EncounterUnit wild);
+                mine.Combatant.SetWeapons(ShieldOnly(trait));
+                e.SetDirectControl(true);
+                e.SetBlockHeld(mine.Id, true, 0);
+                float3 start = mine.Position;
+                for (long t = Dt; t <= 1000; t += Dt)
+                {
+                    e.SetDirectInput(-TowardWild, -TowardWild, wild.Id);
+                    e.Tick(t, Dt, Feet, Free, mine.Id);
+                }
+
+                Assert.That(mine.IsBlocking, Is.True);
+                return mine.Position - start;
+            }
+
+            Assert.That(math.length(Moved(ShieldTrait.None)), Is.GreaterThan(0.01f), "an ordinary shield walks at half speed");
+            Assert.That(math.length(Moved(ShieldTrait.Planted)), Is.LessThan(1e-4f));
+        }
+
+        [TestCase(ShieldTrait.None)]
+        [TestCase(ShieldTrait.Thorns)]
+        [TestCase(ShieldTrait.Mirror)]
+        [TestCase(ShieldTrait.Planted)]
+        public void A_special_shield_blocks_no_more_than_an_ordinary_one(ShieldTrait trait)
+        {
+            BlockTuning b = _balance.Block;
+            Assert.That(b.ShieldPermilleFor(trait), Is.InRange(b.BasePermille, b.ShieldPermille));
+            var unset = new BlockTuning(350, 400, 2000, 250, 1500, 150, 500, 25, 750);
+            Assert.That(unset.ShieldPermilleFor(trait), Is.EqualTo(750), "an unset special value falls back to shield_permille");
+        }
+
+        [Test]
+        public void Shipped_special_shields_pay_for_their_mechanic_with_a_lower_block()
+        {
+            BlockTuning b = _balance.Block;
+            Assert.That(b.ShieldPermilleFor(ShieldTrait.Thorns), Is.LessThan(b.ShieldPermille));
+            Assert.That(b.ShieldPermilleFor(ShieldTrait.Mirror), Is.LessThan(b.ShieldPermille));
+            Assert.That(b.ShieldPermilleFor(ShieldTrait.Planted), Is.LessThan(b.ShieldPermille));
+        }
+
+        [Test]
+        public void A_shield_trait_requires_a_shield()
+        {
+            Assert.Throws<ContractException>(() => new WeaponLoadout(0, default, default, 0, 0, false, false, ShieldTrait.Thorns));
+            Assert.Throws<ContractException>(() => new WeaponLoadout(0, default, default, 0, 0, true, false, (ShieldTrait)9));
+            Assert.That(new WeaponLoadout(0, default, default, 0, 0, true).ShieldTrait, Is.EqualTo(ShieldTrait.None));
+        }
+
+        [Test]
+        public void Sundered_unit_takes_laceration_damage_per_2m_moved_and_faints_without_casting()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 11);
+            EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 10, 1000, 0, 100), agi: 60),
+                null, AtMeters(0f), 30);
+            EncounterUnit wild = e.AddWildT(Creature("w", Move("bite", 1, 600000, 0, 100), agi: 1),
+                null, AtMeters(12f), 30);
+            e.Field(mine.Id, AtMeters(0f), false, 0);
+
+            mine.Combatant.Ailments.ApplyBuildup(Ailment.Sunder, 100, 100, 0, false, false,
+                1000, 1000, 100, 100, LevelCurve.PpmOne, mine.Combatant.MaxHp, 0);
+            int hpBefore = mine.Combatant.Hp;
+            bool sawHit = false;
+
+            e.SetDirectControl(true);
+            for (long t = Dt; t <= 1000; t += Dt)
+            {
+                e.SetDirectInput(TowardWild, TowardWild, wild.Id);
+                e.Tick(t, Dt, Feet, Free, mine.Id);
+                foreach (EncounterEvent ev in e.Events)
+                {
+                    if (ev.Kind == EncounterEventKind.Hit && ev.TargetId == mine.Id && ev.Amount > 0)
+                    {
+                        sawHit = true;
+                    }
+                }
+            }
+
+            Assert.That(sawHit, Is.True, "moving >= 2 m while Sundered must deal laceration damage");
+            Assert.That(mine.Combatant.Hp, Is.LessThan(hpBefore));
+
+            // Reduce HP to 1 and verify moving past 2 m faints cleanly without resolving windup.
+            mine.Combatant.ApplyDirectDamage(mine.Combatant.Hp - 1, 1050);
+            bool sawFaint = false;
+            bool sawCastOrHitByMine = false;
+            for (long t = 1050 + Dt; t <= 2000; t += Dt)
+            {
+                if (mine.IsActive)
+                {
+                    e.SetDirectInput(TowardWild, TowardWild, wild.Id);
+                }
+
+                e.Tick(t, Dt, Feet, Free, mine.Id);
+                foreach (EncounterEvent ev in e.Events)
+                {
+                    if (ev.Kind == EncounterEventKind.Faint && ev.TargetId == mine.Id)
+                    {
+                        sawFaint = true;
+                    }
+
+                    if (ev.Kind == EncounterEventKind.Cast && ev.SourceId == mine.Id)
+                    {
+                        sawCastOrHitByMine = true;
+                    }
+                }
+            }
+
+            Assert.That(sawFaint, Is.True, "Sunder move damage should faint a 1 HP unit");
+            Assert.That(mine.IsActive, Is.False);
+            Assert.That(sawCastOrHitByMine, Is.False);
         }
     }
 }

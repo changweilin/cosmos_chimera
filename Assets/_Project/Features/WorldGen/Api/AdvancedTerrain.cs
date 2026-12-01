@@ -214,6 +214,13 @@ namespace Cosmimera.WorldGen
             return size == PlanetSize.Moon ? CreatureStage.Adolescent : CreatureStage.Adult;
         }
 
+        /// <summary>Whether <paramref name="spec"/>'s surface dungeon is a crater rim instead of a maze.</summary>
+        /// <remarks>
+        /// REQ: planet-world.md#進階地形地城 (Q-W53) — the volcano builds no maze: a C-shaped rim with one opening rings
+        /// its wonder. Pre: none. Post: true iff spec is the volcano. Side effects: none.
+        /// </remarks>
+        public static bool IsCrater(in AdvancedTerrainSpec spec) => spec.Id == "volcano";
+
         /// <summary>How open the room grid of <paramref name="spec"/>'s dungeon is (planet-world.md#進階地形地城, values provisional).</summary>
         /// <remarks>
         /// Pre: spec is one of All. Post: the six indoor terrains share the original 28 m / 3 m / 0–100 / closed style;

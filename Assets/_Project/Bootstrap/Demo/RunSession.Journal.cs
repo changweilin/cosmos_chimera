@@ -7,6 +7,8 @@ using Cosmimera.Creatures;
 using Cosmimera.Crafting;
 using Cosmimera.Food;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
+using Cosmimera.Player;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
@@ -101,12 +103,10 @@ namespace Cosmimera.Bootstrap.Demo
                     else overload = true;
                 }
             }
-            EncounterUnit unit = _encounter.AddEquippedCreature(mainDef, moves, traits, _plan.LandingDirection,
+            EncounterUnit unit = _encounter.AddEquippedCreature(mainDef, moves, traits, StartAnchorDirection(),
                 _progression.LevelOf(_partyExp[slot]), mainFieldMove, partnerFieldMoves, mainFieldTrait, partnerFieldTraits);
             _encounter.SetHarvestUtilities(unit.Id, HarvestUtilitiesOf(slot));
-            EquipmentModifiers equipment = EquipmentRules.Collect(_setup.PartyIds[slot],
-                _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog, GripsAtDeparture(_setup.PartyIds[slot]), _balance.Grips);
-            var combinedEffects = new List<EffectSpec>(equipment.CreatureEffects);
+            var combinedEffects = new List<EffectSpec>();
             var cubeFloors = new List<Element>();
             if (_setup.Partners != null)
             {
@@ -122,27 +122,13 @@ namespace Cosmimera.Bootstrap.Demo
                     var resists = new int[10];
                     for (int e = 0; e < 10; e++) resists[e] = cubeDef.GetResist((Element)e);
                     IReadOnlyList<EffectSpec> grant = CraftingExpansionRules.CubePartnerEffects(strongest.Element, resists);
-                    if (combinedEffects.Count + grant.Count > 32) continue;
+                    if (combinedEffects.Count + grant.Count > EffectBook.MaxEquipmentEffects) continue;
                     combinedEffects.AddRange(grant);
                     cubeFloors.Add(strongest.Element);
-                }
-                foreach (int subId in _setup.Partners.SubsOf(_setup.PartyIds[slot]))
-                {
-                    // REQ: crafting.md#穿戴與數值 — only the sub's effect rows reach the main; its weapons stay with it.
-                    EquipmentModifiers subEquipment = EquipmentRules.Collect(subId,
-                        _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog, GripsAtDeparture(subId), _balance.Grips);
-                    foreach (EffectSpec effect in subEquipment.CreatureEffects)
-                    {
-                        if (combinedEffects.Count < 32)
-                        {
-                            combinedEffects.Add(EquipmentRules.ScalePartner(effect));
-                        }
-                    }
                 }
             }
             unit.Combatant.Book.SetEquipmentEffects(combinedEffects);
             foreach (Element floorElement in cubeFloors) unit.Combatant.SetElementMasteryFloor(floorElement, true);
-            unit.Combatant.SetWeapons(equipment.Weapons);
             if (_setup.PartyIds != null && slot < _setup.PartyIds.Count)
             {
                 _unitSaveIds[unit.Id] = _setup.PartyIds[slot];
@@ -150,10 +136,6 @@ namespace Cosmimera.Bootstrap.Demo
             if (overload) _overloadUnlocked.Add(unit.Id);
             return unit;
         }
-
-        // Runs without owned individuals (smoke tests) have no species to look up; they hold no equipment either.
-        private IReadOnlyCollection<GripMode> GripsAtDeparture(int ownedId) =>
-            _setup.Owned == null ? (IReadOnlyCollection<GripMode>)Array.Empty<GripMode>() : _craftCatalog.GripsOf(OwnedAtDeparture(ownedId).SpeciesId);
 
         private OwnedCreature OwnedAtDeparture(int id)
         {
@@ -446,6 +428,12 @@ namespace Cosmimera.Bootstrap.Demo
                 _foodInventory, _vitals, main, _nowMs, out ConsumeOutcome outcome);
             if (reason == ConsumeRefusalReason.None)
             {
+                if (_rig != null && _rig.Character != null &&
+                    _rig.Character.PrepareActionFromCrouch(PostureActionKind.UseItem, _nowMs))
+                {
+                    _characterAnimDriver?.TriggerStandUp();
+                }
+                _characterAnimDriver?.TriggerUseItem();
                 NotifyBeginnerHealUsed();
             }
             ConsumptionMessage(reason, outcome);
@@ -472,6 +460,12 @@ namespace Cosmimera.Bootstrap.Demo
                 if (qualities != null && qualities.Count > 0) qualities.Dequeue();
                 foreach (int id in before)
                     if (!_encounter.Units[id].Combatant.IsFainted) _team.TryClearRetired(id);
+                if (_rig != null && _rig.Character != null &&
+                    _rig.Character.PrepareActionFromCrouch(PostureActionKind.UseItem, _nowMs))
+                {
+                    _characterAnimDriver?.TriggerStandUp();
+                }
+                _characterAnimDriver?.TriggerUseItem();
                 NotifyBeginnerHealUsed();
             }
             ConsumptionMessage(reason, outcome);
@@ -495,8 +489,9 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (float3 tangent in new[] { frame.North, -frame.North, frame.East, -frame.East })
                 nearWater |= _rig.IsSea(math.normalize(direction + tangent * Encounter.InteractRadiusM / _rig.Config.Radius));
             bool foliage = _worldObjects != null && _worldObjects.HasFoliage(direction, Encounter.InteractRadiusM);
-            // Crop fields are not generated yet; settlement proximity alone must not fabricate a crop source.
-            return new GatheringContext(_utilityModifiers, !sea, true, nearWater, foliage, false,
+            // REQ: planet-world.md#作物田 — farmland is an intact crop field within reach, never settlement proximity alone.
+            bool farmland = _worldObjects != null && _worldObjects.NearestCropField(direction, Encounter.InteractRadiusM) >= 0;
+            return new GatheringContext(_utilityModifiers, !sea, true, nearWater, foliage, farmland,
                 _foodBuffs.GetDropRateBonusPercent(_nowMs));
         }
 
@@ -608,6 +603,7 @@ namespace Cosmimera.Bootstrap.Demo
             GatheringContext environment = GatheringEnvironment();
             foreach (FoodAcquisitionMethod method in Enum.GetValues(typeof(FoodAcquisitionMethod)))
             {
+                if (DrawFieldHarvest(ui, method, environment)) continue;
                 GatheringRefusalReason refusal = FoodGatheringRules.CanGather(method, environment);
                 if (refusal == GatheringRefusalReason.MissingSkill && !_showLockedGathering) continue;
                 ui.Label(_copy.Ui("gather." + method) + " · " + _copy.Ui("gather.reason." + refusal));
@@ -994,6 +990,7 @@ namespace Cosmimera.Bootstrap.Demo
             _setup.Owned = new List<OwnedCreature>(save.Owned);
             _playerEquipment = EquipmentRules.Collect(0, _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog,
                 EquipmentRules.PlayerGrips, _balance.Grips);
+            _playerWeaponTypeParam = MainHandWeaponTypeParam(_setup.Equipment);
 
             for (int i = 0; i < _partyUnits.Count; i++)
             {
@@ -1040,7 +1037,8 @@ namespace Cosmimera.Bootstrap.Demo
             _setup.PartyExp = newPartyExp;
             _partyExp = newPartyExp.ToArray();
 
-            var loadout = new PartnerLoadout(newPartyIds);
+            int unlockedSubs = StarSelectRules.UnlockedPartnerSlots(save.TutorialDone, ResolveUnlockedPlanetSize(save));
+            var loadout = new PartnerLoadout(newPartyIds, unlockedSubs);
             if (_setup.Database != null)
             {
                 var graph = new GameDatabaseRelationGraph(_setup.Database);
@@ -1063,6 +1061,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _team = new TeamState(roster, _balance.SwitchCooldownMs);
             _team.SetPool(roster.GetRange(0, math.min(roster.Count, 4)));
+            _encounter.SetPlayerHpPool(_team.Pool);
 
             foreach (CreatureDef creature in _setup.Party)
             {

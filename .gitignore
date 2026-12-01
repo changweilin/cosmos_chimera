@@ -102,13 +102,18 @@ ehthumbs.db
 # D0 demo staging of draft batches (tools/demo-data/merge.py); regenerate, never edit
 /Data/_demo/
 
+# Consolidated character / creature / move / relation catalog (synced via Google Drive, not GitHub)
+/Data/_catalog/
+
 # Unreviewed AI art deliveries (tools/prompt-forge); only promoted assets under Assets/ are committed
 /Art/_incoming/*
 !/Art/_incoming/README.md
 
-# UMA 3 (ADR-0012): installed by tools/install-uma, not versioned
-/Assets/UMA/
-/Assets/UMA.meta
-# NPC UMA races (Q-A14): ~1.6 GB built from _UMA/Npc/Bases by tools/build-npc-races, not versioned
-/Assets/_Project/Art/Characters/_UMA/Npc/Races/
-/Assets/_Project/Art/Characters/_UMA/Npc/Races.meta
+# Forge object-kit FBX (~700 MB) are a local import cache: ObjectKitTableBuilder copies their geometry bit for bit into
+# Resources/ObjectKit/*.bytes (Q-A45), which is what is committed and shipped. Rebuild with forge tools/object-kit/build.py.
+/Assets/_Project/Art/Objects/**/*.fbx
+/Assets/_Project/Art/Objects/**/*.fbx.meta
+
+# Stray test-runner output (CLI runs write to Logs/, which is already ignored)
+/test-results.xml
+/TestResults/

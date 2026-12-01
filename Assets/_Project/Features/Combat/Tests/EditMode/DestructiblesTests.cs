@@ -47,6 +47,8 @@ namespace Cosmimera.Combat.Tests
             new Composition(new[] { Stone, Metal }, new[] { 4, 3 }),
             new Composition(new[] { Stone, Crystal }, new[] { 4, 1 }),
             new Composition(new[] { Stone, Metal, Chip }, new[] { 5, 2, 1 }),
+            new Composition(new[] { Wood, Stone, Metal }, new[] { 2, 2, 1 }),
+            new Composition(new[] { Metal, Stone, Glass, Chip }, new[] { 8, 4, 2, 2 }),
         };
 
         private static EnvMaterials Env(int shadowCap = 500) => new EnvMaterials(100, 250, 150, 5000, 200, 150, 200,
@@ -404,6 +406,84 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => EnvMaterials.FromJson(json.Replace("\"element\": \"light\"", "\"element\": \"shadow\"")));
             Assert.Throws<ContractException>(() => EnvMaterials.FromJson(json.Replace("\"kind\": \"tent\"", "\"kind\": \"igloo\"")));
             Assert.Throws<ContractException>(() => EnvMaterials.FromJson(json.Replace("\"fire\": \"charcoal\"", "\"fire\": \"lava\"")));
+        }
+
+        // REQ: planet-world.md#礦物 (P3-27, Q-W64/Q-W65).
+        private static EnvMaterials MiningEnv(MiningDrops mining) => new EnvMaterials(100, 250, 150, 5000, 200, 150, 200,
+            new VolumeChance(0, 0, 0), new VolumeChance(0, 0, 0), 30, 500, Buildings(), Ground(), Crystal, null, mining);
+
+        private static int Broken(DestructibleTable t, long id, Substance s, Element by)
+        {
+            int i = t.Register(id, Composition.Of(s), 10, float3.zero);
+            Assert.IsTrue(t.ApplyHit(i, by, 100_000, 0, 0).Destroyed);
+            return i;
+        }
+
+        [Test]
+        public void A_mineral_broken_by_a_move_rolls_its_jewel_at_the_mining_chance_not_the_volume_curve()
+        {
+            var t = new DestructibleTable(MiningEnv(new MiningDrops(0, 0, 1000, 0)));
+            var rng = new Pcg32(5, 5);
+            Assert.IsTrue(t.RollDrop(Broken(t, 1, Crystal, Element.Earth), false, ref rng, MiningHit.EarthMetalMove).Gem);
+            Assert.IsFalse(t.RollDrop(Broken(t, 2, Crystal, Element.Wind), false, ref rng, MiningHit.OtherMove).Gem);
+            Assert.IsFalse(t.RollDrop(Broken(t, 3, Crystal, Element.Earth), false, ref rng).Gem, "not a mineral: volume curve (0 here)");
+
+            var other = new DestructibleTable(MiningEnv(new MiningDrops(0, 0, 0, 1000)));
+            Assert.IsTrue(other.RollDrop(Broken(other, 1, Crystal, Element.Wind), false, ref rng, MiningHit.OtherMove).Gem);
+        }
+
+        [Test]
+        public void Mining_keeps_the_drop_stream_draw_count()
+        {
+            var t = new DestructibleTable(MiningEnv(new MiningDrops(0, 0, 500, 500)));
+            int a = Broken(t, 1, Crystal, Element.Earth), b = Broken(t, 2, Crystal, Element.Earth);
+            var plain = new Pcg32(9, 9);
+            var mined = new Pcg32(9, 9);
+            t.RollDrop(a, true, ref plain);
+            t.RollDrop(b, true, ref mined, MiningHit.EarthMetalMove, Element.Wood);
+            Assert.AreEqual(plain.NextUInt(), mined.NextUInt());
+        }
+
+        [Test]
+        public void A_broken_geode_drops_its_gem_element_but_a_burnt_mineral_keeps_the_conversion()
+        {
+            DestructibleTable t = Table();
+            var rng = new Pcg32(2, 2);
+            ObjectDrop geode = t.RollDrop(Broken(t, 1, Crystal, Element.Earth), false, ref rng, MiningHit.EarthMetalMove, Element.Shadow);
+            Assert.AreEqual(Element.Earth, geode.Element, "the tier-1 material still follows the substance");
+            Assert.AreEqual(Element.Shadow, geode.GemElement);
+
+            int coal = t.Register(2, Composition.Of(Charcoal), 1000, float3.zero);
+            t.ApplyHit(coal, Element.Fire, 10, 0, 0);
+            t.Tick(1_000_000, new List<int>());
+            ObjectDrop burnt = t.RollDrop(coal, false, ref rng, MiningHit.OtherMove, Element.Wood);
+            Assert.AreEqual(Element.Fire, burnt.GemElement);
+            Assert.AreEqual(Element.Wind, new ObjectDrop(Element.Wind, false, true, false).GemElement);
+        }
+
+        [Test]
+        public void Interaction_mining_rolls_extra_ore_then_jewel_in_two_draws()
+        {
+            var rng = new Pcg32(4, 4);
+            var copy = new Pcg32(4, 4);
+            new MiningDrops(1000, 1000, 0, 0).RollInteraction(ref rng, out bool ore, out bool jewel);
+            Assert.IsTrue(ore && jewel);
+            new MiningDrops(0, 0, 0, 0).RollInteraction(ref rng, out ore, out jewel);
+            Assert.IsFalse(ore || jewel);
+            for (int i = 0; i < 4; i++) copy.NextUInt(1000);
+            Assert.AreEqual(copy.NextUInt(), rng.NextUInt());
+            Assert.Throws<ContractException>(() => new MiningDrops(1001, 0, 0, 0));
+            Assert.Throws<ContractException>(() => new MiningDrops(0, 0, 0, -1));
+        }
+
+        [Test]
+        public void FromJson_reads_mining_chances_and_requires_the_section()
+        {
+            MiningDrops m = EnvMaterials.FromJson(DraftJson()).Mining;
+            Assert.Greater(m.EarthMetalJewelPermille, m.OtherJewelPermille, "earth/metal moves mine; others barely drop");
+            Assert.GreaterOrEqual(m.InteractionJewelPermille, m.EarthMetalJewelPermille, "mining by hand is the best source");
+            string json = System.Text.RegularExpressions.Regex.Replace(DraftJson(), "\"mining\":\\s*\\{[^}]*\\}", "\"mining_x\": {}");
+            Assert.Throws<ContractException>(() => EnvMaterials.FromJson(json));
         }
 
         [Test]

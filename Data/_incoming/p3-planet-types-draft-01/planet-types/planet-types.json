@@ -22,11 +22,31 @@
   {
     "id": "mineral_planet",
     "terrain_tags": ["canyon", "cave"],
-    "element_bias": ["metal", "earth"]
+    "element_bias": ["earth", "metal"]
   },
   {
     "id": "twilight_planet",
     "terrain_tags": ["eternal_day", "eternal_night"],
-    "element_bias": ["light", "shadow"]
+    "element_bias": ["shadow", "light"]
+  },
+  {
+    "id": "ocean_planet",
+    "terrain_tags": ["archipelago", "swamp"],
+    "element_bias": ["water", "wood"]
+  },
+  {
+    "id": "gale_planet",
+    "terrain_tags": ["desert", "plateau"],
+    "element_bias": ["wind", "earth"]
+  },
+  {
+    "id": "radiant_planet",
+    "terrain_tags": ["eternal_day", "river_valley"],
+    "element_bias": ["light", "fire"]
+  },
+  {
+    "id": "metal_planet",
+    "terrain_tags": ["mountain", "granite_domes"],
+    "element_bias": ["metal", "thunder"]
   }
 ]

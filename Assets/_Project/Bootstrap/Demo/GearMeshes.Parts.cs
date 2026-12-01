@@ -430,6 +430,125 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     break;
                 }
+                // REQ: gear-looks.md#地區與時代的器物語彙 (Q-A30).
+                case ArchRegion.Ocean when form == 0: // batik dots: staggered rows of small lozenges
+                {
+                    int cols = 2 + n;
+                    float rx = hu / cols * 0.35f;
+                    for (int j = 0; j < 2; j++)
+                    {
+                        for (int i = 0; i < cols - j; i++)
+                            Diamond(o, new float2(-hu + hu / cols * (2 * i + 1 + j), (j == 0 ? 0.4f : -0.4f) * hv), rx, math.min(rx, hv * 0.3f));
+                    }
+                    break;
+                }
+                case ArchRegion.Ocean: // breaking waves: crests curling over a swell line
+                {
+                    int waves = 1 + n / 2;
+                    float r = math.min(hv * 0.55f, hu / waves * 0.45f);
+                    float y = -hv * 0.35f;
+                    o.Add((new float2(-hu * 0.95f, y), new float2(hu * 0.95f, y)));
+                    for (int s = 0; s < waves; s++)
+                    {
+                        var c = new float2(math.lerp(-hu, hu, (s + 0.5f) / waves), y + r);
+                        Arc(o, c, r, -math.PI * 0.5f, math.PI * 0.9f, 6);
+                        Arc(o, c + new float2(-r * 0.35f, 0f), r * 0.45f, math.PI * 0.9f, math.PI * 2.2f, 4);
+                    }
+                    break;
+                }
+                case ArchRegion.Gale when form == 0: // narrow-loom strip: blocks of bars, upright and across in turn, between rails
+                {
+                    o.Add((new float2(-hu * 0.95f, hv * 0.8f), new float2(hu * 0.95f, hv * 0.8f)));
+                    o.Add((new float2(-hu * 0.95f, -hv * 0.8f), new float2(hu * 0.95f, -hv * 0.8f)));
+                    int blocks = 1 + n / 2;
+                    float bw = hu * 2f / blocks;
+                    for (int s = 0; s < blocks; s++)
+                    {
+                        float x0 = -hu + bw * s + bw * 0.15f;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float t = (i + 0.5f) / 3f;
+                            if ((s & 1) == 0) o.Add((new float2(x0 + bw * 0.7f * t, -hv * 0.6f), new float2(x0 + bw * 0.7f * t, hv * 0.6f)));
+                            else o.Add((new float2(x0, math.lerp(-hv * 0.6f, hv * 0.6f, t)), new float2(x0 + bw * 0.7f, math.lerp(-hv * 0.6f, hv * 0.6f, t))));
+                        }
+                    }
+                    break;
+                }
+                case ArchRegion.Gale: // nested chevrons in a row
+                {
+                    int count = 1 + n / 2;
+                    float cw = hu * 2f / count;
+                    for (int s = 0; s < count; s++)
+                    {
+                        float cx = -hu + cw * (s + 0.5f);
+                        for (int k = 0; k < 2; k++)
+                        {
+                            float y = (k == 0 ? 0.5f : -0.1f) * hv;
+                            o.Add((new float2(cx - cw * 0.4f, y - hv * 0.4f), new float2(cx, y)));
+                            o.Add((new float2(cx, y), new float2(cx + cw * 0.4f, y - hv * 0.4f)));
+                        }
+                    }
+                    break;
+                }
+                case ArchRegion.Radiant when form == 0: // paisley: a teardrop whose tip curls back, a lozenge inside
+                {
+                    int drops = 1 + n / 3;
+                    float r = math.min(hv * 0.5f, hu / drops * 0.35f);
+                    for (int s = 0; s < drops; s++)
+                    {
+                        var c = new float2(math.lerp(-hu, hu, (s + 0.5f) / drops) - r * 0.3f, -hv * 0.15f);
+                        Arc(o, c, r, math.PI * 0.25f, math.PI * 1.9f, 7);
+                        float2 tip = c + new float2(r * 1.1f, r * 1.3f);
+                        o.Add((c + new float2(math.cos(math.PI * 0.25f), math.sin(math.PI * 0.25f)) * r, tip));
+                        o.Add((c + new float2(math.cos(math.PI * 1.9f), math.sin(math.PI * 1.9f)) * r, tip));
+                        Arc(o, tip + new float2(-r * 0.25f, 0f), r * 0.25f, 0f, math.PI, 3);
+                        Diamond(o, c, r * 0.3f, r * 0.3f);
+                    }
+                    break;
+                }
+                case ArchRegion.Radiant: // rosette: a ring of pointed petals round a hub
+                {
+                    float r = math.min(hu, hv) * 0.9f;
+                    int petals = 6 + 2 * (n / 3);
+                    Arc(o, float2.zero, r * 0.25f, 0f, math.PI * 2f, 6);
+                    for (int i = 0; i < petals; i++)
+                    {
+                        float a0 = math.PI * 2f * i / petals, a1 = math.PI * 2f * (i + 1) / petals;
+                        float2 p0 = new float2(math.cos(a0), math.sin(a0)) * r * 0.3f;
+                        float2 p1 = new float2(math.cos(a1), math.sin(a1)) * r * 0.3f;
+                        float2 tip = new float2(math.cos((a0 + a1) * 0.5f), math.sin((a0 + a1) * 0.5f)) * r;
+                        o.Add((p0, tip));
+                        o.Add((tip, p1));
+                    }
+                    break;
+                }
+                case ArchRegion.Metropolis when form == 0: // barcode: bars at uneven spacing, some doubled
+                {
+                    int bars = 4 + n * 2;
+                    float step = hu * 1.8f / bars;
+                    for (int i = 0; i < bars; i++)
+                    {
+                        float bx = -hu * 0.9f + step * (i + 0.2f + 0.3f * rng.NextFloat());
+                        o.Add((new float2(bx, -hv * 0.7f), new float2(bx, hv * 0.7f)));
+                        if (rng.NextUInt(3) == 0) o.Add((new float2(bx + step * 0.18f, -hv * 0.7f), new float2(bx + step * 0.18f, hv * 0.7f)));
+                    }
+                    break;
+                }
+                case ArchRegion.Metropolis: // a row of hexagons, alternately raised and lowered
+                {
+                    float r = math.min(hv * 0.48f, hu / (1 + n) * 0.6f);
+                    int cols = math.max(1, (int)(hu * 2f / (r * 1.8f)));
+                    for (int i = 0; i < cols; i++)
+                    {
+                        var c = new float2(-hu + r * 0.9f + i * r * 1.8f, (i & 1) == 0 ? hv * 0.25f : -hv * 0.25f);
+                        for (int k = 0; k < 6; k++)
+                        {
+                            float a0 = math.PI / 3f * k, a1 = math.PI / 3f * (k + 1);
+                            o.Add((c + new float2(math.cos(a0), math.sin(a0)) * r, c + new float2(math.cos(a1), math.sin(a1)) * r));
+                        }
+                    }
+                    break;
+                }
                 default: // upturned eaves: a band whose ends curl up
                 {
                     float y = -hv * 0.3f;

@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 1
   sizeClass: 0
   aiStyle: 3
+  bodyPlan: 0
   niches:
   - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
     weight: 3
@@ -41,14 +42,14 @@ MonoBehaviour:
   - element: 4
     value: 100
   stats:
-    hp: 134
-    speed: 31
-    yinAtk: 36
-    yangAtk: 123
-    yinDef: 118
-    yangDef: 72
-  signatureMove: {fileID: 11400000, guid: 6db500c3658e370498da0342af3c7f6f, type: 2}
-  trait: {fileID: 11400000, guid: e038bda6360067140bc9a88821836a12, type: 2}
+    hp: 121
+    speed: 28
+    yinAtk: 32
+    yangAtk: 111
+    yinDef: 107
+    yangDef: 65
+  signatureMove: {fileID: 11400000, guid: 75010f4666a6d7a48933822a3d84afd0, type: 2}
+  trait: {fileID: 11400000, guid: 537825249c1e697489cc3bb074cdd05b, type: 2}
   fieldUtility: 2
   conceptJson: "{\"name_zh\":\"\u85E4\u7E8F\u6728\u523A\u5080\u5121\",\"name_en\":null,\"stage_look\":\"*
     \u6A19\u6E96\u5169\u6BB5\u5F0F\u5080\u5121\u8EAB\u8EC0 (Pelvis_Log / Torso_Log)\uFF1A\u6728\u6A01\u8EAB\u8EC0\u7D93\u904E\u6728\u9748\u529B\u4E8C\u6B21\u5851\u5F62\uFF0C\u5206\u5316\u70BA\u9748\u6D3B\u7684\u5012\u68AF\u5F62\u80F8\u8154\u8207\u7403\u7AA9\u95DC\u7BC0\u8170\u76E4\uFF0C\u56DB\u80A2\u95DC\u7BC0\u8655\u9032\u5316\u51FA\u5B8C\u6574\u7684\u5713\u8EF8\u9278\u93C8\uFF08L_Elbow,

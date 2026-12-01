@@ -14,29 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: fire_caldera_burst
   element: 3
-  kind: 0
-  power: 115
-  hasEffect: 0
+  kind: 1
+  power: 0
+  hasEffect: 1
   effect:
-    type: 0
+    type: 6
     anyElement: 0
     element: 0
     delta: 0
-    percent: 0
-    maxStacks: 0
+    percent: 16
+    maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 8800
-  windupMs: 600
-  accuracy: 75
+  cooldownMs: 11500
+  windupMs: 200
+  accuracy: 100
   rangeClass: 2
-  shape: 6
-  baseRangeMm: 24000
+  shape: 9
+  baseRangeMm: 20000
   movement: 0
-  origin: 1
+  origin: 0
   star: 1
   polarity: 0
   hasDowngraded: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

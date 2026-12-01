@@ -73,5 +73,47 @@ namespace Cosmimera.Combat.Tests
             var rng = new Pcg32(1UL, 1UL);
             Assert.Throws<ContractException>(() => HitResolver.Resolve(true, false, chance, ref rng));
         }
+
+        [Test]
+        public void RollEffectChance_100_always_applies_without_consuming_rng()
+        {
+            var rng = new Pcg32(42UL, 3UL);
+            var twin = new Pcg32(42UL, 3UL);
+
+            for (int i = 0; i < 64; i++)
+            {
+                Assert.IsTrue(HitResolver.RollEffectChance(100, ref rng));
+            }
+
+            Assert.AreEqual(twin.NextUInt(), rng.NextUInt());
+        }
+
+        [TestCase(25)]
+        [TestCase(50)]
+        [TestCase(75)]
+        public void RollEffectChance_fixed_seed_rate_is_within_one_percent(int effectChancePercent)
+        {
+            var rng = new Pcg32(0xBEEFUL, 9UL);
+            const int n = 100_000;
+            int triggered = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (HitResolver.RollEffectChance(effectChancePercent, ref rng))
+                {
+                    triggered++;
+                }
+            }
+
+            Assert.That(System.Math.Abs((double)triggered / n - effectChancePercent / 100.0), Is.LessThan(0.01));
+        }
+
+        [TestCase(0)]
+        [TestCase(101)]
+        [TestCase(-5)]
+        public void RollEffectChance_outside_1_to_100_violates_precondition(int percent)
+        {
+            var rng = new Pcg32(1UL, 1UL);
+            Assert.Throws<ContractException>(() => HitResolver.RollEffectChance(percent, ref rng));
+        }
     }
 }

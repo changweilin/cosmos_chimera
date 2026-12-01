@@ -69,8 +69,6 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        internal void MarkDirty() => _dirty = true;
-
         internal void ReadInput(InputActionMap input)
         {
             if (_editingText)

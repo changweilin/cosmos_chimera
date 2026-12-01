@@ -78,6 +78,15 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(session.StartedForTests, Is.True, "terrain colliders under the landing point within 60 s");
+            // REQ: everyday-objects.md#擺設點 (Q-A17) — settlement props are drawn, block creatures, and stop once destroyed.
+            (int props, int drawn, int floor) = session.SettlementPropsForTests;
+            Assert.That(props, Is.GreaterThan(0), "settlement props planned");
+            Assert.That(drawn, Is.EqualTo(props), "every prop drawn");
+            Assert.That(floor, Is.GreaterThanOrEqualTo(0), "at least one container");
+            float3 crate = session.SettlementPropDirectionForTests(floor);
+            Assert.That(session.SurfaceBlockedForTests(crate, 0.2f), Is.True, "an intact container blocks creatures");
+            session.DestroyObjectForTests(WorldObjects.SettlementPropIdBase + floor);
+            Assert.That(session.SurfaceBlockedForTests(crate, 0.2f), Is.False, "a destroyed container no longer blocks");
 
             Assert.That(session.TryQuestTarget(session.QuestStepForTests(0), out float3 questTarget), Is.True);
             Assert.That(math.distance(questTarget, session.RegionCenterForTests(session.QuestStepForTests(0).Region)),
@@ -200,20 +209,31 @@ namespace Cosmimera.Bootstrap.Tests
 
             // Teleport onto the nearest normal pack and press Focus, which provokes it whatever its habit (D0-E2:
             // tier-0 juveniles are timid). Nearest, because the character's motor rejects an up vector that turns > 90°
-            // in one step (a far teleport is not gameplay).
+            // in one step (a far teleport is not gameplay). Present only: outside its diel phase a wild is off the map
+            // (creature-ecology.md#晝夜活動性).
             float3 target = float3.zero;
             float best = -2f;
-            foreach (RunSpawn s in session.SpawnsForTests)
+            IReadOnlyList<RunSpawn> spawns = session.SpawnsForTests;
+            for (int i = 0; i < spawns.Count; i++)
             {
+                RunSpawn s = spawns[i];
                 float d = math.dot(s.Direction, session.LandingDirectionForTests);
-                if (s.Role == SpawnRole.Normal && d > best)
+                if (s.Role == SpawnRole.Normal && d > best && session.IsSpawnPresentForTests(i))
                 {
                     best = d;
                     target = s.Direction;
                 }
             }
 
+            Assert.That(best, Is.GreaterThan(-2f), "some normal wild is on the map");
+
             session.MovePlayerForTests(target);
+            // REQ: combat.md (Q-C55) — in combat the character auto-follows the main, so a party left at the landing site
+            // would pull the character back out of the pack's 40 m disengage radius before anything lands. Walking there
+            // brings the party along; the teleport does not.
+            session.enabled = false;
+            session.RepositionPartyForTests(target);
+            session.enabled = true;
             yield return null;
             session.FocusNearestForTests();
 

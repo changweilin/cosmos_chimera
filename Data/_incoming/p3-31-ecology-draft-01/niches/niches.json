@@ -19,6 +19,12 @@
       "vigilant": 4,
       "tolerant": 2
     },
+    "diel_weights": {
+      "diurnal": 4,
+      "crepuscular": 3,
+      "cathemeral": 2,
+      "nocturnal": 1
+    },
     "wander": {
       "mode": "bounded_random",
       "radius_mm": 14000,
@@ -62,6 +68,11 @@
       "tolerant": 3,
       "territorial": 1
     },
+    "diel_weights": {
+      "diurnal": 3,
+      "crepuscular": 4,
+      "cathemeral": 2
+    },
     "wander": {
       "mode": "shuttle",
       "radius_mm": 18000,
@@ -103,6 +114,11 @@
       "vigilant": 4,
       "tolerant": 3,
       "territorial": 1
+    },
+    "diel_weights": {
+      "diurnal": 4,
+      "nocturnal": 2,
+      "crepuscular": 1
     },
     "wander": {
       "mode": "loop",
@@ -149,6 +165,10 @@
       "vigilant": 4,
       "tolerant": 2
     },
+    "diel_weights": {
+      "diurnal": 6,
+      "crepuscular": 2
+    },
     "wander": {
       "mode": "loop",
       "radius_mm": 16000,
@@ -194,6 +214,11 @@
       "vigilant": 4,
       "tolerant": 1
     },
+    "diel_weights": {
+      "diurnal": 3,
+      "crepuscular": 2,
+      "nocturnal": 2
+    },
     "wander": {
       "mode": "bounded_random",
       "radius_mm": 9000,
@@ -235,6 +260,11 @@
       "avoidant": 2,
       "vigilant": 5,
       "tolerant": 3
+    },
+    "diel_weights": {
+      "crepuscular": 3,
+      "nocturnal": 3,
+      "diurnal": 2
     },
     "wander": {
       "mode": "bounded_random",
@@ -280,6 +310,11 @@
       "avoidant": 3,
       "vigilant": 3,
       "tolerant": 4
+    },
+    "diel_weights": {
+      "nocturnal": 3,
+      "cathemeral": 3,
+      "crepuscular": 1
     },
     "wander": {
       "mode": "bounded_random",
@@ -344,6 +379,12 @@
       "tolerant": 4,
       "territorial": 2
     },
+    "diel_weights": {
+      "diurnal": 3,
+      "cathemeral": 2,
+      "nocturnal": 1,
+      "crepuscular": 1
+    },
     "wander": {
       "mode": "unbounded_random",
       "radius_mm": null,
@@ -391,6 +432,11 @@
       "tolerant": 2,
       "territorial": 4,
       "aggressive": 1
+    },
+    "diel_weights": {
+      "nocturnal": 5,
+      "crepuscular": 3,
+      "diurnal": 1
     },
     "wander": {
       "mode": "bounded_random",
@@ -444,6 +490,11 @@
       "territorial": 3,
       "aggressive": 2
     },
+    "diel_weights": {
+      "crepuscular": 3,
+      "nocturnal": 3,
+      "diurnal": 2
+    },
     "wander": {
       "mode": "loop",
       "radius_mm": 32000,
@@ -494,6 +545,12 @@
       "territorial": 4,
       "aggressive": 3,
       "dominant": 1
+    },
+    "diel_weights": {
+      "cathemeral": 3,
+      "crepuscular": 2,
+      "nocturnal": 2,
+      "diurnal": 1
     },
     "wander": {
       "mode": "unbounded_random",
@@ -560,6 +617,12 @@
       "tolerant": 4,
       "territorial": 2
     },
+    "diel_weights": {
+      "cathemeral": 4,
+      "nocturnal": 2,
+      "crepuscular": 2,
+      "diurnal": 1
+    },
     "wander": {
       "mode": "unbounded_random",
       "radius_mm": null,
@@ -614,6 +677,11 @@
       "territorial": 3,
       "aggressive": 1
     },
+    "diel_weights": {
+      "cathemeral": 4,
+      "nocturnal": 1,
+      "diurnal": 1
+    },
     "wander": {
       "mode": "shuttle",
       "radius_mm": 15000,
@@ -663,6 +731,11 @@
       "vigilant": 2,
       "tolerant": 4,
       "territorial": 3
+    },
+    "diel_weights": {
+      "diurnal": 3,
+      "cathemeral": 3,
+      "nocturnal": 1
     },
     "wander": {
       "mode": "bounded_random",

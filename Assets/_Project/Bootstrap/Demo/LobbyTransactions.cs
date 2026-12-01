@@ -30,10 +30,11 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     internal sealed class HatchSettlement
     {
-        /// <summary>Egg definitions; an egg whose id is missing stays incubating (retired id never breaks a save).</summary>
+        /// <summary>Egg definitions, needed only to draw the species of eggs restored from save formats 6–20; such an egg
+        /// whose id is missing stays incubating (retired id never breaks a save).</summary>
         public EggCatalog Catalog;
 
-        /// <summary>Seed of the hatch roll; the same save, outcome and seed always hatch the same species.</summary>
+        /// <summary>Seed of the legacy species draw; the same save, outcome and seed always hatch the same species.</summary>
         public ulong Seed;
 
         /// <summary>Eggs hatched by the last Committed settlement, in hatch order.</summary>
@@ -106,7 +107,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 WildIndividual ind = WildIndividual.Draw(evolvedDef, null,
                     WildIndividual.KeyFor(Fnv1a64(evolvedDef.Id), (ulong)instanceId));
-                candidate.SetSpecies(instanceId, result.Creature.SpeciesId, ind.Niche.Id, ind.Habit);
+                candidate.SetSpecies(instanceId, result.Creature.SpeciesId, ind.Niche.Id, ind.Habit, ind.Diel);
             }
             else
             {
@@ -123,14 +124,20 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>
-        /// One-time migration for legacy saves whose owned creatures have no drawn niche/habit yet.
-        /// REQ: docs/design/creature-ecology.md#戰鬥、障礙與重現性.
+        /// One-time migration for legacy saves whose owned creatures have no drawn niche/habit, diel activity or look yet.
+        /// REQ: docs/design/creature-ecology.md#戰鬥、障礙與重現性, #晝夜活動性; planet-world.md#自然生物.
         /// </summary>
         /// <remarks>
         /// Pre: live and defOf non-null; path non-empty.
-        /// Post: Committed with next == live (no disk write) when every owned creature already has ecology or lacks
-        ///       niche candidates; otherwise next has ecology drawn deterministically from each creature's InstanceId
-        ///       (no habitat filter) and persisted to path. WriteFailed leaves next == live and sets error.
+        /// Post: Committed with next == live (no disk write) when every owned creature already has a look and either has
+        ///       ecology and diel or lacks niche candidates; otherwise next has the missing part drawn deterministically
+        ///       from each creature's
+        ///       InstanceId (no habitat filter) and persisted to path: no ecology → niche, habit and diel; ecology without
+        ///       diel (formats 11–18) → diel only, from the kept niche, which is never redrawn. An individual whose kept
+        ///       niche its form no longer offers keeps Diel null (nothing to draw from). No look (formats 1–21, or a
+        ///       starter/hatchling saved without one) → size and coat shade from the same InstanceId key, never injury
+        ///       marks (the creature was not caught injured), whatever its species. WriteFailed leaves next == live
+        ///       and sets error.
         /// Side effects: writes path only when at least one creature is migrated.
         /// </remarks>
         public static CommitStatus MigrateEcology(LobbySave live, Func<string, CreatureDef> defOf, string path,
@@ -143,7 +150,16 @@ namespace Cosmimera.Bootstrap.Demo
             LobbySave candidate = null;
             foreach (OwnedCreature o in live.Owned)
             {
-                if (o.HasEcology)
+                // One key per individual for every migrated part, so an individual migrated in several steps gets what a
+                // one-step migration would have drawn.
+                ulong key = WildIndividual.KeyFor(0x4D494752UL, (ulong)o.InstanceId);
+                if (!o.Look.HasValue)
+                {
+                    candidate ??= live.Clone();
+                    candidate.SetLook(o.InstanceId, WildIndividual.DrawLook(key, false));
+                }
+
+                if (o.HasEcology && o.Diel.HasValue)
                 {
                     continue;
                 }
@@ -154,10 +170,31 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+                if (!o.HasEcology)
+                {
+                    candidate ??= live.Clone();
+                    WildIndividual ind = WildIndividual.Draw(def, null, key);
+                    candidate.SetEcology(o.InstanceId, ind.Niche.Id, ind.Habit, ind.Diel);
+                    continue;
+                }
+
+                NicheDef kept = null;
+                foreach (NicheCandidate c in def.Niches)
+                {
+                    if (c.Niche != null && c.Niche.Id == o.NicheId)
+                    {
+                        kept = c.Niche;
+                        break;
+                    }
+                }
+
+                if (kept == null)
+                {
+                    continue;
+                }
+
                 candidate ??= live.Clone();
-                WildIndividual ind = WildIndividual.Draw(def, null,
-                    WildIndividual.KeyFor(0x4D494752UL, (ulong)o.InstanceId));
-                candidate.SetEcology(o.InstanceId, ind.Niche.Id, ind.Habit);
+                candidate.SetEcology(o.InstanceId, o.NicheId, o.Habit, WildIndividual.DrawDiel(def, kept, key));
             }
 
             if (candidate == null)
@@ -258,9 +295,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             try
             {
-                foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit) in outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel,
+                             IndividualLook? look) in outcome.Captured)
                 {
-                    candidate.Add(speciesId, vessel, exp, nicheId, habit);
+                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel, look);
                 }
 
                 hatched = ApplyHatchery(candidate, outcome.EggProgressPpm, hatch);
@@ -348,12 +386,24 @@ namespace Cosmimera.Bootstrap.Demo
                 var rng = new Pcg32(hatch.Seed, 'H');
                 foreach (IncubatingEgg egg in new List<IncubatingEgg>(hatchery.Eggs))
                 {
-                    if (!egg.IsReady || !hatch.Catalog.TryGet(egg.EggId, out EggDef def))
+                    if (!egg.IsReady)
                     {
                         continue;
                     }
 
-                    HatchResult result = hatchery.Hatch(egg, def, ref rng);
+                    // REQ: creature-eggs.md (Q-M8) — formats 6–20 stored no species; draw it once, here, from the
+                    // same seeded stream. A retired egg id cannot be drawn, so that egg keeps incubating.
+                    if (!egg.HasSpecies)
+                    {
+                        if (!hatch.Catalog.TryGet(egg.EggId, out EggDef def))
+                        {
+                            continue;
+                        }
+
+                        egg.DrawLegacySpecies(def, ref rng);
+                    }
+
+                    HatchResult result = hatchery.Hatch(egg);
                     candidate.Add(result.SpeciesId, (VesselKind)result.Vessel, 0);
                     hatched.Add((egg.EggId, result.SpeciesId));
                 }

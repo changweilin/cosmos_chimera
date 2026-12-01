@@ -8,6 +8,7 @@ using Cosmimera.Creatures;
 using Cosmimera.Crafting;
 using Cosmimera.GameData;
 using Cosmimera.Save;
+using Cosmimera.WorldGen;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -56,7 +57,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             LobbySave live = Ready();
             live.CraftStock.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack("raw_hemp", 8) });
-            live.Equipment.Restore(new[] { new EquippedItem(1, "upper", "retired_guard") });
+            live.Equipment.Restore(new[] { new EquippedItem(0, "upper", "retired_guard") });
             live.Write(_path);
             RunOutcome outcome = Outcome(live.Get(1).Exp);
             outcome.CraftStock = new[] { new CraftStack("raw_hemp", 2), new CraftStack("craft_linen", 3) };
@@ -181,7 +182,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             var o = new RunOutcome();
             o.PartyExp.Add(partyExp);
-            o.Captured.Add(("b", VesselKind.GlassBead, 50, null, Habit.Tolerant));
+            o.Captured.Add(("b", VesselKind.GlassBead, 50, null, Habit.Tolerant, null, null));
             o.Materials.AddRange(materials);
             return o;
         }
@@ -293,11 +294,11 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Settle_preserves_ecology_Evolve_redraws_and_MigrateEcology_runs_once()
         {
-            NicheDef MakeNiche(string id, string habitat, Habit habit)
+            NicheDef MakeNiche(string id, string habitat, Habit habit, DielActivity diel)
             {
                 var n = ScriptableObject.CreateInstance<NicheDef>();
                 JsonUtility.FromJsonOverwrite("{\"id\":\"" + id + "\",\"nameZh\":\"" + id + "\",\"habitatKinds\":[\"" +
-                    habitat + "\"],\"habits\":[{\"habit\":" + (int)habit + ",\"weight\":1}],\"mode\":0,\"radiusMm\":8000," +
+                    habitat + "\"],\"habits\":[{\"habit\":" + (int)habit + ",\"weight\":1}],\"diels\":[{\"activity\":" + (int)diel + ",\"weight\":1}],\"mode\":0,\"radiusMm\":8000," +
                     "\"speedPermille\":{\"mean\":300,\"individualSd\":0,\"actionSd\":0,\"min\":100,\"max\":500}," +
                     "\"moveMs\":{\"mean\":2000,\"individualSd\":0,\"actionSd\":0,\"min\":500,\"max\":5000}," +
                     "\"pauseMs\":{\"mean\":2000,\"individualSd\":0,\"actionSd\":0,\"min\":500,\"max\":5000}}", n);
@@ -321,8 +322,8 @@ namespace Cosmimera.Bootstrap.Tests
                 return c;
             }
 
-            NicheDef nicheA = MakeNiche("niche_a", "forest", Habit.Vigilant);
-            NicheDef nicheB = MakeNiche("niche_b", "volcano", Habit.Aggressive);
+            NicheDef nicheA = MakeNiche("niche_a", "forest", Habit.Vigilant, DielActivity.Cathemeral);
+            NicheDef nicheB = MakeNiche("niche_b", "volcano", Habit.Aggressive, DielActivity.Nocturnal);
             CreatureDef defA = MakeForm("a", 0, nicheA);
             CreatureDef defB = MakeForm("a_1", 1, nicheB);
 
@@ -336,19 +337,21 @@ namespace Cosmimera.Bootstrap.Tests
                     out LobbySave migrated, out _), Is.EqualTo(CommitStatus.Committed));
                 Assert.That(migrated.Get(1).NicheId, Is.EqualTo("niche_a"));
                 Assert.That(migrated.Get(1).Habit, Is.EqualTo(Habit.Vigilant));
+                Assert.That(migrated.Get(1).Diel, Is.EqualTo(DielActivity.Cathemeral));
                 string written = File.ReadAllText(_path);
                 Assert.That(LobbyTransactions.MigrateEcology(migrated, id => id == "a" ? defA : null, _path,
                     out LobbySave noop, out _), Is.EqualTo(CommitStatus.Committed));
                 Assert.That(noop, Is.SameAs(migrated));
                 Assert.That(File.ReadAllText(_path), Is.EqualTo(written));
 
-                // Capture keeps its drawn niche and habit through settlement.
+                // Capture keeps its drawn niche, habit and diel through settlement.
                 RunOutcome outcome = Outcome(migrated.Get(1).Exp);
-                outcome.Captured.Add(("a", VesselKind.MagicCube, 0, "niche_b", Habit.Aggressive));
+                outcome.Captured.Add(("a", VesselKind.MagicCube, 0, "niche_b", Habit.Aggressive, DielActivity.Nocturnal, null));
                 Assert.That(LobbyTransactions.Settle(migrated, new[] { 1 }, outcome, P, _path, out LobbySave settled,
                     out _, out _), Is.EqualTo(CommitStatus.Committed));
                 Assert.That(settled.Get(3).NicheId, Is.EqualTo("niche_b"));
                 Assert.That(settled.Get(3).Habit, Is.EqualTo(Habit.Aggressive));
+                Assert.That(settled.Get(3).Diel, Is.EqualTo(DielActivity.Nocturnal));
 
                 // Evolution redraws niche and habit from the evolved form without habitat filtering.
                 Assert.That(LobbyTransactions.Evolve(settled, 1, Req(), P, _path, out LobbySave evolved,
@@ -356,6 +359,25 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(evoResult.Succeeded, Is.True);
                 Assert.That(evolved.Get(1).NicheId, Is.EqualTo("niche_b"));
                 Assert.That(evolved.Get(1).Habit, Is.EqualTo(Habit.Aggressive));
+                Assert.That(evolved.Get(1).Diel, Is.EqualTo(DielActivity.Nocturnal), "evolution redraws the diel too");
+
+                // Formats 11-18 kept niche and habit but no diel: the migration draws only the diel, from the kept niche.
+                LobbySave legacy = Ready();
+                legacy.SetEcology(1, "niche_a", Habit.Territorial);
+                Assert.That(legacy.Get(1).Diel, Is.Null);
+                Assert.That(LobbyTransactions.MigrateEcology(legacy, id => id == "a" ? defA : null, _path,
+                    out LobbySave dielOnly, out _), Is.EqualTo(CommitStatus.Committed));
+                Assert.That((dielOnly.Get(1).NicheId, dielOnly.Get(1).Habit, dielOnly.Get(1).Diel),
+                    Is.EqualTo(("niche_a", Habit.Territorial, (DielActivity?)DielActivity.Cathemeral)));
+
+                // A kept niche the form no longer offers has nothing to draw from: nothing is rewritten.
+                LobbySave drifted = Ready();
+                drifted.SetEcology(1, "niche_retired", Habit.Territorial);
+                drifted.SetLook(1, IndividualLook.Neutral);
+                Assert.That(LobbyTransactions.MigrateEcology(drifted, id => id == "a" ? defA : null, _path,
+                    out LobbySave untouched, out _), Is.EqualTo(CommitStatus.Committed));
+                Assert.That(untouched, Is.SameAs(drifted));
+                Assert.That(untouched.Get(1).Diel, Is.Null);
             }
             finally
             {
@@ -364,6 +386,37 @@ namespace Cosmimera.Bootstrap.Tests
                 UnityEngine.Object.DestroyImmediate(defA);
                 UnityEngine.Object.DestroyImmediate(defB);
             }
+        }
+
+        // REQ: planet-world.md#自然生物, creature-ecology.md — legacy individuals get a look once, by stable instance id;
+        // a capture keeps its scars (healed: no HP is stored) through settlement and evolution.
+        [Test]
+        public void MigrateEcology_draws_a_missing_look_once_by_instance_id_and_captures_keep_their_scars()
+        {
+            LobbySave live = Ready();
+            Assert.That(live.Get(1).Look, Is.Null);
+            Assert.That(LobbyTransactions.MigrateEcology(live, id => null, _path, out LobbySave migrated, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            IndividualLook drawn = migrated.Get(1).Look.Value;
+            Assert.That(drawn, Is.EqualTo(WildIndividual.DrawLook(WildIndividual.KeyFor(0x4D494752UL, 1UL), false)),
+                "keyed by the stable instance id, independent of species data");
+            Assert.That(drawn.Marks, Is.EqualTo(InjuryMarks.None), "a legacy creature was never caught injured");
+            Assert.That(live.Get(1).Look, Is.Null, "the live save is not mutated");
+            string written = File.ReadAllText(_path);
+            Assert.That(LobbyTransactions.MigrateEcology(migrated, id => null, _path, out LobbySave noop, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            Assert.That(noop, Is.SameAs(migrated), "drawn once, never redrawn on later loads");
+            Assert.That(File.ReadAllText(_path), Is.EqualTo(written));
+
+            var scarred = new IndividualLook(1040, 30, InjuryMarks.Scar);
+            RunOutcome outcome = Outcome(migrated.Get(1).Exp);
+            outcome.Captured.Add(("a", VesselKind.MagicCube, 0, null, Habit.Tolerant, null, scarred));
+            Assert.That(LobbyTransactions.Settle(migrated, new[] { 1 }, outcome, P, _path, out LobbySave settled,
+                out _, out _), Is.EqualTo(CommitStatus.Committed));
+            Assert.That(settled.Get(3).Look, Is.EqualTo(scarred));
+            Assert.That(LobbyTransactions.MigrateEcology(settled, id => null, _path, out LobbySave again, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            Assert.That(again.Get(3).Look, Is.EqualTo(scarred), "a captured look is never replaced by the migration");
         }
 
         [Test]

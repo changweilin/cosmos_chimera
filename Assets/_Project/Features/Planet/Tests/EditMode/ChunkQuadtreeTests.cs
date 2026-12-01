@@ -14,6 +14,7 @@ namespace Cosmimera.Planet.Tests
         private readonly List<ChunkId> _removed = new List<ChunkId>();
         private readonly List<ChunkId> _maskChanged = new List<ChunkId>();
         private readonly List<ChunkId> _leaves = new List<ChunkId>();
+        private readonly HashSet<ChunkId> _set = new HashSet<ChunkId>();
 
         private static ChunkQuadtree NewTree(in PlanetConfig config) =>
             new ChunkQuadtree(config, ChunkLodSettings.ForPlanet(config, 1f, 20f));
@@ -35,41 +36,64 @@ namespace Cosmimera.Planet.Tests
         private void AssertInvariants(ChunkQuadtree tree, string label)
         {
             tree.CopyLeaves(_leaves);
-            var set = new HashSet<ChunkId>(_leaves);
+            _set.Clear();
+            for (int i = 0; i < _leaves.Count; i++)
+            {
+                _set.Add(_leaves[i]);
+            }
+
             int maxLevel = tree.Settings.MaxLevel;
             long area = 0;
-            foreach (ChunkId leaf in _leaves)
+            for (int i = 0; i < _leaves.Count; i++)
             {
+                ChunkId leaf = _leaves[i];
                 area += 1L << (2 * (maxLevel - leaf.Level));
                 for (ChunkId a = leaf; a.Level > 0;)
                 {
                     a = a.Parent();
-                    Assert.IsFalse(set.Contains(a), $"{label}: {leaf} overlaps ancestor {a}");
+                    if (_set.Contains(a))
+                    {
+                        Assert.Fail($"{label}: {leaf} overlaps ancestor {a}");
+                    }
                 }
 
-                Assert.IsTrue(tree.TryGetLeaf(leaf, out byte mask));
+                if (!tree.TryGetLeaf(leaf, out byte mask))
+                {
+                    Assert.Fail($"{label}: TryGetLeaf missed {leaf}");
+                }
+
                 for (int e = 0; e < 4; e++)
                 {
                     ChunkId nb = leaf.Neighbor((CubeEdge)e);
                     ChunkId cover = nb;
-                    while (!set.Contains(cover) && cover.Level > 0)
+                    while (!_set.Contains(cover) && cover.Level > 0)
                     {
                         cover = cover.Parent();
                     }
 
                     bool coarser = false;
-                    if (set.Contains(cover))
+                    if (_set.Contains(cover))
                     {
-                        Assert.GreaterOrEqual(cover.Level, leaf.Level - 1, $"{label}: 2:1 violated between {leaf} and {cover}");
+                        if (cover.Level < leaf.Level - 1)
+                        {
+                            Assert.Fail($"{label}: 2:1 violated between {leaf} and {cover}");
+                        }
+
                         coarser = cover.Level == leaf.Level - 1;
                     }
 
-                    Assert.AreEqual(coarser, (mask & (1 << e)) != 0, $"{label}: mask of {leaf} edge {(CubeEdge)e}");
+                    if (coarser != ((mask & (1 << e)) != 0))
+                    {
+                        Assert.Fail($"{label}: mask of {leaf} edge {(CubeEdge)e}");
+                    }
                 }
             }
 
             // Leaves have no overlaps (above) and their areas add up to the six faces, so they tile the sphere.
-            Assert.AreEqual(6L << (2 * maxLevel), area, $"{label}: coverage");
+            if (area != (6L << (2 * maxLevel)))
+            {
+                Assert.Fail($"{label}: coverage expected {6L << (2 * maxLevel)}, was {area}");
+            }
         }
 
         [Test]
@@ -113,17 +137,30 @@ namespace Cosmimera.Planet.Tests
 
                 foreach (ChunkId r in _removed)
                 {
-                    Assert.IsTrue(mirror.Remove(r), $"step {i}: removed {r} was not a leaf");
+                    if (!mirror.Remove(r))
+                    {
+                        Assert.Fail($"step {i}: removed {r} was not a leaf");
+                    }
                 }
 
                 foreach (ChunkId a in _added)
                 {
-                    Assert.IsTrue(mirror.Add(a), $"step {i}: added {a} was already a leaf");
+                    if (!mirror.Add(a))
+                    {
+                        Assert.Fail($"step {i}: added {a} was already a leaf");
+                    }
                 }
 
                 tree.CopyLeaves(_leaves);
-                Assert.AreEqual(mirror.Count, _leaves.Count, $"step {i}: diff does not reproduce the leaf set");
-                Assert.AreEqual(tree.Settings.MaxLevel, tree.FindLeaf(dir).Level, $"step {i}: ground under camera is not finest");
+                if (mirror.Count != _leaves.Count)
+                {
+                    Assert.Fail($"step {i}: diff does not reproduce the leaf set");
+                }
+
+                if (tree.FindLeaf(dir).Level != tree.Settings.MaxLevel)
+                {
+                    Assert.Fail($"step {i}: ground under camera is not finest");
+                }
                 AssertInvariants(tree, $"step {i}");
                 maxLeaves = math.max(maxLeaves, tree.LeafCount);
             }
@@ -156,9 +193,16 @@ namespace Cosmimera.Planet.Tests
                 Update(tree, p + frame.North * 0.05f);
                 Update(tree, p);
                 Update(tree, p + frame.North * 0.05f);
-                Assert.AreEqual(0, TotalChanges(this), $"spot {k}");
+                if (TotalChanges(this) != 0)
+                {
+                    Assert.Fail($"spot {k}: changed {TotalChanges(this)}");
+                }
+
                 Update(tree, p);
-                Assert.AreEqual(0, TotalChanges(this), $"spot {k} (return)");
+                if (TotalChanges(this) != 0)
+                {
+                    Assert.Fail($"spot {k} (return): changed {TotalChanges(this)}");
+                }
             }
         }
 
@@ -192,7 +236,10 @@ namespace Cosmimera.Planet.Tests
                     float3 dir = CirclePoint(i * 7, 420);
                     Update(tree, config.ToWorld(dir, 1.7f));
                     AssertInvariants(tree, $"R={r} step {i}");
-                    Assert.AreEqual(tree.Settings.MaxLevel, tree.FindLeaf(dir).Level);
+                    if (tree.FindLeaf(dir).Level != tree.Settings.MaxLevel)
+                    {
+                        Assert.Fail($"R={r} step {i}: ground not finest");
+                    }
                 }
             }
         }
@@ -211,7 +258,11 @@ namespace Cosmimera.Planet.Tests
                 {
                     float3 dir = CirclePoint(i, steps);
                     Update(tree, config.ToWorld(dir, 1.7f));
-                    Assert.AreEqual(tree.Settings.MaxLevel, tree.FindLeaf(dir).Level, $"R={r} step {i}: ground not finest");
+                    if (tree.FindLeaf(dir).Level != tree.Settings.MaxLevel)
+                    {
+                        Assert.Fail($"R={r} step {i}: ground not finest");
+                    }
+
                     if (i % 4 == 0 || i == steps)
                     {
                         AssertInvariants(tree, $"R={r} step {i}");

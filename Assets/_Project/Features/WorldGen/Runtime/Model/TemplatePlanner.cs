@@ -58,7 +58,7 @@ namespace Cosmimera.WorldGen
         /// Pre: config valid; typeTags non-null, no null entries.
         /// Post: CountFor(size) stamps; stamp i is LandformSynth.Generate(Kinds(...)[i], seed, i) at Choose's i-th
         ///       placement. Same inputs → same stamps.
-        /// Side effects: allocates persistent native memory owned by the result (Dispose required).
+        /// Side effects: allocates persistent native memory owned by the result (Dispose required); uses thread-pool threads.
         /// </remarks>
         public static PlanetTemplates Build(in PlanetConfig config, ulong seed, IReadOnlyList<string> typeTags,
             GameData.PlanetSize size)
@@ -66,17 +66,15 @@ namespace Cosmimera.WorldGen
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(typeTags != null, "typeTags must not be null");
             string[] kinds = Kinds(seed, typeTags, CountFor(size), out List<TemplatePlacement> chosen);
-            var sources = new List<TemplateSource>(chosen.Count);
             var placements = new List<TemplatePlacement>(chosen.Count);
             for (int i = 0; i < chosen.Count; i++)
             {
                 TemplatePlacement c = chosen[i];
-                // One grid per stamp (not per kind): two volcanoes on one planet must not be copies.
-                sources.Add(LandformSynth.Generate(kinds[i], seed, i));
                 placements.Add(new TemplatePlacement(i, c.Center, c.RotationRad, c.HalfAngleRad));
             }
 
-            return PlanetTemplates.Create(config, sources, placements);
+            // One grid per stamp (not per kind): two volcanoes on one planet must not be copies.
+            return PlanetTemplates.Create(config, LandformSynth.GenerateAll(kinds, seed), placements);
         }
 
         /// <summary>The landform kind of each stamp <see cref="Build"/> places, and where.</summary>

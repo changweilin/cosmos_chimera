@@ -129,10 +129,10 @@ namespace Cosmimera.Crafting.Tests
             SixStatBonus w2h3 = CraftingExpansionRules.ComputeWeaponSixStats(CraftMaterialTier.Tier3, true, WeaponPolarity.Yang);
             SixStatBonus a3 = CraftingExpansionRules.ComputeArmorSixStats(CraftMaterialTier.Tier3, WeaponPolarity.Yin);
 
-            Assert.That(w1.Total, Is.EqualTo(15));
-            Assert.That(w2h3.Total, Is.EqualTo(90));
+            Assert.That(w1.Total, Is.EqualTo(60));
+            Assert.That(w2h3.Total, Is.EqualTo(360));
             Assert.That(w2h3.YangAtk, Is.GreaterThan(w2h3.YinAtk));
-            Assert.That(a3.Total, Is.EqualTo(45));
+            Assert.That(a3.Total, Is.EqualTo(90));
             Assert.That(a3.YinDef, Is.GreaterThan(a3.YangDef));
 
             WeaponTypeSpec dagger = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.DaggerClaw);
@@ -141,6 +141,45 @@ namespace Cosmimera.Crafting.Tests
             WeaponTypeSpec cannon = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.HeavyCrossbowCannon);
             Assert.That((cannon.Range, cannon.IsTwoHanded, cannon.PowerPermille, cannon.SpeedPermille),
                 Is.EqualTo((WeaponRange.Ranged, true, 1400, 750)));
+            WeaponTypeSpec fist = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.FistKatar);
+            Assert.That((fist.Range, fist.IsTwoHanded, fist.PowerPermille, fist.SpeedPermille),
+                Is.EqualTo((WeaponRange.Melee, false, 780, 1260)));
+
+            // REQ: crafting.md#武器數值模型 — the added types reuse an existing row's range, hands, speed and animation group;
+            // a type with an extra mechanic pays with a lower base multiplier (Q-A42), the boomerang keeps the row's.
+            (WeaponType added, WeaponType row)[] reused =
+            {
+                (WeaponType.Flail, WeaponType.Mace), (WeaponType.SickleChain, WeaponType.HandAxe),
+                (WeaponType.Scythe, WeaponType.Greatsword), (WeaponType.WarBanner, WeaponType.SpearHalberd),
+                (WeaponType.BoomerangChakram, WeaponType.Javelin), (WeaponType.Sling, WeaponType.HandCrossbow),
+                (WeaponType.Blowgun, WeaponType.ThrowingBlade), (WeaponType.HarpoonGun, WeaponType.HeavyCrossbowCannon),
+            };
+            foreach ((WeaponType added, WeaponType row) in reused)
+            {
+                WeaponTypeSpec a = CraftingExpansionRules.GetWeaponTypeSpec(added), b = CraftingExpansionRules.GetWeaponTypeSpec(row);
+                Assert.That((a.Range, a.IsTwoHanded, a.SpeedPermille), Is.EqualTo((b.Range, b.IsTwoHanded, b.SpeedPermille)), added.ToString());
+                if (CraftingExpansionRules.WeaponTraitFor(added) == WeaponTrait.None)
+                    Assert.That(a.PowerPermille, Is.EqualTo(b.PowerPermille), added.ToString());
+                else
+                    Assert.That(a.PowerPermille, Is.LessThan(b.PowerPermille), added + " pays for its mechanic");
+            }
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Flail), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.SickleChain), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Scythe), Is.EqualTo(WeaponAnimGroup.Sword2H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.WarBanner), Is.EqualTo(WeaponAnimGroup.Spear2H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.BoomerangChakram), Is.EqualTo(WeaponAnimGroup.DaggerWand1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Sling), Is.EqualTo(WeaponAnimGroup.DaggerWand1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Blowgun), Is.EqualTo(WeaponAnimGroup.DaggerWand1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.HarpoonGun), Is.EqualTo(WeaponAnimGroup.BowShieldOffhand));
+
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.FistKatar), Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.SwordScimitar), Is.EqualTo(WeaponAnimGroup.Sword1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.HandAxe), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            Assert.That(CraftingExpansionRules.AnimGroupFor(WeaponType.Mace), Is.EqualTo(WeaponAnimGroup.Axe1H));
+            foreach (WeaponType t in System.Enum.GetValues(typeof(WeaponType)))
+            {
+                Assert.That(System.Enum.IsDefined(typeof(WeaponAnimGroup), CraftingExpansionRules.AnimGroupFor(t)), Is.True);
+            }
         }
 
         [Test]
@@ -165,11 +204,36 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(resRoll.Effects[2].Element, Is.Not.EqualTo(Element.Fire));
             Assert.That(resRoll.Effects[1].Element, Is.Not.EqualTo(resRoll.Effects[2].Element));
 
-            var gear = new EquipmentInstance("iron_armor", 50);
+            var gear = new EquipmentInstance("iron_armor", 50, CraftingExpansionRules.EnchantSlotCountFor(EquipmentKind.Head));
+            Assert.That(gear.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.ArmorEnchantSlotCount));
             gear.ApplyEnchant(0, elemRoll.Effects, elemRoll.ElementFloor100);
             gear.ApplyEnchant(0, resRoll.Effects, resRoll.ElementFloor100);
+            gear.ApplyEnchant(1, new[] { CraftingExpansionRules.RollArmorEnchant(88UL, CraftMaterialTier.Tier2, 1) });
             Assert.That(gear.EnchantSlot0.Count, Is.EqualTo(3));
             Assert.That(gear.FloorElement0, Is.Null);
+            Assert.That(gear.GetEnchantSlot(1).Count, Is.EqualTo(1));
+            Assert.That(gear.CollectAllEnchantEffects().Count, Is.EqualTo(4));
+
+            var weapon = new EquipmentInstance("iron_sword", 60, CraftingExpansionRules.EnchantSlotCountFor(EquipmentKind.OneHanded));
+            Assert.That(weapon.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.WeaponEnchantSlotCount));
+            for (int s = 0; s < weapon.EnchantSlotCount; s++)
+            {
+                weapon.ApplyEnchant(s, new[] { CraftingExpansionRules.RollWeaponEnchant(99UL, CraftMaterialTier.Tier3, Element.Fire, false, s) });
+            }
+            EffectSpec beforeSlot2 = weapon.GetEnchantSlot(2)[0];
+            weapon.ApplyEnchant(1, new[] { CraftingExpansionRules.RollWeaponEnchant(1000UL, CraftMaterialTier.Tier3, Element.Water, false, 1) });
+            Assert.That(weapon.GetEnchantSlot(2)[0], Is.EqualTo(beforeSlot2), "overwriting one affix leaves others intact");
+
+            var accessory = new EquipmentInstance("gem_ring", 40, CraftingExpansionRules.EnchantSlotCountFor(EquipmentKind.Accessory));
+            Assert.That(accessory.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.AccessoryEnchantSlotCount));
+            for (int s = 0; s < accessory.EnchantSlotCount; s++)
+            {
+                AccessoryEnchantResult acc = CraftingExpansionRules.RollAccessoryEnchant(77UL, s, Element.Thunder, forceElemental: s % 2 == 0);
+                accessory.ApplyEnchant(s, acc.Effects, acc.ElementFloor100);
+            }
+            Assert.That(accessory.GetFloorElement(0), Is.EqualTo(Element.Thunder));
+            Assert.That(accessory.GetFloorElement(1), Is.Null);
+            Assert.That(accessory.CollectAllEnchantEffects().Count, Is.EqualTo(4 * 1 + 4 * 3));
 
             Assert.Throws<ContractException>(() => gear.ApplyDye("dye_crimson"));
             gear.SetFashion("fashion_coat");
@@ -195,6 +259,26 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(b.Count, Is.EqualTo(2));
             Assert.That(a[0].StatId, Is.EqualTo(b[0].StatId));
             Assert.That(a[0].BonusPercent, Is.EqualTo(b[0].BonusPercent));
+        }
+
+        [TestCase(WeaponType.SickleChain, WeaponTrait.Bleed)]
+        [TestCase(WeaponType.Scythe, WeaponTrait.Bleed)]
+        [TestCase(WeaponType.Blowgun, WeaponTrait.AilmentBoost)]
+        [TestCase(WeaponType.WarBanner, WeaponTrait.BuffBoost)]
+        [TestCase(WeaponType.Flail, WeaponTrait.BlockPierce)]
+        [TestCase(WeaponType.Sling, WeaponTrait.StaggerBoost)]
+        [TestCase(WeaponType.HarpoonGun, WeaponTrait.Pull)]
+        [TestCase(WeaponType.BoomerangChakram, WeaponTrait.None)]
+        [TestCase(WeaponType.SwordScimitar, WeaponTrait.None)]
+        public void Unconventional_weapons_bring_their_mechanic(WeaponType type, WeaponTrait trait)
+        {
+            Assert.That(CraftingExpansionRules.WeaponTraitFor(type), Is.EqualTo(trait));
+        }
+
+        [Test]
+        public void Weapon_trait_rejects_an_undefined_type()
+        {
+            Assert.Throws<Cosmimera.Core.Contracts.ContractException>(() => CraftingExpansionRules.WeaponTraitFor((WeaponType)99));
         }
     }
 }

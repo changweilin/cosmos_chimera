@@ -10,15 +10,17 @@
 文化原型考據庫（`Data/_incoming/p5-02-archetypes-draft-01/`）與宙獸批次資料**兩個專案都維護**（P5-08 N8）：本專案 `Data/` 給 validate-data／importer，forge 的 `Data/` 給 `gen_designed.py`。任何一邊修改都要在同一次工作中同步另一邊，並以 `git diff --no-index --ignore-cr-at-eol` 確認兩份內容相同（forge 開啟 autocrlf，換行符可能不同）；forge 端改完跑 `python gen_designed.py`。
 
 ## 管線
-| 步驟 | 產出 | AI（見 `ai-agents.md`） | 人工關卡 |
-|---|---|---|---|
-| 1. 組合矩陣 | 屬性 × 外觀 × 文化地區的配額表（確保分布平均） | Claude Sonnet | 確認配額 |
-| 2. 文化考據 | 原型清單：特徵、象徵物、敏感度 | Gemini Argon（長上下文考據）→ Claude Opus 審 | 敏感度審核 |
-| 3. 批次初稿 | 每批 20–50 隻 JSON（符合 schema） | ChatGPT Terra / Gemini Hydrogen | — |
-| 4. 一致性 | 去重、命名衝突、屬性分布、關係邊建議 | Claude Sonnet + `tools/validate-data` | — |
-| 5. 數值初配 | 能力值、抗性、專精 | ChatGPT Sol（數值模型）→ Claude Opus 審 | 平衡試玩 |
-| 6. 視覺 prompt | 四型態（三段進化＋超載）的概念圖 prompt，用 `tools/prompt-forge` 產生 | ChatGPT Terra | 美術定稿 |
-| 7. 定稿 | 移入 `Data/creatures/` | — | ✅ 必須人工 |
+> **設計前必讀（防重複規範）**：在設計任何新宙獸演化線（步驟 1–3、步驟 6）前，**必須先閱讀** `../cosmos_chimera_forge/Drive/creatures/_designed_prompts/_creature_feature_lookup_table.json`（或 `.md`），核對同屬性／同定位既有的核心原型、形態路由、共通配色與標誌性紋樣，確保新設計與既有項目關鍵字重疊率 `≤ 60%`，避免重複設計；定稿後同步更新該檢索表（`python tools/build_feature_lookup_tables.py`）。
+
+| 步驟 | 產出 | 人工關卡 |
+|---|---|---|
+| 1. 組合矩陣 | 屬性 × 外觀 × 文化地區的配額表（確保分布平均） | 確認配額 |
+| 2. 文化考據 | 原型清單：特徵、象徵物、敏感度 | 敏感度審核 |
+| 3. 批次初稿 | 每批 20–50 隻 JSON（符合 schema） | — |
+| 4. 一致性 | 去重、命名衝突、屬性分布、關係邊建議（`tools/validate-data`） | — |
+| 5. 數值初配 | 能力值、抗性、專精 | 平衡試玩 |
+| 6. 視覺 prompt | 四型態（三段進化＋超載）的概念圖 prompt，用 `tools/prompt-forge` 產生 | 美術定稿 |
+| 7. 定稿 | 移入 `Data/creatures/` | ✅ 必須人工 |
 
 ## 文化原型準則
 - 取**意象**（象徵物、配色、姿態、傳說情節），不直接用神祇/人物真名命名宙獸。

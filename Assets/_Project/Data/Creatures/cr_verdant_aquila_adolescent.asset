@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 1
   sizeClass: 0
   aiStyle: 1
+  bodyPlan: 2
   niches:
   - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
     weight: 3
@@ -41,14 +42,14 @@ MonoBehaviour:
   - element: 8
     value: 46
   stats:
-    hp: 68
-    speed: 156
-    yinAtk: 52
-    yangAtk: 130
-    yinDef: 52
-    yangDef: 62
-  signatureMove: {fileID: 11400000, guid: 6db500c3658e370498da0342af3c7f6f, type: 2}
-  trait: {fileID: 11400000, guid: e038bda6360067140bc9a88821836a12, type: 2}
+    hp: 61
+    speed: 141
+    yinAtk: 47
+    yangAtk: 118
+    yinDef: 47
+    yangDef: 56
+  signatureMove: {fileID: 11400000, guid: f56bc32b4cd4bf24aaca15b3345f4979, type: 2}
+  trait: {fileID: 11400000, guid: 537825249c1e697489cc3bb074cdd05b, type: 2}
   fieldUtility: 2
   conceptJson: "{\"name_zh\":\"\u78A7\u7FBD\u98A8\u96BC\",\"name_en\":null,\"stage_look\":\"\u5B8C\u6210\u9996\u6B21\u63DB\u7FBD\u5F8C\uFF0C\u78A7\u7FBD\u98A8\u96BC\u4FBF\u9032\u5165\u5168\u6642\u6EEF\u7A7A\u72C0\u614B\uFF08Steady
     as they hover - PMC11418201\uFF09\u3002\u96D9\u7FFC\u5C55\u958B\u70BA\u4E0A\u5C64\u8986\u7FBD\u3001\u5F8C\u7DE3\u6B21\u7D1A\u98DB\u7FBD\u8207\u7FFC\u5C16\u958B\u7E2B\u521D\u7D1A\u98DB\u7FBD\u4E09\u5C64\u7D50\u69CB\uFF0C\u6BCF\u4E00\u7247\u7FBD\u6BDB\u7686\u5448\u73FE\u5C71\u6BDB\u6AF8\u8449\u7279\u6709\u7684\u5E73\u884C\u76F4\u9054\u5074\u8108\uFF08Craspedodromous

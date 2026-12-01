@@ -82,6 +82,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f)),
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 1.2f)),
+                    Own(PlanetLook.OutlineHullMaterial(shader, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
+                        NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre)),
                 }
                 : new[]
                 {
@@ -99,7 +101,7 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = home.FirstResident; i < home.FirstResident + home.ResidentCount; i++)
                 {
                     RunResident resident = populace.Residents[i];
-                    NpcSpec spec = NpcMeshes.SpecFor(resident, style.Region, era, mix);
+                    NpcSpec spec = NpcMeshes.SpecFor(resident, style.Tradition, era, mix);
                     float alt = isSky ? settlement.AltitudeM : groundAltitude(resident.Direction);
                     float3 world = config.ToWorld(resident.Direction, alt - SinkM);
                     var root = new GameObject("Resident_" + resident.Race + "_" + resident.Role);
@@ -107,6 +109,11 @@ namespace Cosmimera.Bootstrap.Demo
                     root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                         Quaternion.LookRotation((Vector3)resident.Facing, (Vector3)resident.Direction));
                     Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
+                    if (sceneryShader != null)
+                    {
+                        NpcMeshes.AddOutlineHull(mesh);
+                    }
+
                     var renderer = root.AddComponent<SkinnedMeshRenderer>();
                     renderer.sharedMesh = mesh;
                     renderer.bones = stride.Bones;

@@ -231,7 +231,7 @@ namespace Cosmimera.Bootstrap.Tests
                 roofs.Add(ArchitectureMeshes.PaletteFor(region, ArchEra.Mercantile, BuildingKind.House).Roof);
             }
 
-            Assert.That(roofs.Count, Is.EqualTo(6));
+            Assert.That(roofs.Count, Is.EqualTo(Enum.GetValues(typeof(ArchRegion)).Length));
         }
 
         // REQ: settlement-structures.md#建築造型 — 整顆星球同一時代，由 seed 獨立抽。
@@ -260,6 +260,141 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(eras.Count, Is.EqualTo(7), "every inhabited era turns up");
             Assert.That(secondaries.Count, Is.EqualTo(5), "every other tradition turns up as a secondary");
             Assert.That(eraPairs.Count, Is.GreaterThanOrEqualTo(35), "planet primary/secondary era pairs are diverse, not limited to adjacent eras");
+        }
+
+        // REQ: settlement-structures.md#建築造型 — 15 時代借用 7 種造型時代。
+        [Test]
+        public void Planet_timeline_matches_its_borrowed_look_and_every_timeline_turns_up()
+        {
+            var timelines = new HashSet<WorldEra>();
+            for (ulong seed = 0; seed < 600; seed++)
+            {
+                ArchPlanetStyle a = ArchitectureMeshes.PlanetStyleFor("lava_planet", seed);
+                Assert.That(Enum.IsDefined(typeof(WorldEra), a.WorldEra), Is.True);
+                Assert.That(ArchitectureMeshes.EraLook(a.WorldEra), Is.EqualTo(a.Era), $"seed {seed}");
+                Assert.That(ArchitectureMeshes.PlanetStyleFor("lava_planet", seed).WorldEra, Is.EqualTo(a.WorldEra));
+                timelines.Add(a.WorldEra);
+            }
+
+            Assert.That(timelines.Count, Is.EqualTo(WorldEras.Count));
+            for (int i = 0; i < WorldEras.Count; i++)
+            {
+                ArchEra look = ArchitectureMeshes.EraLook((WorldEra)i);
+                Assert.That(look, Is.Not.EqualTo(ArchEra.Ancient));
+                Assert.That(NpcMeshes.TemperFor(look).TechTier, Is.EqualTo(WorldEras.TechTier((WorldEra)i)), ((WorldEra)i).ToString());
+            }
+
+            Assert.Throws<ContractException>(() => ArchitectureMeshes.EraLook((WorldEra)15));
+        }
+
+        [Test]
+        public void Newer_planet_types_borrow_a_tradition()
+        {
+            Assert.That(ArchitectureMeshes.RegionFor("ocean_planet"), Is.EqualTo(ArchRegion.Storm));
+            Assert.That(ArchitectureMeshes.RegionFor("gale_planet"), Is.EqualTo(ArchRegion.Lava));
+            Assert.That(ArchitectureMeshes.RegionFor("radiant_planet"), Is.EqualTo(ArchRegion.Crystal));
+            Assert.That(ArchitectureMeshes.RegionFor("metal_planet"), Is.EqualTo(ArchRegion.Ice));
+        }
+
+        // REQ: settlement-structures.md#建築造型 — 十星球的建築傳統：後四種星球的建築用自己的文化地區傳統，其餘外觀仍借用。
+        [Test]
+        public void Newer_planet_types_build_in_their_own_tradition_and_borrow_everything_else()
+        {
+            (string id, ArchRegion tradition)[] newer =
+            {
+                ("ocean_planet", ArchRegion.Ocean), ("gale_planet", ArchRegion.Gale), ("radiant_planet", ArchRegion.Radiant),
+                ("metal_planet", ArchRegion.Metropolis),
+            };
+            foreach ((string id, ArchRegion tradition) in newer)
+            {
+                Assert.That(ArchitectureMeshes.TraditionFor(id), Is.EqualTo(tradition), id);
+                Assert.That((int)tradition, Is.GreaterThanOrEqualTo(ArchitectureMeshes.LookRegionCount), id);
+                for (ulong seed = 0; seed < 50; seed++)
+                {
+                    ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor(id, seed);
+                    Assert.That(style.Tradition, Is.EqualTo(tradition));
+                    Assert.That(style.Region, Is.EqualTo(ArchitectureMeshes.RegionFor(id)));
+                    Assert.That((int)style.SecondaryRegion, Is.LessThan(ArchitectureMeshes.LookRegionCount), "secondaries stay look regions");
+                }
+            }
+
+            foreach (string id in new[] { "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet", "mineral_planet", "twilight_planet", null })
+            {
+                Assert.That(ArchitectureMeshes.TraditionFor(id), Is.EqualTo(ArchitectureMeshes.RegionFor(id)), id ?? "null");
+                Assert.That(ArchitectureMeshes.PlanetStyleFor(id, 3).Tradition, Is.EqualTo(ArchitectureMeshes.PlanetStyleFor(id, 3).Region));
+            }
+
+            Assert.That(ArchitectureMeshes.LookRegions.Count, Is.EqualTo(ArchitectureMeshes.LookRegionCount));
+            for (int i = 0; i < ArchitectureMeshes.LookRegionCount; i++)
+            {
+                Assert.That((int)ArchitectureMeshes.LookRegions[i], Is.EqualTo(i));
+            }
+        }
+
+        [Test]
+        public void Each_newer_tradition_builds_a_house_unlike_the_one_it_used_to_borrow()
+        {
+            (ArchRegion tradition, ArchRegion borrowed)[] pairs =
+            {
+                (ArchRegion.Ocean, ArchRegion.Storm), (ArchRegion.Gale, ArchRegion.Lava), (ArchRegion.Radiant, ArchRegion.Crystal),
+                (ArchRegion.Metropolis, ArchRegion.Ice),
+            };
+            foreach ((ArchRegion tradition, ArchRegion borrowed) in pairs)
+            {
+                foreach (ArchEra era in new[] { ArchEra.Agrarian, ArchEra.Mercantile })
+                {
+                    Mesh own = Build(Spec(BuildingKind.House, tradition, era));
+                    Mesh old = Build(Spec(BuildingKind.House, borrowed, era));
+                    Assert.That(own.vertexCount, Is.Not.EqualTo(old.vertexCount), $"{tradition} {era}");
+                }
+            }
+        }
+
+        [Test]
+        public void A_stilt_house_leaves_the_space_under_its_floor_open()
+        {
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                ArchSpec spec = Spec(BuildingKind.House, ArchRegion.Ocean, ArchEra.Mercantile, seed);
+                Mesh mesh = Build(spec);
+                Vector3[] v = mesh.vertices;
+                float wallFoot = float.MaxValue, trimFoot = float.MaxValue;
+                foreach (int i in mesh.GetTriangles(ArchitectureMeshes.WallSubMesh)) wallFoot = Mathf.Min(wallFoot, v[i].y);
+                foreach (int i in mesh.GetTriangles(ArchitectureMeshes.TrimSubMesh)) trimFoot = Mathf.Min(trimFoot, v[i].y);
+                Assert.That(wallFoot, Is.GreaterThan(spec.FoundationM + 0.5f), $"seed {seed}: walls start at the raised floor");
+                Assert.That(trimFoot, Is.LessThan(0f), $"seed {seed}: the posts and stair reach the ground");
+            }
+
+            // REQ: planet-world.md#四星球時代造型 — the ocean planet's future shells float on pontoons, still off the ground.
+            ArchSpec shell = Spec(BuildingKind.House, ArchRegion.Ocean, ArchEra.Future);
+            float shellFoot = float.MaxValue;
+            Mesh shellMesh = Build(shell);
+            foreach (int i in shellMesh.GetTriangles(ArchitectureMeshes.WallSubMesh)) shellFoot = Mathf.Min(shellFoot, shellMesh.vertices[i].y);
+            Assert.That(shellFoot, Is.GreaterThan(shell.FoundationM + 0.5f), "a floating shell rides above its pontoons");
+
+            ArchSpec verdantShell = Spec(BuildingKind.House, ArchRegion.Verdant, ArchEra.Future);
+            float verdantFoot = float.MaxValue;
+            Mesh verdantMesh = Build(verdantShell);
+            foreach (int i in verdantMesh.GetTriangles(ArchitectureMeshes.WallSubMesh)) verdantFoot = Mathf.Min(verdantFoot, verdantMesh.vertices[i].y);
+            Assert.That(verdantFoot, Is.LessThan(0f), "elsewhere a cast shell stands on the ground");
+        }
+
+        // REQ: planet-world.md#十星球 — the four newer planet types have their own palette, not verdant's fallback.
+        [Test]
+        public void Every_planet_type_has_its_own_sky()
+        {
+            var skies = new HashSet<(Color, Color, Color)>();
+            foreach (string id in new[]
+                     {
+                         "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet", "mineral_planet",
+                         "twilight_planet", "ocean_planet", "gale_planet", "radiant_planet", "metal_planet",
+                     })
+            {
+                Assert.That(skies.Add(PlanetLook.Sky(id)), Is.True, id);
+            }
+
+            Assert.That(PlanetLook.Scenery("metal_planet").grassDensity,
+                Is.LessThan(PlanetLook.Scenery("ocean_planet").grassDensity), "the alloy world is almost bare");
         }
 
         // REQ: settlement-structures.md#建築造型 — 星球類型為主、區域主題微調。
@@ -484,7 +619,7 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Out_of_range_mix_violates_the_contract()
         {
-            Assert.Throws<ContractException>(() => new ArchMix((ArchRegion)9, ArchEra.Agrarian, 0.2f, 0.2f, 0.2f));
+            Assert.Throws<ContractException>(() => new ArchMix((ArchRegion)42, ArchEra.Agrarian, 0.2f, 0.2f, 0.2f));
             Assert.Throws<ContractException>(() => new ArchMix(ArchRegion.Ice, (ArchEra)42, 0.2f, 0.2f, 0.2f));
             Assert.Throws<ContractException>(() => new ArchMix(ArchRegion.Ice, ArchEra.Agrarian, 1.1f, 0.2f, 0.2f));
             Assert.Throws<ContractException>(() => new ArchMix(ArchRegion.Ice, ArchEra.Agrarian, 0.2f, -0.1f, 0.2f));

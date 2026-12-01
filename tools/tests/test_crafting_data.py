@@ -62,13 +62,44 @@ def test_recipe_cannot_consume_its_reusable_tool(crafting):
     assert any(f.code == "tool_consumed" for f in errors(crafting))
 
 
-def test_weapon_requires_profile_and_gives_player_nothing(crafting):
+def test_weapon_requires_profile_and_allows_player_target(crafting):
     def change(rows):
         blade = next(row for row in rows if row["id"] == "craft_iron_blade")
         del blade["equipment"]["weapon"]
-        blade["equipment"]["player"]["max_hp_percent"] = 5
     mutate(crafting, "craft-items", change)
-    assert len([f for f in errors(crafting) if f.code == "schema"]) >= 2
+    assert len([f for f in errors(crafting) if f.code == "schema"]) >= 1
+
+
+def test_head_and_hands_equipment_items_validate(crafting):
+    rows = json.loads((crafting / "craft-items" / "craft-items.json").read_text(encoding="utf-8"))
+    kinds = {row["id"]: row["equipment"]["kind"] for row in rows if row.get("category") == "equipment"}
+    assert kinds.get("craft_iron_helm") == "head"
+    assert kinds.get("craft_iron_gloves") == "hands"
+    katar = next(row for row in rows if row["id"] == "craft_fist_katar")
+    assert katar["equipment"]["weapon"]["weapon_type"] == "fist_katar"
+    assert errors(crafting) == []
+
+
+def test_added_weapon_types_have_one_item_each(crafting):
+    rows = json.loads((crafting / "craft-items" / "craft-items.json").read_text(encoding="utf-8"))
+    types = {row["equipment"]["weapon"]["weapon_type"]: row["equipment"]["kind"]
+             for row in rows if "weapon" in (row.get("equipment") or {}) and "weapon_type" in row["equipment"]["weapon"]}
+    expected = {"flail": "one_handed", "sickle_chain": "one_handed", "scythe": "two_handed", "war_banner": "two_handed",
+                "boomerang_chakram": "one_handed", "sling": "one_handed", "blowgun": "one_handed", "harpoon_gun": "two_handed"}
+    assert {k: types.get(k) for k in expected} == expected
+
+
+def test_special_shields_have_one_item_each(crafting):
+    rows = json.loads((crafting / "craft-items" / "craft-items.json").read_text(encoding="utf-8"))
+    types = {row["equipment"]["shield_type"]: row["equipment"]["kind"]
+             for row in rows if "shield_type" in (row.get("equipment") or {})}
+    assert types == {"spiked": "shield", "mirror": "shield", "pavise": "shield", "grimoire": "shield"}
+
+
+def test_shield_type_only_on_a_shield(crafting):
+    mutate(crafting, "craft-items", lambda rows: next(r for r in rows if r["id"] == "craft_iron_helm")["equipment"]
+           .update(shield_type="spiked"))
+    assert any(f.code == "schema" for f in errors(crafting))
 
 
 def test_non_weapon_cannot_carry_weapon_profile(crafting):
@@ -99,3 +130,13 @@ def test_starters_belong_to_distinct_grip_modes(crafting):
 def test_grip_species_listed_once(crafting):
     mutate(crafting, "craft-grips", lambda rows: rows.append(dict(rows[0])))
     assert any(f.code == "duplicate_id" for f in errors(crafting))
+
+
+def test_richest_loadout_cannot_exceed_combined_effect_cap(crafting):
+    effect = {"type": "cd_mod_percent", "params": {"element": "any", "delta": -1}}
+    def change(rows):
+        for kind in ("one_handed", "upper"):
+            item = next(row for row in rows if row.get("equipment", {}).get("kind") == kind)
+            item["equipment"]["creature_effects"] = [effect] * 128
+    mutate(crafting, "craft-items", change)
+    assert any(f.code == "equipment_effect_total" for f in errors(crafting))

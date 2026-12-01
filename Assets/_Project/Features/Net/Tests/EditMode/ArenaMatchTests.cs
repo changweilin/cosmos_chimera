@@ -300,10 +300,21 @@ namespace Cosmimera.Net.Tests
             Assert.That(match.Units[match.Participants[0].UnitIdForRosterIndex(0)].Fielded, Is.False);
             Assert.That(match.Units[match.Participants[0].UnitIdForRosterIndex(2)].Fielded, Is.True);
 
+            // AI command updates participant command and checks preconditions
+            int enemyUnitId = match.Participants[1].UnitIdForRosterIndex(0);
+            var cmd = new AiCommand(AiCommandKind.Focus, enemyUnitId);
+            match.SetAiCommand(0, cmd);
+            Assert.That(match.Participants[0].Command, Is.EqualTo(cmd));
+            Assert.Throws<ContractException>(() => match.SetAiCommand(99, cmd));
+
             // Overload on adult fielded creature
             int adultUnitId = match.Participants[0].UnitIdForRosterIndex(2);
             Assert.That(match.TryOverload(0, adultUnitId, 40), Is.EqualTo(OverloadResult.Ok));
             Assert.That(match.TryOverload(0, adultUnitId, 50), Is.EqualTo(OverloadResult.AlreadyOverloaded));
+
+            RunToFinish(match);
+            Assert.That(match.Phase, Is.EqualTo(ArenaPhase.Finished));
+            Assert.Throws<ContractException>(() => match.SetAiCommand(0, cmd));
         }
     }
 }

@@ -301,7 +301,7 @@
     "season": "all",
     "equipment": {
       "kind": "upper",
-      "target": "both",
+      "target": "player",
       "player": {
         "max_hp_percent": 0,
         "move_speed_percent": 5,
@@ -326,7 +326,7 @@
     "season": "all",
     "equipment": {
       "kind": "upper",
-      "target": "both",
+      "target": "player",
       "player": {
         "max_hp_percent": 10,
         "move_speed_percent": 0,
@@ -352,7 +352,7 @@
     "season": "all",
     "equipment": {
       "kind": "one_handed",
-      "target": "creature",
+      "target": "player",
       "player": {
         "max_hp_percent": 0,
         "move_speed_percent": 0,
@@ -369,6 +369,240 @@
     }
   },
   {
+    "id": "craft_fist_katar",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 15,
+        "power_permille": 780,
+        "speed_permille": 1260,
+        "range": "melee",
+        "weapon_type": "fist_katar"
+      }
+    }
+  },
+  {
+    "id": "craft_flail",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 15,
+        "power_permille": 1235,
+        "speed_permille": 800,
+        "range": "melee",
+        "weapon_type": "flail"
+      }
+    }
+  },
+  {
+    "id": "craft_sickle_chain",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 15,
+        "power_permille": 1062,
+        "speed_permille": 900,
+        "range": "melee",
+        "weapon_type": "sickle_chain"
+      }
+    }
+  },
+  {
+    "id": "craft_scythe",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 30,
+        "power_permille": 1116,
+        "speed_permille": 850,
+        "range": "melee",
+        "weapon_type": "scythe"
+      }
+    }
+  },
+  {
+    "id": "craft_war_banner",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 30,
+        "power_permille": 900,
+        "speed_permille": 1000,
+        "range": "melee",
+        "weapon_type": "war_banner"
+      }
+    }
+  },
+  {
+    "id": "craft_boomerang",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 15,
+        "power_permille": 1260,
+        "speed_permille": 820,
+        "range": "ranged",
+        "weapon_type": "boomerang_chakram"
+      }
+    }
+  },
+  {
+    "id": "craft_sling",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 15,
+        "power_permille": 950,
+        "speed_permille": 1000,
+        "range": "ranged",
+        "weapon_type": "sling"
+      }
+    }
+  },
+  {
+    "id": "craft_blowgun",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 15,
+        "power_permille": 695,
+        "speed_permille": 1250,
+        "range": "ranged",
+        "weapon_type": "blowgun"
+      }
+    }
+  },
+  {
+    "id": "craft_harpoon_gun",
+    "category": "equipment",
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 30,
+        "power_permille": 1288,
+        "speed_permille": 750,
+        "range": "ranged",
+        "weapon_type": "harpoon_gun"
+      }
+    }
+  },
+  {
     "id": "craft_iron_guard",
     "category": "equipment",
     "sources": [],
@@ -377,7 +611,7 @@
     "season": "all",
     "equipment": {
       "kind": "upper",
-      "target": "both",
+      "target": "player",
       "player": {
         "max_hp_percent": 15,
         "move_speed_percent": 0,
@@ -458,6 +692,150 @@
     }
   },
   {
+    "id": "craft_iron_helm",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "head",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 5,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 10,
+        "yang_defense": 10
+      },
+      "creature_effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_iron_gloves",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "hands",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": -5,
+        "yin_defense": 8,
+        "yang_defense": 8
+      },
+      "creature_effects": [
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_spiked_shield",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "shield",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 12,
+        "yang_defense": 12
+      },
+      "creature_effects": [],
+      "shield_type": "spiked"
+    }
+  },
+  {
+    "id": "craft_mirror_shield",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "shield",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 12,
+        "yang_defense": 12
+      },
+      "creature_effects": [],
+      "shield_type": "mirror"
+    }
+  },
+  {
+    "id": "craft_pavise",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "shield",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 12,
+        "yang_defense": 12
+      },
+      "creature_effects": [],
+      "shield_type": "pavise"
+    }
+  },
+  {
+    "id": "craft_grimoire",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "shield",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 12,
+        "yang_defense": 12
+      },
+      "creature_effects": [],
+      "shield_type": "grimoire"
+    }
+  },
+  {
     "id": "craft_gem_pendant",
     "category": "equipment",
     "sources": [],
@@ -466,7 +844,7 @@
     "season": "all",
     "equipment": {
       "kind": "accessory",
-      "target": "both",
+      "target": "player",
       "player": {
         "max_hp_percent": 0,
         "move_speed_percent": 0,

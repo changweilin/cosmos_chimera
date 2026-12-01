@@ -91,7 +91,6 @@ namespace Cosmimera.Bootstrap.Demo
         private string _partyMsg = string.Empty;
         private InputActionMap _menuInput;
         private InputHints _menuHints;
-        private bool _confirmPending;
         private GameOverlayView _overlay;
         private RunCheckpointSave _pendingResumeCheckpoint;
         private MainWorldServices _services;
@@ -110,6 +109,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Awake()
         {
+            ToonStyle.Apply(ToonStyle.Current); // lobby creatures and NPCs share the run's cel shading (P1-20)
             LoadData();
             if (TryRunReproProbe())
             {
@@ -164,7 +164,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (s.Niches.Count > 0)
                 {
                     WildIndividual ind = WildIndividual.Draw(s, null, WildIndividual.KeyFor(0x53545254UL, 1UL));
-                    candidate.ChooseStarter(s.LineId, s.Id, exp, ind.Niche.Id, ind.Habit);
+                    candidate.ChooseStarter(s.LineId, s.Id, exp, ind.Niche.Id, ind.Habit, ind.Diel);
                 }
                 else
                 {
@@ -244,7 +244,6 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _overlay?.Hide();
             _menuInput?.Disable();
-            _confirmPending = false;
         }
 
         private void OnDestroy()
@@ -670,7 +669,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             _activeRunIsBeginnerQuest = o.IsBeginnerQuest;
             _menuInput.Disable();
-            _confirmPending = false;
             _overlay?.Hide();
             _save.SetLastPlanet(new GearOrigin(o.Type.Id, o.Seed));
             RunCheckpointSave resumeCheckpoint = _pendingResumeCheckpoint;
@@ -986,7 +984,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_outcome.Captured.Count > 0)
             {
                 string capBody = string.Empty;
-                foreach ((string speciesId, VesselKind vessel, int exp, _, _) in _outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, _, _, _, _) in _outcome.Captured)
                 {
                     capBody += $"· {_copy.Name(speciesId)} LV{_progression.LevelOf(exp)} ({_copy.Ui("ui.vessel." + VesselKey(vessel))})\n";
                 }

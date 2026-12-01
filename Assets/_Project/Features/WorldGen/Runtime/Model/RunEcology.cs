@@ -20,7 +20,9 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 2;
+        // v3 (2026-11-25): every individual also draws its diel activity (own stream; earlier draws unchanged).
+        // v4 (2026-11-26): every individual also draws its look and injury (own stream; earlier draws unchanged).
+        public const int GeneratorVersion = 4;
 
         /// <summary>Low-probability chance (%) for an eligible pair to form a wild confrontation.</summary>
         /// <remarks>Pre: none. Post: constant in 1..100. Side effects: none.</remarks>
@@ -41,7 +43,9 @@ namespace Cosmimera.WorldGen
         ///      habitatAt deterministic, mapping unit directions to landform ids; isLand null (all land) or the predicate
         ///      the plan was generated with; isInsideSettlement null or a pure predicate `(direction, marginM) => bool`
         ///      identifying inhabited settlements (non-boss wild spawns keep outside them).
-        /// Post: same spawn count, order, regions, groups, ids and roles; Individual non-null; no non-boss spawn lies inside
+        /// Post: same spawn count, order, regions, groups, ids and roles; Individual non-null with its drawn Look
+        ///       (WildIndividual.DrawLook, injury only for SpawnRole.Normal: bosses and elites are never injured,
+        ///       planet-world.md#自然生物); no non-boss spawn lies inside
         ///       isInsideSettlement(dir, 1f); for every pair of spawns with the same niche and different line ids the
         ///       activity caps (Niche.ActivityRadiusMm) do not overlap; a moved spawn is the first ring point
         ///       (RunPlanner.NearestLand order) that is land, outside settlements, allowed by its niche and clear of every
@@ -67,7 +71,9 @@ namespace Cosmimera.WorldGen
                 RunSpawn s = plan.Spawns[i];
                 Contract.Requires(byId.ContainsKey(s.CreatureId), "plan spawn not in wildPool");
                 CreatureDef form = byId[s.CreatureId];
-                WildIndividual ind = WildIndividual.Draw(form, habitatAt(s.Direction), WildIndividual.KeyFor(plan.Seed, (ulong)i));
+                ulong key = WildIndividual.KeyFor(plan.Seed, (ulong)i);
+                WildIndividual ind = WildIndividual.Draw(form, habitatAt(s.Direction), key)
+                    .WithLook(WildIndividual.DrawLook(key, s.Role == SpawnRole.Normal));
                 float capRad = ind.Niche.ActivityRadiusMm * 0.001f / planetRadius;
                 float3 dir = s.Direction;
                 bool inTown = s.Role != SpawnRole.Boss && isInsideSettlement != null && isInsideSettlement(dir, 1f);
@@ -96,7 +102,7 @@ namespace Cosmimera.WorldGen
             return plan.WithSpawns(spawns.ToArray(), confrontations);
         }
 
-        /// <summary>Order-sensitive digest of the ecology part of a plan (niche, habit, means, direction) for snapshots.</summary>
+        /// <summary>Order-sensitive digest of the ecology part of a plan (niche, habit, means, diel, look, direction) for snapshots.</summary>
         /// <remarks>Pre: plan non-null with every Individual set. Post: same plan → same value. Side effects: none.</remarks>
         public static ulong Hash(RunPlan plan)
         {
@@ -108,6 +114,9 @@ namespace Cosmimera.WorldGen
                 h = Mix(h, s.Individual.Niche.Id);
                 h = Mix(h, ((ulong)(int)s.Individual.Habit << 48) ^ ((ulong)s.Individual.SpeedPermilleMean << 32) ^
                     ((ulong)s.Individual.MoveMsMean << 16) ^ (ulong)s.Individual.PauseMsMean);
+                h = Mix(h, (ulong)(int)s.Individual.Diel + 1);
+                h = Mix(h, ((ulong)(uint)s.Individual.Look.SizePermille << 32) ^ ((ulong)(uint)s.Individual.Look.ShadePermille << 8) ^
+                    (ulong)(int)s.Individual.Look.Marks);
                 h = Mix(h, (ulong)(s.ConfrontationId + 1));
                 h = Mix(h, (ulong)(s.ConfrontationSide + 1));
                 h = Mix(h, (ulong)s.ConfrontationOrder);
@@ -229,7 +238,8 @@ namespace Cosmimera.WorldGen
                 float latM = (k % 2 == 1 ? 1f : -1f) * 1.2f;
                 float3 pos = OffsetOnSphere(center, outward, perp, backM, latM, planetRadius, isLand, isInsideSettlement);
                 int idx = spawns.Count;
-                WildIndividual ind = WildIndividual.Draw(form, habitatAt(pos), WildIndividual.KeyFor(seed, (ulong)idx));
+                ulong key = WildIndividual.KeyFor(seed, (ulong)idx);
+                WildIndividual ind = WildIndividual.Draw(form, habitatAt(pos), key).WithLook(WildIndividual.DrawLook(key, true));
                 spawns.Add(new RunSpawn(lead.Region, lead.Group, pos, lead.CreatureId, SpawnRole.Normal,
                     ind, confId, sideIndex, k));
             }

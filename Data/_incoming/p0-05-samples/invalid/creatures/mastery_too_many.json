@@ -43,6 +43,7 @@
     },
     "ai_style": "charge",
     "niches": [{"niche": "niche_sample_generalist", "weight": 1}],
-    "size_class": "S"
+    "size_class": "S",
+    "body_plan": "beast"
   }
 ]

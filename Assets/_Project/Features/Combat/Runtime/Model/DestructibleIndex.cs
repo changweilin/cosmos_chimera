@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 using Unity.Mathematics;
 
 namespace Cosmimera.Combat
@@ -10,10 +11,13 @@ namespace Cosmimera.Combat
     {
         /// <summary>Creates a candidate.</summary>
         /// <remarks>
-        /// Pre: hitRadiusM &gt; 0; composition non-null; volumeL &gt;= 1. Post: fields echo arguments. Side effects: none.
+        /// Pre: hitRadiusM &gt; 0; composition non-null; volumeL &gt;= 1; gemElement only on a mineral.
+        /// Post: fields echo arguments. Side effects: none.
         /// </remarks>
-        public DestructibleCandidate(long id, float3 center, float hitRadiusM, Composition composition, int volumeL)
+        public DestructibleCandidate(long id, float3 center, float hitRadiusM, Composition composition, int volumeL,
+            bool mineral = false, Element? gemElement = null)
         {
+            Contract.Requires(mineral || gemElement == null, "only a mineral carries a gem element");
             Contract.Requires(hitRadiusM > 0f && composition != null && volumeL >= 1,
                 "hitRadiusM > 0, composition non-null and volumeL >= 1 required");
             Id = id;
@@ -21,6 +25,8 @@ namespace Cosmimera.Combat
             HitRadiusM = hitRadiusM;
             Composition = composition;
             VolumeL = volumeL;
+            Mineral = mineral;
+            GemElement = gemElement;
         }
 
         /// <summary>Generation-derived id, stable across LOD rebuilds and peers.</summary>
@@ -42,6 +48,14 @@ namespace Cosmimera.Combat
         /// <summary>Volume in litres.</summary>
         /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
         public int VolumeL { get; }
+
+        /// <summary>An ore vein, coal seam, oil shale or gem geode: earth and metal moves mine it (planet-world.md#礦物).</summary>
+        /// <remarks>Pre: none. Post: stable. Side effects: none.</remarks>
+        public bool Mineral { get; }
+
+        /// <summary>A gem geode's gem element (Q-W64), which its jewel takes; null for every other object.</summary>
+        /// <remarks>Pre: none. Post: non-null only when Mineral. Side effects: none.</remarks>
+        public Element? GemElement { get; }
     }
 
     /// <summary>
@@ -78,8 +92,9 @@ namespace Cosmimera.Combat
     public readonly struct ObjectEvent
     {
         internal ObjectEvent(ObjectEventKind kind, long objectId, int sourceId, int damage, ObjectReaction reactions,
-            DestroyCause cause, ObjectDrop drop, int power, bool harvested = false)
+            DestroyCause cause, ObjectDrop drop, int power, bool harvested = false, bool mined = false)
         {
+            Mined = mined;
             Harvested = harvested;
             Kind = kind;
             ObjectId = objectId;
@@ -127,5 +142,10 @@ namespace Cosmimera.Combat
         /// (destructibles.md#傷害 擊倒＝收成). False for burn-outs and every Hit event.</summary>
         /// <remarks>Pre: none. Post: implies Kind == Destroyed and SourceId is a unit. Side effects: none.</remarks>
         public bool Harvested { get; }
+
+        /// <summary>Destroyed only: an earth or metal move broke a mineral, which mines it even without the life skill
+        /// (Q-W66).</summary>
+        /// <remarks>Pre: none. Post: implies Harvested. Side effects: none.</remarks>
+        public bool Mined { get; }
     }
 }

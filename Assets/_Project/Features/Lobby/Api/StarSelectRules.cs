@@ -117,6 +117,37 @@ namespace Cosmimera.Lobby
             }
         }
 
+        /// <summary>Number of sub-partner slots unlocked per main creature at the current progression milestone.</summary>
+        /// <remarks>
+        /// REQ: 副手欄位分別在進入母星 / 解鎖矮行星 / 解鎖行星 / 解鎖超巨星時解鎖 (1 / 2 / 3 / 4).
+        /// Pre: maxUnlockedSize is a defined PlanetSize.
+        /// Post: 0 when tutorialDone is false (before entering Mother Planet); 1 at Asteroid (Mother Planet),
+        ///       2 at Moon (dwarf planet), 3 at Planet, 4 at Supergiant.
+        /// Side effects: none.
+        /// </remarks>
+        public static int UnlockedPartnerSlots(bool tutorialDone, PlanetSize maxUnlockedSize)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(PlanetSize), maxUnlockedSize), "maxUnlockedSize must be a defined PlanetSize");
+            if (!tutorialDone)
+            {
+                return 0;
+            }
+
+            switch (maxUnlockedSize)
+            {
+                case PlanetSize.Asteroid:
+                    return 1;
+                case PlanetSize.Moon:
+                    return 2;
+                case PlanetSize.Planet:
+                    return 3;
+                case PlanetSize.Supergiant:
+                    return 4;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(maxUnlockedSize), maxUnlockedSize, "undefined PlanetSize");
+            }
+        }
+
         /// <summary>Elemental material stack required to launch a random planet of <paramref name="size"/> and <paramref name="mainElement"/>.</summary>
         /// <remarks>
         /// Pre: size and mainElement are defined enum values.

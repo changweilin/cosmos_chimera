@@ -39,14 +39,18 @@ namespace Cosmimera.Creatures
 
         /// <summary>Creates a loadout for the given mains, with nobody assigned.</summary>
         /// <remarks>
-        /// Pre: mains != null; 1 &lt;= mains.Count &lt;= MaxMains; ids unique and &gt;= 1.
-        /// Post: Mains equals mains in order; every main has no subs.
+        /// Pre: mains != null; 1 &lt;= mains.Count &lt;= MaxMains; ids unique and &gt;= 1;
+        ///      0 &lt;= unlockedSubsPerMain &lt;= MaxSubsPerMain.
+        /// Post: Mains equals mains in order; every main has no subs; UnlockedSubsPerMain == unlockedSubsPerMain.
         /// Side effects: copies mains.
         /// </remarks>
-        public PartnerLoadout(IReadOnlyList<int> mains)
+        public PartnerLoadout(IReadOnlyList<int> mains, int unlockedSubsPerMain = MaxSubsPerMain)
         {
             Contract.Requires(mains != null, "mains is null");
             Contract.Requires(mains.Count >= 1 && mains.Count <= MaxMains, "mains count must be 1..6");
+            Contract.Requires(unlockedSubsPerMain >= 0 && unlockedSubsPerMain <= MaxSubsPerMain,
+                "unlockedSubsPerMain must be 0..4");
+            UnlockedSubsPerMain = unlockedSubsPerMain;
             _mains = new List<int>(mains);
             foreach (int id in _mains)
             {
@@ -59,6 +63,10 @@ namespace Cosmimera.Creatures
 
             _mainsView = _mains.AsReadOnly();
         }
+
+        /// <summary>Active sub-partner slot cap per main for this loadout (0..MaxSubsPerMain).</summary>
+        /// <remarks>Pre: none. Post: 0..MaxSubsPerMain. Side effects: none.</remarks>
+        public int UnlockedSubsPerMain { get; }
 
         /// <summary>The mains this loadout covers, fixed at construction.</summary>
         /// <remarks>Pre: none. Post: 1..MaxMains unique ids; read-only view. Side effects: none.</remarks>
@@ -89,7 +97,7 @@ namespace Cosmimera.Creatures
         ///       2. SubIsAMain — sub is not any of Mains (this includes sub == main).
         ///       3. AlreadyAssignedToThisMain / AlreadySubOfAnotherMain — sub serves nobody yet (a sub already serving
         ///          this main is reported as ...ToThisMain even when that main is full).
-        ///       4. MainFull — main has fewer than MaxSubsPerMain subs.
+        ///       4. MainFull — main has fewer than UnlockedSubsPerMain subs.
         ///       5. NoRelation — relations.AreRelated(main.SpeciesId, sub.SpeciesId); only consulted if 1–4 passed.
         ///       6. SubStageAboveMain — sub's stage &lt;= main's stage (species lookup); only consulted if 1–5 passed.
         ///       On Ok the sub is appended to SubsOf(main).
@@ -117,7 +125,7 @@ namespace Cosmimera.Creatures
                 return currentMain == main.InstanceId ? PartnerResult.AlreadyAssignedToThisMain : PartnerResult.AlreadySubOfAnotherMain;
             }
 
-            if (subs.Count >= MaxSubsPerMain)
+            if (subs.Count >= UnlockedSubsPerMain)
             {
                 return PartnerResult.MainFull;
             }

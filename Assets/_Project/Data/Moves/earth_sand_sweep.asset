@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_sand_sweep
   element: 4
   kind: 0
-  power: 75
+  power: 130
   hasEffect: 0
   effect:
     type: 0
@@ -31,16 +31,16 @@ MonoBehaviour:
   fieldDurationMs: 0
   cooldownMs: 4500
   windupMs: 450
-  accuracy: 85
+  accuracy: 80
   rangeClass: 1
   shape: 1
   baseRangeMm: 12000
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 111
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

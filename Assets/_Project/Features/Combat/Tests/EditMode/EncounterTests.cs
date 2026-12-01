@@ -80,6 +80,23 @@ namespace Cosmimera.Combat.Tests
             return e;
         }
 
+        // REQ: creatures.md#嚴格1主1被 — a move-type field utility is the creature's signature, not a second copy of it.
+        [Test]
+        public void A_field_move_already_equipped_is_not_added_again()
+        {
+            MoveDef fly = Move("fu_move_fly", 10, MoveShape.Front, RangeClass.Melee, 2000);
+            MoveDef card = Move("partner_card", 50, MoveShape.Front, RangeClass.Melee, 2000);
+            MoveDef other = Move("fu_move_dig", 10, MoveShape.Front, RangeClass.Melee, 2000);
+            var encounter = new Encounter(_planet, _balance, new FlatSurface(), 7);
+            EncounterUnit unit = encounter.AddEquippedCreature(Creature("heron", fly, AiStyle.Charge), new[] { card },
+                new TraitDef[0], Dir(0), 100, fly, new[] { card, other }, null, null);
+            Assert.That(unit.Moves.Count, Is.EqualTo(3));
+            Assert.That(unit.Moves[0].Id, Is.EqualTo("fu_move_fly"));
+            Assert.That(unit.Moves[1].Id, Is.EqualTo("partner_card"));
+            Assert.That(unit.Moves[2].Id, Is.EqualTo("fu_move_dig"));
+            Assert.That(unit.Combatant.Cooldowns.SlotCount, Is.EqualTo(3));
+        }
+
         [Test]
         public void Equipped_cards_get_independent_slots_and_relocation_preserves_combat_state()
         {

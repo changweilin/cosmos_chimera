@@ -543,7 +543,7 @@ namespace Cosmimera.Bootstrap.Demo
             bool interactMenuOpen = _interactTarget >= 0;
             bool hasCapture = capture >= 0;
             bool hasCustomInteract = _interactTarget < 0 &&
-                (HasBeginnerVillagePrompt() || _nearestMainWorldNpcIndex >= 0 || _nearestStarRiftIndex >= 0);
+                (HasBeginnerVillagePrompt() || HasLobbyGatekeeperPrompt() || _nearestMainWorldNpcIndex >= 0 || _nearestStarRiftIndex >= 0);
             bool hasInteractable = _interactTarget < 0 && (_interactable >= 0 || hasCustomInteract);
 
             int keyMode = usesGamepad
@@ -705,6 +705,9 @@ namespace Cosmimera.Bootstrap.Demo
         {
             string bq = BeginnerVillagePromptText();
             if (!string.IsNullOrEmpty(bq)) return bq;
+
+            string gk = LobbyGatekeeperPromptText();
+            if (!string.IsNullOrEmpty(gk)) return gk;
 
             if (_nearestMainWorldNpcIndex >= 0 && _nearestMainWorldNpcIndex < _mainWorldNpcs.Count)
             {

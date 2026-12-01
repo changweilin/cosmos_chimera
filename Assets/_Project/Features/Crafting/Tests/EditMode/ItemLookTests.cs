@@ -107,18 +107,18 @@ namespace Cosmimera.Crafting.Tests
         {
             AddTagged("craft_iron_blade", 1, 2, 3);
             var gear = new EquipmentLoadout();
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", Dual, _catalog, _bag, 1), Is.True);
-            Assert.That(gear.TryGetEntry(1, "main_hand", out EquippedItem worn), Is.True);
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", EquipmentRules.PlayerGrips, _catalog, _bag, 1), Is.True);
+            Assert.That(gear.TryGetEntry(0, "main_hand", out EquippedItem worn), Is.True);
             Assert.That(worn.Look, Is.EqualTo(Look(2)));
             Assert.That(_bag.LookOf("craft_iron_blade", 0), Is.EqualTo(Look(1)));
             Assert.That(_bag.LookOf("craft_iron_blade", 1), Is.EqualTo(Look(3)));
 
             // Swapping in another copy sends the worn one back with its look.
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", Dual, _catalog, _bag, 0), Is.True);
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", EquipmentRules.PlayerGrips, _catalog, _bag, 0), Is.True);
             Assert.That(_bag.FindCopy("craft_iron_blade", Look(2)), Is.GreaterThanOrEqualTo(0));
             Assert.That(_bag.FindCopy("craft_iron_blade", Look(1)), Is.EqualTo(-1));
 
-            Assert.That(gear.TryUnequip(1, "main_hand", _bag), Is.True);
+            Assert.That(gear.TryUnequip(0, "main_hand", _bag), Is.True);
             Assert.That(_bag.Count("craft_iron_blade"), Is.EqualTo(3));
             Assert.That(_bag.FindCopy("craft_iron_blade", Look(1)), Is.EqualTo(2), "returned copy is the newest");
         }
@@ -129,8 +129,8 @@ namespace Cosmimera.Crafting.Tests
             Add("craft_iron_blade", 3);
             ItemLook last = _bag.LookOf("craft_iron_blade", 2);
             var gear = new EquipmentLoadout();
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", Dual, _catalog, _bag, 0), Is.True);
-            Assert.That(gear.TryGetEntry(1, "main_hand", out EquippedItem worn) && worn.Look.Equals(ItemLook.Default("craft_iron_blade", 0)), Is.True);
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", EquipmentRules.PlayerGrips, _catalog, _bag, 0), Is.True);
+            Assert.That(gear.TryGetEntry(0, "main_hand", out EquippedItem worn) && worn.Look.Equals(ItemLook.Default("craft_iron_blade", 0)), Is.True);
             Assert.That(_bag.LookOf("craft_iron_blade", 1), Is.EqualTo(last));
         }
 
@@ -160,7 +160,7 @@ namespace Cosmimera.Crafting.Tests
             Assert.Throws<ContractException>(() => new GearOrigin("Bad-Id", 0));
             Assert.Throws<ContractException>(() => new ItemLook(default, 0));
             Assert.Throws<ContractException>(() => ItemLook.Default("craft_iron_blade", -1));
-            Assert.Throws<ContractException>(() => new EquipmentLoadout().TryEquip(1, "craft_iron_blade", "main_hand", Dual, _catalog, _bag, 1));
+            Assert.Throws<ContractException>(() => new EquipmentLoadout().TryEquip(0, "craft_iron_blade", "main_hand", EquipmentRules.PlayerGrips, _catalog, _bag, 1));
         }
 
         [Test]

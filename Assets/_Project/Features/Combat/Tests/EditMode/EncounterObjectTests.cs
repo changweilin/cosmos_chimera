@@ -104,12 +104,14 @@ namespace Cosmimera.Combat.Tests
             _created.Clear();
         }
 
-        private CreatureDef FireBrawler()
+        private CreatureDef FireBrawler() => Brawler(Element.Fire);
+
+        private CreatureDef Brawler(Element element)
         {
             var m = ScriptableObject.CreateInstance<MoveDef>();
             _created.Add(m);
             m.SetId("move_fire_front");
-            m.Set(Element.Fire, MoveKind.Damage, 40, null, 0, 0, 1500, 100, RangeClass.Melee, MoveShape.Front, 2000,
+            m.Set(element, MoveKind.Damage, 40, null, 0, 0, 1500, 100, RangeClass.Melee, MoveShape.Front, 2000,
                 MoveMovement.None, BurstOrigin.Caster);
             var c = ScriptableObject.CreateInstance<CreatureDef>();
             _created.Add(c);
@@ -208,6 +210,37 @@ namespace Cosmimera.Combat.Tests
             Assert.That(harvested.SourceId, Is.EqualTo(0));
             Assert.That(Small(new FieldUtility[0]).Find(ev => ev.Kind == ObjectEventKind.Destroyed).Harvested, Is.False);
             Assert.Throws<ContractException>(() => Fight(out _).SetHarvestUtilities(0, null));
+        }
+
+        // REQ: planet-world.md#礦物 (Q-W66) — earth and metal moves mine every mineral without the life skill.
+        [Test]
+        public void An_earth_move_breaking_a_mineral_is_a_mined_harvest_and_other_elements_are_not()
+        {
+            ObjectEvent Break(Element element, bool mineral)
+            {
+                CreatureDef c = Brawler(element);
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
+                EncounterUnit wild = e.AddWildT(c, null, At(0f), 10);
+                e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1_000_000, 600, 400, 800)), 100, 100);
+                e.Provoke(wild.Id);
+                var index = new ListIndex();
+                index.Items.Add(new DestructibleCandidate(42, Ground(1.5f), 0.5f, Composition.Of(Wood()), 50, mineral));
+                e.AttachDestructibles(new DestructibleTable(Env()), index, _ => false);
+                return Run(e, _planet.ToWorld(At(3f), 0f), 6000).Find(ev => ev.Kind == ObjectEventKind.Destroyed);
+            }
+
+            ObjectEvent earth = Break(Element.Earth, true);
+            Assert.That(earth.ObjectId, Is.EqualTo(42));
+            Assert.That(earth.Mined && earth.Harvested, Is.True);
+            Assert.That(Break(Element.Metal, true).Mined, Is.True);
+            ObjectEvent fire = Break(Element.Fire, true);
+            Assert.That(fire.Mined || fire.Harvested, Is.False);
+            ObjectEvent plain = Break(Element.Earth, false);
+            Assert.That(plain.Mined || plain.Harvested, Is.False, "an earth move does not mine a non-mineral");
+            Assert.That(HarvestRules.MinesByMove(Element.Earth) && HarvestRules.MinesByMove(Element.Metal), Is.True);
+            Assert.That(HarvestRules.MinesByMove(Element.Fire) || HarvestRules.MinesByMove(Element.Light), Is.False);
+            Assert.Throws<ContractException>(() =>
+                new DestructibleCandidate(1, Ground(1f), 0.5f, Composition.Of(Wood()), 50, false, Element.Fire));
         }
 
         [Test]

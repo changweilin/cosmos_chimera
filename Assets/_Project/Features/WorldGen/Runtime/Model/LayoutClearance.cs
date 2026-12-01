@@ -67,7 +67,14 @@ namespace Cosmimera.WorldGen
         private readonly bool[] _settlementIsSurface;
         private readonly float _radius;
         private readonly float _marginM;
+
+        // Wall segments are grouped by settlement in RunLayout order; one bounding cap per walled settlement.
+        private readonly Segment[] _walls;
+        private readonly int[] _wallFirst;
+        private readonly float3[] _wallCenters;
+        private readonly float[] _wallReachM;
         private bool[] _removed;
+        private readonly RunCropField[] _cropFields;
 
         /// <summary>Clearance ring added around the farthest building corner of an inhabited settlement (m).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -218,13 +225,44 @@ namespace Cosmimera.WorldGen
 
                 _settlementRadiiM[s] = reachM;
             }
+
+            _walls = new Segment[layout.Walls.Count];
+            var firsts = new List<int>();
+            var centers = new List<float3>();
+            var reaches = new List<float>();
+            for (int i = 0; i < _walls.Length; i++)
+            {
+                RunWall w = layout.Walls[i];
+                _walls[i] = new Segment(w.A, w.B, 0.5f * w.ThicknessM);
+                if (i == 0 || layout.Walls[i - 1].Settlement != w.Settlement)
+                {
+                    firsts.Add(i);
+                    centers.Add(layout.Settlements[w.Settlement].Center);
+                    reaches.Add(0f);
+                }
+
+                int c = centers.Count - 1;
+                reaches[c] = math.max(reaches[c], math.distance(centers[c], w.B) * _radius + w.ThicknessM);
+            }
+
+            firsts.Add(_walls.Length);
+            _wallFirst = firsts.ToArray();
+            _wallCenters = centers.ToArray();
+            _wallReachM = reaches.ToArray();
+            _cropFields = new RunCropField[layout.CropFields.Count];
+            for (int i = 0; i < _cropFields.Length; i++)
+            {
+                _cropFields[i] = layout.CropFields[i];
+            }
         }
 
         /// <summary>True when <paramref name="direction"/> is farther than the margin from every road and building.</summary>
         /// <remarks>
         /// Pre: direction finite and non-zero (normalized internally).
-        /// Post: false iff the point lies within (half road width + margin) of a road's centre line, or inside a building
-        ///       footprint grown by the margin on every side. Bridge vertices count as road (the deck still needs room).
+        /// Post: false iff the point lies within (half road width + margin) of a road's centre line, inside a building
+        ///       footprint grown by the margin on every side, or within (half wall thickness + margin) of a wall segment
+        ///       (settlement-structures.md#城牆), or inside a crop field grown by the margin (planet-world.md#作物田).
+        ///       Bridge vertices count as road (the deck still needs room).
         /// Side effects: none.
         /// </remarks>
         public bool IsClear(float3 direction)
@@ -237,9 +275,75 @@ namespace Cosmimera.WorldGen
                 return false;
             }
 
+            return !OnRoad(p, _marginM) && !OnWall(p, _marginM) && !OnCropField(p, _marginM);
+        }
+
+        /// <summary>True when <paramref name="direction"/> lies inside a crop field grown by <paramref name="marginM"/>.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized internally); marginM finite and ≥ 0.
+        /// Post: independent of the constructor margin. Side effects: none.
+        /// </remarks>
+        public bool IsOnCropField(float3 direction, float marginM)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            return OnCropField(math.normalize(direction), marginM);
+        }
+
+        private bool OnCropField(float3 p, float marginM)
+        {
+            foreach (RunCropField f in _cropFields)
+            {
+                if (CropFields.Contains(f, p, _radius, marginM))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool OnWall(float3 p, float marginM)
+        {
+            for (int c = 0; c < _wallCenters.Length; c++)
+            {
+                if (math.distance(p, _wallCenters[c]) * _radius > _wallReachM[c] + marginM)
+                {
+                    continue;
+                }
+
+                for (int i = _wallFirst[c]; i < _wallFirst[c + 1]; i++)
+                {
+                    Segment w = _walls[i];
+                    if (DistanceToSegment(p, w.A, w.B) * _radius <= w.HalfWidthM + marginM)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True when <paramref name="direction"/> lies within (half road width + <paramref name="marginM"/>) of a road's centre line.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized internally); marginM finite and ≥ 0.
+        /// Post: independent of the constructor margin and of buildings; bridge vertices count as road. Side effects: none.
+        /// </remarks>
+        public bool IsOnRoad(float3 direction, float marginM)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            return OnRoad(math.normalize(direction), marginM);
+        }
+
+        private bool OnRoad(float3 p, float marginM)
+        {
             for (int r = 0; r < _roadCenters.Length; r++)
             {
-                if (math.distance(p, _roadCenters[r]) * _radius > _roadReachM[r] + _marginM)
+                if (math.distance(p, _roadCenters[r]) * _radius > _roadReachM[r] + marginM)
                 {
                     continue;
                 }
@@ -247,14 +351,14 @@ namespace Cosmimera.WorldGen
                 for (int s = _roadFirst[r]; s < _roadFirst[r + 1]; s++)
                 {
                     Segment seg = _segments[s];
-                    if (DistanceToSegment(p, seg.A, seg.B) * _radius <= seg.HalfWidthM + _marginM)
+                    if (DistanceToSegment(p, seg.A, seg.B) * _radius <= seg.HalfWidthM + marginM)
                     {
-                        return false;
+                        return true;
                     }
                 }
             }
 
-            return true;
+            return false;
         }
 
         /// <summary>True when <paramref name="direction"/> lies inside a surface building footprint grown by <paramref name="marginM"/>.</summary>

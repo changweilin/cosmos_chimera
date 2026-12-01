@@ -390,6 +390,28 @@ class CrossFileRules(unittest.TestCase):
         validate_data._check_skill_stars(records, findings, budget, {})
         self.assertNotIn("unique_skill_shared", {f.code for f in findings})
 
+    def test_starter_active_must_deal_damage_but_wild_may_not(self):
+        # REQ: creatures.md#嚴格1主1被 (Q-C80).
+        buff = validate_data.Record("moves", "moves/m.json", 0, {"id": "m_buff", "star": 1, "kind": "effect", "power": 0})
+        hit = validate_data.Record("moves", "moves/m.json", 1, {"id": "m_hit", "star": 1, "kind": "damage", "power": 40})
+        trait = validate_data.Record("traits", "traits/t.json", 0, {"id": "t_common", "star": 1})
+        six = {"hp": 100, "speed": 100, "yin_atk": 100, "yang_atk": 100, "yin_def": 100, "yang_def": 100}
+
+        def codes(line, move):
+            records = {k: [] for k in validate_data.KINDS}
+            records["moves"], records["traits"] = [buff, hit], [trait]
+            records["creatures"] = [validate_data.Record("creatures", "creatures/c.json", 0,
+                                                         {"id": "c0", "line_id": line, "stage": "adult", "stats": six,
+                                                          "signature_move": move, "trait": "t_common"})]
+            findings = []
+            budget = json.loads((REPO / "Data/balance.json").read_text(encoding="utf-8"))["stat_budget"]
+            validate_data._check_skill_stars(records, findings, budget, {})
+            return {f.code for f in findings}
+
+        self.assertIn("starter_status_only", codes("starter_moon_line", "m_buff"))
+        self.assertNotIn("starter_status_only", codes("starter_moon_line", "m_hit"))
+        self.assertNotIn("starter_status_only", codes("line_wild", "m_buff"))
+
     def test_material_outside_mastery_is_an_error(self):
         src = (SAMPLES / "valid" / "creatures" / "creatures.json").read_text(encoding="utf-8")
         mutated = src.replace('"element": "fire",\n          "tier": 1', '"element": "ice",\n          "tier": 1', 1)
@@ -484,6 +506,23 @@ class CrossFileRules(unittest.TestCase):
         self.assertEqual(set(), self.codes(self._with_valid({"niches/niches.json": json.dumps(niches)})))
         niches[0]["habit_weights"] = {"shy": 1}
         self.assertIn("schema", self.codes(self._with_valid({"niches/niches.json": json.dumps(niches)})))
+
+    def test_niche_diel_weights_rules(self):
+        # creature-ecology.md#晝夜活動性: required, non-empty, keys from the four diel activities, positive int weights.
+        base = json.loads((SAMPLES / "valid/niches/niches.json").read_text(encoding="utf-8"))
+        self.assertIn("diel_weights", base[0])
+        self.assertEqual(set(), self.codes(self._with_valid({"niches/niches.json": json.dumps(base)})))
+
+        def codes_with(mutate):
+            niches = json.loads(json.dumps(base))
+            mutate(niches[0])
+            return self.codes(self._with_valid({"niches/niches.json": json.dumps(niches)}))
+
+        self.assertIn("schema", codes_with(lambda n: n.pop("diel_weights")))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {"diurnal": 1, "dawn": 1})))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {})))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {"diurnal": 0})))
+        self.assertIn("schema", codes_with(lambda n: n.__setitem__("diel_weights", {"diurnal": -2})))
 
     def test_env_materials_multiple(self):
         findings = self._with_valid({"env-materials/extra.json": "{}"})
@@ -601,12 +640,18 @@ class CrossFileRules(unittest.TestCase):
         entries = json.loads(fu_path.read_text(encoding="utf-8"))
         self.assertEqual([], [str(f) for f in self._with_valid({"field-utilities/field-utilities.json": json.dumps(entries)})])
 
-        # Verify 36/36 split, 72:24:4 star ratio (52/17/3), and 8/8/8/8 quadrant parity.
+        # Verify 40/40 split, 58/22/0 star split, 10-element 2★ parity, and 8/8/8/8 quadrant parity.
         moves = [e["combat_move"] for e in entries if e["kind"] == "move"]
         traits = [e["combat_trait"] for e in entries if e["kind"] == "trait"]
-        self.assertEqual((36, 36), (len(moves), len(traits)))
+        self.assertEqual((40, 40), (len(moves), len(traits)))
         stars = [s["star"] for s in moves + traits]
-        self.assertEqual((52, 17, 3), (stars.count(1), stars.count(2), stars.count(3)))
+        self.assertEqual((58, 22, 0), (stars.count(1), stars.count(2), stars.count(3)))
+        two_star_move_elements = [e["combat_move"]["element"] for e in entries if e["kind"] == "move" and e["combat_move"]["star"] == 2]
+        two_star_trait_elements = [e["aligned_elements"][0] for e in entries if e["kind"] == "trait" and e["combat_trait"]["star"] == 2]
+        self.assertEqual(12, len(two_star_move_elements))
+        self.assertEqual(10, len(set(two_star_move_elements)))
+        self.assertEqual(10, len(two_star_trait_elements))
+        self.assertEqual(10, len(set(two_star_trait_elements)))
         quads = {}
         for m in moves:
             if "polarity" in m:
@@ -655,6 +700,193 @@ class CrossFileRules(unittest.TestCase):
         star2_trait["combat_trait"]["downgraded"]["effects"] = [{"type": "heal_percent_max_hp", "params": {"percent": 10}}]
         findings = self._with_valid({"field-utilities/field-utilities.json": json.dumps(bad_down)})
         self.assertIn("downgraded_invalid", self.codes(findings))
+
+        # 3★ field utility is forbidden -> field_utility_three_star.
+        bad_3 = json.loads(json.dumps(entries))
+        mv2 = next(e for e in bad_3 if e["kind"] == "move" and e["combat_move"]["star"] == 2)
+        mv2["combat_move"]["star"] = 3
+        findings = self._with_valid({"field-utilities/field-utilities.json": json.dumps(bad_3)})
+        self.assertIn("field_utility_three_star", self.codes(findings))
+
+    def test_move_extended_cost_and_effect_chance_rules(self):
+        moves = self._samples("moves")
+        dmg = moves[0]
+        both = moves[1]
+        both["kind"] = "both"
+        both["effect"] = {"type": "resist_mod", "params": {"element": "fire", "delta": -15}}
+        both["effect_duration_ms"] = 4000
+        star2 = {**moves[0], "id": "sample_star2_clone", "star": 2, "downgraded": {"power": 20}}
+        moves.append(star2)
+
+        # Valid extended fields on `both` / `damage`: effect_chance, self_cost_hp_percent, self_effects.
+        both["effect_chance"] = 75
+        dmg["self_cost_hp_percent"] = 10
+        dmg["self_effects"] = [{"type": "evasion_mod_percent", "params": {"delta": -16}}]
+        dmg["self_effect_duration_ms"] = 4000
+        self.assertEqual(set(), self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+
+        # `damage` move cannot have `effect_chance`.
+        dmg["effect_chance"] = 75
+        self.assertIn("schema", self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+        dmg.pop("effect_chance")
+
+        # Non-instant `self_effects` requires `self_effect_duration_ms`.
+        dmg.pop("self_effect_duration_ms")
+        self.assertIn("schema", self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+        dmg["self_effect_duration_ms"] = 4000
+
+        # `downgraded.self_effects` invalid when full move lacks `self_effects`.
+        star2["downgraded"]["self_effects"] = [{"type": "evasion_mod_percent", "params": {"delta": -10}}]
+        self.assertIn("downgraded_invalid", self.codes(self._with_valid({"moves/moves.json": json.dumps(moves)})))
+
+    def test_creature_can_reference_field_utility_move_and_trait(self):
+        fus = json.loads((REPO / "Data/field-utilities/field-utilities.json").read_text(encoding="utf-8"))
+        creatures = self._samples("creatures")
+        moves = self._samples("moves")
+        traits = self._samples("traits")
+        cub = next(c for c in creatures if c["stage"] == "juvenile")
+        fu_move_entry = next(e for e in fus if e["kind"] == "move" and e["combat_move"]["star"] == 1)
+        fu_trait_entry = next(e for e in fus if e["kind"] == "trait" and e["combat_trait"]["star"] == 1)
+        cub["signature_move"] = fu_move_entry["combat_move"]["id"]
+        cub["trait"] = fu_trait_entry["combat_trait"]["id"]
+        findings = self._with_valid({
+            "field-utilities/field-utilities.json": json.dumps(fus),
+            "creatures/creatures.json": json.dumps(creatures),
+            "moves/moves.json": json.dumps(moves),
+            "traits/traits.json": json.dumps(traits),
+        })
+        self.assertNotIn("dangling_ref", self.codes(findings))
+
+    def test_character_anims_and_creature_grip_anims_rules(self):
+        chr_anims = json.loads((REPO / "Data/character-anims/character-anims.json").read_text(encoding="utf-8"))
+        cr_anims = json.loads((REPO / "Data/creature-grip-anims/creature-grip-anims.json").read_text(encoding="utf-8"))
+        self.assertEqual(3, len(chr_anims))
+        union_ids = {c["action_id"] for entry in chr_anims for c in entry["clips"]}
+        self.assertEqual(151, len(union_ids))
+        req_chr_clips = (
+            "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
+            "dive_idle", "dive_move", "fly_idle", "fly_move", "climb_idle", "climb_move",
+        )
+        for req in ("wpn_unarmed_fist_idle", "atk_unarmed_fist_front", "atk_sword_shield_guard_front", "wpn_cannon_2h_idle"):
+            self.assertIn(req, union_ids)
+        by_grip = {entry["grip_mode"]: {c["action_id"] for c in entry["clips"]} for entry in chr_anims}
+        self.assertIn("wpn_unarmed_fist_idle", by_grip["dual_wield"])
+        self.assertIn("wpn_unarmed_fist_idle", by_grip["one_hand_shield"])
+        self.assertIn("atk_sword_shield_guard_front", by_grip["one_hand_shield"])
+        self.assertIn("wpn_cannon_2h_idle", by_grip["two_handed"])
+        for req in ("atk_scythe_reap", "sup_war_banner_plant", "atk_harpoon_reel"):
+            self.assertIn(req, by_grip["two_handed"])
+        for grip in ("dual_wield", "one_hand_shield"):
+            for req in ("atk_sickle_chain_throw", "atk_boomerang_throw", "atk_boomerang_catch", "atk_sling_whirl",
+                        "wpn_blowgun_idle", "atk_blowgun_shot"):
+                self.assertIn(req, by_grip[grip])
+        for entry in chr_anims:
+            self.assertEqual("t_pose", entry["bind_pose"])
+            self.assertEqual("Idle_Art", entry["showcase_clip"])
+            self.assertEqual(["unity_humanoid", "mpfb_game_engine"], entry["rig_conventions"])
+            self.assertEqual("sw_", entry["spring_bone_prefix"])
+            self.assertEqual("_end", entry["spring_end_suffix"])
+            self.assertEqual(17, len(entry["animator_parameters"]))
+            self.assertIn("WeaponAnimGroup", entry["animator_parameters"])
+            self.assertIn("WeaponType", entry["animator_parameters"])
+            # Q-A42: a weapon-type clip belongs to a group that lists that type.
+            groups = {g["group_id"]: g["weapon_types"] for g in entry["weapon_anim_groups"]}
+            for c in entry["clips"]:
+                if "weapon_type" in c:
+                    self.assertIn(c["weapon_type"], groups[c["weapon_anim_group"]], c["action_id"])
+            self.assertIn("BlockAttack", entry["animator_parameters"])
+            self.assertGreaterEqual(len(entry["weapon_anim_groups"]), 6)
+            chr_ids = {c["action_id"] for c in entry["clips"]}
+            for req in req_chr_clips:
+                self.assertIn(req, chr_ids)
+            socket_names = {s["name"] for s in entry["sockets"]}
+            self.assertIn("Socket_Head_Armor", socket_names)
+            self.assertIn("Socket_Hands_Armor", socket_names)
+        req_cr_clips = (
+            "follow_idle", "follow_dash", "link_channel", "relay_enter",
+            "boss_moveset_switch", "boss_summon_follower",
+            "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
+            "climb", "hatch_emerge",
+        )
+        for entry in cr_anims:
+            self.assertEqual("unity_generic", entry["rig_type"])
+            self.assertEqual(120, entry["max_bones"])
+            self.assertEqual("Socket_EggCore", entry["egg_alignment_socket"])
+            self.assertEqual(21, len(entry["body_plans"]))
+            self.assertIn("hatch_rule", entry["pose_rules"])
+            cr_ids = {c["action_id"] for c in entry["clips"]}
+            for req in req_cr_clips:
+                self.assertIn(req, cr_ids)
+
+        bad_slot = json.loads(json.dumps(chr_anims))
+        bad_slot[0]["equipment_slots"].append("invalid_slot")
+        self.assertIn("schema", self.codes(self._with_valid({"character-anims/character-anims.json": json.dumps(bad_slot)})))
+
+        bad_socket = json.loads(json.dumps(chr_anims))
+        bad_socket[0]["clips"][0]["active_sockets"] = ["Socket_Fake"]
+        self.assertIn("schema", self.codes(self._with_valid({"character-anims/character-anims.json": json.dumps(bad_socket)})))
+
+    def test_mythic_creature_exempts_star_penalty_and_uses_220_pool_shares(self):
+        creatures, moves, traits = self._samples("creatures"), self._samples("moves"), self._samples("traits")
+        cub = next(c for c in creatures if c["stage"] == "juvenile")
+        sig = json.loads(json.dumps(next(m for m in moves if m["id"] == cub["signature_move"])))
+        tr = json.loads(json.dumps(next(t for t in traits if t["id"] == cub["trait"])))
+        sig["id"] = "sample_mythic_move"
+        sig["star"] = 3
+        sig["downgraded"] = {"power": max(1, sig["power"] // 2)}
+        tr["id"] = "sample_mythic_trait"
+        tr["star"] = 3
+        tr["downgraded"] = {"effects": tr["effects"]}
+        moves.append(sig)
+        traits.append(tr)
+        cub["signature_move"] = sig["id"]
+        cub["trait"] = tr["id"]
+        cub["mythic"] = True
+        cub["stats"] = {"hp": 80, "speed": 80, "yin_atk": 60, "yang_atk": 60, "yin_def": 60, "yang_def": 60}
+        cub["resist"] = {
+            "metal": 110, "wood": 110, "water": 110, "fire": 175, "earth": 115,
+            "ice": 110, "wind": 110, "thunder": 110, "light": 105, "shadow": 45,
+        }
+        cub["mastery"] = {"fire": 125, "earth": 110, "metal": 55, "thunder": 40}
+        files = {
+            "creatures/creatures.json": json.dumps(creatures),
+            "moves/moves.json": json.dumps(moves),
+            "traits/traits.json": json.dumps(traits),
+        }
+        self.assertEqual(set(), self.codes(self._with_valid(files)))
+
+        # Regular resist total (1000) without stat exchange fails for mythic.
+        bad_resist = json.loads(json.dumps(creatures))
+        bad_resist[0]["resist"] = {
+            "metal": 100, "wood": 100, "water": 100, "fire": 155, "earth": 100,
+            "ice": 100, "wind": 100, "thunder": 100, "light": 100, "shadow": 45,
+        }
+        self.assertIn("stat_budget", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(bad_resist)})))
+
+        # Single resist > 175 still fails schema even for mythic.
+        over_resist = json.loads(json.dumps(creatures))
+        over_resist[0]["resist"]["fire"] = 180
+        over_resist[0]["resist"]["metal"] = 105
+        self.assertIn("schema", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(over_resist)})))
+
+        # Single mastery > 125 still fails schema even for mythic.
+        over_mastery = json.loads(json.dumps(creatures))
+        over_mastery[0]["mastery"] = {"fire": 130, "earth": 110, "metal": 50, "thunder": 40}
+        self.assertIn("schema", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(over_mastery)})))
+
+        # 3-star skill shared across two lines still fails unique_skill_shared.
+        shared = json.loads(json.dumps(creatures))
+        other = json.loads(json.dumps(shared[0]))
+        other.update(
+            id="sample_other_line_beast",
+            line_id="other_line",
+            stage="adult",
+            evolves_to=None,
+            evolution=None,
+            signature_move=sig["id"],
+        )
+        shared.append(other)
+        self.assertIn("unique_skill_shared", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(shared)})))
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (string guid in guids)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
+                EnsureStreaming(path);
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
                 if (clip == null) continue;
 
@@ -55,6 +56,19 @@ namespace Cosmimera.Bootstrap.Demo
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[BgmTableBuilder] Updated {TableAssetPath} with {entries.Count} tracks.");
+        }
+
+        // Decompress On Load keeps ~45 MB of PCM per 4-minute track resident once played and decodes it on the main
+        // thread; streaming the same Vorbis data (quality unchanged) needs one small buffer per playing source, and
+        // BgmPlayer only loops and cross-fades two sources, which streaming supports gaplessly.
+        private static void EnsureStreaming(string path)
+        {
+            if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) return;
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            if (settings.loadType == AudioClipLoadType.Streaming) return;
+            settings.loadType = AudioClipLoadType.Streaming;
+            importer.defaultSampleSettings = settings;
+            importer.SaveAndReimport();
         }
     }
 }

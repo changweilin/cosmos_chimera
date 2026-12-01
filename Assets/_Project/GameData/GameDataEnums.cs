@@ -60,6 +60,19 @@ namespace Cosmimera.GameData
         S = 0, M = 1, L = 2, XL = 3, XS = 4,
     }
 
+    /// <summary>Body plan (形體): skeleton and silhouette of a form; picks its egg shell and hatch performance.</summary>
+    /// <remarks>
+    /// REQ: docs/design/creature-eggs.md#形體軸 (Q-M9, closed enum). Pre: imported from the snake_case ids there.
+    /// Post: stable serialized values. Side effects: none.
+    /// </remarks>
+    public enum BodyPlan
+    {
+        Humanoid = 0, Beast = 1, Avian = 2, Saurian = 3, Serpent = 4, Amphibian = 5, Fish = 6,
+        Insect = 7, Crustacean = 8, Mollusk = 9, Cephalopod = 10, Radial = 11,
+        Plant = 12, Fungus = 13, Machine = 14, Artifact = 15, Matter = 16,
+        Fluid = 17, Spirit = 18, Amorphous = 19, Swarm = 20,
+    }
+
     /// <summary>Combat AI positioning style. REQ: docs/design/combat.md#戰鬥-ai (Q-C21, closed enum).</summary>
     /// <remarks>Pre: imported from keep_distance|flank|charge|hold. Post: stable serialized values. Side effects: none.</remarks>
     public enum AiStyle
@@ -80,6 +93,18 @@ namespace Cosmimera.GameData
     public enum Habit
     {
         Tolerant = 0, Avoidant = 1, Aggressive = 2, Vigilant = 3, Territorial = 4, Dominant = 5,
+    }
+
+    /// <summary>
+    /// Individual diel activity (晝夜活動性): the day phases in which a wild individual is on the map.
+    /// REQ: docs/design/creature-ecology.md#晝夜活動性 (closed enum).
+    /// </summary>
+    /// <remarks>
+    /// Pre: imported from diurnal|nocturnal|crepuscular|cathemeral. Post: stable serialized values. Side effects: none.
+    /// </remarks>
+    public enum DielActivity
+    {
+        Diurnal = 0, Nocturnal = 1, Crepuscular = 2, Cathemeral = 3,
     }
 
     /// <summary>Idle wander pattern of a niche. REQ: docs/design/creature-ecology.md#四種遊蕩模式 (closed enum).</summary>
@@ -224,6 +249,14 @@ namespace Cosmimera.GameData
         SenseTreasure = 70,
         WeatherWard = 71,
         CampBeacon = 72,
+        RepairWeapon = 73,
+        RepairArmor = 74,
+        SalvageGear = 75,
+        MerchantHaggle = 76,
+        CliffClimb = 77,
+        VesselSalvage = 78,
+        MentorTrain = 79,
+        Illuminate = 80,
     }
 
     /// <summary>Life-skill methods for acquiring raw food ingredients.</summary>

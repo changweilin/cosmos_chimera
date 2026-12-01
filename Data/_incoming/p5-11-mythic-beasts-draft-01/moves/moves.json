@@ -1,0 +1,251 @@
+[
+  {
+    "id": "wind_sovereign_gale_rend",
+    "star": 3,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "both",
+    "power": 63,
+    "cooldown_ms": 4000,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "line",
+    "movement": "dash",
+    "base_range_mm": 13000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "turbulent",
+        "buildup": 60
+      }
+    },
+    "effect_chance": 100,
+    "self_effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      }
+    ],
+    "self_effect_duration_ms": 4000,
+    "downgraded": {
+      "power": 56,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "turbulent",
+          "buildup": 36
+        }
+      },
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "wood_sovereign_canopy_domain",
+    "star": 3,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 8,
+    "cooldown_ms": 8000,
+    "windup_ms": 700,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "field",
+    "base_range_mm": 13000,
+    "field_duration_ms": 5000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 100,
+    "downgraded": {
+      "power": 7,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "toxin",
+          "buildup": 21
+        }
+      }
+    }
+  },
+  {
+    "id": "fire_sovereign_caldera_rend",
+    "star": 3,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 95,
+    "cooldown_ms": 4200,
+    "windup_ms": 500,
+    "accuracy": 90,
+    "range_class": "melee",
+    "shape": "line",
+    "movement": "dash",
+    "base_range_mm": 2800,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 100,
+    "self_effects": [
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 15
+        }
+      }
+    ],
+    "self_effect_duration_ms": 4500,
+    "downgraded": {
+      "power": 89,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 39
+        }
+      },
+      "self_effects": [
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 9
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "earth_sovereign_tectonic_bastion",
+    "star": 3,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 84,
+    "cooldown_ms": 4800,
+    "windup_ms": 400,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 2400,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "weighted",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 100,
+    "self_effects": [
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 18
+        }
+      }
+    ],
+    "self_effect_duration_ms": 4500,
+    "downgraded": {
+      "power": 72,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "weighted",
+          "buildup": 39
+        }
+      },
+      "self_effects": [
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 11
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "thunder_sovereign_garuda_dive",
+    "star": 3,
+    "polarity": "yang",
+    "element": "thunder",
+    "kind": "both",
+    "power": 63,
+    "cooldown_ms": 5200,
+    "windup_ms": 500,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "line",
+    "movement": "dash",
+    "base_range_mm": 22000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 100,
+    "downgraded": {
+      "power": 57,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "shock",
+          "buildup": 39
+        }
+      }
+    }
+  },
+  {
+    "id": "water_sovereign_abyssal_maelstrom",
+    "star": 3,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 60,
+    "cooldown_ms": 5200,
+    "windup_ms": 650,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 22000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 100,
+    "downgraded": {
+      "power": 52,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "eclipse",
+          "buildup": 39
+        }
+      }
+    }
+  }
+]

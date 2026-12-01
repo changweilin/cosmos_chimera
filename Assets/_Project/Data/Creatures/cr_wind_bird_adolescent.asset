@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 1
   sizeClass: 0
   aiStyle: 0
+  bodyPlan: 2
   niches:
   - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
     weight: 3
@@ -41,14 +42,14 @@ MonoBehaviour:
   - element: 7
     value: 60
   stats:
-    hp: 57
-    speed: 164
-    yinAtk: 144
-    yangAtk: 46
-    yinDef: 57
-    yangDef: 46
-  signatureMove: {fileID: 11400000, guid: f99dca3714ab5b946a6105b45e80966d, type: 2}
-  trait: {fileID: 11400000, guid: 52407eb3c5ea1a4418d5c6b13188d842, type: 2}
+    hp: 51
+    speed: 148
+    yinAtk: 130
+    yangAtk: 42
+    yinDef: 51
+    yangDef: 42
+  signatureMove: {fileID: 11400000, guid: db18fb8831d51294b85b2225f79446ce, type: 2}
+  trait: {fileID: 11400000, guid: 4ff3ae26dcf25e348b797e26d3af8201, type: 2}
   fieldUtility: 14
   conceptJson: "{\"name_zh\":\"\u9752\u51A0\u6D41\u98A8\u5203\u96C0\",\"name_en\":null,\"stage_look\":\"*
     \u6D41\u7DDA\u578B\u68AD\u72C0\u6C23\u52D5\u8EAB\u8EC0 (Body_Cloud / Neck / Cloud_Wing)\uFF1A\u812B\u53BB\u5E7C\u5E74\u671F\u7684\u6E3E\u5713\u7A1A\u6C23\uFF0C\u8EC0\u5E79\u8207\u4FEE\u9577\u9838\u90E8\u5206\u5316\u70BA\u7B26\u5408\u9AD8\u901F\u7A7A\u6C23\u52D5\u529B\u5B78\u7684\u6D41\u7DDA\u578B\u68AD\u72C0\u8F2A\u5ED3\uFF0C\u80F8\u524D\u9686\u8D77\u98FD\u6EFF\u7684\u7834\u98A8\u9F8D\u9AA8\u96F2\u7532\uFF0C\u4F7F\u7260\u80FD\u5728\u5F37\u98A8\u4E2D\u7A69\u5B9A\u5207\u958B\u6C23\u6D41\u3002\\n*

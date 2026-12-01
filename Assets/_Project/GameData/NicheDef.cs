@@ -84,6 +84,29 @@ namespace Cosmimera.GameData
         public int Weight => weight;
     }
 
+    /// <summary>One allowed diel activity of a niche with its positive integer weight.</summary>
+    /// <remarks>Pre: filled by the importer. Post: Weight > 0. Side effects: none.</remarks>
+    [Serializable]
+    public struct DielWeight
+    {
+        [SerializeField] private DielActivity activity;
+        [SerializeField] private int weight;
+
+        /// <remarks>Pre: weight > 0. Post: fields as given. Side effects: none.</remarks>
+        public DielWeight(DielActivity activity, int weight)
+        {
+            Contract.Requires(weight > 0, "diel weight must be > 0");
+            this.activity = activity;
+            this.weight = weight;
+        }
+
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public DielActivity Activity => activity;
+
+        /// <remarks>Pre: none. Post: > 0. Side effects: none.</remarks>
+        public int Weight => weight;
+    }
+
     /// <summary>One candidate niche of a creature form with its positive integer weight.</summary>
     /// <remarks>Pre: filled by the importer. Post: Niche non-null; Weight > 0. Side effects: none.</remarks>
     [Serializable]
@@ -120,6 +143,7 @@ namespace Cosmimera.GameData
         [SerializeField] private string nameZh;
         [SerializeField] private List<string> habitatKinds = new List<string>();
         [SerializeField] private List<HabitWeight> habits = new List<HabitWeight>();
+        [SerializeField] private List<DielWeight> diels = new List<DielWeight>();
         [SerializeField] private WanderMode mode;
         [SerializeField] private int radiusMm;
         [SerializeField] private int exclusionRadiusMm;
@@ -140,6 +164,13 @@ namespace Cosmimera.GameData
         /// <summary>Allowed habits and weights, in data order.</summary>
         /// <remarks>Pre: none. Post: Count >= 1, unique habits. Side effects: none.</remarks>
         public IReadOnlyList<HabitWeight> Habits => habits;
+
+        /// <summary>Allowed diel activities and weights, sorted by activity (creature-ecology.md#晝夜活動性).</summary>
+        /// <remarks>
+        /// Pre: none. Post: unique activities; empty only for a niche built without <see cref="SetDiels"/> (test
+        /// fixtures), which WildIndividual.Draw rejects. Side effects: none.
+        /// </remarks>
+        public IReadOnlyList<DielWeight> Diels => diels;
 
         /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
         public WanderMode Mode => mode;
@@ -215,6 +246,13 @@ namespace Cosmimera.GameData
             this.pauseMs = pauseMs;
             this.trophicTier = trophicTier;
             this.trophicGroup = trophicGroup;
+        }
+
+        // Separate from Set so fixtures that never draw an individual need not invent diel weights.
+        internal void SetDiels(List<DielWeight> diels)
+        {
+            Contract.Requires(diels != null && diels.Count > 0, "niche needs diel weights");
+            this.diels = diels;
         }
     }
 }

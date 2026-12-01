@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
@@ -135,7 +136,10 @@ namespace Cosmimera.WorldGen.Tests
                         }
                     }
 
-                    Assert.That(count, Is.EqualTo(n), $"R {radius} seed {seed}");
+                    if (count != n)
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: reached {count}/{n}");
+                    }
                 }
             }
         }
@@ -150,8 +154,16 @@ namespace Cosmimera.WorldGen.Tests
                 {
                     World w = GetLand(seed, radius);
                     float3 boss = BossSpawn(w.Plan);
-                    Assert.That(math.distance(w.Dungeon.ArenaCenter, boss), Is.LessThan(1e-6f), $"R {radius} seed {seed}");
-                    Assert.That(w.Dungeon.HasLock, Is.EqualTo(w.Dungeon.KeySpawn >= 0));
+                    if (!(math.distance(w.Dungeon.ArenaCenter, boss) < 1e-6f))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}");
+                    }
+
+                    if (w.Dungeon.HasLock != (w.Dungeon.KeySpawn >= 0))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: HasLock mismatch");
+                    }
+
                     if (!w.Dungeon.HasLock)
                     {
                         continue;
@@ -159,12 +171,26 @@ namespace Cosmimera.WorldGen.Tests
 
                     locked++;
                     RunSpawn key = w.Plan.Spawns[w.Dungeon.KeySpawn];
-                    Assert.That(key.Role, Is.EqualTo(SpawnRole.Elite), $"R {radius} seed {seed}");
+                    if (key.Role != SpawnRole.Elite)
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: key is {key.Role}");
+                    }
+
                     float keepOut = (DungeonPlanner.ArenaRadiusM + 12f) / radius;
-                    Assert.That(math.distance(key.Direction, boss), Is.GreaterThan(keepOut * 0.99f), $"R {radius} seed {seed}: key inside the arena");
-                    Assert.That(math.distance(w.Plan.LandingDirection, boss), Is.GreaterThan(keepOut * 0.99f), $"R {radius} seed {seed}");
-                    Assert.That(math.distance(w.Dungeon.ArenaGate, boss) * radius, Is.EqualTo(DungeonPlanner.ArenaRadiusM).Within(0.1f),
-                        $"R {radius} seed {seed}: gate not on the arena wall");
+                    if (!(math.distance(key.Direction, boss) > keepOut * 0.99f))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: key inside the arena");
+                    }
+
+                    if (!(math.distance(w.Plan.LandingDirection, boss) > keepOut * 0.99f))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}");
+                    }
+
+                    if (!(math.abs(math.distance(w.Dungeon.ArenaGate, boss) * radius - DungeonPlanner.ArenaRadiusM) <= 0.1f))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: gate not on the arena wall");
+                    }
 
                     RunRoad bossRoad = null;
                     foreach (RunRoad road in w.Layout.Roads)
@@ -181,7 +207,10 @@ namespace Cosmimera.WorldGen.Tests
                         nearest = math.min(nearest, math.distance(p, w.Dungeon.ArenaGate) * radius);
                     }
 
-                    Assert.That(nearest, Is.LessThan(4.5f), $"R {radius} seed {seed}: gate off the boss road");
+                    if (!(nearest < 4.5f))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: gate off the boss road");
+                    }
                 }
 
                 Assert.That(locked, Is.GreaterThan(290), $"R {radius}: all-land planets should practically always have a lock");
@@ -206,24 +235,42 @@ namespace Cosmimera.WorldGen.Tests
                         int degree = 0;
                         for (int b = 0; b < n; b++)
                         {
-                            degree += w.Dungeon.IsConnected(r, b) ? 1 : 0;
-                            Assert.That(w.Dungeon.IsConnected(r, b), Is.EqualTo(w.Dungeon.IsConnected(b, r)));
-                            Assert.That(w.Dungeon.IsOpenBorder(r, b), Is.EqualTo(w.Dungeon.IsOpenBorder(b, r)));
-                            Assert.That(!w.Dungeon.IsOpenBorder(r, b) || w.Dungeon.IsConnected(r, b), "open borders are connections");
+                            bool conn = w.Dungeon.IsConnected(r, b);
+                            degree += conn ? 1 : 0;
+                            if (conn != w.Dungeon.IsConnected(b, r))
+                            {
+                                Assert.Fail($"R {radius} seed {seed}: IsConnected asymmetric");
+                            }
+
+                            bool openBorder = w.Dungeon.IsOpenBorder(r, b);
+                            if (openBorder != w.Dungeon.IsOpenBorder(b, r))
+                            {
+                                Assert.Fail($"R {radius} seed {seed}: IsOpenBorder asymmetric");
+                            }
+
+                            if (openBorder && !conn)
+                            {
+                                Assert.Fail("open borders are connections");
+                            }
                         }
 
                         if (role == RoomRole.Treasure)
                         {
                             treasures++;
-                            Assert.That(degree, Is.EqualTo(1), $"R {radius} seed {seed}: treasure room {r} is not a dead end");
+                            if (degree != 1)
+                            {
+                                Assert.Fail($"R {radius} seed {seed}: treasure room {r} is not a dead end");
+                            }
                         }
                     }
 
-                    Assert.That(landings, Is.EqualTo(1), $"R {radius} seed {seed}");
-                    Assert.That(bosses, Is.EqualTo(1), $"R {radius} seed {seed}");
-                    Assert.That(w.Dungeon.Rooms[w.Plan.LandingRegion], Is.EqualTo(RoomRole.Landing));
-                    Assert.That(w.Dungeon.Rooms[w.Plan.BossRegion], Is.EqualTo(RoomRole.Boss));
-                    Assert.That(treasures, Is.GreaterThanOrEqualTo(1), $"R {radius} seed {seed}: no treasure dead end");
+                    if (landings != 1 || bosses != 1 ||
+                        w.Dungeon.Rooms[w.Plan.LandingRegion] != RoomRole.Landing ||
+                        w.Dungeon.Rooms[w.Plan.BossRegion] != RoomRole.Boss ||
+                        treasures < 1)
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: room role invariant failed");
+                    }
                 }
             }
         }
@@ -325,14 +372,19 @@ namespace Cosmimera.WorldGen.Tests
                         bool pluggedSomewhere = false;
                         for (int i = 0; i < road.Points.Count; i++)
                         {
-                            Assert.That(view.IsBlocked(road.Points[i], body, false), Is.False,
-                                $"R {radius} seed {seed}: road {road.FromRegion}->{road.ToRegion} vertex {i} is inside a wall");
+                            if (view.IsBlocked(road.Points[i], body, false))
+                            {
+                                Assert.Fail($"R {radius} seed {seed}: road {road.FromRegion}->{road.ToRegion} vertex {i} is inside a wall");
+                            }
+
                             pluggedSomewhere |= view.IsBlocked(road.Points[i], body, true);
                         }
 
                         bool bossRoad = road.ToRegion == w.Plan.BossRegion;
-                        Assert.That(pluggedSomewhere, Is.EqualTo(bossRoad && w.Dungeon.HasLock),
-                            $"R {radius} seed {seed}: road {road.FromRegion}->{road.ToRegion} and the closed lock");
+                        if (pluggedSomewhere != (bossRoad && w.Dungeon.HasLock))
+                        {
+                            Assert.Fail($"R {radius} seed {seed}: road {road.FromRegion}->{road.ToRegion} and the closed lock");
+                        }
                     }
                 }
             }
@@ -349,11 +401,22 @@ namespace Cosmimera.WorldGen.Tests
                     using PlanetWalls walls = DungeonPlanner.BuildWalls(w.Planet, w.Plan, w.Dungeon);
                     WallView view = walls.View;
                     float clearance = DungeonPlanner.SpawnBorderClearanceRad(w.Planet);
-                    Assert.That(view.BorderDistance(w.Plan.LandingDirection), Is.GreaterThan(clearance), $"R {radius} seed {seed}");
-                    Assert.That(view.IsBlocked(w.Plan.LandingDirection, 2f / radius, true), Is.False, $"R {radius} seed {seed}");
+                    if (!(view.BorderDistance(w.Plan.LandingDirection) > clearance))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: landing border distance");
+                    }
+
+                    if (view.IsBlocked(w.Plan.LandingDirection, 2f / radius, true))
+                    {
+                        Assert.Fail($"R {radius} seed {seed}: landing blocked");
+                    }
+
                     foreach (RunSpawn s in w.Plan.Spawns)
                     {
-                        Assert.That(view.BorderDistance(s.Direction), Is.GreaterThan(clearance), $"R {radius} seed {seed}");
+                        if (!(view.BorderDistance(s.Direction) > clearance))
+                        {
+                            Assert.Fail($"R {radius} seed {seed}: spawn border distance");
+                        }
                     }
                 }
             }
@@ -365,10 +428,12 @@ namespace Cosmimera.WorldGen.Tests
         {
             const float Radius = 320f;
             int total = FloodRows * FloodCols;
-            var blocked = new bool[total];
+            var blockedOpen = new bool[total];
+            var blockedClosed = new bool[total];
             var closed = new bool[total];
             var opened = new bool[total];
             var queue = new int[total];
+            float gateBoundSq = (DungeonPlanner.ArenaRadiusM / Radius) * (DungeonPlanner.ArenaRadiusM / Radius);
             int checkedPlanets = 0;
             for (ulong seed = 0; seed < 12; seed++)
             {
@@ -376,21 +441,39 @@ namespace Cosmimera.WorldGen.Tests
                 using PlanetWalls walls = DungeonPlanner.BuildWalls(w.Planet, w.Plan, w.Dungeon);
                 WallView view = walls.View;
                 float3 boss = BossSpawn(w.Plan);
-                Flood(view, w.Plan.LandingDirection, true, blocked, closed, queue);
-                Flood(view, w.Plan.LandingDirection, false, blocked, opened, queue);
-                Assert.That(opened[Cell(boss, FloodRows, FloodCols)], Is.True, $"seed {seed}: boss unreachable with the lock open");
+                bool hasLock = w.Dungeon.HasLock;
+                float3 arenaGate = w.Dungeon.ArenaGate;
+                // Parallelize across the 500k surface cells; locksClosed only differs near the arena gate plug.
+                Parallel.For(0, total, i =>
+                {
+                    float3 dir = FloodDirs[i];
+                    bool openBlk = view.IsBlocked(dir, 0f, false);
+                    blockedOpen[i] = openBlk;
+                    blockedClosed[i] = openBlk || (hasLock && math.distancesq(dir, arenaGate) <= gateBoundSq && view.IsBlocked(dir, 0f, true));
+                });
+
+                FloodGrid(blockedClosed, w.Plan.LandingDirection, closed, queue);
+                FloodGrid(blockedOpen, w.Plan.LandingDirection, opened, queue);
+                if (!opened[Cell(boss, FloodRows, FloodCols)])
+                {
+                    Assert.Fail($"seed {seed}: boss unreachable with the lock open");
+                }
+
                 for (int r = 0; r < w.Plan.Regions.Count; r++)
                 {
-                    if (r != w.Plan.BossRegion)
+                    if (r != w.Plan.BossRegion && !closed[Cell(w.Plan.Regions[r].Center, FloodRows, FloodCols)])
                     {
-                        Assert.That(closed[Cell(w.Plan.Regions[r].Center, FloodRows, FloodCols)], Is.True, $"seed {seed}: room {r} walled off");
+                        Assert.Fail($"seed {seed}: room {r} walled off");
                     }
                 }
 
-                if (w.Dungeon.HasLock)
+                if (hasLock)
                 {
                     checkedPlanets++;
-                    Assert.That(closed[Cell(boss, FloodRows, FloodCols)], Is.False, $"seed {seed}: boss reachable past the closed lock");
+                    if (closed[Cell(boss, FloodRows, FloodCols)])
+                    {
+                        Assert.Fail($"seed {seed}: boss reachable past the closed lock");
+                    }
                 }
             }
 
@@ -424,14 +507,9 @@ namespace Cosmimera.WorldGen.Tests
             return row * cols + col;
         }
 
-        private static void Flood(WallView view, float3 start, bool locksClosed, bool[] blocked, bool[] seen, int[] queue)
+        private static void FloodGrid(bool[] blocked, float3 start, bool[] seen, int[] queue)
         {
             int total = FloodRows * FloodCols;
-            for (int i = 0; i < total; i++)
-            {
-                blocked[i] = view.IsBlocked(FloodDirs[i], 0f, locksClosed);
-            }
-
             System.Array.Clear(seen, 0, total);
             int head = 0;
             int tail = 0;

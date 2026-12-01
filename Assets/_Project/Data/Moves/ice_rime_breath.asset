@@ -14,33 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: ice_rime_breath
   element: 5
-  kind: 2
-  power: 34
-  hasEffect: 1
+  kind: 0
+  power: 63
+  hasEffect: 0
   effect:
-    type: 4
+    type: 0
     anyElement: 0
     element: 0
-    delta: -15
+    delta: 0
     percent: 0
-    maxStacks: 1
+    maxStacks: 0
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 2500
+  effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1150
-  windupMs: 450
+  cooldownMs: 2400
+  windupMs: 550
   accuracy: 100
   rangeClass: 1
   shape: 1
-  baseRangeMm: 7500
+  baseRangeMm: 10500
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 1
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 52
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,30 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: -16
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 4000
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: -12
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: -1

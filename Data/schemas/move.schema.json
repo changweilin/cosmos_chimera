@@ -27,15 +27,43 @@
             "cooldown_ms": { "$ref": "common.schema.json#/$defs/nonNegativeInt" },
             "accuracy": { "$ref": "common.schema.json#/$defs/percent" },
             "effect": { "$ref": "common.schema.json#/$defs/effect" },
-            "effect_duration_ms": { "$ref": "common.schema.json#/$defs/durationMs" }
+            "effect_chance": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "effect_duration_ms": { "$ref": "common.schema.json#/$defs/durationMs" },
+            "self_cost_hp_percent": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "self_effects": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "common.schema.json#/$defs/effect" } },
+            "self_effect_duration_ms": { "$ref": "common.schema.json#/$defs/durationMs" }
           }
         },
         "element": { "$ref": "common.schema.json#/$defs/element" },
         "kind": { "enum": ["damage", "effect", "both"] },
         "power": { "$ref": "common.schema.json#/$defs/movePower" },
         "effect": { "$ref": "common.schema.json#/$defs/effect" },
+        "effect_chance": {
+          "description": "Probability percent (1..100, default 100) that effect applies on a landed hit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 100
+        },
         "effect_duration_ms": {
           "description": "How long a non-instant move effect lasts on its target. Omitted for damage moves and instant effects (heal_percent_max_hp, apply_ailment).",
+          "$ref": "common.schema.json#/$defs/durationMs"
+        },
+        "self_cost_hp_percent": {
+          "description": "Caster HP cost (% of max HP, clamped to leave >= 1 HP) paid when cast is accepted.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "self_effects": {
+          "description": "1..2 self-applied effects on accepted cast (e.g., berserk buff+debuff, cast-cost self-debuff, or self-heal).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "common.schema.json#/$defs/effect" }
+        },
+        "self_effect_duration_ms": {
+          "description": "Duration for timed effects in self_effects. Required iff self_effects contains a non-instant effect.",
           "$ref": "common.schema.json#/$defs/durationMs"
         },
         "field_duration_ms": {
@@ -76,6 +104,24 @@
           "if": { "properties": { "kind": { "const": "damage" } } },
           "then": { "not": { "required": ["effect"] } },
           "else": { "required": ["effect"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "damage" } } },
+          "then": { "not": { "required": ["effect_chance"] } }
+        },
+        {
+          "if": {
+            "required": ["self_effects"],
+            "properties": {
+              "self_effects": {
+                "contains": {
+                  "properties": { "type": { "not": { "enum": ["heal_percent_max_hp", "apply_ailment"] } } }
+                }
+              }
+            }
+          },
+          "then": { "required": ["self_effect_duration_ms"] },
+          "else": { "not": { "required": ["self_effect_duration_ms"] } }
         },
         {
           "if": { "required": ["effect"], "properties": { "effect": { "properties": { "type": { "enum": ["heal_percent_max_hp", "apply_ailment"] } } } } },

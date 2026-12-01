@@ -15,43 +15,52 @@ MonoBehaviour:
   id: metal_escapement_jab
   element: 0
   kind: 2
-  power: 32
+  power: 29
   hasEffect: 1
   effect:
-    type: 2
-    anyElement: 1
-    element: 0
-    delta: 10
-    percent: 0
-    maxStacks: 1
-    anyAilment: 0
-    ailment: 0
-    buildup: 0
-  effectDurationMs: 2500
-  fieldDurationMs: 0
-  cooldownMs: 1100
-  windupMs: 300
-  accuracy: 100
-  rangeClass: 0
-  shape: 4
-  baseRangeMm: 2000
-  movement: 0
-  origin: 0
-  star: 1
-  polarity: 1
-  hasDowngraded: 0
-  downPower: -1
-  downCooldownMs: -1
-  downAccuracy: -1
-  downHasEffect: 0
-  downEffect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
     ailment: 0
-    buildup: 0
+    buildup: 55
+  effectDurationMs: 0
+  fieldDurationMs: 0
+  cooldownMs: 1400
+  windupMs: 450
+  accuracy: 100
+  rangeClass: 0
+  shape: 0
+  baseRangeMm: 3000
+  movement: 1
+  origin: 0
+  star: 2
+  polarity: 1
+  hasDowngraded: 1
+  downPower: 27
+  downCooldownMs: -1
+  downAccuracy: -1
+  downHasEffect: 1
+  downEffect:
+    type: 12
+    anyElement: 0
+    element: 0
+    delta: 0
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 40
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

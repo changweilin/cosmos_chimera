@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
+using Unity.Mathematics;
 
 namespace Cosmimera.WorldGen
 {
@@ -112,5 +114,98 @@ namespace Cosmimera.WorldGen
                     throw new ArgumentOutOfRangeException(nameof(terrainId), spec.Id, "unmapped advanced terrain hub");
             }
         }
+
+        /// <summary>Fixed wild BOSS level on Cradle Moon after returning via Migratory Return.</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
+        public const int CradleWildBossLevel = 10;
+
+        /// <summary>Fixed wild and dungeon BOSS level for each planet tier on the Mother Planet and Cradle Moon.</summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#地球大廳.
+        /// Pre: size is a defined PlanetSize (Asteroid..Supergiant).
+        /// Post: Asteroid → 14, Moon → 28, Planet → 48, Supergiant → 68.
+        /// Side effects: none.
+        /// </remarks>
+        public static int BossLevelForSize(PlanetSize size)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(PlanetSize), size), "size must be defined");
+            return size switch
+            {
+                PlanetSize.Asteroid => 14,
+                PlanetSize.Moon => 28,
+                PlanetSize.Planet => 48,
+                PlanetSize.Supergiant => 68,
+                _ => throw new ArgumentOutOfRangeException(nameof(size), size, "unsupported planet size"),
+            };
+        }
+    }
+
+    /// <summary>One fixed tiered wild BOSS lair on the Mother Planet (LobbyPlanet).</summary>
+    /// <remarks>
+    /// REQ: docs/design/lobby-meta.md#地球大廳.
+    /// Pre: produced by <see cref="LobbyPlanetPlanner.BuildWildBosses"/>. Post: immutable. Side effects: none.
+    /// </remarks>
+    public readonly struct LobbyWildBossSpec
+    {
+        internal LobbyWildBossSpec(int index, int region, int hubSettlementIndex, PlanetSize tierSize,
+            CreatureStage stage, bool overloaded, int level, bool isDoubleBattle, float3 direction,
+            string creatureId, string buddyCreatureId)
+        {
+            Index = index;
+            Region = region;
+            HubSettlementIndex = hubSettlementIndex;
+            TierSize = tierSize;
+            Stage = stage;
+            Overloaded = overloaded;
+            Level = level;
+            IsDoubleBattle = isDoubleBattle;
+            Direction = direction;
+            CreatureId = creatureId;
+            BuddyCreatureId = buddyCreatureId;
+        }
+
+        /// <summary>Zero-based tier index (0 = Asteroid/Juvenile .. 3 = Supergiant/Overload).</summary>
+        /// <remarks>Pre: none. Post: 0..3. Side effects: none.</remarks>
+        public int Index { get; }
+
+        /// <summary>Region index holding this BOSS lair.</summary>
+        /// <remarks>Pre: none. Post: valid region index. Side effects: none.</remarks>
+        public int Region { get; }
+
+        /// <summary>Associated ecological-ring hub settlement index (0..7).</summary>
+        /// <remarks>Pre: none. Post: 0..7. Side effects: none.</remarks>
+        public int HubSettlementIndex { get; }
+
+        /// <summary>Planet tier determining loadout, BGM and capture-tier curve.</summary>
+        /// <remarks>Pre: none. Post: defined PlanetSize. Side effects: none.</remarks>
+        public PlanetSize TierSize { get; }
+
+        /// <summary>Form stage of the BOSS (Juvenile, Adolescent or Adult).</summary>
+        /// <remarks>Pre: none. Post: defined CreatureStage. Side effects: none.</remarks>
+        public CreatureStage Stage { get; }
+
+        /// <summary>True when the BOSS fights in Overload state (Tier 3 / Supergiant ring).</summary>
+        /// <remarks>Pre: none. Post: true only for TierSize == Supergiant. Side effects: none.</remarks>
+        public bool Overloaded { get; }
+
+        /// <summary>Fixed wild BOSS level for this ring.</summary>
+        /// <remarks>Pre: none. Post: BossLevelForSize(TierSize). Side effects: none.</remarks>
+        public int Level { get; }
+
+        /// <summary>True when this lair spawns a 2-unit double battle (2-choose-1 capture).</summary>
+        /// <remarks>Pre: none. Post: true iff TierSize &gt;= PlanetSize.Planet. Side effects: none.</remarks>
+        public bool IsDoubleBattle { get; }
+
+        /// <summary>Unit sphere direction of the BOSS spawn point (dry land outside settlements).</summary>
+        /// <remarks>Pre: none. Post: unit length. Side effects: none.</remarks>
+        public float3 Direction { get; }
+
+        /// <summary>Primary BOSS creature form id.</summary>
+        /// <remarks>Pre: none. Post: non-empty id from the wild pool. Side effects: none.</remarks>
+        public string CreatureId { get; }
+
+        /// <summary>Partner BOSS creature form id when <see cref="IsDoubleBattle"/> is true; null otherwise.</summary>
+        /// <remarks>Pre: none. Post: non-empty when IsDoubleBattle is true, else null. Side effects: none.</remarks>
+        public string BuddyCreatureId { get; }
     }
 }

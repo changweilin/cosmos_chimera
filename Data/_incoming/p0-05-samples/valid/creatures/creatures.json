@@ -52,7 +52,8 @@
         "weight": 1
       }
     ],
-    "size_class": "S"
+    "size_class": "S",
+    "body_plan": "beast"
   },
   {
     "id": "sample_fox_beast",
@@ -108,7 +109,8 @@
         "weight": 1
       }
     ],
-    "size_class": "M"
+    "size_class": "M",
+    "body_plan": "beast"
   },
   {
     "id": "sample_fox_lord",
@@ -155,6 +157,7 @@
         "weight": 1
       }
     ],
-    "size_class": "L"
+    "size_class": "L",
+    "body_plan": "beast"
   }
 ]

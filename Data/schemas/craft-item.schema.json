@@ -81,7 +81,9 @@
               "one_handed",
               "two_handed",
               "shield",
+              "head",
               "upper",
+              "hands",
               "lower",
               "accessory"
             ]
@@ -131,7 +133,7 @@
           },
           "creature_effects": {
             "type": "array",
-            "maxItems": 32,
+            "maxItems": 128,
             "items": {
               "allOf": [
                 {
@@ -151,6 +153,15 @@
                 }
               ]
             }
+          },
+          "shield_type": {
+            "description": "Special shield (crafting.md#製造擴充, Q-A41); an ordinary shield omits it.",
+            "enum": [
+              "spiked",
+              "mirror",
+              "pavise",
+              "grimoire"
+            ]
           },
           "weapon": {
             "type": "object",
@@ -210,7 +221,16 @@
                   "repeater_bow",
                   "longbow",
                   "magic_staff",
-                  "heavy_crossbow_cannon"
+                  "heavy_crossbow_cannon",
+                  "fist_katar",
+                  "flail",
+                  "sickle_chain",
+                  "scythe",
+                  "boomerang_chakram",
+                  "sling",
+                  "blowgun",
+                  "harpoon_gun",
+                  "war_banner"
                 ]
               }
             }
@@ -229,39 +249,22 @@
         "then": {
           "required": [
             "weapon"
-          ],
-          "properties": {
-            "target": {
-              "not": {
-                "const": "player"
-              }
-            },
-            "player": {
-              "properties": {
-                "max_hp_percent": {
-                  "const": 0
-                },
-                "move_speed_percent": {
-                  "const": 0
-                },
-                "roll_cooldown_percent": {
-                  "const": 0
-                },
-                "yin_defense": {
-                  "const": 0
-                },
-                "yang_defense": {
-                  "const": 0
-                }
-              }
-            }
-          }
+          ]
         },
         "else": {
           "not": {
             "required": [
               "weapon"
             ]
+          }
+        },
+        "dependentSchemas": {
+          "shield_type": {
+            "properties": {
+              "kind": {
+                "const": "shield"
+              }
+            }
           }
         }
       }

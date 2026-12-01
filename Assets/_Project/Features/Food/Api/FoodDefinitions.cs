@@ -592,6 +592,27 @@ namespace Cosmimera.Food
             Raw(cat, "ing_hopper_bug", IngredientCategory.Critter, FoodAcquisitionMethod.SetTrap, Element.Thunder, 1, 0,
                 new CuisineTraits(IngredientRole.Critter, IngredientTags.Critter, 0, FoodEffectFamily.Nimble, Element.Thunder, 1));
 
+            // REQ: planet-world.md#作物田 (Q-W70; 數值暫定) — crop-field harvests; wheat is ing_sun_wheat above,
+            // tobacco and camphor give no Food.
+            Raw(cat, "ing_paddy_rice", IngredientCategory.GrainCrop, FoodAcquisitionMethod.HarvestCrops, Element.Water, 1, 0,
+                Plain(IngredientTags.Grain, 12));
+            Raw(cat, "ing_field_maize", IngredientCategory.GrainCrop, FoodAcquisitionMethod.HarvestCrops, Element.Earth, 1, 5,
+                Plain(IngredientTags.Grain | IngredientTags.Vegetable, 12));
+            Raw(cat, "ing_cane_sugar", IngredientCategory.SpiceOil, FoodAcquisitionMethod.HarvestCrops, Element.Wood, 1, 0,
+                new CuisineTraits(IngredientRole.Seasoning, IngredientTags.Sugar, 0));
+            Raw(cat, "ing_tea_leaf", IngredientCategory.BerryHerb, FoodAcquisitionMethod.HarvestCrops, Element.Wood, 1, 0,
+                Fx(IngredientTags.Herb, 5, FoodEffectFamily.Focus, Element.Wood, 1));
+            Raw(cat, "ing_coffee_bean", IngredientCategory.BerryHerb, FoodAcquisitionMethod.HarvestCrops, Element.Fire, 1, 0,
+                Fx(IngredientTags.Herb, 5, FoodEffectFamily.Focus, Element.Fire, 1));
+            Raw(cat, "ing_cacao_bean", IngredientCategory.BerryHerb, FoodAcquisitionMethod.HarvestCrops, Element.Earth, 1, 0,
+                Fx(IngredientTags.Herb, 5, FoodEffectFamily.Focus, Element.Earth, 1));
+            Raw(cat, "ing_vine_grape", IngredientCategory.BerryHerb, FoodAcquisitionMethod.HarvestCrops, Element.Water, 1, 8,
+                Plain(IngredientTags.Fruit, 10));
+            Raw(cat, "ing_orchard_apple", IngredientCategory.BerryHerb, FoodAcquisitionMethod.HarvestCrops, Element.Wood, 1, 10,
+                Plain(IngredientTags.Fruit, 12));
+            Raw(cat, "ing_olive", IngredientCategory.SpiceOil, FoodAcquisitionMethod.HarvestCrops, Element.Light, 1, 0,
+                Plain(IngredientTags.Nut, 5));
+
             // Processed goods: one raw unit becomes one processed unit (cuisine.md#3).
             Processed(cat, ProcessKind.Freeze, "ing_sea_bass", "ing_chilled_sea_bass");
             Processed(cat, ProcessKind.Freeze, "ing_river_trout", "ing_chilled_trout");
@@ -600,6 +621,10 @@ namespace Cosmimera.Food
             Processed(cat, ProcessKind.Freeze, "ing_skyfowl_breast", "ing_chilled_fowl");
             Processed(cat, ProcessKind.Freeze, "ing_wild_berry", "ing_chilled_berry");
             Processed(cat, ProcessKind.Grind, "ing_sun_wheat", "ing_wheat_flour");
+            Processed(cat, ProcessKind.Grind, "ing_paddy_rice", "ing_rice_flour");
+            Processed(cat, ProcessKind.Grind, "ing_field_maize", "ing_corn_flour");
+            Processed(cat, ProcessKind.Press, "ing_olive", "ing_olive_oil");
+            Processed(cat, ProcessKind.Smoke, "ing_orchard_apple", "ing_dried_apple");
             Processed(cat, ProcessKind.Grind, "ing_vital_fern_herb", "ing_fern_powder");
             Processed(cat, ProcessKind.Grind, "ing_fire_pepper", "ing_pepper_powder");
             Processed(cat, ProcessKind.Press, "ing_golden_oilseed", "ing_seed_oil");

@@ -25,8 +25,6 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal int StarRiftCountForTests => _starRifts.Count;
 
-        internal StarRiftEntry GetStarRiftForTests(int index) => _starRifts[index];
-
         internal bool OpenStarRiftForTests(int index)
         {
             if (index < 0 || index >= _starRifts.Count || _starRifts[index].Cleared)

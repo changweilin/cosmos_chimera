@@ -184,6 +184,7 @@ namespace Cosmimera.GameData
         [SerializeField] private CreatureStage stage;
         [SerializeField] private CreatureSizeClass sizeClass;
         [SerializeField] private AiStyle aiStyle;
+        [SerializeField] private BodyPlan bodyPlan;
         [SerializeField] private List<NicheCandidate> niches = new List<NicheCandidate>();
         [SerializeField] private CreatureDef evolvesTo;
         [SerializeField] private CreatureDef overloadOf;
@@ -214,6 +215,10 @@ namespace Cosmimera.GameData
         /// <summary>Combat AI positioning style of this form (P2-10).</summary>
         /// <remarks>Pre: none. Post: a defined AiStyle. Side effects: none.</remarks>
         public AiStyle AiStyle => aiStyle;
+
+        /// <summary>Body plan of this form; forms of one line may differ (e.g. an inkstone that evolves into a turtle).</summary>
+        /// <remarks>Pre: none. Post: a defined BodyPlan. Side effects: none.</remarks>
+        public BodyPlan BodyPlan => bodyPlan;
 
         /// <summary>
         /// Candidate niches of this form with positive weights; a wild individual draws one at spawn, then its habit.
@@ -316,6 +321,11 @@ namespace Cosmimera.GameData
             this.fieldUtility = fieldUtility;
             this.conceptJson = conceptJson;
             this.needsSensitivityReview = needsSensitivityReview;
+        }
+
+        internal void SetBodyPlan(BodyPlan bodyPlan)
+        {
+            this.bodyPlan = bodyPlan;
         }
 
         internal void SetOverloadLinks(CreatureDef overloadOf, CreatureDef overloadForm)

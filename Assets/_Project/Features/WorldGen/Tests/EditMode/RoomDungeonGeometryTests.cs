@@ -134,6 +134,12 @@ namespace Cosmimera.WorldGen.Tests
             {
                 foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
                 {
+                    // A crater has no room walls (SurfaceMazeTests.The_volcano_is_a_crater_with_one_opening).
+                    if (AdvancedTerrains.IsCrater(spec))
+                    {
+                        continue;
+                    }
+
                     PlanetSize size = SizeFor(spec);
                     float radius = RadiusFor(size);
                     bool maze = spec.Form == AdvancedDungeonForm.SurfaceMaze;

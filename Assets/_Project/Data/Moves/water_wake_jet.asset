@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_wake_jet
   element: 2
   kind: 0
-  power: 38
+  power: 53
   hasEffect: 0
   effect:
     type: 0
@@ -29,18 +29,18 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1350
-  windupMs: 450
+  cooldownMs: 2400
+  windupMs: 800
   accuracy: 100
   rangeClass: 1
-  shape: 0
-  baseRangeMm: 10000
+  shape: 6
+  baseRangeMm: 13000
   movement: 0
-  origin: 0
-  star: 1
+  origin: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 44
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,30 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: -16
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 4000
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: -12
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: -1

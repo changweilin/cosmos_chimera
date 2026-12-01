@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Tests
 {
-    // REQ: planet-world.md#地城文化 (牆腳物件可破壞).
+    // REQ: planet-world.md#地城文化 (牆腳物件可破壞), everyday-objects.md#地城擺設 (Q-A19).
     public sealed class DungeonPropsTests
     {
         private static readonly string[] Affixes = { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" };
@@ -34,6 +34,8 @@ namespace Cosmimera.Bootstrap.Tests
         private static DungeonCulture CultureFor(string terrainId, ulong seed) =>
             DungeonCulture.For(ArchitectureMeshes.PlanetStyleFor("storm_planet", seed), terrainId, seed);
 
+        private static ObjectKitTable Kit => ObjectKitTable.Shared;
+
         private static float SegmentDistance(float2 p, float2 a, float2 b)
         {
             float2 ab = b - a;
@@ -48,8 +50,8 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 RoomDungeonGeometry g = GeometryFor(spec, 3);
                 DungeonCulture k = CultureFor(spec.Id, 5);
-                List<DungeonProp> a = DungeonDressing.PlanProps(g, spec.Id, k);
-                List<DungeonProp> b = DungeonDressing.PlanProps(g, spec.Id, k);
+                List<DungeonProp> a = DungeonDressing.PlanProps(g, spec.Id, k, Kit);
+                List<DungeonProp> b = DungeonDressing.PlanProps(g, spec.Id, k, Kit);
                 Assert.That(b.Count, Is.EqualTo(a.Count), spec.Id);
                 for (int i = 0; i < a.Count; i++)
                 {
@@ -57,6 +59,8 @@ namespace Cosmimera.Bootstrap.Tests
                     Assert.That(b[i].Local, Is.EqualTo(a[i].Local));
                     Assert.That(b[i].Yaw, Is.EqualTo(a[i].Yaw));
                     Assert.That(b[i].Scale, Is.EqualTo(a[i].Scale));
+                    Assert.That(b[i].Look?.Function, Is.EqualTo(a[i].Look?.Function));
+                    Assert.That(b[i].Look?.PartVariants, Is.EqualTo(a[i].Look?.PartVariants));
                 }
             }
         }
@@ -70,10 +74,10 @@ namespace Cosmimera.Bootstrap.Tests
                 for (ulong seed = 1; seed <= 6; seed++)
                 {
                     RoomDungeonGeometry g = GeometryFor(spec, seed);
-                    foreach (DungeonProp p in DungeonDressing.PlanProps(g, spec.Id, CultureFor(spec.Id, seed)))
+                    foreach (DungeonProp p in DungeonDressing.PlanProps(g, spec.Id, CultureFor(spec.Id, seed), Kit))
                     {
                         total++;
-                        float radius = DungeonProp.Body(p.Kind).radiusM * p.Scale;
+                        float radius = p.RadiusM;
                         Assert.That(g.RoomAt(g.LocalToDirection(p.Local)), Is.GreaterThanOrEqualTo(0), spec.Id);
                         foreach (WallRun run in g.WallRuns)
                         {
@@ -84,7 +88,7 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(math.abs(math.distance(p.Local, g.ArenaCenterLocal) - g.ArenaRadiusM),
                             Is.GreaterThanOrEqualTo(DungeonDressing.PanelFootHalfM + radius), spec.Id);
                         Assert.That(math.length(p.Facing), Is.EqualTo(1f).Within(1e-4f));
-                        Assert.That(p.Scale, Is.InRange(0.85f, 1.15f));
+                        Assert.That(p.Scale, p.Kind == DungeonPropKind.Rubble ? Is.InRange(0.85f, 1.15f) : Is.InRange(0.05f, 1f));
                     }
                 }
             }
@@ -93,29 +97,82 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
-        public void Every_kind_has_a_body_a_known_substance_and_a_name()
+        public void Every_prop_has_a_body_a_known_substance_and_a_name()
         {
             EnvMaterials env = EnvMaterials.FromJson(File.ReadAllText(Path.Combine(Application.dataPath, "..",
                 "Data", "_incoming", "p3-12-env-materials-draft-01", "env-materials", "env-materials.json")));
             string strings = File.ReadAllText(Path.Combine(Application.dataPath, "_Project", "Data", "Copy", "strings.json"));
-            foreach (DungeonPropKind kind in Enum.GetValues(typeof(DungeonPropKind)))
+            var seen = new HashSet<DungeonPropKind>();
+            foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
             {
-                (float radius, float height, int volume, string substance) = DungeonProp.Body(kind);
-                Assert.That(radius, Is.GreaterThan(0f), kind.ToString());
-                Assert.That(height, Is.GreaterThan(0f), kind.ToString());
-                Assert.That(volume, Is.GreaterThan(0), kind.ToString());
-                Assert.That(env.TryGetSubstance(substance, out _), Is.True, kind + " " + substance);
-                Assert.That(strings, Does.Contain("\"" + DungeonProp.NameKey(kind) + "\""), kind.ToString());
+                RoomDungeonGeometry g = GeometryFor(spec, 2);
+                foreach (DungeonProp p in DungeonDressing.PlanProps(g, spec.Id, CultureFor(spec.Id, 9), Kit))
+                {
+                    seen.Add(p.Kind);
+                    Assert.That(p.RadiusM, Is.GreaterThan(0f), spec.Id);
+                    Assert.That(p.HeightM, Is.GreaterThan(0f), spec.Id);
+                    Assert.That(p.VolumeL, Is.GreaterThan(0), spec.Id);
+                    Assert.That(env.TryGetSubstance(p.Substance, out _), Is.True, p.Kind + " " + p.Substance);
+                    Assert.That(strings, Does.Contain("\"" + p.NameKey + "\""), p.NameKey);
+                }
+            }
+
+            Assert.That(seen, Is.EquivalentTo(new[] { DungeonPropKind.Object, DungeonPropKind.Rubble }));
+        }
+
+        [Test]
+        public void Objects_come_from_the_dungeon_stock_dressed_in_their_wall_era()
+        {
+            var eras = new HashSet<ArchEra>();
+            int offEra = 0;
+            foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
+            {
+                for (ulong seed = 1; seed <= 6; seed++)
+                {
+                    DungeonCulture k = CultureFor(spec.Id, seed);
+                    foreach (DungeonProp p in DungeonDressing.PlanProps(GeometryFor(spec, seed), spec.Id, k, Kit))
+                    {
+                        if (p.Kind != DungeonPropKind.Object) continue;
+                        Assert.That(p.Look, Is.Not.Null);
+                        Assert.That(ObjectCatalog.StockFor(ObjectSite.Dungeon), Does.Contain(p.Look.Function));
+                        Assert.That(ObjectCatalog.Get(p.Look.Function).Family, Is.EqualTo(ObjectFamily.Vessel));
+                        Assert.That(Kit.HasEveryEra(p.Look.Function), Is.True);
+                        // Only an import repaints the palette in a foreign era; every other look keeps its wall's era.
+                        if (p.Look.Anachronism != Anachronism.Import)
+                        {
+                            Assert.That(p.Look.Palette.Era == k.Era || p.Look.Palette.Era == k.AccentEra, Is.True, spec.Id);
+                        }
+
+                        Assert.That(p.RadiusM, Is.EqualTo(DungeonDressing.ObjectRadiusM));
+                        eras.Add(p.Look.Palette.Era);
+                        if (p.Look.FormEra != p.Look.Palette.Era) offEra++;
+                    }
+                }
+            }
+
+            Assert.That(eras.Count, Is.GreaterThan(2), "several builder eras dress the stock");
+            Assert.That(offEra, Is.GreaterThan(0), "Q-A19: some are another era's form in the wall era's dress");
+        }
+
+        [Test]
+        public void Without_kits_only_rubble_stands()
+        {
+            foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
+            {
+                foreach (DungeonProp p in DungeonDressing.PlanProps(GeometryFor(spec, 4), spec.Id, CultureFor(spec.Id, 4), null))
+                {
+                    Assert.That(p.Kind, Is.EqualTo(DungeonPropKind.Rubble), spec.Id);
+                }
             }
         }
 
         [Test]
         public void Null_arguments_are_rejected()
         {
-            Assert.Throws<ContractException>(() => DungeonDressing.PlanProps(null, "temple", default));
+            Assert.Throws<ContractException>(() => DungeonDressing.PlanProps(null, "temple", default, Kit));
             AdvancedTerrains.TryGet("temple", out AdvancedTerrainSpec spec);
             RoomDungeonGeometry g = GeometryFor(spec, 1);
-            Assert.Throws<ContractException>(() => DungeonDressing.PlanProps(g, null, default));
+            Assert.Throws<ContractException>(() => DungeonDressing.PlanProps(g, null, default, Kit));
         }
     }
 }

@@ -304,7 +304,7 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
-        public IEnumerator Party_wipeout_settles_run_as_defeat_while_player_stays_unharmed()
+        public IEnumerator Party_wipeout_settles_run_as_defeat_and_empties_the_player_hp_pool()
         {
             RunOutcome outcome = null;
             CombatBalance balance = CombatBalance.FromJson(Load<TextAsset>(Copy + "balance.json").text);
@@ -345,8 +345,8 @@ namespace Cosmimera.Bootstrap.Tests
                     yield return WaitForTicks(session);
                 }
 
-                Assert.That(session.PlayerHpForTests, Is.EqualTo(session.PlayerMaxHpForTests),
-                    "player character takes no damage under direct control");
+                // REQ: combat.md#玩家角色HP — player HP is the deployed pool's sum, so a wiped pool is a downed player.
+                Assert.That(session.PlayerHpForTests, Is.Zero, "the player's HP is the party pool's, now empty");
                 Assert.That(outcome, Is.Not.Null, "party wipeout settles the run");
                 Assert.That(outcome.Victory, Is.False, "party wipeout settles as defeat");
             }

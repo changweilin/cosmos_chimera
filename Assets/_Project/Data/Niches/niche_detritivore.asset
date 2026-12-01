@@ -28,6 +28,13 @@ MonoBehaviour:
     weight: 3
   - habit: 3
     weight: 3
+  diels:
+  - activity: 1
+    weight: 3
+  - activity: 2
+    weight: 1
+  - activity: 3
+    weight: 3
   mode: 2
   radiusMm: 7000
   exclusionRadiusMm: 0

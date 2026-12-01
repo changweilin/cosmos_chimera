@@ -29,6 +29,19 @@ namespace Cosmimera.Capture.Tests
         {
             Assert.That(CaptureRules.ChancePercent(false, false, 60, 100, 15), Is.EqualTo(75));
             Assert.That(CaptureRules.ChancePercent(false, true, 85, 100, 15), Is.EqualTo(100));
+            Assert.That(CaptureRules.ChancePercent(false, true, 100, 100, int.MaxValue), Is.EqualTo(100), "huge bonus must not wrap");
+        }
+
+        [Test]
+        public void Tiered_chance_saturates_instead_of_wrapping_on_huge_bonuses()
+        {
+            var t3 = CaptureVesselSpec.Basic(CreatureStage.Adult, 100);
+            var t1 = CaptureVesselSpec.Basic(CreatureStage.Juvenile, 0);
+            var huge = new CaptureEnvironment(true, int.MaxValue);
+            var steep = new CaptureStageCurve(int.MaxValue, int.MaxValue);
+            Assert.That(CaptureRules.ChancePercent(t3, CaptureTarget.Wild(CreatureStage.Juvenile), huge, steep), Is.EqualTo(100));
+            Assert.That(CaptureRules.ChancePercent(t1, CaptureTarget.Wild(CreatureStage.Overload), new CaptureEnvironment(false, 0), steep),
+                Is.EqualTo(0));
         }
 
         [Test]

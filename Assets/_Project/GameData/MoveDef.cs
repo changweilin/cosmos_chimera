@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using UnityEngine;
 
@@ -36,6 +37,16 @@ namespace Cosmimera.GameData
         [SerializeField] private bool downHasEffect;
         [SerializeField] private EffectDef downEffect;
         [SerializeField] private int downEffectDurationMs = -1;
+        // Extended move mechanics (combat.md): probabilistic effect, HP cast cost, and self effects (berserk/drawback).
+        [SerializeField] private int effectChance = 100;
+        [SerializeField] private int selfCostHpPercent;
+        [SerializeField] private List<EffectDef> selfEffects = new List<EffectDef>();
+        [SerializeField] private int selfEffectDurationMs;
+        [SerializeField] private int downEffectChance = -1;
+        [SerializeField] private int downSelfCostHpPercent = -1;
+        [SerializeField] private bool downHasSelfEffects;
+        [SerializeField] private List<EffectDef> downSelfEffects = new List<EffectDef>();
+        [SerializeField] private int downSelfEffectDurationMs = -1;
 
         /// <summary>Skill star / rarity: 1 一般, 2 稀有, 3 獨有. REQ: docs/design/creatures.md#技能星級.</summary>
         /// <remarks>Pre: none. Post: 1..3. Side effects: none.</remarks>
@@ -70,6 +81,85 @@ namespace Cosmimera.GameData
         /// <remarks>Pre: HasEffectDuration. Post: 1..600000. Side effects: none.</remarks>
         public int EffectDurationMsFor(bool downgraded) =>
             downgraded && hasDowngraded && downEffectDurationMs >= 0 ? downEffectDurationMs : EffectDurationMs;
+
+        /// <summary>Probability percent (1..100) that the move's primary effect applies on a landed hit.</summary>
+        /// <remarks>Pre: none. Post: 1..100 (100 when omitted or on legacy assets). Side effects: none.</remarks>
+        public int EffectChance => effectChance <= 0 ? 100 : effectChance;
+
+        /// <summary>Primary effect probability percent as used when <paramref name="downgraded"/> or not.</summary>
+        /// <remarks>Pre: none. Post: 1..100. Side effects: none.</remarks>
+        public int EffectChanceFor(bool downgraded) =>
+            downgraded && hasDowngraded && downEffectChance >= 1 ? downEffectChance : EffectChance;
+
+        /// <summary>Caster HP cost (% of max HP, 0 when none) paid on cast.</summary>
+        /// <remarks>Pre: none. Post: 0..50. Side effects: none.</remarks>
+        public int SelfCostHpPercent => selfCostHpPercent;
+
+        /// <summary>Caster HP cost (% of max HP) as used when <paramref name="downgraded"/> or not.</summary>
+        /// <remarks>Pre: none. Post: 0..50. Side effects: none.</remarks>
+        public int SelfCostHpPercentFor(bool downgraded) =>
+            downgraded && hasDowngraded && downSelfCostHpPercent >= 0 ? downSelfCostHpPercent : selfCostHpPercent;
+
+        /// <summary>Self-applied effects on accepted cast (empty when none).</summary>
+        /// <remarks>Pre: none. Post: never null; 0..2 entries. Side effects: none.</remarks>
+        public IReadOnlyList<EffectDef> SelfEffects => (IReadOnlyList<EffectDef>)selfEffects ?? EmptyEffects;
+
+        /// <summary>Self-applied effects as used when <paramref name="downgraded"/> or not.</summary>
+        /// <remarks>Pre: none. Post: never null; 0..2 entries. Side effects: none.</remarks>
+        public IReadOnlyList<EffectDef> SelfEffectsFor(bool downgraded) =>
+            downgraded && hasDowngraded && downHasSelfEffects
+                ? (IReadOnlyList<EffectDef>)downSelfEffects ?? EmptyEffects
+                : SelfEffects;
+
+        /// <summary>Whether <see cref="SelfEffects"/> contains at least one timed (non-instant) effect.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool HasSelfEffectDuration => HasTimedEffect(SelfEffects);
+
+        /// <summary>Whether <see cref="SelfEffectsFor"/> contains at least one timed effect.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool HasSelfEffectDurationFor(bool downgraded) => HasTimedEffect(SelfEffectsFor(downgraded));
+
+        /// <summary>Duration of timed <see cref="SelfEffects"/> in milliseconds.</summary>
+        /// <remarks>Pre: HasSelfEffectDuration. Post: 1..600000. Side effects: none.</remarks>
+        public int SelfEffectDurationMs
+        {
+            get
+            {
+                Contract.Requires(HasSelfEffectDuration, "only timed self_effects have a duration");
+                return selfEffectDurationMs;
+            }
+        }
+
+        /// <summary>Duration of timed self-effects as used when <paramref name="downgraded"/> or not.</summary>
+        /// <remarks>Pre: HasSelfEffectDurationFor(downgraded). Post: 1..600000. Side effects: none.</remarks>
+        public int SelfEffectDurationMsFor(bool downgraded)
+        {
+            Contract.Requires(HasSelfEffectDurationFor(downgraded), "only timed self_effects have a duration");
+            return downgraded && hasDowngraded && downSelfEffectDurationMs >= 0
+                ? downSelfEffectDurationMs
+                : selfEffectDurationMs;
+        }
+
+        private static readonly EffectDef[] EmptyEffects = new EffectDef[0];
+
+        private static bool HasTimedEffect(IReadOnlyList<EffectDef> list)
+        {
+            if (list == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                EffectType t = list[i].Type;
+                if (t != EffectType.HealPercentMaxHp && t != EffectType.ApplyAilment)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>Move element.</summary>
         /// <remarks>Pre: none. Post: a defined Element. Side effects: none.</remarks>
@@ -201,9 +291,18 @@ namespace Cosmimera.GameData
         // Each argument is the ★ value or -1 / null to keep the full version's; at least one must be given.
         internal void SetDowngraded(int power, int cooldownMs, int accuracy, EffectDef effect, int effectDurationMs)
         {
-            Contract.Requires(power >= 0 || cooldownMs >= 0 || accuracy >= 0 || effect != null || effectDurationMs >= 0,
+            SetDowngraded(power, cooldownMs, accuracy, effect, effectDurationMs, -1, -1, null, -1);
+        }
+
+        internal void SetDowngraded(int power, int cooldownMs, int accuracy, EffectDef effect, int effectDurationMs,
+            int effectChance, int selfCostHpPercent, List<EffectDef> selfEffects, int selfEffectDurationMs)
+        {
+            Contract.Requires(power >= 0 || cooldownMs >= 0 || accuracy >= 0 || effect != null || effectDurationMs >= 0
+                || effectChance >= 1 || selfCostHpPercent >= 0 || selfEffects != null || selfEffectDurationMs >= 0,
                 "a ★ version must change something");
             Contract.Requires(effect == null || hasEffect, "a ★ version only replaces an existing effect");
+            Contract.Requires(selfEffects == null || (this.selfEffects != null && this.selfEffects.Count > 0),
+                "a ★ version only replaces existing self_effects");
             hasDowngraded = true;
             downPower = power;
             downCooldownMs = cooldownMs;
@@ -211,6 +310,21 @@ namespace Cosmimera.GameData
             downHasEffect = effect != null;
             downEffect = effect;
             downEffectDurationMs = effectDurationMs;
+            downEffectChance = effectChance;
+            downSelfCostHpPercent = selfCostHpPercent;
+            downHasSelfEffects = selfEffects != null;
+            downSelfEffects = selfEffects ?? new List<EffectDef>();
+            downSelfEffectDurationMs = selfEffectDurationMs;
+        }
+
+        internal void SetExtended(int effectChance, int selfCostHpPercent, List<EffectDef> selfEffects, int selfEffectDurationMs)
+        {
+            Contract.Requires(effectChance >= 1 && effectChance <= 100, "effectChance must be 1..100");
+            Contract.Requires(selfCostHpPercent >= 0 && selfCostHpPercent <= 50, "selfCostHpPercent must be 0..50");
+            this.effectChance = effectChance;
+            this.selfCostHpPercent = selfCostHpPercent;
+            this.selfEffects = selfEffects ?? new List<EffectDef>();
+            this.selfEffectDurationMs = selfEffectDurationMs;
         }
 
         // Separate from Set so the many test fixtures that build instant moves keep compiling with windup 0.

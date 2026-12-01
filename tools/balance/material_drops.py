@@ -60,7 +60,7 @@ class Catalog:
         self.creatures = {}
         self.sources = []
         for path in sorted((REPO / "Data").rglob("*.json")):
-            if "_incoming" in path.parts or path.parent.name != "creatures":
+            if "_incoming" in path.parts or "_catalog" in path.parts or path.parent.name != "creatures":
                 continue
             if "_demo" in path.parts and path.name.split("--")[0] not in ANALYZED_BATCHES:
                 continue

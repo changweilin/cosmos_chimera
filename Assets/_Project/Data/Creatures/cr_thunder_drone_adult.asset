@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 2
   sizeClass: 1
   aiStyle: 0
+  bodyPlan: 14
   niches:
   - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
     weight: 3
@@ -40,14 +41,14 @@ MonoBehaviour:
   - element: 8
     value: 44
   stats:
-    hp: 60
-    speed: 168
-    yinAtk: 180
-    yangAtk: 42
-    yinDef: 102
-    yangDef: 48
-  signatureMove: {fileID: 11400000, guid: 3c1647dcf2fa7f14483eba91f2de84de, type: 2}
-  trait: {fileID: 11400000, guid: 43da7c9e8d6b7424ead7e33f57b4835e, type: 2}
+    hp: 54
+    speed: 151
+    yinAtk: 162
+    yangAtk: 38
+    yinDef: 92
+    yangDef: 43
+  signatureMove: {fileID: 11400000, guid: 90bde4d10db7ffb40b30649130b1fea8, type: 2}
+  trait: {fileID: 11400000, guid: 407fab7f88e5d684ba0df77c61f7d5fd, type: 2}
   fieldUtility: 7
   conceptJson: "{\"name_zh\":\"\u516D\u8EF8\u7279\u65AF\u62C9\u54E8\u6212\u5854\",\"name_en\":null,\"stage_look\":\"\u91CD\u88DD\u61F8\u6D6E\u54E8\u6212\u5854\u3001\u516D\u8EF8\u6298\u758A\u6DB5\u9053\u63A8\u9032\u5668\u3001\u6A5F\u80CC\u96D9\u806F\u91CD\u578B\u8D85\u5C0E\u96FB\u5BB9\u5713\u7B52\u8207\u659C\u5C55\u592A\u967D\u80FD\u677F\u3001\u5DE6\u53F3\u524D\u4F38\u96D9\u806F\u88DD\u96FB\u6F3F\u653E\u96FB\u53C9\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_thunder_drone/cr_thunder_drone_adult_05_wiki.md\",\"sha256\":\"ff73ae3311eb774248e164a9d45bb6647c7a141112655ab571b2258065d973f1\",\"drive_file_id\":\"1ASdg2v1X_WFqA0Bm7xnewQWubFt7xa95\"},\"status\":\"review_required\",\"gameplay_archetype\":\"star_skyhoof_steed\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"

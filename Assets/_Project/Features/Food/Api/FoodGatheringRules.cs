@@ -357,6 +357,86 @@ namespace Cosmimera.Food
             return GatheringRefusalReason.None;
         }
 
+        /// <summary>Harvests one crop field's own ingredient, plus one wild-crop roll on a wild field (planet-world.md#作物田,
+        /// Q-W70–Q-W72).</summary>
+        /// <remarks>
+        /// Pre: method defined; inventory and outYields non-null; crop null when the field's crop gives no Food;
+        ///      wildPool null (a settlement's field) or non-empty with no null entry.
+        /// Post: None iff method is HarvestCrops (or ForageBerries on an orchard), the party holds that skill and crop is
+        ///       non-null or a HarvestCrops wildPool is given; then outYields holds HarvestCrops' two rolls of crop (when
+        ///       non-null), followed by — with HarvestCrops and a wildPool only — one tier-weighted pick of wildPool, each
+        ///       stack 1–2 × the pickup multiplier, and inventory gained them. Otherwise InvalidEnvironment (wrong method
+        ///       for the form), MissingSkill or NoPoolAvailable, with outYields empty and inventory unchanged. The caller
+        ///       keeps the one-harvest-per-field-per-run ledger.
+        /// Side effects: mutates inventory, rng and outYields on success.
+        /// </remarks>
+        public static GatheringRefusalReason TryHarvestField(
+            FoodAcquisitionMethod method,
+            bool orchard,
+            IngredientSpec crop,
+            in GatheringContext context,
+            FoodInventory inventory,
+            ref Pcg32 rng,
+            List<GatheredStack> outYields,
+            IReadOnlyList<IngredientSpec> wildPool = null)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(FoodAcquisitionMethod), method), "method must be defined");
+            Contract.Requires(inventory != null, "inventory must not be null");
+            Contract.Requires(outYields != null, "outYields must not be null");
+            Contract.Requires(wildPool == null || (wildPool.Count > 0 && !HasNull(wildPool)), "wildPool must be null or non-empty without nulls");
+            outYields.Clear();
+            bool byHarvest = method == FoodAcquisitionMethod.HarvestCrops;
+            if (!byHarvest && !(orchard && method == FoodAcquisitionMethod.ForageBerries))
+            {
+                return GatheringRefusalReason.InvalidEnvironment;
+            }
+
+            if (byHarvest ? !context.TeamModifiers.CanHarvestCrops : !context.TeamModifiers.CanForageBerries)
+            {
+                return GatheringRefusalReason.MissingSkill;
+            }
+
+            // REQ: planet-world.md#作物田 (Q-W72) — only harvest_crops reaps the wild field's tubers and oil crops.
+            bool wild = byHarvest && wildPool != null;
+            if (crop == null && !wild)
+            {
+                return GatheringRefusalReason.NoPoolAvailable;
+            }
+
+            int pickupMult = context.TeamModifiers.PickupMultiplier > 1 ? context.TeamModifiers.PickupMultiplier : 1;
+            if (crop != null)
+            {
+                int rolls = RollsForMethod(FoodAcquisitionMethod.HarvestCrops);
+                for (int r = 0; r < rolls; r++)
+                {
+                    int qty = BaseQtyForMethod(FoodAcquisitionMethod.HarvestCrops, ref rng) * pickupMult;
+                    inventory.AddIngredient(crop.Id, qty);
+                    outYields.Add(new GatheredStack(crop, qty));
+                }
+            }
+
+            if (wild)
+            {
+                int dropBonus = context.TeamModifiers.DropRateBonusPercent + context.ExtraDropBonusPercent;
+                IngredientSpec picked = PickWeighted(wildPool, dropBonus, ref rng);
+                int qty = BaseQtyForMethod(FoodAcquisitionMethod.HarvestCrops, ref rng) * pickupMult;
+                inventory.AddIngredient(picked.Id, qty);
+                outYields.Add(new GatheredStack(picked, qty));
+            }
+
+            return GatheringRefusalReason.None;
+        }
+
+        private static bool HasNull(IReadOnlyList<IngredientSpec> pool)
+        {
+            for (int i = 0; i < pool.Count; i++)
+            {
+                if (pool[i] == null) return true;
+            }
+
+            return false;
+        }
+
         internal static IngredientSpec PickWeighted(IReadOnlyList<IngredientSpec> pool, int dropBonusPercent, ref Pcg32 rng)
         {
             // Higher tier ingredients have lower base weight, boosted by dropBonusPercent.

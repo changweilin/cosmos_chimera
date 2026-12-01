@@ -10,7 +10,7 @@ namespace Cosmimera.Capture.Tests
         private static EggHatchery Make(out IncubatingEgg egg)
         {
             var h = new EggHatchery(HatchConfig.Default);
-            egg = new IncubatingEgg("egg_a", 1);
+            egg = new IncubatingEgg("egg_a", "sp_a", 1);
             Assert.That(h.TryPlace(egg), Is.True);
             return h;
         }
@@ -71,8 +71,8 @@ namespace Cosmimera.Capture.Tests
         public void Place_fails_when_full_and_leaves_state_unchanged()
         {
             var h = new EggHatchery(new HatchConfig(1, 2, 10, 0));
-            Assert.That(h.TryPlace(new IncubatingEgg("egg_a", 0)), Is.True);
-            Assert.That(h.TryPlace(new IncubatingEgg("egg_b", 0)), Is.False);
+            Assert.That(h.TryPlace(new IncubatingEgg("egg_a", "sp_a", 0)), Is.True);
+            Assert.That(h.TryPlace(new IncubatingEgg("egg_b", "sp_b", 0)), Is.False);
             Assert.That(h.Eggs.Count, Is.EqualTo(1));
         }
 
@@ -80,21 +80,73 @@ namespace Cosmimera.Capture.Tests
         public void Hatch_requires_ready_egg()
         {
             var h = Make(out var egg);
-            var rng = new Pcg32(1, 1);
-            Assert.Throws<ContractException>(() => h.Hatch(egg, Def(("sp_a", 1)), ref rng));
+            Assert.Throws<ContractException>(() => h.Hatch(egg));
         }
 
         [Test]
-        public void Hatch_removes_egg_and_inherits_vessel()
+        public void Hatch_requires_drawn_species()
+        {
+            var h = new EggHatchery(HatchConfig.Default);
+            var legacy = new IncubatingEgg("egg_a", null, 0, HatchConfig.FullProgressPpm);
+            h.TryPlace(legacy);
+            Assert.Throws<ContractException>(() => h.Hatch(legacy));
+        }
+
+        [Test]
+        public void Hatch_removes_egg_and_inherits_vessel_and_species()
         {
             var h = Make(out var egg);
             h.AddBossVictory(false);
             h.AddWalk(1, 1, false);
-            var rng = new Pcg32(7, 3);
-            var result = h.Hatch(egg, Def(("sp_a", 1)), ref rng);
+            var result = h.Hatch(egg);
             Assert.That(result.SpeciesId, Is.EqualTo("sp_a"));
             Assert.That(result.Vessel, Is.EqualTo(1));
             Assert.That(h.Eggs.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Acquire_fixes_species_from_pool_deterministically()
+        {
+            var def = Def(("sp_a", 1), ("sp_b", 3));
+            var r1 = new Pcg32(9, 2);
+            var r2 = new Pcg32(9, 2);
+            for (int i = 0; i < 50; i++)
+            {
+                IncubatingEgg a = IncubatingEgg.Acquire(def, 2, ref r1);
+                IncubatingEgg b = IncubatingEgg.Acquire(def, 2, ref r2);
+                Assert.That(a.HasSpecies, Is.True);
+                Assert.That(a.SpeciesId, Is.EqualTo(b.SpeciesId));
+                Assert.That(new[] { "sp_a", "sp_b" }, Does.Contain(a.SpeciesId));
+                Assert.That(a.EggId, Is.EqualTo("egg_a"));
+                Assert.That(a.Vessel, Is.EqualTo(2));
+                Assert.That(a.ProgressPpm, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void Acquire_requires_def()
+        {
+            var rng = new Pcg32(1, 1);
+            Assert.Throws<ContractException>(() => IncubatingEgg.Acquire(null, 0, ref rng));
+        }
+
+        [Test]
+        public void Legacy_egg_draws_species_once()
+        {
+            var legacy = new IncubatingEgg("egg_a", "", 0);
+            Assert.That(legacy.HasSpecies, Is.False);
+            var rng = new Pcg32(3, 3);
+            legacy.DrawLegacySpecies(Def(("sp_a", 1)), ref rng);
+            Assert.That(legacy.SpeciesId, Is.EqualTo("sp_a"));
+            Assert.Throws<ContractException>(() => legacy.DrawLegacySpecies(Def(("sp_a", 1)), ref rng));
+        }
+
+        [Test]
+        public void Legacy_draw_rejects_mismatched_def()
+        {
+            var legacy = new IncubatingEgg("egg_other", null, 0);
+            var rng = new Pcg32(3, 3);
+            Assert.Throws<ContractException>(() => legacy.DrawLegacySpecies(Def(("sp_a", 1)), ref rng));
         }
 
         [Test]

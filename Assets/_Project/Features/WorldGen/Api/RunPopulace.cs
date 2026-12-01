@@ -33,6 +33,26 @@ namespace Cosmimera.WorldGen
         Vampire = 12,
         Angel = 13,
         Demon = 14,
+        /// <summary>猴人: furred, long-armed and long-tailed; the fruit-mountain troops of the eastern tales.</summary>
+        Simian = 15,
+        /// <summary>天狗: black-feathered mountain folk with a crow's beak or a long red nose, and folded wings.</summary>
+        Tengu = 16,
+        /// <summary>牛頭: horned, broad-muzzled ox-headed folk. Imagery of a folk-religion figure: sensitivity review.</summary>
+        Oxhead = 17,
+        /// <summary>馬面: long-faced, maned horse-headed folk. Imagery of a folk-religion figure: sensitivity review.</summary>
+        Horseface = 18,
+        /// <summary>蝦兵: shelled shrimp folk with a rostrum, long feelers and a tail fan.</summary>
+        Shrimpfolk = 19,
+        /// <summary>蟹將: broad crab folk under a carapace, eyes on stalks, one great pincer.</summary>
+        Crabfolk = 20,
+        /// <summary>星裔: slender, hairless star-born people with a large cranium and wide dark eyes (sci-fi).</summary>
+        Starborn = 21,
+        /// <summary>螳人: chitinous insect folk with compound eyes, mandibles, feelers and forearm blades (sci-fi).</summary>
+        Mantid = 22,
+        /// <summary>仿生人: a humanlike machine under synthetic skin, seams and a lit temple (robot).</summary>
+        Android = 23,
+        /// <summary>機械人: a plated machine body on its own chassis, brass, industrial, sleek or scrap (robot).</summary>
+        Automaton = 24,
     }
 
     /// <summary>What a resident does for a living (職業); how it is dressed for it depends on the era, which the presentation owns.</summary>
@@ -150,20 +170,57 @@ namespace Cosmimera.WorldGen
 
     /// <summary>
     /// How the planet's era shifts the age and health its settlements average. The era is a presentation axis
-    /// (ArchitectureMeshes.PlanetStyleFor), so the caller translates it into these two numbers.
+    /// (ArchitectureMeshes.PlanetStyleFor), so the caller translates it into these numbers.
     /// </summary>
     /// <remarks>Pre: built by the constructor. Post: immutable. Side effects: none.</remarks>
     public readonly struct PopulaceTemper
     {
-        /// <summary>Describes an era's pull on age and health.</summary>
-        /// <remarks>Pre: both in [−200, 200] (permille). Post: properties return the arguments. Side effects: none.</remarks>
-        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille)
+        /// <summary>Describes a pre-machine era's pull on age and health (TechTier 0).</summary>
+        /// <remarks>Pre: both in [−200, 200] (permille). Post: properties return the arguments; TechTier == 0. Side effects: none.</remarks>
+        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille) : this(ageShiftPermille, healthShiftPermille, 0)
         {
+        }
+
+        /// <summary>Describes an era's pull on age and health and how far its technology reaches.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (科幻種族與機器人依時代).
+        /// Pre: both shifts in [−200, 200] (permille); techTier in [0, MaxTechTier].
+        /// Post: properties return the arguments. Side effects: none.
+        /// </remarks>
+        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille, int techTier)
+        {
+            Contract.Requires(techTier >= 0 && techTier <= MaxTechTier, "techTier must be in [0, MaxTechTier]");
             Contract.Requires(ageShiftPermille >= -200 && ageShiftPermille <= 200 && healthShiftPermille >= -200 &&
                               healthShiftPermille <= 200, "shifts must be in [-200, 200]");
             AgeShiftPermille = ageShiftPermille;
             HealthShiftPermille = healthShiftPermille;
+            TechTier = techTier;
+            Era = null;
         }
+
+        /// <summary>Describes an era's pull on age and health; the era also sets the tech tier and the era group's peoples.</summary>
+        /// <remarks>
+        /// REQ: characters.md#路人-npc (覆蓋規則：星球類型 × 時代組).
+        /// Pre: both shifts in [−200, 200] (permille); era defined.
+        /// Post: Era == era; TechTier == WorldEras.TechTier(era). Side effects: none.
+        /// </remarks>
+        public PopulaceTemper(int ageShiftPermille, int healthShiftPermille, WorldEra era)
+            : this(ageShiftPermille, healthShiftPermille, WorldEras.TechTier(era))
+        {
+            Era = era;
+        }
+
+        /// <summary>The planet's era, or null when the caller gave only a tech tier (no era group favours).</summary>
+        /// <remarks>Pre: none. Post: null or defined; when set, TechTier == WorldEras.TechTier(Era). Side effects: none.</remarks>
+        public WorldEra? Era { get; }
+
+        /// <summary>Highest technology tier: 0 before machines, 1 the age of steam and factories, 2 spacefaring.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const int MaxTechTier = 2;
+
+        /// <summary>How far the era's technology reaches; raises the odds of sci-fi peoples and robots.</summary>
+        /// <remarks>Pre: none. Post: in [0, MaxTechTier]. Side effects: none.</remarks>
+        public int TechTier { get; }
 
         /// <summary>Added to every settlement's mean age (permille of lifespan).</summary>
         /// <remarks>Pre: none. Post: in [−200, 200]. Side effects: none.</remarks>
@@ -409,6 +466,7 @@ namespace Cosmimera.WorldGen
         private readonly float3[] _currentFacings;
         private readonly ResidentWander[] _wander;
         private long _lastStepMs = long.MinValue;
+        private RunProps _props;
 
         internal RunPopulace(NpcRace primary, NpcRace secondary, SettlementPopulace[] settlements, RunResident[] residents,
             float radius, LayoutClearance clearance, Func<float3, bool> isStandable)
@@ -453,6 +511,20 @@ namespace Cosmimera.WorldGen
         /// <summary>All residents, grouped by settlement in Settlements order.</summary>
         /// <remarks>Pre: none. Post: Residents[FirstResident .. +ResidentCount) belong to that settlement. Side effects: none.</remarks>
         public IReadOnlyList<RunResident> Residents { get; }
+
+        /// <summary>Makes residents walk round the settlement props' footprints.</summary>
+        /// <remarks>
+        /// REQ: everyday-objects.md#擺設點 — props stand at the doors residents step out of.
+        /// Pre: props non-null and planned from this populace; called at most once, before the first Step.
+        /// Post: Step keeps every resident clear of every Floor prop footprint (destroyed ones too, like destroyed
+        ///       buildings). Side effects: stores props.
+        /// </remarks>
+        public void AttachProps(RunProps props)
+        {
+            Contract.Requires(props != null, "props must not be null");
+            Contract.Requires(_props == null && _lastStepMs == long.MinValue, "attach once, before the first Step");
+            _props = props;
+        }
 
         /// <summary>Monotonic count of <see cref="Step"/> calls completed; views check this to avoid redundant updates.</summary>
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
@@ -730,6 +802,7 @@ namespace Cosmimera.WorldGen
 
             return !_clearance.IsInsideBuilding(p, WallClearanceM) &&
                    !_clearance.IsInsideSettlementBuildings(settlement, p, WallClearanceM) &&
+                   (_props == null || !_props.IsBlocked(settlement, p, PopulacePlanner.BodyRadiusM)) &&
                    _clearance.IsContainedInSettlement(settlement, p, PopulacePlanner.BodyRadiusM);
         }
 

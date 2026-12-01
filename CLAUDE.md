@@ -13,9 +13,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 - PlayMode 測試：同上，`PlayMode`
 - 重新套用專案基準設定：`"$UNITY" -batchmode -nographics -projectPath . -executeMethod Cosmimera.EditorTools.ProjectBaseline.Apply -quit -logFile Logs/baseline.log`
 - 資料驗證：`tools/validate-data`
-- 安裝 UMA（gitignored，新 clone 必跑，Editor 須關閉）：`tools/install-uma`（ADR-0012）
-- 建 NPC UMA 種族（gitignored，裝 UMA 後與重烘基底後必跑，Editor 須關閉）：`tools/build-npc-races`
-- 主角日系模型（Blender 5.2＋MPFB）：見 `../cosmos_chimera_forge/tools/acg-character/specs/README.md`（ADR-0013；NPC 種族表與基底放 `Assets/_Project/Art/Characters/_UMA/Npc/`）
+- 主角日系模型（Blender 5.2＋MPFB）：見 `../cosmos_chimera_forge/tools/acg-character/specs/README.md`（ADR-0013）
 
 # 架構邊界（細節：`docs/architecture/overview.md`）
 - **Feature-first**：功能程式碼放在 `Assets/_Project/Features/<Feature>/`，每個 feature 一個 `.asmdef`。
@@ -28,12 +26,13 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | 何時 | 讀 |
 |---|---|
 | 不確定現在該做什麼 / 要更新進度、交接 | `docs/roadmap/README.md` → `phase-N.md` → `log/`（分層見該檔） |
-| 選擇哪個 AI 執行任務、派工 | `docs/ai-agents.md` |
+| 任務分工（使用者指派）、必審類別 | `docs/ai-agents.md` |
 | 跑 demo、人工試玩 | `docs/demo-runbook.md` |
 | 動到球形星球、重力、地形、區塊 LOD、地平線 | `docs/architecture/planet-tech.md` + `docs/decisions/ADR-0001-cube-sphere.md` |
 | 動到星球內容生成（地貌、道路建築、程序化、BOSS、任務） | `docs/design/planet-world.md` |
 | 建築造型（地區×時代、主副風格、新舊毀損）、城牆、工廠、隧道、交通工具 | `docs/design/settlement-structures.md` |
 | 服裝、飾品、武器、防具外觀（程序化五軸、紙娃娃、虛擬大手、格擋護盾） | `docs/design/gear-looks.md` |
+| 生活器物（工具、機械、書本、3C、擺設；功能槽、時代錯置、forge 部件庫） | `docs/design/everyday-objects.md` |
 | 宙獸資料、屬性、能力值、進化、副手、關係表 | `docs/design/creatures.md` |
 | 生活主動技／被動技與生活—屬性—戰鬥契合設計 | `docs/design/field-utilities.md` |
 | 食材加工、料理組合與效果、食譜 | `docs/design/cuisine.md` |
@@ -45,6 +44,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | 新手任務（選角、好友／宿敵、御三家、初戰、首次 BOSS） | `docs/design/beginner-quest.md` |
 | 地形試煉（道館式）、戰鬥旅人、訓練家對戰 | `docs/design/trainer-battles.md` |
 | 大廳、星海選星、圖鑑、收服/取蛋 | `docs/design/lobby-meta.md` |
+| 宙獸形體（body plan）、蛋外觀、孵化中與破蛋 3D 演出 | `docs/design/creature-eggs.md` → `creature-eggs-catalog.md` |
 | 連線、同步、存檔 | `docs/design/multiplayer.md` + `docs/architecture/netcode.md` |
 | AI 批次設計宙獸概念 | `docs/design/creature-concept-pipeline.md` |
 | 角色設計概念、角色動作 | `docs/design/characters.md` |

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_bamboo_surge
   element: 1
   kind: 0
-  power: 65
+  power: 83
   hasEffect: 0
   effect:
     type: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

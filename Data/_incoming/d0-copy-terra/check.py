@@ -54,9 +54,9 @@ print("PASS: 5 step types, 3 variants each, required placeholders, 3 chains")
 source = (repo / "Data/_incoming/p3-planet-types-draft-01/README.md").read_text(encoding="utf-8")
 source_ids = set(re.findall(r"^\| `(\w+_planet)`", source, re.MULTILINE))
 bosses = data["boss-epithets.json"]
-assert len(bosses) == 6 and {b["planet_type"] for b in bosses} == source_ids
+assert len(bosses) == len(source_ids) and {b["planet_type"] for b in bosses} == source_ids
 assert all(len(b["epithets"]) == 3 for b in bosses)
-print("PASS: 6 source planet types and 3 epithets each")
+print(f"PASS: {len(source_ids)} source planet types and 3 epithets each")
 
 required_strings = {
     "lobby": "title start_run team choose_starter starter_confirm quit",

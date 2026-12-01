@@ -4,6 +4,7 @@ using Cosmimera.Creatures;
 using Cosmimera.Codex;
 using Cosmimera.Food;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
 using Cosmimera.Save;
 using UnityEngine;
 
@@ -44,7 +45,6 @@ namespace Cosmimera.Bootstrap.Demo
             _codex = new CodexPanel(_database, _copy, IsOwnedSpecies, _portraits, _save.Codex,
                 FoodCatalog.CreateDefault(), _save.IsRecipeDiscovered);
             _partnerMain = _save.Party.Count > 0 ? _save.Party[0] : 0;
-            _confirmPending = false;
         }
 
         private void CloseJournal()
@@ -53,7 +53,6 @@ namespace Cosmimera.Bootstrap.Demo
             _paperdollPreview = null;
             _journal?.Dispose();
             _journal = null;
-            _confirmPending = false;
             if (_screen == Screen.Results)
             {
                 ShowResultsOverlay();
@@ -74,9 +73,19 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
+        private int UnlockedPartnerSlots()
+        {
+            int trials = _save.CompletedTrialsSnapshot().Count;
+            PlanetSize byTrials = StarSelectRules.MaxUnlockedSize(_save.TutorialDone, trials);
+            PlanetSize byStory = StarSelectRules.MaxUnlockedSize(
+                _save.TutorialDone, _save.FoodQuestDone, trials, _save.MigratoryReturnDone, _save.RivalQuestDone);
+            PlanetSize maxUnlocked = (int)byStory > (int)byTrials ? byStory : byTrials;
+            return StarSelectRules.UnlockedPartnerSlots(_save.TutorialDone, maxUnlocked);
+        }
+
         private bool TryBuildPartners(out PartnerLoadout loadout)
         {
-            loadout = new PartnerLoadout(_save.Party);
+            loadout = new PartnerLoadout(_save.Party, UnlockedPartnerSlots());
             var graph = new GameDatabaseRelationGraph(_database);
             var species = new GameDatabaseSpeciesLookup(_database);
             bool valid = true;
@@ -283,7 +292,7 @@ namespace Cosmimera.Bootstrap.Demo
                     GUIUtility.ExitGUI();
                 }
             }
-            ui.Label($"{count}/{PartnerLoadout.MaxSubsPerMain}");
+            ui.Label($"{count}/{loadout.UnlockedSubsPerMain}");
             if (!allowEdit)
             {
                 return;

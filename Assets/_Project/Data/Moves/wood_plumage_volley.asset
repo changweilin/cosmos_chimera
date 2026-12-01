@@ -15,43 +15,52 @@ MonoBehaviour:
   id: wood_plumage_volley
   element: 1
   kind: 2
-  power: 78
+  power: 61
   hasEffect: 1
   effect:
-    type: 5
+    type: 12
     anyElement: 0
     element: 0
-    delta: -15
+    delta: 0
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
-  effectDurationMs: 3500
+    ailment: 1
+    buildup: 55
+  effectDurationMs: 0
   fieldDurationMs: 0
   cooldownMs: 4800
   windupMs: 450
   accuracy: 92
   rangeClass: 2
   shape: 1
-  baseRangeMm: 16000
+  baseRangeMm: 18500
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 1
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 56
   downCooldownMs: -1
   downAccuracy: -1
-  downHasEffect: 0
+  downHasEffect: 1
   downEffect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 1
+    buildup: 40
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

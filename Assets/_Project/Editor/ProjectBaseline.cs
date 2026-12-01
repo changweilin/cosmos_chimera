@@ -119,6 +119,9 @@ namespace Cosmimera.EditorTools
             asset.shadowCascadeCount = cascades;
             asset.msaaSampleCount = msaa;
             asset.renderScale = 1f;
+            // P1-20 A: HDR grading bakes the same 32³ LUT as LDR, but grades before tonemapping so warm dusk and cold
+            // night tints keep their highlights instead of clipping (vision.md#美術投資 第 7 項).
+            asset.colorGradingMode = ColorGradingMode.HighDynamicRange;
             EditorUtility.SetDirty(asset);
         }
 

@@ -64,10 +64,22 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void UnlockedPartnerSlots_tracks_mother_planet_and_planet_tier_unlocks()
+        {
+            Assert.That(StarSelectRules.UnlockedPartnerSlots(false, PlanetSize.Asteroid), Is.EqualTo(0));
+            Assert.That(StarSelectRules.UnlockedPartnerSlots(false, PlanetSize.Supergiant), Is.EqualTo(0));
+            Assert.That(StarSelectRules.UnlockedPartnerSlots(true, PlanetSize.Asteroid), Is.EqualTo(1));
+            Assert.That(StarSelectRules.UnlockedPartnerSlots(true, PlanetSize.Moon), Is.EqualTo(2));
+            Assert.That(StarSelectRules.UnlockedPartnerSlots(true, PlanetSize.Planet), Is.EqualTo(3));
+            Assert.That(StarSelectRules.UnlockedPartnerSlots(true, PlanetSize.Supergiant), Is.EqualTo(4));
+        }
+
+        [Test]
         public void Invalid_preconditions_throw_contract_exception()
         {
             Assert.Throws<ContractException>(() => StarSelectRules.MaxUnlockedSize(true, -1));
             Assert.Throws<ContractException>(() => StarSelectRules.MaxUnlockedSize(true, true, -1, true, true));
+            Assert.Throws<ContractException>(() => StarSelectRules.UnlockedPartnerSlots(true, (PlanetSize)99));
             Assert.Throws<ContractException>(() => StarSelectRules.CanLaunch(null, PlanetSize.Asteroid, Element.Fire));
             Assert.Throws<ContractException>(() => StarSelectRules.TryPayLaunchCost(null, PlanetSize.Asteroid, Element.Fire));
         }

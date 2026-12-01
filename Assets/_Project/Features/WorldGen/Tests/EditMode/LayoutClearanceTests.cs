@@ -52,6 +52,17 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(c.IsClear(OnRoad(-(edge + 0.05f) / Radius, 0f)), Is.True);
         }
 
+        [Test]
+        public void Road_test_ignores_buildings_and_the_constructor_margin()
+        {
+            var c = new LayoutClearance(Planet, Layout(), 3f);
+            Assert.That(c.IsOnRoad(OnRoad(0.5f * Step, 2.45f), 0.5f), Is.True);
+            Assert.That(c.IsOnRoad(OnRoad(0.5f * Step, 2.55f), 0.5f), Is.False);
+            Assert.That(c.IsOnRoad(NearHouse(float3.zero), 0f), Is.False);
+            Assert.Throws<ContractException>(() => c.IsOnRoad(float3.zero, 0f));
+            Assert.Throws<ContractException>(() => c.IsOnRoad(new float3(0, 1, 0), -1f));
+        }
+
         [TestCase(0f)]
         [TestCase(1.5f)]
         public void Building_footprint_grows_by_margin_on_every_side(float margin)

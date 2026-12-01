@@ -139,15 +139,20 @@ namespace Cosmimera.Bootstrap.Tests
                 session.enabled = true;
                 float3 target = float3.zero;
                 float best = -2f;
-                foreach (RunSpawn s in session.SpawnsForTests)
+                // Present only: outside its diel phase a wild is off the map (creature-ecology.md#晝夜活動性).
+                IReadOnlyList<RunSpawn> spawns = session.SpawnsForTests;
+                for (int i = 0; i < spawns.Count; i++)
                 {
+                    RunSpawn s = spawns[i];
                     float d = math.dot(s.Direction, start);
-                    if (s.Role == SpawnRole.Normal && d > best)
+                    if (s.Role == SpawnRole.Normal && d > best && session.IsSpawnPresentForTests(i))
                     {
                         best = d;
                         target = s.Direction;
                     }
                 }
+
+                Assert.That(best, Is.GreaterThan(-2f), "some normal wild is on the map");
 
                 session.MovePlayerForTests(target);
                 yield return null;

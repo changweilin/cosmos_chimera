@@ -9,11 +9,14 @@ namespace Cosmimera.Bootstrap.Demo
     {
         // ---------------------------------------------------------------- Shield: 盾體, 盾心, 盾緣, 紋章
 
-        private static void BuildShield(Kit g)
+        private static void BuildShield(Kit g) => BuildShield(g, ShieldForm.Plain);
+
+        // The special shields (GearMeshes.ShieldsAdded.cs) share the body so the four slots keep one meaning across them.
+        private static void BuildShield(Kit g, ShieldForm form)
         {
             GearLookSpec s = g.Spec;
             float h = g.Len * 0.5f;
-            float w = h * (0.75f + 0.25f * s.Width);
+            float w = form == ShieldForm.Pavise ? h * (0.5f + 0.1f * s.Width) : h * (0.75f + 0.25f * s.Width);
             float bulge = 0.02f + s.Curvature * 0.06f;
             int shape = g.V(0);
             const int n = 20;
@@ -22,6 +25,13 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float a = i * 2f * math.PI / n;
                 float x = math.sin(a) * w, y = math.cos(a) * h;
+                if (form == ShieldForm.Pavise)
+                {
+                    PaviseOutline(shape, a, w, h, ref x, ref y);
+                    rim[i] = new float3(x, y, 0f);
+                    continue;
+                }
+
                 switch (shape)
                 {
                     case 1: if (y < 0f) x *= 1f + y / h * 0.85f; break;                                     // kite
@@ -80,7 +90,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             ShieldEmblem(g, g.V(3), w, extentY, FaceZ(0.4f));
             ShieldRim(g, g.V(2), rim);
-            ShieldBoss(g, g.V(1), bulge);
+            if (form == ShieldForm.Mirror) MirrorFace(g, g.V(1), w, extentY, bulge);
+            else ShieldBoss(g, g.V(1), bulge);
+            if (form == ShieldForm.Spiked) FaceSpikes(g, w, extentY, FaceZ(0.55f));
+            if (form == ShieldForm.Pavise) PaviseStand(g, w, extentY);
             Cracks(g, new Plate(new float3(0f, 0f, FaceZ(0.3f)), Up, new float3(1f, 0f, 0f), Front, extentY * 0.7f, w * 0.7f));
 
             // Arm strap and handle on the back so the mesh reads as held.
@@ -810,6 +823,91 @@ namespace Cosmimera.Bootstrap.Demo
                 case 5: // twin chains
                     for (int side = -1; side <= 1; side += 2)
                         g.Tube(tip + new float3(side * size * 0.1f, 0f, 0f), tip + new float3(side * size * 0.2f, -size * 0.5f, 0f), 0.0018f, 0.0018f, 4, g.Pal.Metal);
+                    break;
+            }
+        }
+
+        private static void BuildGloves(Kit g)
+        {
+            GearLookSpec s = g.Spec;
+            float cuff = s.Width * 0.048f;
+            float palm = s.Width * 0.052f;
+            float len = g.Len * 0.75f;
+            // Forearm gauntlet cuff & palm body (6 distinct variants)
+            switch (g.V(0))
+            {
+                case 0: // leather vambrace
+                    g.Tube(new float3(0f, -len * 0.65f, 0f), new float3(0f, 0f, 0f), cuff * 0.95f, cuff * 0.85f, 8, g.Pal.Wrap);
+                    g.Box(new float3(0f, len * 0.22f, 0f), new float3(palm, len * 0.3f, s.Thickness * 0.025f), g.Pal.Main);
+                    break;
+                case 1: // plated gauntlet
+                    g.Tube(new float3(0f, -len * 0.7f, 0f), new float3(0f, -len * 0.05f, 0f), cuff * 1.12f, cuff * 0.9f, 8, g.Pal.Metal);
+                    g.Box(new float3(0f, len * 0.2f, 0f), new float3(palm * 1.05f, len * 0.34f, s.Thickness * 0.03f), g.Pal.Metal);
+                    break;
+                case 2: // segmented claw bracer
+                    for (int k = 0; k < 3; k++)
+                        g.Tube(new float3(0f, -len * (0.6f - k * 0.18f), 0f), new float3(0f, -len * (0.44f - k * 0.18f), 0f), cuff, cuff * 0.96f, 8, k % 2 == 0 ? g.Pal.Main : g.Pal.Second);
+                    g.Box(new float3(0f, len * 0.18f, 0f), new float3(palm, len * 0.28f, s.Thickness * 0.024f), g.Pal.Second);
+                    break;
+                case 3: // flared cavalier cuff
+                    g.Tube(new float3(0f, -len * 0.6f, 0f), new float3(0f, 0.02f, 0f), cuff * 1.35f, cuff * 0.8f, 8, g.Pal.Second);
+                    g.Box(new float3(0f, len * 0.2f, 0f), new float3(palm * 0.95f, len * 0.26f, s.Thickness * 0.022f), g.Pal.Main);
+                    break;
+                case 4: // reinforced split vambrace
+                    g.Box(new float3(0f, -len * 0.25f, 0f), new float3(cuff * 1.1f, len * 0.45f, s.Thickness * 0.04f), g.Pal.Metal);
+                    g.Box(new float3(0f, len * 0.24f, 0f), new float3(palm * 1.1f, len * 0.22f, s.Thickness * 0.026f), g.Pal.Wrap);
+                    break;
+                default: // fingerless grip glove
+                    g.Tube(new float3(0f, -len * 0.35f, 0f), new float3(0f, len * 0.08f, 0f), cuff * 0.88f, palm * 0.92f, 8, g.Pal.Main);
+                    break;
+            }
+
+            // Knuckle / dorsal accent (6 distinct variants)
+            switch (g.V(1))
+            {
+                case 0:
+                    g.Ring(new float3(0f, -len * 0.08f, 0f), Up, cuff * 0.94f, 0.008f, 8, g.Pal.Accent);
+                    break;
+                case 1:
+                    g.Box(new float3(0f, len * 0.35f, s.Thickness * 0.03f), new float3(palm * 1.05f, 0.015f, 0.012f), g.Pal.Edge);
+                    break;
+                case 2:
+                    g.Gem(new float3(0f, len * 0.15f, s.Thickness * 0.032f), Front, 0.014f, 0.01f, g.Pal.Accent);
+                    break;
+                case 3:
+                    for (int k = -1; k <= 1; k++)
+                        g.Ball(new float3(k * palm * 0.35f, len * 0.38f, s.Thickness * 0.03f), 0.008f, g.Pal.Metal);
+                    break;
+                case 4:
+                    g.Box(new float3(0f, len * 0.12f, s.Thickness * 0.034f), new float3(palm * 0.65f, len * 0.16f, 0.008f), g.Pal.Second);
+                    break;
+                default:
+                    g.Ring(new float3(0f, len * 0.2f, 0f), Up, palm * 1.02f, 0.006f, 8, g.Pal.Edge);
+                    break;
+            }
+
+            // Trim / wrist spikes (6 distinct variants)
+            switch (g.V(2))
+            {
+                case 0:
+                    g.Tube(new float3(0f, -len * 0.68f, 0f), new float3(0f, -len * 0.58f, 0f), cuff * 1.15f, cuff * 1.15f, 8, g.Pal.Accent);
+                    break;
+                case 1:
+                    for (int k = -1; k <= 1; k += 2)
+                        g.Spike(new float3(k * cuff * 0.8f, -len * 0.35f, 0f), new float3(k * cuff * 1.35f, -len * 0.45f, 0f), 0.012f, 4, g.Pal.Edge);
+                    break;
+                case 2:
+                    g.Ring(new float3(0f, -len * 0.52f, 0f), Up, cuff * 1.12f, 0.007f, 8, g.Pal.Metal);
+                    break;
+                case 3:
+                    for (int k = 0; k < 2; k++)
+                        g.Box(new float3(cuff * 0.85f, -len * (0.2f + k * 0.18f), 0f), new float3(0.012f, 0.025f, 0.018f), g.Pal.Edge);
+                    break;
+                case 4:
+                    g.Spike(new float3(0f, len * 0.38f, s.Thickness * 0.03f), new float3(0f, len * 0.55f, s.Thickness * 0.04f), 0.01f, 4, g.Pal.Accent);
+                    break;
+                default:
+                    g.Ball(new float3(cuff * 0.9f, -len * 0.3f, 0f), 0.014f, g.Pal.Accent);
                     break;
             }
         }

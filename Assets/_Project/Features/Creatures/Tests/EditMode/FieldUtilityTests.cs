@@ -251,8 +251,53 @@ namespace Cosmimera.Creatures.Tests
             Assert.AreEqual(moveCount, traitCount, "Move and Trait counts should be equal (50/50 split).");
             foreach (KeyValuePair<Element, int> kv in elementCounts)
             {
-                Assert.That(kv.Value, Is.InRange(12, 13), $"Element {kv.Key} count {kv.Value} out of balanced range 12..13.");
+                Assert.That(kv.Value, Is.InRange(14, 15), $"Element {kv.Key} count {kv.Value} out of balanced range 14..15.");
             }
+        }
+
+        [Test]
+        public void RepairSalvageMerchantAndExplorationUtilities_ClassifyAlignAndComputeModifiers()
+        {
+            Assert.AreEqual(FieldUtilityKind.Move, FieldUtilityRules.GetKind(FieldUtility.RepairWeapon));
+            Assert.AreEqual(FieldUtilityKind.Move, FieldUtilityRules.GetKind(FieldUtility.RepairArmor));
+            Assert.AreEqual(FieldUtilityKind.Move, FieldUtilityRules.GetKind(FieldUtility.CliffClimb));
+            Assert.AreEqual(FieldUtilityKind.Move, FieldUtilityRules.GetKind(FieldUtility.Illuminate));
+            Assert.AreEqual(FieldUtilityKind.Trait, FieldUtilityRules.GetKind(FieldUtility.SalvageGear));
+            Assert.AreEqual(FieldUtilityKind.Trait, FieldUtilityRules.GetKind(FieldUtility.MerchantHaggle));
+            Assert.AreEqual(FieldUtilityKind.Trait, FieldUtilityRules.GetKind(FieldUtility.VesselSalvage));
+            Assert.AreEqual(FieldUtilityKind.Trait, FieldUtilityRules.GetKind(FieldUtility.MentorTrain));
+
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.RepairWeapon, Element.Metal));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.RepairWeapon, Element.Fire));
+            Assert.IsFalse(FieldUtilityRules.IsElementAligned(FieldUtility.RepairWeapon, Element.Water));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.RepairArmor, Element.Earth));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.SalvageGear, Element.Ice));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.MerchantHaggle, Element.Water));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.CliffClimb, Element.Wind));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.VesselSalvage, Element.Shadow));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.MentorTrain, Element.Light));
+            Assert.IsTrue(FieldUtilityRules.IsElementAligned(FieldUtility.Illuminate, Element.Light));
+            Assert.IsFalse(FieldUtilityRules.IsElementAligned(FieldUtility.Illuminate, Element.Shadow));
+
+            TeamUtilityModifiers mods = FieldUtilityRules.ComputeTeamModifiers(new[]
+            {
+                FieldUtility.RepairWeapon,
+                FieldUtility.RepairArmor,
+                FieldUtility.SalvageGear,
+                FieldUtility.MerchantHaggle,
+                FieldUtility.CliffClimb,
+                FieldUtility.VesselSalvage,
+                FieldUtility.MentorTrain,
+                FieldUtility.Illuminate,
+            });
+            Assert.IsTrue(mods.CanRepairWeapon);
+            Assert.IsTrue(mods.CanRepairArmor);
+            Assert.IsTrue(mods.CanSalvageGear);
+            Assert.IsTrue(mods.HasMerchantHaggle);
+            Assert.IsTrue(mods.CanCliffClimb);
+            Assert.IsTrue(mods.HasVesselSalvage);
+            Assert.IsTrue(mods.HasMentorTrain);
+            Assert.IsTrue(mods.CanIlluminate);
         }
 
         [Test]

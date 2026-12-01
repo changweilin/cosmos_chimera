@@ -81,6 +81,38 @@ namespace Cosmimera.Bootstrap.Demo
                 Grass = 0.7f, Cloud = 0.5f, Wind = 0.7f,
                 Meadow = 0.8f, Blooms = new[] { Hex(0xE050C0), Hex(0xF0A0D8), Hex(0xF4F0FF), Hex(0x70E0E8) },
             },
+            ["ocean_planet"] = new Palette
+            {
+                Deep = Hex(0x0E4A6E), Shallow = Hex(0x2FC4B8), Shore = Hex(0xF2E8C8), Low = Hex(0x3E9A48), Mid = Hex(0x2E7A3A),
+                High = Hex(0x6A7A50), Rock = Hex(0x5A6660), Snow = Hex(0xF2F6FF), Day = Hex(0x88D0F0), Dusk = Hex(0xF0A880),
+                Night = Hex(0x08183A),
+                Grass = 1f, GrassHeight = 1.1f, Cloud = 0.6f, Wind = 1.1f,
+                Meadow = 0.3f, Blooms = new[] { Hex(0xE8403A), Hex(0xF8F0D8), Hex(0xC860D0), Hex(0xF0C840) },
+            },
+            ["gale_planet"] = new Palette
+            {
+                Deep = Hex(0x2A4A6A), Shallow = Hex(0x4A8AA0), Shore = Hex(0xD8B880), Low = Hex(0xC8A050), Mid = Hex(0xA86A3A),
+                High = Hex(0x8A5A3A), Rock = Hex(0x6A4A38), Snow = Hex(0xF0E8D8), Day = Hex(0xA8D0F0), Dusk = Hex(0xF09050),
+                Night = Hex(0x10101E), SnowLine = 1.1f,
+                Grass = 0.55f, GrassHeight = 1.3f, Patch = new Color(1.14f, 1.06f, 0.86f), Cloud = 0.2f, Wind = 2f,
+                Meadow = 0.25f, Blooms = new[] { Hex(0xF0C030), Hex(0xE06A30), Hex(0xF0E0C0), Hex(0xC04040) },
+            },
+            ["radiant_planet"] = new Palette
+            {
+                Deep = Hex(0x1A4A7A), Shallow = Hex(0x2A9AB8), Shore = Hex(0xF0DCA8), Low = Hex(0x8AB840), Mid = Hex(0x5A9038),
+                High = Hex(0xB0905A), Rock = Hex(0x9A7A5A), Snow = Hex(0xFFF8E8), Day = Hex(0xF8E8B0), Dusk = Hex(0xF0A040),
+                Night = Hex(0x14102A),
+                Grass = 0.85f, Patch = new Color(1.18f, 1.12f, 0.84f), Cloud = 0.3f, Wind = 0.8f,
+                Meadow = 1f, Blooms = new[] { Hex(0xF0A020), Hex(0x1A8AA8), Hex(0xF07A1A), Hex(0xFFF4E0) },
+            },
+            ["metal_planet"] = new Palette
+            {
+                // Bare alloy ground: almost no turf, cool grey with verdigris on the heights.
+                Deep = Hex(0x1E2A38), Shallow = Hex(0x3A5A6A), Shore = Hex(0x8A8A88), Low = Hex(0x6A7074), Mid = Hex(0x5A6266),
+                High = Hex(0x5E8A7C), Rock = Hex(0x4A5054), Snow = Hex(0xE8ECF0), Day = Hex(0xA8B4C0), Dusk = Hex(0xB08A70),
+                Night = Hex(0x080C14), SnowLine = 0.9f,
+                Grass = 0.08f, GrassHeight = 0.6f, Patch = new Color(1.08f, 1.08f, 1.1f), Cloud = 0.4f,
+            },
         };
 
         /// <summary>Toon terrain material for a planet type.</summary>
@@ -372,6 +404,32 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
+        /// <summary>Material that draws only the inverted-hull outline of Cosmimera/ToonOutlined, nothing else.</summary>
+        /// <remarks>
+        /// Pre: shader is Cosmimera/ToonOutlined; widthM &gt; 0; depthBiasM ≥ 0; perMetre ≥ 0.
+        /// Post: new material whose lit and shadow passes are disabled, so a sub-mesh drawn with it adds only the
+        ///       dark rim (the surface itself is shaded by the sub-mesh's own material); with perMetre &gt; 0 the rim is
+        ///       distance × perMetre wide, capped at widthM, else widthM everywhere. Side effects: allocates a Material.
+        /// </remarks>
+        public static Material OutlineHullMaterial(Shader shader, Color color, float widthM, float depthBiasM,
+            float perMetre = 0f)
+        {
+            Contract.Requires(shader != null && shader.name == "Cosmimera/ToonOutlined", "Cosmimera/ToonOutlined required");
+            Contract.Requires(widthM > 0f && depthBiasM >= 0f && perMetre >= 0f, "width > 0, depth bias and per-metre >= 0");
+            var m = new Material(shader);
+            m.SetColor("_OutlineColor", color);
+            m.SetFloat("_OutlineWidth", widthM);
+            m.SetFloat("_OutlineDepthBias", depthBiasM);
+            m.SetFloat("_OutlinePerMetre", perMetre);
+            // A hull outlines a sub-mesh whose own colour it never sees, so it keeps the fixed colour (P1-20 D).
+            m.SetFloat("_OutlineFromBase", 0f);
+            // Pass names here are LightMode tags. Without these two the hull sub-mesh would shade the body a second
+            // time (z-equal overdraw) and double its shadow.
+            m.SetShaderPassEnabled("UniversalForward", false);
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            return m;
+        }
+
         /// <summary>Unoutlined toon material for a scenery prop built by <see cref="SceneryMeshes"/>.</summary>
         /// <remarks>
         /// Pre: shader (Cosmimera/ToonScenery) non-null; accentStrength and translucency in [0, 1]; swayM and glow ≥ 0.
@@ -475,6 +533,14 @@ namespace Cosmimera.Bootstrap.Demo
         private Color _shallowWater;
         private Color _deepWater;
         private bool _wasUnderwater;
+        private VolumetricAtmosphere _volumetric;
+        private GradeVolume _grade;
+        private FogMedium _medium = FogMedium.Clear;
+        private SkyBody _body;
+        private float3 _bodyFixed;
+        private Light _moon;
+        private float _moonLight;
+        private MoonOrbit[] _rocky = System.Array.Empty<MoonOrbit>();
 
         private static readonly int PlanetId = Shader.PropertyToID("_CosmiPlanet");
         private static readonly int PoleAxisId = Shader.PropertyToID("_CosmiPoleAxis");
@@ -482,6 +548,14 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int SkyZenithId = Shader.PropertyToID("_CosmiSkyZenith");
         private static readonly int SunColorId = Shader.PropertyToID("_CosmiSunColor");
         private static readonly int CloudId = Shader.PropertyToID("_CosmiCloud");
+        private static readonly int SunDirId = Shader.PropertyToID("_CosmiSunDir");
+        private static readonly int SunDiscId = Shader.PropertyToID("_CosmiSunDisc");
+        private static readonly int MoonId = Shader.PropertyToID("_CosmiMoon");
+        private static readonly int MoonLookId = Shader.PropertyToID("_CosmiMoonLook");
+        private static readonly int MoonBId = Shader.PropertyToID("_CosmiMoonB");
+        private static readonly int MoonLookBId = Shader.PropertyToID("_CosmiMoonLookB");
+        // Moonlight reads cold beside the sun's warm white; the toon ramp keeps it from turning grey.
+        private static readonly Color MoonTint = new Color(0.62f, 0.72f, 1f);
         private static readonly int WindId = Shader.PropertyToID("_CosmiWind");
         private static readonly int VortexAId = Shader.PropertyToID("_CosmiVortexA");
         private static readonly int VortexBId = Shader.PropertyToID("_CosmiVortexB");
@@ -629,6 +703,101 @@ namespace Cosmimera.Bootstrap.Demo
             _deepWater = deep;
         }
 
+        /// <summary>Sets the air the height fog and light shafts are drawn in (P1-14).</summary>
+        /// <remarks>
+        /// REQ: vision.md#美術投資 第 4 項. Pre: none. Post: applied from the next LateUpdate (Clear until first set).
+        /// Side effects: none until then.
+        /// </remarks>
+        public void SetFogMedium(in FogMedium medium)
+        {
+            _medium = medium;
+        }
+
+        /// <summary>Sets the body drawn in this planet's sky and lighting its nights (Q-V17).</summary>
+        /// <remarks>
+        /// REQ: docs/design/weather.md#月亮. Pre: Configure has run; fixedDirection unit when body is MotherPlanet.
+        /// Post: from the next LateUpdate the sky draws the body at SkyMoon.Direction and, once its light outshines the
+        ///       set sun, a moon directional light replaces the sun as the main light (shadows, shafts). None removes it.
+        /// Side effects: drops any rocky moons; creates a root "Moon" light the first time a body is set; destroyed with
+        /// this component.
+        /// </remarks>
+        public void SetSkyBody(SkyBody body, float3 fixedDirection)
+        {
+            Contract.Requires(_sun != null, "Configure must run first");
+            Contract.Requires(body != SkyBody.RockyMoon, "rocky moons are set with SetRockyMoons");
+            Contract.Requires(body != SkyBody.MotherPlanet || math.abs(math.lengthsq(fixedDirection) - 1f) < 1e-3f,
+                "the mother planet needs a unit fixed direction");
+            _body = body;
+            _bodyFixed = fixedDirection;
+            _rocky = System.Array.Empty<MoonOrbit>();
+            if (body != SkyBody.None) EnsureMoonLight();
+        }
+
+        /// <summary>Sets a star-sea planet's rocky moons (Q-A39): drawn in the sky, the brighter one lighting the night.</summary>
+        /// <remarks>
+        /// REQ: docs/design/weather.md#月亮 (隨機星球的衛星). Pre: Configure has run; moons from SkyMoon.RockyMoons
+        ///      (at most SkyMoon.MaxRockyMoons). Post: from the next LateUpdate both discs are drawn; whichever lights the
+        ///      spot more this frame becomes the moon key light once it outshines the set sun. Empty = no moon.
+        /// Side effects: keeps the array; creates the root "Moon" light the first time a moon is set.
+        /// </remarks>
+        public void SetRockyMoons(MoonOrbit[] moons)
+        {
+            Contract.Requires(_sun != null, "Configure must run first");
+            Contract.Requires(moons != null && moons.Length <= SkyMoon.MaxRockyMoons, "at most two rocky moons");
+            _rocky = moons;
+            _body = moons.Length > 0 ? SkyBody.RockyMoon : SkyBody.None;
+            if (moons.Length > 0) EnsureMoonLight();
+        }
+
+        private void EnsureMoonLight()
+        {
+            if (_moon != null) return;
+            // Not parented under this component: ScatterField treats every child of the run object as a scatter root.
+            _moon = new GameObject("Moon").AddComponent<Light>();
+            _moon.type = LightType.Directional;
+            _moon.color = MoonTint;
+            _moon.shadows = LightShadows.Soft;
+            _moon.shadowStrength = 0.8f;
+            _moon.shadowBias = _sun.shadowBias;
+            _moon.shadowNormalBias = _sun.shadowNormalBias;
+            _moon.enabled = false;
+        }
+
+        /// <summary>The moon's key-light intensity this frame (0 while the sun leads or there is no body). For tests.</summary>
+        /// <remarks>Pre: none. Post: in [0, SkyMoon.MotherLight]. Side effects: none.</remarks>
+        public float MoonLight => _moonLight;
+
+        /// <summary>The volumetric budget in use (default: from the active quality level's name).</summary>
+        /// <remarks>
+        /// Pre: Configure has run before setting. Post: the shaft pass follows the new tier from the next frame.
+        /// Side effects: setting replaces the tier.
+        /// </remarks>
+        public VolumetricTier VolumetricTier
+        {
+            get => _volumetric != null ? _volumetric.Tier : VolumetricTier.Off;
+            set
+            {
+                Contract.Requires(_volumetric != null, "Configure must run first");
+                _volumetric.Tier = value;
+            }
+        }
+
+        /// <summary>Toon bands of the light shafts (0 = soft), for the screenshot review.</summary>
+        /// <remarks>Pre: Configure has run; value ≥ 0. Post: applied from the next LateUpdate. Side effects: none until then.</remarks>
+        public float ShaftBands
+        {
+            get => _volumetric != null ? _volumetric.ShaftBands : 0f;
+            set
+            {
+                Contract.Requires(_volumetric != null && value >= 0f, "Configure must run first; bands >= 0");
+                _volumetric.ShaftBands = value;
+            }
+        }
+
+        /// <summary>Whether the light-shaft pass is armed for the next frame.</summary>
+        /// <remarks>Pre: none. Post: false before Configure. Side effects: none.</remarks>
+        public bool DrawingShafts => _volumetric != null && _volumetric.DrawingShafts;
+
         /// <summary>Fog start on planets of R ≥ 640 m, where it was tuned.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float FogStartM = 40f;
@@ -655,7 +824,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Starts driving the atmosphere.</summary>
         /// <remarks>
         /// Pre: camera, sun non-null; poleAxis unit; dayLengthS > 0; eyeHeight satisfies PlanetConfig.HorizonDistance's Pre.
-        /// Post: fog enabled (linear, FogStartDistance(planet, eyeHeight) → horizon-scaled far distance). Side effects: RenderSettings.
+        /// Post: fog enabled (linear, FogStartDistance(planet, eyeHeight) → horizon-scaled far distance). Side effects: RenderSettings; applies ToonStyle.Current, creates the colour-grade Volume and sets the camera AA for the quality level (P1-20).
         /// </remarks>
         public void Configure(Camera camera, Light sun, in PlanetConfig planet, float3 poleAxis, (Color day, Color dusk, Color night) sky,
             float dayLengthS, float eyeHeight)
@@ -682,6 +851,17 @@ namespace Cosmimera.Bootstrap.Demo
             _baseFogEndM = RenderSettings.fogEndDistance;
             _weatherFogStartM = _baseFogStartM;
             _weatherFogEndM = _baseFogEndM;
+            _volumetric?.Dispose();
+            string quality = QualitySettings.names[QualitySettings.GetQualityLevel()];
+            _volumetric = new VolumetricAtmosphere(camera, VolumetricQuality.TierForQualityLevel(quality));
+            // Deck runs without MSAA: grass blades and outlines crawl. FXAA runs inside the post stack the run already
+            // enables (RunSession), so it is skipped wherever post-processing is off.
+            UnityEngine.Rendering.Universal.UniversalAdditionalCameraData camData =
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera);
+            if (camData != null) camData.antialiasing = CameraAntialiasing.For(quality);
+            ToonStyle.Apply(ToonStyle.Current);
+            _grade?.Dispose();
+            _grade = new GradeVolume(transform);
         }
 
         private void LateUpdate()
@@ -730,24 +910,97 @@ namespace Cosmimera.Bootstrap.Demo
             horizon = Color.Lerp(horizon, flashColor, 0.85f * _flash);
             zenith = Color.Lerp(zenith, flashColor * 0.9f, 0.85f * _flash);
             sky = Color.Lerp(sky, flashColor, 0.7f * _flash);
+            // A sandstorm or ash fall veils the sky band too, so the distance fog and the horizon stay one colour.
+            horizon = VolumetricAtmosphere.VeiledHorizon(_medium, horizon);
             _camera.backgroundColor = horizon;
             RenderSettings.fogColor = horizon;
             RenderSettings.ambientLight = sky * 0.6f;
             _sun.color = sunTint;
+            _grade?.Apply(CelGrade.Evaluate(ToonStyle.Current, math.clamp(e, -1f, 1f), math.saturate(_stormDark), _dusk, _night));
             horizon.a = 1f;
             Shader.SetGlobalVector(PlanetId, new Vector4(_planet.Center.x, _planet.Center.y, _planet.Center.z, _planet.Radius));
             Shader.SetGlobalVector(PoleAxisId, new Vector4(_poleAxis.x, _poleAxis.y, _poleAxis.z, 0f));
             Shader.SetGlobalColor(SkyHorizonId, horizon);
             Shader.SetGlobalColor(SkyZenithId, zenith);
-            Shader.SetGlobalColor(SunColorId, new Color(sunTint.r * day, sunTint.g * day, sunTint.b * day, day));
             Shader.SetGlobalVector(CloudId, new Vector4(_cloudCover, 0.38f * day, 0.012f * (0.5f + _wind), CloudCellM));
             Shader.SetGlobalVector(WindId, new Vector4(_wind, 0.22f * (0.5f + _wind), 9f, _windHeadingRad));
             Shader.SetGlobalVectorArray(VortexAId, _vortexA);
             Shader.SetGlobalVectorArray(VortexBId, _vortexB);
             Shader.SetGlobalFloat(VortexCountId, _vortexCount);
             _sun.intensity = math.saturate(e * 4f + 0.3f) * 1.2f * dim;
+            _moonLight = 0f;
+            float look = (float)_body;
+            Shader.SetGlobalVector(MoonBId, Vector4.zero);
+            Shader.SetGlobalFloat(MoonLookBId, 0f);
+            if (_body == SkyBody.RockyMoon)
+            {
+                // REQ: weather.md#月亮 (隨機星球的衛星) — two moons up together: the one lighting this spot more is the key light
+                // (URP shadows and shafts follow one main light). Disc A is the key, B the other.
+                int keyMoon = 0;
+                float bestLight = -1f;
+                for (int i = 0; i < _rocky.Length; i++)
+                {
+                    float3 d = SkyMoon.Direction(_rocky[i], turns);
+                    float l = SkyMoon.Light(_rocky[i], up, d, toSun);
+                    if (l > bestLight)
+                    {
+                        bestLight = l;
+                        keyMoon = i;
+                    }
+                }
+
+                float3 toMoon = SkyMoon.Direction(_rocky[keyMoon], turns);
+                _moonLight = bestLight * dim;
+                AimMoon(toMoon);
+                look = RockyLook(_rocky[keyMoon]);
+                Shader.SetGlobalVector(MoonId, new Vector4(toMoon.x, toMoon.y, toMoon.z, _rocky[keyMoon].RadiusRad));
+                if (_rocky.Length > 1)
+                {
+                    MoonOrbit other = _rocky[1 - keyMoon];
+                    float3 toOther = SkyMoon.Direction(other, turns);
+                    Shader.SetGlobalVector(MoonBId, new Vector4(toOther.x, toOther.y, toOther.z, other.RadiusRad));
+                    Shader.SetGlobalFloat(MoonLookBId, RockyLook(other));
+                }
+            }
+            else if (_body != SkyBody.None)
+            {
+                float3 toMoon = SkyMoon.Direction(_body, turns, _bodyFixed);
+                _moonLight = SkyMoon.Light(_body, up, toMoon, toSun) * dim;
+                AimMoon(toMoon);
+                Shader.SetGlobalVector(MoonId, new Vector4(toMoon.x, toMoon.y, toMoon.z, SkyMoon.RadiusRad(_body)));
+            }
+            else
+            {
+                Shader.SetGlobalVector(MoonId, Vector4.zero);
+            }
+
+            Shader.SetGlobalFloat(MoonLookId, look);
+            // One key light at a time: URP's shadows and the shaft pass follow only the main light. SkyMoon.Light starts
+            // where the sun's light ends, so the swap happens with both near zero and never pops.
+            bool moonKey = _moonLight > _sun.intensity;
+            _sun.enabled = !moonKey;
+            if (_moon != null) _moon.enabled = moonKey;
+            RenderSettings.sun = moonKey ? _moon : _sun;
+            // Shaders read _CosmiSunColor as "the key light": under the moon, clouds, water glints and shafts take its
+            // cold colour, doubled because a toon ramp at 0.3 would read as unlit.
+            Color key = moonKey ? MoonTint * math.min(1f, _moonLight * 2f) : sunTint * day;
+            Shader.SetGlobalColor(SunColorId, new Color(key.r, key.g, key.b, moonKey ? _moonLight : day));
+            Shader.SetGlobalVector(SunDirId, new Vector4(toSun.x, toSun.y, toSun.z, 0f));
+            Shader.SetGlobalColor(SunDiscId, new Color(sunTint.r * day, sunTint.g * day, sunTint.b * day, day));
             ApplyUnderwater(day);
+            _volumetric?.Publish(_medium, horizon, math.max(day, moonKey ? _moonLight : 0f), _underwaterDepthM > 0f);
         }
+
+        private void AimMoon(float3 toMoon)
+        {
+            _moon.transform.rotation = Quaternion.LookRotation(-(Vector3)toMoon,
+                math.abs(math.dot(toMoon, _poleAxis)) > 0.99f ? Vector3.right : (Vector3)_poleAxis);
+            _moon.intensity = _moonLight;
+        }
+
+        // ToonSky reads the integer part as the SkyBody and the fraction as the rocky tint (kept below 1 so it never
+        // rounds into the next body).
+        private static float RockyLook(in MoonOrbit moon) => (float)SkyBody.RockyMoon + 0.98f * moon.Tint;
 
         private void ApplyUnderwater(float day)
         {
@@ -776,11 +1029,16 @@ namespace Cosmimera.Bootstrap.Demo
             RenderSettings.ambientLight = water * 1.1f;
             _camera.backgroundColor = water;
             _sun.intensity *= 0.35f + 0.65f * light;
+            if (_moon != null) _moon.intensity *= 0.35f + 0.65f * light;
             Shader.SetGlobalColor(SkyHorizonId, water);
         }
 
         private void OnDestroy()
         {
+            _volumetric?.Dispose();
+            _volumetric = null;
+            _grade?.Dispose();
+            _grade = null;
             // A run's short weather cap must not carry over into the lobby after its atmosphere is gone.
             if (_baseFogEndM > 0f)
             {
@@ -791,6 +1049,19 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalColor(SkyHorizonId, Color.clear);
             Shader.SetGlobalColor(SkyZenithId, Color.clear);
             Shader.SetGlobalColor(SunColorId, Color.clear);
+            Shader.SetGlobalVector(SunDirId, Vector4.zero);
+            Shader.SetGlobalColor(SunDiscId, Color.clear);
+            Shader.SetGlobalVector(MoonId, Vector4.zero);
+            Shader.SetGlobalFloat(MoonLookId, 0f);
+            Shader.SetGlobalVector(MoonBId, Vector4.zero);
+            Shader.SetGlobalFloat(MoonLookBId, 0f);
+            if (_sun != null)
+            {
+                _sun.enabled = true;
+                RenderSettings.sun = _sun;
+            }
+
+            if (_moon != null) Destroy(_moon.gameObject);
             Shader.SetGlobalVector(CloudId, Vector4.zero);
             Shader.SetGlobalVector(WindId, Vector4.zero);
             Shader.SetGlobalFloat(VortexCountId, 0f);

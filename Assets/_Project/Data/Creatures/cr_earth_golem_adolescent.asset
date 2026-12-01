@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 1
   sizeClass: 0
   aiStyle: 3
+  bodyPlan: 0
   niches:
   - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
     weight: 4
@@ -39,14 +40,14 @@ MonoBehaviour:
   - element: 4
     value: 125
   stats:
-    hp: 143
-    speed: 26
-    yinAtk: 102
-    yangAtk: 36
-    yinDef: 97
-    yangDef: 108
-  signatureMove: {fileID: 11400000, guid: 113b3b7981d407b45a48ab54528f23ed, type: 2}
-  trait: {fileID: 11400000, guid: f735ffdf2062f93469199688adba577e, type: 2}
+    hp: 130
+    speed: 23
+    yinAtk: 92
+    yangAtk: 32
+    yinDef: 88
+    yangDef: 97
+  signatureMove: {fileID: 11400000, guid: a647f104561dc9841af875d97788f213, type: 2}
+  trait: {fileID: 11400000, guid: 52aeae27479c40b44948dd8633b20e0c, type: 2}
   fieldUtility: 5
   conceptJson: "{\"name_zh\":\"\u88C2\u7D0B\u91CD\u9318\u77F3\u5076\",\"name_en\":null,\"stage_look\":\"*
     \u9676\u6CE5\u8207\u5805\u786C\u5CA9\u677F\u62FC\u63A5\u8EC0\u5E79 (Spine_01

@@ -55,9 +55,25 @@ namespace Cosmimera.Crafting
             return opponentCount * GoldPerTrainerOpponent;
         }
 
+        /// <summary>Default repair material ratio in permille of crafting inputs scaled by damage (50%).</summary>
+        /// <remarks>Pre: none. Post: constant 500. Side effects: none.</remarks>
+        public const int DefaultRepairDamagePermille = 500;
+
+        /// <summary>Discounted repair material ratio in permille when holding a matching repair utility (25%).</summary>
+        /// <remarks>Pre: none. Post: constant 250. Side effects: none.</remarks>
+        public const int UtilityRepairDamagePermille = 250;
+
+        /// <summary>Gold purchase discount percentage granted by <see cref="FieldUtility.MerchantHaggle"/> (15%).</summary>
+        /// <remarks>Pre: none. Post: constant 15. Side effects: none.</remarks>
+        public const int MerchantBuyDiscountPercent = 15;
+
+        /// <summary>Gold sell bonus percentage granted by <see cref="FieldUtility.MerchantHaggle"/> (20%).</summary>
+        /// <remarks>Pre: none. Post: constant 20. Side effects: none.</remarks>
+        public const int MerchantSellBonusPercent = 20;
+
         /// <summary>
         /// Computes material costs to fully repair equipment of any tier from its crafting inputs,
-        /// scaled by 50% of the damage ratio: ceil(qty * 0.5 * (Max - Current) / Max), minimum 1 per input when damaged.
+        /// scaled by 50% (or 25% with <see cref="UtilityRepairDamagePermille"/>) of the damage ratio, minimum 1 per input when damaged.
         /// </summary>
         /// <remarks>
         /// Pre: recipeInputs != null; maxDurability &gt; 0; 0 &lt;= currentDurability &lt;= maxDurability.
@@ -65,6 +81,19 @@ namespace Cosmimera.Crafting
         /// Side effects: allocates result list.
         /// </remarks>
         public static List<CraftStack> ComputeRepairCosts(IReadOnlyList<CraftStack> recipeInputs, int currentDurability, int maxDurability)
+            => ComputeRepairCosts(recipeInputs, currentDurability, maxDurability, false);
+
+        /// <summary>
+        /// Computes material costs to fully repair equipment of any tier from its crafting inputs,
+        /// scaled by 50% (default) or 25% (<paramref name="hasRepairUtility"/> == true) of the damage ratio:
+        /// ceil(qty * ratePermille * (Max - Current) / (1000 * Max)), minimum 1 per input when damaged.
+        /// </summary>
+        /// <remarks>
+        /// Pre: recipeInputs != null; maxDurability &gt; 0; 0 &lt;= currentDurability &lt;= maxDurability.
+        /// Post: empty list when currentDurability == maxDurability; otherwise one positive CraftStack per unique input id.
+        /// Side effects: allocates result list.
+        /// </remarks>
+        public static List<CraftStack> ComputeRepairCosts(IReadOnlyList<CraftStack> recipeInputs, int currentDurability, int maxDurability, bool hasRepairUtility)
         {
             Contract.Requires(recipeInputs != null, "recipeInputs required");
             Contract.Requires(maxDurability > 0, "maxDurability must be positive");
@@ -77,6 +106,131 @@ namespace Cosmimera.Crafting
                 return result;
             }
 
+            List<(string Id, int Qty)> merged = MergeValidInputs(recipeInputs);
+            if (merged.Count == 0)
+            {
+                return result;
+            }
+
+            int ratePermille = hasRepairUtility ? UtilityRepairDamagePermille : DefaultRepairDamagePermille;
+            // Integer ceiling of (qty * missing * ratePermille) / (1000 * max) avoids floating-point drift.
+            long denom = 1000L * maxDurability;
+            for (int i = 0; i < merged.Count; i++)
+            {
+                (string id, int qty) = merged[i];
+                long num = (long)qty * missing * ratePermille;
+                int required = (int)((num + denom - 1) / denom);
+                if (required < 1) required = 1;
+                result.Add(new CraftStack(id, required));
+            }
+
+            return result;
+        }
+
+        /// <summary>Repairs <paramref name="instance"/> by consuming 50% damage-scaled crafting materials from <paramref name="stock"/>.</summary>
+        /// <remarks>
+        /// Pre: stock != null; recipeInputs != null; instance != null.
+        /// Post: returns true and restores instance.CurrentDurability to MaxDurability if stock has enough materials; false leaves both unchanged.
+        /// Side effects: mutates stock and instance on success.
+        /// </remarks>
+        public static bool TryRepairEquipment(CraftInventory stock, IReadOnlyList<CraftStack> recipeInputs, EquipmentInstance instance)
+            => TryRepairEquipment(stock, recipeInputs, instance, false);
+
+        /// <summary>
+        /// Repairs <paramref name="instance"/> by consuming damage-scaled crafting materials from <paramref name="stock"/>
+        /// (50% default, 25% when <paramref name="hasRepairUtility"/> is true).
+        /// </summary>
+        /// <remarks>
+        /// Pre: stock != null; recipeInputs != null; instance != null.
+        /// Post: returns true and restores instance.CurrentDurability to MaxDurability if stock has enough materials; false leaves both unchanged.
+        /// Side effects: mutates stock and instance on success.
+        /// </remarks>
+        public static bool TryRepairEquipment(CraftInventory stock, IReadOnlyList<CraftStack> recipeInputs, EquipmentInstance instance, bool hasRepairUtility)
+        {
+            Contract.Requires(stock != null && recipeInputs != null && instance != null, "stock, recipeInputs, and instance required");
+            List<CraftStack> costs = ComputeRepairCosts(recipeInputs, instance.CurrentDurability, instance.MaxDurability, hasRepairUtility);
+            if (costs.Count == 0)
+            {
+                instance.Repair();
+                return true;
+            }
+
+            if (!stock.TryExchange(costs, Array.Empty<CraftStack>()))
+            {
+                return false;
+            }
+
+            instance.Repair();
+            return true;
+        }
+
+        /// <summary>Computes salvageable crafting materials from <paramref name="recipeInputs"/> (25% floor, minimum 1 per valid input).</summary>
+        /// <remarks>
+        /// Pre: recipeInputs != null.
+        /// Post: empty list if no valid inputs; otherwise one positive CraftStack per unique valid input id.
+        /// Side effects: allocates result list.
+        /// </remarks>
+        public static List<CraftStack> ComputeSalvageYield(IReadOnlyList<CraftStack> recipeInputs)
+        {
+            Contract.Requires(recipeInputs != null, "recipeInputs required");
+            List<(string Id, int Qty)> merged = MergeValidInputs(recipeInputs);
+            var result = new List<CraftStack>(merged.Count);
+            for (int i = 0; i < merged.Count; i++)
+            {
+                (string id, int qty) = merged[i];
+                result.Add(new CraftStack(id, Math.Max(1, qty / 4)));
+            }
+            return result;
+        }
+
+        /// <summary>Salvages one copy of <paramref name="itemId"/> from <paramref name="stock"/> into 25% crafting materials when <paramref name="hasSalvageUtility"/> is true.</summary>
+        /// <remarks>
+        /// Pre: stock != null; CraftInventory.ValidId(itemId); recipeInputs != null.
+        /// Post: returns true and atomically consumes 1 itemId while granting salvage yield when eligible and bag has room; false leaves stock unchanged.
+        /// Side effects: mutates stock on success.
+        /// </remarks>
+        public static bool TrySalvageEquipment(CraftInventory stock, string itemId, IReadOnlyList<CraftStack> recipeInputs, bool hasSalvageUtility)
+        {
+            Contract.Requires(stock != null, "stock required");
+            Contract.Requires(CraftInventory.ValidId(itemId), "invalid itemId");
+            Contract.Requires(recipeInputs != null, "recipeInputs required");
+
+            if (!hasSalvageUtility)
+            {
+                return false;
+            }
+
+            List<CraftStack> yield = ComputeSalvageYield(recipeInputs);
+            if (yield.Count == 0)
+            {
+                return false;
+            }
+
+            return stock.TryExchange(new[] { new CraftStack(itemId, 1) }, yield);
+        }
+
+        /// <summary>Applies the 15% merchant buy discount when <paramref name="hasMerchantHaggle"/> is true.</summary>
+        /// <remarks>Pre: basePriceGold &gt; 0. Post: result &gt;= 1. Side effects: none.</remarks>
+        public static int ApplyMerchantBuyDiscount(int basePriceGold, bool hasMerchantHaggle)
+        {
+            Contract.Requires(basePriceGold > 0, "basePriceGold must be positive");
+            return hasMerchantHaggle
+                ? Math.Max(1, basePriceGold * (100 - MerchantBuyDiscountPercent) / 100)
+                : basePriceGold;
+        }
+
+        /// <summary>Applies the 20% merchant sell bonus when <paramref name="hasMerchantHaggle"/> is true.</summary>
+        /// <remarks>Pre: baseUnitPriceGold &gt; 0. Post: result &gt;= baseUnitPriceGold. Side effects: none.</remarks>
+        public static int ApplyMerchantSellBonus(int baseUnitPriceGold, bool hasMerchantHaggle)
+        {
+            Contract.Requires(baseUnitPriceGold > 0, "baseUnitPriceGold must be positive");
+            return hasMerchantHaggle
+                ? baseUnitPriceGold * (100 + MerchantSellBonusPercent) / 100
+                : baseUnitPriceGold;
+        }
+
+        private static List<(string Id, int Qty)> MergeValidInputs(IReadOnlyList<CraftStack> recipeInputs)
+        {
             var merged = new Dictionary<string, int>(StringComparer.Ordinal);
             var order = new List<string>();
             for (int i = 0; i < recipeInputs.Count; i++)
@@ -94,43 +248,12 @@ namespace Cosmimera.Crafting
                 }
             }
 
-            // Integer ceiling of (qty * missing) / (2 * max) avoids floating-point drift.
-            long denom = 2L * maxDurability;
+            var result = new List<(string Id, int Qty)>(order.Count);
             for (int i = 0; i < order.Count; i++)
             {
-                string id = order[i];
-                long num = (long)merged[id] * missing;
-                int required = (int)((num + denom - 1) / denom);
-                if (required < 1) required = 1;
-                result.Add(new CraftStack(id, required));
+                result.Add((order[i], merged[order[i]]));
             }
-
             return result;
-        }
-
-        /// <summary>Repairs <paramref name="instance"/> by consuming 50% damage-scaled crafting materials from <paramref name="stock"/>.</summary>
-        /// <remarks>
-        /// Pre: stock != null; recipeInputs != null; instance != null.
-        /// Post: returns true and restores instance.CurrentDurability to MaxDurability if stock has enough materials; false leaves both unchanged.
-        /// Side effects: mutates stock and instance on success.
-        /// </remarks>
-        public static bool TryRepairEquipment(CraftInventory stock, IReadOnlyList<CraftStack> recipeInputs, EquipmentInstance instance)
-        {
-            Contract.Requires(stock != null && recipeInputs != null && instance != null, "stock, recipeInputs, and instance required");
-            List<CraftStack> costs = ComputeRepairCosts(recipeInputs, instance.CurrentDurability, instance.MaxDurability);
-            if (costs.Count == 0)
-            {
-                instance.Repair();
-                return true;
-            }
-
-            if (!stock.TryExchange(costs, Array.Empty<CraftStack>()))
-            {
-                return false;
-            }
-
-            instance.Repair();
-            return true;
         }
 
         /// <summary>Attempts to purchase a 1-star equipment item with gold.</summary>

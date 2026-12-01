@@ -159,6 +159,9 @@ namespace Cosmimera.Bootstrap.Tests
                 ("trench-mouth", LandmarkKind.TrenchMouth, 10f, 5f, 0f, 28f),
                 ("crater", LandmarkKind.Crater, 16f, 13f, 0f, 38f),
                 ("ice-castle", LandmarkKind.IceCastle, 13f, 23f, 0f, 32f),
+                // The four newer planets' own traditions (planet-world.md#十星球): towers by function, then temples.
+                ("tower-new-regions", LandmarkKind.Tower, 6f, 40f, 0f, 22f),
+                ("temple-new-regions", LandmarkKind.Temple, 14f, 15f, 0f, 36f),
             };
             ArchEra[] eras = { ArchEra.Agrarian, ArchEra.Mercantile, ArchEra.Steampunk, ArchEra.Future, ArchEra.Wasteland, ArchEra.Ancient };
             for (int r = 0; r < rows.Length; r++)
@@ -172,6 +175,13 @@ namespace Cosmimera.Bootstrap.Tests
                     if (r == 1) era = eras[i];
                     if (row.kind == LandmarkKind.SpaceElevator || row.kind == LandmarkKind.SpaceStation) era = i < 2 ? ArchEra.Future : ArchEra.Ancient;
                     ArchRegion region = r == 2 ? (ArchRegion)i : (ArchRegion)((i + r) % 6);
+                    if (row.name.EndsWith("-new-regions"))
+                    {
+                        region = (ArchRegion)(ArchitectureMeshes.LookRegionCount + i % 4);
+                        variant = i % LandmarkPlanner.VariantCount(row.kind);
+                        era = ArchEra.Mercantile;
+                    }
+
                     var spec = new LandmarkSpec(row.kind, variant, region, era, r == 1 ? 0.5f : 0.15f + 0.14f * i, row.footprint, row.height,
                         (ulong)(r * 31 + i));
                     var go = new GameObject(row.name + "_" + i);

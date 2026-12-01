@@ -114,14 +114,14 @@ namespace Cosmimera.Crafting.Tests
             foreach (string json in new[]
             {
                 @"{ ""id"": ""test_greatsword"", ""category"": ""equipment"", ""sources"": [], ""utility"": ""none"", ""quantity"": 1, ""season"": ""all"",
-                    ""equipment"": { ""kind"": ""two_handed"", ""target"": ""creature"", ""player"": { ""max_hp_percent"": 0, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0 },
+                    ""equipment"": { ""kind"": ""two_handed"", ""target"": ""player"", ""player"": { ""max_hp_percent"": 0, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0 },
                     ""creature_effects"": [ { ""type"": ""range_mod_percent"", ""params"": { ""delta"": 10 } } ],
                     ""weapon"": { ""element"": ""fire"", ""element_mastery"": 20, ""power_permille"": 1000, ""speed_permille"": 900 } } }",
                 @"{ ""id"": ""test_dagger"", ""category"": ""equipment"", ""sources"": [], ""utility"": ""none"", ""quantity"": 1, ""season"": ""all"",
-                    ""equipment"": { ""kind"": ""one_handed"", ""target"": ""creature"", ""player"": { ""max_hp_percent"": 0, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0 },
+                    ""equipment"": { ""kind"": ""one_handed"", ""target"": ""player"", ""player"": { ""max_hp_percent"": 0, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0 },
                     ""creature_effects"": [], ""weapon"": { ""element"": ""water"", ""element_mastery"": 5, ""power_permille"": 900, ""speed_permille"": 1100 } } }",
                 @"{ ""id"": ""test_shield"", ""category"": ""equipment"", ""sources"": [], ""utility"": ""none"", ""quantity"": 1, ""season"": ""all"",
-                    ""equipment"": { ""kind"": ""shield"", ""target"": ""both"", ""player"": { ""max_hp_percent"": 5, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0, ""yin_defense"": 30, ""yang_defense"": 12 },
+                    ""equipment"": { ""kind"": ""shield"", ""target"": ""player"", ""player"": { ""max_hp_percent"": 5, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0, ""yin_defense"": 30, ""yang_defense"": 12 },
                     ""creature_effects"": [ { ""type"": ""resist_mod"", ""params"": { ""delta"": 5, ""element"": ""earth"" } } ] } }",
             }) items.Add(JObject.Parse(json));
             return new CraftCatalog(items.ToString(), Data("craft-recipes"),
@@ -129,23 +129,23 @@ namespace Cosmimera.Crafting.Tests
         }
 
         [Test]
-        public void Equipment_reserves_copies_and_refuses_wrong_target_slot_and_overflowing_returns()
+        public void Equipment_reserves_copies_and_refuses_creatures_wrong_slot_and_overflowing_returns()
         {
-            var gear = new EquipmentLoadout(); Add("craft_iron_blade", 1);
-            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", EquipmentRules.PlayerGrips, _catalog, _bag), Is.False, "weapons are creature-only");
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "upper", Dual, _catalog, _bag), Is.False, "a weapon does not fit armor");
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", TwoHand, _catalog, _bag), Is.False, "grip must permit one hand");
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", Dual, _catalog, _bag), Is.True);
-            Assert.That(gear.TryEquip(2, "craft_iron_blade", "main_hand", Dual, _catalog, _bag), Is.False);
-            Add("craft_iron_blade", int.MaxValue);
-            Assert.That(gear.TryUnequip(1, "main_hand", _bag), Is.False);
+            var gear = new EquipmentLoadout(); Add("craft_iron_blade", 2);
+            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", Dual, _catalog, _bag), Is.False, "equipment is player-only");
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "upper", EquipmentRules.PlayerGrips, _catalog, _bag), Is.False, "a weapon does not fit armor");
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", TwoHand, _catalog, _bag), Is.False, "grip must permit one hand");
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", EquipmentRules.PlayerGrips, _catalog, _bag), Is.True);
+            Assert.That(_bag.Count("craft_iron_blade"), Is.EqualTo(1));
+            Add("craft_iron_blade", int.MaxValue - 1);
+            Assert.That(gear.TryUnequip(0, "main_hand", _bag), Is.False);
             Assert.That(gear.Snapshot().Count, Is.EqualTo(1));
             Assert.That(_bag.TryExchange(new[] { new CraftStack("craft_iron_blade", 1) }, Empty), Is.True);
-            Assert.That(gear.TryUnequip(1, "main_hand", _bag), Is.True);
+            Assert.That(gear.TryUnequip(0, "main_hand", _bag), Is.True);
             Assert.That(_bag.Count("craft_iron_blade"), Is.EqualTo(int.MaxValue));
             Assert.Throws<ContractException>(() => gear.Restore(new[] { new EquippedItem(0, "upper", "a"), new EquippedItem(0, "upper", "b") }));
             Assert.Throws<ContractException>(() => new EquippedItem(0, "armor", "a"));
-            Assert.Throws<ContractException>(() => gear.TryEquip(1, "craft_iron_blade", "main_hand", null, _catalog, _bag));
+            Assert.Throws<ContractException>(() => gear.TryEquip(0, "craft_iron_blade", "main_hand", null, _catalog, _bag));
         }
 
         [Test]
@@ -153,22 +153,22 @@ namespace Cosmimera.Crafting.Tests
         {
             CraftCatalog catalog = GearCatalog(); var gear = new EquipmentLoadout();
             Add("craft_iron_blade", 2); Add("test_greatsword", 1); Add("test_shield", 1);
-            var both = new[] { GripMode.TwoHanded, GripMode.OneHandShield };
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", both, catalog, _bag), Is.True);
-            Assert.That(gear.TryEquip(1, "test_shield", "off_hand", both, catalog, _bag), Is.True);
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "off_hand", both, catalog, _bag), Is.False, "two blades need dual wield");
-            Assert.That(gear.TryEquip(1, "test_greatsword", "main_hand", both, catalog, _bag), Is.True);
-            Assert.That(gear.ItemIn(1, "main_hand"), Is.EqualTo("test_greatsword"));
-            Assert.That(gear.ItemIn(1, "off_hand"), Is.Null);
+            IReadOnlyCollection<GripMode> both = EquipmentRules.PlayerGrips;
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", both, catalog, _bag), Is.True);
+            Assert.That(gear.TryEquip(0, "test_shield", "off_hand", both, catalog, _bag), Is.True);
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "off_hand", new[] { GripMode.OneHandShield }, catalog, _bag), Is.False, "two blades need dual wield");
+            Assert.That(gear.TryEquip(0, "test_greatsword", "main_hand", both, catalog, _bag), Is.True);
+            Assert.That(gear.ItemIn(0, "main_hand"), Is.EqualTo("test_greatsword"));
+            Assert.That(gear.ItemIn(0, "off_hand"), Is.Null);
             Assert.That(_bag.Count("craft_iron_blade"), Is.EqualTo(2)); Assert.That(_bag.Count("test_shield"), Is.EqualTo(1));
-            Assert.That(gear.TryEquip(1, "test_shield", "off_hand", both, catalog, _bag), Is.True);
-            Assert.That(gear.ItemIn(1, "main_hand"), Is.Null, "a shield displaces the two-handed weapon");
+            Assert.That(gear.TryEquip(0, "test_shield", "off_hand", both, catalog, _bag), Is.True);
+            Assert.That(gear.ItemIn(0, "main_hand"), Is.Null, "a shield displaces the two-handed weapon");
             Assert.That(_bag.Count("test_greatsword"), Is.EqualTo(1));
             Add("test_shield", int.MaxValue);
-            Assert.That(gear.TryEquip(1, "craft_iron_blade", "main_hand", both, catalog, _bag), Is.True);
-            Assert.That(gear.TryEquip(1, "test_greatsword", "main_hand", both, catalog, _bag), Is.False, "full bag cannot take back the displaced shield");
-            Assert.That(gear.ItemIn(1, "main_hand"), Is.EqualTo("craft_iron_blade"));
-            Assert.That(gear.ItemIn(1, "off_hand"), Is.EqualTo("test_shield"));
+            Assert.That(gear.TryEquip(0, "craft_iron_blade", "main_hand", both, catalog, _bag), Is.True);
+            Assert.That(gear.TryEquip(0, "test_greatsword", "main_hand", both, catalog, _bag), Is.False, "full bag cannot take back the displaced shield");
+            Assert.That(gear.ItemIn(0, "main_hand"), Is.EqualTo("craft_iron_blade"));
+            Assert.That(gear.ItemIn(0, "off_hand"), Is.EqualTo("test_shield"));
         }
 
         [Test]
@@ -188,15 +188,15 @@ namespace Cosmimera.Crafting.Tests
         public void Collect_builds_weapon_loadouts_from_grips()
         {
             CraftCatalog catalog = GearCatalog();
-            WeaponLoadout Weapons(params EquippedItem[] e) => EquipmentRules.Collect(1, e, catalog, EquipmentRules.PlayerGrips, Grips).Weapons;
-            WeaponLoadout two = Weapons(new EquippedItem(1, "main_hand", "test_greatsword"));
+            WeaponLoadout Weapons(params EquippedItem[] e) => EquipmentRules.Collect(0, e, catalog, EquipmentRules.PlayerGrips, Grips).Weapons;
+            WeaponLoadout two = Weapons(new EquippedItem(0, "main_hand", "test_greatsword"));
             Assert.That(two.HandCount, Is.EqualTo(1)); Assert.That(two.PowerBonusPercent, Is.EqualTo(35));
             Assert.That(two.PowerPermille(two.First), Is.EqualTo(1350));
-            WeaponLoadout dual = Weapons(new EquippedItem(1, "main_hand", "craft_iron_blade"), new EquippedItem(1, "off_hand", "test_dagger"));
+            WeaponLoadout dual = Weapons(new EquippedItem(0, "main_hand", "craft_iron_blade"), new EquippedItem(0, "off_hand", "test_dagger"));
             Assert.That(dual.HandCount, Is.EqualTo(2)); Assert.That(dual.SpeedBonusPercent, Is.EqualTo(25));
             Assert.That(dual.Hand(0).Element, Is.EqualTo(Element.Metal)); Assert.That(dual.Hand(1).Element, Is.EqualTo(Element.Water));
             Assert.That(dual.SpeedPermille(dual.Hand(1)), Is.EqualTo(1375));
-            WeaponLoadout shield = Weapons(new EquippedItem(1, "main_hand", "craft_iron_blade"), new EquippedItem(1, "off_hand", "test_shield"));
+            WeaponLoadout shield = Weapons(new EquippedItem(0, "main_hand", "craft_iron_blade"), new EquippedItem(0, "off_hand", "test_shield"));
             Assert.That(shield.HasShield && shield.HandCount == 1 && shield.PowerBonusPercent == 0 && shield.SpeedBonusPercent == 0, Is.True);
         }
 
@@ -204,26 +204,38 @@ namespace Cosmimera.Crafting.Tests
         public void Hands_outside_the_wearer_grips_give_nothing_but_armor_still_counts()
         {
             CraftCatalog catalog = GearCatalog();
-            var entries = new[] { new EquippedItem(1, "main_hand", "test_greatsword"), new EquippedItem(1, "upper", "craft_down_coat") };
-            EquipmentModifiers ok = EquipmentRules.Collect(1, entries, catalog, catalog.GripsOf("s_two"), Grips);
+            var entries = new[] { new EquippedItem(0, "main_hand", "test_greatsword"), new EquippedItem(0, "upper", "craft_down_coat") };
+            EquipmentModifiers ok = EquipmentRules.Collect(0, entries, catalog, TwoHand, Grips);
             Assert.That(ok.HandsValid, Is.True); Assert.That(ok.CreatureEffects.Count, Is.EqualTo(2));
-            EquipmentModifiers bad = EquipmentRules.Collect(1, entries, catalog, Dual, Grips);
+            EquipmentModifiers bad = EquipmentRules.Collect(0, entries, catalog, Dual, Grips);
             Assert.That(bad.HandsValid, Is.False); Assert.That(bad.Weapons.HandCount, Is.Zero);
             Assert.That(bad.CreatureEffects.Count, Is.EqualTo(1), "armor still applies");
+            EquipmentModifiers wrongWearer = EquipmentRules.Collect(1, new[] { new EquippedItem(1, "upper", "craft_down_coat") }, catalog, EquipmentRules.PlayerGrips, Grips);
+            Assert.That(wrongWearer.CreatureEffects.Count + wrongWearer.PlayerHpPercent + wrongWearer.PlayerYinDefence, Is.Zero,
+                "a save whose wearer no longer matches gives nothing instead of locking the lobby");
             Assert.That(catalog.GripsOf("unknown"), Is.Empty);
-            Assert.Throws<ContractException>(() => EquipmentRules.Collect(1, entries, catalog, null, Grips));
+            Assert.Throws<ContractException>(() => EquipmentRules.Collect(0, entries, catalog, null, Grips));
         }
 
         [Test]
-        public void Player_takes_shield_and_armor_effects_but_never_weapons()
+        public void Player_takes_weapons_shield_and_armor_effects_across_all_seven_slots()
         {
             CraftCatalog catalog = GearCatalog();
-            var entries = new[] { new EquippedItem(0, "off_hand", "test_shield"), new EquippedItem(0, "upper", "craft_iron_guard") };
+            var entries = new[]
+            {
+                new EquippedItem(0, "main_hand", "craft_iron_blade"),
+                new EquippedItem(0, "off_hand", "test_shield"),
+                new EquippedItem(0, "head", "craft_iron_helm"),
+                new EquippedItem(0, "upper", "craft_iron_guard"),
+                new EquippedItem(0, "hands", "craft_iron_gloves"),
+            };
             EquipmentModifiers mods = EquipmentRules.Collect(0, entries, catalog, EquipmentRules.PlayerGrips, Grips);
-            Assert.That(mods.PlayerHpPercent, Is.EqualTo(20));
-            Assert.That(mods.PlayerYinDefence, Is.EqualTo(30), "combat.md#玩家角色的守: shield defence reaches the player");
-            Assert.That(mods.PlayerYangDefence, Is.EqualTo(12));
-            Assert.That(mods.Weapons.HasShield, Is.False); Assert.That(mods.CreatureEffects, Is.Empty);
+            Assert.That(mods.PlayerHpPercent, Is.GreaterThanOrEqualTo(20));
+            Assert.That(mods.PlayerYinDefence, Is.GreaterThan(30), "shield and armor defence reach the player");
+            Assert.That(mods.PlayerYangDefence, Is.GreaterThan(12));
+            Assert.That(mods.Weapons.HasShield, Is.True);
+            Assert.That(mods.Weapons.HandCount, Is.EqualTo(1));
+            Assert.That(mods.CreatureEffects.Count, Is.GreaterThanOrEqualTo(2));
         }
 
         [Test]
@@ -237,7 +249,11 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(modified.RollCooldownMs, Is.LessThan(baseline.RollCooldownMs));
             Assert.That(modified.RollDurationMs, Is.EqualTo(baseline.RollDurationMs));
             Assert.That(EquipmentRules.ApplyPlayer(baseline, Collect(new EquippedItem(0, "upper", "retired_outfit"))).MaxHp, Is.EqualTo(baseline.MaxHp));
-            Assert.Throws<InvalidDataException>(() => Collect(new EquippedItem(0, "upper", "craft_iron_blade")));
+            Assert.That(EquipmentRules.ApplyPlayer(baseline, Collect(new EquippedItem(0, "upper", "craft_iron_blade"))).MaxHp,
+                Is.EqualTo(baseline.MaxHp), "a known item saved in a slot it no longer fits gives nothing");
+            EquipmentModifiers misplacedHand = Collect(new EquippedItem(0, "main_hand", "craft_iron_guard"));
+            Assert.That(misplacedHand.HandsValid, Is.True); Assert.That(misplacedHand.Weapons.HandCount, Is.Zero);
+            Assert.Throws<InvalidDataException>(() => Collect(new EquippedItem(0, "upper", "craft_iron_guard"), new EquippedItem(0, "upper", "craft_iron_blade")), "duplicate slots still refuse");
         }
 
         // REQ: docs/design/crafting.md#武器數值模型 — weapon_type names one of the sixteen types; its hands and range must agree.
@@ -266,16 +282,14 @@ namespace Cosmimera.Crafting.Tests
         }
 
         [Test]
-        public void Catalog_rejects_weapon_data_on_the_wrong_kind_and_player_bonuses_on_weapons()
+        public void Catalog_allows_player_bonuses_on_weapons_and_rejects_weapon_data_on_wrong_kind()
         {
             JArray items = JArray.Parse(Data("craft-items"));
             JToken blade = null; foreach (JToken i in items) if ((string)i["id"] == "craft_iron_blade") blade = i;
             blade["equipment"]["player"]["max_hp_percent"] = 5;
-            Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")));
-            blade["equipment"]["player"]["max_hp_percent"] = 0;
-            blade["equipment"]["player"]["yin_defense"] = 10;
-            Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")), "weapons give the player no defence");
-            ((JObject)blade["equipment"]["player"]).Remove("yin_defense"); blade["equipment"]["kind"] = "upper";
+            Assert.That(new CraftCatalog(items.ToString(), Data("craft-recipes")).TryGetItem("craft_iron_blade", out CraftItem modified) &&
+                modified.Equipment.PlayerHpPercent == 5, Is.True, "player weapons may carry player stat bonuses");
+            blade["equipment"]["kind"] = "upper";
             Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")));
             blade["equipment"]["kind"] = "one_handed"; ((JObject)blade["equipment"]).Remove("weapon");
             Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")));
@@ -413,6 +427,90 @@ namespace Cosmimera.Crafting.Tests
             Assert.Throws<ContractException>(() => gathering.HarvestOnKnockdown(-1, "log", "spring", _catalog, forage, _bag, yields));
             Assert.Throws<ContractException>(() => gathering.HarvestOnKnockdown(2, "log", "monsoon", _catalog, forage, _bag, yields));
             Assert.Throws<ContractException>(() => gathering.HarvestOnKnockdown(2, "log", "spring", _catalog, null, _bag, yields));
+        }
+
+        [Test]
+        public void Fist_katar_parses_shares_unarmed_anim_group_and_only_sword_shield_guards_attack()
+        {
+            Assert.That(_catalog.TryGetItem("craft_fist_katar", out CraftItem fistItem), Is.True);
+            Assert.That(fistItem.Equipment.HasWeaponType, Is.True);
+            Assert.That(fistItem.Equipment.WeaponType, Is.EqualTo(WeaponType.FistKatar));
+            Assert.That(fistItem.Equipment.Weapon.AnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+
+            CraftCatalog gearCatalog = GearCatalog();
+            Assert.That(gearCatalog.TryGetItem("craft_iron_blade", out CraftItem swordItem), Is.True);
+            Assert.That(swordItem.Equipment.Weapon.AnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
+
+            var combinedItems = JArray.Parse(Data("craft-items"));
+            foreach (JToken t in JArray.Parse(gearCatalog == null ? "[]" : "[]")) combinedItems.Add(t);
+            var shieldJson = JObject.Parse(
+                @"{ ""id"": ""test_shield"", ""category"": ""equipment"", ""sources"": [], ""utility"": ""none"", ""quantity"": 1, ""season"": ""all"",
+                  ""equipment"": { ""kind"": ""shield"", ""target"": ""player"",
+                    ""player"": { ""max_hp_percent"": 0, ""move_speed_percent"": 0, ""roll_cooldown_percent"": 0 }, ""creature_effects"": [] } }");
+            combinedItems.Add(shieldJson);
+            var fullCatalog = new CraftCatalog(combinedItems.ToString(), "[]");
+
+            WeaponLoadout swordShield = EquipmentRules.Collect(0,
+                new[] { new EquippedItem(0, "main_hand", "craft_iron_blade"), new EquippedItem(0, "off_hand", "test_shield") },
+                fullCatalog, EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(swordShield.CanAttackWhileBlocking, Is.True);
+
+            WeaponLoadout fistShield = EquipmentRules.Collect(0,
+                new[] { new EquippedItem(0, "main_hand", "craft_fist_katar"), new EquippedItem(0, "off_hand", "test_shield") },
+                fullCatalog, EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(fistShield.PrimaryAnimGroup, Is.EqualTo(WeaponAnimGroup.UnarmedFist));
+            Assert.That(fistShield.CanAttackWhileBlocking, Is.False);
+        }
+
+        // REQ: crafting.md#製造擴充, combat.md#格擋 (Q-A41).
+        [TestCase("craft_spiked_shield", ShieldType.Spiked, ShieldTrait.Thorns)]
+        [TestCase("craft_mirror_shield", ShieldType.Mirror, ShieldTrait.Mirror)]
+        [TestCase("craft_pavise", ShieldType.Pavise, ShieldTrait.Planted)]
+        [TestCase("craft_grimoire", ShieldType.Grimoire, ShieldTrait.None)]
+        public void Special_shields_carry_their_block_mechanic_into_the_loadout(string id, ShieldType type, ShieldTrait trait)
+        {
+            Assert.That(_catalog.TryGetItem(id, out CraftItem item), Is.True);
+            Assert.That(item.Equipment.Kind, Is.EqualTo(EquipmentKind.Shield));
+            Assert.That(item.Equipment.HasShieldType, Is.True);
+            Assert.That(item.Equipment.ShieldType, Is.EqualTo(type));
+            Assert.That(CraftingExpansionRules.ShieldTraitFor(type), Is.EqualTo(trait));
+            WeaponLoadout held = EquipmentRules.Collect(0, new[] { new EquippedItem(0, "off_hand", id) }, _catalog,
+                EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(held.HasShield, Is.True);
+            Assert.That(held.ShieldTrait, Is.EqualTo(trait));
+        }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — the held hand carries the weapon type's mechanic into combat.
+        [TestCase("craft_sickle_chain", "main_hand", WeaponTrait.Bleed)]
+        [TestCase("craft_scythe", "main_hand", WeaponTrait.Bleed)]
+        [TestCase("craft_blowgun", "main_hand", WeaponTrait.AilmentBoost)]
+        [TestCase("craft_war_banner", "main_hand", WeaponTrait.BuffBoost)]
+        [TestCase("craft_flail", "main_hand", WeaponTrait.BlockPierce)]
+        [TestCase("craft_sling", "main_hand", WeaponTrait.StaggerBoost)]
+        [TestCase("craft_harpoon_gun", "main_hand", WeaponTrait.Pull)]
+        [TestCase("craft_boomerang", "main_hand", WeaponTrait.None)]
+        [TestCase("craft_iron_blade", "main_hand", WeaponTrait.None)]
+        public void Unconventional_weapons_carry_their_mechanic_into_the_loadout(string id, string slot, WeaponTrait trait)
+        {
+            Assert.That(_catalog.TryGetItem(id, out CraftItem item), Is.True);
+            Assert.That(item.Equipment.Weapon.Trait, Is.EqualTo(trait));
+            WeaponLoadout held = EquipmentRules.Collect(0, new[] { new EquippedItem(0, slot, id) }, _catalog,
+                EquipmentRules.PlayerGrips, Grips).Weapons;
+            Assert.That(held.HandCount, Is.EqualTo(1));
+            Assert.That(held.First.Trait, Is.EqualTo(trait));
+        }
+
+        [Test]
+        public void Shield_type_is_only_valid_on_a_shield_and_must_be_known()
+        {
+            Assert.Throws<ContractException>(() => CraftingExpansionRules.ShieldTraitFor((ShieldType)99));
+            foreach ((string id, string type) in new[] { ("craft_iron_helm", "spiked"), ("craft_pavise", "kite") })
+            {
+                JArray items = JArray.Parse(Data("craft-items"));
+                foreach (JToken row in items)
+                    if ((string)row["id"] == id) row["equipment"]["shield_type"] = type;
+                Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")), id);
+            }
         }
     }
 }

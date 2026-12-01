@@ -23,7 +23,7 @@ MonoBehaviour:
   - type: 2
     anyElement: 0
     element: 6
-    delta: -10
+    delta: -25
     percent: 0
     maxStacks: 1
     anyAilment: 0
@@ -38,5 +38,23 @@ MonoBehaviour:
     anyAilment: 0
     ailment: 0
     buildup: 0
-  star: 1
-  downgradedEffects: []
+  star: 2
+  downgradedEffects:
+  - type: 2
+    anyElement: 0
+    element: 6
+    delta: -20
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  - type: 1
+    anyElement: 0
+    element: 5
+    delta: -15
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0

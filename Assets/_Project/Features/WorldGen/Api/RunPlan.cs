@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using Unity.Mathematics;
 
@@ -40,7 +41,7 @@ namespace Cosmimera.WorldGen
         {
             Index = index;
             Center = center;
-            Neighbors = neighbors;
+            Neighbors = System.Array.AsReadOnly((int[])neighbors.Clone());
             ThemeId = themeId;
             AffixId = affixId;
             Tier = tier;
@@ -247,26 +248,37 @@ namespace Cosmimera.WorldGen
     public sealed class RunPlan
     {
         internal RunPlan(ulong seed, string planetTypeId, string chainId, RunRegion[] regions, int landing, int boss,
-            int[] route, RunSpawn[] spawns, RunQuestStep[] quest, float3 landingDirection, PlanetElements elements = null,
+            int[] route, RunSpawn[] spawns, RunQuestStep[] quest, float3 landingDirection, PlanetElements elements,
             RunConfrontation[] confrontations = null)
         {
+            // RunSession reads Elements for drops; a null here surfaces only later as a NullReference mid-run.
+            Contract.Requires(elements != null, "elements required");
+            Contract.Requires(regions != null && route != null && spawns != null && quest != null, "plan arrays required");
+            // Copies behind read-only wrappers: a caller casting an IReadOnlyList back to its array could rewrite the plan and break Hash reproducibility.
+            _regions = (RunRegion[])regions.Clone();
+            _route = (int[])route.Clone();
+            _quest = (RunQuestStep[])quest.Clone();
             Seed = seed;
             PlanetTypeId = planetTypeId;
             ChainId = chainId;
-            Regions = regions;
+            Regions = System.Array.AsReadOnly(_regions);
             LandingRegion = landing;
             BossRegion = boss;
-            MainRoute = route;
-            Spawns = spawns;
-            Quest = quest;
+            MainRoute = System.Array.AsReadOnly(_route);
+            Spawns = System.Array.AsReadOnly((RunSpawn[])spawns.Clone());
+            Quest = System.Array.AsReadOnly(_quest);
             LandingDirection = landingDirection;
             Elements = elements;
-            Confrontations = confrontations ?? System.Array.Empty<RunConfrontation>();
+            Confrontations = System.Array.AsReadOnly(confrontations == null ? System.Array.Empty<RunConfrontation>() : (RunConfrontation[])confrontations.Clone());
         }
 
+        private readonly RunRegion[] _regions;
+        private readonly int[] _route;
+        private readonly RunQuestStep[] _quest;
+
         internal RunPlan WithSpawns(RunSpawn[] spawns, RunConfrontation[] confrontations = null)
-            => new RunPlan(Seed, PlanetTypeId, ChainId, (RunRegion[])Regions, LandingRegion, BossRegion, (int[])MainRoute,
-                spawns, (RunQuestStep[])Quest, LandingDirection, Elements, confrontations);
+            => new RunPlan(Seed, PlanetTypeId, ChainId, _regions, LandingRegion, BossRegion, _route,
+                spawns, _quest, LandingDirection, Elements, confrontations);
 
         /// <summary>Planet seed.</summary>
         /// <remarks>Pre: none. Post: as given. Side effects: none.</remarks>

@@ -25,7 +25,7 @@
   },
   {
     "id": "trait_metal_clockwork_precision",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_above",
       "params": {
@@ -37,10 +37,21 @@
         "type": "cd_mod_percent",
         "params": {
           "element": "metal",
-          "delta": -20
+          "delta": -49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "metal",
+            "delta": -39
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_metal_reinforce_protocol",
@@ -63,7 +74,7 @@
   },
   {
     "id": "trait_wood_canopy_reach",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "always",
       "params": {}
@@ -72,7 +83,7 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 8
+          "delta": 22
         }
       },
       {
@@ -81,11 +92,27 @@
           "delta": -5
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 18
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": -5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wood_bramble_wall",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hit_taken",
       "params": {
@@ -98,10 +125,21 @@
         "type": "resist_mod",
         "params": {
           "element": "earth",
-          "delta": 25
+          "delta": 60
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "earth",
+            "delta": 49
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wood_spore_regeneration",
@@ -124,7 +162,7 @@
   },
   {
     "id": "trait_water_calm_waters",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_above",
       "params": {
@@ -136,7 +174,7 @@
         "type": "cd_mod_percent",
         "params": {
           "element": "water",
-          "delta": -20
+          "delta": -49
         }
       },
       {
@@ -146,7 +184,25 @@
           "delta": -15
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "water",
+            "delta": -39
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "thunder",
+            "delta": -15
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_water_undertow_escape",
@@ -230,7 +286,7 @@
   },
   {
     "id": "trait_fire_conflagration_flare",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_below",
       "params": {
@@ -241,14 +297,24 @@
       {
         "type": "range_mod_percent",
         "params": {
-          "delta": 25
+          "delta": 60
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 49
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_earth_crag_attunement",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "always",
       "params": {}
@@ -258,7 +324,7 @@
         "type": "mastery_mod",
         "params": {
           "element": "earth",
-          "delta": 12
+          "delta": 30
         }
       },
       {
@@ -267,7 +333,24 @@
           "delta": -8
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "earth",
+            "delta": 24
+          }
+        },
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": -8
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_earth_landslide_charge",
@@ -355,7 +438,7 @@
   },
   {
     "id": "trait_ice_frostbite_edge",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_move_used",
       "params": {
@@ -368,14 +451,25 @@
         "type": "mastery_mod",
         "params": {
           "element": "ice",
-          "delta": 20
+          "delta": 49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "ice",
+            "delta": 39
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wind_breeze_cadence",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "always",
       "params": {}
@@ -385,7 +479,7 @@
         "type": "cd_mod_percent",
         "params": {
           "element": "wind",
-          "delta": -10
+          "delta": -25
         }
       },
       {
@@ -395,11 +489,29 @@
           "delta": -15
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "wind",
+            "delta": -20
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "ice",
+            "delta": -15
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wind_aloft_vigilance",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_above",
       "params": {
@@ -410,10 +522,20 @@
       {
         "type": "evasion_mod_percent",
         "params": {
-          "delta": 8
+          "delta": 22
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 18
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_wind_gale_gust",
@@ -460,7 +582,7 @@
   },
   {
     "id": "trait_thunder_discharge_sprint",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hit_taken",
       "params": {
@@ -472,10 +594,20 @@
       {
         "type": "move_speed_mod_percent",
         "params": {
-          "delta": 20
+          "delta": 49
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 39
+          }
+        }
+      ]
+    }
   },
   {
     "id": "trait_thunder_fulgur_reach",
@@ -603,7 +735,7 @@
   },
   {
     "id": "trait_shadow_abyssal_haste",
-    "star": 1,
+    "star": 2,
     "trigger": {
       "type": "on_hp_below",
       "params": {
@@ -615,9 +747,20 @@
         "type": "cd_mod_percent",
         "params": {
           "element": "shadow",
-          "delta": -25
+          "delta": -60
         }
       }
-    ]
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "shadow",
+            "delta": -49
+          }
+        }
+      ]
+    }
   }
 ]

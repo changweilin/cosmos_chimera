@@ -19,12 +19,21 @@ namespace Cosmimera.Bootstrap.Demo
         public readonly SpawnRole Role;
         public readonly float BodyRadiusM;
 
+        /// <summary>Individual cosmetic traits (planet-world.md#自然生物): appearance only, never the hitbox.</summary>
+        public readonly IndividualLook Look;
+
         public CreatureViewRequest(CreatureDef def, bool ally, SpawnRole role, float bodyRadiusM)
+            : this(def, ally, role, bodyRadiusM, IndividualLook.Neutral)
+        {
+        }
+
+        public CreatureViewRequest(CreatureDef def, bool ally, SpawnRole role, float bodyRadiusM, IndividualLook look)
         {
             Def = def;
             Ally = ally;
             Role = role;
             BodyRadiusM = bodyRadiusM;
+            Look = look;
         }
     }
 
@@ -93,14 +102,25 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Diameter in metres of the placeholder for <paramref name="request"/>.</summary>
-        /// <remarks>Pre: BodyRadiusM > 0. Post: result > 0. Side effects: none (pure).</remarks>
+        /// <remarks>Pre: BodyRadiusM > 0; Look constructed. Post: result > 0. Side effects: none (pure).</remarks>
         public static float Scale(in CreatureViewRequest request)
         {
             Contract.Requires(request.BodyRadiusM > 0f, "body radius must be positive");
+            Contract.Requires(request.Look.SizePermille > 0, "look must be constructed");
             // A boss's BodyRadiusM already carries the rule-layer ×1.5 (Encounter.AddBoss, D0-R2), so the model matches
             // its hitbox instead of adding a visual-only factor on top. Elite size is still presentation-only.
             float roleScale = request.Role == SpawnRole.Elite ? 1.4f : 1f;
-            return request.BodyRadiusM * 2f * roleScale;
+            // REQ: planet-world.md#自然生物 — individual ±8 % size is presentation only; combat keeps the class radius.
+            return request.BodyRadiusM * 2f * roleScale * request.Look.SizePermille / 1000f;
+        }
+
+        /// <summary>Body colour of the placeholder for <paramref name="request"/>: element colour shaded by the individual's coat.</summary>
+        /// <remarks>Pre: Def != null. Post: a colour within MaxShadePermille of the element colour. Side effects: none (pure).</remarks>
+        public static Color CoatColor(in CreatureViewRequest request)
+        {
+            Color baseColor = ColorOf(request.Def);
+            int shade = request.Look.ShadePermille;
+            return shade == 0 ? baseColor : Color.Lerp(baseColor, shade > 0 ? Color.white : Color.black, Mathf.Abs(shade) / 1000f);
         }
 
         /// <summary>Base colour of the placeholder for <paramref name="def"/> (its main element).</summary>
@@ -130,7 +150,7 @@ namespace Cosmimera.Bootstrap.Demo
             go.name = (request.Ally ? "Ally " : "Wild ") + request.Def.Id;
             go.transform.localScale = new Vector3(scale, scale, scale);
             var renderer = go.GetComponent<Renderer>();
-            Color color = ColorOf(request.Def);
+            Color color = CoatColor(request);
             Material material;
             if (_toonShader != null)
             {
@@ -144,7 +164,34 @@ namespace Cosmimera.Bootstrap.Demo
                 material.color = color;
             }
 
+            // REQ: planet-world.md#自然生物 — scar/chip marks as raised strokes read through the toon outline; they share
+            // the one per-view material so PlaceholderView keeps owning (and greying) a single material.
+            if ((request.Look.Marks & InjuryMarks.Scar) != 0)
+            {
+                AddMark(go.transform, "Scar", material, new Vector3(0.18f, 0.12f, 0.47f), Quaternion.Euler(0f, 0f, 35f),
+                    new Vector3(0.05f, 0.4f, 0.05f));
+            }
+
+            if ((request.Look.Marks & InjuryMarks.ChippedHorn) != 0)
+            {
+                AddMark(go.transform, "Chip", material, new Vector3(-0.2f, 0.45f, 0.1f), Quaternion.Euler(20f, 0f, -30f),
+                    new Vector3(0.12f, 0.12f, 0.12f));
+            }
+
             return new PlaceholderView(go, renderer, material, _toonShader != null);
+        }
+
+        private static void AddMark(Transform parent, string name, Material bodyMaterial, Vector3 localPos, Quaternion localRot,
+            Vector3 localScale)
+        {
+            GameObject mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.Destroy(mark.GetComponent<Collider>());
+            mark.name = name;
+            mark.transform.SetParent(parent, false);
+            mark.transform.localPosition = localPos;
+            mark.transform.localRotation = localRot;
+            mark.transform.localScale = localScale;
+            mark.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
         }
 
         private sealed class PlaceholderView : ICreatureView

@@ -5,7 +5,9 @@
 |---|---|
 | `id` | 全域唯一 snake_case |
 | `line_id` / `stage` | 進化線 ID；資料契約目前為 `juvenile` 幼年 / `adolescent` 少年 / `adult` 成年；超載見〈超載〉（待 P2-05 接線） |
+| `mythic` | 可選布林值（預設 `false`）；`true` 為六神獸，豁免技能星級六能力扣減並提升抗性／元素總額（見〈綜合值預算與三池交換〉） |
 | `size_class` | 體型級距 `XS` / `S` / `M` / `L` / `XL`（見〈體型級距〉） |
+| `body_plan` | 形體（必填，21 種封閉清單），決定蛋殼型與破蛋演出；同一進化線各型態可不同。定義見 [creature-eggs.md#形體軸](creature-eggs.md#形體軸) |
 | `ai_style` | 戰鬥 AI 走位風格 `keep_distance` / `flank` / `charge` / `hold`，逐階必填（Q-C21，見 [combat.md#戰鬥 AI](combat.md)） |
 | `niches` | 生態棲位：每個形態提供候選棲位與正整數權重（`[{niche, weight}]`）；個體依出生環境選棲位，再抽習性。候選地貌聯集須涵蓋全部地貌。規格見 [creature-ecology.md](creature-ecology.md) |
 | 習性（個體） | 不是物種欄位：生成時由棲位抽出，決定野生領域距離，見 [creature-ecology.md#習性](creature-ecology.md#習性) |
@@ -67,11 +69,16 @@
   - 為維持整數點數，涉及元素攻擊的交換須以 **2 份（= 3 點）** 為單位。
   - 交換後仍須嚴格滿足上表「單項與分布限制」（不可藉交換讓抗性超出 25–175 或元素超出 0–125）。
 - 生活能力不計入。`tools/validate-data` 待遷移至本規格後硬性檢查三池份數守恆與單項／分布限制（現行僅檢查舊制六能力總和 ±5%）。階段基準與每星 10% 放 `Data/balance.json`。
+- **神獸例外規則（風林火山雷陰，`mythic: true`）**：
+  - 六神獸天生持有獨有 `★★★` 主動技與 `★★★` 被動技（皆附副手降階 `★` 版），**豁免技能星級對六能力值的扣減**，四階段維持階段基準 `400 / 500 / 600 / 720`。
+  - 抗性池基準提升為 **220 份（1100 點，+10%）**、元素攻擊池基準提升為 **220 份（330 點，+10%）**；單項與分布限制完全維持不變（抗性單項 `25–175`；元素攻擊單項 `0–125`、僅 `3–5` 項非零且至少一項 `125`），跨池交換守恆與 `≤ 50` 份上限亦同一般宙獸。
+  - **劇情遭遇 vs 收服後流程**：神獸於劇情遭遇時，地圖／探索階段顯示成年型態（`adult`），進入戰鬥切換為超載型態（`overload`），擊倒後原地褪形為神獸蛋（BOSS 蛋規格，仍須投擲任一捕獲道具收納，成功率強制 **100%**，器皿決定 `vessel`）；收服並孵化後起點為 **LV1 幼年（`juvenile`）**，育成、進化（幼→少→成）與戰鬥超載流程完全同一般宙獸（具完整四型態）。
 
-## 技能星級
-- 技能（主動技與被動技）分 3 個星級，即稀有度：★ 一般 / ★★ 稀有 / ★★★ 獨有。星級是技能本身固定的欄位 `star: 1|2|3`；傷害主動技另有必填 `polarity: yin|yang`。
-- ★★★ 獨有：只有一個物種（含其進化線）可擁有；`validate-data` 檢查。★／★★ 可由多個物種共用。
-- 技能**作為副手提供時，素質一律降格為 ★**：★★／★★★ 技能另存一份 ★ 版數值（`downgraded`），副手提供時改用該版本；★ 技能無此欄位。主動技的 `downgraded` 可覆寫 `power` / `cooldown_ms` / `accuracy` / `effect`（只能替換既有效果，且保持瞬間／計時同類）/ `effect_duration_ms`；被動技的 `downgraded` 為整組 `effects`。`validate-data` 以合併後的 ★ 版重新驗證。
+## <a id="技能星級"></a>技能星級與 1 主 1 被搭配
+- 技能（主動技與被動技）分 3 個星級，即稀有度：★ 一般 / ★★ 稀有 / ★★★ 獨有。一般池（主動 274 招＋被動 147 招，另加六神獸獨有各 6 招）依 **★ 70% / ★★ 28% / ★★★ 2%** 基準設計並補足十屬性一般池各 1 招 ★★★（主動 `189 / 75 / 10`、被動 `98 / 39 / 10`；**生活技無 ★★★**）。星級是技能本身固定的欄位 `star: 1|2|3`；傷害主動技另有必填 `polarity: yin|yang`。
+- <a id="嚴格1主1被"></a>**嚴格 1 主 1 被**：每隻宙獸天生固定 1 主動技（`signature_move`）＋ 1 被動技（`trait`）。生活技（`field_utility`）最多一個，可佔主動（`fu_move_<utility>`）或被動（`fu_trait_<utility>`）其中一格；主動技是生活技時被動技必為非生活技，反之亦然。另一格是**補位戰鬥技**：取宙獸的專精屬性；專精 ≥ 2 種屬性時，主動技與被動技盡可能分屬不同的專精屬性。生活技要完成對應任務（主線或支線，[field-utility-side-quests.md](field-utility-side-quests.md)）才解鎖場外效果；未解鎖前只是一般戰鬥招式（主動技照常施放、被動技照常生效）。**御三家（各階段）與劇情 BOSS（試煉主 BOSS）的主動技不可為純狀態招**（威力 &gt; 0；`tools/validate-data` 對 `starter_*` 線檢查）；野生宙獸允許。
+- ★★★ 獨有：只有一個物種（含其進化線 `line_id`）可擁有；`validate-data` 檢查。★／★★ 可由多個物種共用。
+- 技能**作為副手提供時，素質一律降格為 ★**：★★／★★★ 技能另存一份 ★ 版數值（`downgraded`），副手提供時改用該版本；★ 技能無此欄位。主動技的 `downgraded` 可覆寫 `power` / `cooldown_ms` / `accuracy` / `effect`（只能替換既有效果，且保持瞬間／計時同類）/ `effect_duration_ms` / `effect_chance` / `self_cost_hp_percent` / `self_effects` / `self_effect_duration_ms`；被動技的 `downgraded` 為整組 `effects`。`validate-data` 以合併後的 ★ 版重新驗證。
 - 超載、生活能力與副手裝備（25%，[crafting.md](crafting.md)）不受星級降格影響。
 
 ## 等級與成長
@@ -80,7 +87,7 @@
 數值取整、經驗係數與分配（Q-C28～Q-C30）已定案並接入資料契約與執行期，見 [level-progression.md](level-progression.md)。超載規則見〈超載〉（Q-C12 定案）。
 
 ## 主動技（`Data/moves/`）
-`id, element, kind(damage|effect|both), power, effect{...}, cooldown_ms, accuracy(%), range_class(melee|mid|long), shape, base_range_mm, movement?, origin?`
+`id, element, kind(damage|effect|both), power, effect{...}, cooldown_ms, accuracy(%), range_class(melee|mid|long), shape, base_range_mm, movement?, origin?, effect_chance?, self_cost_hp_percent?, self_effects?, self_effect_duration_ms?`
 
 主動技依 `range_class` 區分近攻（`melee`）與遠攻（`mid`／`long`），傷害技另有 `polarity`（`yin`／`yang`）；武器須與之匹配才有加成（見 [crafting.md#武器數值模型](crafting.md#武器數值模型)）。
 
@@ -96,9 +103,9 @@ P2-01 封閉詞彙：觸發 `always` / `on_hp_below{percent}` / `on_hp_above{per
 純瞬間治療被動技（`effects` 全為 `heal_percent_max_hp`）的 `trigger.params.duration_ms` 統一填 `1000`，僅滿足事件觸發的 schema 必填條件，不代表治療持續時間或冷卻；玩家文案不得寫成「持續 N 秒回血」或顯示這個佔位秒數（P5-08 A17）。混合持續效果的被動技保留實際效果時長。
 
 ## 隊伍規則
-- 一場遊戲最多攜帶 **6 隻主力**；其中最多 **4 隻**組成上場池，**同時最多 2 隻在場**，其餘在池中輪替（Q-C4 定案）。
-- 每隻主力可帶最多 **4 隻副手**，副手**從倉庫挑選**，不佔 6 隻主力名額（Q-C5 定案）。
-- 副手提供給主力的內容由它的**收服道具類別**決定（符籙卡片→主動技／琉璃珠→被動技／魔術方塊→超載＋元素／抗性加成，見 [crafting.md#魔術方塊副手](crafting.md#魔術方塊副手)），每隻副手只提供一項；作為主力時道具類別無差別。場外生活能力（`field_utility`）亦同：主力全數生效，副手僅於器皿類別匹配時生效（符籙卡片→Move、琉璃珠→Trait；詳見 [field-utilities.md](field-utilities.md)）。規則細節見 `lobby-meta.md#收服道具`。
+- 一場遊戲最多攜帶 **6 隻主力**；其中最多 **4 隻**組成上場池，**同時最多 2 隻在場**（作為玩家角色的 AI 追隨者；Q-C4 定案）。玩家同時只能選用其中 1 隻追隨者的招式組合／非 HP 能力／特性，切換有 **2 秒限制**並凍結原宙獸 CD，追隨者倒下則強制切換；玩家最大 HP 為在場宙獸 MaxHP 加總。
+- 每隻主力可帶最多 **4 隻副手**，副手**從倉庫挑選**，不佔 6 隻主力名額（Q-C5 定案）。4 個副手欄位隨主線進度依序解鎖：**進入母星（1 格）／解鎖矮行星（2 格）／解鎖行星（3 格）／解鎖超巨星（4 格）**（新手任務期間未進入母星前為 0 格；`StarSelectRules.UnlockedPartnerSlots`）。
+- 副手提供給主力的內容由它的**收服道具類別**決定（符籙卡片→主動技／琉璃珠→被動技／魔術方塊→超載＋元素／抗性加成，見 [crafting.md#魔術方塊副手](crafting.md#魔術方塊副手)），每隻副手只提供一項；裝備全為玩家專屬，副手不穿戴亦不轉移裝備加成。場外生活能力（`field_utility`）亦同：主力全數生效，副手僅於器皿類別匹配時生效（符籙卡片→Move、琉璃珠→Trait；詳見 [field-utilities.md](field-utilities.md)）。規則細節見 `lobby-meta.md#收服道具`。
 - **只有關係表有連線**的兩隻宙獸才能成為主/副搭配。
 - 同一隻宙獸不能同時是主力與副手，也不能同時當兩隻主力的副手；副手現在可取得經驗與升級，經驗以所屬主力的 1/2 為基準，分配細節見 [level-progression.md#經驗分配](level-progression.md#經驗分配)（取代 Q-C10 的不成長規則）。
 - **副手階段 ≤ 主力階段**（三種收服道具皆適用，P5-08 N3 方案 c）：傷害只看主動技威力 × 專精 × 抗性，不擋的話幼年主力可直接借成年 95–120 威力招。等級提升不會自動切換型態；副手進化後必須重新檢查階段限制。

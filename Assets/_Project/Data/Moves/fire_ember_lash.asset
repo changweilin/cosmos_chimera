@@ -14,44 +14,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: fire_ember_lash
   element: 3
-  kind: 0
-  power: 35
-  hasEffect: 0
+  kind: 2
+  power: 31
+  hasEffect: 1
   effect:
-    type: 0
+    type: 4
     anyElement: 0
     element: 0
-    delta: 0
+    delta: -18
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 0
+  effectDurationMs: 4500
   fieldDurationMs: 0
-  cooldownMs: 1200
+  cooldownMs: 1400
   windupMs: 300
   accuracy: 100
   rangeClass: 0
-  shape: 5
-  baseRangeMm: 2000
+  shape: 6
+  baseRangeMm: 2600
   movement: 0
   origin: 0
-  star: 1
+  star: 2
   polarity: 1
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 28
   downCooldownMs: -1
   downAccuracy: -1
-  downHasEffect: 0
+  downHasEffect: 1
   downEffect:
-    type: 0
+    type: 4
     anyElement: 0
     element: 0
-    delta: 0
+    delta: -13
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 75
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: 65
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

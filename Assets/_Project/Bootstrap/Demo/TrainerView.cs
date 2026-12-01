@@ -75,6 +75,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f)),
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 1.2f)),
+                    Own(PlanetLook.OutlineHullMaterial(shader, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
+                        NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre)),
                 }
                 : new[]
                 {
@@ -85,7 +87,7 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < trainers.Trainers.Count; i++)
             {
                 RunTrainer t = trainers.Trainers[i];
-                NpcSpec spec = NpcMeshes.SpecForTrainer(t, style.Region, style.Era, seed);
+                NpcSpec spec = NpcMeshes.SpecForTrainer(t, style.Tradition, style.Era, seed);
                 float3 dir = trainers.CurrentDirection(i);
                 float3 facing = trainers.CurrentFacing(i);
                 float alt = groundAltitude(dir);
@@ -97,6 +99,11 @@ namespace Cosmimera.Bootstrap.Demo
                     Quaternion.LookRotation((Vector3)facing, (Vector3)dir));
 
                 Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
+                if (sceneryShader != null)
+                {
+                    NpcMeshes.AddOutlineHull(mesh);
+                }
+
                 var renderer = root.AddComponent<SkinnedMeshRenderer>();
                 renderer.sharedMesh = mesh;
                 renderer.bones = stride.Bones;

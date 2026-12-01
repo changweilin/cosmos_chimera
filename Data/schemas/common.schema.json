@@ -88,7 +88,15 @@
         "ice_stride",
         "sense_treasure",
         "weather_ward",
-        "camp_beacon"
+        "camp_beacon",
+        "repair_weapon",
+        "repair_armor",
+        "salvage_gear",
+        "merchant_haggle",
+        "cliff_climb",
+        "vessel_salvage",
+        "mentor_train",
+        "illuminate"
       ]
     },
     "percent": { "type": "integer", "minimum": 0, "maximum": 100 },

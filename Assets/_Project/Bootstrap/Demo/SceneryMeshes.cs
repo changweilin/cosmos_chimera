@@ -2199,21 +2199,67 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Three vertices per triangle; a corner's normal averages only the neighbouring faces within the crease
             // angle, so flat cuts shade flat and rounded stretches shade round.
+            // Scratch for EmitFaceted (main thread only, as ToMesh). A List<int> of faces per vertex made a figure's
+            // emission allocate ~3 MB; a flat vertex→faces table in reused arrays visits the same faces in the same
+            // ascending order, so every normal sum, and the mesh, is bit-identical.
+            private static float3[] s_faceNormals = Array.Empty<float3>();
+            private static float3[] s_faceUnit = Array.Empty<float3>();
+            private static int[] s_aroundStart = Array.Empty<int>();
+            private static int[] s_aroundFaces = Array.Empty<int>();
+            private const int FacetScratchKeep = 1 << 14;
+
+            private static T[] Scratch<T>(ref T[] array, int length)
+            {
+                if (array.Length < length) array = new T[Math.Max(length, array.Length * 2)];
+                return array;
+            }
+
+            /// <summary>Grows the vertex buffers once for <paramref name="more"/> further vertices.</summary>
+            /// <remarks>
+            /// Pre: more >= 0. Post: the next <paramref name="more"/> emitted vertices append without reallocating; the
+            /// mesh is unchanged. Side effects: may reallocate the four vertex lists. EmitFaceted emits exactly
+            /// part.T.Count vertices, so a caller emitting several parts reserves their sum to skip a mid-way doubling.
+            /// </remarks>
+            public void Reserve(int more)
+            {
+                Contract.Requires(more >= 0, "more >= 0");
+                int need = _positions.Count + more;
+                if (_positions.Capacity >= need) return;
+                int capacity = Math.Max(need, _positions.Capacity * 2);
+                _positions.Capacity = capacity;
+                _normals.Capacity = capacity;
+                _colors.Capacity = capacity;
+                _wind.Capacity = capacity;
+            }
+
             public void EmitFaceted(Part part, int subMesh, float creaseCos, Finish finish)
             {
                 int faces = part.T.Count / 3;
-                var faceNormals = new float3[faces];
-                var around = new List<int>[part.P.Count];
+                int vertices = part.P.Count;
+                float3[] faceNormals = Scratch(ref s_faceNormals, faces);
+                float3[] faceUnit = Scratch(ref s_faceUnit, faces);
+                int[] start = Scratch(ref s_aroundStart, vertices + 1);
+                int[] aroundFaces = Scratch(ref s_aroundFaces, faces * 3);
+                Array.Clear(start, 0, vertices + 1);
                 for (int f = 0; f < faces; f++)
                 {
                     faceNormals[f] = FaceNormal(part, f * 3);
-                    for (int k = 0; k < 3; k++)
-                    {
-                        int v = part.T[f * 3 + k];
-                        (around[v] ??= new List<int>()).Add(f);
-                    }
+                    faceUnit[f] = math.normalizesafe(faceNormals[f]);
+                    for (int k = 0; k < 3; k++) start[part.T[f * 3 + k] + 1]++;
                 }
 
+                for (int v = 0; v < vertices; v++) start[v + 1] += start[v];
+                // Fill each vertex's run front to back; start[v] advances to start[v + 1] and is rewound below.
+                for (int f = 0; f < faces; f++)
+                {
+                    for (int k = 0; k < 3; k++) aroundFaces[start[part.T[f * 3 + k]]++] = f;
+                }
+
+                for (int v = vertices; v > 0; v--) start[v] = start[v - 1];
+                start[0] = 0;
+
+                Reserve(faces * 3);
+                _triangles[subMesh].Capacity = Math.Max(_triangles[subMesh].Capacity, _triangles[subMesh].Count + faces * 3);
                 for (int f = 0; f < faces; f++)
                 {
                     float3 flat = math.normalizesafe(faceNormals[f], new float3(0f, 1f, 0f));
@@ -2222,9 +2268,10 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         int v = part.T[f * 3 + k];
                         float3 sum = float3.zero;
-                        foreach (int other in around[v])
+                        for (int a = start[v]; a < start[v + 1]; a++)
                         {
-                            if (math.dot(math.normalizesafe(faceNormals[other]), flat) >= creaseCos)
+                            int other = aroundFaces[a];
+                            if (math.dot(faceUnit[other], flat) >= creaseCos)
                             {
                                 sum += faceNormals[other];
                             }
@@ -2238,6 +2285,16 @@ namespace Cosmimera.Bootstrap.Demo
                         Push(part.P[v], math.normalizesafe(sum, flat), c, part.W[v], finish);
                     }
                 }
+
+                // A rare huge part must not pin its scratch for the rest of the run.
+                if (faces > FacetScratchKeep)
+                {
+                    s_faceNormals = Array.Empty<float3>();
+                    s_faceUnit = Array.Empty<float3>();
+                    s_aroundFaces = Array.Empty<int>();
+                }
+
+                if (vertices > FacetScratchKeep) s_aroundStart = Array.Empty<int>();
             }
 
             // Area-weighted (unnormalised) so slivers barely steer the vertex normal.
@@ -2257,9 +2314,14 @@ namespace Cosmimera.Bootstrap.Demo
                 _wind.Add(wind);
             }
 
+            /// <summary>Vertices emitted so far; ToMesh merges identical ones in place, so read it before ToMesh.</summary>
+            public int EmittedVertexCount => _positions.Count;
+
             public Mesh ToMesh(string name)
             {
+                Weld();
                 var mesh = new Mesh { name = name };
+                if (_positions.Count > ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(_positions);
                 mesh.SetNormals(_normals);
                 mesh.SetColors(_colors);
@@ -2277,6 +2339,102 @@ namespace Cosmimera.Bootstrap.Demo
                 bounds.Expand(0.35f);
                 mesh.bounds = bounds;
                 return mesh;
+            }
+
+            // Faceted emission writes three vertices per triangle, so neighbours within a crease repeat the same vertex
+            // many times over (~48 B each, CPU and GPU). Merging vertices whose every attribute is bit-identical keeps
+            // each triangle's corners exactly as emitted: same picture, fewer vertices. First occurrence keeps the order
+            // deterministic; UV1 is in the key, so the NPC and wall construction tags stay per vertex.
+            // In place, with shared scratch: a kept vertex never moves later (kept <= v), and building a planet welds
+            // thousands of meshes, so per-call copies were tens of MB of landing garbage. Main thread only, as ToMesh.
+            private static Dictionary<WeldKey, int> s_weldSeen = new Dictionary<WeldKey, int>();
+            private static int[] s_weldRemap = Array.Empty<int>();
+            private const int WeldScratchKeep = 1 << 14;
+
+            private void Weld()
+            {
+                int n = _positions.Count;
+                if (s_weldRemap.Length < n) s_weldRemap = new int[Math.Max(n, s_weldRemap.Length * 2)];
+                int[] remap = s_weldRemap;
+                Dictionary<WeldKey, int> seen = s_weldSeen;
+                int count = 0;
+                for (int v = 0; v < n; v++)
+                {
+                    var key = new WeldKey(_positions[v], _normals[v], _colors[v], _wind[v]);
+                    if (!seen.TryGetValue(key, out int kept))
+                    {
+                        kept = count++;
+                        seen.Add(key, kept);
+                        _positions[kept] = _positions[v];
+                        _normals[kept] = _normals[v];
+                        _colors[kept] = _colors[v];
+                        _wind[kept] = _wind[v];
+                    }
+
+                    remap[v] = kept;
+                }
+
+                // A rare huge mesh must not pin its lookup table for the rest of the run.
+                if (seen.Count > WeldScratchKeep) s_weldSeen = new Dictionary<WeldKey, int>();
+                else seen.Clear();
+
+                _positions.RemoveRange(count, n - count);
+                _normals.RemoveRange(count, n - count);
+                _colors.RemoveRange(count, n - count);
+                _wind.RemoveRange(count, n - count);
+                foreach (List<int> list in _triangles)
+                {
+                    for (int i = 0; i < list.Count; i++) list[i] = remap[list[i]];
+                }
+
+                if (remap.Length > WeldScratchKeep * 4) s_weldRemap = Array.Empty<int>();
+            }
+
+            // By bit pattern, not float ==: -0 and 0 (or two NaNs) must stay distinct for the output to be unchanged.
+            private readonly struct WeldKey : IEquatable<WeldKey>
+            {
+                private readonly int _p0, _p1, _p2, _n0, _n1, _n2, _c0, _c1, _c2, _c3, _w0, _w1;
+
+                public WeldKey(Vector3 p, Vector3 n, Color c, Vector2 w)
+                {
+                    _p0 = BitConverter.SingleToInt32Bits(p.x);
+                    _p1 = BitConverter.SingleToInt32Bits(p.y);
+                    _p2 = BitConverter.SingleToInt32Bits(p.z);
+                    _n0 = BitConverter.SingleToInt32Bits(n.x);
+                    _n1 = BitConverter.SingleToInt32Bits(n.y);
+                    _n2 = BitConverter.SingleToInt32Bits(n.z);
+                    _c0 = BitConverter.SingleToInt32Bits(c.r);
+                    _c1 = BitConverter.SingleToInt32Bits(c.g);
+                    _c2 = BitConverter.SingleToInt32Bits(c.b);
+                    _c3 = BitConverter.SingleToInt32Bits(c.a);
+                    _w0 = BitConverter.SingleToInt32Bits(w.x);
+                    _w1 = BitConverter.SingleToInt32Bits(w.y);
+                }
+
+                public bool Equals(WeldKey o) =>
+                    _p0 == o._p0 && _p1 == o._p1 && _p2 == o._p2 && _n0 == o._n0 && _n1 == o._n1 && _n2 == o._n2
+                    && _c0 == o._c0 && _c1 == o._c1 && _c2 == o._c2 && _c3 == o._c3 && _w0 == o._w0 && _w1 == o._w1;
+
+                public override bool Equals(object obj) => obj is WeldKey k && Equals(k);
+
+                public override int GetHashCode()
+                {
+                    unchecked
+                    {
+                        int h = _p0;
+                        h = h * 31 + _p1;
+                        h = h * 31 + _p2;
+                        h = h * 31 + _n0;
+                        h = h * 31 + _n1;
+                        h = h * 31 + _n2;
+                        h = h * 31 + _c0;
+                        h = h * 31 + _c1;
+                        h = h * 31 + _c2;
+                        h = h * 31 + _c3;
+                        h = h * 31 + _w0;
+                        return h * 31 + _w1;
+                    }
+                }
             }
         }
 

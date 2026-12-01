@@ -9,7 +9,7 @@
 4. `.claude/rules/` — Claude 依路徑自動載入；**其他工具依改動路徑手動讀**：
    `Assets/**/*.cs` → `code-contracts.md`、`unity-csharp.md`、`testing.md` · `Data/**`、`tools/**` → `data-content.md` · `docs/**` → `docs-and-progress.md`
 
-派工／審查分工（`docs/ai-agents.md`）只在**你要派工或被指定審查**時讀。
+任務一律由使用者指派，不使用多模型路由；不自行派工給其他 AI／CLI。必審類別見 `docs/ai-agents.md`。
 
 ## 2. 工作邊界
 - 只改項目範圍內的檔案；diff 越小越好，不順手重構。

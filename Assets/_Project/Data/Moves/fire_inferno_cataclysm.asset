@@ -14,44 +14,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: fire_inferno_cataclysm
   element: 3
-  kind: 0
-  power: 120
-  hasEffect: 0
+  kind: 1
+  power: 0
+  hasEffect: 1
   effect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 3
+    buildup: 30
   effectDurationMs: 0
-  fieldDurationMs: 0
-  cooldownMs: 9500
-  windupMs: 600
-  accuracy: 70
+  fieldDurationMs: 5000
+  cooldownMs: 11500
+  windupMs: 700
+  accuracy: 95
   rangeClass: 2
-  shape: 6
-  baseRangeMm: 24000
+  shape: 10
+  baseRangeMm: 18000
   movement: 0
-  origin: 1
-  star: 1
-  polarity: 1
-  hasDowngraded: 0
+  origin: 0
+  star: 2
+  polarity: 0
+  hasDowngraded: 1
   downPower: -1
-  downCooldownMs: -1
+  downCooldownMs: 12500
   downAccuracy: -1
-  downHasEffect: 0
+  downHasEffect: 1
   downEffect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 3
+    buildup: 22
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

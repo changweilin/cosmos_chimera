@@ -18,16 +18,16 @@ MonoBehaviour:
   power: 0
   hasEffect: 1
   effect:
-    type: 6
+    type: 0
     anyElement: 0
-    element: 0
-    delta: 0
-    percent: 25
+    element: 1
+    delta: 28
+    percent: 0
     maxStacks: 1
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 0
+  effectDurationMs: 6000
   fieldDurationMs: 0
   cooldownMs: 11000
   windupMs: 200
@@ -55,3 +55,30 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 10
+  selfEffects:
+  - type: 4
+    anyElement: 0
+    element: 0
+    delta: 15
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  - type: 1
+    anyElement: 0
+    element: 0
+    delta: -20
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 6000
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

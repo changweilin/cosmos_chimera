@@ -383,6 +383,195 @@
     "tools": []
   },
   {
+    "id": "recipe_fist_katar",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_fist_katar",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_flail",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_flail",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_sickle_chain",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_sickle_chain",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_scythe",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 4
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_scythe",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_war_banner",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 4
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_war_banner",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_boomerang",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_boomerang",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_sling",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_sling",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_blowgun",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_blowgun",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_harpoon_gun",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 4
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_harpoon_gun",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
     "id": "recipe_guard",
     "utility": "magnet_pickup_double",
     "costs": [
@@ -398,6 +587,132 @@
     "gains": [
       {
         "item": "craft_iron_guard",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_helm",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 2
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_iron_helm",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_gloves",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 1
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_iron_gloves",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_spiked_shield",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 3
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_spiked_shield",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_mirror_shield",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_silver_ingot",
+        "quantity": 2
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_mirror_shield",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_pavise",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 4
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_pavise",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_grimoire",
+    "utility": "magnet_pickup_double",
+    "costs": [
+      {
+        "item": "craft_paper",
+        "quantity": 3
+      },
+      {
+        "item": "craft_linen",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_grimoire",
         "quantity": 1
       }
     ],

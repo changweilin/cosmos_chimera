@@ -473,7 +473,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             IncubatingEgg egg = candidate.Eggs[eggIndex];
-            string speciesId = ResolveHatchedSpeciesId(egg.EggId, eggIndex);
+            // REQ: creature-eggs.md (Q-M8) — the species was fixed when the egg was acquired.
+            string speciesId = egg.HasSpecies ? egg.SpeciesId : ResolveHatchedSpeciesId(egg.EggId, eggIndex);
             if (string.IsNullOrEmpty(speciesId))
             {
                 _npcFeedback = "找不到可孵化的幼年物種資料";

@@ -24,7 +24,8 @@ namespace Cosmimera.Combat
         /// </remarks>
         public CastMove(string id, Element element, MoveKind kind, int power, int accuracyPercent, int baseCooldownMs,
             bool hasEffect, in EffectSpec effect, int effectDurationMs, Polarity polarity = Polarity.Yin,
-            RangeClass rangeClass = RangeClass.Melee)
+            RangeClass rangeClass = RangeClass.Melee, int effectChancePercent = 100, int selfCostHpPercent = 0,
+            IReadOnlyList<EffectSpec> selfEffects = null, int selfEffectDurationMs = 0)
         {
             Contract.Requires(polarity == Polarity.Yin || polarity == Polarity.Yang, "undefined Polarity");
             Contract.Requires(rangeClass >= RangeClass.Melee && rangeClass <= RangeClass.Long, "undefined RangeClass");
@@ -37,6 +38,9 @@ namespace Cosmimera.Combat
             Contract.Requires(accuracyPercent >= 0 && accuracyPercent <= 100, "accuracyPercent must be 0..100");
             Contract.Requires(baseCooldownMs >= 0, "baseCooldownMs must be nonnegative");
             Contract.Requires(hasEffect == (kind != MoveKind.Damage), "hasEffect iff kind != Damage");
+            Contract.Requires(effectChancePercent >= 1 && effectChancePercent <= 100, "effectChancePercent must be 1..100");
+            Contract.Requires(kind != MoveKind.Damage || effectChancePercent == 100, "damage moves ignore effectChancePercent");
+            Contract.Requires(selfCostHpPercent >= 0 && selfCostHpPercent <= 50, "selfCostHpPercent must be 0..50");
             if (hasEffect)
             {
                 Contract.Requires(effect.MaxStacks >= 1, "effect must come from the EffectSpec constructor");
@@ -52,6 +56,33 @@ namespace Cosmimera.Combat
                 Contract.Requires(effectDurationMs == 0, "only a timed effect has a duration");
             }
 
+            bool hasTimedSelf = false;
+            EffectSpec[] copiedSelf = System.Array.Empty<EffectSpec>();
+            if (selfEffects != null && selfEffects.Count > 0)
+            {
+                Contract.Requires(selfEffects.Count <= 2, "selfEffects must have 0..2 entries");
+                copiedSelf = new EffectSpec[selfEffects.Count];
+                for (int i = 0; i < selfEffects.Count; i++)
+                {
+                    Contract.Requires(selfEffects[i].MaxStacks >= 1, "selfEffects must come from EffectSpec constructor");
+                    copiedSelf[i] = selfEffects[i];
+                    if (!selfEffects[i].IsInstant)
+                    {
+                        hasTimedSelf = true;
+                    }
+                }
+            }
+
+            if (hasTimedSelf)
+            {
+                Contract.Requires(selfEffectDurationMs >= 1 && selfEffectDurationMs <= EffectBook.MaxDurationMs,
+                    "a timed self_effect needs 1..MaxDurationMs");
+            }
+            else
+            {
+                Contract.Requires(selfEffectDurationMs == 0, "only timed self_effects have a duration");
+            }
+
             Id = id;
             Element = element;
             Kind = kind;
@@ -61,6 +92,10 @@ namespace Cosmimera.Combat
             HasEffect = hasEffect;
             Effect = effect;
             EffectDurationMs = effectDurationMs;
+            EffectChancePercent = effectChancePercent;
+            SelfCostHpPercent = selfCostHpPercent;
+            SelfEffects = copiedSelf;
+            SelfEffectDurationMs = selfEffectDurationMs;
         }
 
         /// <summary>Move id; also the stacking source id of its effect (combat.md#效果疊加).</summary>
@@ -107,6 +142,22 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..EffectBook.MaxDurationMs. Side effects: none.</remarks>
         public int EffectDurationMs { get; }
 
+        /// <summary>Probability percent (1..100) that <see cref="Effect"/> applies on a landed hostile hit.</summary>
+        /// <remarks>Pre: none. Post: 1..100 (0 only on default(CastMove)). Side effects: none.</remarks>
+        public int EffectChancePercent { get; }
+
+        /// <summary>Caster HP cost (% of max HP, 0..50) paid on accepted cast, clamped to leave >= 1 HP.</summary>
+        /// <remarks>Pre: none. Post: 0..50. Side effects: none.</remarks>
+        public int SelfCostHpPercent { get; }
+
+        /// <summary>Self-applied effects on accepted cast (0..2 entries).</summary>
+        /// <remarks>Pre: none. Post: non-null except on default(CastMove). Side effects: none.</remarks>
+        public IReadOnlyList<EffectSpec> SelfEffects { get; }
+
+        /// <summary>Duration of timed <see cref="SelfEffects"/> in ms.</summary>
+        /// <remarks>Pre: none. Post: 0..EffectBook.MaxDurationMs. Side effects: none.</remarks>
+        public int SelfEffectDurationMs { get; }
+
         /// <summary>Whether the move deals damage.</summary>
         /// <remarks>Pre: none. Post: true iff Kind != Effect. Side effects: none.</remarks>
         public bool DealsDamage => Kind != MoveKind.Effect;
@@ -131,8 +182,22 @@ namespace Cosmimera.Combat
             bool hasEffect = effectDef != null;
             EffectSpec effect = hasEffect ? EffectSpec.FromDef(effectDef) : default;
             int duration = def.HasEffectDuration ? def.EffectDurationMsFor(downgraded) : 0;
+            IReadOnlyList<EffectDef> selfDefs = def.SelfEffectsFor(downgraded);
+            EffectSpec[] selfSpecs = null;
+            if (selfDefs.Count > 0)
+            {
+                selfSpecs = new EffectSpec[selfDefs.Count];
+                for (int i = 0; i < selfDefs.Count; i++)
+                {
+                    selfSpecs[i] = EffectSpec.FromDef(selfDefs[i]);
+                }
+            }
+
+            int selfDuration = def.HasSelfEffectDurationFor(downgraded) ? def.SelfEffectDurationMsFor(downgraded) : 0;
+            int effectChance = def.Kind == MoveKind.Damage ? 100 : def.EffectChanceFor(downgraded);
             return new CastMove(def.Id, def.Element, def.Kind, def.PowerFor(downgraded), def.AccuracyFor(downgraded),
-                def.CooldownMsFor(downgraded), hasEffect, effect, duration, def.Polarity, def.RangeClass);
+                def.CooldownMsFor(downgraded), hasEffect, effect, duration, def.Polarity, def.RangeClass,
+                effectChance, def.SelfCostHpPercentFor(downgraded), selfSpecs, selfDuration);
         }
     }
 
@@ -150,10 +215,12 @@ namespace Cosmimera.Combat
 
         private readonly long[] _readyAt;
         private long _watermarkMs;
+        private bool _isFrozen;
+        private long _frozenAtMs;
 
         /// <summary>Creates <paramref name="slotCount"/> slots, all ready.</summary>
         /// <remarks>
-        /// Pre: 1 &lt;= slotCount &lt;= MaxSlots. Post: SlotCount == slotCount; every slot ready at 0.
+        /// Pre: 1 &lt;= slotCount &lt;= MaxSlots. Post: SlotCount == slotCount; every slot ready at 0; !IsFrozen.
         /// Side effects: allocates the slot array (construction only, never per frame).
         /// </remarks>
         public MoveCooldowns(int slotCount)
@@ -166,7 +233,11 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 1..MaxSlots. Side effects: none.</remarks>
         public int SlotCount => _readyAt.Length;
 
-        /// <summary>Earliest time the slot can be cast again.</summary>
+        /// <summary>Whether this cooldown set is currently frozen (e.g. inactive move-set creature after a switch).</summary>
+        /// <remarks>Pre: none. Post: true between Freeze and Unfreeze. Side effects: none.</remarks>
+        public bool IsFrozen => _isFrozen;
+
+        /// <summary>Earliest time the slot can be cast again (unfrozen effective timestamp).</summary>
         /// <remarks>Pre: 0 &lt;= slot &lt; SlotCount. Post: >= 0. Side effects: none.</remarks>
         public long ReadyAtMs(int slot)
         {
@@ -174,25 +245,91 @@ namespace Cosmimera.Combat
             return _readyAt[slot];
         }
 
+        /// <summary>Remaining cooldown in ms at <paramref name="nowMs"/> (remains constant while frozen).</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark.
+        /// Post: >= 0; 0 iff IsReady(slot, nowMs).
+        /// Side effects: none (does not move watermark).
+        /// </remarks>
+        public long RemainingMs(int slot, long nowMs)
+        {
+            RequireSlot(slot);
+            CombatTime.Require(nowMs, _watermarkMs);
+            long effectiveNow = _isFrozen ? _frozenAtMs : nowMs;
+            long rem = _readyAt[slot] - effectiveNow;
+            return rem > 0 ? rem : 0;
+        }
+
         /// <summary>Whether the slot can be cast at <paramref name="nowMs"/>.</summary>
         /// <remarks>
-        /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark. Post: true iff nowMs >= ReadyAtMs(slot)
-        /// (half-open cooldown [start, start + cd)). Side effects: none.
+        /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark. Post: true iff effective time >= ReadyAtMs(slot)
+        /// (half-open cooldown [start, start + cd); cooling slots stay not-ready while frozen). Side effects: none.
         /// </remarks>
         public bool IsReady(int slot, long nowMs)
         {
             RequireSlot(slot);
             CombatTime.Require(nowMs, _watermarkMs);
-            return nowMs >= _readyAt[slot];
+            long effectiveNow = _isFrozen ? _frozenAtMs : nowMs;
+            return effectiveNow >= _readyAt[slot];
+        }
+
+        /// <summary>Freezes all cooling slots at <paramref name="nowMs"/> so their remaining time pauses.</summary>
+        /// <remarks>
+        /// Pre: nowMs in CombatTime and >= watermark.
+        /// Post: IsFrozen == true; no-op if already frozen.
+        /// Side effects: records watermark and freeze timestamp.
+        /// </remarks>
+        public void Freeze(long nowMs)
+        {
+            CombatTime.Require(nowMs, _watermarkMs);
+            _watermarkMs = nowMs;
+            if (_isFrozen)
+            {
+                return;
+            }
+
+            _frozenAtMs = nowMs;
+            _isFrozen = true;
+        }
+
+        /// <summary>Unfreezes all cooling slots at <paramref name="nowMs"/>, resuming their remaining cooldowns.</summary>
+        /// <remarks>
+        /// Pre: nowMs in CombatTime and >= watermark.
+        /// Post: !IsFrozen; every cooling slot's ReadyAtMs shifts by nowMs − frozenAtMs so RemainingMs is preserved.
+        /// Side effects: updates _readyAt, records watermark, clears freeze flag.
+        /// </remarks>
+        public void Unfreeze(long nowMs)
+        {
+            CombatTime.Require(nowMs, _watermarkMs);
+            _watermarkMs = nowMs;
+            if (!_isFrozen)
+            {
+                return;
+            }
+
+            long delta = nowMs - _frozenAtMs;
+            if (delta > 0)
+            {
+                for (int i = 0; i < _readyAt.Length; i++)
+                {
+                    if (_readyAt[i] > _frozenAtMs)
+                    {
+                        _readyAt[i] += delta;
+                    }
+                }
+            }
+
+            _isFrozen = false;
         }
 
         /// <summary>Starts the slot's cooldown at <paramref name="nowMs"/>.</summary>
         /// <remarks>
-        /// Pre: IsReady(slot, nowMs); cooldownMs >= 0. Post: ReadyAtMs(slot) == nowMs + cooldownMs.
+        /// Pre: !IsFrozen; IsReady(slot, nowMs); cooldownMs >= 0. Post: ReadyAtMs(slot) == nowMs + cooldownMs.
         /// Side effects: records the watermark.
         /// </remarks>
         public void Start(int slot, long nowMs, int cooldownMs)
         {
+            Contract.Requires(!_isFrozen, "cannot start cooldown while frozen");
             Contract.Requires(IsReady(slot, nowMs), "slot is still cooling down");
             Contract.Requires(cooldownMs >= 0, "cooldownMs must be nonnegative");
             _watermarkMs = nowMs;
@@ -202,27 +339,30 @@ namespace Cosmimera.Combat
         /// <summary>Gives back a cooldown started by a cast that never resolved (combat.md#前搖: interrupted windup).</summary>
         /// <remarks>
         /// Pre: 0 &lt;= slot &lt; SlotCount; nowMs in CombatTime and >= watermark.
-        /// Post: IsReady(slot, nowMs); a slot already ready is unchanged. Side effects: records the watermark.
+        /// Post: slot becomes ready even if frozen; a slot already ready is unchanged. Side effects: records the watermark.
         /// </remarks>
         public void Refund(int slot, long nowMs)
         {
             RequireSlot(slot);
             CombatTime.Require(nowMs, _watermarkMs);
             _watermarkMs = nowMs;
-            if (_readyAt[slot] > nowMs)
+            long effectiveNow = _isFrozen ? _frozenAtMs : nowMs;
+            if (_readyAt[slot] > effectiveNow)
             {
-                _readyAt[slot] = nowMs;
+                _readyAt[slot] = effectiveNow;
             }
         }
 
-        /// <summary>Makes every slot ready (start of a new combat).</summary>
+        /// <summary>Makes every slot ready (start of a new combat) and clears any freeze.</summary>
         /// <remarks>
-        /// Pre: nowMs in CombatTime and >= watermark. Post: every ReadyAtMs == 0. Side effects: records the watermark.
+        /// Pre: nowMs in CombatTime and >= watermark. Post: every ReadyAtMs == 0; !IsFrozen. Side effects: records the watermark.
         /// </remarks>
         public void Reset(long nowMs)
         {
             CombatTime.Require(nowMs, _watermarkMs);
             _watermarkMs = nowMs;
+            _isFrozen = false;
+            _frozenAtMs = 0;
             for (int i = 0; i < _readyAt.Length; i++)
             {
                 _readyAt[i] = 0;
@@ -258,8 +398,13 @@ namespace Cosmimera.Combat
     {
         internal CastContext(in CastMove move, int masteryPercent, long rangePercentSum, int cooldownMs, long castAtMs,
             int powerDeltaPercent = 0, int weaponPowerPermille = 1000, int accuracyDelta = 0, int critRatePermille = 0,
-            int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne)
+            int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne,
+            int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTrait weaponTrait = WeaponTrait.None,
+            int ailmentBuildupPermille = 1000, int buffBonusPercent = 0)
         {
+            WeaponTrait = weaponTrait;
+            AilmentBuildupOffsetPermille = ailmentBuildupPermille - 1000;
+            BuffBonusPercent = buffBonusPercent;
             Attack = attack;
             // Offset keeps default(CastContext) at the neutral 1.0 scale.
             AttackerLevelPpmOffset = attackerLevelPpm - LevelCurve.PpmOne;
@@ -268,6 +413,8 @@ namespace Cosmimera.Combat
             CritDamageOffsetPercent = critDamagePercent - 100;
             // Stored as an offset so default(CastContext) stays a neutral ×1.
             WeaponPowerOffsetPermille = weaponPowerPermille - 1000;
+            DamageScaleOffsetPermille = damageScalePermille - 1000;
+            IsGuardAttack = isGuardAttack;
             Move = move;
             MasteryPercent = masteryPercent;
             RangePercentSum = rangePercentSum;
@@ -303,6 +450,58 @@ namespace Cosmimera.Combat
         private int WeaponPowerOffsetPermille { get; }
 
         private int AttackerLevelPpmOffset { get; }
+
+        // Offset keeps default(CastContext) at the neutral 1000 (100%) damage multiplier.
+        private int DamageScaleOffsetPermille { get; }
+
+        /// <summary>Final cast damage multiplier in permille (1000 = normal, 500 = half-damage guard-attack).</summary>
+        /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
+        public int DamageScalePermille => 1000 + DamageScaleOffsetPermille;
+
+        /// <summary>True when this cast was fired simultaneously while blocking with sword and shield.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool IsGuardAttack { get; }
+
+        /// <summary>Trait of the weapon hand used for this cast; None when unarmed or the hand did not match the move.</summary>
+        /// <remarks>Pre: none. Post: defined (None on default(CastContext)). Side effects: none.</remarks>
+        public WeaponTrait WeaponTrait { get; }
+
+        // Offset keeps default(CastContext) at the neutral 1000 (x1) buildup.
+        private int AilmentBuildupOffsetPermille { get; }
+
+        /// <summary>Scale on the ailment buildup this cast applies, permille (blowgun, Q-A42).</summary>
+        /// <remarks>Pre: none. Post: >= 1000. Side effects: none.</remarks>
+        public int AilmentBuildupPermille => 1000 + AilmentBuildupOffsetPermille;
+
+        /// <summary>Extra magnitude of the timed effects this cast gives the caster or allies, percent (war banner, Q-A42).</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int BuffBonusPercent { get; }
+
+        // REQ: crafting.md#武器數值模型 (Q-A42) — the banner strengthens a buff, keeping its sign and type; magnitude rounds
+        // away from zero and stays inside the effect delta range.
+        internal static EffectSpec BoostBuff(in EffectSpec effect, int bonusPercent)
+        {
+            if (bonusPercent <= 0 || effect.Delta == 0 || effect.IsInstant || effect.Type == EffectType.ApplyAilment)
+            {
+                return effect;
+            }
+
+            int magnitude = System.Math.Min(100, (System.Math.Abs(effect.Delta) * (100 + bonusPercent) + 99) / 100);
+            int delta = effect.Delta < 0 ? -magnitude : magnitude;
+            return new EffectSpec(effect.Type, effect.AnyElement, effect.Element, delta, 0, effect.MaxStacks, effect.AnyAilment,
+                effect.Ailment, 0);
+        }
+
+        internal static int ScaleDamage(int raw, int scalePermille)
+        {
+            if (raw <= 0 || scalePermille == 1000)
+            {
+                return raw;
+            }
+
+            long scaled = ((long)raw * scalePermille + 500) / 1000;
+            return (int)(scaled <= 0 ? 1 : scaled);
+        }
 
         /// <summary>Caster's <see cref="LevelCurve"/> damage scale frozen at cast time, ppm.</summary>
         /// <remarks>Pre: none. Post: 1..LevelCurve.PpmOne (PpmOne on default). Side effects: none.</remarks>
@@ -444,6 +643,8 @@ namespace Cosmimera.Combat
         private readonly int[] _resist = new int[ElementCount];
         private readonly ModifierTotals _totals = new ModifierTotals();
         private int _hpMultiplier = 1;
+        private int _gearHpPoints;
+        private int _gearHpPercent;
         private int _level = 100;
         private int _preOverloadMaxHp;
         private CreatureStats _preOverloadCore;
@@ -537,11 +738,23 @@ namespace Cosmimera.Combat
         ///       mastery/resist unchanged.
         /// Side effects: mutates this combatant.
         /// </remarks>
+        private int DeriveMaxHp(int hpPoints)
+        {
+            long baseHp = (long)_stats.MaxHpFromPoints(hpPoints + _gearHpPoints) * _hpMultiplier;
+            long scaled = baseHp * (100L + _gearHpPercent) / 100L;
+            if (scaled < 1)
+            {
+                return 1;
+            }
+
+            return scaled > int.MaxValue ? int.MaxValue : (int)scaled;
+        }
+
         internal void Rescale(in CreatureStats core)
         {
             Contract.Requires(!IsFainted, "a fainted combatant cannot level up");
             RequireCore(core);
-            int maxHp = (int)System.Math.Min(int.MaxValue, (long)_stats.MaxHpFromPoints(core.Hp) * _hpMultiplier);
+            int maxHp = DeriveMaxHp(core.Hp);
             Contract.Requires(maxHp >= MaxHp, "a level-up never lowers MaxHp");
             Hp += maxHp - MaxHp;
             MaxHp = maxHp;
@@ -565,6 +778,20 @@ namespace Cosmimera.Combat
             Hp = MaxHp;
         }
 
+        /// <summary>Lowers starting HP of an injured wild unit (planet-world.md#自然生物); MaxHp is unchanged.</summary>
+        /// <remarks>
+        /// Pre: called right after construction/MultiplyMaxHp, before any damage (Hp == MaxHp); 1 &lt;= hpPermille &lt;= 1000.
+        /// Post: Hp == max(1, MaxHp × hpPermille / 1000) (floor); MaxHp unchanged.
+        /// Side effects: mutates Hp. No Book notification: nothing has observed this combatant's HP yet.
+        /// </remarks>
+        internal void StartInjured(int hpPermille)
+        {
+            Contract.Requires(hpPermille >= 1 && hpPermille <= 1000, "hpPermille must be 1..1000");
+            Contract.Requires(Hp == MaxHp, "set starting HP before any damage");
+            long hp = (long)MaxHp * hpPermille / 1000;
+            Hp = hp < 1 ? 1 : (int)hp;
+        }
+
         /// <summary>Current HP.</summary>
         /// <remarks>Pre: none. Post: 0..MaxHp. Side effects: none.</remarks>
         public int Hp { get; private set; }
@@ -586,6 +813,23 @@ namespace Cosmimera.Combat
             Book.Collect(nowMs, Hp, MaxHp, _totals);
             Ailments.CollectModifiers(_totals, nowMs);
             return EffectMath.EffectiveResist(_resist[(int)element], _totals.ResistDelta(element));
+        }
+
+        /// <summary>Effective mastery (base or active stance plus active effects) for <paramref name="element"/> at <paramref name="nowMs"/>.</summary>
+        /// <remarks>
+        /// Pre: element is one of the 10 elements; nowMs &gt;= 0.
+        /// Post: 0..MaxMasteryPercent.
+        /// Side effects: refreshes internal modifier scratch only.
+        /// </remarks>
+        public int EffectiveMasteryPercent(Element element, long nowMs)
+        {
+            Contract.Requires((int)element >= 0 && (int)element < ElementCount, "element out of range");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            Book.Collect(nowMs, Hp, MaxHp, _totals);
+            Ailments.CollectModifiers(_totals, nowMs);
+            int m = EffectMath.EffectiveMastery(_mastery[(int)element], _totals.MasteryDelta(element));
+            if (_elementFloor100[(int)element] && m < 100) m = 100;
+            return m;
         }
 
         /// <summary>Whether this combatant is currently in temporary combat overload (Q-C12).</summary>
@@ -648,7 +892,7 @@ namespace Cosmimera.Combat
                 _resist[i] = resistByElement[i];
             }
 
-            int newMaxHp = (int)System.Math.Min(int.MaxValue, (long)_stats.MaxHpFromPoints(core.Hp) * _hpMultiplier);
+            int newMaxHp = DeriveMaxHp(core.Hp);
             int delta = newMaxHp - MaxHp;
             MaxHp = newMaxHp;
             if (delta > 0)
@@ -713,6 +957,18 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public EffectBook Book { get; }
 
+        /// <summary>Whether the equipped weapon loadout allows attacking while blocking (sword + shield).</summary>
+        /// <remarks>Pre: none. Post: true iff equipped loadout has shield and single Sword1H weapon. Side effects: none.</remarks>
+        internal bool CanAttackWhileBlocking => _weapons.CanAttackWhileBlocking;
+
+        /// <summary>Primary animation weapon group for the equipped loadout (UnarmedFist when unarmed or shield-only).</summary>
+        /// <remarks>Pre: none. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        internal WeaponAnimGroup ActiveWeaponAnimGroup => _weapons.PrimaryAnimGroup;
+
+        /// <summary>Animation group for the next accepted cast (alternates hands when dual-wielding).</summary>
+        /// <remarks>Pre: none. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        internal WeaponAnimGroup NextCastAnimGroup => _weapons.AnimGroupForCast(_acceptedCasts);
+
         /// <summary>This combatant's move cooldowns.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public MoveCooldowns Cooldowns { get; }
@@ -743,9 +999,25 @@ namespace Cosmimera.Combat
         /// </remarks>
         public CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather, out CastContext context)
         {
+            return BeginCast(slot, move, nowMs, weather, Cooldowns, out context);
+        }
+
+        /// <summary>Starts casting <paramref name="move"/> in <paramref name="slot"/> using <paramref name="cooldownsOverride"/>.</summary>
+        /// <remarks>
+        /// Pre: cooldownsOverride non-null; damageScalePermille 1..1000; remaining preconditions match <see cref="BeginCast(int, in CastMove, long, in WeatherProfile, out CastContext)"/>.
+        /// Post: starts cooldown on cooldownsOverride instead of this.Cooldowns and freezes damageScalePermille/isGuardAttack into context;
+        ///       with weaponTraits, the matching hand's trait and its blowgun / banner numbers are frozen into context too.
+        /// Side effects: mutates Book, Hp (trait heal) and cooldownsOverride.
+        /// </remarks>
+        internal CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather,
+            MoveCooldowns cooldownsOverride, out CastContext context,
+            int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTraitTuning weaponTraits = null)
+        {
             Contract.Requires(move.Id != null, "move must come from the CastMove constructor");
+            Contract.Requires(cooldownsOverride != null, "cooldownsOverride must not be null");
+            Contract.Requires(damageScalePermille >= 1 && damageScalePermille <= 1000, "damageScalePermille must be 1..1000");
             // Both checks run before any early return so a refused cast still enforces Pre (ARGON cast review K1).
-            bool ready = Cooldowns.IsReady(slot, nowMs);
+            bool ready = cooldownsOverride.IsReady(slot, nowMs);
             Book.RequireTime(nowMs);
             context = default;
             if (IsFainted)
@@ -761,6 +1033,19 @@ namespace Cosmimera.Combat
             Book.NotifyMoveUsed(move.Element, nowMs, out int healPercent);
             HealPercent(healPercent, nowMs);
 
+            if (move.SelfCostHpPercent > 0 && Hp > 1)
+            {
+                int cost = EffectMath.HealAmount(MaxHp, move.SelfCostHpPercent);
+                int dealt = System.Math.Min(Hp - 1, cost);
+                if (dealt > 0)
+                {
+                    int beforeCost = Hp;
+                    Hp -= dealt;
+                    Book.NotifyHpChanged(beforeCost, Hp, MaxHp, nowMs, out int costCrossHeal);
+                    HealPercent(costCrossHeal, nowMs);
+                }
+            }
+
             Book.Collect(nowMs, Hp, MaxHp, _totals);
             Ailments.CollectModifiers(_totals, nowMs);
             long masteryDelta = _totals.MasteryDelta(move.Element);
@@ -770,6 +1055,7 @@ namespace Cosmimera.Combat
             int weaponCritRate = 0;
             int weaponCritDmg = 0;
             int weaponCdPct = 0;
+            WeaponTrait trait = WeaponTrait.None;
             if (_weapons.HandCount > 0)
             {
                 // REQ: crafting.md#武器數值模型 — dual wield alternates hands per accepted cast; a mismatched hand
@@ -789,6 +1075,7 @@ namespace Cosmimera.Combat
                     weaponCritRate = hand.Affixes.CritRateDelta;
                     weaponCritDmg = hand.Affixes.CritDamageDelta;
                     weaponCdPct = hand.Affixes.CdPercentDelta;
+                    trait = weaponTraits != null ? hand.Trait : WeaponTrait.None;
                 }
             }
 
@@ -807,7 +1094,7 @@ namespace Cosmimera.Combat
                 cd = sped < floor ? floor : sped > int.MaxValue ? int.MaxValue : (int)sped;
             }
 
-            Cooldowns.Start(slot, nowMs, cd);
+            cooldownsOverride.Start(slot, nowMs, cd);
             int critRatePermille = (int)ClampLong(_rules.CritBaseRatePermille + (_totals.CritRateDelta + weaponCritRate) * 10,
                 0, DerivedStats.Permille);
             int critDamagePercent = (int)ClampLong(_rules.CritBaseDamagePercent + _totals.CritDamageDelta + weaponCritDmg,
@@ -827,7 +1114,44 @@ namespace Cosmimera.Combat
             context = new CastContext(move, mastery, _totals.RangePercent, cd, nowMs,
                 weather.PowerDeltaPercent(move.Element), weaponPower,
                 ClampInt(accDelta, -1000, 1000),
-                critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level));
+                critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level),
+                damageScalePermille, isGuardAttack, trait,
+                trait == WeaponTrait.AilmentBoost ? 1000 + weaponTraits.AilmentBuildupBonusPercent * 10 : 1000,
+                trait == WeaponTrait.BuffBoost ? weaponTraits.BuffBonusPercent : 0);
+
+            if (move.SelfEffects != null && move.SelfEffects.Count > 0)
+            {
+                int selfHeal = 0;
+                for (int i = 0; i < move.SelfEffects.Count; i++)
+                {
+                    EffectSpec se = move.SelfEffects[i];
+                    if (se.Type == EffectType.HealPercentMaxHp)
+                    {
+                        selfHeal += se.Percent;
+                    }
+                    else if (se.Type == EffectType.ApplyAilment)
+                    {
+                        Element aElem = AilmentTuning.ElementOf(se.Ailment);
+                        int elemResist = EffectMath.EffectiveResist(_resist[(int)aElem], _totals.ResistDelta(aElem));
+                        int ailmentResistDelta = (int)ClampLong(_totals.AilmentResistDelta(se.Ailment), -100, 100);
+                        Ailments.ApplyBuildup(
+                            se.Ailment, se.Buildup, elemResist, ailmentResistDelta,
+                            false, false, 1000, 1000,
+                            mastery, attack, LevelCurve.Ppm(Level), MaxHp, nowMs);
+                    }
+                    else
+                    {
+                        Book.Apply(move.Id, i + 1, CastContext.BoostBuff(se, context.BuffBonusPercent), move.SelfEffectDurationMs,
+                            nowMs);
+                    }
+                }
+
+                if (selfHeal > 0)
+                {
+                    HealPercent(selfHeal, nowMs);
+                }
+            }
+
             return CastResult.Accepted;
         }
 
@@ -843,6 +1167,83 @@ namespace Cosmimera.Combat
             Contract.Requires(Book.WatermarkMs == 0, "element floors must be assigned before simulation time advances");
             Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
             _elementFloor100[(int)element] = enabled;
+        }
+
+        internal void SetGearHpBonus(int flatPoints, int percent)
+        {
+            Contract.Requires(flatPoints >= 0 && percent >= 0, "gear HP bonuses must be >= 0");
+            Contract.Requires(!IsOverloaded, "cannot change gear HP bonus while overloaded");
+            if (_gearHpPoints == flatPoints && _gearHpPercent == percent)
+            {
+                return;
+            }
+
+            _gearHpPoints = flatPoints;
+            _gearHpPercent = percent;
+            int newMaxHp = DeriveMaxHp(_core.Hp);
+            int delta = newMaxHp - MaxHp;
+            MaxHp = newMaxHp;
+            if (Hp > 0)
+            {
+                long nextHp = (long)Hp + delta;
+                if (nextHp < 1)
+                {
+                    nextHp = 1;
+                }
+                else if (nextHp > MaxHp)
+                {
+                    nextHp = MaxHp;
+                }
+
+                Hp = (int)nextHp;
+            }
+        }
+
+        internal void SetAggregatedMaxHp(int newMaxHp)
+        {
+            Contract.Requires(newMaxHp >= 1, "newMaxHp must be >= 1");
+            if (newMaxHp == MaxHp)
+            {
+                return;
+            }
+
+            Hp = MasterStanceController.ScaleHpProportionally(Hp, MaxHp, newMaxHp);
+            MaxHp = newMaxHp;
+        }
+
+        internal void SyncHpExternal(int newHp, int newMaxHp)
+        {
+            Contract.Requires(newMaxHp >= 1, "newMaxHp must be >= 1");
+            Contract.Requires(newHp >= 0 && newHp <= newMaxHp, "newHp must be in 0..newMaxHp");
+            MaxHp = newMaxHp;
+            Hp = newHp;
+        }
+
+        internal void SetActiveStanceStats(int level, in CreatureStats core, IReadOnlyList<int> masteryByElement,
+            IReadOnlyList<int> resistByElement)
+        {
+            Contract.Requires(level >= 1 && level <= 100, "level must be 1..100");
+            RequireCore(core);
+            Contract.Requires(masteryByElement != null && masteryByElement.Count == ElementCount,
+                "masteryByElement needs one entry per Element");
+            Contract.Requires(resistByElement != null && resistByElement.Count == ElementCount,
+                "resistByElement needs one entry per Element");
+            _level = level;
+            _core = new CreatureStats(core.Hp, core.Speed, core.YangAtk, core.YinAtk, core.YangDef, core.YinDef);
+            for (int i = 0; i < ElementCount; i++)
+            {
+                _mastery[i] = masteryByElement[i];
+                _resist[i] = resistByElement[i];
+            }
+        }
+
+        internal int GetBaseMastery(Element e) => _mastery[(int)e];
+        internal int GetBaseResist(Element e) => _resist[(int)e];
+
+        internal void SetWeaponsRuntime(in WeaponLoadout loadout)
+        {
+            _weapons = loadout;
+            _acceptedCasts = 0;
         }
 
         /// <summary>Replaces the departure weapon loadout; default(WeaponLoadout) is unarmed.</summary>
@@ -902,6 +1303,10 @@ namespace Cosmimera.Combat
         /// <summary>Whether a shield is held (block uses block.shield_permille).</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool HasShield => _weapons.HasShield;
+
+        /// <summary>Block mechanic of the held shield (combat.md#格擋).</summary>
+        /// <remarks>Pre: none. Post: None unless HasShield. Side effects: none.</remarks>
+        public ShieldTrait ShieldTrait => _weapons.ShieldTrait;
 
         /// <summary>Move speed (mm/s) at <paramref name="nowMs"/> after AGI and the active move_speed_mod_percent.</summary>
         /// <remarks>
@@ -1004,6 +1409,7 @@ namespace Cosmimera.Combat
                 int resist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
                 int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
                     cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+                raw = CastContext.ScaleDamage(raw, cast.DamageScalePermille);
                 int effCritRate = cast.CritRatePermille;
                 int effCritDamage = cast.CritDamagePercent;
                 if (Ailments.IsActive(Ailment.Dazzle, nowMs))
@@ -1045,12 +1451,14 @@ namespace Cosmimera.Combat
             bool applied = false;
             int moveHeal = 0;
             AilmentActionResult ailmentResult = default;
-            if (move.HasEffect && move.Effect.Type == EffectType.HealPercentMaxHp)
+            bool rollEffect = move.HasEffect && HitResolver.RollEffectChance(
+                move.EffectChancePercent > 0 ? move.EffectChancePercent : 100, ref rng);
+            if (rollEffect && move.Effect.Type == EffectType.HealPercentMaxHp)
             {
                 // combat.md#主動技效果: the target is whoever the shape hits, so a heal on an enemy shape heals that enemy.
                 moveHeal = move.Effect.Percent;
             }
-            else if (move.HasEffect && move.Effect.Type == EffectType.ApplyAilment)
+            else if (rollEffect && move.Effect.Type == EffectType.ApplyAilment)
             {
                 Ailment ailment = move.Effect.Ailment;
                 Element aElem = AilmentTuning.ElementOf(ailment);
@@ -1058,11 +1466,11 @@ namespace Cosmimera.Combat
                 int ailmentResistDelta = (int)ClampLong(_totals.AilmentResistDelta(ailment), -100, 100);
                 ailmentResult = Ailments.ApplyBuildup(
                     ailment, move.Effect.Buildup, elemResist, ailmentResistDelta,
-                    blockPermille > 0, false, 1000, 1000,
+                    blockPermille > 0, false, cast.AilmentBuildupPermille, 1000,
                     cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
                 applied = ailmentResult.Triggered;
             }
-            else if (move.HasEffect)
+            else if (rollEffect)
             {
                 Book.Apply(move.Id, 0, move.Effect, move.EffectDurationMs, nowMs);
                 applied = true;
@@ -1151,7 +1559,7 @@ namespace Cosmimera.Combat
             }
             else if (move.HasEffect)
             {
-                Book.Apply(move.Id, 0, move.Effect, move.EffectDurationMs, nowMs);
+                Book.Apply(move.Id, 0, CastContext.BoostBuff(move.Effect, cast.BuffBonusPercent), move.EffectDurationMs, nowMs);
                 applied = true;
             }
 
@@ -1186,6 +1594,7 @@ namespace Cosmimera.Combat
             // combat.md#傷害公式: the reflected move turns back on its caster, so its own defence applies (like its resist).
             int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
                 cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+            raw = CastContext.ScaleDamage(raw, cast.DamageScalePermille);
             long scaled = ((long)raw * percent + 50) / 100;
             int amount = (int)System.Math.Min(int.MaxValue, raw > 0 && scaled == 0 ? 1 : scaled);
             int hpBefore = Hp;

@@ -55,7 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// REQ: docs/design/gear-looks.md#美術路線分段 (step 2). Vertex-coloured, faceted, for the ToonScenery shader.
     /// Every part slot of <see cref="GearLooks.SlotCount"/> picks one of <see cref="GearLooks.VariantsPerSlot"/> shapes, and
     /// motif slots engrave the region's signature motif (gear-looks.md#地區與時代的器物語彙), so two seeds of one kind
-    /// differ in silhouette, not only in tint. Split by item family: GearMeshes.Arms.cs, GearMeshes.Wear.cs, and the
+    /// differ in silhouette, not only in tint. Split by item family: GearMeshes.Arms.cs (and GearMeshes.ArmsAdded.cs), GearMeshes.Wear.cs (and GearMeshes.ShieldsAdded.cs), and the
     /// shared parts in GearMeshes.Parts.cs.
     /// Pre: main thread (creates Meshes). Post: same spec → identical mesh. Side effects: allocates Meshes.
     /// </remarks>
@@ -82,6 +82,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 GearKind.Dagger => 0.38f,
                 GearKind.Sword => 0.95f,
+                GearKind.FistKatar => 0.34f,
                 GearKind.Axe => 0.72f,
                 GearKind.Mace => 0.7f,
                 GearKind.Twinblade => 1.8f,
@@ -96,10 +97,23 @@ namespace Cosmimera.Bootstrap.Demo
                 GearKind.Longbow => 1.65f,
                 GearKind.MagicStaff => 1.75f,
                 GearKind.HeavyCrossbow => 1.1f,
+                GearKind.Flail => 0.78f,
+                GearKind.Sickle => 0.55f,
+                GearKind.Scythe => 1.9f,
+                GearKind.Boomerang => 0.45f,
+                GearKind.Sling => 0.85f,
+                GearKind.Blowgun => 0.95f,
+                GearKind.HarpoonGun => 1.15f,
+                GearKind.WarBanner => 2.2f,
                 GearKind.Shield => 0.75f,
+                GearKind.SpikedShield => 0.75f,
+                GearKind.MirrorShield => 0.75f,
+                GearKind.Pavise => 1.2f,
+                GearKind.Grimoire => 0.32f,
                 GearKind.Upper => 0.7f,
                 GearKind.Lower => 0.95f,
                 GearKind.Headwear => 0.3f,
+                GearKind.Gloves => 0.22f,
                 _ => 0.14f,
             };
         }
@@ -175,6 +189,9 @@ namespace Cosmimera.Bootstrap.Demo
                 case GearKind.Greatsword:
                     BuildSword(g);
                     break;
+                case GearKind.FistKatar:
+                    BuildFistKatar(g);
+                    break;
                 case GearKind.Axe:
                     BuildAxe(g);
                     break;
@@ -206,8 +223,44 @@ namespace Cosmimera.Bootstrap.Demo
                 case GearKind.MagicStaff:
                     BuildStaff(g);
                     break;
+                case GearKind.Flail:
+                    BuildFlail(g);
+                    break;
+                case GearKind.Sickle:
+                    BuildSickle(g);
+                    break;
+                case GearKind.Scythe:
+                    BuildScythe(g);
+                    break;
+                case GearKind.Boomerang:
+                    BuildBoomerang(g);
+                    break;
+                case GearKind.Sling:
+                    BuildSling(g);
+                    break;
+                case GearKind.Blowgun:
+                    BuildBlowgun(g);
+                    break;
+                case GearKind.HarpoonGun:
+                    BuildHarpoonGun(g);
+                    break;
+                case GearKind.WarBanner:
+                    BuildWarBanner(g);
+                    break;
                 case GearKind.Shield:
                     BuildShield(g);
+                    break;
+                case GearKind.SpikedShield:
+                    BuildSpikedShield(g);
+                    break;
+                case GearKind.MirrorShield:
+                    BuildMirrorShield(g);
+                    break;
+                case GearKind.Pavise:
+                    BuildPavise(g);
+                    break;
+                case GearKind.Grimoire:
+                    BuildGrimoire(g);
                     break;
                 case GearKind.Upper:
                     BuildUpper(g);
@@ -217,6 +270,9 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case GearKind.Headwear:
                     BuildHeadwear(g);
+                    break;
+                case GearKind.Gloves:
+                    BuildGloves(g);
                     break;
                 default:
                     BuildCharm(g);
@@ -381,7 +437,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         // REQ: gear-looks.md#地區與時代的器物語彙 — each tradition's swatch book; colourway 0 is the table's headline palette.
         // Every Ice main stays far brighter than every Lava main so the regions never swap identities across colourways.
-        private static (Color main, Color second, Color accent) RegionColours(ArchRegion region, int colourway)
+        internal static (Color main, Color second, Color accent) RegionColours(ArchRegion region, int colourway)
         {
             int k = ((colourway % ColourwaysPerRegion) + ColourwaysPerRegion) % ColourwaysPerRegion;
             switch (region)
@@ -421,6 +477,35 @@ namespace Cosmimera.Bootstrap.Demo
                         1 => (new Color(0.76f, 0.46f, 0.32f), new Color(0.7f, 0.6f, 0.44f), new Color(0.3f, 0.72f, 0.7f)),     // terracotta, tan, turquoise
                         _ => (new Color(0.88f, 0.82f, 0.7f), new Color(0.42f, 0.26f, 0.36f), new Color(0.92f, 0.56f, 0.68f)),  // bone, plum, rose quartz
                     };
+                // REQ: gear-looks.md#地區與時代的器物語彙 (Q-A30) — the newer planets' own swatches.
+                case ArchRegion.Ocean:
+                    return k switch
+                    {
+                        0 => (new Color(0.18f, 0.25f, 0.48f), new Color(0.54f, 0.35f, 0.2f), new Color(0.88f, 0.66f, 0.18f)),  // indigo, teak, turmeric
+                        1 => (new Color(0.43f, 0.23f, 0.15f), new Color(0.9f, 0.84f, 0.69f), new Color(0.18f, 0.42f, 0.42f)),  // batik brown, cream, teal
+                        _ => (new Color(0.23f, 0.35f, 0.23f), new Color(0.85f, 0.75f, 0.56f), new Color(0.78f, 0.31f, 0.18f)), // palm, rattan, chilli
+                    };
+                case ArchRegion.Gale:
+                    return k switch
+                    {
+                        0 => (new Color(0.69f, 0.38f, 0.18f), new Color(0.16f, 0.2f, 0.38f), new Color(0.91f, 0.72f, 0.19f)),  // ochre, indigo, gold
+                        1 => (new Color(0.54f, 0.23f, 0.13f), new Color(0.9f, 0.82f, 0.66f), new Color(0.18f, 0.48f, 0.29f)),  // red earth, clay, green
+                        _ => (new Color(0.16f, 0.16f, 0.19f), new Color(0.85f, 0.63f, 0.31f), new Color(0.75f, 0.19f, 0.16f)), // ebony, straw, red
+                    };
+                case ArchRegion.Radiant:
+                    return k switch
+                    {
+                        0 => (new Color(0.91f, 0.54f, 0.16f), new Color(0.94f, 0.92f, 0.86f), new Color(0.85f, 0.66f, 0.22f)), // saffron, marble, gold
+                        1 => (new Color(0.69f, 0.16f, 0.35f), new Color(0.91f, 0.78f, 0.54f), new Color(0.18f, 0.54f, 0.42f)), // magenta, sandalwood, peacock
+                        _ => (new Color(0.16f, 0.29f, 0.54f), new Color(0.82f, 0.7f, 0.5f), new Color(0.85f, 0.66f, 0.22f)),   // lapis, sand, gold
+                    };
+                case ArchRegion.Metropolis:
+                    return k switch
+                    {
+                        0 => (new Color(0.23f, 0.24f, 0.27f), new Color(0.55f, 0.58f, 0.62f), new Color(0.18f, 0.78f, 0.85f)), // charcoal, steel, neon cyan
+                        1 => (new Color(0.9f, 0.91f, 0.92f), new Color(0.12f, 0.13f, 0.15f), new Color(0.91f, 0.29f, 0.54f)),  // white, graphite, pink
+                        _ => (new Color(0.35f, 0.39f, 0.44f), new Color(0.7f, 0.7f, 0.68f), new Color(0.91f, 0.78f, 0.18f)),   // gunmetal, concrete, yellow
+                    };
                 default:
                     return k switch
                     {
@@ -455,13 +540,13 @@ namespace Cosmimera.Bootstrap.Demo
             _ => new Color(0.4f, 0.43f, 0.38f),                  // lichened cord
         };
 
-        private static Color Shift(Color c, float hue, float value)
+        internal static Color Shift(Color c, float hue, float value)
         {
             Color.RGBToHSV(c, out float h, out float s, out float v);
             return Color.HSVToRGB(Mathf.Repeat(h + hue, 1f), s, Mathf.Clamp01(v + value));
         }
 
-        private static Color Age(Color c, float age)
+        internal static Color Age(Color c, float age)
         {
             Color aged = Color.Lerp(c, Grime, age * 0.35f) * (1f - age * 0.2f);
             aged.a = 1f;

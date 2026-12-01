@@ -126,9 +126,9 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(TrainerPlanner.FunctionRadiusMm(TrainerFunction.Champion), Is.EqualTo(28000));
 
             Assert.That(TrainerPlanner.TargetCountForRadius(320f), Is.EqualTo(3));
-            Assert.That(TrainerPlanner.TargetCountForRadius(640f), Is.EqualTo(6));
-            Assert.That(TrainerPlanner.TargetCountForRadius(960f), Is.EqualTo(10));
-            Assert.That(TrainerPlanner.TargetCountForRadius(1280f), Is.EqualTo(14));
+            Assert.That(TrainerPlanner.TargetCountForRadius(640f), Is.EqualTo(4));
+            Assert.That(TrainerPlanner.TargetCountForRadius(960f), Is.EqualTo(5));
+            Assert.That(TrainerPlanner.TargetCountForRadius(1280f), Is.EqualTo(6));
         }
 
         [Test]
@@ -140,7 +140,7 @@ namespace Cosmimera.WorldGen.Tests
                 var clearance = new LayoutClearance(planet, layout, 0f);
                 RunTrainers trainers = TrainerPlanner.Generate(planet, plan, layout, _pool, MultiHabitat, null, 12, 24,
                     seed % 2 == 0 ? "steampunk" : "east_asia");
-                Assert.That(trainers.Trainers.Count, Is.EqualTo(6));
+                Assert.That(trainers.Trainers.Count, Is.EqualTo(4));
 
                 for (int i = 0; i < trainers.Trainers.Count; i++)
                 {
@@ -401,6 +401,7 @@ namespace Cosmimera.WorldGen.Tests
                 new WanderDistribution(300, 40, 50, 50, 900),
                 new WanderDistribution(5000, 1000, 1500, 500, 60000),
                 new WanderDistribution(5000, 1200, 2000, 250, 60000));
+            wideNiche.SetDiels(new List<DielWeight> { new DielWeight(DielActivity.Cathemeral, 1) });
 
             var ecoPool = new List<CreatureDef>(_pool.Count);
             for (int i = 0; i < _pool.Count; i++)

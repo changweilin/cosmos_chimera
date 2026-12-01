@@ -16,21 +16,25 @@ namespace Cosmimera.Crafting
         public const string MainHand = "main_hand";
         /// <summary>Off hand: one-handed weapon (dual wield) or shield; empty while a two-handed weapon is held.</summary>
         public const string OffHand = "off_hand";
+        /// <summary>Head armor (helmet).</summary>
+        public const string Head = "head";
         /// <summary>Upper-body armor.</summary>
         public const string Upper = "upper";
+        /// <summary>Hand armor (gloves).</summary>
+        public const string Hands = "hands";
         /// <summary>Lower-body armor.</summary>
         public const string Lower = "lower";
         /// <summary>Accessory.</summary>
         public const string Accessory = "accessory";
 
         /// <summary>All slots in display order.</summary>
-        /// <remarks>Pre: none. Post: five distinct ids. Side effects: none.</remarks>
-        public static IReadOnlyList<string> All { get; } = Array.AsReadOnly(new[] { MainHand, OffHand, Upper, Lower, Accessory });
+        /// <remarks>Pre: none. Post: seven distinct ids. Side effects: none.</remarks>
+        public static IReadOnlyList<string> All { get; } = Array.AsReadOnly(new[] { MainHand, OffHand, Head, Upper, Hands, Lower, Accessory });
 
         /// <summary>Whether <paramref name="slot"/> is a current slot id.</summary>
         /// <remarks>Pre: none. Post: true iff one of <see cref="All"/>. Side effects: none.</remarks>
         public static bool IsValid(string slot) =>
-            slot == MainHand || slot == OffHand || slot == Upper || slot == Lower || slot == Accessory;
+            slot == MainHand || slot == OffHand || slot == Head || slot == Upper || slot == Hands || slot == Lower || slot == Accessory;
 
         /// <summary>Maps a save-format ≤8 slot to its current slot (weapon → main hand, armor → upper).</summary>
         /// <remarks>
@@ -69,8 +73,12 @@ namespace Cosmimera.Crafting
         TwoHanded,
         /// <summary>Off hand.</summary>
         Shield,
+        /// <summary>Head armor (helmet).</summary>
+        Head,
         /// <summary>Upper-body armor.</summary>
         Upper,
+        /// <summary>Hand armor (gloves).</summary>
+        Hands,
         /// <summary>Lower-body armor.</summary>
         Lower,
         /// <summary>Accessory.</summary>
@@ -134,17 +142,19 @@ namespace Cosmimera.Crafting
             PlayerYangDefence = ReadOptional(json["player"], "yang_defense", 0, MaxPlayerDefence);
             IsWeapon = Kind == EquipmentKind.OneHanded || Kind == EquipmentKind.TwoHanded;
             if (IsWeapon != (json["weapon"] != null)) throw new InvalidDataException("Weapon data must match a weapon kind");
+            // Optional: an ordinary shield omits shield_type (crafting.md#製造擴充, Q-A41).
+            string shieldTypeId = (string)json["shield_type"];
+            if (shieldTypeId != null)
+            {
+                if (Kind != EquipmentKind.Shield) throw new InvalidDataException("Only a shield takes shield_type");
+                HasShieldType = true;
+                ShieldType = ParseShieldType(shieldTypeId);
+            }
             if (IsWeapon)
             {
-                if (Target == "player" || PlayerHpPercent != 0 || PlayerSpeedPercent != 0 || PlayerRollPercent != 0 ||
-                    PlayerYinDefence != 0 || PlayerYangDefence != 0)
-                    throw new InvalidDataException("Weapons give the player nothing");
                 JToken w = json["weapon"];
                 WeaponRange range = w["range"] == null ? WeaponRange.Melee : ParseWeaponRange((string)w["range"]);
                 WeaponPolarity polarity = w["polarity"] == null ? WeaponPolarity.Balanced : ParseWeaponPolarity((string)w["polarity"]);
-                Weapon = new WeaponProfile(ParseElement((string)w["element"]), ReadDelta(w, "element_mastery", 0, 100),
-                    ReadDelta(w, "power_permille", 1, DamageModel.MaxWeaponPermille), ReadDelta(w, "speed_permille", 100, 10000),
-                    range, polarity);
                 // Optional: drafts before the weapon-type table carry only range/polarity; looks then use the kind's generic shape.
                 string typeId = (string)w["weapon_type"];
                 if (typeId != null)
@@ -157,9 +167,17 @@ namespace Cosmimera.Crafting
                     HasWeaponType = true;
                     WeaponType = type;
                 }
+
+                WeaponAnimGroup animGroup = HasWeaponType
+                    ? CraftingExpansionRules.AnimGroupFor(WeaponType)
+                    : CraftingExpansionRules.FallbackAnimGroup(Kind, range);
+                Weapon = new WeaponProfile(ParseElement((string)w["element"]), ReadDelta(w, "element_mastery", 0, 100),
+                    ReadDelta(w, "power_permille", 1, DamageModel.MaxWeaponPermille), ReadDelta(w, "speed_permille", 100, 10000),
+                    range, polarity, default, animGroup,
+                    HasWeaponType ? CraftingExpansionRules.WeaponTraitFor(WeaponType) : WeaponTrait.None);
             }
-            if (!(json["creature_effects"] is JArray effects) || effects.Count > 32)
-                throw new InvalidDataException("Equipment requires at most 32 effects");
+            if (!(json["creature_effects"] is JArray effects) || effects.Count > EffectBook.MaxEquipmentEffects)
+                throw new InvalidDataException($"Equipment requires at most {EffectBook.MaxEquipmentEffects} effects");
             var list = new List<EffectSpec>();
             foreach (JToken effect in effects)
             {
@@ -202,7 +220,9 @@ namespace Cosmimera.Crafting
                 case "one_handed": return EquipmentKind.OneHanded;
                 case "two_handed": return EquipmentKind.TwoHanded;
                 case "shield": return EquipmentKind.Shield;
+                case "head": return EquipmentKind.Head;
                 case "upper": return EquipmentKind.Upper;
+                case "hands": return EquipmentKind.Hands;
                 case "lower": return EquipmentKind.Lower;
                 case "accessory": return EquipmentKind.Accessory;
                 default: throw new InvalidDataException("Invalid equipment kind: " + id);
@@ -242,7 +262,25 @@ namespace Cosmimera.Crafting
             "longbow" => WeaponType.Longbow,
             "magic_staff" => WeaponType.Staff,
             "heavy_crossbow_cannon" => WeaponType.HeavyCrossbowCannon,
+            "fist_katar" => WeaponType.FistKatar,
+            "flail" => WeaponType.Flail,
+            "sickle_chain" => WeaponType.SickleChain,
+            "scythe" => WeaponType.Scythe,
+            "boomerang_chakram" => WeaponType.BoomerangChakram,
+            "sling" => WeaponType.Sling,
+            "blowgun" => WeaponType.Blowgun,
+            "harpoon_gun" => WeaponType.HarpoonGun,
+            "war_banner" => WeaponType.WarBanner,
             _ => throw new InvalidDataException("Invalid weapon type: " + id),
+        };
+
+        private static ShieldType ParseShieldType(string id) => id switch
+        {
+            "spiked" => ShieldType.Spiked,
+            "mirror" => ShieldType.Mirror,
+            "pavise" => ShieldType.Pavise,
+            "grimoire" => ShieldType.Grimoire,
+            _ => throw new InvalidDataException("Invalid shield type: " + id),
         };
 
         private static WeaponPolarity ParseWeaponPolarity(string id) => id switch
@@ -285,6 +323,12 @@ namespace Cosmimera.Crafting
         /// <summary>Named weapon type; meaningless unless HasWeaponType.</summary>
         /// <remarks>Pre: none. Post: when HasWeaponType, its hands match Kind and its range matches Weapon.Range. Side effects: none.</remarks>
         public WeaponType WeaponType { get; }
+        /// <summary>Whether the data names a special shield type (crafting.md#製造擴充).</summary>
+        /// <remarks>Pre: none. Post: false unless Kind is Shield and the data carries shield_type. Side effects: none.</remarks>
+        public bool HasShieldType { get; }
+        /// <summary>Special shield type; meaningless unless HasShieldType.</summary>
+        /// <remarks>Pre: none. Post: defined when HasShieldType. Side effects: none.</remarks>
+        public ShieldType ShieldType { get; }
         /// <summary>Player maximum HP bonus in percent.</summary>
         /// <remarks>Pre: none. Post: 0..100; 0 for weapons. Side effects: none.</remarks>
         public int PlayerHpPercent { get; }
@@ -307,16 +351,16 @@ namespace Cosmimera.Crafting
         /// <remarks>Pre: none. Post: immutable non-instant effects. Side effects: none.</remarks>
         public IReadOnlyList<EffectSpec> CreatureEffects { get; }
 
-        /// <summary>Whether an owner category may wear this item.</summary>
-        /// <remarks>Pre: owner nonnegative. Post: true iff target matches player zero or creature positive. Side effects: none.</remarks>
+        /// <summary>Whether an owner category may wear this item (player-only equipment: owner == 0).</summary>
+        /// <remarks>Pre: owner nonnegative. Post: true iff owner == 0. Side effects: none.</remarks>
         public bool Allows(int owner)
         {
             Contract.Requires(owner >= 0, "owner nonnegative");
-            return Target == "both" || (owner == 0 ? Target == "player" : Target == "creature");
+            return owner == 0;
         }
 
         /// <summary>Whether <paramref name="slot"/> accepts this kind.</summary>
-        /// <remarks>Pre: none. Post: main hand ← one/two-handed; off hand ← one-handed/shield; armor and accessory ← same name. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: main hand ← one/two-handed; off hand ← one-handed/shield; head/upper/hands/lower/accessory ← same name. Side effects: none.</remarks>
         public bool Fits(string slot)
         {
             switch (Kind)
@@ -324,7 +368,9 @@ namespace Cosmimera.Crafting
                 case EquipmentKind.OneHanded: return slot == EquipmentSlots.MainHand || slot == EquipmentSlots.OffHand;
                 case EquipmentKind.TwoHanded: return slot == EquipmentSlots.MainHand;
                 case EquipmentKind.Shield: return slot == EquipmentSlots.OffHand;
+                case EquipmentKind.Head: return slot == EquipmentSlots.Head;
                 case EquipmentKind.Upper: return slot == EquipmentSlots.Upper;
+                case EquipmentKind.Hands: return slot == EquipmentSlots.Hands;
                 case EquipmentKind.Lower: return slot == EquipmentSlots.Lower;
                 default: return slot == EquipmentSlots.Accessory;
             }

@@ -164,10 +164,85 @@
     "en": "Iron blade",
     "ja": "鉄の刃"
   },
+  "craft_fist_katar": {
+    "zh-TW": "鐵拳劍",
+    "en": "Iron katar",
+    "ja": "鉄のカタール"
+  },
+  "craft_flail": {
+    "zh-TW": "鐵連枷",
+    "en": "Iron flail",
+    "ja": "鉄のフレイル"
+  },
+  "craft_sickle_chain": {
+    "zh-TW": "鐵鎖鐮",
+    "en": "Iron chain-sickle",
+    "ja": "鉄の鎖鎌"
+  },
+  "craft_scythe": {
+    "zh-TW": "鐵大鐮",
+    "en": "Iron scythe",
+    "ja": "鉄の大鎌"
+  },
+  "craft_war_banner": {
+    "zh-TW": "鐵桿戰旗",
+    "en": "Iron war banner",
+    "ja": "鉄の軍旗"
+  },
+  "craft_boomerang": {
+    "zh-TW": "木回力鏢",
+    "en": "Wooden boomerang",
+    "ja": "木のブーメラン"
+  },
+  "craft_sling": {
+    "zh-TW": "麻繩投石索",
+    "en": "Linen sling",
+    "ja": "麻の投石紐"
+  },
+  "craft_blowgun": {
+    "zh-TW": "木吹箭筒",
+    "en": "Wooden blowgun",
+    "ja": "木の吹き矢筒"
+  },
+  "craft_harpoon_gun": {
+    "zh-TW": "木魚叉槍",
+    "en": "Wooden harpoon gun",
+    "ja": "木の銛銃"
+  },
   "craft_iron_guard": {
     "zh-TW": "鐵甲",
     "en": "Iron guard",
     "ja": "鉄の鎧"
+  },
+  "craft_iron_helm": {
+    "zh-TW": "鐵盔",
+    "en": "Iron helm",
+    "ja": "鉄の兜"
+  },
+  "craft_iron_gloves": {
+    "zh-TW": "鐵手套",
+    "en": "Iron gloves",
+    "ja": "鉄の小手"
+  },
+  "craft_spiked_shield": {
+    "zh-TW": "鐵棘盾",
+    "en": "Iron spiked shield",
+    "ja": "鉄の棘盾"
+  },
+  "craft_mirror_shield": {
+    "zh-TW": "銀鏡盾",
+    "en": "Silver mirror shield",
+    "ja": "銀の鏡盾"
+  },
+  "craft_pavise": {
+    "zh-TW": "木立盾",
+    "en": "Wooden pavise",
+    "ja": "木の置き盾"
+  },
+  "craft_grimoire": {
+    "zh-TW": "魔導書",
+    "en": "Grimoire",
+    "ja": "魔導書"
   },
   "craft_gem_pendant": {
     "zh-TW": "寶石墜飾",
@@ -369,6 +444,16 @@
     "en": "Upper body",
     "ja": "上半身"
   },
+  "ui.craft.slot.head": {
+    "zh-TW": "頭盔",
+    "en": "Head",
+    "ja": "頭"
+  },
+  "ui.craft.slot.hands": {
+    "zh-TW": "手套",
+    "en": "Hands",
+    "ja": "手"
+  },
   "ui.craft.slot.lower": {
     "zh-TW": "下身",
     "en": "Lower body",
@@ -389,10 +474,20 @@
     "en": "Shield",
     "ja": "盾"
   },
+  "ui.craft.kind.Head": {
+    "zh-TW": "頭盔",
+    "en": "Helmet",
+    "ja": "兜"
+  },
   "ui.craft.kind.Upper": {
     "zh-TW": "上身防具",
     "en": "Upper-body armor",
     "ja": "上半身防具"
+  },
+  "ui.craft.kind.Hands": {
+    "zh-TW": "手套",
+    "en": "Gloves",
+    "ja": "小手"
   },
   "ui.craft.kind.Lower": {
     "zh-TW": "下身防具",

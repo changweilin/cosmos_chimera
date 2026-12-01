@@ -14,19 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: earth_boulder_roll
   element: 4
-  kind: 0
-  power: 65
-  hasEffect: 0
+  kind: 2
+  power: 58
+  hasEffect: 1
   effect:
-    type: 0
+    type: 12
     anyElement: 0
     element: 0
     delta: 0
     percent: 0
-    maxStacks: 0
+    maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
+    ailment: 4
+    buildup: 45
   effectDurationMs: 0
   fieldDurationMs: 0
   cooldownMs: 3200
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

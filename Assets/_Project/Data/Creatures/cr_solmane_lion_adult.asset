@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 2
   sizeClass: 1
   aiStyle: 2
+  bodyPlan: 1
   niches:
   - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
     weight: 4
@@ -46,8 +47,8 @@ MonoBehaviour:
     yangAtk: 134
     yinDef: 55
     yangDef: 73
-  signatureMove: {fileID: 11400000, guid: d4e431ecfc93eeb4aa29b957a5e9d1f9, type: 2}
-  trait: {fileID: 11400000, guid: 893cd60e5701882458a180ef71f1841a, type: 2}
+  signatureMove: {fileID: 11400000, guid: 90bde4d10db7ffb40b30649130b1fea8, type: 2}
+  trait: {fileID: 11400000, guid: 3cf90dcb4274d8f41bd4b8fcdd1aaced, type: 2}
   fieldUtility: 24
   conceptJson: "{\"name_zh\":\"\u706B\u9B03\u65E5\u66DC\u8056\u7345\",\"name_en\":null,\"stage_look\":\"*
     \u5916\u89C0\u63CF\u8FF0\uFF1A\u5B8C\u5168\u6210\u719F\u7684\u738B\u5EF7\u4E3B\u529B\u5B88\u8B77\u8056\u7378\uFF08Maahes

@@ -14,7 +14,7 @@ namespace Cosmimera.Bootstrap.Tests
     // REQ: docs/design/gear-looks.md — gear looks are sampled from the settlement style axes, identically on every client.
     public sealed class GearLooksTests
     {
-        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/gear-looks-v2.txt";
+        private const string SnapshotPath = "_Project/Bootstrap/Tests/Snapshots/gear-looks-v4.txt";
 
         private static ArchMix Mixed() =>
             new ArchMix(ArchRegion.Storm, ArchEra.Industrial, 0.5f, 0.6f, 0.4f).WithTertiary(ArchRegion.Twilight, ArchEra.Future, 0.3f);
@@ -153,7 +153,7 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Snapshot_matches_generator_version()
         {
-            Assert.That(GearLooks.GeneratorVersion, Is.EqualTo(2), "bump the snapshot file name with GeneratorVersion");
+            Assert.That(GearLooks.GeneratorVersion, Is.EqualTo(4), "bump the snapshot file name with GeneratorVersion");
             ArchMix mix = Mixed();
             var actual = new List<string>();
             foreach (GearKind kind in Enum.GetValues(typeof(GearKind)))
@@ -165,7 +165,7 @@ namespace Cosmimera.Bootstrap.Tests
             string path = Path.Combine(Application.dataPath, SnapshotPath);
             if (!File.Exists(path))
             {
-                string dump = Path.Combine(Application.dataPath, "../Logs/gear-looks-v2.actual.txt");
+                string dump = Path.Combine(Application.dataPath, "../Logs/gear-looks-v4.actual.txt");
                 File.WriteAllLines(dump, actual);
                 Assert.Fail($"snapshot missing; actual written to {dump}");
             }
@@ -216,6 +216,7 @@ namespace Cosmimera.Bootstrap.Tests
         [TestCase("two_handed", ", \"weapon_type\": \"spear_halberd\"", GearKind.Spear)]
         [TestCase("two_handed", ", \"range\": \"ranged\", \"weapon_type\": \"magic_staff\"", GearKind.MagicStaff)]
         [TestCase("one_handed", ", \"range\": \"ranged\", \"weapon_type\": \"thrown_shuriken\"", GearKind.ThrowingBlade)]
+        [TestCase("one_handed", ", \"weapon_type\": \"fist_katar\"", GearKind.FistKatar)]
         public void Weapons_draw_as_their_named_type(string kind, string extra, GearKind expected)
         {
             Assert.That(GearLooks.KindFor(Spec(Weapon(kind, extra))), Is.EqualTo(expected));
@@ -230,6 +231,18 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(GearLooks.KindFor(Spec(Armor(kind))), Is.EqualTo(expected));
         }
 
+        [TestCase("spiked", GearKind.SpikedShield)]
+        [TestCase("mirror", GearKind.MirrorShield)]
+        [TestCase("pavise", GearKind.Pavise)]
+        [TestCase("grimoire", GearKind.Grimoire)]
+        public void Special_shields_draw_as_their_shield_type_in_the_shield_family(string type, GearKind expected)
+        {
+            string json = Armor("shield").Replace("\"creature_effects\": [] }", "\"creature_effects\": [], \"shield_type\": \"" + type + "\" }");
+            GearKind kind = GearLooks.KindFor(Spec(json));
+            Assert.That(kind, Is.EqualTo(expected));
+            Assert.That(GearLooks.FamilyOf(kind), Is.EqualTo(GearFamily.Shield));
+        }
+
         [Test]
         public void Every_weapon_type_maps_to_a_weapon_family()
         {
@@ -240,7 +253,7 @@ namespace Cosmimera.Bootstrap.Tests
                 string range = spec.Range == Cosmimera.Combat.WeaponRange.Ranged ? ", \"range\": \"ranged\"" : "";
                 string id = WeaponIds[(int)type];
                 GearKind kind = GearLooks.KindFor(Spec(Weapon(hands, range + ", \"weapon_type\": \"" + id + "\"")));
-                Assert.That((int)kind, Is.EqualTo((int)type), id);
+                Assert.That(kind, Is.EqualTo(ExpectedKinds[(int)type]), id);
                 Assert.That(GearLooks.FamilyOf(kind), Is.Not.EqualTo(GearFamily.Garment).And.Not.EqualTo(GearFamily.Ornament).And.Not.EqualTo(GearFamily.Shield));
             }
         }
@@ -249,6 +262,17 @@ namespace Cosmimera.Bootstrap.Tests
         {
             "dagger_claw", "sword_1h", "axe_1h", "mace_1h", "twinblade_staff", "spear_halberd", "greatsword", "greataxe_hammer",
             "thrown_shuriken", "hand_crossbow", "wand_gun", "javelin", "repeater_bow", "longbow", "magic_staff", "heavy_crossbow_cannon",
+            "fist_katar", "flail", "sickle_chain", "scythe", "boomerang_chakram", "sling", "blowgun", "harpoon_gun", "war_banner",
+        };
+
+        private static readonly GearKind[] ExpectedKinds =
+        {
+            GearKind.Dagger, GearKind.Sword, GearKind.Axe, GearKind.Mace,
+            GearKind.Twinblade, GearKind.Spear, GearKind.Greatsword, GearKind.GreataxeHammer,
+            GearKind.ThrowingBlade, GearKind.HandCrossbow, GearKind.Wand, GearKind.Javelin,
+            GearKind.RepeaterBow, GearKind.Longbow, GearKind.MagicStaff, GearKind.HeavyCrossbow,
+            GearKind.FistKatar, GearKind.Flail, GearKind.Sickle, GearKind.Scythe,
+            GearKind.Boomerang, GearKind.Sling, GearKind.Blowgun, GearKind.HarpoonGun, GearKind.WarBanner,
         };
 
         [Test]
@@ -266,6 +290,22 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(GearLooks.ForCopy(GearKind.Sword, new ItemLook(lava.Origin, 10)).Length, Is.Not.EqualTo(a.Length));
             Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Sword, default));
             Assert.Throws<ContractException>(() => GearLooks.KindFor(null));
+        }
+
+        [Test]
+        public void A_copy_from_a_newer_planet_wears_that_planets_own_tradition()
+        {
+            // Q-A30: the newer planets dress and make things in their own tradition, not the borrowed region.
+            foreach ((string id, ArchRegion own) in new[]
+                     {
+                         ("ocean_planet", ArchRegion.Ocean), ("gale_planet", ArchRegion.Gale),
+                         ("radiant_planet", ArchRegion.Radiant), ("metal_planet", ArchRegion.Metropolis),
+                     })
+            {
+                GearLookSpec copy = GearLooks.ForCopy(GearKind.Sword, new ItemLook(new GearOrigin(id, 7), 3));
+                Assert.That(copy.Palette.Region, Is.EqualTo(own), id);
+                Assert.That(copy.Motif.Region, Is.EqualTo(own), id);
+            }
         }
 
         [Test]

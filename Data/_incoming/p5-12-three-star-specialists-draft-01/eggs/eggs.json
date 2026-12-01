@@ -1,0 +1,101 @@
+[
+  {
+    "id": "egg_metal_halberd_pangolin",
+    "outcomes": [
+      {
+        "species": "metal_pangolin_squire",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_wood_bamboo_okapi",
+    "outcomes": [
+      {
+        "species": "wood_okapi_fawn",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_ice_prism_narwhal",
+    "outcomes": [
+      {
+        "species": "ice_narwhal_calf",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_wind_frigate_glider",
+    "outcomes": [
+      {
+        "species": "wind_frigate_chick",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_earth_anvil_ankylosaur",
+    "outcomes": [
+      {
+        "species": "earth_ankylo_pebble",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_water_lotus_manatee",
+    "outcomes": [
+      {
+        "species": "water_manatee_calf",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_shadow_abyss_nautilus",
+    "outcomes": [
+      {
+        "species": "shadow_nautilus_spat",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_light_solar_peacock",
+    "outcomes": [
+      {
+        "species": "light_peacock_peachick",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_fire_magma_hornbill",
+    "outcomes": [
+      {
+        "species": "fire_hornbill_squab",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_thunder_aurora_lynx",
+    "outcomes": [
+      {
+        "species": "thunder_lynx_kitten",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "egg_metal_gyro_hummingbird",
+    "outcomes": [
+      {
+        "species": "metal_hummingbird_dart",
+        "weight": 1
+      }
+    ]
+  }
+]

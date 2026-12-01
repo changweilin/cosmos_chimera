@@ -69,7 +69,7 @@ namespace Cosmimera.Combat.Tests
         }
 
         internal static WildIndividual Individual(Habit habit, ulong key = 0)
-            => new WildIndividual(Niche(habit), habit, SpeedPermille, MoveMs, PauseMs, key);
+            => new WildIndividual(Niche(habit), habit, DielActivity.Cathemeral, SpeedPermille, MoveMs, PauseMs, key);
 
         internal static WildIndividual For(CreatureDef def, ulong key = 0) => Individual(HabitOf(def), key);
 

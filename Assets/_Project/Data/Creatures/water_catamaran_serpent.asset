@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 2
   sizeClass: 2
   aiStyle: 0
+  bodyPlan: 4
   niches:
   - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
     weight: 3
@@ -40,14 +41,14 @@ MonoBehaviour:
   - element: 6
     value: 95
   stats:
-    hp: 61
-    speed: 169
-    yinAtk: 187
-    yangAtk: 48
-    yinDef: 79
-    yangDef: 60
-  signatureMove: {fileID: 11400000, guid: 775ff3932b52f914f90c9ab7da41967c, type: 2}
-  trait: {fileID: 11400000, guid: 2956a23b16544624995bcc2e6b60a7f0, type: 2}
+    hp: 55
+    speed: 152
+    yinAtk: 169
+    yangAtk: 43
+    yinDef: 71
+    yangDef: 54
+  signatureMove: {fileID: 11400000, guid: 3b4bfd37535c6af498cbba1fca6ef22f, type: 2}
+  trait: {fileID: 11400000, guid: 893cd60e5701882458a180ef71f1841a, type: 2}
   fieldUtility: 12
   conceptJson: "{\"base\":\"\u6F6E\u6C50\u6D77\u9C3B \xD7 \u96D9\u9AD4\u98A8\u5E06\u5916\u7532\u6D6E\u7B52\uFF08\u751F\u7269
     \xD7 \u8F09\u5177\uFF09\",\"stage_look\":\"\u5DE8\u5927\u5982\u6D6E\u5CF6\u7684\u96D9\u9AD4\u98A8\u5E06\u5DE8\u9C3B\u821F\uFF0C\u96D9\u5074\u9023\u7DB4\u5F69\u7E6A\u6C34\u6D41\u5074\u8237\uFF0C\u4E58\u8E0F\u5B63\u98A8\u6012\u6FE4\u75BE\u822A\",\"archetype\":\"arch_edai_siabo_lakatoi\",\"region\":\"\u5927\u6D0B\u6D32\",\"motifs_used\":[\"\u87F9\u722A\u98A8\u5E06\u591A\u9AD4\u821F\",\"\u6D77\u8755\u6D1E\u5DE8\u9C3B\",\"\u5B63\u98A8\u6D77\u6D6A\"],\"role\":\"\u9060\u8DDD\u7832\u53F0\uFF1A\u9AD8\u529B\u91CF\uFF0C\u9060\u8DDD\u6307\u5B9A\u9EDE\u7BC4\u570D\u7206\u767C\uFF0C\u9023\u7E8C\u65BD\u653E\u6C34\u62DB\u7E2E\u77ED

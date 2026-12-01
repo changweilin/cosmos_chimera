@@ -23,7 +23,7 @@ MonoBehaviour:
   - type: 5
     anyElement: 0
     element: 0
-    delta: 15
+    delta: 20
     percent: 0
     maxStacks: 1
     anyAilment: 0

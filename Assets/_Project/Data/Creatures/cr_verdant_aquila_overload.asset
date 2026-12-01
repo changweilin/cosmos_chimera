@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 3
   sizeClass: 2
   aiStyle: 1
+  bodyPlan: 2
   niches:
   - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
     weight: 3
@@ -40,14 +41,14 @@ MonoBehaviour:
   - element: 8
     value: 52
   stats:
-    hp: 88
-    speed: 235
-    yinAtk: 88
-    yangAtk: 184
-    yinDef: 66
-    yangDef: 73
-  signatureMove: {fileID: 11400000, guid: 182a30010992e04489db8699fa0ad6e7, type: 2}
-  trait: {fileID: 11400000, guid: e038bda6360067140bc9a88821836a12, type: 2}
+    hp: 79
+    speed: 212
+    yinAtk: 79
+    yangAtk: 166
+    yinDef: 60
+    yangDef: 66
+  signatureMove: {fileID: 11400000, guid: 7028598f569149944868d8e9dfa5032c, type: 2}
+  trait: {fileID: 11400000, guid: b6e32ee15e8239f40a0e4a0180116085, type: 2}
   fieldUtility: 22
   conceptJson: "{\"name_zh\":\"\u795E\u6728\u7A79\u5929\u66B4\u98A8\u9DF2\",\"name_en\":null,\"stage_look\":\"\u7576\u5343\u8449\u7FE1\u51A0\u5929\u9DF2\u9032\u5165\u6975\u9650\u8D85\u8F09\u72C0\u614B\uFF08overload_enter\uFF09\u6642\uFF0C\u80F8\u524D\u53E4\u6728\u6838\u5FC3\uFF08Verdant_Core\uFF09\u91CB\u653E\u5F37\u5EA6\u9054
     5.0 \u7684\u6668\u66E6\u91D1\u751F\u547D\u5C04\u7DDA\u3002\u9AD8\u7A7A\u61F8\u505C\u7684\u4E09\u5C64\u5F0F\u5C71\u6BDB\u6AF8\u4E16\u754C\u6A39\u5DE8\u7FFC\u4EA4\u932F\u7DBB\u653E\u76DB\u590F\u7FE0\u7DA0\u8207\u6DF1\u79CB\u8000\u91D1\u7684\u66B4\u98A8\u5149\u5203\uFF08Roots

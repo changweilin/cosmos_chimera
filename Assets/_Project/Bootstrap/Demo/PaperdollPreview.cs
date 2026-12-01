@@ -250,9 +250,9 @@ namespace Cosmimera.Bootstrap.Demo
         // Where player gear goes, measured once per gear change in the model's rest frame.
         private struct PlayerRig
         {
-            internal Vector3 Ground, Hips, Neck, HandR, HandL;
+            internal Vector3 Ground, Hips, Neck, Head, HandR, HandL;
             internal float ShoulderHalf, HipHalf, HandScale;
-            internal Transform HipsBone, NeckBone, HandRBone, HandLBone;
+            internal Transform HipsBone, NeckBone, HeadBone, HandRBone, HandLBone;
         }
 
         // REQ: art-asset-pipeline.md (角色掛點 Socket_HandR_Prop／Socket_HandL_Prop) — the provisional characters are Generic
@@ -277,6 +277,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 HipsBone = Find("Hips", HumanBodyBones.Hips),
                 NeckBone = Find("Neck", HumanBodyBones.Neck),
+                HeadBone = Find("Head", HumanBodyBones.Head),
                 HandRBone = FindDeep(root, "Socket_HandR_Prop") ?? Find("RightHand", HumanBodyBones.RightHand),
                 HandLBone = FindDeep(root, "Socket_HandL_Prop") ?? Find("LeftHand", HumanBodyBones.LeftHand),
             };
@@ -289,17 +290,19 @@ namespace Cosmimera.Bootstrap.Demo
                 rig.Ground = c - Vector3.up;
                 rig.Hips = c;
                 rig.Neck = c + Vector3.up * 0.75f;
+                rig.Head = rig.Neck + Vector3.up * 0.14f;
                 rig.HandR = c + new Vector3(0.45f, -0.05f, 0.1f);
                 rig.HandL = c + new Vector3(-0.45f, -0.05f, 0.1f);
                 rig.ShoulderHalf = 0.4f;
                 rig.HipHalf = 0.35f;
                 rig.HandScale = 1f;
-                rig.HipsBone = rig.NeckBone = rig.HandRBone = rig.HandLBone = null;
+                rig.HipsBone = rig.NeckBone = rig.HeadBone = rig.HandRBone = rig.HandLBone = null;
                 return rig;
             }
 
             rig.Hips = rig.HipsBone.position;
             rig.Neck = rig.NeckBone.position;
+            rig.Head = rig.HeadBone != null ? rig.HeadBone.position : rig.Neck + Vector3.up * 0.12f;
             rig.Ground = new Vector3(rig.Hips.x, footL != null && footR != null ? Mathf.Min(footL.position.y, footR.position.y) : c.y, rig.Hips.z);
             rig.HandR = rig.HandRBone != null ? rig.HandRBone.position : rig.Hips + new Vector3(0.3f, 0f, 0f);
             rig.HandL = rig.HandLBone != null ? rig.HandLBone.position : rig.Hips - new Vector3(0.3f, 0f, 0f);
@@ -323,18 +326,28 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     // Held forward and up from the fist, rolled outward so the blade clears the torso.
                     float outward = rig.HandR.x >= rig.Hips.x ? 1f : -1f;
-                    Mount(spec, mat, rig.HandR, Quaternion.Euler(55f, 0f, -outward * 25f), Vector3.one * rig.HandScale, rig.HandRBone);
+                    // A katar is built in the glove frame (GearMeshes.BuildFistKatar), so it mounts like a glove.
+                    Quaternion held = spec.Kind == GearKind.FistKatar ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(55f, 0f, -outward * 25f);
+                    Mount(spec, mat, rig.HandR, held, Vector3.one * rig.HandScale, rig.HandRBone);
                     break;
                 }
                 case EquipmentSlots.OffHand:
                 {
                     // Outward is wherever this hand actually is: imported rigs may mirror left and right across X.
                     float outward = rig.HandL.x >= rig.Hips.x ? 1f : -1f;
-                    if (spec.Kind == GearKind.Shield)
+                    if (GearLooks.FamilyOf(spec.Kind) == GearFamily.Shield)
                         Mount(spec, mat, rig.HandL + new Vector3(outward * 0.06f, 0f, 0.04f) * rig.HandScale, Quaternion.Euler(0f, outward * 35f, 0f),
                             Vector3.one * rig.HandScale, rig.HandLBone);
+                    else if (spec.Kind == GearKind.FistKatar)
+                        Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), Vector3.one * rig.HandScale, rig.HandLBone);
                     else
                         Mount(spec, mat, rig.HandL, Quaternion.Euler(55f, 0f, -outward * 25f), Vector3.one * rig.HandScale, rig.HandLBone);
+                    break;
+                }
+                case EquipmentSlots.Head:
+                {
+                    Mount(spec, mat, rig.Head + new Vector3(0f, 0.04f, 0f) * rig.HandScale, Quaternion.identity,
+                        Vector3.one * rig.HandScale, rig.HeadBone != null ? rig.HeadBone : rig.NeckBone);
                     break;
                 }
                 case EquipmentSlots.Upper:
@@ -343,6 +356,13 @@ namespace Cosmimera.Bootstrap.Demo
                     float across = Mathf.Clamp(rig.ShoulderHalf / (0.2f * spec.Width), 0.3f, 3f);
                     Mount(spec, mat, rig.Hips, Quaternion.identity,
                         new Vector3(across, Mathf.Max(0.2f, rig.Neck.y - rig.Hips.y) / len, across), rig.HipsBone);
+                    break;
+                }
+                case EquipmentSlots.Hands:
+                {
+                    Vector3 gloveScale = Vector3.one * rig.HandScale;
+                    Mount(spec, mat, rig.HandR, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandRBone);
+                    Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandLBone);
                     break;
                 }
                 case EquipmentSlots.Lower:

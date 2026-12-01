@@ -175,16 +175,40 @@ def main(crafting_only=False) -> int:
         _write_crafting(root, _prepare_crafting(root))
         return 0
     out = root / "_demo"
+    catalog = root / "_catalog"
     batches = {}
     for batch in BATCHES:
         src = root / "_incoming" / batch
-        if not src.is_dir():
+        has_catalog = any(
+            (catalog / kind).is_dir() and any((catalog / kind).glob(f"{batch}--*.json"))
+            for kind in ("creatures", "moves", "relations")
+        )
+        if not src.is_dir() and not has_catalog:
             print(f"error: missing batch {src}", file=sys.stderr)
             return 1
         for kind in KINDS:
-            for f in sorted((src / kind).glob("*.json")) if (src / kind).is_dir() else []:
-                data, _ = _read_json(f)
-                batches[Path(kind) / f"{batch}--{f.name}"] = data
+            catalog_files = (
+                sorted((catalog / kind).glob(f"{batch}--*.json"))
+                if kind in ("creatures", "moves", "relations") and (catalog / kind).is_dir()
+                else []
+            )
+            if catalog_files:
+                for f in catalog_files:
+                    data, _ = _read_json(f)
+                    batches[Path(kind) / f.name] = data
+            elif (src / kind).is_dir():
+                for f in sorted((src / kind).glob("*.json")):
+                    data, _ = _read_json(f)
+                    batches[Path(kind) / f"{batch}--{f.name}"] = data
+    drive_creatures = catalog / "creatures" / "p4-09-encyclopedia-01--drive-creatures.json"
+    if drive_creatures.is_file():
+        data, _ = _read_json(drive_creatures)
+        batches[Path("creatures") / drive_creatures.name] = data
+    fu_dir = root / "field-utilities"
+    if fu_dir.is_dir():
+        for f in sorted(fu_dir.glob("*.json")):
+            data, _ = _read_json(f)
+            batches[Path("field-utilities") / f.name] = data
     copy = _prepare_copy(root)
     craft = _prepare_crafting(root)
     if out.exists():

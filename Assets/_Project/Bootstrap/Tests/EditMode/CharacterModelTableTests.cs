@@ -54,6 +54,8 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
                 Assert.Throws<ContractException>(() => driver.Configure(null, animator));
                 Assert.Throws<ContractException>(() => driver.Configure(character, null));
                 Assert.DoesNotThrow(() => driver.Configure(character, animator));
+                Assert.DoesNotThrow(() => driver.SetWeaponAnimGroup(1));
+                Assert.DoesNotThrow(() => driver.TriggerBlockAttack());
                 // Keep unused locals referenced cleanly.
                 Assert.That(body != null && col != null, Is.True);
             }

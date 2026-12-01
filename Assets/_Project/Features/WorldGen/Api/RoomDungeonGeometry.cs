@@ -72,6 +72,8 @@ namespace Cosmimera.WorldGen
         // gate at 8.5 m: 2 m keeps both with margin.
         private const float ArenaSpawnRingM = 2f;
         private const float GoldenAngleRad = 2.39996323f;
+        // A crater's guard spot is a small circle: the guard and the dungeon trainers gather just inside the opening.
+        private const float CraterGuardRingM = 2f;
 
         private readonly float3 _east;
         private readonly float3 _north;
@@ -137,7 +139,9 @@ namespace Cosmimera.WorldGen
         /// Post: one wall site per room cell and per empty cell touching one (8-neighbourhood); walls stand on every
         ///       border of a room cell except at its doors (and, with Style.OpenPlan, along the whole border of two rooms
         ///       joined by a door), never inside the boss plaza; a surface maze's entrance has a door to the outside; the
-        ///       boss room holds the arena ring whose gate faces the guard room. Same inputs → same geometry.
+        ///       boss room holds the arena ring whose gate faces the guard room. A crater (Dungeon.IsCrater) has no room
+        ///       walls: its ring is the rim (radius 0.5 × Width × CellSizeM) and its gate, Style.DoorInnerM wide each way,
+        ///       is the guard cell's outer side. Same inputs → same geometry.
         /// Side effects: allocates.
         /// </remarks>
         public static RoomDungeonGeometry Build(RoomDungeon dungeon, float radius, float3 anchor, float bossObstacleRadiusM = 0f)
@@ -147,7 +151,7 @@ namespace Cosmimera.WorldGen
             float cellM = dungeon.CellSizeM;
             Contract.Requires(radius > cellM * (math.max(dungeon.Width, dungeon.Height) + 2),
                 "the grid must fit well inside the sphere");
-            float arenaRadius = ArenaRadiusFor(dungeon.BossHalfCells, cellM);
+            float arenaRadius = dungeon.IsCrater ? 0.5f * dungeon.Width * cellM : ArenaRadiusFor(dungeon.BossHalfCells, cellM);
             Contract.Requires(bossObstacleRadiusM >= 0f && (bossObstacleRadiusM == 0f || bossObstacleRadiusM <= arenaRadius - 10f),
                 "the wonder must leave room to fight inside the arena ring");
             PlanetFrame frame = PlanetFrame.FromUp(anchor);
@@ -185,7 +189,7 @@ namespace Cosmimera.WorldGen
             {
                 for (int b = a + 1; b < n; b++)
                 {
-                    bool join = NoWallBetween(dungeon, cells[a], owners[a], cells[b], owners[b]);
+                    bool join = dungeon.IsCrater || NoWallBetween(dungeon, cells[a], owners[a], cells[b], owners[b]);
                     open[a * n + b] = join;
                     open[b * n + a] = join;
                 }
@@ -207,9 +211,14 @@ namespace Cosmimera.WorldGen
                 }
             }
 
-            if (dungeon.EntranceSide != 0)
+            if (dungeon.EntranceSide != 0 && !dungeon.IsCrater)
             {
                 corridors.Add(DoorSegment(dungeon, up, east, north, radius, dungeon.EntranceRoom, dungeon.EntranceSide));
+            }
+
+            if (dungeon.IsCrater)
+            {
+                corridors.Clear();
             }
 
             DungeonRoom boss = dungeon.Rooms[dungeon.BossRoom];
@@ -221,8 +230,8 @@ namespace Cosmimera.WorldGen
                 Center = ToDirection(up, east, north, radius, bossLocal),
                 RadiusM = arenaRadius,
                 Gate = ToDirection(up, east, north, radius, gateLocal),
-                GateInnerM = ArenaGateInnerM,
-                GateOuterM = ArenaGateOuterM,
+                GateInnerM = dungeon.IsCrater ? dungeon.Style.DoorInnerM : ArenaGateInnerM,
+                GateOuterM = dungeon.IsCrater ? dungeon.Style.DoorInnerM + DoorRampM : ArenaGateOuterM,
             };
 
             // Around a wonder: midway between its footprint (+2 m body) and the farthest point clear of the ring foot and
@@ -230,6 +239,11 @@ namespace Cosmimera.WorldGen
             float bossRing = bossObstacleRadiusM > 0f
                 ? 0.5f * (bossObstacleRadiusM + 2f + arenaRadius - 6f)
                 : dungeon.BossHalfCells == 0 ? ArenaSpawnRingM : 0.5f * (arenaRadius - 6f);
+            if (dungeon.IsCrater)
+            {
+                // Keep the boss team inside the plaza block, off the guard cell that reaches in from the opening.
+                bossRing = math.min(bossRing, (dungeon.BossHalfCells + 0.5f) * cellM - SpawnInsetM);
+            }
             return new RoomDungeonGeometry(dungeon, radius, up, east, north, sites, open, corridors.ToArray(), arena, bossRing);
         }
 
@@ -259,7 +273,10 @@ namespace Cosmimera.WorldGen
         }
 
         /// <summary>Index of the room whose cell holds <paramref name="direction"/>, or −1 outside every room.</summary>
-        /// <remarks>Pre: direction unit length. Post: −1 or a valid room index. Side effects: none.</remarks>
+        /// <remarks>
+        /// Pre: direction unit length. Post: −1 or a valid room index; for a crater, GuardRoom in the guard cell, BossRoom
+        ///      elsewhere within the rim's centre line, −1 beyond it. Side effects: none.
+        /// </remarks>
         public int RoomAt(float3 direction)
         {
             if (!TryGrid(direction, out float2 g))
@@ -267,16 +284,31 @@ namespace Cosmimera.WorldGen
                 return -1;
             }
 
-            return Dungeon.RoomAt((int)math.floor(g.x), (int)math.floor(g.y));
+            int room = Dungeon.RoomAt((int)math.floor(g.x), (int)math.floor(g.y));
+            if (Dungeon.IsCrater)
+            {
+                // Everything inside the rim is the arena except the guard cell; outside the rim is nobody's.
+                return RimDistanceM(direction) > _arena.RadiusM ? -1 : room == Dungeon.GuardRoom ? room : Dungeon.BossRoom;
+            }
+
+            return room;
         }
 
         /// <summary>Whether <paramref name="direction"/> lies within the grid square grown by <paramref name="marginM"/>.</summary>
-        /// <remarks>Pre: direction unit length; marginM ≥ 0. Post: true for every room point and wall. Side effects: none.</remarks>
+        /// <remarks>
+        /// Pre: direction unit length; marginM ≥ 0. Post: true for every room point and wall; for a crater, within the
+        ///      rim's centre line + marginM of Anchor. Side effects: none.
+        /// </remarks>
         public bool Contains(float3 direction, float marginM = WallHalfWidthM)
         {
             if (!TryGrid(direction, out float2 g))
             {
                 return false;
+            }
+
+            if (Dungeon.IsCrater)
+            {
+                return RimDistanceM(direction) <= _arena.RadiusM + marginM;
             }
 
             float m = marginM / Dungeon.CellSizeM;
@@ -345,7 +377,7 @@ namespace Cosmimera.WorldGen
         /// <remarks>
         /// Pre: room valid; k ≥ 0; k ≥ 1 for a plaza with a wonder in its centre.
         /// Post: RoomAt(result) == room and clear of its walls for a 1.5 m body (inside the arena ring and outside the
-        ///       wonder for the boss room). Side effects: none.
+        ///       wonder for the boss room; a crater's guard points also clear of the sealed opening). Side effects: none.
         /// </remarks>
         public float3 SpawnPoint(int room, int k)
         {
@@ -353,19 +385,35 @@ namespace Cosmimera.WorldGen
             Contract.Requires(k >= 0, "k must be >= 0");
             DungeonRoom r = Dungeon.Rooms[room];
             float2 c = CellLocal(Dungeon, r.X, r.Y);
+            float guardRing = 0.5f * Dungeon.CellSizeM - WallHalfWidthM - SpawnInsetM;
+            if (Dungeon.IsCrater && room == Dungeon.GuardRoom)
+            {
+                // The guard cell reaches out to the opening: stand back from its seal plug (plus a body and slack), so the
+                // guard is never inside the plug while the opening is still sealed.
+                guardRing = CraterGuardRingM;
+                c = ArenaCenterLocal + ArenaGateAxis * (_arena.RadiusM - _arena.GateOuterM - SpawnInsetM - guardRing);
+            }
+
             if (k == 0)
             {
                 return Direction(c);
             }
 
-            float ring = room == Dungeon.BossRoom ? _bossSpawnRingM : 0.5f * Dungeon.CellSizeM - WallHalfWidthM - SpawnInsetM;
+            float ring = room == Dungeon.BossRoom ? _bossSpawnRingM : guardRing;
             float angle = k * GoldenAngleRad;
             return Direction(c + new float2(math.cos(angle), math.sin(angle)) * ring);
         }
 
         /// <summary>Unit direction at the arena gate (the seal) of the boss room.</summary>
-        /// <remarks>Pre: none. Post: in the boss room, ArenaRadiusM from its centre toward the guard room. Side effects: none.</remarks>
+        /// <remarks>
+        /// Pre: none. Post: in the boss room, ArenaRadiusM from its centre toward the guard room; for a crater the rim's
+        ///      opening, == OuterGate. Side effects: none.
+        /// </remarks>
         public float3 ArenaGate => _arena.Gate;
+
+        /// <summary>Distance (m) from <see cref="ArenaGate"/> at which the ring is back to full height; the seal plug's radius.</summary>
+        /// <remarks>Pre: none. Post: ArenaGateOuterM, or Style.DoorInnerM + DoorRampM for a crater. Side effects: none.</remarks>
+        public float ArenaGateOuterRadiusM => _arena.GateOuterM;
 
         /// <summary>
         /// Straight full-height wall pieces on the grid's tangent plane (metres east/north of <see cref="Anchor"/>, as
@@ -378,7 +426,7 @@ namespace Cosmimera.WorldGen
         ///      same order.
         /// Side effects: computed once and cached.
         /// </remarks>
-        public IReadOnlyList<WallRun> WallRuns => _wallRuns ??= ComputeWallRuns(Dungeon);
+        public IReadOnlyList<WallRun> WallRuns => _wallRuns ??= Dungeon.IsCrater ? new List<WallRun>() : ComputeWallRuns(Dungeon);
 
         /// <summary>Unit direction of a point on the grid's tangent plane, metres east/north of <see cref="Anchor"/>.</summary>
         /// <remarks>Pre: local finite. Post: unit length; LocalToDirection(0) == Anchor. Side effects: none.</remarks>
@@ -422,6 +470,9 @@ namespace Cosmimera.WorldGen
         }
 
         private float3 Direction(float2 local) => ToDirection(Anchor, _east, _north, Radius, local);
+
+        private float RimDistanceM(float3 direction) =>
+            math.acos(math.clamp(math.dot(direction, Anchor), -1f, 1f)) * Radius;
 
         private static float3 ToDirection(float3 up, float3 east, float3 north, float radius, float2 local) =>
             math.normalize(up * radius + east * local.x + north * local.y);

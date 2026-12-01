@@ -16,7 +16,8 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private static readonly string[] AllSlots =
         {
-            EquipmentSlots.MainHand, EquipmentSlots.OffHand, EquipmentSlots.Upper, EquipmentSlots.Lower, EquipmentSlots.Accessory,
+            EquipmentSlots.MainHand, EquipmentSlots.OffHand, EquipmentSlots.Head, EquipmentSlots.Upper,
+            EquipmentSlots.Hands, EquipmentSlots.Lower, EquipmentSlots.Accessory,
         };
 
         /// <summary>Collects the <see cref="PaperdollGear"/> entries equipped by <paramref name="owner"/>.</summary>
@@ -62,13 +63,14 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>
-        /// Attaches a creature's held weapon/shield (with virtual big hands) and front accessory charm under
-        /// <paramref name="gearRoot"/>. Armour slots (Upper/Lower) are skipped per gear-looks.md#範圍.
+        /// Attaches a held weapon/shield (with virtual big hands) and front accessory charm under
+        /// <paramref name="gearRoot"/>. Armour slots (Head/Upper/Hands/Lower) are skipped per gear-looks.md#範圍.
         /// </summary>
         internal static void AttachCreatureGear(Transform modelRoot, Transform gearRoot, in PaperdollGear gear,
             Material gearMat, Material handMat, Bounds body, List<Mesh> ownedMeshes)
         {
-            if (gear.Slot == EquipmentSlots.Upper || gear.Slot == EquipmentSlots.Lower) return;
+            if (gear.Slot == EquipmentSlots.Head || gear.Slot == EquipmentSlots.Upper ||
+                gear.Slot == EquipmentSlots.Hands || gear.Slot == EquipmentSlots.Lower) return;
             float height = Mathf.Max(0.3f, body.size.y);
             GearLookSpec spec = gear.Spec;
             if (gear.Slot == EquipmentSlots.Accessory)
@@ -86,7 +88,7 @@ namespace Cosmimera.Bootstrap.Demo
             float side = gear.Slot == EquipmentSlots.MainHand ? 1f : -1f;
             var hand = new Vector3(body.center.x + side * (body.extents.x + 0.22f * scale), body.center.y, body.center.z + 0.1f * scale);
             AddVirtualHand(gearRoot, hand, side, scale, handMat);
-            Quaternion grip = spec.Kind == GearKind.Shield ? Quaternion.Euler(0f, side * 25f, 0f) : Quaternion.Euler(55f, 0f, -side * 10f);
+            Quaternion grip = GearLooks.FamilyOf(spec.Kind) == GearFamily.Shield ? Quaternion.Euler(0f, side * 25f, 0f) : Quaternion.Euler(55f, 0f, -side * 10f);
             Mount(modelRoot, gearRoot, spec, gearMat, hand, grip, Vector3.one * scale, null, ownedMeshes);
         }
 

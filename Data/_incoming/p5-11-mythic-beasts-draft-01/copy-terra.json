@@ -1,0 +1,329 @@
+{
+  "source": "P5-11 風林火山雷陰六神獸初稿 01",
+  "creatures": [
+    {
+      "id": "mythic_wind_gale_hatchling",
+      "name_zh": "巽風雛翼",
+      "name_en": "Zephyractyl",
+      "naming_note": "六神獸 wind 系 juvenile 型態",
+      "dex_zh": "初生風神幼龍，短翼緣滲出碧青氣流薄邊，頭冠冒出小巧玉色雙羽。幼年風神雛龍，自神獸蛋破殼而出，翼膜尚未展開。",
+      "dex_en": "Mythic wind sovereign (juvenile form): Zephyractyl."
+    },
+    {
+      "id": "mythic_wind_crest_glider",
+      "name_zh": "巽風掠翼",
+      "name_en": "Galeflagorn",
+      "naming_note": "六神獸 wind 系 adolescent 型態",
+      "dex_zh": "頭冠向後拉長為雙道青玉風旗標，修長雙翼能切出真空氣流刃。進階至少年階，能藉胸環風壓在高空長期懸停滑翔。",
+      "dex_en": "Mythic wind sovereign (adolescent form): Galeflagorn."
+    },
+    {
+      "id": "mythic_wind_sovereign_pterosaur",
+      "name_zh": "巽穹翼皇",
+      "name_en": "Kazeopteryx",
+      "naming_note": "六神獸 wind 系 adult 型態",
+      "dex_zh": "巨型風神翼龍完全體，雙道戰旗風冠與真空氣流翼膜貫穿長空，胸前懸浮單一風眼金環。完全體成年神獸，平時以沉穩御風姿態巡弋大地與高空。",
+      "dex_en": "Mythic wind sovereign (adult form): Kazeopteryx."
+    },
+    {
+      "id": "mythic_wind_tempest_overload",
+      "name_zh": "超載巽穹極皇",
+      "name_en": "Tempestractyl",
+      "naming_note": "六神獸 wind 系 overload 型態",
+      "dex_zh": "超載解放雙重環狀暴風眼輪與高能藍白電漿氣流尾帶，振翼即引發超音速氣旋。戰鬥中超載解放之極速風皇型態，兼具雷電疾光加護。",
+      "dex_en": "Mythic wind sovereign (overload form): Tempestractyl."
+    },
+    {
+      "id": "mythic_wood_sprout_sauropod",
+      "name_zh": "森脈幼龍",
+      "name_en": "Sylvasaur",
+      "naming_note": "六神獸 wood 系 juvenile 型態",
+      "dex_zh": "肩脊萌生第一層嫩翠葉冠的長頸幼龍，四足踩踏苔蘚紋護蹄。幼年林神龍，剛孵化即會尋找林間水窪吸取生機。",
+      "dex_en": "Mythic wood sovereign (juvenile form): Sylvasaur."
+    },
+    {
+      "id": "mythic_wood_canopy_sauropod",
+      "name_zh": "森華冠龍",
+      "name_en": "Canopytitan",
+      "naming_note": "六神獸 wood 系 adolescent 型態",
+      "dex_zh": "頸背長出如古亭飛簷般的雙層林冠，頸側垂下柔和發光的瑩綠水露藤簾。少年階開始在背脊形成穩固的植物共生傘蓋。",
+      "dex_en": "Mythic wood sovereign (adolescent form): Canopytitan."
+    },
+    {
+      "id": "mythic_wood_sovereign_sauropod",
+      "name_zh": "森穹古皇",
+      "name_en": "Arboreadon",
+      "naming_note": "六神獸 wood 系 adult 型態",
+      "dex_zh": "巨型古林腕龍，三層翠林飛簷與盤根四足構成移動古林，胸前年輪琥珀核緩緩脈動。成年神獸，步履徐靜卻能支撐整片森林生態循環。",
+      "dex_en": "Mythic wood sovereign (adult form): Arboreadon."
+    },
+    {
+      "id": "mythic_wood_grove_overload",
+      "name_zh": "超載森穹聖樹皇",
+      "name_en": "Verdantitan",
+      "naming_note": "六神獸 wood 系 overload 型態",
+      "dex_zh": "超載喚醒蒼翠光輪與萬藤水霧帷幕，頭頂繁花盛綻並垂落高密度生命螢絲。戰鬥超載型態，生命水脈與木靈領域能量全面沸騰。",
+      "dex_en": "Mythic wood sovereign (overload form): Verdantitan."
+    },
+    {
+      "id": "mythic_fire_ember_tyrant",
+      "name_zh": "炎燼幼霸龍",
+      "name_en": "Pyrorexlet",
+      "naming_note": "六神獸 fire 系 juvenile 型態",
+      "dex_zh": "覆著暗紅焦岩鱗甲的小霸王龍，咀嚼石塊時牙縫會濺出橘紅火星。幼年火神龍，靠高熱體溫在火山灰地帶活動。",
+      "dex_en": "Mythic fire sovereign (juvenile form): Pyrorexlet."
+    },
+    {
+      "id": "mythic_fire_magma_tyrant",
+      "name_zh": "熔脊炎霸龍",
+      "name_en": "Magmator",
+      "naming_note": "六神獸 fire 系 adolescent 型態",
+      "dex_zh": "背脊隆起黑曜岩熔煙氣孔，尾部末段凝成高溫焰刃。少年階體內熔爐成型，奔跑時足跡會留下短暫焦痕。",
+      "dex_en": "Mythic fire sovereign (adolescent form): Magmator."
+    },
+    {
+      "id": "mythic_fire_sovereign_tyrannosaur",
+      "name_zh": "焚天赤炎暴龍",
+      "name_en": "Ignisovereign",
+      "naming_note": "六神獸 fire 系 adult 型態",
+      "dex_zh": "巍峨兇猛的赤炎霸王龍，下顎與胸腔如半敞熔爐噴吐陽炎，沿背脊排列火山黑曜煙囪棘。成年完全體，行走如移動火山口般壓迫感十足。",
+      "dex_en": "Mythic fire sovereign (adult form): Ignisovereign."
+    },
+    {
+      "id": "mythic_fire_inferno_overload",
+      "name_zh": "超載焚天炎皇龍",
+      "name_en": "Calderarex",
+      "naming_note": "六神獸 fire 系 overload 型態",
+      "dex_zh": "超載時全身黑曜岩甲裂解透出白熾烈焰，顎焰與尾鐮膨脹為太陽日珥般的高能火柱。戰鬥超載型態，焚盡一切防禦的究極火地狂暴巨獸。",
+      "dex_en": "Mythic fire sovereign (overload form): Calderarex."
+    },
+    {
+      "id": "mythic_earth_crag_calf",
+      "name_zh": "磐石幼角龍",
+      "name_en": "Cragceratops",
+      "naming_note": "六神獸 earth 系 juvenile 型態",
+      "dex_zh": "頂著小巧矩形花崗岩頭盾與三枚玉質萌芽小角的厚實幼龍。幼年山神龍，以啃食礦岩強壯骨骼與角質。",
+      "dex_en": "Mythic earth sovereign (juvenile form): Cragceratops."
+    },
+    {
+      "id": "mythic_earth_bastion_triceratops",
+      "name_zh": "岳盾岩角龍",
+      "name_en": "Bastiontops",
+      "naming_note": "六神獸 earth 系 adolescent 型態",
+      "dex_zh": "寬大頭盾刻出階梯山巒浮雕與抽象石印紋，三支礦晶角已具備衝撞岩壁的硬度。少年階能獨力頂住小型山崩而毫髮無傷。",
+      "dex_en": "Mythic earth sovereign (adolescent form): Bastiontops."
+    },
+    {
+      "id": "mythic_earth_sovereign_triceratops",
+      "name_zh": "玄岳磐岩三角龍",
+      "name_en": "Orogeniceratops",
+      "naming_note": "六神獸 earth 系 adult 型態",
+      "dex_zh": "巍峨方厚的磐岩三角龍，巨型山巒頭盾嵌有抽象古玉印紋，三支玄武岩晶巨角如山峰矗立。成年神獸，立定便成不可撼動的大地壁壘。",
+      "dex_en": "Mythic earth sovereign (adult form): Orogeniceratops."
+    },
+    {
+      "id": "mythic_earth_citadel_overload",
+      "name_zh": "超載玄岳鎮世皇",
+      "name_en": "Tectonitops",
+      "naming_note": "六神獸 earth 系 overload 型態",
+      "dex_zh": "超載展開肩後雙重斷裂玄玉光輪與浮空岩盾群，角尖與盾脈透出熔金地心脈光。戰鬥超載型態，防禦與失衡抗性臻至極境的山嶽主宰。",
+      "dex_en": "Mythic earth sovereign (overload form): Tectonitops."
+    },
+    {
+      "id": "mythic_thunder_gilt_fledgling",
+      "name_zh": "金翅雷雛",
+      "name_en": "Garudlet",
+      "naming_note": "六神獸 thunder 系 juvenile 型態",
+      "dex_zh": "純白絨羽中夾著幾根垂金初生刃羽的小神禽，額頂帶點青金電紋。幼年雷神鳥，在雷雲高處吸納電離微光成長。",
+      "dex_en": "Mythic thunder sovereign (juvenile form): Garudlet."
+    },
+    {
+      "id": "mythic_thunder_halo_roc",
+      "name_zh": "耀輪金鵬",
+      "name_en": "Vajraroc",
+      "naming_note": "六神獸 thunder 系 adolescent 型態",
+      "dex_zh": "雙翼展幅大幅拉長為銳角金刃飛羽，身後浮現半環形雷光日輪。少年階已能駕馭積雨雲閃電進行超視距俯衝。",
+      "dex_en": "Mythic thunder sovereign (adolescent form): Vajraroc."
+    },
+    {
+      "id": "mythic_thunder_sovereign_garuda",
+      "name_zh": "大鵬金翅鳥",
+      "name_en": "Mahagaruda",
+      "naming_note": "六神獸 thunder 系 adult 型態",
+      "dex_zh": "聖潔電白身軀配垂天煌金巨翼的巨型神話金鵬猛禽，頭戴抽象雷戟金冠，背負完整幾何雷光日輪。成年神獸，與北冥玄潮鯤鵬遙相輝映的天陽極致。",
+      "dex_en": "Mythic thunder sovereign (adult form): Mahagaruda."
+    },
+    {
+      "id": "mythic_thunder_zenith_overload",
+      "name_zh": "超載天陽金鵬皇",
+      "name_en": "SolarVajra",
+      "naming_note": "六神獸 thunder 系 overload 型態",
+      "dex_zh": "超載時主飛羽離體浮游如金色雷戟陣列，三重同心日輪迸發熾青雷弧。戰鬥超載型態，天陽雷光專精與突進壓制力全面解放。",
+      "dex_en": "Mythic thunder sovereign (overload form): SolarVajra."
+    },
+    {
+      "id": "mythic_water_abyss_fry",
+      "name_zh": "玄潮幼鯤",
+      "name_en": "Kunlet",
+      "naming_note": "六神獸 water 系 juvenile 型態",
+      "dex_zh": "深青墨藍的圓潤小玄鯤，半透明墨紫鰭尾隨游動曳出點點銀星微光。幼年陰神魚，在深海寒流與月影潮汐間自在浮游。",
+      "dex_en": "Mythic water sovereign (juvenile form): Kunlet."
+    },
+    {
+      "id": "mythic_water_tide_kun",
+      "name_zh": "冥翼巨鯤",
+      "name_en": "Abyssalkun",
+      "naming_note": "六神獸 water 系 adolescent 型態",
+      "dex_zh": "雙側胸鰭與背鰭大幅舒展為半透明墨潮雲翼，額頂浮現新月狀冷銀水環。少年階開始展現由鯤化鵬的無重力懸浮泳姿。",
+      "dex_en": "Mythic water sovereign (adolescent form): Abyssalkun."
+    },
+    {
+      "id": "mythic_water_sovereign_kunpeng",
+      "name_zh": "北冥玄潮鯤鵬",
+      "name_en": "XuanKunpeng",
+      "naming_note": "六神獸 water 系 adult 型態",
+      "dex_zh": "修長流線的深海玄鯤化鵬形態，雙側墨潮紗幕巨翼如垂天之雲，額背懸浮暗銀蝕月水環。成年神獸，六圍與雷神獸大鵬金翅鳥構成嚴格鏡像雙極。",
+      "dex_en": "Mythic water sovereign (adult form): XuanKunpeng."
+    },
+    {
+      "id": "mythic_water_eclipse_overload",
+      "name_zh": "超載冥淵蝕月鯤鵬",
+      "name_en": "EclipseKunpeng",
+      "naming_note": "六神獸 water 系 overload 型態",
+      "dex_zh": "超載時墨潮翼幕化為貫穿天海的雙重星雲深淵渦流，蝕月水環裂出六枚寒銀水鏡衛星。戰鬥超載型態，水影雙極深淵控制力達至巔峰。",
+      "dex_en": "Mythic water sovereign (overload form): EclipseKunpeng."
+    }
+  ],
+  "moves": [
+    {
+      "id": "wind_sovereign_gale_rend",
+      "name_zh": "巽風裂空斬",
+      "name_en": "Gale Sovereign Rend",
+      "naming_note": "風神獸專屬三星技",
+      "desc_zh": "化作極速氣刃沿直線疾衝斬裂敵陣，累積紊流並暫時提高自身閃避。",
+      "desc_en": "Dash forward as a vacuum blade, dealing wind damage with turbulent buildup and boosting self evasion."
+    },
+    {
+      "id": "wood_sovereign_canopy_domain",
+      "name_zh": "森穹萬木域",
+      "name_en": "Canopy Sovereign Domain",
+      "naming_note": "林神獸專屬三星技",
+      "desc_zh": "在遠處展開持久森域，持續每秒造成木屬性內傷並累積劇毒。",
+      "desc_en": "Deploy a lasting forest field at range, dealing wood damage every second with toxin buildup."
+    },
+    {
+      "id": "fire_sovereign_caldera_rend",
+      "name_zh": "焚天裂焰突",
+      "name_en": "Caldera Sovereign Charge",
+      "naming_note": "火神獸專屬三星技",
+      "desc_zh": "以熔爐般的高熱身軀破陣猛衝，對路徑敵人累積灼燒並提高自身暴擊率。",
+      "desc_en": "Charge furiously with furnace heat, inflicting burn buildup and raising self crit rate."
+    },
+    {
+      "id": "earth_sovereign_tectonic_bastion",
+      "name_zh": "玄岳鎮地脈",
+      "name_en": "Tectonic Bastion Quake",
+      "naming_note": "山神獸專屬三星技",
+      "desc_zh": "於原地引發深層板塊震擊並累積重壓，同時強化自身格擋減免。",
+      "desc_en": "Trigger a heavy tectonic quake around self with weighted buildup while reinforcing block reduction."
+    },
+    {
+      "id": "thunder_sovereign_garuda_dive",
+      "name_zh": "大鵬九天雷衝",
+      "name_en": "Garuda Zenith Dive",
+      "naming_note": "雷神獸專屬三星技",
+      "desc_zh": "展翼化作長距高速閃電穿刺直線敵陣，對沿途目標累積感電。",
+      "desc_en": "Streak across a long straight path like lightning, dealing thunder damage with shock buildup."
+    },
+    {
+      "id": "water_sovereign_abyssal_maelstrom",
+      "name_zh": "北冥玄潮極渦",
+      "name_en": "Abyssal Kunpeng Vortex",
+      "naming_note": "陰神獸專屬三星技",
+      "desc_zh": "在遠處目標點喚起深海暗潮爆裂漩渦，造成水屬性內傷並累積蝕闇。",
+      "desc_en": "Detonate a deep-sea abyssal vortex at target range, dealing water damage with eclipse buildup."
+    }
+  ],
+  "traits": [
+    {
+      "id": "trait_thunder_swift_squall",
+      "name_zh": "疾雷御風",
+      "name_en": "Squall Surge",
+      "naming_note": "風神獸專屬三星被動",
+      "desc_zh": "施放風屬性主動技後 4.5 秒內，移動速度提高 18% 且全冷卻縮短 12%（可疊 2 層）。",
+      "desc_en": "Using a wind move boosts move speed by 18% and shortens cooldowns by 12% for 4.5s, stacking twice."
+    },
+    {
+      "id": "trait_water_verdant_tide",
+      "name_zh": "森海生息",
+      "name_en": "Verdant Tide",
+      "naming_note": "林神獸專屬三星被動",
+      "desc_zh": "HP 首次跌破 60% 時回復 18% 最大 HP，並於 5 秒內提高木屬性抗性 20 點。",
+      "desc_en": "When HP drops below 60%, restore 18% max HP and gain 20 wood resistance for 5s."
+    },
+    {
+      "id": "trait_earth_molten_rampage",
+      "name_zh": "熔岩狂怒",
+      "name_en": "Molten Rampage",
+      "naming_note": "火神獸專屬三星被動",
+      "desc_zh": "HP 低於 65% 時常駐提升暴擊率 20%、暴擊傷害 35% 與火屬性元素攻擊 20 點。",
+      "desc_en": "While HP is below 65%, gain 20% crit rate, 35% crit damage, and 20 fire mastery."
+    },
+    {
+      "id": "trait_metal_immovable_peak",
+      "name_zh": "不動如岳",
+      "name_en": "Immovable Peak",
+      "naming_note": "山神獸專屬三星被動",
+      "desc_zh": "常駐提升失衡槽容量 45% 與格擋減免率 20%。",
+      "desc_en": "Always increases stagger capacity by 45% and block reduction by 20%."
+    },
+    {
+      "id": "trait_light_zenith_thunder",
+      "name_zh": "天陽雷威",
+      "name_en": "Zenith Thunder",
+      "naming_note": "雷神獸專屬三星被動",
+      "desc_zh": "登場後 6 秒內提升雷、光屬性元素攻擊各 25 點，且移動速度提高 20%。",
+      "desc_en": "For 6s on summon, gain 25 thunder and light mastery plus 20% move speed."
+    },
+    {
+      "id": "trait_shadow_unfathomable_abyss",
+      "name_zh": "難知如陰",
+      "name_en": "Unfathomable Abyss",
+      "naming_note": "陰神獸專屬三星被動",
+      "desc_zh": "受擊後 5 秒內提升水、影屬性元素攻擊各 25 點，且閃避率提高 20%。",
+      "desc_en": "For 5s after taking a hit, gain 25 water and shadow mastery plus 20% evasion."
+    }
+  ],
+  "eggs": [
+    {
+      "id": "egg_mythic_wind",
+      "name_zh": "巽風神獸蛋",
+      "name_en": "Zephyr Sovereign Egg"
+    },
+    {
+      "id": "egg_mythic_wood",
+      "name_zh": "古林神獸蛋",
+      "name_en": "Sylvan Sovereign Egg"
+    },
+    {
+      "id": "egg_mythic_fire",
+      "name_zh": "赤炎神獸蛋",
+      "name_en": "Caldera Sovereign Egg"
+    },
+    {
+      "id": "egg_mythic_earth",
+      "name_zh": "玄岳神獸蛋",
+      "name_en": "Bastion Sovereign Egg"
+    },
+    {
+      "id": "egg_mythic_thunder",
+      "name_zh": "金鵬神獸蛋",
+      "name_en": "Garuda Sovereign Egg"
+    },
+    {
+      "id": "egg_mythic_water",
+      "name_zh": "鯤鵬神獸蛋",
+      "name_en": "Kunpeng Sovereign Egg"
+    }
+  ]
+}

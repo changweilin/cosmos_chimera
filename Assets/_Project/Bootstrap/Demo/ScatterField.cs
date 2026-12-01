@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
@@ -171,6 +172,14 @@ namespace Cosmimera.Bootstrap.Demo
                 0x8A8048, 0xC8B070, 0xB09A5A, 0xF4E4C0, 0xA08A50, 0x8A8048, 0xD0A040, 0xF0C060),
             ["twilight_planet"] = new Theme(0x8A6AC8, 0xD0A8F0, 0x3E3050, 0x5A5070, 0x8A78C0, 0xE070B0, 0xFFD0F0, 0.6f,
                 0x7A5AB8, 0xC8A0E8, 0x9A7AC8, 0xFFE0F8, 0x8A78C0, 0x6A58B0, 0xC060E0, 0xFFB0F0),
+            ["ocean_planet"] = new Theme(0x2E7A3A, 0x6ABF4A, 0x6B5A40, 0x5A6660, 0x6A9A6A, 0x6FE0D8, 0xE8FFF8, 0.3f,
+                0x2E8A40, 0x8AC85A, 0x6AA848, 0xEFE6CF, 0x8AB05A, 0x4A9A3A, 0xE0503A, 0xE8403A),
+            ["gale_planet"] = new Theme(0x7A8A3A, 0xC8B058, 0x5A3A28, 0x6A4A38, 0xB07A4A, 0xE0A050, 0xFFF0C0, 0.3f,
+                0x8A7A3A, 0xC8A850, 0xC8A050, 0xF0E0B0, 0xA88A48, 0x8A7A3A, 0xD07030, 0xF0C030),
+            ["radiant_planet"] = new Theme(0x5A9038, 0xC8C840, 0x6A4A30, 0x9A7A5A, 0xC8A870, 0xF8D070, 0xFFF8E0, 0.7f,
+                0x5A9A3A, 0xE0C050, 0x8AB840, 0xFFF4E0, 0x9AB050, 0x6A9A3A, 0xF0A020, 0xF07A1A),
+            ["metal_planet"] = new Theme(0x4A6A5A, 0x7A9A8A, 0x3A3A3C, 0x4A5054, 0x7A8A84, 0x9AB8D0, 0xE8F4FF, 0.6f,
+                0x4A5A50, 0x7A8A80, 0x6A7468, 0xD0D8D8, 0x6A7A70, 0x5A6A60, 0x7A8A9A, 0xB0C8D8),
         };
 
         // How one species is drawn: which mesh family, and the material of each of its (one or two) sub-meshes.
@@ -333,11 +342,17 @@ namespace Cosmimera.Bootstrap.Demo
                     return new Look(SceneryArchetype.Outcrop, Role.Rock, P(Mix(theme.Rock, 0x5A5560, 0.5f), theme.RockTop),
                         Role.Crystal, default, new[]
                         {
-                            P(C(0xE0304A), C(0xFFB0C0), 0.5f), // ruby
-                            P(C(0x3060E0), C(0xB0D0FF), 0.5f), // sapphire
-                            P(C(0x30C070), C(0xB0FFD0), 0.5f), // emerald
-                            P(C(0xA050E0), C(0xE8C0FF), 0.5f), // amethyst
-                            P(C(0xFFB030), C(0xFFF0B0), 0.5f), // topaz
+                            // REQ: planet-world.md#礦物 (Q-W64) — one gem per element, indexed by Element.
+                            P(C(0xFFB030), C(0xFFF0B0), 0.5f), // metal: topaz
+                            P(C(0x30C070), C(0xB0FFD0), 0.5f), // wood: emerald
+                            P(C(0x3060E0), C(0xB0D0FF), 0.5f), // water: sapphire
+                            P(C(0xE0304A), C(0xFFB0C0), 0.5f), // fire: ruby
+                            P(C(0xB07830), C(0xF0C880), 0.5f), // earth: tiger's eye
+                            P(C(0x60D0E0), C(0xD0F8FF), 0.5f), // ice: aquamarine
+                            P(C(0x30B0A8), C(0xB0F0E8), 0.5f), // wind: turquoise
+                            P(C(0xA050E0), C(0xE8C0FF), 0.5f), // thunder: amethyst
+                            P(C(0xE8F0FF), C(0xFFFFFF), 0.5f), // light: diamond
+                            P(C(0x2A2030), C(0x6A5A80), 0.2f), // shadow: obsidian
                         });
                 case "shrub":
                     return new Look(SceneryArchetype.Shrub, Role.Bark, P(theme.Bark, theme.Bark), Role.Leaf, P(theme.Shrub, theme.ShrubTop));
@@ -413,6 +428,8 @@ namespace Cosmimera.Bootstrap.Demo
         private Look[] _looks;
         private int _cellsPerFace;
         private Func<long, bool> _isDestroyed;
+        private Func<long, Element> _gemElementOf;
+        private int _geodeKind = -1;
         private Func<float3> _focus;
         private Shader _shader;
         private Shader _sceneryShader;
@@ -472,10 +489,13 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: Update streams cells in and out; destroyed items are never drawn; foliage, grass and what settles on
         ///       upward faces are coloured for season, and in winter broadleaf trees are drawn bare (appearance only:
         ///       colliders and rule-layer items are the same in every season).
+        ///       A gem geode takes the colour of gemElementOf(its key) when gemElementOf is given (Q-W64), else a
+        ///       per-key pick.
         /// Side effects: none until Update.
         /// </remarks>
         public void Configure(in PlanetConfig config, ScatterPlanner planner, string planetTypeId, Func<float3> focus,
-            Shader shader, Func<long, bool> isDestroyed, Shader sceneryShader = null, Season season = Season.Summer)
+            Shader shader, Func<long, bool> isDestroyed, Shader sceneryShader = null, Season season = Season.Summer,
+            Func<long, Element> gemElementOf = null)
         {
             Contract.Requires(planner != null && focus != null && shader != null, "planner, focus and shader are required");
             Contract.Requires(season >= Season.Spring && season <= Season.Winter, "season must be defined");
@@ -484,10 +504,14 @@ namespace Cosmimera.Bootstrap.Demo
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
             theme = theme.In(season, PlanetLook.SnowColor(planetTypeId));
             _looks = new Look[planner.Kinds.Count];
+            _geodeKind = -1;
             for (int k = 0; k < _looks.Length; k++)
             {
                 _looks[k] = LookFor(planner.Kinds[k].Id, theme, planetTypeId);
+                if (planner.Kinds[k].Id == MineralGems.GeodeKind) _geodeKind = k;
             }
+
+            _gemElementOf = gemElementOf;
 
             _cellsPerFace = planner.CellsPerFace;
             _isDestroyed = isDestroyed;
@@ -701,7 +725,9 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            Palette second = look.VariantsB != null ? look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)] : look.B;
+            Palette second = look.VariantsB == null ? look.B
+                : item.KindIndex == _geodeKind && _gemElementOf != null ? look.VariantsB[(int)_gemElementOf(item.CellKey)]
+                : look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)];
             if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) second = Ailing(second, item.Health);
             Model(parent, mesh, scale, first, MaterialFor(second.Color, look.RoleB, second));
         }

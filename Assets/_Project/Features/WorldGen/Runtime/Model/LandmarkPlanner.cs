@@ -24,7 +24,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 5;
+        public const int GeneratorVersion = 7;
 
         /// <summary>Free ground kept between a solid landmark's footprint and any road or building (m).</summary>
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>
@@ -334,10 +334,11 @@ namespace Cosmimera.WorldGen
         /// <remarks>
         /// Pre: spec is a SurfaceMaze terrain appearing on size; footprintM ≥ 0.
         /// Post: ≥ √2 × (RoomDungeonPlanner.SurfaceMazeHalfExtentM + the wall half width) with 5 % for the gnomonic
-        ///       stretch toward the corners. Side effects: none.
+        ///       stretch toward the corners; a crater's round rim needs no √2 (1.05 × its outer foot radius).
+        ///       Side effects: none.
         /// </remarks>
         public static float MazeReserveM(in AdvancedTerrainSpec spec, PlanetSize size, float footprintM) =>
-            1.05f * 1.41421356f *
+            1.05f * (AdvancedTerrains.IsCrater(spec) ? 1f : 1.41421356f) *
             (RoomDungeonPlanner.SurfaceMazeHalfExtentM(spec, size, footprintM) + RoomDungeonGeometry.WallHalfWidthM);
 
         internal static bool Fits(float3 pos, float footprint, bool reserveRings, bool solid, RunPlan plan,

@@ -658,7 +658,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!d.Open)
             {
                 float3 band = top - ey * 1.2f;
-                if (region == ArchRegion.Storm || region == ArchRegion.Crystal)
+                if (region == ArchRegion.Storm || region == ArchRegion.Crystal || region == ArchRegion.Radiant)
                 {
                     s.Prism(TrimSub, band - ey * 0.3f, ey, half + 0.3f, half + 0.3f, 0.6f, 8, 0.95f, ex);
                 }
@@ -703,6 +703,63 @@ namespace Cosmimera.Bootstrap.Demo
                     s.Prism(TrimSub, top, ey, half * 0.9f, half * 0.35f, 1.2f, 8, 0.95f);
                     s.Prism(GlowSub, top + ey * 1.2f, ey, 0.38f, 0.02f, 0.9f, 4, 1f);
                     break;
+                case ArchRegion.Ocean:
+                {
+                    // A saddle roof: a shallow hipped cap, a ridge beam along one axis, its ends swept up into horns.
+                    s.Prism(TrimSub, top, ey, (half + 0.5f) * 1.41f, 0.3f, 0.9f, 4, Rgb(0.8f, 0.62f, 0.45f), math.normalize(ex + ez));
+                    float3 ridge = top + ey * 0.9f;
+                    s.Box(TrimSub, ridge, ex, ey, ez, new float3(half + 0.4f, 0.12f, 0.15f), 1f, 1f, 0.85f);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        s.Prism(TrimSub, ridge + ex * k * (half + 0.35f), math.normalize(ex * k * 0.6f + ey), 0.18f, 0.03f, 1.6f, 4,
+                            Rgb(0.85f, 0.7f, 0.55f));
+                    }
+
+                    break;
+                }
+                case ArchRegion.Gale:
+                {
+                    // Battered earth: a tapering slab with beam ends poking out of every face and a pinnacle at each corner.
+                    s.Box(TrimSub, top + ey * 0.3f, ex, ey, ez, new float3(half + 0.2f, 0.3f, half + 0.2f), 0.9f, 0.9f, 0.95f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float3 face = k == 0 ? ex : k == 1 ? -ex : k == 2 ? ez : -ez;
+                        float3 across = k < 2 ? ez : ex;
+                        for (int b = -1; b <= 1; b += 2)
+                        {
+                            s.Prism(TrimSub, top + ey * 0.25f + face * (half + 0.1f) + across * (b * half * 0.45f), face, 0.08f, 0.08f, 0.45f, 4,
+                                Rgb(0.55f, 0.4f, 0.28f));
+                        }
+
+                        float3 corner = ((k & 1) == 0 ? ex : -ex) + (k < 2 ? ez : -ez);
+                        s.Prism(TrimSub, top + ey * 0.6f + corner * (half - 0.05f), ey, 0.28f, 0.03f, 1.6f, 4, 1f);
+                    }
+
+                    break;
+                }
+                case ArchRegion.Radiant:
+                {
+                    // A roof kiosk: four slim posts at the corners carrying a thin eave slab, a dome over it, a gilt finial.
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float3 corner = ((k & 1) == 0 ? ex : -ex) + (k < 2 ? ez : -ez);
+                        s.Prism(TrimSub, top + corner * (half - 0.15f), ey, 0.1f, 0.1f, 1.2f, 4, 0.9f);
+                    }
+
+                    s.Box(TrimSub, top + ey * 1.3f, ex, ey, ez, new float3(half + 0.35f, 0.1f, half + 0.35f), 1f, 1f, 0.95f);
+                    s.Prism(TrimSub, top + ey * 1.4f, ey, half * 0.95f, half * 0.2f, 1.1f, 8, 1f);
+                    s.Prism(TrimSub, top + ey * 2.5f, ey, 0.12f, 0.02f, 0.7f, 6, Rgb(1f, 0.85f, 0.45f));
+                    break;
+                }
+                case ArchRegion.Metropolis:
+                {
+                    // Steel and glass: a flat cap slab, two crossed tapering fins on it, a beacon at the top of the fins.
+                    s.Box(TrimSub, top + ey * 0.15f, ex, ey, ez, new float3(half + 0.25f, 0.15f, half + 0.25f), 1f, 1f, 0.8f);
+                    s.Box(TrimSub, top + ey * 1.3f, ex, ey, ez, new float3(half * 0.9f, 1f, 0.06f), 0.6f, 1f, 0.9f);
+                    s.Box(TrimSub, top + ey * 1.3f, ex, ey, ez, new float3(0.06f, 1f, half * 0.9f), 1f, 0.6f, 0.9f);
+                    s.Prism(GlowSub, top + ey * 2.3f, ey, 0.14f, 0.02f, 0.3f, 5, 1f);
+                    break;
+                }
                 default:
                     // Twilight: a slab with four upswept horns at its corners.
                     s.Box(TrimSub, top + ey * 0.2f, ex, ey, ez, new float3(half + 0.3f, 0.2f, half + 0.3f), 1.1f, 1.1f, 0.95f);

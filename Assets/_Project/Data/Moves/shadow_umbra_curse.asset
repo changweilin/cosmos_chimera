@@ -14,27 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
   id: shadow_umbra_curse
   element: 9
-  kind: 2
-  power: 55
-  hasEffect: 1
+  kind: 0
+  power: 128
+  hasEffect: 0
   effect:
-    type: 5
+    type: 0
     anyElement: 0
     element: 0
-    delta: -25
+    delta: 0
     percent: 0
-    maxStacks: 1
+    maxStacks: 0
     anyAilment: 0
     ailment: 0
     buildup: 0
-  effectDurationMs: 7000
+  effectDurationMs: 0
   fieldDurationMs: 0
   cooldownMs: 3600
-  windupMs: 600
+  windupMs: 300
   accuracy: 80
-  rangeClass: 2
-  shape: 7
-  baseRangeMm: 24000
+  rangeClass: 0
+  shape: 5
+  baseRangeMm: 2200
   movement: 0
   origin: 0
   star: 1
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

@@ -332,6 +332,9 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(LobbyPlanetPlanner.IsDryBuildingFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
                     _lobbyConfig.Radius, lobbyDry, lobbyGround), Is.True,
                     $"Mother building {b.Kind} in settlement {b.Settlement} has submerged corner");
+                Assert.That(SettlementPlanner.IsFlatFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
+                    _lobbyConfig.Radius, lobbyGround, SettlementPlanner.MaxSettlementSlope), Is.True,
+                    $"Mother building {b.Kind} in settlement {b.Settlement} exceeds 8% slope");
             }
 
             // 2. Cradle Moon (R = 320 m, cradle_planet)
@@ -363,6 +366,115 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(LobbyPlanetPlanner.IsDryBuildingFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
                     cradleConfig.Radius, cradleDry, cradleGround), Is.True,
                     $"Cradle building {b.Kind} in settlement {b.Settlement} has submerged corner");
+                Assert.That(SettlementPlanner.IsFlatFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
+                    cradleConfig.Radius, cradleGround, SettlementPlanner.MaxSettlementSlope), Is.True,
+                    $"Cradle building {b.Kind} in settlement {b.Settlement} exceeds 8% slope");
+            }
+        }
+
+        [Test]
+        public void Lobby_settlements_relocate_to_flat_ground_and_reject_steep_lots()
+        {
+            RunPlan plan = LobbyPlanetPlanner.BuildPlan(_lobbyConfig, _type, _pool, _vocab, null);
+            float3 rawLanding = plan.LandingDirection;
+            PlanetFrame frame = PlanetFrame.FromUp(rawLanding);
+            float3 plateau = math.normalize(rawLanding * LobbyPlanet.RadiusM + frame.East * 60f);
+
+            float Ground(float3 d)
+            {
+                float distToPlateau = math.distance(d, plateau) * LobbyPlanet.RadiusM;
+                // Flat everywhere except a 20% ramp across the raw landing site that levels out on the plateau 60 m east.
+                if (math.distance(d, rawLanding) * LobbyPlanet.RadiusM < 200f)
+                {
+                    return 2f + math.smoothstep(34f, 50f, distToPlateau) * (d.x + d.y + d.z) * LobbyPlanet.RadiusM * 0.2f;
+                }
+
+                return 2f;
+            }
+
+            RunLayout layout = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, null, Ground);
+            RunSettlement start = layout.Settlements[0];
+            Assert.That(math.distance(start.Center, rawLanding) * LobbyPlanet.RadiusM, Is.GreaterThan(15f));
+            Assert.That(SettlementPlanner.IsFlatSite(start.Center, LobbyPlanet.RadiusM, 14f, Ground,
+                SettlementPlanner.MaxSettlementSlope), Is.True);
+            Assert.That(start.BuildingCount, Is.GreaterThan(0));
+            foreach (RunBuilding b in layout.Buildings)
+            {
+                Assert.That(SettlementPlanner.IsFlatFootprint(b.Direction, b.Facing, b.WidthM, b.DepthM,
+                    LobbyPlanet.RadiusM, Ground, SettlementPlanner.MaxSettlementSlope), Is.True);
+            }
+        }
+
+        [Test]
+        public void BossLevelForSize_maps_each_tier_and_rejects_undefined_size()
+        {
+            Assert.That(LobbyPlanet.CradleWildBossLevel, Is.EqualTo(10));
+            Assert.That(LobbyPlanet.BossLevelForSize(PlanetSize.Asteroid), Is.EqualTo(14));
+            Assert.That(LobbyPlanet.BossLevelForSize(PlanetSize.Moon), Is.EqualTo(28));
+            Assert.That(LobbyPlanet.BossLevelForSize(PlanetSize.Planet), Is.EqualTo(48));
+            Assert.That(LobbyPlanet.BossLevelForSize(PlanetSize.Supergiant), Is.EqualTo(68));
+            Assert.Throws<ContractException>(() => LobbyPlanet.BossLevelForSize((PlanetSize)99));
+        }
+
+        [Test]
+        public void BuildWildBosses_places_four_tiered_bosses_outside_settlements_on_dry_land_deterministically()
+        {
+            using PlanetTemplates templates = LobbyPlanetPlanner.BuildTemplates(_lobbyConfig);
+            TemplateView view = templates.View;
+            Func<float3, bool> isLand = d => !view.IsSea(d);
+
+            RunPlan plan = LobbyPlanetPlanner.BuildPlan(_lobbyConfig, _type, _pool, _vocab, isLand);
+            RunLayout layout = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, isLand);
+
+            IReadOnlyList<LobbyWildBossSpec> a = LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, _pool, isLand);
+            IReadOnlyList<LobbyWildBossSpec> b = LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, _pool, isLand);
+
+            Assert.That(a.Count, Is.EqualTo(4));
+            Assert.That(b.Count, Is.EqualTo(4));
+
+            var clearance = new LayoutClearance(_lobbyConfig, layout, 0f);
+            var regions = new HashSet<int>();
+            var byId = new Dictionary<string, CreatureDef>();
+            foreach (CreatureDef c in _pool)
+            {
+                byId[c.Id] = c;
+            }
+
+            PlanetSize[] expectedSizes = { PlanetSize.Asteroid, PlanetSize.Moon, PlanetSize.Planet, PlanetSize.Supergiant };
+            CreatureStage[] expectedStages = { CreatureStage.Juvenile, CreatureStage.Adolescent, CreatureStage.Adult, CreatureStage.Adult };
+            int[] expectedLevels = { 14, 28, 48, 68 };
+            bool[] expectedOverload = { false, false, false, true };
+            bool[] expectedDouble = { false, false, true, true };
+
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.That(a[i].Index, Is.EqualTo(i));
+                Assert.That(a[i].TierSize, Is.EqualTo(expectedSizes[i]));
+                Assert.That(a[i].Stage, Is.EqualTo(expectedStages[i]));
+                Assert.That(a[i].Level, Is.EqualTo(expectedLevels[i]));
+                Assert.That(a[i].Overloaded, Is.EqualTo(expectedOverload[i]));
+                Assert.That(a[i].IsDoubleBattle, Is.EqualTo(expectedDouble[i]));
+                Assert.That(regions.Add(a[i].Region), Is.True, "each wild BOSS sits in a distinct region");
+                Assert.That(isLand(a[i].Direction), Is.True, "wild BOSS must sit on dry land");
+                Assert.That(clearance.IsInsideSettlement(a[i].Direction), Is.False, "wild BOSS must sit outside settlements");
+                Assert.That(byId.ContainsKey(a[i].CreatureId), Is.True);
+                Assert.That(byId[a[i].CreatureId].Stage, Is.EqualTo(expectedStages[i]));
+
+                if (expectedDouble[i])
+                {
+                    Assert.That(string.IsNullOrEmpty(a[i].BuddyCreatureId), Is.False);
+                    Assert.That(byId.ContainsKey(a[i].BuddyCreatureId), Is.True);
+                    Assert.That(a[i].BuddyCreatureId, Is.Not.EqualTo(a[i].CreatureId));
+                }
+                else
+                {
+                    Assert.That(a[i].BuddyCreatureId, Is.Null);
+                }
+
+                Assert.That(b[i].Region, Is.EqualTo(a[i].Region));
+                Assert.That(b[i].Direction, Is.EqualTo(a[i].Direction));
+                Assert.That(b[i].CreatureId, Is.EqualTo(a[i].CreatureId));
+                Assert.That(b[i].BuddyCreatureId, Is.EqualTo(a[i].BuddyCreatureId));
             }
         }
 
@@ -373,6 +485,17 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildPlan(default, _type, _pool, _vocab, null));
             Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildLayout(_lobbyConfig, null, null));
             Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildLandmarks(_lobbyConfig, null, null, null));
+
+            RunPlan plan = LobbyPlanetPlanner.BuildPlan(_lobbyConfig, _type, _pool, _vocab, null);
+            RunLayout layout = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, null);
+            Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildWildBosses(default, plan, layout, _pool, null));
+            Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, null, layout, _pool, null));
+            Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, null, _pool, null));
+            Assert.Throws<ContractException>(() => LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, null, null));
+            Assert.Throws<ContractException>(() =>
+                LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, new CreatureDef[0], null));
+            Assert.Throws<ContractException>(() =>
+                LobbyPlanetPlanner.BuildWildBosses(_lobbyConfig, plan, layout, new CreatureDef[] { null }, null));
         }
     }
 }

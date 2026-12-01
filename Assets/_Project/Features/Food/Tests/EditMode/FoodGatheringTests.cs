@@ -66,6 +66,99 @@ namespace Cosmimera.Food.Tests
             }
         }
 
+        // REQ: planet-world.md#作物田 (Q-W70/Q-W71).
+        [Test]
+        public void TryHarvestField_yields_only_the_field_crop_with_the_right_skill_and_method()
+        {
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_orchard_apple", out IngredientSpec apple));
+            var ctx = new GatheringContext(AllGatheringSkills(), true, true, false, false, true);
+            var inv = new FoodInventory();
+            var rng = new Pcg32(3UL, 3UL);
+            var yields = new List<GatheredStack>();
+            Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops,
+                true, apple, ctx, inv, ref rng, yields));
+            Assert.AreEqual(2, yields.Count);
+            int total = 0;
+            foreach (GatheredStack y in yields)
+            {
+                Assert.AreSame(apple, y.Ingredient);
+                Assert.That(y.Quantity, Is.InRange(1, 2));
+                total += y.Quantity;
+            }
+
+            Assert.AreEqual(total, inv.CountIngredient("ing_orchard_apple"));
+            Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.ForageBerries,
+                true, apple, ctx, inv, ref rng, yields), "orchard fruit may be foraged");
+            Assert.AreEqual(GatheringRefusalReason.InvalidEnvironment, FoodGatheringRules.TryHarvestField(
+                FoodAcquisitionMethod.ForageBerries, false, apple, ctx, inv, ref rng, yields), "a grassland crop is not foraged");
+            Assert.AreEqual(0, yields.Count);
+            Assert.AreEqual(GatheringRefusalReason.NoPoolAvailable, FoodGatheringRules.TryHarvestField(
+                FoodAcquisitionMethod.HarvestCrops, false, null, ctx, inv, ref rng, yields), "tobacco and camphor give no Food");
+
+            var berriesOnly = new GatheringContext(FieldUtilityRules.ComputeTeamModifiers(new HashSet<FieldUtility> { FieldUtility.ForageBerries }),
+                true, true, false, false, true);
+            int before = inv.CountIngredient("ing_orchard_apple");
+            Assert.AreEqual(GatheringRefusalReason.MissingSkill, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops,
+                true, apple, berriesOnly, inv, ref rng, yields));
+            Assert.AreEqual(before, inv.CountIngredient("ing_orchard_apple"));
+            Assert.Throws<ContractException>(() => FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops, true, apple,
+                ctx, null, ref rng, yields));
+        }
+
+        // REQ: planet-world.md#作物田 (Q-W72).
+        [Test]
+        public void TryHarvestField_on_a_wild_field_adds_one_wild_crop_roll_by_harvest_crops_only()
+        {
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_orchard_apple", out IngredientSpec apple));
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_golden_oilseed", out IngredientSpec oilseed));
+            Assert.IsTrue(_catalog.TryGetIngredient("ing_wild_root", out IngredientSpec root));
+            var pool = new[] { oilseed, root };
+            var ctx = new GatheringContext(AllGatheringSkills(), true, true, false, false, true);
+            var inv = new FoodInventory();
+            var rng = new Pcg32(5UL, 5UL);
+            var yields = new List<GatheredStack>();
+            var seen = new HashSet<string>();
+            for (int i = 0; i < 40; i++)
+            {
+                Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops,
+                    true, apple, ctx, inv, ref rng, yields, pool));
+                Assert.AreEqual(3, yields.Count, "two crop rolls, then one wild roll");
+                Assert.AreSame(apple, yields[0].Ingredient);
+                Assert.AreSame(apple, yields[1].Ingredient);
+                Assert.That(System.Array.IndexOf(pool, yields[2].Ingredient), Is.GreaterThanOrEqualTo(0));
+                Assert.That(yields[2].Quantity, Is.InRange(1, 2));
+                seen.Add(yields[2].Ingredient.Id);
+            }
+
+            Assert.AreEqual(2, seen.Count, "every wild crop can come up");
+
+            Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.ForageBerries,
+                true, apple, ctx, inv, ref rng, yields, pool));
+            Assert.AreEqual(2, yields.Count, "foraging an orchard reaps no wild crop");
+
+            Assert.AreEqual(GatheringRefusalReason.None, FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops,
+                false, null, ctx, inv, ref rng, yields, pool), "a wild tobacco field still gives its wild crop");
+            Assert.AreEqual(1, yields.Count);
+            Assert.AreEqual(GatheringRefusalReason.NoPoolAvailable, FoodGatheringRules.TryHarvestField(
+                FoodAcquisitionMethod.ForageBerries, true, null, ctx, inv, ref rng, yields, pool));
+
+            Assert.Throws<ContractException>(() => FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops, true, apple,
+                ctx, inv, ref rng, yields, new IngredientSpec[0]));
+            Assert.Throws<ContractException>(() => FoodGatheringRules.TryHarvestField(FoodAcquisitionMethod.HarvestCrops, true, apple,
+                ctx, inv, ref rng, yields, new IngredientSpec[] { null }));
+        }
+
+        [Test]
+        public void Every_crop_ingredient_is_a_harvest_crops_raw_ingredient()
+        {
+            foreach (string id in new[] { "ing_paddy_rice", "ing_sun_wheat", "ing_cane_sugar", "ing_field_maize", "ing_tea_leaf",
+                         "ing_cacao_bean", "ing_coffee_bean", "ing_vine_grape", "ing_orchard_apple", "ing_olive" })
+            {
+                Assert.IsTrue(_catalog.TryGetIngredient(id, out IngredientSpec spec), id);
+                Assert.AreEqual(FoodAcquisitionMethod.HarvestCrops, spec.Source, id);
+            }
+        }
+
         [Test]
         public void ForageFungi_NeedsSkillAndFoliage()
         {

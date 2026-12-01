@@ -22,7 +22,7 @@
     "niche": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name_zh", "resource_zh", "trophic_tier", "trophic_group", "habitat_kinds", "habit_weights", "wander"],
+      "required": ["id", "name_zh", "resource_zh", "trophic_tier", "trophic_group", "habitat_kinds", "habit_weights", "diel_weights", "wander"],
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/id" },
         "name_zh": { "type": "string", "minLength": 1 },
@@ -44,6 +44,12 @@
           "description": "Keys are the allowed habits (creature-ecology.md#習性); values positive integer relative weights.",
           "type": "object", "minProperties": 1,
           "propertyNames": { "enum": ["avoidant", "vigilant", "tolerant", "territorial", "aggressive", "dominant"] },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/positiveInt" }
+        },
+        "diel_weights": {
+          "description": "Keys are the allowed diel activities (creature-ecology.md#晝夜活動性); values positive integer relative weights before the shadow/light ×3 modifier.",
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "enum": ["diurnal", "nocturnal", "crepuscular", "cathemeral"] },
           "additionalProperties": { "$ref": "common.schema.json#/$defs/positiveInt" }
         },
         "wander": {

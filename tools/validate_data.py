@@ -44,10 +44,11 @@ KINDS = {
     "craft-recipes": "craft-recipe",
     "craft-grips": "craft-grip",
     "creature-grip-anims": "creature-grip-anim",
+    "character-anims": "character-anim",
     "niches": "niche",
     "field-utilities": "field-utility",
 }
-ID_KINDS = ("creatures", "moves", "traits", "planet-types", "characters", "ingredients", "foods", "eggs", "craft-items", "craft-recipes", "niches", "encyclopedia", "creature-grip-anims")
+ID_KINDS = ("creatures", "moves", "traits", "planet-types", "characters", "ingredients", "foods", "eggs", "craft-items", "craft-recipes", "niches", "encyclopedia", "creature-grip-anims", "character-anims")
 # Mirrors LandformSynth.KindIds (Assets/_Project/Features/WorldGen/Runtime/Model/LandformSynth.cs): every spawn point's
 # habitat is one of these (creature-ecology.md#生成順序), so a form's niche habitats must cover all of them.
 LANDFORM_KINDS = (
@@ -271,6 +272,9 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                 skills[r.data["id"]] = r
             down = r.data.get("downgraded")
             if isinstance(down, dict):
+                if kind == "moves" and "self_effects" in down and "self_effects" not in r.data:
+                    findings.append(Finding("error", "downgraded_invalid", r.file, f"/{r.index}/downgraded",
+                                            "downgraded.self_effects requires self_effects on the full move"))
                 merged = {k: v for k, v in r.data.items() if k != "downgraded"}
                 merged.update(down)
                 merged["star"] = 1
@@ -279,6 +283,12 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                     for leaf in _leaf_errors(err):
                         findings.append(Finding("error", "downgraded_invalid", r.file, f"/{r.index}/downgraded",
                                                 f"★ version is not a valid {stem}: {_schema_message(leaf)}"))
+    for r in records["field-utilities"]:
+        ukind = r.data.get("kind")
+        skill_key = "combat_move" if ukind == "move" else "combat_trait" if ukind == "trait" else None
+        skill = r.data.get(skill_key) if skill_key else None
+        if isinstance(skill, dict) and isinstance(skill.get("id"), str):
+            skills.setdefault(skill["id"], Record("moves" if ukind == "move" else "traits", r.file, r.index, skill))
 
     lines_by_skill: dict[str, set] = {}
     for r in records["creatures"]:
@@ -291,13 +301,21 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                 stars.append(star)
                 if star == 3:
                     lines_by_skill.setdefault(c[field], set()).add(c.get("line_id"))
+        # REQ: creatures.md#嚴格1主1被 (Q-C80) — a starter's only active must hurt; wild species may be support-only.
+        if isinstance(c.get("line_id"), str) and c["line_id"].startswith("starter_"):
+            sig = skills.get(c.get("signature_move")) if isinstance(c.get("signature_move"), str) else None
+            power = sig.data.get("power") if sig is not None else None
+            if sig is not None and not (isinstance(power, int) and power > 0):
+                findings.append(Finding("error", "starter_status_only", r.file, f"/{r.index}/signature_move",
+                                        f"starter active '{c['signature_move']}' deals no damage (power must be > 0)"))
         stats = c.get("stats")
         stage = c.get("stage")
         base = budget["base"].get(stage) if isinstance(stage, str) else None
         complete = isinstance(stats, dict) and all(isinstance(stats.get(k), int) for k in STAT_KEYS)
         if len(stars) != 2 or not complete or base is None:
             continue  # schema / dangling-ref findings already cover these
-        target = base * (100 - budget["per_extra_star_percent"] * (sum(stars) - 2)) // 100
+        is_mythic = c.get("mythic") is True
+        target = base if is_mythic else base * (100 - budget["per_extra_star_percent"] * (sum(stars) - 2)) // 100
         total = sum(stats[k] for k in STAT_KEYS)
         resist = c.get("resist")
         mastery = c.get("mastery")
@@ -316,11 +334,13 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
                                     f"at least one element must be at max {budget['element_max']}"))
 
         resist_total = sum(resist.values())
-        resist_base = budget["resist_shares"] * budget["resist_points_per_share"]
+        resist_shares = budget.get("mythic_resist_shares", budget["resist_shares"]) if is_mythic else budget["resist_shares"]
+        resist_base = resist_shares * budget["resist_points_per_share"]
         mastery_total = sum(mastery.values())
         elem_num = budget["element_points_numerator"]
         elem_den = budget["element_points_denominator"]
-        elem_base = budget["element_shares"] * elem_num // elem_den
+        element_shares = budget.get("mythic_element_shares", budget["element_shares"]) if is_mythic else budget["element_shares"]
+        elem_base = element_shares * elem_num // elem_den
 
         if (resist_total - resist_base) % budget["resist_points_per_share"] != 0:
             findings.append(Finding("error", "resist_share_unit", r.file, f"/{r.index}/resist",
@@ -409,8 +429,15 @@ def _check_field_utilities(
                 findings.append(Finding("error", "field_utility_element_mismatch", r.file, f"/{r.index}/combat_move/element",
                                         f"move element '{el}' is not in aligned_elements {aligned}"))
 
+        if skill.get("star") == 3:
+            findings.append(Finding("error", "field_utility_three_star", r.file, f"/{r.index}/{skill_key}/star",
+                                    "field utility skills cannot be 3-star"))
+
         down = skill.get("downgraded")
         if isinstance(down, dict):
+            if kind == "move" and "self_effects" in down and "self_effects" not in skill:
+                findings.append(Finding("error", "downgraded_invalid", r.file, f"/{r.index}/{skill_key}/downgraded",
+                                        "downgraded.self_effects requires self_effects on the full move"))
             merged = {k: v for k, v in skill.items() if k != "downgraded"}
             merged.update(down)
             merged["star"] = 1
@@ -509,6 +536,14 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
             findings.append(Finding("error", "retired_id", r.file, f"/{r.index}/id",
                                     f"id '{rid}' is retired (Data/retired-ids.txt); ids are never reused"))
 
+    # Allow creatures to reference fu_move_* / fu_trait_* from field-utilities.json directly.
+    for r in records["field-utilities"]:
+        ukind = r.data.get("kind")
+        skill_key = "combat_move" if ukind == "move" else "combat_trait" if ukind == "trait" else None
+        skill = r.data.get(skill_key) if skill_key else None
+        if isinstance(skill, dict) and isinstance(skill.get("id"), str):
+            by_id.setdefault(skill["id"], Record("moves" if ukind == "move" else "traits", r.file, r.index, skill))
+
     def ref(r: Record, field: str, kind: str):
         target = r.data.get(field)
         if not isinstance(target, str):
@@ -580,6 +615,8 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
             if hit is None or hit.kind != "craft-items" or hit.data.get("category") != "tool":
                 findings.append(Finding("error", "dangling_ref", r.file, f"/{r.index}/gather_tool", "unknown gathering tool"))
 
+    _check_equipment_effect_total(records["craft-items"], findings)
+
     for r in records["craft-recipes"]:
         for field in ("costs", "gains"):
             for i, stack in enumerate(r.data.get(field, []) if isinstance(r.data.get(field), list) else []):
@@ -650,6 +687,40 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
                 findings.append(Finding("error", "egg_outcome_duplicate", r.file, f"/{r.index}/outcomes/{i}/species",
                                         f"'{sid}' listed twice in one egg"))
             seen_species.add(sid)
+
+
+
+# Mirrors EffectBook.MaxEquipmentEffects; EquipmentRules.Collect throws when one wearer's slots exceed it.
+MAX_EQUIPMENT_EFFECTS = 128
+EQUIPMENT_SLOT_KINDS = {
+    "main_hand": ("one_handed", "two_handed"),
+    "off_hand": ("one_handed", "shield"),
+    "head": ("head",), "upper": ("upper",), "hands": ("hands",), "lower": ("lower",), "accessory": ("accessory",),
+}
+
+
+def _check_equipment_effect_total(items: list[Record], findings: list[Finding]) -> None:
+    """Reject a catalog whose richest legal loadout exceeds the combined equipment effect cap.
+
+    Pre: items are craft-item records (schema-invalid rows are skipped).
+    Post: one equipment_effect_total error on the largest contributor when the per-slot maxima sum past the cap.
+    Side effects: appends to findings.
+    """
+    best: dict[str, tuple[int, Record]] = {}
+    for r in items:
+        eq = r.data.get("equipment")
+        if not isinstance(eq, dict) or not isinstance(eq.get("creature_effects"), list):
+            continue
+        count = len(eq["creature_effects"])
+        for slot, kinds in EQUIPMENT_SLOT_KINDS.items():
+            if eq.get("kind") in kinds and count > best.get(slot, (-1, None))[0]:
+                best[slot] = (count, r)
+    total = sum(count for count, _ in best.values())
+    if total <= MAX_EQUIPMENT_EFFECTS:
+        return
+    count, r = max(best.values(), key=lambda v: v[0])
+    findings.append(Finding("error", "equipment_effect_total", r.file, f"/{r.index}/equipment/creature_effects",
+                            f"one wearer can equip {total} creature effects across slots; cap is {MAX_EQUIPMENT_EFFECTS}"))
 
 
 def _check_material_sums(r: Record, findings: list[Finding]) -> None:

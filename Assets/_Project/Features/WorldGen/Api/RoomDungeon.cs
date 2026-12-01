@@ -106,9 +106,11 @@ namespace Cosmimera.WorldGen
         private readonly int[] _cellToRoom;
 
         internal RoomDungeon(string terrainId, int width, int height, DungeonRoom[] rooms, int[] cellToRoom,
-            int entrance, int guard, int boss, RoomGridStyle style, int bossHalfCells = 0, int entranceSide = 0)
+            int entrance, int guard, int boss, RoomGridStyle style, int bossHalfCells = 0, int entranceSide = 0,
+            bool crater = false)
         {
             TerrainId = terrainId;
+            IsCrater = crater;
             Style = style;
             BossHalfCells = bossHalfCells;
             EntranceSide = entranceSide;
@@ -120,6 +122,13 @@ namespace Cosmimera.WorldGen
             GuardRoom = guard;
             BossRoom = boss;
         }
+
+        /// <summary>
+        /// Whether this is a crater (Q-W53): a plaza and one guard cell inside a ring rim whose only opening is the guard
+        /// cell's outer side; no room walls.
+        /// </summary>
+        /// <remarks>Pre: none. Post: true ⇒ Rooms.Count == 2, EntranceRoom == GuardRoom == 1, BossHalfCells == 1. Side effects: none.</remarks>
+        public bool IsCrater { get; }
 
         /// <summary>Canonical advanced terrain id the dungeon belongs to.</summary>
         /// <remarks>Pre: none. Post: AdvancedTerrains.TryGet(TerrainId) succeeds. Side effects: none.</remarks>
@@ -156,7 +165,7 @@ namespace Cosmimera.WorldGen
         public int Height { get; }
 
         /// <summary>Placed rooms in placement order; index 0 is the entrance of an indoor dungeon and the boss plaza of a surface maze.</summary>
-        /// <remarks>Pre: none. Post: Count &gt;= 4; every room reachable from the entrance. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: Count &gt;= 4 (2 for a crater); every room reachable from the entrance. Side effects: none.</remarks>
         public IReadOnlyList<DungeonRoom> Rooms { get; }
 
         /// <summary>Index of the entrance room.</summary>

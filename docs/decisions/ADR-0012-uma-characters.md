@@ -1,7 +1,7 @@
 # ADR-0012：主角與捏臉改用 UMA 3
 
 ## 狀態
-已採納（2026-11-22 定案 Q-T6、Q-T7）；決定 3 由 ADR-0013 取代（主角模型改由 Blender＋MPFB 製作）；內建寫實種族改為日系自訂種族，見 ADR-0014（Q-T9）。規格見 `docs/design/characters.md#捏臉範圍`。
+**已撤回**（2026-11-29，全面停用 UMA）。原為已採納（2026-11-22 定案 Q-T6、Q-T7）；決定 3 先由 ADR-0013 取代，後全面停用 UMA，所有套件、工具、預設資產與 CI 安裝流程已自本專案與 `cosmos_chimera_forge` 移除。
 
 ## 背景
 - 三位主角（`chr_roen`、`chr_amemori_sumiha`、`chr_yeh_chengxi`）原為外包 GLB/FBX（67 骨 Unity Humanoid，`Model/rig_spec.json`）。
@@ -26,3 +26,7 @@
 - 不引入 UMA、在 GLB 上做 blendshape 捏臉：使用者未採用。
 - 另找動漫風 UMA 種族：使用者選內建寫實種族，未採用。
 - UMA 本體以 Git LFS 或直接提交進 git：repo 增加 1–2 GB，未採用。
+
+## 撤回（2026-11-29）
+- 決定：全面停止使用 UMA，主角與可控英雄維持 ADR-0013 的 Blender＋MPFB 產線，路人 NPC 維持 `NpcMeshes` 純程序化生成。
+- 刪除：`Assets/UMA`、`Assets/UMAProjectData`、`Assets/_Project/Art/Characters/_UMA`、`Assets/_Project/Art/Characters/*/UMA`、`Assets/_Project/Editor/Uma`、`ProjectSettings/UMAPluginDocumentation.asset`、`TagManager` 的 `UMAKeepChain`/`UMAIgnore`、`tools/install-uma`、CI 的 UMA 快取與安裝步驟，以及 `cosmos_chimera_forge` 的 UMA 種族烘焙腳本。

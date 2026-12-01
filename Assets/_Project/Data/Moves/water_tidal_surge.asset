@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_tidal_surge
   element: 2
   kind: 0
-  power: 55
+  power: 106
   hasEffect: 0
   effect:
     type: 0
@@ -31,16 +31,16 @@ MonoBehaviour:
   fieldDurationMs: 0
   cooldownMs: 2600
   windupMs: 450
-  accuracy: 95
+  accuracy: 80
   rangeClass: 0
   shape: 0
   baseRangeMm: 2000
   movement: 1
   origin: 0
-  star: 1
+  star: 2
   polarity: 0
-  hasDowngraded: 0
-  downPower: -1
+  hasDowngraded: 1
+  downPower: 90
   downCooldownMs: -1
   downAccuracy: -1
   downHasEffect: 0
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

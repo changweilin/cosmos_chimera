@@ -28,7 +28,7 @@ namespace Cosmimera.Crafting
         Enchant = 7,
     }
 
-    /// <summary>Sixteen weapon types across melee/ranged and one-handed/two-handed (docs/design/crafting.md#武器數值模型).</summary>
+    /// <summary>Twenty-five weapon types across melee/ranged and one-handed/two-handed (docs/design/crafting.md#武器數值模型).</summary>
     public enum WeaponType
     {
         // Melee 1H
@@ -51,6 +51,27 @@ namespace Cosmimera.Crafting
         Longbow = 13,
         Staff = 14,
         HeavyCrossbowCannon = 15,
+        // Melee 1H (added)
+        FistKatar = 16,
+        // REQ: crafting.md#武器數值模型 — added types reuse an existing row's multipliers and animation group.
+        Flail = 17,
+        SickleChain = 18,
+        Scythe = 19,
+        BoomerangChakram = 20,
+        Sling = 21,
+        Blowgun = 22,
+        HarpoonGun = 23,
+        WarBanner = 24,
+    }
+
+    /// <summary>Special shields that carry their own block mechanic or look (crafting.md#製造擴充, Q-A41).</summary>
+    public enum ShieldType
+    {
+        Spiked = 0,
+        Mirror = 1,
+        Pavise = 2,
+        // A book held in the shield slot: blocks exactly like an ordinary shield.
+        Grimoire = 3,
     }
 
     /// <summary>Cosmetic armor variants within the same tier and slot (docs/design/crafting.md#製造擴充).</summary>
@@ -70,6 +91,14 @@ namespace Cosmimera.Crafting
         PlateSkirt = 11,
         Trousers = 12,
         BattleSkirt = 13,
+        MetalHelm = 14,
+        ClothHood = 15,
+        Gauntlets = 16,
+        ClothGloves = 17,
+        SpikedShield = 18,
+        MirrorShield = 19,
+        Pavise = 20,
+        Grimoire = 21,
     }
 
     /// <summary>Where equipment durability repair is attempted.</summary>
@@ -190,32 +219,88 @@ namespace Cosmimera.Crafting
         public void Repair() => Current = Max;
     }
 
-    /// <summary>Per-item mutable instance state for durability, enchant slots (up to 2), and dyed fashion overlay.</summary>
+    /// <summary>Per-item mutable instance state for durability, independent enchant slots (2/4/8), and dyed fashion overlay.</summary>
     /// <remarks>Pre: valid item id and max durability >= 1. Post: bounded state. Side effects: mutates instance.</remarks>
     public sealed class EquipmentInstance
     {
-        private readonly List<EffectSpec> _slot0 = new List<EffectSpec>(3);
-        private readonly List<EffectSpec> _slot1 = new List<EffectSpec>(3);
+        private readonly List<EffectSpec>[] _slots;
+        private readonly Element?[] _floorElements;
         private DurabilityState _durability;
 
+        /// <summary>Creates an equipment instance with the default maximum enchant slot count (<see cref="CraftingExpansionRules.MaxEnchantSlots"/>).</summary>
+        /// <remarks>Pre: valid itemId; maxDurability >= 1. Post: EnchantSlotCount == MaxEnchantSlots. Side effects: allocates slot storage.</remarks>
         public EquipmentInstance(string itemId, int maxDurability)
+            : this(itemId, maxDurability, CraftingExpansionRules.MaxEnchantSlots)
+        {
+        }
+
+        /// <summary>Creates an equipment instance sized for <paramref name="kind"/> (armor 2, weapon 4, accessory 8).</summary>
+        /// <remarks>Pre: valid itemId; maxDurability >= 1; kind defined. Post: EnchantSlotCount == EnchantSlotCountFor(kind). Side effects: allocates slot storage.</remarks>
+        public EquipmentInstance(string itemId, int maxDurability, EquipmentKind kind)
+            : this(itemId, maxDurability, CraftingExpansionRules.EnchantSlotCountFor(kind))
+        {
+        }
+
+        /// <summary>Creates an equipment instance with <paramref name="enchantSlotCount"/> independent enchant slots.</summary>
+        /// <remarks>Pre: valid itemId; maxDurability >= 1; 1 &lt;= enchantSlotCount &lt;= MaxEnchantSlots. Post: slots initialized empty. Side effects: allocates slot storage.</remarks>
+        public EquipmentInstance(string itemId, int maxDurability, int enchantSlotCount)
         {
             Contract.Requires(CraftInventory.ValidId(itemId), "valid itemId required");
             Contract.Requires(maxDurability >= 1, "maxDurability must be >= 1");
+            Contract.Requires(enchantSlotCount >= 1 && enchantSlotCount <= CraftingExpansionRules.MaxEnchantSlots,
+                "enchantSlotCount must be 1..MaxEnchantSlots");
             ItemId = itemId;
+            EnchantSlotCount = enchantSlotCount;
+            _slots = new List<EffectSpec>[enchantSlotCount];
+            _floorElements = new Element?[enchantSlotCount];
+            for (int i = 0; i < enchantSlotCount; i++)
+            {
+                _slots[i] = new List<EffectSpec>(3);
+            }
             _durability = new DurabilityState(maxDurability);
         }
 
         public string ItemId { get; }
+        /// <summary>Number of independent enchant slots on this equipment instance.</summary>
+        /// <remarks>Pre: none. Post: 1..MaxEnchantSlots. Side effects: none.</remarks>
+        public int EnchantSlotCount { get; }
         public int CurrentDurability => _durability.Current;
         public int MaxDurability => _durability.Max;
         public bool IsBroken => _durability.IsBroken;
-        public Element? FloorElement0 { get; private set; }
-        public Element? FloorElement1 { get; private set; }
+        public Element? FloorElement0 => _floorElements[0];
+        public Element? FloorElement1 => EnchantSlotCount > 1 ? _floorElements[1] : null;
         public string FashionItemId { get; private set; }
         public string DyeColorId { get; private set; }
-        public IReadOnlyList<EffectSpec> EnchantSlot0 => _slot0;
-        public IReadOnlyList<EffectSpec> EnchantSlot1 => _slot1;
+        public IReadOnlyList<EffectSpec> EnchantSlot0 => _slots[0];
+        public IReadOnlyList<EffectSpec> EnchantSlot1 => EnchantSlotCount > 1 ? _slots[1] : Array.Empty<EffectSpec>();
+
+        /// <summary>Returns the affixes currently stored in independent enchant slot <paramref name="slotIndex"/>.</summary>
+        /// <remarks>Pre: 0 &lt;= slotIndex &lt; EnchantSlotCount. Post: non-null read-only list. Side effects: none.</remarks>
+        public IReadOnlyList<EffectSpec> GetEnchantSlot(int slotIndex)
+        {
+            Contract.Requires(slotIndex >= 0 && slotIndex < EnchantSlotCount, "slotIndex out of range");
+            return _slots[slotIndex];
+        }
+
+        /// <summary>Returns the optional 100% mastery floor element stored in enchant slot <paramref name="slotIndex"/>.</summary>
+        /// <remarks>Pre: 0 &lt;= slotIndex &lt; EnchantSlotCount. Post: nullable Element. Side effects: none.</remarks>
+        public Element? GetFloorElement(int slotIndex)
+        {
+            Contract.Requires(slotIndex >= 0 && slotIndex < EnchantSlotCount, "slotIndex out of range");
+            return _floorElements[slotIndex];
+        }
+
+        /// <summary>Collects all non-empty affixes across every enchant slot on this item.</summary>
+        /// <remarks>Pre: none. Post: list of all enchanted EffectSpecs in slot order. Side effects: allocates result list.</remarks>
+        public List<EffectSpec> CollectAllEnchantEffects()
+        {
+            var all = new List<EffectSpec>(EnchantSlotCount * 2);
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                all.AddRange(_slots[i]);
+            }
+            return all;
+        }
 
         /// <summary>Reduces durability on hit, block, or attack.</summary>
         /// <remarks>Pre: amount >= 0. Post: 0 &lt;= CurrentDurability &lt;= MaxDurability. Side effects: mutates durability.</remarks>
@@ -225,17 +310,16 @@ namespace Cosmimera.Crafting
         /// <remarks>Pre: none. Post: CurrentDurability == MaxDurability. Side effects: mutates durability.</remarks>
         public void Repair() => _durability.Repair();
 
-        /// <summary>Overwrites enchant slot <paramref name="slotIndex"/> (0 or 1) with new affixes.</summary>
-        /// <remarks>Pre: slotIndex is 0 or 1; effects non-null. Post: slot holds a copy of effects. Side effects: mutates slot.</remarks>
+        /// <summary>Overwrites only enchant slot <paramref name="slotIndex"/> (leaving all other slots untouched).</summary>
+        /// <remarks>Pre: 0 &lt;= slotIndex &lt; EnchantSlotCount; effects non-null. Post: slot holds a copy of effects. Side effects: mutates slot.</remarks>
         public void ApplyEnchant(int slotIndex, IReadOnlyList<EffectSpec> effects, Element? floorElement = null)
         {
-            Contract.Requires(slotIndex == 0 || slotIndex == 1, "slotIndex must be 0 or 1");
+            Contract.Requires(slotIndex >= 0 && slotIndex < EnchantSlotCount, "slotIndex out of range");
             Contract.Requires(effects != null, "effects required");
-            List<EffectSpec> target = slotIndex == 0 ? _slot0 : _slot1;
+            List<EffectSpec> target = _slots[slotIndex];
             target.Clear();
             target.AddRange(effects);
-            if (slotIndex == 0) FloorElement0 = floorElement;
-            else FloorElement1 = floorElement;
+            _floorElements[slotIndex] = floorElement;
         }
 
         /// <summary>Applies or clears a cosmetic fashion overlay on this armor piece.</summary>
@@ -262,6 +346,38 @@ namespace Cosmimera.Crafting
     {
         /// <summary>Unified raw-to-processed conversion ratio (10 raw -> 1 processed).</summary>
         public const int ProcessingInputRatio = 10;
+
+        /// <summary>Base six-stat and enchant-slot multiplier for player-only armor (head/upper/hands/lower/shield).</summary>
+        public const int ArmorBaseStatMultiplier = 2;
+
+        /// <summary>Base six-stat and enchant-slot multiplier for player-only weapons.</summary>
+        public const int WeaponBaseStatMultiplier = 4;
+
+        /// <summary>Independent enchant slot count for armor (including shield, head, upper, hands, lower).</summary>
+        public const int ArmorEnchantSlotCount = 2;
+
+        /// <summary>Independent enchant slot count for weapons (1H and 2H; 2H affixes keep 2× per-affix magnitude).</summary>
+        public const int WeaponEnchantSlotCount = 4;
+
+        /// <summary>Independent enchant slot count for accessories (4× of 2 slots).</summary>
+        public const int AccessoryEnchantSlotCount = 8;
+
+        /// <summary>Largest independent enchant slot count on any equipment piece.</summary>
+        public const int MaxEnchantSlots = AccessoryEnchantSlotCount;
+
+        /// <summary>Returns the independent enchant slot count for <paramref name="kind"/>.</summary>
+        /// <remarks>Pre: kind defined. Post: 2 for armor/shield, 4 for weapon, 8 for accessory. Side effects: none.</remarks>
+        public static int EnchantSlotCountFor(EquipmentKind kind)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(EquipmentKind), kind), "invalid EquipmentKind");
+            return kind switch
+            {
+                EquipmentKind.OneHanded => WeaponEnchantSlotCount,
+                EquipmentKind.TwoHanded => WeaponEnchantSlotCount,
+                EquipmentKind.Accessory => AccessoryEnchantSlotCount,
+                _ => ArmorEnchantSlotCount,
+            };
+        }
 
         private static readonly string[] AffixPool = { "str", "agi", "int", "spi", "vit", "crit_percent" };
 
@@ -412,17 +528,132 @@ namespace Cosmimera.Crafting
                 WeaponType.Longbow => new WeaponTypeSpec(WeaponRange.Ranged, true, 1000, 1000),
                 WeaponType.Staff => new WeaponTypeSpec(WeaponRange.Ranged, true, 1200, 850),
                 WeaponType.HeavyCrossbowCannon => new WeaponTypeSpec(WeaponRange.Ranged, true, 1400, 750),
+                WeaponType.FistKatar => new WeaponTypeSpec(WeaponRange.Melee, false, 780, 1260),
+                WeaponType.Flail => new WeaponTypeSpec(WeaponRange.Melee, false, 1235, 800),
+                WeaponType.SickleChain => new WeaponTypeSpec(WeaponRange.Melee, false, 1062, 900),
+                WeaponType.Scythe => new WeaponTypeSpec(WeaponRange.Melee, true, 1116, 850),
+                WeaponType.WarBanner => new WeaponTypeSpec(WeaponRange.Melee, true, 900, 1000),
+                WeaponType.BoomerangChakram => new WeaponTypeSpec(WeaponRange.Ranged, false, 1260, 820),
+                WeaponType.Sling => new WeaponTypeSpec(WeaponRange.Ranged, false, 950, 1000),
+                WeaponType.Blowgun => new WeaponTypeSpec(WeaponRange.Ranged, false, 695, 1250),
+                WeaponType.HarpoonGun => new WeaponTypeSpec(WeaponRange.Ranged, true, 1288, 750),
                 _ => new WeaponTypeSpec(WeaponRange.Melee, false, 1000, 1000),
             };
         }
 
-        /// <summary>Computes the six-stat budget for a crafted weapon (15/30/45, ×2 for two-handed).</summary>
-        /// <remarks>Pre: tier and polarity defined. Post: Total == 15 * tier * (isTwoHanded ? 2 : 1). Side effects: none.</remarks>
+        /// <summary>Returns the shared animation group for <paramref name="type"/> (character-anims.json#weapon_anim_groups).</summary>
+        /// <remarks>Pre: type defined. Post: defined WeaponAnimGroup. Side effects: none.</remarks>
+        public static WeaponAnimGroup AnimGroupFor(WeaponType type)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(WeaponType), type), "undefined weaponType");
+            return type switch
+            {
+                WeaponType.FistKatar => WeaponAnimGroup.UnarmedFist,
+                WeaponType.SwordScimitar => WeaponAnimGroup.Sword1H,
+                WeaponType.Greatsword => WeaponAnimGroup.Sword2H,
+                WeaponType.HandAxe => WeaponAnimGroup.Axe1H,
+                WeaponType.Mace => WeaponAnimGroup.Axe1H,
+                WeaponType.GreataxeHammer => WeaponAnimGroup.AxeHammer2H,
+                WeaponType.DaggerClaw => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.ThrowingBlade => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.WandPistol => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.Staff => WeaponAnimGroup.Staff2H,
+                WeaponType.TwinbladeStaff => WeaponAnimGroup.Spear2H,
+                WeaponType.SpearHalberd => WeaponAnimGroup.Spear2H,
+                WeaponType.Javelin => WeaponAnimGroup.Spear2H,
+                WeaponType.HandCrossbow => WeaponAnimGroup.BowShieldOffhand,
+                WeaponType.RepeatingCrossbow => WeaponAnimGroup.BowShieldOffhand,
+                WeaponType.Longbow => WeaponAnimGroup.BowShieldOffhand,
+                WeaponType.HeavyCrossbowCannon => WeaponAnimGroup.StaffCannon2H,
+                WeaponType.Flail => WeaponAnimGroup.Axe1H,
+                WeaponType.SickleChain => WeaponAnimGroup.Axe1H,
+                WeaponType.Scythe => WeaponAnimGroup.Sword2H,
+                WeaponType.WarBanner => WeaponAnimGroup.Spear2H,
+                WeaponType.BoomerangChakram => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.Sling => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.Blowgun => WeaponAnimGroup.DaggerWand1H,
+                WeaponType.HarpoonGun => WeaponAnimGroup.BowShieldOffhand,
+                _ => WeaponAnimGroup.Sword1H,
+            };
+        }
+
+        /// <summary>Fallback animation group for an untyped weapon based on hand count and range band.</summary>
+        /// <remarks>Pre: kind and range defined. Post: defined WeaponAnimGroup (1H melee -> Sword1H). Side effects: none.</remarks>
+        public static WeaponAnimGroup FallbackAnimGroup(EquipmentKind kind, WeaponRange range)
+        {
+            if (kind == EquipmentKind.TwoHanded)
+            {
+                return range == WeaponRange.Ranged ? WeaponAnimGroup.BowShieldOffhand : WeaponAnimGroup.Sword2H;
+            }
+
+            return range == WeaponRange.Ranged ? WeaponAnimGroup.DaggerWand1H : WeaponAnimGroup.Sword1H;
+        }
+
+        /// <summary>Extra on-hit mechanic of <paramref name="type"/> (crafting.md#武器數值模型, Q-A42).</summary>
+        /// <remarks>
+        /// Pre: type defined. Post: sickle / scythe → Bleed, blowgun → AilmentBoost, war banner → BuffBoost, flail →
+        ///      BlockPierce, sling → StaggerBoost, harpoon gun → Pull; every other type (boomerang included) → None.
+        /// Side effects: none.
+        /// </remarks>
+        public static WeaponTrait WeaponTraitFor(WeaponType type)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(WeaponType), type), "undefined weaponType");
+            return type switch
+            {
+                WeaponType.SickleChain => WeaponTrait.Bleed,
+                WeaponType.Scythe => WeaponTrait.Bleed,
+                WeaponType.Blowgun => WeaponTrait.AilmentBoost,
+                WeaponType.WarBanner => WeaponTrait.BuffBoost,
+                WeaponType.Flail => WeaponTrait.BlockPierce,
+                WeaponType.Sling => WeaponTrait.StaggerBoost,
+                WeaponType.HarpoonGun => WeaponTrait.Pull,
+                _ => WeaponTrait.None,
+            };
+        }
+
+        /// <summary>Block mechanic a special shield brings into combat (combat.md#格擋, Q-A41).</summary>
+        /// <remarks>Pre: type defined. Post: Spiked → Thorns, Mirror → Mirror, Pavise → Planted, Grimoire → None. Side effects: none.</remarks>
+        public static ShieldTrait ShieldTraitFor(ShieldType type)
+        {
+            switch (type)
+            {
+                case ShieldType.Spiked: return ShieldTrait.Thorns;
+                case ShieldType.Mirror: return ShieldTrait.Mirror;
+                case ShieldType.Pavise: return ShieldTrait.Planted;
+                case ShieldType.Grimoire: return ShieldTrait.None;
+                default:
+                    Contract.Requires(false, "undefined ShieldType");
+                    return ShieldTrait.None;
+            }
+        }
+
+        /// <summary>True iff wielding a shield together with a single one-handed sword-group weapon.</summary>
+        /// <remarks>Pre: none. Post: false unless shield + single 1H Sword1H weapon. Side effects: none.</remarks>
+        public static bool SupportsGuardAttack(bool hasShield, EquipmentSpec main, EquipmentSpec off)
+        {
+            if (!hasShield)
+            {
+                return false;
+            }
+
+            bool mainWeapon = main != null && main.IsWeapon;
+            bool offWeapon = off != null && off.IsWeapon;
+            if (mainWeapon == offWeapon)
+            {
+                return false;
+            }
+
+            EquipmentSpec hand = mainWeapon ? main : off;
+            return hand.Kind == EquipmentKind.OneHanded && hand.Weapon.AnimGroup == WeaponAnimGroup.Sword1H;
+        }
+
+        /// <summary>Computes the six-stat budget for a player-only crafted weapon (4× baseline: 60/120/180 for 1H, ×2 for 2H).</summary>
+        /// <remarks>Pre: tier and polarity defined. Post: Total == 60 * tier * (isTwoHanded ? 2 : 1). Side effects: none.</remarks>
         public static SixStatBonus ComputeWeaponSixStats(CraftMaterialTier tier, bool isTwoHanded, WeaponPolarity polarity)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
             Contract.Requires(Enum.IsDefined(typeof(WeaponPolarity), polarity), "invalid polarity");
-            int budget = 15 * (int)tier * (isTwoHanded ? 2 : 1);
+            int budget = 15 * WeaponBaseStatMultiplier * (int)tier * (isTwoHanded ? 2 : 1);
             if (polarity == WeaponPolarity.Balanced)
             {
                 int third = budget / 3;
@@ -437,13 +668,13 @@ namespace Cosmimera.Crafting
                 : new SixStatBonus(0, speed, secondary, primary, 0, 0);
         }
 
-        /// <summary>Computes the six-stat budget for a crafted armor piece (15/30/45 across HP/YangDef/YinDef).</summary>
-        /// <remarks>Pre: tier and polarity defined. Post: Total == 15 * tier. Side effects: none.</remarks>
+        /// <summary>Computes the six-stat budget for a player-only crafted armor piece (2× baseline: 30/60/90 across HP/YangDef/YinDef).</summary>
+        /// <remarks>Pre: tier and polarity defined. Post: Total == 30 * tier. Side effects: none.</remarks>
         public static SixStatBonus ComputeArmorSixStats(CraftMaterialTier tier, WeaponPolarity polarity)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
             Contract.Requires(Enum.IsDefined(typeof(WeaponPolarity), polarity), "invalid polarity");
-            int budget = 15 * (int)tier;
+            int budget = 15 * ArmorBaseStatMultiplier * (int)tier;
             if (polarity == WeaponPolarity.Balanced)
             {
                 int third = budget / 3;
@@ -458,13 +689,15 @@ namespace Cosmimera.Crafting
                 : new SixStatBonus(hp, 0, 0, 0, secondary, primary);
         }
 
-        /// <summary>Deterministically rolls 1 offensive enchant affix for a weapon.</summary>
-        /// <remarks>Pre: tier and weaponElement defined. Post: 1 offensive EffectSpec (×2 if two-handed). Side effects: none.</remarks>
-        public static EffectSpec RollWeaponEnchant(ulong seed, CraftMaterialTier tier, Element weaponElement, bool isTwoHanded)
+        /// <summary>Deterministically rolls 1 offensive enchant affix for one independent weapon enchant slot (0..3).</summary>
+        /// <remarks>Pre: tier and weaponElement defined; 0 &lt;= slotIndex &lt; WeaponEnchantSlotCount. Post: 1 offensive EffectSpec (×2 if two-handed). Side effects: none.</remarks>
+        public static EffectSpec RollWeaponEnchant(ulong seed, CraftMaterialTier tier, Element weaponElement, bool isTwoHanded,
+            int slotIndex = 0)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
             Contract.Requires(Enum.IsDefined(typeof(Element), weaponElement), "invalid element");
-            var rng = new Pcg32(seed ^ ((ulong)tier * 0x517CC1B727220A95UL), 0);
+            Contract.Requires(slotIndex >= 0 && slotIndex < WeaponEnchantSlotCount, "slotIndex must be 0..3");
+            var rng = new Pcg32(seed ^ ((ulong)tier * 0x517CC1B727220A95UL) ^ ((ulong)slotIndex * 0x9E3779B97F4A7C15UL), 0);
             int tierBase = tier switch { CraftMaterialTier.Tier1 => 3, CraftMaterialTier.Tier2 => 6, _ => 10 };
             int mult = isTwoHanded ? 2 : 1;
             int pick = (int)rng.NextUInt(5);
@@ -478,12 +711,13 @@ namespace Cosmimera.Crafting
             };
         }
 
-        /// <summary>Deterministically rolls 1 defensive enchant affix for an armor or shield.</summary>
-        /// <remarks>Pre: tier defined. Post: 1 defensive EffectSpec. Side effects: none.</remarks>
-        public static EffectSpec RollArmorEnchant(ulong seed, CraftMaterialTier tier)
+        /// <summary>Deterministically rolls 1 defensive enchant affix for one independent armor or shield enchant slot (0..1).</summary>
+        /// <remarks>Pre: tier defined; 0 &lt;= slotIndex &lt; ArmorEnchantSlotCount. Post: 1 defensive EffectSpec. Side effects: none.</remarks>
+        public static EffectSpec RollArmorEnchant(ulong seed, CraftMaterialTier tier, int slotIndex = 0)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
-            var rng = new Pcg32(seed ^ ((ulong)tier * 0x94D049BB133111EBUL), 0);
+            Contract.Requires(slotIndex >= 0 && slotIndex < ArmorEnchantSlotCount, "slotIndex must be 0..1");
+            var rng = new Pcg32(seed ^ ((ulong)tier * 0x94D049BB133111EBUL) ^ ((ulong)slotIndex * 0x9E3779B97F4A7C15UL), 0);
             int tierBase = tier switch { CraftMaterialTier.Tier1 => 4, CraftMaterialTier.Tier2 => 8, _ => 12 };
             int pick = (int)rng.NextUInt(4);
             return pick switch
@@ -496,14 +730,14 @@ namespace Cosmimera.Crafting
         }
 
         /// <summary>
-        /// Deterministically rolls 1 accessory enchant slot: either 1 elemental mastery + 100% floor,
+        /// Deterministically rolls 1 accessory enchant slot (0..7): either 1 elemental mastery + 100% floor,
         /// or 3 distinct resistance affixes (primary + 2 unique others).
         /// </summary>
-        /// <remarks>Pre: slotIndex is 0 or 1; primaryElement defined. Post: valid AccessoryEnchantResult. Side effects: allocates.</remarks>
+        /// <remarks>Pre: 0 &lt;= slotIndex &lt; AccessoryEnchantSlotCount; primaryElement defined. Post: valid AccessoryEnchantResult. Side effects: allocates.</remarks>
         public static AccessoryEnchantResult RollAccessoryEnchant(ulong seed, int slotIndex, Element primaryElement,
             bool? forceElemental = null)
         {
-            Contract.Requires(slotIndex == 0 || slotIndex == 1, "slotIndex must be 0 or 1");
+            Contract.Requires(slotIndex >= 0 && slotIndex < AccessoryEnchantSlotCount, "slotIndex must be 0..7");
             Contract.Requires(Enum.IsDefined(typeof(Element), primaryElement), "invalid element");
             var rng = new Pcg32(seed ^ ((ulong)(slotIndex + 1) * 0xBF58476D1CE4E5B9UL), 0);
             bool elemental = forceElemental ?? (rng.NextUInt(2) == 0);
@@ -583,6 +817,19 @@ namespace Cosmimera.Crafting
             return effects.AsReadOnly();
         }
 
+        /// <summary>Checks whether the team holds a matching repair-discount utility (<see cref="FieldUtility.RepairWeapon"/> or <see cref="FieldUtility.RepairArmor"/>).</summary>
+        /// <remarks>Pre: utilities may be null. Post: true iff utilities contains the matching repair discount utility. Side effects: none.</remarks>
+        public static bool HasRepairDiscountUtility(bool isWeapon, IReadOnlyCollection<FieldUtility> utilities)
+        {
+            if (utilities == null) return false;
+            FieldUtility target = isWeapon ? FieldUtility.RepairWeapon : FieldUtility.RepairArmor;
+            foreach (FieldUtility u in utilities)
+            {
+                if (u == target) return true;
+            }
+            return false;
+        }
+
         /// <summary>Checks whether equipment can be repaired at <paramref name="location"/>.</summary>
         /// <remarks>Pre: utilities non-null when location == FieldWithSkill. Post: bool. Side effects: none.</remarks>
         public static bool CanRepair(RepairLocation location, CraftSkillCategory materialCategory,
@@ -594,6 +841,7 @@ namespace Cosmimera.Crafting
             foreach (FieldUtility u in utilities)
             {
                 if (u == fallback) return true;
+                if (u == FieldUtility.RepairWeapon || u == FieldUtility.RepairArmor) return true;
                 if (TryGetCategory(u, out CraftSkillCategory cat) && cat == materialCategory) return true;
             }
             return false;

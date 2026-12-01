@@ -9,11 +9,19 @@
     "creature": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "line_id", "stage", "size_class", "ai_style", "niches", "evolves_to", "evolution", "resist", "mastery", "stats", "signature_move", "trait", "concept"],
+      "required": ["id", "line_id", "stage", "size_class", "body_plan", "ai_style", "niches", "evolves_to", "evolution", "resist", "mastery", "stats", "signature_move", "trait", "concept"],
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/id" },
         "line_id": { "$ref": "common.schema.json#/$defs/id" },
+        "mythic": {
+          "description": "True for mythic beasts (creatures.md#綜合值預算與三池交換): exempt from skill-star stat penalty, +10% resist/element share budget with unchanged per-item bounds.",
+          "type": "boolean"
+        },
         "stage": { "enum": ["juvenile", "adolescent", "adult", "overload"] },
+        "body_plan": {
+          "description": "形體 — skeleton and silhouette of this form; picks its egg shell and hatch performance (creature-eggs.md#形體軸, Q-M9).",
+          "enum": ["humanoid", "beast", "avian", "saurian", "serpent", "amphibian", "fish", "insect", "crustacean", "mollusk", "cephalopod", "radial", "plant", "fungus", "machine", "artifact", "matter", "fluid", "spirit", "amorphous", "swarm"]
+        },
         "overload_of": {
           "description": "Source adult creature id for an overload form (creatures.md#超載, Q-C12); null/absent otherwise.",
           "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }]

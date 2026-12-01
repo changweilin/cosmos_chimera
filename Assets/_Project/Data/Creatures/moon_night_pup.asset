@@ -17,6 +17,7 @@ MonoBehaviour:
   stage: 0
   sizeClass: 0
   aiStyle: 1
+  bodyPlan: 1
   niches:
   - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
     weight: 3
@@ -34,8 +35,10 @@ MonoBehaviour:
     qty: 3
   resist: 62000000620000006200000043000000620000007300000062000000620000002f00000085000000
   mastery:
+  - element: 1
+    value: 20
   - element: 3
-    value: 40
+    value: 20
   - element: 5
     value: 120
   - element: 9
@@ -47,8 +50,8 @@ MonoBehaviour:
     yangAtk: 109
     yinDef: 42
     yangDef: 59
-  signatureMove: {fileID: 11400000, guid: f17fc6f83e32958408fe700fd87ce359, type: 2}
-  trait: {fileID: 11400000, guid: 4def9f90fad392141bb29705c8094ecc, type: 2}
-  fieldUtility: 23
+  signatureMove: {fileID: 11400000, guid: d106409299e3e0e4f8e5b67be72e3d19, type: 2}
+  trait: {fileID: 11400000, guid: e31cec3dd0b58fc4e9526e575d68786f, type: 2}
+  fieldUtility: 0
   conceptJson: "{\"base\":\"\u7070\u72FC\u5E7C\u5D3D \xD7 \u5C3E\u5C16\u4E00\u9EDE\u661F\u5149\",\"stage_look\":\"\u5C3E\u5C16\u9583\u8457\u661F\u5149\u7684\u5C0F\u72FC\u6295\u4E0B\u6BD4\u672C\u9AD4\u66F4\u5927\u7684\u5F71\u5B50\uFF0C\u7E5E\u5230\u80CC\u5F8C\u63EE\u722A\u62CD\u64CA\u3002\",\"archetype\":\"arch_amarok\",\"region\":\"\u6975\u5730\",\"motifs_used\":[\"\u5B64\u884C\u6975\u5730\u5DE8\u7070\u72FC\",\"\u51B0\u539F\u6975\u591C\u661F\u5149\",\"\u9707\u5730\u9577\u5C3E\"],\"role\":\"\u7E5E\u80CC\u8FD1\u6230\uFF1A\u7E5E\u81F3\u5C0D\u624B\u80CC\u5F8C\uFF0C\u4EE5\u8FD1\u8EAB\u722A\u64CA\u6301\u7E8C\u4F5C\u6230\uFF0C\u4E26\u66AB\u6642\u524A\u5F31\u5176\u5F71\u6297\u6027\u3002\",\"palette\":\"\u58A8\u85CD\u3001\u971C\u7070\u3001\u661F\u767D\u3001\u5E7D\u85CD\u908A\u5149\"}"
   needsSensitivityReview: 0

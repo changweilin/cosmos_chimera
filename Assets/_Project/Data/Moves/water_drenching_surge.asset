@@ -15,26 +15,26 @@ MonoBehaviour:
   id: water_drenching_surge
   element: 2
   kind: 2
-  power: 55
+  power: 101
   hasEffect: 1
   effect:
-    type: 1
+    type: 12
     anyElement: 0
-    element: 2
-    delta: -20
+    element: 0
+    delta: 0
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 0
-    buildup: 0
-  effectDurationMs: 7000
+    ailment: 2
+    buildup: 45
+  effectDurationMs: 0
   fieldDurationMs: 0
   cooldownMs: 3400
-  windupMs: 450
+  windupMs: 300
   accuracy: 90
-  rangeClass: 1
-  shape: 1
-  baseRangeMm: 12000
+  rangeClass: 0
+  shape: 4
+  baseRangeMm: 2200
   movement: 0
   origin: 0
   star: 1
@@ -55,3 +55,12 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects: []
+  selfEffectDurationMs: 0
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 0
+  downSelfEffects: []
+  downSelfEffectDurationMs: -1

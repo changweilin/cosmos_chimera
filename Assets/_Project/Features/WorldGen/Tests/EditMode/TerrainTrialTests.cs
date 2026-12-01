@@ -264,5 +264,52 @@ namespace Cosmimera.WorldGen.Tests
             t.Talk();
             Assert.Throws<ContractException>(() => t.OnFinalBattleEnded(false, false));
         }
+
+        [Test]
+        public void Regular_dungeon_boss_mode_starts_guided_never_waives_immunity_and_defeats_without_trainer_victory()
+        {
+            Assert.That(TrialPlanner.TryPlan(3, "volcano", PlanetSize.Moon, FirePool(), 28, out TerrainTrialPlan plan), Is.True);
+            var t = new TrialProgress(plan, storyCompleted: true);
+
+            Assert.That(t.Mode, Is.EqualTo(DungeonBossMode.RegularDungeonBoss));
+            Assert.That(t.Step, Is.EqualTo(TrialStep.Guided));
+            Assert.That(t.WaivesImmunity, Is.False);
+            Assert.That(t.ArenaSealed, Is.True);
+            Assert.That(t.Talk(), Is.False);
+            Assert.That(t.OnRegularBossDefeated(), Is.False);
+
+            Assert.That(t.OnGuardDefeated(), Is.True);
+            Assert.That(t.ArenaSealed, Is.False);
+            Assert.That(t.OnArenaReached(), Is.True);
+            Assert.That(t.Step, Is.EqualTo(TrialStep.FinalBattle));
+            Assert.That(t.WaivesImmunity, Is.False);
+
+            Assert.That(t.OnRegularBossDefeated(), Is.True);
+            Assert.That(t.Step, Is.EqualTo(TrialStep.Won));
+            Assert.That(t.OnRegularBossDefeated(), Is.False);
+        }
+
+        [Test]
+        public void ResetAsRegularDungeon_transitions_won_trial_into_fresh_regular_dungeon()
+        {
+            TrialProgress t = NewProgress();
+            Assert.That(t.ResetAsRegularDungeon(), Is.False, "cannot reset before winning");
+
+            t.Talk();
+            t.OnGuardDefeated();
+            t.OnArenaReached();
+            t.OnFinalBattleEnded(true, false);
+            t.TryCaptureBoss();
+            Assert.That(t.Mode, Is.EqualTo(DungeonBossMode.StoryTrial));
+            Assert.That(t.Step, Is.EqualTo(TrialStep.Won));
+            Assert.That(t.BossCaptured, Is.True);
+
+            Assert.That(t.ResetAsRegularDungeon(), Is.True);
+            Assert.That(t.Mode, Is.EqualTo(DungeonBossMode.RegularDungeonBoss));
+            Assert.That(t.Step, Is.EqualTo(TrialStep.Guided));
+            Assert.That(t.BossCaptured, Is.False);
+            Assert.That(t.WaivesImmunity, Is.False);
+            Assert.That(t.ArenaSealed, Is.True);
+        }
     }
 }
