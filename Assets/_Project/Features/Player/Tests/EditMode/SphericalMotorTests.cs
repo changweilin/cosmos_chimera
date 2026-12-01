@@ -248,5 +248,91 @@ namespace Cosmimera.Player.Tests
             Assert.Throws<ContractException>(() =>
                 SphericalMotor.Step(ok, s, input, new GroundContact { Hit = true, Normal = up, Distance = -1f }, up, Dt));
         }
+
+        [TestCase(0f, 1f, false, TestName = "Directional_jump_forward_launches_at_walk_speed")]
+        [TestCase(0f, -1f, false, TestName = "Directional_jump_backward_launches_at_walk_speed")]
+        [TestCase(-1f, 0f, false, TestName = "Directional_jump_left_launches_at_walk_speed")]
+        [TestCase(1f, 0f, false, TestName = "Directional_jump_right_launches_at_walk_speed")]
+        [TestCase(0f, -1f, true, TestName = "Directional_jump_backward_sprint_launches_at_sprint_speed")]
+        public void Directional_jump_from_rest_launches_in_requested_direction(float moveX, float moveY, bool sprint)
+        {
+            float3 up = new float3(0f, 1f, 0f);
+            float3 viewForward = new float3(0f, 0f, 1f);
+            float3 viewRight = new float3(1f, 0f, 0f);
+            MotorSettings settings = MotorSettings.Default;
+            MotorState s = SphericalMotor.Initial(up, viewForward);
+            s = SphericalMotor.Step(settings, s, new MotorInput { ViewForward = viewForward }, FlatGround(up), up, Dt);
+            Assert.IsTrue(s.Grounded);
+
+            var jump = new MotorInput
+            {
+                Move = new float2(moveX, moveY),
+                ViewForward = viewForward,
+                Sprint = sprint,
+                Jump = true,
+            };
+            s = SphericalMotor.Step(settings, s, jump, FlatGround(up), up, Dt);
+            Assert.IsTrue(s.JumpStarted);
+            Assert.IsFalse(s.Grounded);
+
+            float expectedSpeed = sprint ? settings.SprintSpeed : settings.WalkSpeed;
+            float3 expectedDir = math.normalize(viewRight * moveX + viewForward * moveY);
+            Assert.AreEqual(expectedSpeed, math.length(s.PlanarVelocity), 1e-4f);
+            Assert.AreEqual(1f, math.dot(math.normalize(s.PlanarVelocity), expectedDir), 1e-5f);
+            Assert.Greater(s.VerticalSpeed, 0f);
+        }
+
+        [TestCase(0f, 1f, 0f, 0f, 1f, TestName = "DodgeRoll_forward_moves_along_view_forward")]
+        [TestCase(0f, -1f, 0f, 0f, -1f, TestName = "DodgeRoll_backward_moves_along_negative_view_forward")]
+        [TestCase(-1f, 0f, -1f, 0f, 0f, TestName = "DodgeRoll_left_moves_along_negative_view_right")]
+        [TestCase(1f, 0f, 1f, 0f, 0f, TestName = "DodgeRoll_right_moves_along_view_right")]
+        [TestCase(0f, 0f, 0f, 0f, -1f, TestName = "DodgeRoll_idle_moves_backward_from_facing")]
+        public void DodgeRoll_moves_in_four_directions_and_backward_when_idle_without_turning(
+            float moveX, float moveY, float expX, float expY, float expZ)
+        {
+            float3 up = new float3(0f, 1f, 0f);
+            float3 viewForward = new float3(0f, 0f, 1f);
+            MotorSettings settings = MotorSettings.Default;
+            MotorState s = SphericalMotor.Initial(up, viewForward);
+            s = SphericalMotor.Step(settings, s, new MotorInput { ViewForward = viewForward }, FlatGround(up), up, Dt);
+
+            float distanceM = 2.55f;
+            float durationS = 0.6f;
+            DodgeRoll roll = DodgeRoll.Start(new float2(moveX, moveY), viewForward, s.Facing, up, distanceM, durationS);
+            float3 expectedDir = new float3(expX, expY, expZ);
+            float expectedSpeed = distanceM / durationS;
+
+            int steps = 30;
+            for (int i = 0; i < steps; i++)
+            {
+                bool active = roll.Step(up, Dt, out float3 rollVel);
+                Assert.IsTrue(active, $"step {i}");
+                s = SphericalMotor.Step(settings, s, new MotorInput { Move = new float2(moveX, moveY), ViewForward = viewForward, Jump = true },
+                    FlatGround(up), up, Dt, active, rollVel);
+                Assert.IsFalse(s.JumpStarted, "jump must not start during roll");
+                Assert.AreEqual(expectedSpeed, math.length(s.PlanarVelocity), 1e-4f);
+                Assert.AreEqual(1f, math.dot(math.normalize(s.PlanarVelocity), expectedDir), 1e-5f);
+                Assert.AreEqual(1f, math.dot(s.Facing, viewForward), 1e-5f, "facing must not turn during roll");
+            }
+
+            Assert.IsFalse(roll.Step(up, Dt, out float3 doneVel));
+            Assert.AreEqual(float3.zero, doneVel);
+        }
+
+        [Test]
+        public void DodgeRoll_rejects_contract_violations()
+        {
+            float3 up = new float3(0f, 1f, 0f);
+            float3 fwd = new float3(0f, 0f, 1f);
+            Assert.Throws<ContractException>(() => DodgeRoll.Start(float2.zero, fwd, fwd, up * 2f, 2f, 0.5f));
+            Assert.Throws<ContractException>(() => DodgeRoll.Start(float2.zero, fwd, up, up, 2f, 0.5f));
+            Assert.Throws<ContractException>(() => DodgeRoll.Start(float2.zero, fwd, fwd, up, 0f, 0.5f));
+            Assert.Throws<ContractException>(() => DodgeRoll.Start(float2.zero, fwd, fwd, up, 2f, 0f));
+            Assert.Throws<ContractException>(() => DodgeRoll.Start(float2.zero, fwd, fwd, up, 1000f, 0.01f));
+
+            DodgeRoll r = DodgeRoll.Start(new float2(1f, 0f), fwd, fwd, up, 2f, 0.5f);
+            Assert.Throws<ContractException>(() => r.Step(up, 0f, out _));
+            Assert.Throws<ContractException>(() => r.Step(-up, Dt, out _));
+        }
     }
 }

@@ -47,14 +47,14 @@
     "pose_rules": {
       "idle_stance": "重心微沉、雙肩穩健展開的蓄勢站姿，身體兩側預留足夠空間給獨立運作的雙手武器與虛擬大手動畫，本體不繪製武器。",
       "locomotion_rule": "移動與奔跑維持沉穩流暢的軀幹律動，預留雙側掛點安全間距避免穿插獨立武器模型。",
-      "crouch_rule": "蹲下狀態提供 crouch_move（38f 循環）、crouch_roll（18f，RM）、crouch_jump（30f）、crouch_block（28f，低伏防禦架勢），維持無武器本體與 Socket_Weapon_R／L 空掛點安全間距；蹲下期間發動攻擊、輔助／場地／生活能力、或與道具／投擲／捕獲等互動動作銜接時，必須先回歸站立姿態再接續標準站立 clip，不另製作獨立蹲下攻擊或互動動畫。",
+      "crouch_rule": "宙獸無蹲下與跳躍動作（蹲下為玩家角色專屬）；已製作之 crouch_* 與 jump 僅保留相容、遊戲中不採用。",
       "guard_rule": "雙前肢／軀幹微收後傾形成穩固防禦架勢（基礎 35% 格擋值），受擊時整體後仰緩衝。",
       "attack_rule": "技能由宙獸本體發出；本體做出明顯蓄力、重壓與收招動作（體現 +35% 雙手型節奏），與獨立雙手武器動畫同步。",
       "ranged_rule": "遠程技能由宙獸本體（口器／核心／前方發射點）發出；本體前傾瞄準、蓄能並隨發射出現沉穩後座力，不繪製弓杖。",
       "virtual_hand_rule": "裝備已全數改為角色專屬，宙獸不再穿戴個人裝備；本體專注於本體攻擊與追隨者／BOSS主控協同作戰。武器與盾牌的虛擬大手規格僅保留為遺留與特定 BOSS 演出參考，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。",
       "follower_rule": "在場宙獸擔任玩家角色的獨立 AI 追隨者（最多 2 隻同場）；非戰鬥或切換補位時保持貼身護衛姿態（follow_idle／follow_dash），被玩家選用招式組與特性時以 link_channel 與玩家共鳴，車輪戰／後備上場時播 relay_enter 衝入戰場；全程維持無武器本體演出。",
       "boss_master_rule": "BOSS 擔任主控角色並統御追隨者（第二隻同場或車輪戰後備）；切換本體與追隨者招式組時播放 boss_moveset_switch，號召或喚出追隨者上場時播放 boss_summon_follower（含 2 秒切換冷卻與冷卻凍結規則）。",
-      "hatch_rule": "孵化破殼專屬演出 hatch_emerge（210f，7 秒）對齊蛋核心掛點 Socket_EggCore 並由蜷曲縮態展開；保留既有 hatch（45f）相容鍵，破殼過程不持握任何武器。"
+      "hatch_rule": "孵化破殼專屬演出 hatch_emerge（210f，7 秒）對齊蛋核心掛點 Socket_EggCore 並由蜷曲縮態展開；舊版 hatch 僅保留相容、遊戲中不採用。"
     },
     "clips": [
       {
@@ -193,7 +193,7 @@
             "time_ms": 967
           }
         ],
-        "motion_notes": "in-place 低伏蹲行循環；貼近地面壓低重心推進，保持雙側空掛點安全間距（不繪製武器）。"
+        "motion_notes": "in-place 低伏蹲行循環；貼近地面壓低重心推進，保持雙側空掛點安全間距（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "crouch_roll",
@@ -216,7 +216,7 @@
             "time_ms": 467
           }
         ],
-        "motion_notes": "root motion 自低伏姿態緊貼地面翻滾閃避，第 14 幀解除硬直（不繪製武器）。"
+        "motion_notes": "root motion 自低伏姿態緊貼地面翻滾閃避，第 14 幀解除硬直（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "crouch_jump",
@@ -233,7 +233,7 @@
           "Socket_Weapon_L"
         ],
         "events": [],
-        "motion_notes": "自低伏蹲姿壓低蓄力後蹬地躍起、滯空並收腿緩衝落地（不繪製武器）。"
+        "motion_notes": "自低伏蹲姿壓低蓄力後蹬地躍起、滯空並收腿緩衝落地（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "block",
@@ -267,7 +267,7 @@
           "Socket_Weapon_L"
         ],
         "events": [],
-        "motion_notes": "低伏壓低重心做出護前防禦身姿（舉起／壓低護身→維持→微放，不繪製武器與盾牌）。"
+        "motion_notes": "低伏壓低重心做出護前防禦身姿（舉起／壓低護身→維持→微放，不繪製武器與盾牌）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "block_hit",
@@ -756,7 +756,7 @@
     "grip_mode": "dual_wield",
     "fps": 30,
     "clip_prefix_pattern": "cr_<stage>_",
-    "alternates_hands": true,
+    "alternates_hands": false,
     "body_plans": [
       "humanoid",
       "beast",
@@ -795,14 +795,14 @@
     "pose_rules": {
       "idle_stance": "低重心微側身戒備姿態，左右肩部一前一後蓄勢，預留雙側獨立單手武器動畫空間，本體不繪製武器。",
       "locomotion_rule": "敏捷輕盈的步伐與低俯疾跑姿態，身體兩側隨步頻自然擺動並保持掛點淨空。",
-      "crouch_rule": "蹲下狀態提供 crouch_move（38f 循環）、crouch_roll（18f，RM）、crouch_jump（30f）、crouch_block（28f，低伏防禦架勢），維持無武器本體與 Socket_Weapon_R／L 空掛點安全間距；蹲下期間發動攻擊、輔助／場地／生活能力、或與道具／投擲／捕獲等互動動作銜接時，必須先回歸站立姿態再接續標準站立 clip，不另製作獨立蹲下攻擊或互動動畫。",
+      "crouch_rule": "宙獸無蹲下與跳躍動作（蹲下為玩家角色專屬）；已製作之 crouch_* 與 jump 僅保留相容、遊戲中不採用。",
       "guard_rule": "前軀微縮、雙前肢或雙翼交叉護於身前形成架勢（基礎 35% 格擋值），完美格擋時做出向外彈開的身形動作。",
       "attack_rule": "技能由宙獸本體發出；配合雙持 +25% 攻速與左右輪流規則（從右手側開始），近戰與突進依 _r / _l 提供左右交替身形扭轉與前探節奏。",
       "ranged_rule": "遠程技能由宙獸本體發出；依 _r / _l 交替進行左右側身甩動、前探與後座回彈，與獨立雙持遠程武器動畫同步，不繪製武器。",
       "virtual_hand_rule": "裝備已全數改為角色專屬，宙獸不再穿戴個人裝備；本體專注於本體攻擊與追隨者／BOSS主控協同作戰。武器與盾牌的虛擬大手規格僅保留為遺留與特定 BOSS 演出參考，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。",
       "follower_rule": "在場宙獸擔任玩家角色的獨立 AI 追隨者（最多 2 隻同場）；非戰鬥或切換補位時保持貼身護衛姿態（follow_idle／follow_dash），被玩家選用招式組與特性時以 link_channel 與玩家共鳴，車輪戰／後備上場時播 relay_enter 衝入戰場；全程維持無武器本體演出。",
       "boss_master_rule": "BOSS 擔任主控角色並統御追隨者（第二隻同場或車輪戰後備）；切換本體與追隨者招式組時播放 boss_moveset_switch，號召或喚出追隨者上場時播放 boss_summon_follower（含 2 秒切換冷卻與冷卻凍結規則）。",
-      "hatch_rule": "孵化破殼專屬演出 hatch_emerge（210f，7 秒）對齊蛋核心掛點 Socket_EggCore 並由蜷曲縮態展開；保留既有 hatch（45f）相容鍵，破殼過程不持握任何武器。"
+      "hatch_rule": "孵化破殼專屬演出 hatch_emerge（210f，7 秒）對齊蛋核心掛點 Socket_EggCore 並由蜷曲縮態展開；舊版 hatch 僅保留相容、遊戲中不採用。"
     },
     "clips": [
       {
@@ -941,7 +941,7 @@
             "time_ms": 967
           }
         ],
-        "motion_notes": "in-place 低伏蹲行循環；貼近地面壓低重心推進，保持雙側空掛點安全間距（不繪製武器）。"
+        "motion_notes": "in-place 低伏蹲行循環；貼近地面壓低重心推進，保持雙側空掛點安全間距（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "crouch_roll",
@@ -964,7 +964,7 @@
             "time_ms": 467
           }
         ],
-        "motion_notes": "root motion 自低伏姿態緊貼地面翻滾閃避，第 14 幀解除硬直（不繪製武器）。"
+        "motion_notes": "root motion 自低伏姿態緊貼地面翻滾閃避，第 14 幀解除硬直（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "crouch_jump",
@@ -981,7 +981,7 @@
           "Socket_Weapon_L"
         ],
         "events": [],
-        "motion_notes": "自低伏蹲姿壓低蓄力後蹬地躍起、滯空並收腿緩衝落地（不繪製武器）。"
+        "motion_notes": "自低伏蹲姿壓低蓄力後蹬地躍起、滯空並收腿緩衝落地（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "block",
@@ -1015,7 +1015,7 @@
           "Socket_Weapon_L"
         ],
         "events": [],
-        "motion_notes": "低伏壓低重心做出護前防禦身姿（舉起／壓低護身→維持→微放，不繪製武器與盾牌）。"
+        "motion_notes": "低伏壓低重心做出護前防禦身姿（舉起／壓低護身→維持→微放，不繪製武器與盾牌）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "block_hit",
@@ -1114,7 +1114,7 @@
             "time_ms": 533
           }
         ],
-        "motion_notes": "偶數次施招（從右開始）；右肩前探快速發招，左肩後拉保持平衡，技能由本體發出。",
+        "motion_notes": "偶數次施招（從右開始）；右肩前探快速發招，左肩後拉保持平衡，技能由本體發出。 [遊戲未採用，僅保留已製作相容]",
         "weapon_distance": "melee"
       },
       {
@@ -1141,7 +1141,7 @@
             "time_ms": 533
           }
         ],
-        "motion_notes": "奇數次施招；左肩接續前探發招，右肩後撤蓄勢，技能由本體發出。",
+        "motion_notes": "奇數次施招；左肩接續前探發招，右肩後撤蓄勢，技能由本體發出。 [遊戲未採用，僅保留已製作相容]",
         "weapon_distance": "melee"
       },
       {
@@ -1168,7 +1168,7 @@
             "time_ms": 633
           }
         ],
-        "motion_notes": "右肩帶動軀幹由外向內高速橫掃發招，技能由本體發出。",
+        "motion_notes": "右肩帶動軀幹由外向內高速橫掃發招，技能由本體發出。 [遊戲未採用，僅保留已製作相容]",
         "weapon_distance": "melee"
       },
       {
@@ -1195,8 +1195,176 @@
             "time_ms": 633
           }
         ],
-        "motion_notes": "左肩帶動軀幹由外向內高速橫掃發招，技能由本體發出。",
+        "motion_notes": "左肩帶動軀幹由外向內高速橫掃發招，技能由本體發出。 [遊戲未採用，僅保留已製作相容]",
         "weapon_distance": "melee"
+      },
+      {
+        "action_id": "atk_melee_front",
+        "description": "雙手近戰：正前重劈／突刺",
+        "category": "melee",
+        "hand": "both",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Weapon_R",
+          "Socket_Weapon_L"
+        ],
+        "events": [
+          {
+            "name": "ev_hit",
+            "frame": 14,
+            "time_ms": 467
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 24,
+            "time_ms": 800
+          }
+        ],
+        "motion_notes": "明顯蓄力後本體由上而下重壓或正前猛衝發招，技能由本體發出。",
+        "weapon_distance": "melee"
+      },
+      {
+        "action_id": "atk_melee_sweep",
+        "description": "雙手近戰：大範圍橫掃",
+        "category": "melee",
+        "hand": "both",
+        "frames": 34,
+        "duration_ms": 1133,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Weapon_R",
+          "Socket_Weapon_L"
+        ],
+        "events": [
+          {
+            "name": "ev_hit",
+            "frame": 16,
+            "time_ms": 533
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 27,
+            "time_ms": 900
+          }
+        ],
+        "motion_notes": "腰胯帶動上身進行 180 度大弧度橫掃身姿，技能由本體發出。",
+        "weapon_distance": "melee"
+      },
+      {
+        "action_id": "atk_dash",
+        "description": "雙手突進：直線衝鋒重擊",
+        "category": "dash",
+        "hand": "both",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": true,
+        "active_sockets": [
+          "Socket_Weapon_R",
+          "Socket_Weapon_L"
+        ],
+        "events": [
+          {
+            "name": "ev_hit",
+            "frame": 14,
+            "time_ms": 467
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 24,
+            "time_ms": 800
+          }
+        ],
+        "motion_notes": "root motion 向前直線突進，本體壓低前衝貫穿目標。",
+        "weapon_distance": "any"
+      },
+      {
+        "action_id": "atk_ranged_line",
+        "description": "雙手遠程：直線射擊／聚能發射",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "both",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Weapon_R",
+          "Socket_Weapon_L"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 14,
+            "time_ms": 467
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 22,
+            "time_ms": 733
+          }
+        ],
+        "motion_notes": "本體前軀微壓瞄準正前方發射技能，發射瞬間出現後座回彈（不繪製武器）。"
+      },
+      {
+        "action_id": "atk_ranged_cone",
+        "description": "雙手遠程：扇形齊射／散射",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "both",
+        "frames": 30,
+        "duration_ms": 1000,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Weapon_R",
+          "Socket_Weapon_L"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 14,
+            "time_ms": 467
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 22,
+            "time_ms": 733
+          }
+        ],
+        "motion_notes": "本體胸肩與前肢隨扇面水平扭轉，自本體釋放扇形遠程技能（不繪製武器）。"
+      },
+      {
+        "action_id": "atk_ranged_arc",
+        "description": "雙手遠程：拋物線仰射",
+        "category": "ranged",
+        "weapon_distance": "ranged",
+        "hand": "both",
+        "frames": 34,
+        "duration_ms": 1133,
+        "loop": false,
+        "root_motion": false,
+        "active_sockets": [
+          "Socket_Weapon_R",
+          "Socket_Weapon_L"
+        ],
+        "events": [
+          {
+            "name": "ev_spawn_fx",
+            "frame": 18,
+            "time_ms": 600
+          },
+          {
+            "name": "ev_end_lock",
+            "frame": 26,
+            "time_ms": 867
+          }
+        ],
+        "motion_notes": "本體抬頭挺胸蓄力仰射拋物線技能，隨釋放沉身回穩（不繪製武器）。"
       },
       {
         "action_id": "atk_melee_burst",
@@ -1255,7 +1423,7 @@
             "time_ms": 600
           }
         ],
-        "motion_notes": "root motion 低身突進，右側前探發招。",
+        "motion_notes": "root motion 低身突進，右側前探發招。 [遊戲未採用，僅保留已製作相容]",
         "weapon_distance": "any"
       },
       {
@@ -1282,7 +1450,7 @@
             "time_ms": 600
           }
         ],
-        "motion_notes": "root motion 低身突進，左側前探發招。",
+        "motion_notes": "root motion 低身突進，左側前探發招。 [遊戲未採用，僅保留已製作相容]",
         "weapon_distance": "any"
       },
       {
@@ -1310,7 +1478,7 @@
             "time_ms": 600
           }
         ],
-        "motion_notes": "偶數次施招；右肩前探對準正前方發出遠程技能，左肩後收保持平衡（不繪製武器）。"
+        "motion_notes": "偶數次施招；右肩前探對準正前方發出遠程技能，左肩後收保持平衡（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "atk_ranged_line_l",
@@ -1337,7 +1505,7 @@
             "time_ms": 600
           }
         ],
-        "motion_notes": "奇數次施招；左肩前探接續發出遠程技能，右肩後撤蓄勢（不繪製武器）。"
+        "motion_notes": "奇數次施招；左肩前探接續發出遠程技能，右肩後撤蓄勢（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "atk_ranged_cone_r",
@@ -1364,7 +1532,7 @@
             "time_ms": 667
           }
         ],
-        "motion_notes": "右側帶動前肢／軀幹橫向擺動釋放扇形技能（不繪製武器）。"
+        "motion_notes": "右側帶動前肢／軀幹橫向擺動釋放扇形技能（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "atk_ranged_cone_l",
@@ -1391,7 +1559,7 @@
             "time_ms": 667
           }
         ],
-        "motion_notes": "左側帶動前肢／軀幹橫向擺動釋放扇形技能（不繪製武器）。"
+        "motion_notes": "左側帶動前肢／軀幹橫向擺動釋放扇形技能（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "atk_ranged_arc_r",
@@ -1418,7 +1586,7 @@
             "time_ms": 733
           }
         ],
-        "motion_notes": "右側帶動軀幹仰首挺身蓄勢後前傾釋放拋物線技能（不繪製武器）。"
+        "motion_notes": "右側帶動軀幹仰首挺身蓄勢後前傾釋放拋物線技能（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "atk_ranged_arc_l",
@@ -1445,7 +1613,7 @@
             "time_ms": 733
           }
         ],
-        "motion_notes": "左側帶動軀幹仰首挺身蓄勢後前傾釋放拋物線技能（不繪製武器）。"
+        "motion_notes": "左側帶動軀幹仰首挺身蓄勢後前傾釋放拋物線技能（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "atk_burst_target",
@@ -1702,14 +1870,14 @@
     "pose_rules": {
       "idle_stance": "左側微前傾護衛、右側收於身後蓄勢的穩健對峙姿態，預留左盾與右單手武器之獨立動畫空間，本體不繪製武器與盾牌。",
       "locomotion_rule": "移動與奔跑時左側肩胸維持穩定向前、右側自然隨步頻擺動，保持雙側掛點淨空。",
-      "crouch_rule": "蹲下狀態提供 crouch_move（38f 循環）、crouch_roll（18f，RM）、crouch_jump（30f）、crouch_block（28f，低伏防禦架勢），維持無武器本體與 Socket_Weapon_R／L 空掛點安全間距；蹲下期間發動攻擊、輔助／場地／生活能力、或與道具／投擲／捕獲等互動動作銜接時，必須先回歸站立姿態再接續標準站立 clip，不另製作獨立蹲下攻擊或互動動畫。",
+      "crouch_rule": "宙獸無蹲下與跳躍動作（蹲下為玩家角色專屬）；已製作之 crouch_* 與 jump 僅保留相容、遊戲中不採用。",
       "guard_rule": "以左側身形與前肢／肩部前頂形成堅實防線（配合獨立盾牌 75% 格擋值），完美格擋時做出前衝頂撞的反制身姿。",
       "attack_rule": "技能由宙獸本體發出；本體向右前側俐落扭轉發力，同時左側維持穩固防禦重心，與獨立武器盾牌動畫協調。",
       "ranged_rule": "遠程技能由宙獸本體發出；左側維持穩健防禦重心、右側微探發力並帶出射擊後座回彈，不繪製武器與盾牌。",
       "virtual_hand_rule": "裝備已全數改為角色專屬，宙獸不再穿戴個人裝備；本體專注於本體攻擊與追隨者／BOSS主控協同作戰。武器與盾牌的虛擬大手規格僅保留為遺留與特定 BOSS 演出參考，技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX）；因此宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。Socket_Weapon_R／Socket_Weapon_L 僅作為空掛點預留於身體兩側適當安全間距，宙獸本體仍依持有模式節奏做出相應的軀幹、頭頸與四肢／羽翼動作。",
       "follower_rule": "在場宙獸擔任玩家角色的獨立 AI 追隨者（最多 2 隻同場）；非戰鬥或切換補位時保持貼身護衛姿態（follow_idle／follow_dash），被玩家選用招式組與特性時以 link_channel 與玩家共鳴，車輪戰／後備上場時播 relay_enter 衝入戰場；全程維持無武器本體演出。",
       "boss_master_rule": "BOSS 擔任主控角色並統御追隨者（第二隻同場或車輪戰後備）；切換本體與追隨者招式組時播放 boss_moveset_switch，號召或喚出追隨者上場時播放 boss_summon_follower（含 2 秒切換冷卻與冷卻凍結規則）。",
-      "hatch_rule": "孵化破殼專屬演出 hatch_emerge（210f，7 秒）對齊蛋核心掛點 Socket_EggCore 並由蜷曲縮態展開；保留既有 hatch（45f）相容鍵，破殼過程不持握任何武器。"
+      "hatch_rule": "孵化破殼專屬演出 hatch_emerge（210f，7 秒）對齊蛋核心掛點 Socket_EggCore 並由蜷曲縮態展開；舊版 hatch 僅保留相容、遊戲中不採用。"
     },
     "clips": [
       {
@@ -1848,7 +2016,7 @@
             "time_ms": 967
           }
         ],
-        "motion_notes": "in-place 低伏蹲行循環；貼近地面壓低重心推進，保持雙側空掛點安全間距（不繪製武器）。"
+        "motion_notes": "in-place 低伏蹲行循環；貼近地面壓低重心推進，保持雙側空掛點安全間距（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "crouch_roll",
@@ -1871,7 +2039,7 @@
             "time_ms": 467
           }
         ],
-        "motion_notes": "root motion 自低伏姿態緊貼地面翻滾閃避，第 14 幀解除硬直（不繪製武器）。"
+        "motion_notes": "root motion 自低伏姿態緊貼地面翻滾閃避，第 14 幀解除硬直（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "crouch_jump",
@@ -1888,7 +2056,7 @@
           "Socket_Weapon_L"
         ],
         "events": [],
-        "motion_notes": "自低伏蹲姿壓低蓄力後蹬地躍起、滯空並收腿緩衝落地（不繪製武器）。"
+        "motion_notes": "自低伏蹲姿壓低蓄力後蹬地躍起、滯空並收腿緩衝落地（不繪製武器）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "block",
@@ -1922,7 +2090,7 @@
           "Socket_Weapon_R"
         ],
         "events": [],
-        "motion_notes": "低伏壓低重心做出護前防禦身姿（舉起／壓低護身→維持→微放，不繪製武器與盾牌）。"
+        "motion_notes": "低伏壓低重心做出護前防禦身姿（舉起／壓低護身→維持→微放，不繪製武器與盾牌）。 [遊戲未採用，僅保留已製作相容]"
       },
       {
         "action_id": "block_hit",

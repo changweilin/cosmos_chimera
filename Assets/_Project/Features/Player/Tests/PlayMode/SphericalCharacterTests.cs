@@ -328,5 +328,49 @@ namespace Cosmimera.Player.Tests
             Assert.Greater(_character.AltitudeM, ceiling + 5f,
                 "Blocked high-altitude flyer must not be dropped down to the ceiling");
         }
+
+        [UnityTest]
+        public IEnumerator Directional_jump_and_roll_move_along_input_directions()
+        {
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 fwd = new float3(0f, 0f, 1f);
+            yield return Spawn(dir, fwd);
+            for (int i = 0; i < 30; i++)
+            {
+                _character.SetInput(Vector2.zero, fwd, false, false);
+                yield return new WaitForFixedUpdate();
+            }
+
+            Assert.IsTrue(_character.IsGrounded, "not grounded before directional jump");
+
+            // Jump backward (-fwd) from standstill: horizontal velocity must immediately go backward.
+            _character.SetInput(new Vector2(0f, -1f), fwd, false, true);
+            yield return new WaitForFixedUpdate();
+            Assert.IsFalse(_character.IsGrounded, "did not leave ground on directional jump");
+            float3 velBack = _character.Velocity;
+            Assert.Less(math.dot(velBack, fwd), -3f, "backward jump should launch backward immediately");
+
+            // Land again before testing directional roll.
+            for (int i = 0; i < 60; i++)
+            {
+                _character.SetInput(Vector2.zero, fwd, false, false);
+                yield return new WaitForFixedUpdate();
+            }
+
+            Assert.IsTrue(_character.IsGrounded, "did not land after directional jump");
+
+            // Roll left (-right) relative to viewForward without turning facing.
+            float3 right = math.cross(dir, fwd);
+            Vector3 startPos = _character.transform.position;
+            _character.SetInput(new Vector2(-1f, 0f), fwd, false, false);
+            _character.StartRoll(2.55f, 0.6f);
+            for (int i = 0; i < 15; i++)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
+            Vector3 delta = _character.transform.position - startPos;
+            Assert.Less(math.dot(delta, right), -0.5f, "left roll should displace character to the left");
+        }
     }
 }

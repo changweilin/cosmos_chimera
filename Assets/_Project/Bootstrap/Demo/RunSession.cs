@@ -1580,6 +1580,18 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     _lastRollAtMs = _nowMs;
                     _encounter.NotifyPlayerRolled(_nowMs);
+                    if (_rig != null && _rig.Character != null)
+                    {
+                        // REQ: combat.md#完美閃避 — player roll moves by player height (1.7 m) * distance_height_permille.
+                        const float PlayerHeightM = 1.7f;
+                        float rollDistM = PlayerHeightM * _balance.CreatureRoll.DistanceHeightPermille / 1000f;
+                        if (_encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsActive(Ailment.Weighted, _nowMs))
+                        {
+                            rollDistM *= 0.5f;
+                        }
+
+                        _rig.Character.StartRoll(rollDistM, _balance.CreatureRoll.DurationMs / 1000f);
+                    }
                     NotifyBeginnerAdventureControl();
                 }
             }

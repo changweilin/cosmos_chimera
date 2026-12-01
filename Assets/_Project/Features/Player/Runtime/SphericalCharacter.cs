@@ -178,6 +178,7 @@ namespace Cosmimera.Player
         private TraversalEnvelope _traversal;
         private float _verticalInput;
         private CrouchPosture _crouch;
+        private DodgeRoll _roll;
         private float _standingCapsuleHeight = 1.8f;
         private float _standingCapsuleCenterY = 0.9f;
         private bool _inWaterTraversal;
@@ -250,6 +251,7 @@ namespace Cosmimera.Player
             _body.position = worldPosition;
             transform.position = worldPosition;
             _state = SphericalMotor.Initial(up, facing);
+            _roll = default;
             _hasSafeSurfaceDir = false;
             _wasUnderCeiling = false;
             _hasUnboundedDir = false;
@@ -403,6 +405,7 @@ namespace Cosmimera.Player
             _standingCapsuleHeight = _capsule.height;
             _standingCapsuleCenterY = _capsule.center.y;
             _crouch = default;
+            _roll = default;
             _inWaterTraversal = false;
             _body.useGravity = false;
             _body.freezeRotation = true;
@@ -503,6 +506,7 @@ namespace Cosmimera.Player
             if (_traversal.AerialActive)
             {
                 _inWaterTraversal = false;
+                _roll = default;
                 if (_crouch.IsCrouching) SetCrouching(false);
                 StepAerial(position, up, ground, ceiling, blockedInward);
                 return;
@@ -570,7 +574,8 @@ namespace Cosmimera.Player
 
             // Expiry is decided before the step, so a stale press can never reach the motor (sol P1-05 F1).
             _input.Jump = _jump.IsPending(Time.time);
-            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime);
+            bool isRolling = _roll.Step(up, Time.fixedDeltaTime, out float3 rollVelocity);
+            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity);
             if (_state.JumpStarted)
             {
                 _jump.Consume();
@@ -631,6 +636,24 @@ namespace Cosmimera.Player
                 "tangentVelocity finite; upSpeed in (0, 30]");
             _pendingLaunch = tangentVelocity;
             _pendingLaunchUp = upSpeed;
+        }
+
+        /// <summary>Starts a directional dodge roll over <paramref name="durationSeconds"/> covering <paramref name="distanceM"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/combat.md#完美閃避 — moves at constant speed along the current Move input (backward when idle) without turning.
+        /// Pre: <see cref="Configure"/> called; <paramref name="distanceM"/> and <paramref name="durationSeconds"/> finite and &gt; 0;
+        ///      distanceM / durationSeconds ≤ SphericalMotor.MaxStateSpeed.
+        /// Post: following ground-motor steps move at constant speed in the resolved tangent direction until durationSeconds elapses,
+        ///       or until cancelled by Teleport or aerial/water traversal.
+        /// Side effects: mutates active roll state.
+        /// </remarks>
+        public void StartRoll(float distanceM, float durationSeconds)
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(_configured, "Configure has not been called");
+            Cosmimera.Core.Contracts.Contract.Requires(math.isfinite(distanceM) && distanceM > 0f, "distanceM must be finite and > 0");
+            Cosmimera.Core.Contracts.Contract.Requires(math.isfinite(durationSeconds) && durationSeconds > 0f, "durationSeconds must be finite and > 0");
+            float3 viewForward = math.lengthsq(_input.ViewForward) > 0f ? _input.ViewForward : (float3)_state.Facing;
+            _roll = DodgeRoll.Start(_input.Move, viewForward, _state.Facing, _state.Up, distanceM, durationSeconds);
         }
 
         private void StepAerial(float3 position, float3 up, GroundContact ground, float ceiling, float3 blockedInward)

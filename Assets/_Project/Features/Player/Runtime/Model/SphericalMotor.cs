@@ -238,7 +238,19 @@ namespace Cosmimera.Player
         /// Side effects: none (pure).
         /// </remarks>
         public static MotorState Step(in MotorSettings settings, in MotorState prev, in MotorInput input,
-            in GroundContact ground, float3 up, float dt)
+            in GroundContact ground, float3 up, float dt) =>
+            Step(settings, prev, input, ground, up, dt, isRolling: false, rollVelocity: float3.zero);
+
+        /// <summary>Advances <paramref name="prev"/> by <paramref name="dt"/> seconds at <paramref name="up"/>, optionally overriding planar motion with an active dodge roll.</summary>
+        /// <remarks>
+        /// Pre: same as the 6-argument <see cref="Step"/>; when <paramref name="isRolling"/> is true,
+        ///      <paramref name="rollVelocity"/> is finite, ⟂ <paramref name="up"/> (relative to its length), and |rollVelocity| ≤ MaxStateSpeed.
+        /// Post: MotorState invariant holds; when <paramref name="isRolling"/> is true, PlanarVelocity uses <paramref name="rollVelocity"/>
+        ///       (clipped against steep walls), Facing is not rotated by Move input, and no jump starts.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static MotorState Step(in MotorSettings settings, in MotorState prev, in MotorInput input,
+            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity)
         {
             Contract.Requires(settings.IsValid, "invalid MotorSettings");
             Contract.Requires(dt > 0f && dt <= 0.1f, "dt must be in (0, 0.1]");
@@ -265,6 +277,9 @@ namespace Cosmimera.Player
             Contract.Requires(math.all(math.isfinite(input.ViewForward)), "ViewForward must be finite");
             Contract.Requires(!ground.Hit || (math.abs(math.lengthsq(ground.Normal) - 1f) < 2e-3f && ground.Distance >= 0f),
                 "ground normal must be unit and distance ≥ 0");
+            Contract.Requires(!isRolling || (math.all(math.isfinite(rollVelocity)) &&
+                math.lengthsq(rollVelocity) <= MaxStateSpeed * MaxStateSpeed),
+                "rollVelocity must be finite and within MaxStateSpeed");
 
             up = math.normalize(up);
 
@@ -300,7 +315,14 @@ namespace Cosmimera.Player
             bool grounded = slopeOk && ground.Distance <= settings.SnapDistance && vUp <= 0.5f;
 
             float accel = grounded ? settings.GroundAcceleration : settings.AirAcceleration;
-            vTan = MoveTowards(vTan, wishVelocity, accel * dt);
+            if (isRolling)
+            {
+                vTan = rollVelocity - up * math.dot(rollVelocity, up);
+            }
+            else
+            {
+                vTan = MoveTowards(vTan, wishVelocity, accel * dt);
+            }
 
             if (ground.Hit && !slopeOk && ground.Distance <= settings.SnapDistance)
             {
@@ -327,9 +349,15 @@ namespace Cosmimera.Player
 
             float3 velocity;
             bool jumpStarted = false;
-            if (grounded && input.Jump)
+            if (!isRolling && grounded && input.Jump)
             {
                 jumpStarted = true;
+                if (math.lengthsq(wishDir) > 1e-6f)
+                {
+                    // Directional jump: launch horizontally along the input direction immediately, even from rest.
+                    vTan = wishVelocity;
+                }
+
                 vUp = math.sqrt(2f * settings.Gravity * settings.JumpHeight);
                 velocity = vTan + up * vUp;
                 grounded = false;
@@ -366,7 +394,7 @@ namespace Cosmimera.Player
                 velocity = vTan + up * vUp;
             }
 
-            if (math.lengthsq(wishDir) > 1e-6f)
+            if (!isRolling && math.lengthsq(wishDir) > 1e-6f)
             {
                 facing = RotateTowards(facing, math.normalize(wishDir), up, math.radians(settings.TurnRateDegrees) * dt);
             }
