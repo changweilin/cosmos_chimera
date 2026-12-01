@@ -670,6 +670,7 @@ namespace Cosmimera.Combat
     public sealed class CombatBalance
     {
         private CombatBalance(DerivedStats stats, HitVolumeDefaults hit, EffectRulesConfig effects, AiTuning ai,
+            ComputerAiTuning computerAi,
             int switchCooldownMs, int moveSetSwitchCooldownMs, PlayerVitalsConfig player, int captureBasePercent, int captureBossPercent,
             int captureFriendlyBonusPercent,
             TerritoryTuning territory, CollisionTuning collision, HorizonRangeTuning horizon,
@@ -693,6 +694,7 @@ namespace Cosmimera.Combat
             Hit = hit;
             Effects = effects;
             Ai = ai;
+            ComputerAi = computerAi;
             SwitchCooldownMs = switchCooldownMs;
             MoveSetSwitchCooldownMs = moveSetSwitchCooldownMs;
             Player = player;
@@ -764,6 +766,10 @@ namespace Cosmimera.Combat
         /// <summary>AI stand-off ratios and leash.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public AiTuning Ai { get; }
+
+        /// <summary>4-tier computer player operation AI tuning (<c>ai.computer_profiles</c>).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public ComputerAiTuning ComputerAi { get; }
 
         /// <summary>Switch cooldown in ms (team.switch_cooldown_ms).</summary>
         /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
@@ -878,12 +884,40 @@ namespace Cosmimera.Combat
             CreatureRollDto cr = d.creature_roll;
             var creatureRoll = new CreatureRollTuning(cr.duration_ms, cr.invulnerable_ms, cr.cooldown_ms, cr.perfect_dodge_ms,
                 cr.distance_height_permille);
-            return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, d.team.switch_cooldown_ms,
+            ComputerAiTuning computerAi = RequireComputerAi(d.ai.computer_profiles);
+            return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, computerAi, d.team.switch_cooldown_ms,
                 d.team.moveset_switch_cooldown_ms, player,
                 d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
                 RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille,
                 RequireWeaponTraits(d.weapon_traits));
+        }
+
+        private static ComputerAiTuning RequireComputerAi(ComputerProfilesDto c)
+        {
+            Contract.Requires(c != null && c.wild != null && c.general_player != null &&
+                c.story_player != null && c.boss_mythic != null,
+                "balance json is missing ai.computer_profiles");
+            return new ComputerAiTuning(
+                ToProfile(c.wild),
+                ToProfile(c.general_player),
+                ToProfile(c.story_player),
+                ToProfile(c.boss_mythic));
+        }
+
+        private static ComputerAiProfile ToProfile(ComputerProfileDto p)
+        {
+            return new ComputerAiProfile(
+                p.reaction_delay_ms,
+                p.block_chance_percent,
+                p.perfect_block_chance_percent,
+                p.dodge_chance_percent,
+                p.perfect_dodge_chance_percent,
+                p.weakness_weight_permille,
+                p.stagger_focus_bonus_permille,
+                p.moveset_switch_threshold_permille,
+                p.overload_hp_below_percent,
+                p.stance_safe_limit_permille);
         }
 
         private static WeaponTraitTuning RequireWeaponTraits(WeaponTraitsDto w)
@@ -981,6 +1015,29 @@ namespace Cosmimera.Combat
             public int follow_leash_mm;
             public TerritoryDto territory_mm;
             public BodyDto body_mm;
+            public ComputerProfilesDto computer_profiles;
+        }
+
+        [Serializable] private sealed class ComputerProfilesDto
+        {
+            public ComputerProfileDto wild;
+            public ComputerProfileDto general_player;
+            public ComputerProfileDto story_player;
+            public ComputerProfileDto boss_mythic;
+        }
+
+        [Serializable] private sealed class ComputerProfileDto
+        {
+            public int reaction_delay_ms;
+            public int block_chance_percent;
+            public int perfect_block_chance_percent;
+            public int dodge_chance_percent;
+            public int perfect_dodge_chance_percent;
+            public int weakness_weight_permille;
+            public int stagger_focus_bonus_permille;
+            public int moveset_switch_threshold_permille;
+            public int overload_hp_below_percent;
+            public int stance_safe_limit_permille;
         }
 
         [Serializable] private sealed class BodyDto

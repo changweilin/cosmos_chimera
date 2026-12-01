@@ -1297,6 +1297,7 @@ namespace Cosmimera.Bootstrap.Demo
                     EnemyDeploymentLoadout memberLoadout = BuildEnemyLoadout(memberDef, TrialIndividualKeyBase + (ulong)m + 10UL, trialSize);
                     EncounterUnit u = _encounter.AddTrainerCreature(memberDef, memberLoadout.PartnerMoves, memberLoadout.PartnerTraits,
                         g.SpawnPoint(boss, first + m + 1), member.Level, tid, m);
+                    _encounter.SetUnitAiProfile(u.Id, ComputerAiTier.StoryPlayer, ComputerAiPersonality.Standard);
                     ApplyEnemyLoadout(u, memberLoadout, isStoryBoss: false);
                     _trial.FinalUnits.Add(u.Id);
                     CreateView(u, SpawnRole.Normal);

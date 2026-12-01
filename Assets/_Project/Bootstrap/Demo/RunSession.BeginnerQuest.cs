@@ -89,6 +89,7 @@ namespace Cosmimera.Bootstrap.Demo
             _bqFriendBattleTrainerId = _encounter.RegisterTrainer();
             EncounterUnit friendOpp = _encounter.AddTrainerCreature(opponentDef, null,
                 BesidePlayer(player, 2), _progression.StarterLevel, _bqFriendBattleTrainerId, 0);
+            _encounter.SetUnitAiProfile(friendOpp.Id, ComputerAiTier.StoryPlayer, ComputerAiPersonality.Tutorial);
             _bqFriendOpponentUnitId = friendOpp.Id;
             CreateView(friendOpp, SpawnRole.Normal);
             _encounter.StartTrainerBattle(_bqFriendBattleTrainerId);
@@ -171,6 +172,7 @@ namespace Cosmimera.Bootstrap.Demo
             EnemyDeploymentLoadout rivalLoadout = BuildEnemyLoadout(rivalDef, 0xB056UL, CurrentPlanetSize());
             EncounterUnit rival = _encounter.AddTrainerCreature(rivalDef, rivalLoadout.PartnerMoves, rivalLoadout.PartnerTraits,
                 BesidePlayer(_bqBossDirection, 2), _progression.StarterLevel, _bqBossTrainerId, 1);
+            _encounter.SetUnitAiProfile(rival.Id, ComputerAiTier.StoryPlayer, ComputerAiPersonality.Aggressive);
             ApplyEnemyLoadout(rival, rivalLoadout, isStoryBoss: false);
             _bqRivalUnitId = rival.Id;
             CreateView(rival, SpawnRole.Normal);
@@ -755,6 +757,8 @@ namespace Cosmimera.Bootstrap.Demo
                 EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(s.Index * 16 + m + 1), CurrentPlanetSize());
                 EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
                     BesidePlayer(player, m + 1), level, trainerId, m);
+                _encounter.SetUnitAiProfile(u.Id, ComputerAiTier.StoryPlayer,
+                    gate.Role == LobbyGatekeeper.Friend ? ComputerAiPersonality.Standard : ComputerAiPersonality.Aggressive);
                 ApplyEnemyLoadout(u, loadout, isStoryBoss: false);
                 _activeTrainerUnitIds.Add(u.Id);
                 CreateView(u, SpawnRole.Normal);

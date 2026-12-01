@@ -31,6 +31,7 @@ namespace Cosmimera.Combat
         private long _playerGuardBrokenUntilMs;
         private int _playerWindupSlot = EncounterUnit.NoWindup;
         private int _playerWindupTargetId = CombatAi.NoTarget;
+        private long _playerWindupStartedAtMs;
         private long _playerWindupEndsAtMs;
         private int _playerWindupDurationMs;
         private CastContext _playerWindupContext;
@@ -365,6 +366,7 @@ namespace Cosmimera.Combat
             {
                 _playerWindupSlot = slot;
                 _playerWindupTargetId = resolvedTarget;
+                _playerWindupStartedAtMs = nowMs;
                 _playerWindupEndsAtMs = nowMs + windupMs;
                 _playerWindupDurationMs = windupMs;
                 _playerWindupContext = ctx;
@@ -420,6 +422,8 @@ namespace Cosmimera.Combat
             follower.FollowerWaveOrder = waveOrder;
             follower.Fielded = waveOrder == 0;
             follower.Engaged = follower.Fielded && boss.Engaged;
+            follower.AiTier = ComputerAiTier.BossMythic;
+            follower.AiPersonality = def.IsMythic ? ComputerAiPersonality.Mythic : ComputerAiPersonality.Standard;
             if (follower.Fielded)
             {
                 boss.MasterStance.RegisterSource(follower.Id, follower.Moves.Count, nowMs);
@@ -453,6 +457,7 @@ namespace Cosmimera.Combat
             master.TrainerOrder = -1;
             master.IsTrainerMaster = true;
             master.Fielded = false;
+            master.AiTier = ComputerAiTier.GeneralPlayer;
             EnsureUnitMasterInitialized(master, isBossMaster: false);
             return master;
         }
@@ -1276,16 +1281,7 @@ namespace Cosmimera.Combat
             else if (boss.Engaged && boss.WindupSlot == EncounterUnit.NoWindup &&
                 boss.MasterStance.SwitchLockoutRemainingMs(nowMs) == 0 && firstActiveFollower != null)
             {
-                // If active moveset has no ready moves and the alternate source does, BOSS switches stance.
-                EncounterUnit currentSrc = _units[activeSrc];
-                if (!HasAnyReadyMove(boss, currentSrc, nowMs))
-                {
-                    EncounterUnit alt = activeSrc == boss.Id ? firstActiveFollower : boss;
-                    if (HasAnyReadyMove(boss, alt, nowMs))
-                    {
-                        TrySwitchMasterMoveSetInternal(boss, alt, nowMs, forced: false);
-                    }
-                }
+                TryTacticalMasterSwitch(boss, _units[activeSrc], nowMs, isTrainer: false, trainerId: -1);
             }
         }
 

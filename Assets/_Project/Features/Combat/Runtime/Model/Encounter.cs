@@ -319,6 +319,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: NoWindup or a valid slot; at most one windup per unit. Side effects: none.</remarks>
         public int WindupSlot { get; internal set; } = NoWindup;
 
+        /// <summary>When the current windup started; meaningless while WindupSlot == NoWindup.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        internal long WindupStartedAtMs { get; set; }
+
         /// <summary>When the current windup resolves; meaningless while WindupSlot == NoWindup.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public long WindupEndsAtMs { get; internal set; }
@@ -347,8 +351,8 @@ namespace Cosmimera.Combat
         internal long StanceGaugeMilli { get; set; }
         internal long LastBlockingMs { get; set; } = long.MinValue / 2;
 
-        /// <summary>Whether the unit blocks hits this tick (main: key held; support: auto-block; combat.md#格擋).</summary>
-        /// <remarks>Pre: none. Post: false for wild units and for inactive, rolling or guard-broken units. Side effects: none.</remarks>
+        /// <summary>Whether the unit blocks hits this tick (main: key held; support: auto-block; AI tiers: EvaluateDefense).</summary>
+        /// <remarks>Pre: none. Post: false for Wild-tier AI units and for inactive, rolling or guard-broken units. Side effects: none.</remarks>
         public bool IsBlocking { get; internal set; }
 
         /// <summary>End of the current guard break; at or before now means not broken.</summary>
@@ -363,7 +367,7 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: >= 0, below capacity. Side effects: none.</remarks>
         public int StanceGauge => (int)(StanceGaugeMilli / 1000);
 
-        /// <summary>Start of the unit's last roll (player side only; combat.md#完美閃避).</summary>
+        /// <summary>Start of the unit's last roll (combat.md#完美閃避).</summary>
         /// <remarks>Pre: none. Post: none; far in the past before the first roll. Side effects: none.</remarks>
         public long RollStartedAtMs { get; internal set; } = long.MinValue / 2;
 
@@ -485,6 +489,18 @@ namespace Cosmimera.Combat
         /// <summary>True when this unit is a trainer's Master avatar mirroring player rules.</summary>
         /// <remarks>Pre: none. Post: implies IsTrainerOwned. Side effects: none.</remarks>
         public bool IsTrainerMaster { get; internal set; }
+
+        /// <summary>Computer player AI tier controlling this unit when AI-driven.</summary>
+        /// <remarks>Pre: none. Post: defined ComputerAiTier. Side effects: none.</remarks>
+        public ComputerAiTier AiTier { get; internal set; } = ComputerAiTier.Wild;
+
+        /// <summary>Optional personality override applied on top of <see cref="AiTier"/>.</summary>
+        /// <remarks>Pre: none. Post: defined ComputerAiPersonality. Side effects: none.</remarks>
+        public ComputerAiPersonality AiPersonality { get; internal set; } = ComputerAiPersonality.Standard;
+
+        internal long AiDefenseThreatKey { get; set; }
+        internal ComputerAiDefensePlan AiDefensePlan { get; set; }
+        internal bool AiBlockHeld { get; set; }
 
         internal Encounter OwnerEncounter { get; set; }
         internal MasterStanceController MasterStance { get; set; }
@@ -627,6 +643,8 @@ namespace Cosmimera.Combat
         private readonly List<TrainerBattleState> _trainers = new List<TrainerBattleState>(4);
         private int _activeTrainer = -1;
         private Pcg32 _rng;
+        // Dedicated deterministic RNG stream for AI defense decisions so combat hit/crit rolls stay invariant.
+        private Pcg32 _aiRng;
         private readonly int _rangeCapMm;
         private long _lastTickMs = long.MinValue;
         private PlayerVitals _player;
@@ -859,6 +877,7 @@ namespace Cosmimera.Combat
             _balance = balance;
             _surface = surface;
             _rng = new Pcg32(seed, 'C');
+            _aiRng = new Pcg32(seed ^ 0x41495F5449455231UL, 0xA1E7UL);
             _objectRng = new Pcg32(seed, 'O');
             _rangeCapMm = balance.Horizon.CapMm(planet.Radius);
             BossEnrageTuning enrage = balance.Enrage;
@@ -954,11 +973,14 @@ namespace Cosmimera.Combat
                 }
             }
 
+            UpdateComputerAiDefense(nowMs, dtMs);
+
             BlockTuning b = _balance.Block;
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (u.Side != EncounterSide.Player)
+                bool player = u.Side == EncounterSide.Player;
+                if (!player && u.AiTier == ComputerAiTier.Wild && u.StanceGaugeMilli == 0)
                 {
                     continue;
                 }
@@ -971,7 +993,7 @@ namespace Cosmimera.Combat
                 }
 
                 bool blocking = u.IsActive && !u.IsGuardBroken(nowMs) && !IsRolling(u, nowMs) &&
-                    (IsMain(u) ? u.BlockHeld : u.IsBlocking);
+                    (player ? (IsMain(u) ? u.BlockHeld : u.IsBlocking) : u.IsBlocking);
                 u.IsBlocking = blocking;
                 if (blocking)
                 {
@@ -997,7 +1019,9 @@ namespace Cosmimera.Combat
             nowMs >= u.RollStartedAtMs && nowMs - u.RollStartedAtMs < _balance.CreatureRoll.DurationMs;
 
         private bool IsPerfectBlock(EncounterUnit t, long nowMs) =>
-            t.Side == EncounterSide.Player && IsMain(t) && !t.IsBlocking && t.IsActive && !t.IsGuardBroken(nowMs) &&
+            ((t.Side == EncounterSide.Player && IsMain(t)) ||
+             (t.Side == EncounterSide.Wild && t.AiTier != ComputerAiTier.Wild)) &&
+            !t.IsBlocking && t.IsActive && !t.IsGuardBroken(nowMs) &&
             nowMs - t.BlockReleasedAtMs <= _balance.Block.PerfectWindowMs;
 
         // REQ: combat.md#格擋 (Q-C59): a perfect block returns reflect_percent of the move's damage, settled with the
@@ -1887,6 +1911,7 @@ namespace Cosmimera.Combat
             u.TrainerId = trainerId;
             u.TrainerOrder = order;
             u.Fielded = false;
+            u.AiTier = ComputerAiTier.GeneralPlayer;
             return u;
         }
 
@@ -1935,6 +1960,8 @@ namespace Cosmimera.Combat
             u.IsTrialBoss = true;
             u.OverloadOnField = overloaded;
             u.Fielded = false;
+            u.AiTier = ComputerAiTier.BossMythic;
+            u.AiPersonality = def.IsMythic ? ComputerAiPersonality.Mythic : ComputerAiPersonality.Standard;
             return u;
         }
 
@@ -2155,19 +2182,9 @@ namespace Cosmimera.Combat
                     TrySwitchMasterMoveSetInternal(trainerMaster, firstActiveFollower, nowMs, forced: true);
                 }
                 else if (activeValid && trainerMaster.WindupSlot == EncounterUnit.NoWindup &&
-                    trainerMaster.MasterStance.SwitchLockoutRemainingMs(nowMs) == 0 &&
-                    !HasAnyReadyMove(trainerMaster, _units[activeSrc], nowMs))
+                    trainerMaster.MasterStance.SwitchLockoutRemainingMs(nowMs) == 0)
                 {
-                    for (int i = 0; i < _units.Count; i++)
-                    {
-                        EncounterUnit alt = _units[i];
-                        if (alt.TrainerId == trainerId && !alt.IsTrainerMaster && alt.Id != activeSrc && alt.IsActive &&
-                            HasAnyReadyMove(trainerMaster, alt, nowMs))
-                        {
-                            TrySwitchMasterMoveSetInternal(trainerMaster, alt, nowMs, forced: false);
-                            break;
-                        }
-                    }
+                    TryTacticalMasterSwitch(trainerMaster, _units[activeSrc], nowMs, isTrainer: true, trainerId);
                 }
             }
         }
@@ -2194,6 +2211,10 @@ namespace Cosmimera.Combat
                     u.Engaged = false;
                     u.WantsEngage = false;
                     u.TargetId = CombatAi.NoTarget;
+                    u.AiDefenseThreatKey = 0;
+                    u.AiDefensePlan = ComputerAiDefensePlan.Uncommitted;
+                    u.AiBlockHeld = false;
+                    _overloadedThisCombat.Remove(u.Id);
                     u.MasterStance?.ResetAll(nowMs);
                     RestoreFull(u, nowMs);
                 }
@@ -2346,6 +2367,8 @@ namespace Cosmimera.Combat
             ValidatePartnerLists(partnerMoves, partnerTraits);
             EncounterUnit u = AddUnit(EncounterSide.Wild, def, null, direction, level, true, partnerMoves, individual);
             ApplyPartnerTraits(u, partnerTraits);
+            u.AiTier = ComputerAiTier.BossMythic;
+            u.AiPersonality = def.IsMythic ? ComputerAiPersonality.Mythic : ComputerAiPersonality.Standard;
             return u;
         }
 
@@ -2600,6 +2623,11 @@ namespace Cosmimera.Combat
             EncounterUnit u = Get(unitId);
             Contract.Requires(u.Side == EncounterSide.Player, "only player-side creatures roll");
             Contract.Requires(math.all(math.isfinite(direction)), "direction must be finite");
+            return TryRollInternal(u, nowMs, direction);
+        }
+
+        private bool TryRollInternal(EncounterUnit u, long nowMs, float3 direction)
+        {
             int cooldownMs = u.Combatant.Ailments.IsActive(Ailment.Soaked, nowMs)
                 ? _balance.CreatureRoll.CooldownMs * 125 / 100
                 : _balance.CreatureRoll.CooldownMs;
@@ -3119,7 +3147,7 @@ namespace Cosmimera.Combat
                 }
 
                 bool player = u.Side == EncounterSide.Player;
-                if (player && u.IsGuardBroken(nowMs))
+                if (u.IsGuardBroken(nowMs))
                 {
                     if (u.WindupSlot != EncounterUnit.NoWindup)
                     {
@@ -3129,14 +3157,14 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
-                if (player && u.RollRemainingM > 0f)
+                if (u.RollRemainingM > 0f)
                 {
                     // The tick that finishes the travel is still a roll tick: no steering on top of the last step.
                     RollStep(u, nowMs);
                     continue;
                 }
 
-                if (player && IsRolling(u, nowMs))
+                if (IsRolling(u, nowMs))
                 {
                     continue;
                 }
@@ -3233,6 +3261,11 @@ namespace Cosmimera.Combat
                     u.Combatant.Hp, u.Combatant.MaxHp,
                     partner != null ? partner.Combatant.Hp : 1, partner != null ? partner.Combatant.MaxHp : 1);
                 AiDecision d = CombatAi.Decide(_planet, _balance.Ai, input, _enemyBuffer, _optionBuffer);
+                if (!playerSide && u.AiTier != ComputerAiTier.Wild)
+                {
+                    ApplyComputerAiTactics(u, partner, ref d, nowMs);
+                }
+
                 u.TargetId = d.TargetId;
 
                 Steer(u, d.DestinationDirection, nowMs, dtMs, BlockMoveSpeedPermille(u));
@@ -3590,6 +3623,7 @@ namespace Cosmimera.Combat
                 u.WindupDurationMs = windupMs;
                 u.WindupContext = ctx;
                 u.WindupIsGuardAttack = guardAttack;
+                u.WindupStartedAtMs = nowMs;
                 u.WindupEndsAtMs = nowMs + windupMs;
                 return;
             }
@@ -3782,8 +3816,7 @@ namespace Cosmimera.Combat
                 bool perfectBlock = IsPerfectBlock(t, nowMs);
                 bool blocked = t.IsBlocking || perfectBlock;
                 long sinceRoll = nowMs - t.RollStartedAtMs;
-                bool invulnerable = t.Side == EncounterSide.Player && sinceRoll >= 0 &&
-                    sinceRoll < _balance.CreatureRoll.InvulnerableMs;
+                bool invulnerable = sinceRoll >= 0 && sinceRoll < _balance.CreatureRoll.InvulnerableMs;
                 int blockTotal = blocked
                     ? PierceBlock(ctx.WeaponTrait, PlantedBlockPermille(t.Combatant.ShieldTrait, BlockTotalPermille(t, nowMs),
                         casterId, anchor, t.Position, t.Forward))
