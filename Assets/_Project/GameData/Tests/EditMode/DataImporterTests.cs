@@ -991,6 +991,36 @@ namespace Cosmimera.GameData.Tests
             Assert.AreEqual("fu_trait_immune_temple", imported.Trait.Id);
         }
 
+        [Test]
+        public void Affix_category_and_mythic_import_and_reject_line_conflicts()
+        {
+            string creaturesPath = Path.Combine(Src, "creatures/creatures.json");
+            JArray creatures = JArray.Parse(File.ReadAllText(creaturesPath));
+            var cub = (JObject)creatures[0];
+            cub["mythic"] = true;
+            cub["affix_category"] = "armor";
+            File.WriteAllText(creaturesPath, creatures.ToString());
+
+            DataImporter.Import(Src, Output);
+
+            Assert.IsTrue(Db.TryGet((string)cub["id"], out CreatureDef cubDef));
+            Assert.IsTrue(cubDef.IsMythic);
+            Assert.AreEqual(CreatureAffixCategory.Armor, cubDef.ExplicitAffixCategory);
+            Assert.AreEqual(CreatureAffixCategory.Armor, cubDef.ResolveAffixCategory());
+
+            // Line-level propagation: another form in the same line inherits explicit category.
+            var beast = (JObject)creatures[1];
+            Assert.IsTrue(Db.TryGet((string)beast["id"], out CreatureDef beastDef));
+            Assert.AreEqual(CreatureAffixCategory.Armor, beastDef.ExplicitAffixCategory);
+            Assert.AreEqual(CreatureAffixCategory.Armor, beastDef.ResolveAffixCategory());
+
+            // Conflicting affix_category within the same line_id is rejected.
+            beast["affix_category"] = "weapon";
+            File.WriteAllText(creaturesPath, creatures.ToString());
+            var ex = Assert.Throws<DataImportException>(() => DataImporter.Import(Src, Output));
+            StringAssert.Contains("affix_category", ex.Message);
+        }
+
         private void ReplaceInFile(string relative, string from, string to)
         {
             string path = Path.Combine(Src, relative);

@@ -656,6 +656,7 @@ namespace Cosmimera.Combat
         private WeaponLoadout _weapons;
         private long _acceptedCasts;
         private readonly bool[] _elementFloor100 = new bool[ElementCount];
+        private bool[] _delegatedElementFloor100;
 
         /// <summary>Creates a combatant at full HP with all moves ready.</summary>
         /// <remarks>
@@ -838,7 +839,7 @@ namespace Cosmimera.Combat
             Book.Collect(nowMs, Hp, MaxHp, _totals);
             Ailments.CollectModifiers(_totals, nowMs);
             int m = EffectMath.EffectiveMastery(_mastery[(int)element], _totals.MasteryDelta(element));
-            if (_elementFloor100[(int)element] && m < 100) m = 100;
+            if (HasElementMasteryFloor(element) && m < 100) m = 100;
             return m;
         }
 
@@ -1090,7 +1091,7 @@ namespace Cosmimera.Combat
             }
 
             int mastery = EffectMath.EffectiveMastery(_mastery[(int)move.Element], masteryDelta);
-            if (_elementFloor100[(int)move.Element] && mastery < 100)
+            if (HasElementMasteryFloor(move.Element) && mastery < 100)
             {
                 mastery = 100;
             }
@@ -1177,6 +1178,17 @@ namespace Cosmimera.Combat
             Contract.Requires(Book.WatermarkMs == 0, "element floors must be assigned before simulation time advances");
             Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
             _elementFloor100[(int)element] = enabled;
+        }
+
+        internal void BindElementMasteryFloors(Combatant source)
+        {
+            _delegatedElementFloor100 = source?._elementFloor100;
+        }
+
+        private bool HasElementMasteryFloor(Element element)
+        {
+            int idx = (int)element;
+            return _elementFloor100[idx] || (_delegatedElementFloor100 != null && _delegatedElementFloor100[idx]);
         }
 
         internal void SetGearHpBonus(int flatPoints, int percent)

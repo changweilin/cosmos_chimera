@@ -633,6 +633,7 @@ namespace Cosmimera.Combat
             _playerCombatant.Book.ClearInnateTrait();
             _playerCombatant.Book.ClearPartnerTraits();
             _playerCombatant.BindAilments(null);
+            _playerCombatant.BindElementMasteryFloors(null);
         }
 
         private void SyncPlayerStatusToSelected()
@@ -706,6 +707,7 @@ namespace Cosmimera.Combat
 
             _playerCombatant.Book.BindDelegate(follower.Combatant.Book);
             _playerCombatant.BindAilments(follower.Combatant.Ailments);
+            _playerCombatant.BindElementMasteryFloors(follower.Combatant);
         }
 
         private static void SyncTraitBooks(EffectBook target, EncounterUnit source)

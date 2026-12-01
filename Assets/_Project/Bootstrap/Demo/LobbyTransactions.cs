@@ -37,6 +37,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Seed of the legacy species draw; the same save, outcome and seed always hatch the same species.</summary>
         public ulong Seed;
 
+        /// <summary>Optional species lookup used to roll each hatchling's innate affix from its egg's inherited tier.</summary>
+        public Func<string, CreatureDef> ResolveSpecies;
+
         /// <summary>Eggs hatched by the last Committed settlement, in hatch order.</summary>
         public readonly List<(string eggId, string speciesId)> Hatched = new List<(string, string)>();
     }
@@ -296,9 +299,9 @@ namespace Cosmimera.Bootstrap.Demo
             try
             {
                 foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel,
-                             IndividualLook? look) in outcome.Captured)
+                             IndividualLook? look, CreatureAffix affix) in outcome.Captured)
                 {
-                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel, look);
+                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel, look, affix);
                 }
 
                 hatched = ApplyHatchery(candidate, outcome.EggProgressPpm, hatch);
@@ -384,6 +387,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (hatch != null)
             {
                 var rng = new Pcg32(hatch.Seed, 'H');
+                var affixRng = new Pcg32(hatch.Seed, 'A');
                 foreach (IncubatingEgg egg in new List<IncubatingEgg>(hatchery.Eggs))
                 {
                     if (!egg.IsReady)
@@ -404,7 +408,14 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     HatchResult result = hatchery.Hatch(egg);
-                    candidate.Add(result.SpeciesId, (VesselKind)result.Vessel, 0);
+                    CreatureDef hatchedDef = hatch.ResolveSpecies?.Invoke(result.SpeciesId);
+                    CreatureAffix affix = null;
+                    if (hatchedDef != null)
+                    {
+                        ulong affixSeed = ((ulong)affixRng.NextUInt() << 32) | affixRng.NextUInt();
+                        affix = CreatureAffixRules.RollForSpecies(hatchedDef, result.AffixTier, affixSeed);
+                    }
+                    candidate.Add(result.SpeciesId, (VesselKind)result.Vessel, 0, null, Habit.Tolerant, null, null, affix);
                     hatched.Add((egg.EggId, result.SpeciesId));
                 }
             }

@@ -452,7 +452,7 @@ namespace Cosmimera.Bootstrap.Demo
                     string vesselName = _copy.Ui("ui.vessel." + VesselKey(eggVessel));
                     _serviceOverlay.AddActionCard(
                         $"宙獸蛋 #{i + 1} ({egg.EggId})",
-                        $"親代器皿：{vesselName} · 孵化進度：{pct}%",
+                        $"親代器皿：{vesselName} · 詞綴星等：{egg.AffixTier}★ · 孵化進度：{pct}%",
                         (egg.IsReady ? "孵化！" : "尚未完成", () =>
                         {
                             HatchEggAt(eggIndex);
@@ -487,10 +487,33 @@ namespace Cosmimera.Bootstrap.Demo
             int exp = _progression.XpThreshold(_progression.StarterLevel);
             VesselKind eggVessel = Enum.IsDefined(typeof(VesselKind), egg.Vessel)
                 ? (VesselKind)egg.Vessel : VesselKind.GlassBead;
-            candidate.Add(speciesId, eggVessel, exp);
+            CreatureDef hatchedDef = null;
+            _setup.Database?.TryGet(speciesId, out hatchedDef);
+            if (hatchedDef == null && _wildPool != null)
+            {
+                for (int i = 0; i < _wildPool.Count; i++)
+                {
+                    if (_wildPool[i].Id == speciesId) { hatchedDef = _wildPool[i]; break; }
+                }
+            }
+
+            CreatureAffix affix = null;
+            if (hatchedDef != null)
+            {
+                ulong affixSeed = _setup.Seed
+                    ^ unchecked((ulong)(_nowMs + 1) * 0x9E3779B97F4A7C15UL)
+                    ^ ((ulong)(candidate.Owned.Count + 1) * 0xBF58476D1CE4E5B9UL)
+                    ^ ((ulong)eggIndex * 0x94D049BB133111EBUL);
+                affix = CreatureAffixRules.RollForSpecies(hatchedDef, egg.AffixTier, affixSeed);
+            }
+
+            candidate.Add(speciesId, eggVessel, exp, null, Habit.Tolerant, null, null, affix);
             if (CommitNpcSave(candidate, out string err))
             {
-                _npcFeedback = $"恭喜！孵化出了 {_copy.Name(speciesId)}！";
+                string affixSuffix = affix != null
+                    ? $"（{CraftJournal.FormatCreatureAffix(_copy, affix)}）"
+                    : string.Empty;
+                _npcFeedback = $"恭喜！孵化出了 {_copy.Name(speciesId)}{affixSuffix}！";
             }
             else
             {

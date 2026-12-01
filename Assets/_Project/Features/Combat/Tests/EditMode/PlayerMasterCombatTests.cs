@@ -960,5 +960,29 @@ namespace Cosmimera.Combat.Tests
             enc.NotifyPlayerRolled(200);
             Assert.That(f2.Combatant.Ailments.IsActive(Ailment.Burn, 200), Is.False, "3 rolls extinguish 6s Burn");
         }
+
+        [Test]
+        public void Element_mastery_floor_on_active_follower_syncs_and_updates_on_switch()
+        {
+            MoveDef m1 = MakeMove("m_flr1", Element.Water, 20, 500);
+            MoveDef m2 = MakeMove("m_flr2", Element.Water, 20, 500);
+            CreatureDef d1 = MakeCreature("c_flr1", 500, 100, 100, m1, null, Element.Fire, 20);
+            CreatureDef d2 = MakeCreature("c_flr2", 500, 100, 100, m2, null, Element.Fire, 20);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 407UL);
+            enc.AttachPlayer(new PlayerVitals(_balance.Player), 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, d1, null, dir, 15);
+            EncounterUnit f2 = enc.AddCreature(EncounterSide.Player, d2, null, dir, 15);
+            f1.Combatant.SetElementMasteryFloor(Element.Water, true);
+            enc.Field(f1.Id, dir, false, 0);
+            enc.Field(f2.Id, dir, false, 0);
+            enc.SetPlayerHpPool(new[] { f1.Id, f2.Id });
+            enc.SetPlayerMasterMode(true);
+
+            Assert.That(enc.PlayerCombatant.EffectiveMasteryPercent(Element.Water, 0), Is.EqualTo(100));
+            Assert.That(enc.TrySwitchPlayerMoveSet(f2.Id, 100), Is.True);
+            Assert.That(enc.PlayerCombatant.EffectiveMasteryPercent(Element.Water, 100), Is.LessThan(100));
+        }
     }
 }

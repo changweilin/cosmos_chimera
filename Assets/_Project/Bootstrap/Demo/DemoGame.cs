@@ -467,8 +467,12 @@ namespace Cosmimera.Bootstrap.Demo
             return string.Join("\n", lines);
         }
 
-        private string PartyLabel(OwnedCreature o) =>
-            _copy.Name(o.SpeciesId) + " LV" + _progression.LevelOf(o.Exp) + "  (" + _copy.Ui("ui.vessel." + VesselKey(o.Vessel)) + ")";
+        private string PartyLabel(OwnedCreature o)
+        {
+            string baseLabel = _copy.Name(o.SpeciesId) + " LV" + _progression.LevelOf(o.Exp) +
+                "  (" + _copy.Ui("ui.vessel." + VesselKey(o.Vessel)) + ")";
+            return o.HasAffix ? baseLabel + " · " + CraftJournal.FormatCreatureAffix(_copy, o.Affix) : baseLabel;
+        }
 
         private bool CommitParty(List<int> party)
         {
@@ -984,9 +988,10 @@ namespace Cosmimera.Bootstrap.Demo
             if (_outcome.Captured.Count > 0)
             {
                 string capBody = string.Empty;
-                foreach ((string speciesId, VesselKind vessel, int exp, _, _, _, _) in _outcome.Captured)
+                foreach ((string speciesId, VesselKind vessel, int exp, _, _, _, _, CreatureAffix affix) in _outcome.Captured)
                 {
-                    capBody += $"· {_copy.Name(speciesId)} LV{_progression.LevelOf(exp)} ({_copy.Ui("ui.vessel." + VesselKey(vessel))})\n";
+                    string affixText = affix != null ? $" · {CraftJournal.FormatCreatureAffix(_copy, affix)}" : string.Empty;
+                    capBody += $"· {_copy.Name(speciesId)} LV{_progression.LevelOf(exp)} ({_copy.Ui("ui.vessel." + VesselKey(vessel))}){affixText}\n";
                 }
                 _overlay.AddCard(_copy.Ui("ui.results.captured_list"), capBody.TrimEnd());
             }

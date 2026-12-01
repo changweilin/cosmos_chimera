@@ -888,6 +888,25 @@ class CrossFileRules(unittest.TestCase):
         shared.append(other)
         self.assertIn("unique_skill_shared", self.codes(self._with_valid({**files, "creatures/creatures.json": json.dumps(shared)})))
 
+    def test_affix_category_validation_and_line_consistency(self):
+        creatures = self._samples("creatures")
+        self.assertEqual(set(), self.codes(self._with_valid({"creatures/creatures.json": json.dumps(creatures)})))
+
+        valid_explicit = json.loads(json.dumps(creatures))
+        valid_explicit[0]["affix_category"] = "weapon"
+        valid_explicit[1]["affix_category"] = "weapon"
+        self.assertEqual(set(), self.codes(self._with_valid({"creatures/creatures.json": json.dumps(valid_explicit)})))
+
+        bad_enum = json.loads(json.dumps(creatures))
+        bad_enum[0]["affix_category"] = "trinket"
+        self.assertIn("schema", self.codes(self._with_valid({"creatures/creatures.json": json.dumps(bad_enum)})))
+
+        mismatch = json.loads(json.dumps(creatures))
+        mismatch[0]["affix_category"] = "weapon"
+        mismatch[1]["affix_category"] = "armor"
+        self.assertIn("affix_category_mismatch",
+                      self.codes(self._with_valid({"creatures/creatures.json": json.dumps(mismatch)})))
+
 
 if __name__ == "__main__":
     unittest.main()

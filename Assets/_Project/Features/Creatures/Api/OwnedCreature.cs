@@ -66,11 +66,23 @@ namespace Cosmimera.Creatures
         /// <summary>Creates an individual with explicit vessels, ecology, diel activity and look.</summary>
         /// <remarks>
         /// Pre: as the eight-argument constructor; look null (not drawn yet) or a constructed IndividualLook.
-        /// Post: properties equal the arguments (null nicheId is normalized to "").
+        /// Post: properties equal the arguments (null nicheId is normalized to ""); Affix == null.
         /// Side effects: none.
         /// </remarks>
         public OwnedCreature(int instanceId, string speciesId, VesselKind vessel, int exp, VesselKind visualVessel,
             string nicheId, Habit habit, DielActivity? diel, IndividualLook? look)
+            : this(instanceId, speciesId, vessel, exp, visualVessel, nicheId, habit, diel, look, null)
+        {
+        }
+
+        /// <summary>Creates an individual with explicit vessels, ecology, diel activity, look and innate affix.</summary>
+        /// <remarks>
+        /// Pre: as the nine-argument constructor; affix null or a constructed CreatureAffix.
+        /// Post: properties equal the arguments (null nicheId is normalized to "").
+        /// Side effects: none.
+        /// </remarks>
+        public OwnedCreature(int instanceId, string speciesId, VesselKind vessel, int exp, VesselKind visualVessel,
+            string nicheId, Habit habit, DielActivity? diel, IndividualLook? look, CreatureAffix affix)
         {
             Contract.Requires(instanceId >= 1, "instanceId must be >= 1");
             Contract.Requires(!string.IsNullOrEmpty(speciesId), "speciesId must be non-empty");
@@ -92,6 +104,7 @@ namespace Cosmimera.Creatures
             Habit = habit;
             Diel = diel;
             Look = look;
+            Affix = affix;
         }
 
         /// <summary>Stable id of this individual, unique within the collection.</summary>
@@ -137,38 +150,49 @@ namespace Cosmimera.Creatures
         /// <remarks>Pre: none. Post: null or a constructed IndividualLook. Side effects: none.</remarks>
         public IndividualLook? Look { get; }
 
-        /// <summary>The same individual in another form, keeping its current ecology.</summary>
+        /// <summary>
+        /// Permanent innate affix rolled at acquisition (hatched egg, captured BOSS, or mythic), or null for wilds/starters.
+        /// REQ: docs/design/creatures.md#個體詞綴.
+        /// </summary>
+        /// <remarks>Pre: none. Post: null or a validated CreatureAffix. Side effects: none.</remarks>
+        public CreatureAffix Affix { get; }
+
+        /// <summary>True when this individual carries an innate affix.</summary>
+        /// <remarks>Pre: none. Post: Affix != null. Side effects: none.</remarks>
+        public bool HasAffix => Affix != null;
+
+        /// <summary>The same individual in another form, keeping its current ecology and affix.</summary>
         /// <remarks>
         /// Pre: this is a constructed value (InstanceId &gt;= 1); newSpeciesId non-empty.
-        /// Post: InstanceId, Vessel, VisualVessel, Exp, NicheId, Habit, Diel and Look unchanged; SpeciesId == newSpeciesId.
+        /// Post: InstanceId, Vessel, VisualVessel, Exp, NicheId, Habit, Diel, Look and Affix unchanged; SpeciesId == newSpeciesId.
         /// Side effects: none (returns a new value).
         /// </remarks>
         public OwnedCreature WithSpecies(string newSpeciesId)
         {
             Contract.Requires(InstanceId >= 1, "cannot change the species of default(OwnedCreature)");
-            return new OwnedCreature(InstanceId, newSpeciesId, Vessel, Exp, VisualVessel, NicheId, Habit, Diel, Look);
+            return new OwnedCreature(InstanceId, newSpeciesId, Vessel, Exp, VisualVessel, NicheId, Habit, Diel, Look, Affix);
         }
 
-        /// <summary>The same individual in another form with redrawn ecology (evolution redraws niche, habit and diel).</summary>
+        /// <summary>The same individual in another form with redrawn ecology (evolution redraws niche, habit and diel, keeping affix).</summary>
         /// <remarks>
         /// Pre: this is a constructed value (InstanceId &gt;= 1); newSpeciesId and nicheId non-empty; habit is a defined
         ///      Habit; diel null (not drawn) or defined.
-        /// Post: InstanceId, Vessel, VisualVessel, Exp and Look unchanged (evolution keeps the look); SpeciesId, NicheId,
-        ///       Habit and Diel updated.
+        /// Post: InstanceId, Vessel, VisualVessel, Exp, Look and Affix unchanged (evolution keeps the look and affix);
+        ///       SpeciesId, NicheId, Habit and Diel updated.
         /// Side effects: none (returns a new value).
         /// </remarks>
         public OwnedCreature WithSpecies(string newSpeciesId, string nicheId, Habit habit, DielActivity? diel = null)
         {
             Contract.Requires(InstanceId >= 1, "cannot change the species of default(OwnedCreature)");
             Contract.Requires(!string.IsNullOrEmpty(nicheId), "nicheId must be non-empty");
-            return new OwnedCreature(InstanceId, newSpeciesId, Vessel, Exp, VisualVessel, nicheId, habit, diel, Look);
+            return new OwnedCreature(InstanceId, newSpeciesId, Vessel, Exp, VisualVessel, nicheId, habit, diel, Look, Affix);
         }
 
         /// <summary>The same individual with ecology assigned (e.g. one-time migration of a legacy save).</summary>
         /// <remarks>
         /// Pre: this is a constructed value (InstanceId &gt;= 1); nicheId non-empty; habit is a defined Habit; diel null or
         ///      defined.
-        /// Post: InstanceId, SpeciesId, Vessel, VisualVessel, Exp and Look unchanged; NicheId == nicheId; Habit == habit;
+        /// Post: InstanceId, SpeciesId, Vessel, VisualVessel, Exp, Look and Affix unchanged; NicheId == nicheId; Habit == habit;
         ///       Diel == diel.
         /// Side effects: none (returns a new value).
         /// </remarks>
@@ -176,20 +200,20 @@ namespace Cosmimera.Creatures
         {
             Contract.Requires(InstanceId >= 1, "cannot assign ecology on default(OwnedCreature)");
             Contract.Requires(!string.IsNullOrEmpty(nicheId), "nicheId must be non-empty");
-            return new OwnedCreature(InstanceId, SpeciesId, Vessel, Exp, VisualVessel, nicheId, habit, diel, Look);
+            return new OwnedCreature(InstanceId, SpeciesId, Vessel, Exp, VisualVessel, nicheId, habit, diel, Look, Affix);
         }
 
-        /// <summary>The same individual with a converted functional capture-item category (appearance and ecology unchanged).</summary>
+        /// <summary>The same individual with a converted functional capture-item category (appearance, ecology and affix unchanged).</summary>
         /// <remarks>
         /// Pre: this is a constructed value (InstanceId &gt;= 1); newVessel is a defined VesselKind.
-        /// Post: InstanceId, SpeciesId, Exp, VisualVessel, NicheId, Habit, Diel and Look unchanged; Vessel == newVessel.
+        /// Post: InstanceId, SpeciesId, Exp, VisualVessel, NicheId, Habit, Diel, Look and Affix unchanged; Vessel == newVessel.
         /// Side effects: none (returns a new value).
         /// </remarks>
         public OwnedCreature WithVessel(VesselKind newVessel)
         {
             Contract.Requires(InstanceId >= 1, "cannot change the vessel of default(OwnedCreature)");
             Contract.Requires(Enum.IsDefined(typeof(VesselKind), newVessel), "vessel must be a defined VesselKind");
-            return new OwnedCreature(InstanceId, SpeciesId, newVessel, Exp, VisualVessel, NicheId, Habit, Diel, Look);
+            return new OwnedCreature(InstanceId, SpeciesId, newVessel, Exp, VisualVessel, NicheId, Habit, Diel, Look, Affix);
         }
 
         /// <summary>The same individual with its cosmetic look assigned (capture record or one-time legacy migration).</summary>
@@ -201,7 +225,19 @@ namespace Cosmimera.Creatures
         public OwnedCreature WithLook(IndividualLook look)
         {
             Contract.Requires(InstanceId >= 1, "cannot assign a look on default(OwnedCreature)");
-            return new OwnedCreature(InstanceId, SpeciesId, Vessel, Exp, VisualVessel, NicheId, Habit, Diel, look);
+            return new OwnedCreature(InstanceId, SpeciesId, Vessel, Exp, VisualVessel, NicheId, Habit, Diel, look, Affix);
+        }
+
+        /// <summary>The same individual with an innate affix assigned.</summary>
+        /// <remarks>
+        /// Pre: this is a constructed value (InstanceId &gt;= 1).
+        /// Post: every other property unchanged; Affix == affix.
+        /// Side effects: none (returns a new value).
+        /// </remarks>
+        public OwnedCreature WithAffix(CreatureAffix affix)
+        {
+            Contract.Requires(InstanceId >= 1, "cannot assign an affix on default(OwnedCreature)");
+            return new OwnedCreature(InstanceId, SpeciesId, Vessel, Exp, VisualVessel, NicheId, Habit, Diel, Look, affix);
         }
     }
 }

@@ -40,13 +40,15 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool Abandoned;
 
-        /// <summary>Captured (species id, vessel, cumulative XP = T(encounter level), niche id, habit, diel, look) in capture order.</summary>
+        /// <summary>Captured (species id, vessel, cumulative XP = T(encounter level), niche id, habit, diel, look, affix) in capture order.</summary>
         /// <remarks>
         /// Pre: none. Post: non-null; exp &gt;= 0; diel null only when the form has no ecology; look null only without an
-        ///       individual (a capture heals: only the cosmetic look is kept, planet-world.md#自然生物). Side effects: none.
+        ///       individual (a capture heals: only the cosmetic look is kept, planet-world.md#自然生物); affix null for
+        ///       ordinary wilds, non-null for BOSSes and mythics. Side effects: none.
         /// </remarks>
         public readonly List<(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel,
-            IndividualLook? look)> Captured = new List<(string, VesselKind, int, string, Habit, DielActivity?, IndividualLook?)>();
+            IndividualLook? look, CreatureAffix affix)> Captured =
+            new List<(string, VesselKind, int, string, Habit, DielActivity?, IndividualLook?, CreatureAffix)>();
 
         /// <summary>Cumulative XP of each party slot when the run ended (same order as RunSetup.Party).</summary>
         /// <remarks>Pre: none. Post: one entry per party slot, each &gt;= its starting value and &lt;= MaxExp. Side effects: none.</remarks>
@@ -441,6 +443,7 @@ namespace Cosmimera.Bootstrap.Demo
             public int Level;
             public bool IsBoss;
             public int BossGroupId = -1;
+            public PlanetSize BossTierSize;
             public bool IsDungeonBoss;
             public Element DungeonElement;
             public CreatureStage DungeonBossStage;
@@ -1304,7 +1307,7 @@ namespace Cosmimera.Bootstrap.Demo
                     u = _encounter.AddBoss(def, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits, spawn.Direction, bossLevel, spawn.Individual);
                     ApplyEnemyLoadout(u, bossLoadout, isStoryBoss: false);
                     _bossUnitIds.Add(u.Id);
-                    _wild[u.Id] = new WildInfo { Spawn = s, Level = bossLevel, IsBoss = true, BossGroupId = 0 };
+                    _wild[u.Id] = new WildInfo { Spawn = s, Level = bossLevel, IsBoss = true, BossGroupId = 0, BossTierSize = size };
 
                     // REQ: 行星/超巨星的BOSS戰是雙打，捕捉時只能2擇1.
                     if (!IsOverworldCradle && size >= PlanetSize.Planet && wildPool.Count > 0)
@@ -1317,7 +1320,7 @@ namespace Cosmimera.Bootstrap.Demo
                         EncounterUnit u2 = _encounter.AddBossFollower(u.Id, buddyDef, buddyLoadout.PartnerMoves, buddyLoadout.PartnerTraits,
                             buddyDir, bossLevel, buddyInd, waveOrder: 0);
                         ApplyEnemyLoadout(u2, buddyLoadout, isStoryBoss: false);
-                        _wild[u2.Id] = new WildInfo { Spawn = s, Level = bossLevel, IsBoss = true, BossGroupId = 0 };
+                        _wild[u2.Id] = new WildInfo { Spawn = s, Level = bossLevel, IsBoss = true, BossGroupId = 0, BossTierSize = size };
                         _bossUnitIds.Add(u2.Id);
                         CreateView(u2, SpawnRole.Normal);
                     }
@@ -1360,6 +1363,7 @@ namespace Cosmimera.Bootstrap.Demo
                         Level = spec.Level,
                         IsBoss = true,
                         BossGroupId = spec.Index,
+                        BossTierSize = spec.TierSize,
                     };
                     _bossUnitIds.Add(boss.Id);
                     CreateView(boss, SpawnRole.Boss);
@@ -1385,6 +1389,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Level = spec.Level,
                             IsBoss = true,
                             BossGroupId = spec.Index,
+                            BossTierSize = spec.TierSize,
                         };
                         _bossUnitIds.Add(buddy.Id);
                         CreateView(buddy, SpawnRole.Normal);
@@ -2467,7 +2472,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
             _characterAnimDriver?.TriggerThrowCapture();
             int region = RegionOf(w);
-            string creatureId = _encounter.Units[best].Def.Id;
+            CreatureDef capturedDef = _encounter.Units[best].Def;
+            string creatureId = capturedDef.Id;
             bool bounty = region >= 0 && region < _plan.Regions.Count && _plan.Regions[region].AffixId == "affix_bounty";
             int friendlyBonus = _encounter.Units[best].IsFriendlyAfterConfrontation
                 ? _balance.CaptureFriendlyBonusPercent
@@ -2497,8 +2503,19 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 // A capture keeps its form, level and individual ecology (creature-ecology.md); it joins the reward roster only in the lobby.
                 WildIndividual ind = _encounter.Units[best].Individual;
+                CreatureAffix rolledAffix = null;
+                if (capturedDef.IsMythic || role == SpawnRole.Boss)
+                {
+                    int affixTier = capturedDef.IsMythic
+                        ? CreatureAffixRules.MythicAffixTier
+                        : CreatureAffixRules.BossTierFor(w.BossTierSize);
+                    ulong affixSeed = _setup.Seed
+                        ^ ((ulong)(best + 1) * 0x9E3779B97F4A7C15UL)
+                        ^ ((ulong)_outcome.Captured.Count * 0xBF58476D1CE4E5B9UL);
+                    rolledAffix = CreatureAffixRules.RollForSpecies(capturedDef, affixTier, affixSeed);
+                }
                 _outcome.Captured.Add((creatureId, _vessel, _progression.XpThreshold(w.Level),
-                    ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look));
+                    ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look, rolledAffix));
                 EncyclopediaCatalog.RecordOwned(_outcome.Codex, _encounter.Units[best].Def);
                 HashSet<int> battle = w.AppearedAtKnockout ?? new HashSet<int>();
                 Reward(XpSource.Capture, w.Level, false, battle);

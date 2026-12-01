@@ -730,25 +730,37 @@ namespace Cosmimera.Crafting
         }
 
         /// <summary>
-        /// Deterministically rolls 1 accessory enchant slot (0..7): either 1 elemental mastery + 100% floor,
+        /// Deterministically rolls 1 accessory enchant slot (0..7) at 3★ strength: either 1 elemental mastery + 100% floor,
         /// or 3 distinct resistance affixes (primary + 2 unique others).
         /// </summary>
         /// <remarks>Pre: 0 &lt;= slotIndex &lt; AccessoryEnchantSlotCount; primaryElement defined. Post: valid AccessoryEnchantResult. Side effects: allocates.</remarks>
         public static AccessoryEnchantResult RollAccessoryEnchant(ulong seed, int slotIndex, Element primaryElement,
             bool? forceElemental = null)
+            => RollAccessoryEnchant(seed, slotIndex, primaryElement, CraftMaterialTier.Tier3, forceElemental);
+
+        /// <summary>
+        /// Deterministically rolls 1 accessory enchant slot (0..7) scaled to <paramref name="tier"/>: either 1 elemental
+        /// mastery + 100% floor, or 3 distinct resistance affixes (primary + 2 unique others).
+        /// </summary>
+        /// <remarks>Pre: 0 &lt;= slotIndex &lt; AccessoryEnchantSlotCount; primaryElement and tier defined. Post: valid AccessoryEnchantResult. Side effects: allocates.</remarks>
+        public static AccessoryEnchantResult RollAccessoryEnchant(ulong seed, int slotIndex, Element primaryElement,
+            CraftMaterialTier tier, bool? forceElemental = null)
         {
             Contract.Requires(slotIndex >= 0 && slotIndex < AccessoryEnchantSlotCount, "slotIndex must be 0..7");
             Contract.Requires(Enum.IsDefined(typeof(Element), primaryElement), "invalid element");
+            Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
             var rng = new Pcg32(seed ^ ((ulong)(slotIndex + 1) * 0xBF58476D1CE4E5B9UL), 0);
             bool elemental = forceElemental ?? (rng.NextUInt(2) == 0);
             if (elemental)
             {
+                int mastery = AccessoryElementMasteryFor(tier);
                 return new AccessoryEnchantResult(true, primaryElement, new[]
                 {
-                    new EffectSpec(EffectType.MasteryMod, false, primaryElement, AccessoryElementMastery, 0, 1),
+                    new EffectSpec(EffectType.MasteryMod, false, primaryElement, mastery, 0, 1),
                 });
             }
 
+            int resist = AccessoryResistFor(tier);
             int secondIdx = (int)rng.NextUInt(9);
             if (secondIdx >= (int)primaryElement) secondIdx++;
             int thirdIdx = (int)rng.NextUInt(8);
@@ -758,10 +770,36 @@ namespace Cosmimera.Crafting
             if (thirdIdx >= b) thirdIdx++;
             return new AccessoryEnchantResult(false, null, new[]
             {
-                new EffectSpec(EffectType.ResistMod, false, primaryElement, AccessoryResist, 0, 1),
-                new EffectSpec(EffectType.ResistMod, false, (Element)secondIdx, AccessoryResist, 0, 1),
-                new EffectSpec(EffectType.ResistMod, false, (Element)thirdIdx, AccessoryResist, 0, 1),
+                new EffectSpec(EffectType.ResistMod, false, primaryElement, resist, 0, 1),
+                new EffectSpec(EffectType.ResistMod, false, (Element)secondIdx, resist, 0, 1),
+                new EffectSpec(EffectType.ResistMod, false, (Element)thirdIdx, resist, 0, 1),
             });
+        }
+
+        /// <summary>Mastery points of one accessory elemental enchant slot for <paramref name="tier"/> (1★=4, 2★=8, 3★=12).</summary>
+        /// <remarks>Pre: tier defined. Post: 4, 8, or 12. Side effects: none.</remarks>
+        public static int AccessoryElementMasteryFor(CraftMaterialTier tier)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
+            return tier switch
+            {
+                CraftMaterialTier.Tier1 => 4,
+                CraftMaterialTier.Tier2 => 8,
+                _ => AccessoryElementMastery,
+            };
+        }
+
+        /// <summary>Resist points per resistance of one accessory resist enchant slot for <paramref name="tier"/> (1★=3, 2★=5, 3★=8).</summary>
+        /// <remarks>Pre: tier defined. Post: 3, 5, or 8. Side effects: none.</remarks>
+        public static int AccessoryResistFor(CraftMaterialTier tier)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
+            return tier switch
+            {
+                CraftMaterialTier.Tier1 => 3,
+                CraftMaterialTier.Tier2 => 5,
+                _ => AccessoryResist,
+            };
         }
 
         /// <summary>Mastery points of one accessory elemental enchant slot (also the magic-cube sub's element grant).</summary>

@@ -315,4 +315,17 @@ namespace Cosmimera.GameData
         Party = 2,
         PlayerAndParty = 3,
     }
+
+    /// <summary>
+    /// Innate affix pool assigned per creature species line (weapon, armor, or accessory).
+    /// REQ: docs/design/creatures.md#個體詞綴.
+    /// </summary>
+    /// <remarks>Pre: Auto is resolved to Weapon, Armor, or Accessory from the line's adult stats/shares. Post: stable serialized values. Side effects: none.</remarks>
+    public enum CreatureAffixCategory
+    {
+        Auto = 0,
+        Weapon = 1,
+        Armor = 2,
+        Accessory = 3,
+    }
 }

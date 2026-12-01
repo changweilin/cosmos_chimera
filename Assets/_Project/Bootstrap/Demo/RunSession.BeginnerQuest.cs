@@ -331,10 +331,15 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            int affixTier = _bqBossDef.IsMythic
+                ? CreatureAffixRules.MythicAffixTier
+                : CreatureAffixRules.BossTierFor(PlanetSize.Asteroid);
+            ulong affixSeed = _setup.Seed ^ 0x424547494E4E4552UL;
+            CreatureAffix rolledAffix = CreatureAffixRules.RollForSpecies(_bqBossDef, affixTier, affixSeed);
             _outcome.Captured.Add((_bqBossDef.Id, _vessel, _progression.XpThreshold(_bqBossLevel),
                 _bqBossIndividual != null ? _bqBossIndividual.Niche.Id : null,
                 _bqBossIndividual != null ? _bqBossIndividual.Habit : Habit.Tolerant, _bqBossIndividual?.Diel,
-                _bqBossIndividual?.Look));
+                _bqBossIndividual?.Look, rolledAffix));
             EncyclopediaCatalog.RecordOwned(_outcome.Codex, _bqBossDef);
             _quest.OnCaptured();
         }

@@ -199,6 +199,8 @@ namespace Cosmimera.GameData
         [SerializeField] private FieldUtility fieldUtility;
         [SerializeField] private string conceptJson;
         [SerializeField] private bool needsSensitivityReview;
+        [SerializeField] private bool mythic;
+        [SerializeField] private CreatureAffixCategory affixCategory;
 
         /// <summary>Evolution line id shared by all stages of the line.</summary>
         /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
@@ -278,6 +280,70 @@ namespace Cosmimera.GameData
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool NeedsSensitivityReview => needsSensitivityReview;
 
+        /// <summary>True for the seven mythic beasts (exempt from skill-star stat penalty, +10% resist/element budget).</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool IsMythic => mythic;
+
+        /// <summary>Explicit affix category set in data, or <see cref="CreatureAffixCategory.Auto"/> when derived from stats.</summary>
+        /// <remarks>Pre: none. Post: defined CreatureAffixCategory. Side effects: none.</remarks>
+        public CreatureAffixCategory ExplicitAffixCategory => affixCategory;
+
+        /// <summary>
+        /// Resolves this species line's single innate affix category (Weapon, Armor, or Accessory).
+        /// REQ: docs/design/creatures.md#個體詞綴.
+        /// </summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: returns Weapon, Armor, or Accessory (never Auto); every form sharing an evolution chain resolves consistently.
+        /// Side effects: none.
+        /// </remarks>
+        public CreatureAffixCategory ResolveAffixCategory()
+        {
+            CreatureDef canonical = this;
+            if (canonical.stage == CreatureStage.Overload && canonical.overloadOf != null)
+            {
+                canonical = canonical.overloadOf;
+            }
+
+            for (int hops = 0; hops < 8 && canonical.evolvesTo != null; hops++)
+            {
+                canonical = canonical.evolvesTo;
+            }
+
+            if (affixCategory != CreatureAffixCategory.Auto)
+            {
+                return affixCategory;
+            }
+
+            if (canonical.affixCategory != CreatureAffixCategory.Auto)
+            {
+                return canonical.affixCategory;
+            }
+
+            long atk = (long)canonical.stats.YangAtk + canonical.stats.YinAtk + canonical.stats.Speed;
+            long def = (long)canonical.stats.Hp + canonical.stats.YangDef + canonical.stats.YinDef;
+            long masterySum = 0;
+            for (int i = 0; i < canonical.mastery.Count; i++)
+            {
+                masterySum += canonical.mastery[i].Value;
+            }
+
+            long resistSum = 0;
+            for (int e = (int)Element.Metal; e <= (int)Element.Shadow; e++)
+            {
+                resistSum += canonical.GetResist((Element)e);
+            }
+
+            long elem15 = masterySum * 10L + resistSum * 3L;
+            long baseElem15 = (canonical.mythic || mythic) ? 6600L : 6000L;
+            if (elem15 > baseElem15 || Math.Abs(atk - def) * 10L <= atk + def)
+            {
+                return CreatureAffixCategory.Accessory;
+            }
+
+            return def > atk ? CreatureAffixCategory.Armor : CreatureAffixCategory.Weapon;
+        }
+
         /// <summary>Resistance percent against <paramref name="element"/>; negative is a weakness.</summary>
         /// <remarks>
         /// Pre: element is a defined Element.
@@ -332,6 +398,16 @@ namespace Cosmimera.GameData
         {
             this.overloadOf = overloadOf;
             this.overloadForm = overloadForm;
+        }
+
+        internal void SetMythic(bool isMythic)
+        {
+            this.mythic = isMythic;
+        }
+
+        internal void SetAffixCategory(CreatureAffixCategory category)
+        {
+            this.affixCategory = category;
         }
     }
 }

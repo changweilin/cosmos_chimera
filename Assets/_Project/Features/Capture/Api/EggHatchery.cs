@@ -148,6 +148,10 @@ namespace Cosmimera.Capture
         /// <summary>Parent's vessel (<c>VesselKind</c> value) inherited by the hatchling.</summary>
         public int Vessel { get; }
 
+        /// <summary>Inherited innate affix star tier (1..3) for the hatchling. REQ: docs/design/creatures.md#個體詞綴.</summary>
+        /// <remarks>Pre: none. Post: 1..3 (defaults to 1). Side effects: none.</remarks>
+        public int AffixTier { get; }
+
         /// <summary>Progress in parts per million; hatches at <see cref="HatchConfig.FullProgressPpm"/>.</summary>
         /// <remarks>Pre: none. Post: 0..FullProgressPpm. Side effects: none.</remarks>
         public long ProgressPpm { get; internal set; }
@@ -159,32 +163,34 @@ namespace Cosmimera.Capture
         /// <summary>Creates an egg at the given progress (0 for a new egg; nonzero when restoring a save).</summary>
         /// <remarks>
         /// Pre: eggId non-empty; speciesId null (legacy restore only) or non-empty; vessel &gt;= 0;
-        /// 0 &lt;= progressPpm &lt;= FullProgressPpm.
+        /// 0 &lt;= progressPpm &lt;= FullProgressPpm; affixTier in 1..3.
         /// Post: fields set; an empty speciesId is stored as null. Side effects: none.
         /// </remarks>
-        public IncubatingEgg(string eggId, string speciesId, int vessel, long progressPpm = 0)
+        public IncubatingEgg(string eggId, string speciesId, int vessel, long progressPpm = 0, int affixTier = 1)
         {
             Contract.Requires(!string.IsNullOrEmpty(eggId), "eggId required");
             Contract.Requires(vessel >= 0, "vessel must be >= 0");
             Contract.Requires(progressPpm >= 0 && progressPpm <= HatchConfig.FullProgressPpm, "progress out of range");
+            Contract.Requires(affixTier >= 1 && affixTier <= 3, "affixTier must be in 1..3");
             EggId = eggId;
             SpeciesId = string.IsNullOrEmpty(speciesId) ? null : speciesId;
             Vessel = vessel;
             ProgressPpm = progressPpm;
+            AffixTier = affixTier;
         }
 
         /// <summary>Creates a newly acquired egg whose hatchling species is drawn now.</summary>
         /// <remarks>
         /// REQ: creature-eggs.md#形體軸 (Q-M8) — the shell shows the hatchling's body plan, so the species must be known
         /// from the moment the egg exists.
-        /// Pre: def non-null; vessel &gt;= 0; rng seeded by the caller so peers draw identically.
-        /// Post: EggId == def.Id; SpeciesId drawn by weight from def; ProgressPpm == 0.
+        /// Pre: def non-null; vessel &gt;= 0; rng seeded by the caller so peers draw identically; affixTier in 1..3.
+        /// Post: EggId == def.Id; SpeciesId drawn by weight from def; ProgressPpm == 0; AffixTier == affixTier.
         /// Side effects: advances rng by exactly one draw.
         /// </remarks>
-        public static IncubatingEgg Acquire(EggDef def, int vessel, ref Pcg32 rng)
+        public static IncubatingEgg Acquire(EggDef def, int vessel, ref Pcg32 rng, int affixTier = 1)
         {
             Contract.Requires(def != null, "def required");
-            return new IncubatingEgg(def.Id, def.Roll(ref rng), vessel);
+            return new IncubatingEgg(def.Id, def.Roll(ref rng), vessel, 0, affixTier);
         }
 
         /// <summary>One-time migration: fixes the species of an egg restored from save formats 6–20.</summary>
@@ -210,12 +216,17 @@ namespace Cosmimera.Capture
         /// <summary>Inherited vessel (<c>VesselKind</c> value).</summary>
         public int Vessel { get; }
 
+        /// <summary>Inherited innate affix star tier (1..3).</summary>
+        public int AffixTier { get; }
+
         /// <summary>Creates a result.</summary>
-        /// <remarks>Pre: none. Post: properties set. Side effects: none.</remarks>
-        public HatchResult(string speciesId, int vessel)
+        /// <remarks>Pre: affixTier in 1..3. Post: properties set. Side effects: none.</remarks>
+        public HatchResult(string speciesId, int vessel, int affixTier = 1)
         {
+            Contract.Requires(affixTier >= 1 && affixTier <= 3, "affixTier must be in 1..3");
             SpeciesId = speciesId;
             Vessel = vessel;
+            AffixTier = affixTier;
         }
     }
 
@@ -333,7 +344,7 @@ namespace Cosmimera.Capture
             Contract.Requires(egg.IsReady, "egg is not ready");
             Contract.Requires(egg.HasSpecies, "egg species not drawn");
             _eggs.Remove(egg);
-            return new HatchResult(egg.SpeciesId, egg.Vessel);
+            return new HatchResult(egg.SpeciesId, egg.Vessel, egg.AffixTier);
         }
 
         private void Gain(long ppm)

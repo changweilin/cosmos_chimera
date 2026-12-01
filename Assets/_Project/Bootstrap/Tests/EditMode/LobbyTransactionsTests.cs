@@ -182,7 +182,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             var o = new RunOutcome();
             o.PartyExp.Add(partyExp);
-            o.Captured.Add(("b", VesselKind.GlassBead, 50, null, Habit.Tolerant, null, null));
+            o.Captured.Add(("b", VesselKind.GlassBead, 50, null, Habit.Tolerant, null, null, null));
             o.Materials.AddRange(materials);
             return o;
         }
@@ -346,7 +346,7 @@ namespace Cosmimera.Bootstrap.Tests
 
                 // Capture keeps its drawn niche, habit and diel through settlement.
                 RunOutcome outcome = Outcome(migrated.Get(1).Exp);
-                outcome.Captured.Add(("a", VesselKind.MagicCube, 0, "niche_b", Habit.Aggressive, DielActivity.Nocturnal, null));
+                outcome.Captured.Add(("a", VesselKind.MagicCube, 0, "niche_b", Habit.Aggressive, DielActivity.Nocturnal, null, null));
                 Assert.That(LobbyTransactions.Settle(migrated, new[] { 1 }, outcome, P, _path, out LobbySave settled,
                     out _, out _), Is.EqualTo(CommitStatus.Committed));
                 Assert.That(settled.Get(3).NicheId, Is.EqualTo("niche_b"));
@@ -410,7 +410,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             var scarred = new IndividualLook(1040, 30, InjuryMarks.Scar);
             RunOutcome outcome = Outcome(migrated.Get(1).Exp);
-            outcome.Captured.Add(("a", VesselKind.MagicCube, 0, null, Habit.Tolerant, null, scarred));
+            outcome.Captured.Add(("a", VesselKind.MagicCube, 0, null, Habit.Tolerant, null, scarred, null));
             Assert.That(LobbyTransactions.Settle(migrated, new[] { 1 }, outcome, P, _path, out LobbySave settled,
                 out _, out _), Is.EqualTo(CommitStatus.Committed));
             Assert.That(settled.Get(3).Look, Is.EqualTo(scarred));
@@ -467,6 +467,28 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(after.IsRecipeDiscovered("recipe_food_steamed_sea_bass"), Is.True);
             Assert.That(live.IsRecipeDiscovered("recipe_food_steamed_sea_bass"), Is.False);
             Assert.That(Reload().ToJson(), Is.EqualTo(after.ToJson()));
+        }
+
+        [Test]
+        public void Settle_persists_captured_affix_and_Evolve_keeps_it()
+        {
+            LobbySave live = Ready();
+            var bossAffix = new CreatureAffix(CreatureAffixCategory.Weapon, 2, null,
+                new[] { new CreatureAffixEffect(EffectType.AccuracyMod, false, default, 6) });
+            RunOutcome outcome = Outcome(live.Get(1).Exp);
+            outcome.Captured.Add(("boss_0", VesselKind.TalismanCard, P.XpThreshold(25), "niche_a", Habit.Dominant, null, null, bossAffix));
+
+            Assert.That(LobbyTransactions.Settle(live, new[] { 1 }, outcome, P, _path, out LobbySave settled,
+                out _, out _), Is.EqualTo(CommitStatus.Committed));
+            OwnedCreature captured = settled.Get(3);
+            Assert.That(captured.Affix, Is.EqualTo(bossAffix));
+            Assert.That(Reload().Get(3).Affix, Is.EqualTo(bossAffix));
+
+            Assert.That(LobbyTransactions.Evolve(settled, 3, Req(), P, _path, out LobbySave evolved,
+                out EvolutionResult evo, out _), Is.EqualTo(CommitStatus.Committed));
+            Assert.That(evo.Succeeded, Is.True);
+            Assert.That(evolved.Get(3).SpeciesId, Is.EqualTo("a_1"));
+            Assert.That(evolved.Get(3).Affix, Is.EqualTo(bossAffix));
         }
     }
 }

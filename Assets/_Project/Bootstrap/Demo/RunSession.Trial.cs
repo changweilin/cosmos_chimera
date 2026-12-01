@@ -1255,6 +1255,7 @@ namespace Cosmimera.Bootstrap.Demo
                         Level = plan.Level,
                         IsBoss = true,
                         BossGroupId = groupId,
+                        BossTierSize = trialSize,
                         IsDungeonBoss = true,
                         DungeonElement = _trial.Spec.Element,
                         DungeonBossStage = plan.Stage,
@@ -1408,8 +1409,18 @@ namespace Cosmimera.Bootstrap.Demo
             CreatureDef bossDef = FindForm(_wildPool, plan.BossCreatureId);
             WildIndividual ind = WildIndividual.Draw(bossDef, _habitatAt(_trial.Geometry.Anchor),
                 WildIndividual.KeyFor(_setup.Seed, TrialIndividualKeyBase - 1));
+            PlanetSize trialSize = _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize();
+            CreatureAffix rolledAffix = null;
+            if (bossDef != null)
+            {
+                int affixTier = bossDef.IsMythic
+                    ? CreatureAffixRules.MythicAffixTier
+                    : CreatureAffixRules.BossTierFor(trialSize);
+                ulong affixSeed = _setup.Seed ^ unchecked((TrialIndividualKeyBase + 7UL) * 0x9E3779B97F4A7C15UL);
+                rolledAffix = CreatureAffixRules.RollForSpecies(bossDef, affixTier, affixSeed);
+            }
             _outcome.Captured.Add((plan.BossCreatureId, _vessel, _progression.XpThreshold(plan.Level),
-                ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look));
+                ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look, rolledAffix));
             EncyclopediaCatalog.RecordOwned(_outcome.Codex, bossDef);
             _quest.OnCaptured();
             Toast(_copy.Ui("ui.trial.capture").Replace("{creature}", _copy.Name(plan.BossCreatureId)));

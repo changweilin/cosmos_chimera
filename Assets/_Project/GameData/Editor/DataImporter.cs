@@ -637,6 +637,7 @@ namespace Cosmimera.GameData.Editor
             }
 
             var overloadTargets = new Dictionary<string, string>(StringComparer.Ordinal);
+            var affixCategoryByLine = new Dictionary<string, CreatureAffixCategory>(StringComparer.Ordinal);
             foreach (Sourced<CreatureDto> c in creatures)
             {
                 CreatureDto d = c.Dto;
@@ -665,6 +666,24 @@ namespace Cosmimera.GameData.Editor
                 if (d.FieldUtility != null)
                 {
                     RequireEnum<FieldUtility>(c.Where, "field_utility", d.FieldUtility);
+                }
+                if (d.AffixCategory != null)
+                {
+                    if (!TryParseEnum(d.AffixCategory, out CreatureAffixCategory parsedCat) || parsedCat == CreatureAffixCategory.Auto)
+                    {
+                        errors.Add($"{c.Where}: affix_category '{d.AffixCategory}' must be weapon, armor or accessory");
+                    }
+                    else if (!string.IsNullOrEmpty(d.LineId))
+                    {
+                        if (affixCategoryByLine.TryGetValue(d.LineId, out CreatureAffixCategory existingCat) && existingCat != parsedCat)
+                        {
+                            errors.Add($"{c.Where}: affix_category '{d.AffixCategory}' conflicts with '{ToSnake(existingCat.ToString())}' in line '{d.LineId}'");
+                        }
+                        else
+                        {
+                            affixCategoryByLine[d.LineId] = parsedCat;
+                        }
+                    }
                 }
                 if ((d.EvolvesTo == null) != (d.Evolution == null))
                 {
@@ -962,11 +981,17 @@ namespace Cosmimera.GameData.Editor
                 }
 
                 var overloadFormByAdult = new Dictionary<string, CreatureDef>(StringComparer.Ordinal);
+                var affixCategoryByLine = new Dictionary<string, CreatureAffixCategory>(StringComparer.Ordinal);
                 foreach (Sourced<CreatureDto> s in creatures)
                 {
                     if (s.Dto.OverloadOf != null)
                     {
                         overloadFormByAdult[s.Dto.OverloadOf] = creatureDefs[s.Dto.Id];
+                    }
+                    if (s.Dto.AffixCategory != null && TryParseEnum(s.Dto.AffixCategory, out CreatureAffixCategory lineCat) &&
+                        lineCat != CreatureAffixCategory.Auto && !string.IsNullOrEmpty(s.Dto.LineId))
+                    {
+                        affixCategoryByLine[s.Dto.LineId] = lineCat;
                     }
                 }
 
@@ -1002,6 +1027,10 @@ namespace Cosmimera.GameData.Editor
                     def.SetOverloadLinks(
                         d.OverloadOf != null ? creatureDefs[d.OverloadOf] : null,
                         overloadFormByAdult.TryGetValue(d.Id, out CreatureDef ovForm) ? ovForm : null);
+                    def.SetMythic(d.Mythic);
+                    def.SetAffixCategory(affixCategoryByLine.TryGetValue(d.LineId, out CreatureAffixCategory cat)
+                        ? cat
+                        : CreatureAffixCategory.Auto);
                 }
 
                 var allDefs = new List<GameDef>();

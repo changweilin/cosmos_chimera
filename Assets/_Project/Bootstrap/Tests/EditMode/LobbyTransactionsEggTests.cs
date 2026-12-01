@@ -120,5 +120,62 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(live.Eggs[0].ProgressPpm, Is.EqualTo(900_000));
             Assert.That(hatch.Hatched, Is.Empty);
         }
+
+        [Test]
+        public void Hatching_rolls_deterministic_affix_from_egg_tier_and_forces_tier3_for_mythic()
+        {
+            var regular = ScriptableObject.CreateInstance<CreatureDef>();
+            var mythic = ScriptableObject.CreateInstance<CreatureDef>();
+            try
+            {
+                string resistJson = "[100,100,100,100,100,100,100,100,100,100]";
+                JsonUtility.FromJsonOverwrite(
+                    "{\"id\":\"hatchling\",\"lineId\":\"line_reg\",\"stage\":0,\"affixCategory\":2," +
+                    "\"mastery\":[{\"element\":1,\"value\":125}],\"resist\":" + resistJson + "," +
+                    "\"stats\":{\"hp\":160,\"speed\":60,\"yinAtk\":50,\"yangAtk\":50,\"yinDef\":100,\"yangDef\":100}}",
+                    regular);
+                JsonUtility.FromJsonOverwrite(
+                    "{\"id\":\"hatchling_myth\",\"lineId\":\"line_myth\",\"stage\":0,\"mythic\":true,\"affixCategory\":1," +
+                    "\"mastery\":[{\"element\":3,\"value\":125}],\"resist\":" + resistJson + "," +
+                    "\"stats\":{\"hp\":80,\"speed\":120,\"yinAtk\":120,\"yangAtk\":120,\"yinDef\":80,\"yangDef\":80}}",
+                    mythic);
+
+                var dualCatalog = EggCatalog.FromJson(
+                    "[{\"id\":\"egg_reg\",\"outcomes\":[{\"species\":\"hatchling\",\"weight\":1}]}," +
+                    "{\"id\":\"egg_myth\",\"outcomes\":[{\"species\":\"hatchling_myth\",\"weight\":1}]}]");
+
+                LobbySave live = WithEggs(
+                    new IncubatingEgg("egg_reg", "hatchling", (int)VesselKind.TalismanCard, 900_000, affixTier: 2),
+                    new IncubatingEgg("egg_myth", "hatchling_myth", (int)VesselKind.MagicCube, 900_000, affixTier: 1));
+                var hatch = new HatchSettlement
+                {
+                    Catalog = dualCatalog,
+                    Seed = 42UL,
+                    ResolveSpecies = id => id == "hatchling" ? regular : id == "hatchling_myth" ? mythic : null,
+                };
+                Assert.That(LobbyTransactions.Settle(live, live.Party, Outcome(live, 100_000), P, _path,
+                    out LobbySave next, out _, out _, hatch), Is.EqualTo(CommitStatus.Committed));
+                Assert.That(next.Owned.Count, Is.EqualTo(3));
+
+                OwnedCreature regOwned = next.Owned[1];
+                Assert.That(regOwned.HasAffix, Is.True);
+                Assert.That(regOwned.Affix.Category, Is.EqualTo(CreatureAffixCategory.Armor));
+                Assert.That(regOwned.Affix.Tier, Is.EqualTo(2));
+
+                OwnedCreature mythOwned = next.Owned[2];
+                Assert.That(mythOwned.HasAffix, Is.True);
+                Assert.That(mythOwned.Affix.Category, Is.EqualTo(CreatureAffixCategory.Weapon));
+                Assert.That(mythOwned.Affix.Tier, Is.EqualTo(3), "mythic hatchling always gets 3★ affix");
+
+                LobbySave reloaded = LobbySave.Load(_path, P, _ => CreatureStage.Juvenile);
+                Assert.That(reloaded.Owned[1].Affix, Is.EqualTo(regOwned.Affix));
+                Assert.That(reloaded.Owned[2].Affix, Is.EqualTo(mythOwned.Affix));
+            }
+            finally
+            {
+                Object.DestroyImmediate(regular);
+                Object.DestroyImmediate(mythic);
+            }
+        }
     }
 }

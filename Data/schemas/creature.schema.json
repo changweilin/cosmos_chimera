@@ -81,6 +81,10 @@
           "description": "Single life/field utility move or trait for this creature form (defaults to none).",
           "$ref": "common.schema.json#/$defs/fieldUtility"
         },
+        "affix_category": {
+          "description": "Optional innate affix category shared across the evolution line (creatures.md#個體詞綴); derived from adult stats/shares when omitted.",
+          "enum": ["weapon", "armor", "accessory"]
+        },
         "concept": {
           "description": "Open by design: shaped by creature-concept-pipeline.md, not consumed by game rules.",
           "type": "object",

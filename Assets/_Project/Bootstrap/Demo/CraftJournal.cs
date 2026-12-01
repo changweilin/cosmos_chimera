@@ -76,5 +76,44 @@ namespace Cosmimera.Bootstrap.Demo
                     .Replace("{element}", !scoped ? "" : effect.AnyElement ? copy.Ui("ui.craft.any_element") : copy.Element(effect.Element.ToString())));
             }
         }
+
+        internal static string FormatCreatureAffix(DemoCopy copy, CreatureAffix affix)
+        {
+            if (affix == null) return string.Empty;
+            string catLabel = affix.Category switch
+            {
+                CreatureAffixCategory.Weapon => "武器",
+                CreatureAffixCategory.Armor => "防具",
+                _ => "飾品",
+            };
+            var parts = new List<string>(affix.Effects.Count);
+            for (int i = 0; i < affix.Effects.Count; i++)
+            {
+                CreatureAffixEffect e = affix.Effects[i];
+                string elName = copy != null ? copy.Element(e.Element.ToString()) : e.Element.ToString();
+                string label = e.Type switch
+                {
+                    EffectType.AccuracyMod => "命中",
+                    EffectType.CritRateMod => "暴率",
+                    EffectType.CritDamageMod => "暴傷",
+                    EffectType.MasteryMod => elName + "專精",
+                    EffectType.CdModPercent => (e.AnyElement ? "" : elName) + "CD",
+                    EffectType.StaggerCapacityModPercent => "失衡容量",
+                    EffectType.BlockReductionMod => "格擋減傷",
+                    EffectType.EvasionModPercent => "閃避",
+                    EffectType.MoveSpeedModPercent => "移速",
+                    EffectType.ResistMod => elName + "抗",
+                    _ => e.Type.ToString(),
+                };
+                string suffix = e.Type == EffectType.CdModPercent
+                    || e.Type == EffectType.EvasionModPercent
+                    || e.Type == EffectType.MoveSpeedModPercent
+                    || e.Type == EffectType.StaggerCapacityModPercent
+                    ? "%" : "";
+                parts.Add(label + " " + e.Delta.ToString("+0;-0;0") + suffix);
+            }
+            string floorNote = affix.FloorElement.HasValue ? "・保底100%" : string.Empty;
+            return $"{catLabel}{affix.Tier}★[{string.Join(", ", parts)}{floorNote}]";
+        }
     }
 }

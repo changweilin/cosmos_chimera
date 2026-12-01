@@ -556,7 +556,17 @@ def _check_cross_refs(records: dict[str, list[Record]], findings: list[Finding],
         return hit
 
     overload_targets: dict[str, Record] = {}
+    line_affix_categories: dict[str, str] = {}
     for r in records["creatures"]:
+        line_id = r.data.get("line_id")
+        affix_cat = r.data.get("affix_category")
+        if isinstance(line_id, str) and isinstance(affix_cat, str):
+            prev_cat = line_affix_categories.get(line_id)
+            if prev_cat is not None and prev_cat != affix_cat:
+                findings.append(Finding("error", "affix_category_mismatch", r.file, f"/{r.index}/affix_category",
+                                        f"affix_category '{affix_cat}' conflicts with '{prev_cat}' in line '{line_id}'"))
+            else:
+                line_affix_categories[line_id] = affix_cat
         ref(r, "signature_move", "moves")
         ref(r, "trait", "traits")
         nxt = ref(r, "evolves_to", "creatures")

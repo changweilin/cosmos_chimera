@@ -85,13 +85,15 @@ namespace Cosmimera.Save
     /// <c>armor_quest_done</c>, <c>cradle_friend_duel_done</c>, <c>defeated_gatekeepers</c>, <c>completed_story_events</c>)
     /// and mythic storyline state (<c>first_loop_polar_mythic</c>, <c>captured_mythics</c>, <c>roaming_mythics</c>);
     /// formats 1–22 load with empty/false defaults.
+    /// Version 24 (creatures.md#個體詞綴): creature entries add optional <c>affix</c> (1 slot: category/tier/floor_element/effects),
+    /// and egg entries add <c>affix_tier</c> (1..3); formats 1–23 load creatures with Affix null and eggs with AffixTier 1.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 23;
+        public const int FormatVersion = 24;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -906,7 +908,7 @@ namespace Cosmimera.Save
                 int i = c._owned.FindIndex(o => o.InstanceId == v.InstanceId);
                 if (i < 0) { missingCreatures++; continue; }
                 OwnedCreature o = c._owned[i];
-                c._owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, v.Vessel, o.NicheId, o.Habit, o.Diel, o.Look);
+                c._owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, v.Vessel, o.NicheId, o.Habit, o.Diel, o.Look, o.Affix);
             }
 
             var covered = new HashSet<int> { 0 };
@@ -949,7 +951,7 @@ namespace Cosmimera.Save
             Contract.Requires(eggs != null, "eggs are required");
             Contract.Requires(eggs.Count <= HatchConfig.DefaultCapacity, "too many eggs for the hatchery");
             var copy = new List<IncubatingEgg>(eggs.Count);
-            foreach (IncubatingEgg e in eggs) copy.Add(new IncubatingEgg(e.EggId, e.SpeciesId, e.Vessel, e.ProgressPpm));
+            foreach (IncubatingEgg e in eggs) copy.Add(new IncubatingEgg(e.EggId, e.SpeciesId, e.Vessel, e.ProgressPpm, e.AffixTier));
             _eggs.Clear();
             _eggs.AddRange(copy);
         }
@@ -1072,7 +1074,7 @@ namespace Cosmimera.Save
             c._owned.AddRange(_owned);
             c._party.AddRange(_party);
             c._partners.AddRange(_partners);
-            foreach (IncubatingEgg e in _eggs) c._eggs.Add(new IncubatingEgg(e.EggId, e.SpeciesId, e.Vessel, e.ProgressPpm));
+            foreach (IncubatingEgg e in _eggs) c._eggs.Add(new IncubatingEgg(e.EggId, e.SpeciesId, e.Vessel, e.ProgressPpm, e.AffixTier));
             foreach (MaterialStack m in _materials.Snapshot())
             {
                 c._materials.Add(m.Key, m.Qty);
@@ -1146,18 +1148,18 @@ namespace Cosmimera.Save
         public OwnedCreature Add(string speciesId, VesselKind vessel, int exp)
             => Add(speciesId, vessel, exp, null, Habit.Tolerant);
 
-        /// <summary>Adds a captured creature with its individual ecology; it joins the party if there is room.</summary>
+        /// <summary>Adds a captured creature with its individual ecology and optional innate affix; it joins the party if there is room.</summary>
         /// <remarks>
         /// Pre: speciesId non-empty; vessel defined; exp &gt;= 0; habit is a defined Habit; diel null (not drawn) or defined;
-        ///      look null (not drawn) or constructed.
-        /// Post: one more owned creature with a fresh InstanceId, that exp, and that niche/habit/diel/look; in Party iff
+        ///      look null (not drawn) or constructed; affix null or constructed.
+        /// Post: one more owned creature with a fresh InstanceId, that exp, and that niche/habit/diel/look/affix; in Party iff
         ///       Party had &lt; 6 before.
         ///       <see cref="InvalidOperationException"/> in every build, with the save unchanged, once instance ids are
         ///       exhausted.
         /// Side effects: mutates this save.
         /// </remarks>
         public OwnedCreature Add(string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit,
-            DielActivity? diel = null, IndividualLook? look = null)
+            DielActivity? diel = null, IndividualLook? look = null, CreatureAffix affix = null)
         {
             // Checked before any mutation: incrementing first would overflow the cursor and write a save FromJson rejects
             // (SOL P2-12 R4).
@@ -1166,7 +1168,7 @@ namespace Cosmimera.Save
                 throw new InvalidOperationException("lobby save: creature instance ids are exhausted");
             }
 
-            var c = new OwnedCreature(_nextInstanceId, speciesId, vessel, exp, vessel, nicheId, habit, diel, look);
+            var c = new OwnedCreature(_nextInstanceId, speciesId, vessel, exp, vessel, nicheId, habit, diel, look, affix);
             _nextInstanceId++;
             _owned.Add(c);
             Codex.Record(CodexEvent.Capture, speciesId);
@@ -1212,7 +1214,7 @@ namespace Cosmimera.Save
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
             OwnedCreature o = _owned[i];
-            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, exp, o.VisualVessel, o.NicheId, o.Habit, o.Diel, o.Look);
+            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, exp, o.VisualVessel, o.NicheId, o.Habit, o.Diel, o.Look, o.Affix);
         }
 
         /// <summary>Replaces an owned creature's form after a successful lobby evolution.</summary>
@@ -1299,7 +1301,7 @@ namespace Cosmimera.Save
             int i = _owned.FindIndex(o => o.InstanceId == instanceId);
             Contract.Requires(i >= 0, "instance id is not owned");
             OwnedCreature o = _owned[i];
-            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, vessel, o.NicheId, o.Habit, o.Diel, o.Look);
+            _owned[i] = new OwnedCreature(o.InstanceId, o.SpeciesId, o.Vessel, o.Exp, vessel, o.NicheId, o.Habit, o.Diel, o.Look, o.Affix);
         }
 
         /// <summary>Owned creature by instance id.</summary>
@@ -1463,6 +1465,7 @@ namespace Cosmimera.Save
                 {
                     egg_id = _eggs[i].EggId, species_id = _eggs[i].SpeciesId ?? string.Empty, vessel = _eggs[i].Vessel,
                     progress_ppm = _eggs[i].ProgressPpm,
+                    affix_tier = _eggs[i].AffixTier,
                 };
             }
             for (int i = 0; i < _partners.Count; i++)
@@ -1496,6 +1499,7 @@ namespace Cosmimera.Save
                     look_size = o.Look.HasValue ? o.Look.Value.SizePermille : 0,
                     look_shade = o.Look.HasValue ? o.Look.Value.ShadePermille : 0,
                     look_marks = o.Look.HasValue ? (int)o.Look.Value.Marks : 0,
+                    affix = o.Affix != null ? ToAffixDto(o.Affix) : null,
                 };
             }
 
@@ -1585,8 +1589,16 @@ namespace Cosmimera.Save
                     look = new IndividualLook(c.look_size, c.look_shade, (InjuryMarks)c.look_marks);
                 }
 
+                CreatureAffix affix = null;
+                if (dto.version >= 24 && c.affix != null &&
+                    (c.affix.category != 0 || c.affix.tier != 0 || c.affix.floor_element != 0 ||
+                     (c.affix.effects != null && c.affix.effects.Length > 0)))
+                {
+                    affix = FromAffixDto(c.affix);
+                }
+
                 save._owned.Add(new OwnedCreature(c.instance_id, c.species_id, vessel,
-                    Math.Min(exp, progression.MaxExp), visualVessel, nicheId, habit, diel, look));
+                    Math.Min(exp, progression.MaxExp), visualVessel, nicheId, habit, diel, look, affix));
             }
 
             // Party is the XP settlement roster, so a duplicate would be paid twice (SOL P2-12 R3). An owned roster always
@@ -1610,10 +1622,17 @@ namespace Cosmimera.Save
                     Check(egg != null && !string.IsNullOrEmpty(egg.egg_id), "egg entry has no id");
                     Check(Enum.IsDefined(typeof(VesselKind), egg.vessel), "egg entry has an unknown vessel");
                     Check(egg.progress_ppm >= 0 && egg.progress_ppm <= HatchConfig.FullProgressPpm, "egg progress out of range");
+                    int affixTier = 1;
+                    if (dto.version >= 24)
+                    {
+                        Check(egg.affix_tier >= CreatureAffix.MinTier && egg.affix_tier <= CreatureAffix.MaxTier,
+                            "egg entry has an out-of-range affix_tier");
+                        affixTier = egg.affix_tier;
+                    }
                     // REQ: creature-eggs.md (Q-M8) — formats 6–20 drew the species at hatch, so their eggs load undrawn;
                     // an empty species_id is such an egg saved again before it hatched.
                     save._eggs.Add(new IncubatingEgg(egg.egg_id, dto.version >= 21 ? egg.species_id : null, egg.vessel,
-                        egg.progress_ppm));
+                        egg.progress_ppm, affixTier));
                 }
             }
             if (dto.version >= 5)
@@ -2243,6 +2262,7 @@ namespace Cosmimera.Save
             public string species_id;
             public int vessel;
             public long progress_ppm;
+            public int affix_tier;
         }
 
         [Serializable] private sealed class PartnerDto
@@ -2273,6 +2293,84 @@ namespace Cosmimera.Save
             public int look_size;
             public int look_shade;
             public int look_marks;
+            public CreatureAffixDto affix;
+        }
+
+        [Serializable] private sealed class CreatureAffixDto
+        {
+            public int category;
+            public int tier;
+            // Element + 1 so JsonUtility's default 0 reads as "null" rather than Metal.
+            public int floor_element;
+            public CreatureAffixEffectDto[] effects;
+        }
+
+        [Serializable] private sealed class CreatureAffixEffectDto
+        {
+            public int type;
+            public bool any_element;
+            public int element;
+            public int delta;
+        }
+
+        private static CreatureAffixDto ToAffixDto(CreatureAffix affix)
+        {
+            var effDtos = new CreatureAffixEffectDto[affix.Effects.Count];
+            for (int i = 0; i < affix.Effects.Count; i++)
+            {
+                CreatureAffixEffect e = affix.Effects[i];
+                effDtos[i] = new CreatureAffixEffectDto
+                {
+                    type = (int)e.Type,
+                    any_element = e.AnyElement,
+                    element = (int)e.Element,
+                    delta = e.Delta,
+                };
+            }
+
+            return new CreatureAffixDto
+            {
+                category = (int)affix.Category,
+                tier = affix.Tier,
+                floor_element = affix.FloorElement.HasValue ? (int)affix.FloorElement.Value + 1 : 0,
+                effects = effDtos,
+            };
+        }
+
+        private static CreatureAffix FromAffixDto(CreatureAffixDto dto)
+        {
+            Check(Enum.IsDefined(typeof(CreatureAffixCategory), dto.category) &&
+                (CreatureAffixCategory)dto.category != CreatureAffixCategory.Auto,
+                "creature affix has an invalid category");
+            Check(dto.tier >= CreatureAffix.MinTier && dto.tier <= CreatureAffix.MaxTier,
+                "creature affix has an out-of-range tier");
+            Element? floorElement = null;
+            if (dto.floor_element != 0)
+            {
+                Check(Enum.IsDefined(typeof(Element), dto.floor_element - 1),
+                    "creature affix has an invalid floor_element");
+                floorElement = (Element)(dto.floor_element - 1);
+            }
+
+            Check(dto.effects != null && dto.effects.Length >= 1 && dto.effects.Length <= CreatureAffix.MaxEffects,
+                "creature affix has an invalid effects array");
+            var effects = new CreatureAffixEffect[dto.effects.Length];
+            for (int i = 0; i < dto.effects.Length; i++)
+            {
+                CreatureAffixEffectDto e = dto.effects[i];
+                Check(e != null && Enum.IsDefined(typeof(EffectType), e.type) && Enum.IsDefined(typeof(Element), e.element),
+                    "creature affix effect has an undefined enum");
+                var effectType = (EffectType)e.type;
+                var element = (Element)e.element;
+                Check(CreatureAffixEffect.IsValid(effectType, e.any_element, element, e.delta),
+                    "creature affix effect is out of range");
+                effects[i] = new CreatureAffixEffect(effectType, e.any_element, element, e.delta);
+            }
+
+            var category = (CreatureAffixCategory)dto.category;
+            Check(CreatureAffix.IsValid(category, dto.tier, floorElement, effects),
+                "creature affix failed category validation");
+            return new CreatureAffix(category, dto.tier, floorElement, effects);
         }
 #pragma warning restore 0649, IDE1006
     }

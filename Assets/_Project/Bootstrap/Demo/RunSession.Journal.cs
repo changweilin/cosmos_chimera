@@ -108,14 +108,21 @@ namespace Cosmimera.Bootstrap.Demo
             _encounter.SetHarvestUtilities(unit.Id, HarvestUtilitiesOf(slot));
             var combinedEffects = new List<EffectSpec>();
             var cubeFloors = new List<Element>();
+            if (_setup.Owned != null && _setup.PartyIds != null && slot < _setup.PartyIds.Count)
+            {
+                OwnedCreature mainOwned = OwnedAtDeparture(_setup.PartyIds[slot]);
+                CreatureAffixRules.CollectMainEffects(mainOwned.Affix, combinedEffects, cubeFloors);
+            }
+
             if (_setup.Partners != null)
             {
                 foreach (int subId in _setup.Partners.SubsOf(_setup.PartyIds[slot]))
                 {
-                    OwnedCreature cube = OwnedAtDeparture(subId);
-                    if (cube.Vessel != VesselKind.MagicCube) continue;
+                    OwnedCreature sub = OwnedAtDeparture(subId);
+                    CreatureAffixRules.CollectPartnerEffects(sub.Affix, combinedEffects);
+                    if (sub.Vessel != VesselKind.MagicCube) continue;
                     // REQ: crafting.md#魔術方塊副手 — full-strength accessory-style grant from the sub's own specialties.
-                    CreatureDef cubeDef = RequireCreature(cube.SpeciesId);
+                    CreatureDef cubeDef = RequireCreature(sub.SpeciesId);
                     Core.Contracts.Contract.Requires(cubeDef.Mastery.Count > 0, "cube sub species has no mastery element");
                     ElementValue strongest = cubeDef.Mastery[0];
                     foreach (ElementValue m in cubeDef.Mastery) if (m.Value > strongest.Value) strongest = m;
@@ -124,7 +131,7 @@ namespace Cosmimera.Bootstrap.Demo
                     IReadOnlyList<EffectSpec> grant = CraftingExpansionRules.CubePartnerEffects(strongest.Element, resists);
                     if (combinedEffects.Count + grant.Count > EffectBook.MaxEquipmentEffects) continue;
                     combinedEffects.AddRange(grant);
-                    cubeFloors.Add(strongest.Element);
+                    if (!cubeFloors.Contains(strongest.Element)) cubeFloors.Add(strongest.Element);
                 }
             }
             unit.Combatant.Book.SetEquipmentEffects(combinedEffects);

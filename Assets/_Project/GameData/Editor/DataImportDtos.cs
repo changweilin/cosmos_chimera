@@ -118,6 +118,8 @@ namespace Cosmimera.GameData.Editor
         [JsonProperty("signature_move", Required = Required.Always)] public string SignatureMove;
         [JsonProperty("trait", Required = Required.Always)] public string Trait;
         [JsonProperty("field_utility", Required = Required.DisallowNull)] public string FieldUtility;
+        [JsonProperty("mythic")] public bool Mythic;
+        [JsonProperty("affix_category", Required = Required.DisallowNull)] public string AffixCategory;
         [JsonProperty("concept", Required = Required.Always)] public JObject Concept;
     }
 
