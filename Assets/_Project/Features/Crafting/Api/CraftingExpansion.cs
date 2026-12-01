@@ -811,9 +811,22 @@ namespace Cosmimera.Crafting
         public const int AccessoryResist = 8;
 
         /// <summary>
-        /// Effects a magic-cube sub-partner gives its main: the same two slots as an enchanted accessory, derived from the
-        /// sub species instead of rolled — slot 1 = its strongest mastery element (+ 100% floor), slot 2 = its three
-        /// strongest resistances. REQ: docs/design/crafting.md#魔術方塊副手.
+        /// Returns whether the <paramref name="cubeIndex"/>-th (0-based) magic-cube sub-partner grants
+        /// <see cref="CubePartnerEffects"/>. The 1st magic-cube sub (index 0) unlocks overload only; the 2nd and
+        /// subsequent magic-cube subs (index &gt;= 1) grant full-strength species-derived effects.
+        /// REQ: docs/design/crafting.md#魔術方塊副手.
+        /// </summary>
+        /// <remarks>Pre: cubeIndex &gt;= 0. Post: true iff cubeIndex &gt;= 1. Side effects: none.</remarks>
+        public static bool CubeGrantsPartnerEffects(int cubeIndex)
+        {
+            Contract.Requires(cubeIndex >= 0, "cubeIndex must be >= 0");
+            return cubeIndex >= 1;
+        }
+
+        /// <summary>
+        /// Effects a 2nd+ magic-cube sub-partner gives its main: the same two slots as an enchanted accessory, derived
+        /// from the sub species instead of rolled — slot 1 = its strongest mastery element (+ 100% floor), slot 2 =
+        /// its three strongest resistances. REQ: docs/design/crafting.md#魔術方塊副手.
         /// </summary>
         /// <remarks>
         /// Pre: masteryElement defined (the sub's highest-mastery element; caller resolves ties); resistByElement has

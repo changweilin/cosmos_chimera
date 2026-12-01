@@ -76,7 +76,7 @@ Q-W21 的原料／製作用途接成可玩的生活循環；場景物件與穿�
     - 舊裝備：鐵刃＝單手、金屬性、專精 +15（取代原本的常駐金專精 +15）、倍率 1.0、攻速 1.0；鐵甲、麻衣、羽絨衣＝上身；寶石墜飾＝飾品（`Data/` 暫定值）。
 - 出發時鎖定裝備。玩家加成套用至生命／翻滾設定及環境移動倍率；移速與冷卻相對修正各自加總，下限 −90%，翻滾冷卻不得短於翻滾動畫。
 - 宙獸使用 `EffectBook.SetEquipmentEffects` 的獨立常駐層，不佔四個副手被動技名額；每個效果只加一次，沿用既有專精／抗性／倍率上限。脫戰清理、淨化、升級與超載換天生被動技均保留裝備加成。不可放瞬間治療效果。
-- <a id="魔術方塊副手"></a>**魔術方塊副手（元素／抗性加成）**：器皿為魔術方塊的副手，除解鎖主力超載外，另提供與**飾品單對元素／抗性附魔同機制**的加成，**由副手物種決定、不隨機、強度 100%**：第 1 格＝副手**最高元素攻擊**的元素專精 +12 並讓該元素效果保底 100%；第 2 格＝副手**抗性最高的 3 項**各 +8 抗性（常數 `CraftingExpansionRules.AccessoryElementMastery`／`AccessoryResist`）。每隻魔術方塊副手 4 個效果，與裝備效果合計上限擴為 `128`（`EffectBook.MaxEquipmentEffects`）。已取消副手「裝備」25% 換算規則；孵化／BOSS／神獸個體自身詞綴之副手 **25% 繼承**（全器皿通用且與魔術方塊固定加成並存）見 [creatures.md#個體詞綴](creatures.md#個體詞綴)。規則層：`CraftingExpansionRules.CubePartnerEffects`，出發接線在 `RunSession.Journal.cs`。
+- <a id="魔術方塊副手"></a>**魔術方塊副手（元素／抗性加成）**：器皿為魔術方塊的副手依配備順序分工：**第 1 隻**僅解鎖主力超載（不提供固定元素／抗性加成）；**第 2 隻起**（第 2～4 隻）提供與**飾品單對元素／抗性附魔同機制**的加成，**由副手物種決定、不隨機、強度 100%**：第 1 格＝副手**最高元素攻擊**的元素專精 +12 並讓該元素效果保底 100%；第 2 格＝副手**抗性最高的 3 項**各 +8 抗性（常數 `CraftingExpansionRules.AccessoryElementMastery`／`AccessoryResist`）。每隻第 2 隻起魔術方塊副手 4 個效果，與裝備效果合計上限擴為 `128`（`EffectBook.MaxEquipmentEffects`）。已取消副手「裝備」25% 換算規則；孵化／BOSS／神獸個體自身詞綴之副手 **25% 繼承**（全器皿通用，包含第 1 隻魔術方塊，且第 2 隻起與魔術方塊固定加成並存）見 [creatures.md#個體詞綴](creatures.md#個體詞綴)。規則層：`CraftingExpansionRules.CubeGrantsPartnerEffects`／`CubePartnerEffects`，出發接線在 `RunSession.Journal.cs`。
 
 ## 製造擴充（D0-U4，排在 D0-U3 之後）
 <a id="製造擴充"></a>

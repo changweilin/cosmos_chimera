@@ -117,12 +117,14 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_setup.Partners != null)
             {
+                int cubeIndex = 0;
                 foreach (int subId in _setup.Partners.SubsOf(_setup.PartyIds[slot]))
                 {
                     OwnedCreature sub = OwnedAtDeparture(subId);
                     CreatureAffixRules.CollectPartnerEffects(sub.Affix, combinedEffects);
                     if (sub.Vessel != VesselKind.MagicCube) continue;
-                    // REQ: crafting.md#魔術方塊副手 — full-strength accessory-style grant from the sub's own specialties.
+                    // REQ: crafting.md#魔術方塊副手 — 1st cube unlocks overload only; 2nd+ grants full-strength accessory-style effects.
+                    if (!CraftingExpansionRules.CubeGrantsPartnerEffects(cubeIndex++)) continue;
                     CreatureDef cubeDef = RequireCreature(sub.SpeciesId);
                     Core.Contracts.Contract.Requires(cubeDef.Mastery.Count > 0, "cube sub species has no mastery element");
                     ElementValue strongest = cubeDef.Mastery[0];

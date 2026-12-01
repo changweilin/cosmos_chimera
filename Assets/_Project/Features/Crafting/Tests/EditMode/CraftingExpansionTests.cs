@@ -46,6 +46,15 @@ namespace Cosmimera.Crafting.Tests
         }
 
         [Test]
+        public void First_magic_cube_unlocks_overload_only_while_second_onward_grants_partner_effects()
+        {
+            Assert.That(CraftingExpansionRules.CubeGrantsPartnerEffects(0), Is.False);
+            Assert.That(CraftingExpansionRules.CubeGrantsPartnerEffects(1), Is.True);
+            Assert.That(CraftingExpansionRules.CubeGrantsPartnerEffects(2), Is.True);
+            Assert.Throws<ContractException>(() => CraftingExpansionRules.CubeGrantsPartnerEffects(-1));
+        }
+
+        [Test]
         public void Durability_degrades_to_zero_and_repairs_to_max()
         {
             var d = new DurabilityState(10);

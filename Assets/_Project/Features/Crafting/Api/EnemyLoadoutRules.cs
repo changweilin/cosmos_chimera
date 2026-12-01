@@ -176,8 +176,8 @@ namespace Cosmimera.Crafting
                 CreatureDef sub = partners[i];
                 if (i == 3 && main.Stage == CreatureStage.Adult && sub.Mastery.Count > 0)
                 {
+                    // REQ: crafting.md#魔術方塊副手 — 1st magic-cube sub unlocks overload only; 2nd+ grants CubePartnerEffects.
                     unlocksOverload = true;
-                    AddCubeEffects(sub, equipEffects);
                 }
                 else if (i % 2 == 0)
                 {
@@ -325,22 +325,6 @@ namespace Cosmimera.Crafting
                 int idx = (int)rng.NextUInt((uint)bucket.Count);
                 selected.Add(bucket[idx]);
                 bucket.RemoveAt(idx);
-            }
-        }
-
-        private static void AddCubeEffects(CreatureDef cubeDef, List<EffectSpec> target)
-        {
-            ElementValue strongest = cubeDef.Mastery[0];
-            for (int i = 1; i < cubeDef.Mastery.Count; i++)
-            {
-                if (cubeDef.Mastery[i].Value > strongest.Value) strongest = cubeDef.Mastery[i];
-            }
-            var resists = new int[10];
-            for (int e = 0; e < 10; e++) resists[e] = cubeDef.GetResist((Element)e);
-            IReadOnlyList<EffectSpec> grant = CraftingExpansionRules.CubePartnerEffects(strongest.Element, resists);
-            for (int i = 0; i < grant.Count && target.Count < EffectBook.MaxEquipmentEffects; i++)
-            {
-                target.Add(grant[i]);
             }
         }
 
