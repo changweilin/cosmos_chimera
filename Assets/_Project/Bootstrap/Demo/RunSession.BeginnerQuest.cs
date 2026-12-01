@@ -4,7 +4,9 @@ using Cosmimera.Combat;
 using Cosmimera.Crafting;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
 using Cosmimera.Planet;
+using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
@@ -700,6 +702,14 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
+            StoryEncounterPlan storyPlan = MainStoryRules.EvaluateSettlementEncounter(
+                gate.SettlementIndex, BuildStorySnapshot(), StoryFriendDisplayName(), StoryRivalDisplayName());
+            if (storyPlan.Kind != StoryEncounterKind.None)
+            {
+                OpenStoryEncounterOverlay(storyPlan, () => _gatekeeperCooldownUntilMs = _nowMs + 3000);
+                return true;
+            }
+
             return StartGatekeeperBattle(gate);
         }
 
@@ -783,6 +793,15 @@ namespace Cosmimera.Bootstrap.Demo
             if (won)
             {
                 _discoveredSettlements.Add(settlementIndex);
+                LobbySave save = _setup.Services?.Save;
+                if (save != null && settlementIndex >= 1 && settlementIndex <= 8)
+                {
+                    LobbySave candidate = save.Clone();
+                    candidate.RecordGatekeeperDefeated(settlementIndex);
+                    candidate.RecordStoryEvent($"settlement_{settlementIndex + 1}_gatekeeper");
+                    _setup.Services.CommitSave(candidate, out _);
+                }
+
                 for (int i = 0; i < _lobbyGatekeepers.Count; i++)
                 {
                     if (_lobbyGatekeepers[i].SettlementIndex == settlementIndex && _lobbyGatekeepers[i].Root != null)

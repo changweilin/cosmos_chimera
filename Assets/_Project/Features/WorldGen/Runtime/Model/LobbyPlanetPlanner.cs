@@ -10,7 +10,7 @@ namespace Cosmimera.WorldGen
 {
     /// <summary>
     /// Deterministic generator for the fixed single-player lobby planet (R = 2560 m):
-    /// all 24 general landforms, 8 connected settlements (1 CityState, 2 Cities, 3 Towns, 2 Tribes),
+    /// all 24 general landforms, 9 connected settlements (1 CityState, 2 Cities, 3 Towns, 3 Tribes),
     /// and all 10 advanced terrain wonders / fixed dungeon entrances (the 10 trial masters).
     /// REQ: docs/design/lobby-meta.md#地球大廳.
     /// </summary>
@@ -22,8 +22,8 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any lobby planet output changes.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        // v5 (P7-01a): roads with groundAltitude != null now use SettlementPlanner v12 Catmull-Rom relaxation.
-        public const int GeneratorVersion = 5;
+        // v6: split polar hubs into #8 Tribe (North Pole eternal_day, temple) & #9 Tribe (South Pole eternal_night, labyrinth).
+        public const int GeneratorVersion = 6;
 
         /// <summary>Minimum terrain altitude (m) considered dry buildable ground above sea level and wave crests.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -105,8 +105,9 @@ namespace Cosmimera.WorldGen
         /// <summary>Builds all 24 general landform stamps covering the lobby planet.</summary>
         /// <remarks>
         /// Pre: config valid.
-        /// Post: exactly LandformSynth.Kinds.Count (24) distinct stamps, one per landform kind; the 5 cold/polar kinds
-        ///       occupy the 5 highest-|y| Fibonacci lattice points. Same inputs → same stamps.
+        /// Post: exactly LandformSynth.Kinds.Count (24) distinct stamps, one per landform kind; eternal_day occupies the
+        ///       highest +y North Pole point, eternal_night occupies the lowest -y South Pole point, and the 5 cold/polar
+        ///       kinds occupy the next 5 highest-|y| Fibonacci lattice points. Same inputs → same stamps.
         /// Side effects: allocates persistent native memory owned by the result (Dispose required); uses thread-pool threads.
         /// </remarks>
         public static PlanetTemplates BuildTemplates(in PlanetConfig config, ulong seed = LobbyPlanet.Seed)
@@ -116,19 +117,38 @@ namespace Cosmimera.WorldGen
             int count = allKinds.Count;
             var rng = new Pcg32(seed, 0x4C4F4254UL); // "LOBT"
 
-            // Evenly spaced Fibonacci sphere centres, sorted by |y| descending so polar landforms sit at the poles.
+            // Evenly spaced Fibonacci sphere centres: pin eternal_day to +y North Pole, eternal_night to -y South Pole,
+            // then sort remaining points by |y| descending so the 5 polar kinds ring the two poles.
             var centers = new float3[count];
-            var orderByLat = new int[count];
+            int northPoleIdx = 0;
+            int southPoleIdx = 0;
             for (int i = 0; i < count; i++)
             {
                 float y = 1f - 2f * (i + 0.5f) / count;
                 float r = math.sqrt(math.max(0f, 1f - y * y));
                 float angle = GoldenAngleRad * i;
                 centers[i] = math.normalize(new float3(math.cos(angle) * r, y, math.sin(angle) * r));
-                orderByLat[i] = i;
+                if (centers[i].y > centers[northPoleIdx].y)
+                {
+                    northPoleIdx = i;
+                }
+
+                if (centers[i].y < centers[southPoleIdx].y)
+                {
+                    southPoleIdx = i;
+                }
             }
 
-            Array.Sort(orderByLat, (a, b) =>
+            var remainingPoints = new List<int>(count - 2);
+            for (int i = 0; i < count; i++)
+            {
+                if (i != northPoleIdx && i != southPoleIdx)
+                {
+                    remainingPoints.Add(i);
+                }
+            }
+
+            remainingPoints.Sort((a, b) =>
             {
                 int cmp = math.abs(centers[b].y).CompareTo(math.abs(centers[a].y));
                 return cmp != 0 ? cmp : a.CompareTo(b);
@@ -139,16 +159,31 @@ namespace Cosmimera.WorldGen
             for (int i = 0; i < count; i++)
             {
                 string kind = allKinds[i];
+                if (kind == "eternal_day" || kind == "eternal_night")
+                {
+                    continue;
+                }
+
                 (PolarKinds.Contains(kind) ? polar : temperate).Add(kind);
             }
 
             var placements = new List<TemplatePlacement>(count);
+            var kinds = new string[count];
+
+            kinds[0] = "eternal_day";
+            placements.Add(new TemplatePlacement(0, centers[northPoleIdx], rng.NextFloat() * 2f * math.PI,
+                LobbyPlanet.StampHalfAngleRad));
+
+            kinds[1] = "eternal_night";
+            placements.Add(new TemplatePlacement(1, centers[southPoleIdx], rng.NextFloat() * 2f * math.PI,
+                LobbyPlanet.StampHalfAngleRad));
+
             int polarCursor = 0;
             int tempCursor = 0;
-            var kinds = new string[count];
-            for (int slot = 0; slot < count; slot++)
+            for (int i = 0; i < remainingPoints.Count; i++)
             {
-                int pointIdx = orderByLat[slot];
+                int slot = i + 2;
+                int pointIdx = remainingPoints[i];
                 kinds[slot] = polarCursor < polar.Count ? polar[polarCursor++] : temperate[tempCursor++];
                 float rot = rng.NextFloat() * 2f * math.PI;
                 placements.Add(new TemplatePlacement(slot, centers[pointIdx], rot, LobbyPlanet.StampHalfAngleRad));
@@ -188,16 +223,16 @@ namespace Cosmimera.WorldGen
         }
 
         /// <summary>
-        /// Builds the 8 major settlements (1 CityState, 2 Cities, 3 Towns, 2 Tribes) and a connected road network
+        /// Builds the 9 major settlements (1 CityState, 2 Cities, 3 Towns, 3 Tribes) and a connected road network
         /// linking all settlements across the lobby planet.
         /// </summary>
         /// <remarks>
         /// Pre: config valid; plan non-null; isLand null or deterministic; groundAltitude null or deterministic, free of
         ///      side effects and safe to call from several threads at once (roads sample it in parallel).
-        /// Post: Settlements contains exactly 8 major settlements matching <see cref="LobbyPlanet.SettlementRoster"/>
-        ///       (1 CityState, 2 Cities, 3 Towns, 2 Tribes), all in SettlementDomain.Land; Roads forms a connected graph
+        /// Post: Settlements contains exactly 9 major settlements matching <see cref="LobbyPlanet.SettlementRoster"/>
+        ///       (1 CityState, 2 Cities, 3 Towns, 3 Tribes), all in SettlementDomain.Land; Roads forms a connected graph
         ///       spanning every region (and therefore every settlement), with Main roads forming the backbone connecting
-        ///       all 8 settlements. Same inputs → same layout.
+        ///       all 9 settlements. Same inputs → same layout.
         /// Side effects: allocates; calls isLand; calls groundAltitude on the calling and thread-pool threads.
         /// </remarks>
         public static RunLayout BuildLayout(in PlanetConfig config, RunPlan plan, Func<float3, bool> isLand,
@@ -211,7 +246,7 @@ namespace Cosmimera.WorldGen
             IReadOnlyList<RunRegion> regions = plan.Regions;
             int regionCount = regions.Count;
             Contract.Requires(regionCount >= LobbyPlanet.SettlementRoster.Count,
-                "lobby planet requires at least 8 regions");
+                "lobby planet requires at least 9 regions");
 
             Func<float3, bool> dryLand = isLand != null || groundAltitude != null
                 ? (Func<float3, bool>)(d => IsDryGround(d, isLand, groundAltitude))
@@ -343,8 +378,9 @@ namespace Cosmimera.WorldGen
             var reserves = new List<float>(allTerrains.Count + 1);
             var entrances = new List<DungeonEntranceSite>(allTerrains.Count);
 
-            // Spread the 10 wonders around their designated hub settlements (#3 City for 5, #7 City for 3, #8 Tribe for 2),
-            // preferring distinct non-town regions closest to each hub before reusing regions or falling back to town regions.
+            // Spread the 10 wonders around their designated hub settlements (#3 City for 5, #7 City for 3,
+            // #8 North Pole Tribe for temple, #9 South Pole Tribe for labyrinth), preferring distinct non-town regions
+            // closest to each hub before reusing regions or falling back to town regions.
             var townRegionSet = new HashSet<int>();
             for (int i = 0; i < layout.Settlements.Count; i++)
             {
@@ -632,13 +668,31 @@ namespace Cosmimera.WorldGen
 
         private static int NearestHubIndex(float3 dir, RunLayout layout, float3 fallback)
         {
-            float3 hub3 = layout.Settlements.Count > 2 ? layout.Settlements[2].Center : fallback;
-            float3 hub7 = layout.Settlements.Count > 6 ? layout.Settlements[6].Center : fallback;
-            float3 hub8 = layout.Settlements.Count > 7 ? layout.Settlements[7].Center : fallback;
-            float d3 = math.dot(dir, hub3);
-            float d7 = math.dot(dir, hub7);
-            float d8 = math.dot(dir, hub8);
-            return d3 >= d7 && d3 >= d8 ? 2 : (d7 >= d8 ? 6 : 7);
+            int[] hubs = { 2, 6, 7, 8 };
+            int bestHub = 2;
+            float bestDot = float.NegativeInfinity;
+            for (int i = 0; i < hubs.Length; i++)
+            {
+                int idx = hubs[i];
+                if (idx >= layout.Settlements.Count)
+                {
+                    continue;
+                }
+
+                float d = math.dot(dir, layout.Settlements[idx].Center);
+                if (d > bestDot)
+                {
+                    bestDot = d;
+                    bestHub = idx;
+                }
+            }
+
+            if (bestDot == float.NegativeInfinity)
+            {
+                return math.dot(dir, fallback) >= -1f ? 2 : 2;
+            }
+
+            return bestHub;
         }
 
         private static void BuildHubOrderedRegions(IReadOnlyList<RunRegion> regions, RunLayout layout,
@@ -741,6 +795,26 @@ namespace Cosmimera.WorldGen
             var chosen = new List<int>(targetCount) { landingRegion };
             var used = new HashSet<int> { landingRegion };
 
+            int northPoleRegion = -1;
+            int southPoleRegion = -1;
+            if (targetCount == 9)
+            {
+                // Pin #8 Tribe to the northernmost dry region (+y) and #9 Tribe to the southernmost dry region (-y).
+                northPoleRegion = PickExtremeLatitudeRegion(regions, used, isLand, pickNorth: true);
+                if (northPoleRegion >= 0)
+                {
+                    chosen.Add(northPoleRegion);
+                    used.Add(northPoleRegion);
+                }
+
+                southPoleRegion = PickExtremeLatitudeRegion(regions, used, isLand, pickNorth: false);
+                if (southPoleRegion >= 0)
+                {
+                    chosen.Add(southPoleRegion);
+                    used.Add(southPoleRegion);
+                }
+            }
+
             while (chosen.Count < targetCount)
             {
                 int bestLand = -1;
@@ -785,34 +859,40 @@ namespace Cosmimera.WorldGen
             }
 
             int[] picked = chosen.ToArray();
-            if (picked.Length != 8)
+            if (picked.Length != 9 || northPoleRegion < 0 || southPoleRegion < 0)
             {
                 return picked;
             }
 
-            // REQ: docs/design/lobby-meta.md#地球大廳 — map picked land hubs to #1..#8 by latitude and sequence:
-            // #8 Tribe (index 7) takes the highest-|y| polar frontier, #7 City (index 6) the next highest-|y|,
+            // REQ: docs/design/lobby-meta.md#地球大廳 — map picked land hubs to #1..#9 by latitude and sequence:
+            // #8 Tribe (index 7) takes North Pole (+y), #9 Tribe (index 8) takes South Pole (-y),
+            // #7 City (index 6) takes the highest-|y| remaining hub,
             // while #3 City (index 2) and #5 CityState (index 4) occupy lower latitudes (never polar).
-            var nonLanding = new List<int>(7);
-            for (int i = 1; i < picked.Length; i++)
+            var nonPolar = new List<int>(6);
+            for (int i = 0; i < picked.Length; i++)
             {
-                nonLanding.Add(picked[i]);
+                int r = picked[i];
+                if (r != landingRegion && r != northPoleRegion && r != southPoleRegion)
+                {
+                    nonPolar.Add(r);
+                }
             }
 
-            nonLanding.Sort((a, b) =>
+            nonPolar.Sort((a, b) =>
             {
                 int cmp = math.abs(regions[b].Center.y).CompareTo(math.abs(regions[a].Center.y));
                 return cmp != 0 ? cmp : a.CompareTo(b);
             });
 
-            var ordered = new int[8];
-            ordered[0] = landingRegion; // #1 1號小鎮
-            ordered[7] = nonLanding[0]; // #8 8號部落（最高緯度極地邊緣）
-            ordered[6] = nonLanding[1]; // #7 7號城市（次高緯度極境樞紐）
+            var ordered = new int[9];
+            ordered[0] = landingRegion;   // #1 1號小鎮
+            ordered[7] = northPoleRegion; // #8 8號部落（北極永晝）
+            ordered[8] = southPoleRegion; // #9 9號部落（南極永夜）
+            ordered[6] = nonPolar[0];     // #7 7號城市（次高緯度極境樞紐）
 
             // Assign the two lowest-latitude hubs to #3 City (closer to #1) and #5 CityState.
-            int lowA = nonLanding[5];
-            int lowB = nonLanding[6];
+            int lowA = nonPolar[4];
+            int lowB = nonPolar[5];
             float3 landDir = regions[landingRegion].Center;
             if (math.dot(regions[lowA].Center, landDir) >= math.dot(regions[lowB].Center, landDir))
             {
@@ -826,7 +906,7 @@ namespace Cosmimera.WorldGen
             }
 
             // Remaining 3 mid-latitude regions fill #2 Tribe (closest to #1), #4 Town (closer to #3), #6 Town.
-            var mid = new List<int>(3) { nonLanding[2], nonLanding[3], nonLanding[4] };
+            var mid = new List<int>(3) { nonPolar[1], nonPolar[2], nonPolar[3] };
             int bestFor2Idx = 0;
             for (int k = 1; k < mid.Count; k++)
             {
@@ -852,6 +932,43 @@ namespace Cosmimera.WorldGen
             }
 
             return ordered;
+        }
+
+        private static int PickExtremeLatitudeRegion(IReadOnlyList<RunRegion> regions, HashSet<int> used,
+            Func<float3, bool> isLand, bool pickNorth)
+        {
+            int bestLand = -1;
+            float bestLandY = pickNorth ? float.NegativeInfinity : float.PositiveInfinity;
+            int bestAny = -1;
+            float bestAnyY = bestLandY;
+
+            for (int r = 0; r < regions.Count; r++)
+            {
+                if (used.Contains(r))
+                {
+                    continue;
+                }
+
+                float y = regions[r].Center.y;
+                bool betterAny = pickNorth ? y > bestAnyY : y < bestAnyY;
+                if (betterAny)
+                {
+                    bestAnyY = y;
+                    bestAny = r;
+                }
+
+                if (isLand == null || isLand(regions[r].Center))
+                {
+                    bool betterLand = pickNorth ? y > bestLandY : y < bestLandY;
+                    if (betterLand)
+                    {
+                        bestLandY = y;
+                        bestLand = r;
+                    }
+                }
+            }
+
+            return bestLand >= 0 ? bestLand : bestAny;
         }
 
         private static int BfsParent(IReadOnlyList<RunRegion> regions, int r)

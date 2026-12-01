@@ -45,12 +45,13 @@ namespace Cosmimera.WorldGen
         public const float StampHalfAngleRad = 0.28f;
 
         /// <summary>
-        /// Fixed ordered roster of the 8 major settlements (#1..#8) on the lobby planet:
+        /// Fixed ordered roster of the 9 major settlements (#1..#9) on the lobby planet:
         /// #1 Town (landing) → #2 Tribe (food) → #3 City (5 trials) → #4 Town (migratory return) →
-        /// #5 CityState (weapons) → #6 Town (armor) → #7 City (3 trials) → #8 Tribe (polar day/night, 2 trials &amp; rival finale).
+        /// #5 CityState (weapons) → #6 Town (armor) → #7 City (3 trials) → #8 Tribe (north pole eternal day, light trial) →
+        /// #9 Tribe (south pole eternal night, shadow trial &amp; rival finale).
         /// </summary>
         /// <remarks>
-        /// Pre: none. Post: length 8 (3 Towns, 2 Tribes, 2 Cities, 1 CityState); index 0 is the landing Town (#1).
+        /// Pre: none. Post: length 9 (3 Towns, 3 Tribes, 2 Cities, 1 CityState); index 0 is the landing Town (#1).
         /// Side effects: none.
         /// </remarks>
         public static readonly IReadOnlyList<SettlementKind> SettlementRoster = new[]
@@ -62,20 +63,21 @@ namespace Cosmimera.WorldGen
             SettlementKind.CityState, // #5 5號城邦
             SettlementKind.Town,      // #6 6號小鎮
             SettlementKind.City,      // #7 7號城市
-            SettlementKind.Tribe,     // #8 8號部落
+            SettlementKind.Tribe,     // #8 8號部落（北極永晝）
+            SettlementKind.Tribe,     // #9 9號部落（南極永夜）
         };
 
-        /// <summary>Returns the companion gatekeeper battle required before entering settlement <paramref name="settlementIndex"/> (0..7).</summary>
+        /// <summary>Returns the companion gatekeeper battle required before entering settlement <paramref name="settlementIndex"/> (0..8).</summary>
         /// <remarks>
-        /// Pre: 0 &lt;= settlementIndex &lt; SettlementRoster.Count (8).
+        /// Pre: 0 &lt;= settlementIndex &lt; SettlementRoster.Count (9).
         /// Post: index 0 (#1 Town) → None (rival battle already took place in beginner quest);
-        ///       indices 1/3/5/7 (#2/#4/#6/#8) → Friend; indices 2/4/6 (#3/#5/#7) → Rival.
+        ///       indices 1/3/5/7 (#2/#4/#6/#8) → Friend; indices 2/4/6/8 (#3/#5/#7/#9) → Rival.
         /// Side effects: none.
         /// </remarks>
         public static LobbyGatekeeper GatekeeperForSettlement(int settlementIndex)
         {
             Contract.Requires(settlementIndex >= 0 && settlementIndex < SettlementRoster.Count,
-                "settlementIndex must be within 0..7");
+                "settlementIndex must be within 0..8");
             if (settlementIndex == 0)
             {
                 return LobbyGatekeeper.None;
@@ -87,7 +89,8 @@ namespace Cosmimera.WorldGen
         /// <summary>Returns the 0-based hub settlement index around which <paramref name="terrainId"/> is placed on the lobby planet.</summary>
         /// <remarks>
         /// Pre: terrainId is a canonical or alias id in <see cref="AdvancedTerrains"/>.
-        /// Post: 2 (#3 City) for metal/wood/water/fire/earth; 6 (#7 City) for ice/thunder/wind; 7 (#8 Tribe) for shadow/light.
+        /// Post: 2 (#3 City) for metal/wood/water/fire/earth; 6 (#7 City) for ice/thunder/wind;
+        ///       7 (#8 Tribe, North Pole) for light (temple); 8 (#9 Tribe, South Pole) for shadow (labyrinth).
         /// Side effects: none.
         /// </remarks>
         public static int HubSettlementIndexForTerrain(string terrainId)
@@ -107,9 +110,10 @@ namespace Cosmimera.WorldGen
                 case "tower":
                 case "space":
                     return 6; // #7 7號城市
-                case "labyrinth":
                 case "temple":
-                    return 7; // #8 8號部落
+                    return 7; // #8 8號部落（北極永晝・光神廟）
+                case "labyrinth":
+                    return 8; // #9 9號部落（南極永夜・影迷宮）
                 default:
                     throw new ArgumentOutOfRangeException(nameof(terrainId), spec.Id, "unmapped advanced terrain hub");
             }

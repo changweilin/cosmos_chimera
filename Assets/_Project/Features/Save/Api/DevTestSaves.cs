@@ -107,7 +107,7 @@ namespace Cosmimera.Save
                 BuildBeforeMigratoryReturn),
             new DevTestSavePreset(
                 "before_final_battle",
-                "5. 終戰前（10 關主完成／8 號部落宿敵終戰前）",
+                "5. 終戰前（10 關主完成／8／9 號部落宿敵終戰前）",
                 "05_before_final_battle.json",
                 BuildBeforeFinalBattle),
             new DevTestSavePreset(

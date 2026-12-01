@@ -240,7 +240,7 @@ namespace Cosmimera.Bootstrap.Demo
                     BuildVesselConverterOverlay(title, placement);
                     break;
                 case SettlementNpcRole.QuestGuide:
-                    BuildQuestGuideOverlay(title);
+                    BuildQuestGuideOverlay(title, placement.SettlementIndex);
                     break;
                 case SettlementNpcRole.Healer:
                     BuildHealerOverlay(title, placement);
@@ -592,17 +592,67 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }
 
-        private void BuildQuestGuideOverlay(string title)
+        private void BuildQuestGuideOverlay(string title, int settlementIndex)
         {
-            LobbySave save = _setup.Services?.Save;
-            int trials = save?.CompletedTrialsSnapshot().Count ?? 0;
-            _serviceOverlay.Show(title, $"主世界主線進度 · 已完成地形試煉：{trials} / 10");
-            List<MainStoryTrack> tracks = BeginnerQuestRules.NextMainStoryTracks(
-                save?.Codex, save?.CompletedTrialsSnapshot());
+            StoryProgressSnapshot snapshot = BuildStorySnapshot();
+            _serviceOverlay.Show(title, $"主世界主線進度 · 已完成地形試煉：{snapshot.CompletedTrialsCount} / 10");
+
+            if (settlementIndex == 7 || settlementIndex == 8)
+            {
+                StoryEncounterPlan polarPlan = MythicStoryRules.EvaluatePolarMythicTrigger(
+                    settlementIndex, snapshot, StoryFriendDisplayName(), StoryRivalDisplayName());
+                if (polarPlan.Kind != StoryEncounterKind.None)
+                {
+                    _serviceOverlay.AddCard(
+                        ResolveStoryText(polarPlan.PreviewKey, polarPlan.PreviewPlaceholder),
+                        "進入光／影關主前的極點神獸劇情（戰前自動回復全隊，台詞文案待補）。",
+                        "檢視並觸發極點劇情",
+                        () => OpenStoryEncounterOverlay(polarPlan));
+                }
+            }
+
+            StoryEncounterPlan finalePlan = MainStoryRules.EvaluateRivalFinale(snapshot, StoryRivalDisplayName());
+            if (finalePlan.Kind != StoryEncounterKind.None)
+            {
+                _serviceOverlay.AddCard(
+                    ResolveStoryText(finalePlan.PreviewKey, finalePlan.PreviewPlaceholder),
+                    "已完成 10 座地形試煉，可開啟宿敵終戰以解鎖二周目。",
+                    "前往宿敵終戰",
+                    () => OpenStoryEncounterOverlay(finalePlan));
+            }
+
+            StoryEncounterPlan artOfWarPlan = MythicStoryRules.EvaluateArtOfWarTrigger(snapshot);
+            if (artOfWarPlan.Kind != StoryEncounterKind.None)
+            {
+                _serviceOverlay.AddCard(
+                    ResolveStoryText(artOfWarPlan.PreviewKey, artOfWarPlan.PreviewPlaceholder),
+                    "已集齊風、林、火、山、雷、陰六神獸！",
+                    "觸發「孫子兵法」捕捉劇情",
+                    () => OpenStoryEncounterOverlay(artOfWarPlan));
+            }
+
+            if (snapshot.RoamingMythics.Count > 0)
+            {
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < snapshot.RoamingMythics.Count; i++)
+                {
+                    RoamingMythicState r = snapshot.RoamingMythics[i];
+                    if (i > 0) sb.Append('\n');
+                    string planet = r.Planet == StoryPlanetId.CradleMoon ? "搖籃星" : "母星球";
+                    string ailment = string.IsNullOrEmpty(r.StatusAilmentId) ? "健康" : r.StatusAilmentId;
+                    sb.Append($"{MythicDisplayName(r.Beast)} · {planet} 區域 #{r.RegionIndex + 1} · HP {r.HpPermille / 10f:0.0}%（{ailment}）");
+                }
+                _serviceOverlay.AddCard("漫遊神獸追尋（金銀制）", sb.ToString());
+            }
+
+            List<StoryTrackStatus> tracks = MainStoryRules.BuildStoryTracks(snapshot);
             for (int i = 0; i < tracks.Count; i++)
             {
-                MainStoryTrack t = tracks[i];
-                _serviceOverlay.AddCard(t.Title, t.Summary);
+                StoryTrackStatus t = tracks[i];
+                string badge = t.Completed ? "[已完成]" : (t.Unlocked ? "[進行中]" : "[未解鎖]");
+                _serviceOverlay.AddCard(
+                    $"{badge} {ResolveStoryText(t.TitleKey, t.PlaceholderTitle)}",
+                    ResolveStoryText(t.SummaryKey, t.PlaceholderSummary));
             }
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }
@@ -626,6 +676,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     RestoreAllPartyVitals();
                     RefreshStarRifts();
+                    StepRoamingMythics();
                     CloseServiceOverlay();
                     Toast("休息完畢！主世界已刷新一輪新的星隙結晶。");
                 }, true, false));

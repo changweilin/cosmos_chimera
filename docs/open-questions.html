@@ -118,6 +118,26 @@
 <div class="cards">
 </div>
 </section>
+
+<section>
+<h2>主線與神獸劇情</h2>
+<div class="cards">
+<article id="Q-M8">
+  <header>
+    <a class="id" href="#Q-M8">Q-M8</a>
+    <span class="tag">神獸劇情</span>
+    <span class="tag">8／9 號部落 / 二周目</span>
+  </header>
+  <p><span class="label">問題</span>
+    極點神獸與第 7 隻神獸「孫子兵法」尚待確認的細節（已定案：8 號北極永晝＋光神廟、9 號南極永夜＋影迷宮，兩極分駐雷／陰且先到哪極抓哪隻、另一極二周目觸發；風火／山林漫遊參考《寶可夢 金／銀》；孫子兵法為第 7 隻神獸）：
+    1) 一周目於 8／9 號極點光／影關主前，好友／宿敵與雷／陰的具體劇情演出與台詞為何？兩極神獸配對是否確認為「北極永晝 8 號＝雷、南極永夜 9 號＝陰」？
+    2) 集齊六神獸後，第 7 隻神獸「孫子兵法」的登場地點、觸發方式與專屬物種／技能定位為何？
+  </p>
+  <p><span class="label">影響項目</span><code>docs/design/lobby-meta.md#神獸劇情</code>、<code>docs/design/creatures.md</code>、主線與二周目任務實作、<code>Data/creatures/</code></p>
+  <p><span class="label">暫定</span><span class="none">無</span></p>
+</article>
+</div>
+</section>
 </main>
 <script>
 const R=(k,label,opts)=>({t:'r',k,label,opts});
@@ -125,6 +145,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'Q-M8':[
+    T('pole_pairing_story','兩極配對確認與極點劇情演出／台詞','例：8號北極永晝=雷（好友線）、9號南極永夜=陰（宿敵線）'),
+    T('art_of_war','第 7 隻神獸「孫子兵法」登場地點與專屬物種／技能定位','例：登場位置、觸發事件、屬性與造型構想'),
+  ],
 };
 const KEY='cosmimera-open-questions-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}

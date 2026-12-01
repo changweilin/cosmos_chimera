@@ -620,6 +620,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else
                 {
+                    if (_trial.Progress.Step == TrialStep.NotStarted && TryTriggerPolarMythicPreTrial(_trial.Spec.Id))
+                    {
+                        return true;
+                    }
+
                     _trial.Progress.Talk();
                     SyncTrialSeals();
                     Toast(TrialLine("ui.trial.talk"));
@@ -659,6 +664,12 @@ namespace Cosmimera.Bootstrap.Demo
                     Toast(TrialLine("ui.trial.done"));
                     return true;
                 }
+            }
+
+            if (_trial.Progress.Mode == DungeonBossMode.StoryTrial && _trial.Progress.Step == TrialStep.NotStarted &&
+                TryTriggerPolarMythicPreTrial(_trial.Spec.Id))
+            {
+                return true;
             }
 
             if (_trial.Progress.Mode == DungeonBossMode.StoryTrial && _trial.Progress.Talk())

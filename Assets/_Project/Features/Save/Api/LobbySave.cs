@@ -81,13 +81,17 @@ namespace Cosmimera.Save
     /// Version 22 (planet-world.md#自然生物): creature entries add <c>look_size</c> (‰; 0 = not drawn), <c>look_shade</c>
     /// (‰) and <c>look_marks</c> (InjuryMarks) — cosmetic only, no HP penalty is stored (a capture heals). Formats 1–21
     /// load with Look null until drawn once per individual by the look migration.
+    /// Version 23 (lobby-meta.md#神獸劇情): adds story progression flags (<c>weapon_quest_done</c>,
+    /// <c>armor_quest_done</c>, <c>cradle_friend_duel_done</c>, <c>defeated_gatekeepers</c>, <c>completed_story_events</c>)
+    /// and mythic storyline state (<c>first_loop_polar_mythic</c>, <c>captured_mythics</c>, <c>roaming_mythics</c>);
+    /// formats 1–22 load with empty/false defaults.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 22;
+        public const int FormatVersion = 23;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -147,6 +151,61 @@ namespace Cosmimera.Save
             }
         }
 
+        /// <summary>Persistent state of one roaming mythic beast (Gold/Silver-style HP &amp; status persistence).</summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#神獸劇情.
+        /// Pre: constructed with valid ids, non-negative region, and HpPermille in 1..1000.
+        /// Post: immutable snapshot value. Side effects: none.
+        /// </remarks>
+        public readonly struct RoamingMythicSaveEntry
+        {
+            /// <summary>Canonical mythic beast identifier (e.g. wind, fire, mountain, forest).</summary>
+            /// <remarks>Pre: none. Post: valid snake_case id. Side effects: none.</remarks>
+            public string Id { get; }
+
+            /// <summary>Planet identifier where this roamer currently resides (<c>mother_planet</c> or <c>cradle_moon</c>).</summary>
+            /// <remarks>Pre: none. Post: valid snake_case id. Side effects: none.</remarks>
+            public string PlanetId { get; }
+
+            /// <summary>Zero-based region index on <see cref="PlanetId"/>.</summary>
+            /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+            public int RegionIndex { get; }
+
+            /// <summary>Remaining HP in permille (1..1000).</summary>
+            /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
+            public int HpPermille { get; }
+
+            /// <summary>Persistent status ailment id, or empty string when healthy.</summary>
+            /// <remarks>Pre: none. Post: non-null string. Side effects: none.</remarks>
+            public string StatusAilmentId { get; }
+
+            /// <summary>Creates a roaming mythic save entry.</summary>
+            /// <remarks>
+            /// Pre: id and planetId valid snake_case ids; regionIndex &gt;= 0; hpPermille in 1..1000;
+            ///      statusAilmentId null/empty or valid snake_case id.
+            /// Post: properties assigned. Side effects: none.
+            /// </remarks>
+            public RoamingMythicSaveEntry(
+                string id,
+                string planetId,
+                int regionIndex,
+                int hpPermille,
+                string statusAilmentId)
+            {
+                Contract.Requires(CraftInventory.ValidId(id), "id must be a valid snake_case id");
+                Contract.Requires(CraftInventory.ValidId(planetId), "planetId must be a valid snake_case id");
+                Contract.Requires(regionIndex >= 0, "regionIndex must be >= 0");
+                Contract.Requires(hpPermille >= 1 && hpPermille <= 1000, "hpPermille must be in 1..1000");
+                Contract.Requires(string.IsNullOrEmpty(statusAilmentId) || CraftInventory.ValidId(statusAilmentId),
+                    "statusAilmentId must be empty or valid snake_case id");
+                Id = id;
+                PlanetId = planetId;
+                RegionIndex = regionIndex;
+                HpPermille = hpPermille;
+                StatusAilmentId = statusAilmentId ?? string.Empty;
+            }
+        }
+
         /// <summary>Cumulative battles against one trainer profession required for <see cref="CodexLevel.Complete"/>.</summary>
         /// <remarks>REQ: docs/design/trainer-battles.md#職業圖鑑. Pre: none. Post: constant 10. Side effects: none.</remarks>
         public const int ProfessionCompleteBattles = 10;
@@ -176,6 +235,10 @@ namespace Cosmimera.Save
         private readonly Dictionary<string, int> _trainerBattles = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<string> _completedTrials = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> _discoveredRecipes = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<int> _defeatedGatekeepers = new HashSet<int>();
+        private readonly HashSet<string> _completedStoryEvents = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _capturedMythics = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<RoamingMythicSaveEntry> _roamingMythics = new List<RoamingMythicSaveEntry>();
 
         /// <summary>True when signature recipe <paramref name="recipeId"/> has been cooked in some run.</summary>
         /// <remarks>REQ: docs/design/cuisine.md#6. Pre: recipeId non-empty. Post: discovery state. Side effects: none.</remarks>
@@ -356,9 +419,25 @@ namespace Cosmimera.Save
         /// <remarks>REQ: docs/design/lobby-meta.md#地球大廳. Pre: none. Post: boolean state. Side effects: none.</remarks>
         public bool MigratoryReturnDone { get; private set; }
 
-        /// <summary>True once Tribe #8 Rival final battle is completed (completes first loop).</summary>
+        /// <summary>True once Tribe #8/#9 Rival final battle is completed (completes first loop).</summary>
         /// <remarks>REQ: docs/design/lobby-meta.md#地球大廳. Pre: none. Post: boolean state. Side effects: none.</remarks>
         public bool RivalQuestDone { get; private set; }
+
+        /// <summary>True once CityState #5 weapon crafting main-story line is completed.</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#地球大廳. Pre: none. Post: boolean state. Side effects: none.</remarks>
+        public bool WeaponQuestDone { get; private set; }
+
+        /// <summary>True once Town #6 armor crafting main-story line is completed.</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#地球大廳. Pre: none. Post: boolean state. Side effects: none.</remarks>
+        public bool ArmorQuestDone { get; private set; }
+
+        /// <summary>True once the formal Cradle Moon friend rematch (after Migratory Return) is completed.</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#地球大廳. Pre: none. Post: boolean state. Side effects: none.</remarks>
+        public bool CradleFriendDuelDone { get; private set; }
+
+        /// <summary>Which polar mythic (<c>"thunder"</c> or <c>"shadow"</c>) was claimed in loop 1, or empty string if neither yet.</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#神獸劇情. Pre: none. Post: empty, "thunder", or "shadow". Side effects: none.</remarks>
+        public string FirstLoopPolarMythic { get; private set; } = string.Empty;
 
         /// <summary>True once New Game+ (二周目) is unlocked after completing the first loop.</summary>
         /// <remarks>REQ: docs/design/lobby-meta.md#進度保存. Pre: none. Post: boolean state. Side effects: none.</remarks>
@@ -460,12 +539,180 @@ namespace Cosmimera.Save
         /// <remarks>Pre: none. Post: MigratoryReturnDone == true. Side effects: mutates this save.</remarks>
         public void CompleteMigratoryReturn() => MigratoryReturnDone = true;
 
-        /// <summary>Marks Tribe #8 Rival finale as completed and unlocks New Game+ (二周目).</summary>
+        /// <summary>Marks Tribe #8/#9 Rival finale as completed and unlocks New Game+ (二周目).</summary>
         /// <remarks>Pre: none. Post: RivalQuestDone == true and NgPlusUnlocked == true. Side effects: mutates this save.</remarks>
         public void CompleteRivalQuest()
         {
             RivalQuestDone = true;
             NgPlusUnlocked = true;
+        }
+
+        /// <summary>Marks CityState #5 weapon crafting main-story line as completed.</summary>
+        /// <remarks>Pre: none. Post: WeaponQuestDone == true. Side effects: mutates this save.</remarks>
+        public void CompleteWeaponQuest() => WeaponQuestDone = true;
+
+        /// <summary>Marks Town #6 armor crafting main-story line as completed.</summary>
+        /// <remarks>Pre: none. Post: ArmorQuestDone == true. Side effects: mutates this save.</remarks>
+        public void CompleteArmorQuest() => ArmorQuestDone = true;
+
+        /// <summary>Marks the formal Cradle Moon friend rematch as completed.</summary>
+        /// <remarks>Pre: none. Post: CradleFriendDuelDone == true. Side effects: mutates this save.</remarks>
+        public void CompleteCradleFriendDuel() => CradleFriendDuelDone = true;
+
+        /// <summary>True when the companion gatekeeper battle at settlement <paramref name="settlementIndex"/> (1..8) was won.</summary>
+        /// <remarks>Pre: 1 &lt;= settlementIndex &lt;= 8. Post: boolean state. Side effects: none.</remarks>
+        public bool HasDefeatedGatekeeper(int settlementIndex)
+        {
+            Contract.Requires(settlementIndex >= 1 && settlementIndex <= 8, "settlementIndex must be in 1..8");
+            return _defeatedGatekeepers.Contains(settlementIndex);
+        }
+
+        /// <summary>Records victory over the companion gatekeeper at settlement <paramref name="settlementIndex"/> (1..8).</summary>
+        /// <remarks>Pre: 1 &lt;= settlementIndex &lt;= 8. Post: HasDefeatedGatekeeper(settlementIndex) == true; returns true iff newly recorded. Side effects: mutates this save.</remarks>
+        public bool RecordGatekeeperDefeated(int settlementIndex)
+        {
+            Contract.Requires(settlementIndex >= 1 && settlementIndex <= 8, "settlementIndex must be in 1..8");
+            return _defeatedGatekeepers.Add(settlementIndex);
+        }
+
+        /// <summary>Sorted snapshot of settlement indices (1..8) whose gatekeeper battles have been won.</summary>
+        /// <remarks>Pre: none. Post: ascending list of indices. Side effects: allocates.</remarks>
+        public IReadOnlyList<int> DefeatedGatekeepersSnapshot()
+        {
+            if (_defeatedGatekeepers.Count == 0)
+            {
+                return Array.Empty<int>();
+            }
+
+            var list = new List<int>(_defeatedGatekeepers);
+            list.Sort();
+            return list;
+        }
+
+        /// <summary>True when story event <paramref name="eventId"/> has been completed.</summary>
+        /// <remarks>Pre: eventId valid snake_case id. Post: boolean state. Side effects: none.</remarks>
+        public bool HasStoryEvent(string eventId)
+        {
+            Contract.Requires(CraftInventory.ValidId(eventId), "eventId must be valid snake_case id");
+            return _completedStoryEvents.Contains(eventId);
+        }
+
+        /// <summary>Records completion of story event <paramref name="eventId"/>.</summary>
+        /// <remarks>Pre: eventId valid snake_case id. Post: HasStoryEvent(eventId) == true; returns true iff newly recorded. Side effects: mutates this save.</remarks>
+        public bool RecordStoryEvent(string eventId)
+        {
+            Contract.Requires(CraftInventory.ValidId(eventId), "eventId must be valid snake_case id");
+            return _completedStoryEvents.Add(eventId);
+        }
+
+        /// <summary>Sorted snapshot of completed story event ids.</summary>
+        /// <remarks>Pre: none. Post: sorted ordinal list. Side effects: allocates.</remarks>
+        public IReadOnlyList<string> CompletedStoryEventsSnapshot()
+        {
+            if (_completedStoryEvents.Count == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var list = new List<string>(_completedStoryEvents);
+            list.Sort(StringComparer.Ordinal);
+            return list;
+        }
+
+        /// <summary>Records which polar mythic (<c>"thunder"</c> or <c>"shadow"</c>) was claimed in loop 1.</summary>
+        /// <remarks>
+        /// Pre: mythicId is <c>"thunder"</c> or <c>"shadow"</c>; FirstLoopPolarMythic is currently empty or equal to mythicId.
+        /// Post: FirstLoopPolarMythic == mythicId. Side effects: mutates this save.
+        /// </remarks>
+        public void SetFirstLoopPolarMythic(string mythicId)
+        {
+            Contract.Requires(mythicId == "thunder" || mythicId == "shadow",
+                "mythicId must be \"thunder\" or \"shadow\"");
+            Contract.Requires(string.IsNullOrEmpty(FirstLoopPolarMythic) || FirstLoopPolarMythic == mythicId,
+                "FirstLoopPolarMythic is already locked to the opposite mythic");
+            FirstLoopPolarMythic = mythicId;
+        }
+
+        /// <summary>True when mythic beast <paramref name="mythicId"/> has been captured.</summary>
+        /// <remarks>Pre: mythicId valid snake_case id. Post: boolean state. Side effects: none.</remarks>
+        public bool HasCapturedMythic(string mythicId)
+        {
+            Contract.Requires(CraftInventory.ValidId(mythicId), "mythicId must be valid snake_case id");
+            return _capturedMythics.Contains(mythicId);
+        }
+
+        /// <summary>Records capture of mythic beast <paramref name="mythicId"/> and removes any active roaming entry for it.</summary>
+        /// <remarks>Pre: mythicId valid snake_case id. Post: HasCapturedMythic(mythicId) == true and not roaming; returns true iff newly captured. Side effects: mutates this save.</remarks>
+        public bool RecordMythicCaptured(string mythicId)
+        {
+            Contract.Requires(CraftInventory.ValidId(mythicId), "mythicId must be valid snake_case id");
+            RemoveRoamingMythic(mythicId);
+            return _capturedMythics.Add(mythicId);
+        }
+
+        /// <summary>Sorted snapshot of captured mythic beast ids.</summary>
+        /// <remarks>Pre: none. Post: sorted ordinal list. Side effects: allocates.</remarks>
+        public IReadOnlyList<string> CapturedMythicsSnapshot()
+        {
+            if (_capturedMythics.Count == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var list = new List<string>(_capturedMythics);
+            list.Sort(StringComparer.Ordinal);
+            return list;
+        }
+
+        /// <summary>Ordered snapshot of active roaming mythic beasts.</summary>
+        /// <remarks>Pre: none. Post: sorted by Id ascending. Side effects: allocates.</remarks>
+        public IReadOnlyList<RoamingMythicSaveEntry> RoamingMythicsSnapshot()
+        {
+            if (_roamingMythics.Count == 0)
+            {
+                return Array.Empty<RoamingMythicSaveEntry>();
+            }
+
+            var list = new List<RoamingMythicSaveEntry>(_roamingMythics);
+            list.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            return list;
+        }
+
+        /// <summary>Adds or updates an active roaming mythic beast entry (retaining HP &amp; status across flee).</summary>
+        /// <remarks>Pre: entry.Id and entry.PlanetId valid snake_case ids; entry.HpPermille in 1..1000. Post: entry stored by Id. Side effects: mutates this save.</remarks>
+        public void UpsertRoamingMythic(RoamingMythicSaveEntry entry)
+        {
+            Contract.Requires(CraftInventory.ValidId(entry.Id), "entry.Id must be valid snake_case id");
+            Contract.Requires(CraftInventory.ValidId(entry.PlanetId), "entry.PlanetId must be valid snake_case id");
+            Contract.Requires(entry.RegionIndex >= 0, "entry.RegionIndex must be >= 0");
+            Contract.Requires(entry.HpPermille >= 1 && entry.HpPermille <= 1000, "entry.HpPermille must be in 1..1000");
+            for (int i = 0; i < _roamingMythics.Count; i++)
+            {
+                if (_roamingMythics[i].Id == entry.Id)
+                {
+                    _roamingMythics[i] = entry;
+                    return;
+                }
+            }
+
+            _roamingMythics.Add(entry);
+        }
+
+        /// <summary>Removes an active roaming mythic entry when captured.</summary>
+        /// <remarks>Pre: mythicId valid snake_case id. Post: no roaming entry with mythicId remains; returns true iff removed. Side effects: mutates this save.</remarks>
+        public bool RemoveRoamingMythic(string mythicId)
+        {
+            Contract.Requires(CraftInventory.ValidId(mythicId), "mythicId must be valid snake_case id");
+            for (int i = 0; i < _roamingMythics.Count; i++)
+            {
+                if (_roamingMythics[i].Id == mythicId)
+                {
+                    _roamingMythics.RemoveAt(i);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Sets or replaces the active overworld/random-planet checkpoint.</summary>
@@ -812,6 +1059,9 @@ namespace Cosmimera.Save
                 RivalStarterId = RivalStarterId, FriendStarterId = FriendStarterId, TutorialDone = TutorialDone,
                 FoodQuestDone = FoodQuestDone, MigratoryReturnDone = MigratoryReturnDone,
                 RivalQuestDone = RivalQuestDone, NgPlusUnlocked = NgPlusUnlocked,
+                WeaponQuestDone = WeaponQuestDone, ArmorQuestDone = ArmorQuestDone,
+                CradleFriendDuelDone = CradleFriendDuelDone,
+                FirstLoopPolarMythic = FirstLoopPolarMythic,
                 ActiveCheckpoint = ActiveCheckpoint?.Clone(),
                 Gold = Gold,
                 CosmeticCharacterId = CosmeticCharacterId,
@@ -842,6 +1092,19 @@ namespace Cosmimera.Save
             {
                 c._discoveredRecipes.Add(recipe);
             }
+            foreach (int gk in _defeatedGatekeepers)
+            {
+                c._defeatedGatekeepers.Add(gk);
+            }
+            foreach (string ev in _completedStoryEvents)
+            {
+                c._completedStoryEvents.Add(ev);
+            }
+            foreach (string m in _capturedMythics)
+            {
+                c._capturedMythics.Add(m);
+            }
+            c._roamingMythics.AddRange(_roamingMythics);
             Array.Copy(_presets, c._presets, MaxPresets); // LoadoutPreset is immutable
 
             return c;
@@ -1077,6 +1340,10 @@ namespace Cosmimera.Save
                 migratory_return_done = MigratoryReturnDone,
                 rival_quest_done = RivalQuestDone,
                 ng_plus_unlocked = NgPlusUnlocked,
+                weapon_quest_done = WeaponQuestDone,
+                armor_quest_done = ArmorQuestDone,
+                cradle_friend_duel_done = CradleFriendDuelDone,
+                first_loop_polar_mythic = FirstLoopPolarMythic ?? string.Empty,
                 has_checkpoint = ActiveCheckpoint != null,
                 active_checkpoint = ActiveCheckpoint != null ? ToCheckpointDto(ActiveCheckpoint) : null,
                 gold = Gold,
@@ -1104,6 +1371,42 @@ namespace Cosmimera.Save
             for (int i = 0; i < recipes.Count; i++)
             {
                 dto.discovered_recipes[i] = recipes[i];
+            }
+
+            IReadOnlyList<int> gatekeepers = DefeatedGatekeepersSnapshot();
+            dto.defeated_gatekeepers = new int[gatekeepers.Count];
+            for (int i = 0; i < gatekeepers.Count; i++)
+            {
+                dto.defeated_gatekeepers[i] = gatekeepers[i];
+            }
+
+            IReadOnlyList<string> storyEvents = CompletedStoryEventsSnapshot();
+            dto.completed_story_events = new string[storyEvents.Count];
+            for (int i = 0; i < storyEvents.Count; i++)
+            {
+                dto.completed_story_events[i] = storyEvents[i];
+            }
+
+            IReadOnlyList<string> capturedMythics = CapturedMythicsSnapshot();
+            dto.captured_mythics = new string[capturedMythics.Count];
+            for (int i = 0; i < capturedMythics.Count; i++)
+            {
+                dto.captured_mythics[i] = capturedMythics[i];
+            }
+
+            IReadOnlyList<RoamingMythicSaveEntry> roamers = RoamingMythicsSnapshot();
+            dto.roaming_mythics = new RoamingMythicDto[roamers.Count];
+            for (int i = 0; i < roamers.Count; i++)
+            {
+                RoamingMythicSaveEntry r = roamers[i];
+                dto.roaming_mythics[i] = new RoamingMythicDto
+                {
+                    id = r.Id,
+                    planet_id = r.PlanetId,
+                    region_index = r.RegionIndex,
+                    hp_permille = r.HpPermille,
+                    status_ailment_id = r.StatusAilmentId ?? string.Empty,
+                };
             }
             var presetDtos = new List<PresetDto>();
             for (int slot = 0; slot < MaxPresets; slot++)
@@ -1533,6 +1836,55 @@ namespace Cosmimera.Save
                 }
             }
 
+            if (dto.version >= 23)
+            {
+                save.WeaponQuestDone = dto.weapon_quest_done;
+                save.ArmorQuestDone = dto.armor_quest_done;
+                save.CradleFriendDuelDone = dto.cradle_friend_duel_done;
+                string firstPolar = dto.first_loop_polar_mythic ?? string.Empty;
+                Check(firstPolar.Length == 0 || firstPolar == "thunder" || firstPolar == "shadow",
+                    "invalid first_loop_polar_mythic");
+                save.FirstLoopPolarMythic = firstPolar;
+
+                var seenGatekeepers = new HashSet<int>();
+                foreach (int gk in dto.defeated_gatekeepers ?? Array.Empty<int>())
+                {
+                    Check(gk >= 1 && gk <= 8 && seenGatekeepers.Add(gk), "invalid defeated gatekeeper index");
+                    save._defeatedGatekeepers.Add(gk);
+                }
+
+                var seenEvents = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string ev in dto.completed_story_events ?? Array.Empty<string>())
+                {
+                    Check(CraftInventory.ValidId(ev) && seenEvents.Add(ev), "invalid completed story event id");
+                    save._completedStoryEvents.Add(ev);
+                }
+
+                var seenMythics = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string m in dto.captured_mythics ?? Array.Empty<string>())
+                {
+                    Check(CraftInventory.ValidId(m) && seenMythics.Add(m), "invalid captured mythic id");
+                    save._capturedMythics.Add(m);
+                }
+
+                var seenRoamers = new HashSet<string>(StringComparer.Ordinal);
+                foreach (RoamingMythicDto rm in dto.roaming_mythics ?? Array.Empty<RoamingMythicDto>())
+                {
+                    Check(rm != null && CraftInventory.ValidId(rm.id) && seenRoamers.Add(rm.id),
+                        "invalid or duplicate roaming mythic id");
+                    Check(CraftInventory.ValidId(rm.planet_id) && rm.region_index >= 0,
+                        "invalid roaming mythic location");
+                    Check(rm.hp_permille >= 1 && rm.hp_permille <= 1000, "roaming mythic hp_permille out of range");
+                    Check(string.IsNullOrEmpty(rm.status_ailment_id) || CraftInventory.ValidId(rm.status_ailment_id),
+                        "invalid roaming mythic status_ailment_id");
+                    if (!save._capturedMythics.Contains(rm.id))
+                    {
+                        save._roamingMythics.Add(new RoamingMythicSaveEntry(
+                            rm.id, rm.planet_id, rm.region_index, rm.hp_permille, rm.status_ailment_id));
+                    }
+                }
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -1758,6 +2110,23 @@ namespace Cosmimera.Save
             public string cosmetic_outfit_character_id;
             public string cosmetic_accessory_character_id;
             public CosmeticFavoriteDto[] cosmetic_favorites;
+            public bool weapon_quest_done;
+            public bool armor_quest_done;
+            public bool cradle_friend_duel_done;
+            public string first_loop_polar_mythic;
+            public int[] defeated_gatekeepers;
+            public string[] completed_story_events;
+            public string[] captured_mythics;
+            public RoamingMythicDto[] roaming_mythics;
+        }
+
+        [Serializable] private sealed class RoamingMythicDto
+        {
+            public string id;
+            public string planet_id;
+            public int region_index;
+            public int hp_permille;
+            public string status_ailment_id;
         }
 
         [Serializable] private sealed class CosmeticFavoriteDto

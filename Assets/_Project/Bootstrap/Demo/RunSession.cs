@@ -272,7 +272,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool TutorialDone;
 
-        /// <summary>True when this session is the fixed single-player lobby planet (R = 2560 m, 8 connected towns, all 24 landforms, all 10 dungeon masters).</summary>
+        /// <summary>True when this session is the fixed single-player lobby planet (R = 2560 m, 9 connected towns, all 24 landforms, all 10 dungeon masters).</summary>
         /// <remarks>REQ: docs/design/lobby-meta.md#地球大廳. Pre: none. Post: uses LobbyPlanetPlanner and stays open until the player opens the lobby menu. Side effects: none.</remarks>
         public bool IsLobbyPlanet;
 
@@ -888,6 +888,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _discoveredSettlements.Add(0);
             }
+            SyncDiscoveredSettlementsFromSave();
             // 1.5 m keeps tree crowns and rocks off the road edge and out of doorways (scatter only; creature collision
             // passes its own body radius to IsInsideBuilding).
             var clearance = new LayoutClearance(config, _layout, 1.5f);
@@ -2591,6 +2592,10 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
                 _quest.OnRegionEntered(region);
+                if (previousRegion >= 0 && (_setup.IsLobbyPlanet || IsOverworldCradle))
+                {
+                    StepRoamingMythics();
+                }
                 // No battle produced this step: use the battle in progress, if any (Q-C31: same record as a battle).
                 PayQuest(_team != null && _team.InCombat ? new HashSet<int>(_appeared) : new HashSet<int>());
                 if (_plan != null && region >= 0 && region < _plan.Regions.Count)

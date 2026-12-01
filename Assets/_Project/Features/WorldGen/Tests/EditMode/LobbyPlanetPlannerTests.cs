@@ -73,6 +73,10 @@ namespace Cosmimera.WorldGen.Tests
             var seen = new HashSet<string>(StringComparer.Ordinal);
             float minPolarAbsY = float.PositiveInfinity;
             float maxNonPolarAbsY = 0f;
+            float eternalDayY = float.NegativeInfinity;
+            float eternalNightY = float.PositiveInfinity;
+            float maxY = float.NegativeInfinity;
+            float minY = float.PositiveInfinity;
             var polarSet = new HashSet<string>(StringComparer.Ordinal)
             {
                 "tundra", "glacier", "cirque", "moraine", "ice_field",
@@ -84,7 +88,23 @@ namespace Cosmimera.WorldGen.Tests
                 string kind = LandformSynth.KindOf(a.StampIds[i]);
                 Assert.That(seen.Add(kind), Is.True, "duplicate landform kind " + kind);
 
-                float absY = math.abs(a.View.Stamp(i).Center.y);
+                float y = a.View.Stamp(i).Center.y;
+                maxY = math.max(maxY, y);
+                minY = math.min(minY, y);
+
+                if (kind == "eternal_day")
+                {
+                    eternalDayY = y;
+                    continue;
+                }
+
+                if (kind == "eternal_night")
+                {
+                    eternalNightY = y;
+                    continue;
+                }
+
+                float absY = math.abs(y);
                 if (polarSet.Contains(kind))
                 {
                     minPolarAbsY = math.min(minPolarAbsY, absY);
@@ -100,12 +120,14 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(seen.Contains(expected), Is.True, "missing landform kind " + expected);
             }
 
+            Assert.That(eternalDayY, Is.EqualTo(maxY), "eternal_day must sit at the North Pole (+y)");
+            Assert.That(eternalNightY, Is.EqualTo(minY), "eternal_night must sit at the South Pole (-y)");
             Assert.That(minPolarAbsY, Is.GreaterThanOrEqualTo(maxNonPolarAbsY),
-                "all 5 polar landforms must sit at higher |y| than non-polar landforms");
+                "all 5 polar landforms must sit at higher |y| than remaining non-polar landforms");
         }
 
         [Test]
-        public void BuildLayout_places_exact_8_settlement_roster_and_connects_all_towns_by_main_roads()
+        public void BuildLayout_places_exact_9_settlement_roster_and_connects_all_towns_by_main_roads()
         {
             using PlanetTemplates templates = LobbyPlanetPlanner.BuildTemplates(_lobbyConfig);
             TemplateView view = templates.View;
@@ -116,7 +138,7 @@ namespace Cosmimera.WorldGen.Tests
             RunLayout layout2 = LobbyPlanetPlanner.BuildLayout(_lobbyConfig, plan, isLand);
 
             Assert.That(SettlementPlanner.Hash(layout), Is.EqualTo(SettlementPlanner.Hash(layout2)));
-            Assert.That(layout.Settlements.Count, Is.EqualTo(8));
+            Assert.That(layout.Settlements.Count, Is.EqualTo(9));
 
             int tribes = 0, towns = 0, cities = 0, cityStates = 0;
             var townRegions = new HashSet<int>();
@@ -134,28 +156,29 @@ namespace Cosmimera.WorldGen.Tests
                 }
             }
 
-            Assert.That(tribes, Is.EqualTo(2));
+            Assert.That(tribes, Is.EqualTo(3));
             Assert.That(towns, Is.EqualTo(3));
             Assert.That(cityStates, Is.EqualTo(1));
             Assert.That(cities, Is.EqualTo(2));
 
-            // Verify exact #1..#8 progression roster order (Town, Tribe, City, Town, CityState, Town, City, Tribe)
-            // and latitude placement (#8 Tribe at polar frontier, #7 City second highest, #3 City & #5 CityState non-polar).
+            // Verify exact #1..#9 progression roster order (Town, Tribe, City, Town, CityState, Town, City, Tribe, Tribe)
+            // and dual-pole placement (#8 Tribe at North Pole +y, #9 Tribe at South Pole -y, #7 City next highest |y|).
             SettlementKind[] expectedRoster =
             {
                 SettlementKind.Town, SettlementKind.Tribe, SettlementKind.City, SettlementKind.Town,
                 SettlementKind.CityState, SettlementKind.Town, SettlementKind.City, SettlementKind.Tribe,
+                SettlementKind.Tribe,
             };
             for (int i = 0; i < expectedRoster.Length; i++)
             {
                 Assert.That(layout.Settlements[i].Kind, Is.EqualTo(expectedRoster[i]), $"settlement #{i + 1}");
             }
 
-            float tribe8AbsY = math.abs(layout.Settlements[7].Center.y);
+            Assert.That(layout.Settlements[7].Center.y, Is.GreaterThan(0f), "#8 Tribe must sit in North hemisphere");
+            Assert.That(layout.Settlements[8].Center.y, Is.LessThan(0f), "#9 Tribe must sit in South hemisphere");
             float city7AbsY = math.abs(layout.Settlements[6].Center.y);
             float city3AbsY = math.abs(layout.Settlements[2].Center.y);
             float cityState5AbsY = math.abs(layout.Settlements[4].Center.y);
-            Assert.That(tribe8AbsY, Is.GreaterThanOrEqualTo(city7AbsY), "#8 Tribe must sit at highest polar latitude");
             Assert.That(city7AbsY, Is.GreaterThanOrEqualTo(city3AbsY), "#7 City must sit at higher latitude than #3 City");
             Assert.That(city7AbsY, Is.GreaterThanOrEqualTo(cityState5AbsY), "#7 City must sit at higher latitude than #5 CityState");
 
@@ -243,11 +266,12 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(terrains.Contains(spec.Id), Is.True, "missing fixed dungeon entrance for " + spec.Id);
             }
 
-            // Verify each wonder is placed closer to its designated hub settlement (#3 City, #7 City, or #8 Tribe)
-            // than to the other two hubs.
+            // Verify each wonder is placed closer to its designated hub settlement (#3 City, #7 City, #8 North Pole, or #9 South Pole)
+            // than to the other hubs.
             float3 hub3 = layout.Settlements[2].Center;
             float3 hub7 = layout.Settlements[6].Center;
             float3 hub8 = layout.Settlements[7].Center;
+            float3 hub9 = layout.Settlements[8].Center;
             foreach (DungeonEntranceSite entry in landmarks.Entrances)
             {
                 int expectedHub = LobbyPlanet.HubSettlementIndexForTerrain(entry.TerrainId);
@@ -255,7 +279,12 @@ namespace Cosmimera.WorldGen.Tests
                 float dot3 = math.dot(lmDir, hub3);
                 float dot7 = math.dot(lmDir, hub7);
                 float dot8 = math.dot(lmDir, hub8);
-                int nearestHub = dot3 >= dot7 && dot3 >= dot8 ? 2 : (dot7 >= dot8 ? 6 : 7);
+                float dot9 = math.dot(lmDir, hub9);
+                int nearestHub = 2;
+                float bestDot = dot3;
+                if (dot7 > bestDot) { bestDot = dot7; nearestHub = 6; }
+                if (dot8 > bestDot) { bestDot = dot8; nearestHub = 7; }
+                if (dot9 > bestDot) { nearestHub = 8; }
                 Assert.That(nearestHub, Is.EqualTo(expectedHub),
                     $"wonder {entry.TerrainId} should cluster around hub settlement index {expectedHub}");
             }
@@ -284,6 +313,7 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(LobbyPlanet.GatekeeperForSettlement(5), Is.EqualTo(LobbyGatekeeper.Friend));
             Assert.That(LobbyPlanet.GatekeeperForSettlement(6), Is.EqualTo(LobbyGatekeeper.Rival));
             Assert.That(LobbyPlanet.GatekeeperForSettlement(7), Is.EqualTo(LobbyGatekeeper.Friend));
+            Assert.That(LobbyPlanet.GatekeeperForSettlement(8), Is.EqualTo(LobbyGatekeeper.Rival));
 
             foreach (string id in new[] { "laboratory", "rainforest", "deep_sea", "volcano", "cave" })
             {
@@ -295,13 +325,11 @@ namespace Cosmimera.WorldGen.Tests
                 Assert.That(LobbyPlanet.HubSettlementIndexForTerrain(id), Is.EqualTo(6));
             }
 
-            foreach (string id in new[] { "labyrinth", "temple" })
-            {
-                Assert.That(LobbyPlanet.HubSettlementIndexForTerrain(id), Is.EqualTo(7));
-            }
+            Assert.That(LobbyPlanet.HubSettlementIndexForTerrain("temple"), Is.EqualTo(7));
+            Assert.That(LobbyPlanet.HubSettlementIndexForTerrain("labyrinth"), Is.EqualTo(8));
 
             Assert.Throws<ContractException>(() => LobbyPlanet.GatekeeperForSettlement(-1));
-            Assert.Throws<ContractException>(() => LobbyPlanet.GatekeeperForSettlement(8));
+            Assert.Throws<ContractException>(() => LobbyPlanet.GatekeeperForSettlement(9));
             Assert.Throws<ContractException>(() => LobbyPlanet.HubSettlementIndexForTerrain(""));
             Assert.Throws<ContractException>(() => LobbyPlanet.HubSettlementIndexForTerrain("unknown"));
         }

@@ -162,9 +162,9 @@ namespace Cosmimera.Bootstrap.Tests
                 var layout = (Cosmimera.WorldGen.RunLayout)Field(run, "_layout");
                 var landmarks = (Cosmimera.WorldGen.LandmarkLayout)Field(run, "_landmarks");
                 Assert.That(rig.Config.Radius, Is.EqualTo(Cosmimera.WorldGen.LobbyPlanet.RadiusM));
-                Assert.That(layout.Settlements.Count, Is.EqualTo(8));
+                Assert.That(layout.Settlements.Count, Is.EqualTo(9));
                 Assert.That(landmarks.Entrances.Count, Is.EqualTo(Cosmimera.WorldGen.AdvancedTerrains.All.Count));
-                Assert.That(run.MainWorldNpcCountForTests, Is.EqualTo(8 * 6));
+                Assert.That(run.MainWorldNpcCountForTests, Is.EqualTo(9 * 6));
                 Assert.That(run.StarRiftCountForTests, Is.EqualTo(StarRiftRules.DefaultRiftCount));
                 Assert.That(run.OpenMainWorldNpcForTests(0), Is.True);
                 Assert.That(run.ServiceOverlayOpenForTests, Is.True);
@@ -236,7 +236,7 @@ namespace Cosmimera.Bootstrap.Tests
                         $"Mother Planet building {i} ({b.Kind}) base altitude {baseAlt} is submerged");
                 }
 
-                // #1 Town is unlocked initially; #2..#8 remain locked behind Friend/Rival gatekeeper battles.
+                // #1 Town is unlocked initially; #2..#9 remain locked behind Friend/Rival gatekeeper battles.
                 Assert.That(run.DiscoveredSettlementsForTests, Contains.Item(0));
                 for (int s = 1; s < LobbyPlanet.SettlementRoster.Count; s++)
                 {
