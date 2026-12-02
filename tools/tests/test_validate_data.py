@@ -762,10 +762,12 @@ class CrossFileRules(unittest.TestCase):
         cr_anims = json.loads((REPO / "Data/creature-grip-anims/creature-grip-anims.json").read_text(encoding="utf-8"))
         self.assertEqual(3, len(chr_anims))
         union_ids = {c["action_id"] for entry in chr_anims for c in entry["clips"]}
-        self.assertEqual(151, len(union_ids))
+        self.assertEqual(158, len(union_ids))
         req_chr_clips = (
             "crouch_move", "crouch_roll", "crouch_jump", "crouch_block",
             "dive_idle", "dive_move", "fly_idle", "fly_move", "climb_idle", "climb_move",
+            "jump_forward", "jump_backward", "jump_left", "jump_right",
+            "roll_dodge_backward", "roll_dodge_left", "roll_dodge_right",
         )
         for req in ("wpn_unarmed_fist_idle", "atk_unarmed_fist_front", "atk_sword_shield_guard_front", "wpn_cannon_2h_idle"):
             self.assertIn(req, union_ids)
