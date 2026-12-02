@@ -1034,6 +1034,11 @@
     "en": "Sub's stage exceeds main's",
     "ja": "主力より進化段階が高いです"
   },
+  "ui.partner.reason.SubElementExceedsMainResist": {
+    "zh-TW": "副手先天元素須小於主力對應先天抗性 × 2",
+    "en": "Sub's innate element must be below 2× main's resist",
+    "ja": "サブの先天元素は主力の対応先天耐性×2未満が必要です"
+  },
   "ui.codex.kind.0": {
     "zh-TW": "宙獸",
     "en": "Creatures",
@@ -4713,6 +4718,11 @@
     "zh-TW": "副手進化階段不可高於目標主力。",
     "en": "Sub-partner stage cannot exceed the target main's stage.",
     "ja": "サブの進化段階は主力より高くできません。"
+  },
+  "ui.field.refusal.SubElementExceedsMainResist": {
+    "zh-TW": "副手十項先天元素皆須小於主力對應先天抗性 × 2，無法設為副手。",
+    "en": "Every innate element of the sub must be strictly less than twice the main's innate resistance.",
+    "ja": "サブの10種の先天元素がすべて主力の対応先天耐性×2未満でないため、サブに設定できません。"
   },
   "ui.field.refusal.UnknownSpecies": {
     "zh-TW": "找不到宙獸物種資料。",

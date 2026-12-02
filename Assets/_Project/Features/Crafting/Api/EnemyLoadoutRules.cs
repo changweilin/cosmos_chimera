@@ -381,7 +381,7 @@ namespace Cosmimera.Crafting
             for (int i = 0; i < pool.Count; i++)
             {
                 CreatureDef c = pool[i];
-                if (c == null || c.Id == main.Id || c.Stage > main.Stage) continue;
+                if (c == null || c.Id == main.Id || c.Stage > main.Stage || !ComputerAutoLoadoutRules.MeetsElementResistRule(main, c)) continue;
                 if (areRelated != null && areRelated(main.Id, c.Id)) related.Add(c);
                 else if (PrimaryElement(c) == mainEl) sameElement.Add(c);
                 else fallback.Add(c);

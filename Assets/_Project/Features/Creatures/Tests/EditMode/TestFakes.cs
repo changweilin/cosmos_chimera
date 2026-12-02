@@ -60,6 +60,7 @@ namespace Cosmimera.Creatures.Tests
     internal sealed class FakeStages : ISpeciesLookup
     {
         private readonly Dictionary<string, CreatureStage> _overrides = new Dictionary<string, CreatureStage>();
+        private readonly Dictionary<string, (int[] Resist, int[] Mastery)> _stats = new Dictionary<string, (int[], int[])>();
 
         public CreatureStage DefaultStage { get; set; } = CreatureStage.Juvenile;
 
@@ -69,9 +70,21 @@ namespace Cosmimera.Creatures.Tests
             return this;
         }
 
+        public FakeStages SetStats(string speciesId, int[] resist, int[] mastery)
+        {
+            _stats[speciesId] = (resist, mastery);
+            return this;
+        }
+
         public bool TryGet(string speciesId, out SpeciesInfo info)
         {
             CreatureStage stage = _overrides.TryGetValue(speciesId, out CreatureStage s) ? s : DefaultStage;
+            if (_stats.TryGetValue(speciesId, out (int[] Resist, int[] Mastery) stats))
+            {
+                info = new SpeciesInfo(speciesId, "move_" + speciesId, "trait_" + speciesId, stage, FieldUtility.None, stats.Resist, stats.Mastery);
+                return true;
+            }
+
             info = new SpeciesInfo(speciesId, "move_" + speciesId, "trait_" + speciesId, stage);
             return true;
         }

@@ -303,5 +303,29 @@ namespace Cosmimera.Crafting.Tests
             Assert.Throws<ContractException>(() => ComputerAutoLoadoutRules.BuildTeam(1UL, ComputerAiTier.GeneralPlayer, PlanetSize.Moon, 7, new[] { main }));
             Assert.Throws<ContractException>(() => ComputerAutoLoadoutRules.BuildTeam(1UL, ComputerAiTier.GeneralPlayer, PlanetSize.Moon, 1, Array.Empty<CreatureDef>()));
         }
+
+        [Test]
+        public void Build_excludes_sub_partners_whose_mastery_reaches_twice_main_resist()
+        {
+            CreatureDef main = MakeCreature("main_adult", CreatureStage.Adult, Element.Metal);
+            var weakFireResists = new[] { 100, 100, 100, 62, 100, 100, 100, 100, 100, 100 }; // fire 2x = 124
+            main.Set("line_main", CreatureStage.Adult, CreatureSizeClass.M, AiStyle.Charge, null, null, 0,
+                new List<EvolutionMaterial>(), weakFireResists, new List<ElementValue> { new ElementValue(Element.Metal, 125) },
+                new CreatureStats(100, 100, 100, 100, 100, 100), main.SignatureMove, main.Trait, "{}", false);
+
+            CreatureDef badSub = MakeCreature("bad_fire", CreatureStage.Juvenile, Element.Fire); // 125 >= 124
+            CreatureDef okSub = MakeCreature("ok_fire", CreatureStage.Juvenile, Element.Fire);
+            okSub.Set("line_ok", CreatureStage.Juvenile, CreatureSizeClass.M, AiStyle.Charge, null, null, 0,
+                new List<EvolutionMaterial>(), new[] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 },
+                new List<ElementValue> { new ElementValue(Element.Fire, 123) },
+                new CreatureStats(100, 100, 100, 100, 100, 100), okSub.SignatureMove, okSub.Trait, "{}", false);
+
+            var pool = new[] { main, badSub, okSub };
+            ComputerAutoLoadout res = ComputerAutoLoadoutRules.Build(
+                77UL, main, ComputerAiTier.BossMythic, PlanetSize.Supergiant, pool, areRelated: (_, __) => true);
+
+            Assert.That(res.Partners.Count, Is.EqualTo(1));
+            Assert.That(res.Partners[0].Species.Id, Is.EqualTo("ok_fire"));
+        }
     }
 }

@@ -79,7 +79,23 @@ namespace Cosmimera.Creatures
             }
 
             Contract.Requires(def.SignatureMove != null && def.Trait != null, "creature '" + speciesId + "' has no signature move or trait; re-run the data importer");
-            info = new SpeciesInfo(def.Id, def.SignatureMove.Id, def.Trait.Id, def.Stage, def.FieldUtility);
+            var resist = new int[SpeciesInfo.ElementCount];
+            var mastery = new int[SpeciesInfo.ElementCount];
+            for (int i = 0; i < SpeciesInfo.ElementCount; i++)
+            {
+                resist[i] = def.GetResist((Element)i);
+            }
+
+            IReadOnlyList<ElementValue> entries = def.Mastery;
+            if (entries != null)
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    mastery[(int)entries[i].Element] = entries[i].Value;
+                }
+            }
+
+            info = new SpeciesInfo(def.Id, def.SignatureMove.Id, def.Trait.Id, def.Stage, def.FieldUtility, resist, mastery);
             return true;
         }
     }

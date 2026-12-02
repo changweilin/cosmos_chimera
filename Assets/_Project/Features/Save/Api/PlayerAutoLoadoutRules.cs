@@ -415,6 +415,7 @@ namespace Cosmimera.Save
                         if (!species.TryGet(sub.SpeciesId, out SpeciesInfo subInfo)) continue;
                         if (!species.TryGet(main.SpeciesId, out SpeciesInfo mainInfo)) continue;
                         if (subInfo.Stage > mainInfo.Stage) continue;
+                        if (!PartnerLoadout.MeetsElementResistRule(mainInfo, subInfo)) continue;
                         if (!relations.AreRelated(main.SpeciesId, sub.SpeciesId)) continue;
 
                         if (preferAffixed && sub.HasAffix) affixedCandidates.Add(sub);

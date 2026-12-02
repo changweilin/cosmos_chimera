@@ -345,8 +345,8 @@ namespace Cosmimera.Crafting
         /// </summary>
         /// <remarks>
         /// Pre: main != null; planetPool != null; tier and size are defined enums.
-        /// Post: Partners drawn strictly from planetPool with stage &lt;= main.Stage and distinct ids from main;
-        ///       EquipmentEffects.Count &lt;= EffectBook.MaxEquipmentEffects; identical inputs yield identical output.
+        /// Post: Partners drawn strictly from planetPool with stage &lt;= main.Stage, innate mastery &lt; 2x main innate resist,
+        ///       and distinct ids from main; EquipmentEffects.Count &lt;= EffectBook.MaxEquipmentEffects; identical inputs yield identical output.
         /// Side effects: allocates result collections.
         /// </remarks>
         public static ComputerAutoLoadout Build(
@@ -707,6 +707,35 @@ namespace Cosmimera.Crafting
             return false;
         }
 
+        internal static bool MeetsElementResistRule(CreatureDef main, CreatureDef sub)
+        {
+            // REQ: docs/design/creatures.md#隊伍規則 — sub innate mastery < 2x main innate resist for all 10 elements.
+            IReadOnlyList<ElementValue> subMastery = sub.Mastery;
+            for (int e = (int)Element.Metal; e <= (int)Element.Shadow; e++)
+            {
+                var el = (Element)e;
+                int mastery = 0;
+                if (subMastery != null)
+                {
+                    for (int i = 0; i < subMastery.Count; i++)
+                    {
+                        if (subMastery[i].Element == el)
+                        {
+                            mastery = subMastery[i].Value;
+                            break;
+                        }
+                    }
+                }
+
+                if ((long)mastery >= (long)main.GetResist(el) * 2L)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private static List<CreatureDef> SelectPartners(
             CreatureDef main,
             IReadOnlyList<CreatureDef> pool,
@@ -723,7 +752,7 @@ namespace Cosmimera.Crafting
             for (int i = 0; i < pool.Count; i++)
             {
                 CreatureDef c = pool[i];
-                if (c == null || c.Id == main.Id || c.Stage > main.Stage || !seen.Add(c.Id)) continue;
+                if (c == null || c.Id == main.Id || c.Stage > main.Stage || !MeetsElementResistRule(main, c) || !seen.Add(c.Id)) continue;
                 if (areRelated != null && areRelated(main.Id, c.Id)) related.Add(c);
                 else if (PrimaryElement(c) == mainEl) sameElement.Add(c);
                 else fallback.Add(c);

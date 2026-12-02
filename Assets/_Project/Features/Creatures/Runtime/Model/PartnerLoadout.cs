@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 
 namespace Cosmimera.Creatures
 {
@@ -87,11 +88,35 @@ namespace Cosmimera.Creatures
             return _mainOfSub.TryGetValue(subInstanceId, out mainInstanceId);
         }
 
+        /// <summary>
+        /// Checks whether every innate elemental mastery of <paramref name="sub"/> is strictly less than twice
+        /// <paramref name="main"/>'s corresponding innate resistance across all 10 elements.
+        /// REQ: docs/design/creatures.md#隊伍規則.
+        /// </summary>
+        /// <remarks>
+        /// Pre: none (reads innate species values only).
+        /// Post: true iff for all 10 elements e, sub.GetMastery(e) &lt; main.GetResist(e) * 2.
+        /// Side effects: none.
+        /// </remarks>
+        public static bool MeetsElementResistRule(in SpeciesInfo main, in SpeciesInfo sub)
+        {
+            for (int i = 0; i < SpeciesInfo.ElementCount; i++)
+            {
+                var el = (Element)i;
+                if ((long)sub.GetMastery(el) >= (long)main.GetResist(el) * 2L)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         /// <summary>Assigns <paramref name="sub"/> to <paramref name="main"/>.</summary>
         /// <remarks>
         /// Pre: main.InstanceId &gt;= 1 and sub.InstanceId &gt;= 1 (constructed values; main/sub carry their CURRENT
-        ///      species, which the relation and stage checks use); relations != null; species != null and knows both
-        ///      species once checks 1–5 pass (a missing species is data/save corruption, so it throws).
+        ///      species, which the relation, stage, and element-vs-resist checks use); relations != null; species != null
+        ///      and knows both species once checks 1–5 pass (a missing species is data/save corruption, so it throws).
         /// Post: Ok iff all of the following hold, refusals reported in exactly this order and leaving state unchanged:
         ///       1. UnknownMain — main is one of Mains.
         ///       2. SubIsAMain — sub is not any of Mains (this includes sub == main).
@@ -100,6 +125,8 @@ namespace Cosmimera.Creatures
         ///       4. MainFull — main has fewer than UnlockedSubsPerMain subs.
         ///       5. NoRelation — relations.AreRelated(main.SpeciesId, sub.SpeciesId); only consulted if 1–4 passed.
         ///       6. SubStageAboveMain — sub's stage &lt;= main's stage (species lookup); only consulted if 1–5 passed.
+        ///       7. SubElementExceedsMainResist — sub innate mastery &lt; main innate resist * 2 for all 10 elements;
+        ///          only consulted if 1–6 passed.
         ///       On Ok the sub is appended to SubsOf(main).
         /// Side effects: mutates the assignment on Ok.
         /// </remarks>
@@ -144,6 +171,12 @@ namespace Cosmimera.Creatures
             if (subInfo.Stage > mainInfo.Stage)
             {
                 return PartnerResult.SubStageAboveMain;
+            }
+
+            // REQ: docs/design/creatures.md#隊伍規則 — sub innate mastery must be strictly less than main innate resist * 2 for all 10 elements.
+            if (!MeetsElementResistRule(mainInfo, subInfo))
+            {
+                return PartnerResult.SubElementExceedsMainResist;
             }
 
             subs.Add(sub.InstanceId);
@@ -202,6 +235,59 @@ namespace Cosmimera.Creatures
                     string subSpecies = currentSpeciesOf(sub);
                     Contract.Requires(!string.IsNullOrEmpty(subSpecies), "currentSpeciesOf returned no species for sub " + sub);
                     if (!relations.AreRelated(mainSpecies, subSpecies))
+                    {
+                        invalid.Add(new PartnerPair(main, sub));
+                    }
+                }
+            }
+
+            return invalid.AsReadOnly();
+        }
+
+        /// <summary>
+        /// Lists assignments that no longer satisfy the relation, stage, or innate element-vs-resist rules
+        /// (typically after a main or sub evolves).
+        /// </summary>
+        /// <remarks>
+        /// Pre: relations != null; species != null; currentSpeciesOf != null and returns a non-empty species id known
+        ///      to <paramref name="species"/> for every assigned sub and every main that has subs.
+        /// Post: one entry per assignment where !relations.AreRelated, subInfo.Stage &gt; mainInfo.Stage, or
+        ///       !MeetsElementResistRule(mainInfo, subInfo), ordered by Mains order then assignment order; empty when valid.
+        /// Side effects: none — assignments are NOT removed; the player decides.
+        /// </remarks>
+        public IReadOnlyList<PartnerPair> FindInvalidPairs(
+            IRelationGraph relations,
+            ISpeciesLookup species,
+            Func<int, string> currentSpeciesOf)
+        {
+            Contract.Requires(relations != null, "relations is null");
+            Contract.Requires(species != null, "species is null");
+            Contract.Requires(currentSpeciesOf != null, "currentSpeciesOf is null");
+
+            var invalid = new List<PartnerPair>();
+            foreach (int main in _mains)
+            {
+                List<int> subs = _subsByMain[main];
+                if (subs.Count == 0)
+                {
+                    continue;
+                }
+
+                string mainSpecies = currentSpeciesOf(main);
+                Contract.Requires(!string.IsNullOrEmpty(mainSpecies), "currentSpeciesOf returned no species for main " + main);
+                bool mainKnown = species.TryGet(mainSpecies, out SpeciesInfo mainInfo);
+                Contract.Requires(mainKnown, "main species '" + mainSpecies + "' is not in the species data");
+
+                foreach (int sub in subs)
+                {
+                    string subSpecies = currentSpeciesOf(sub);
+                    Contract.Requires(!string.IsNullOrEmpty(subSpecies), "currentSpeciesOf returned no species for sub " + sub);
+                    bool subKnown = species.TryGet(subSpecies, out SpeciesInfo subInfo);
+                    Contract.Requires(subKnown, "sub species '" + subSpecies + "' is not in the species data");
+
+                    if (!relations.AreRelated(mainSpecies, subSpecies)
+                        || subInfo.Stage > mainInfo.Stage
+                        || !MeetsElementResistRule(mainInfo, subInfo))
                     {
                         invalid.Add(new PartnerPair(main, sub));
                     }

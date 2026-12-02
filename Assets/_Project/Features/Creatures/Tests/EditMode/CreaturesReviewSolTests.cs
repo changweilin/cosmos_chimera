@@ -289,6 +289,27 @@ namespace Cosmimera.Creatures.Tests
             }
 
             Assert.Throws<ContractException>(() => new SpeciesInfo("s", "m", "t", (CreatureStage)99));
+            var ten = new int[SpeciesInfo.ElementCount];
+            var badLen = new int[SpeciesInfo.ElementCount - 1];
+            var negMastery = new int[SpeciesInfo.ElementCount];
+            negMastery[0] = -1;
+            Assert.Throws<ContractException>(() => new SpeciesInfo("s", "m", "t", CreatureStage.Juvenile, FieldUtility.None, null, ten));
+            Assert.Throws<ContractException>(() => new SpeciesInfo("s", "m", "t", CreatureStage.Juvenile, FieldUtility.None, ten, null));
+            Assert.Throws<ContractException>(() => new SpeciesInfo("s", "m", "t", CreatureStage.Juvenile, FieldUtility.None, badLen, ten));
+            Assert.Throws<ContractException>(() => new SpeciesInfo("s", "m", "t", CreatureStage.Juvenile, FieldUtility.None, ten, badLen));
+            Assert.Throws<ContractException>(() => new SpeciesInfo("s", "m", "t", CreatureStage.Juvenile, FieldUtility.None, ten, negMastery));
+
+            var resists = new int[SpeciesInfo.ElementCount];
+            var masteries = new int[SpeciesInfo.ElementCount];
+            resists[(int)Element.Fire] = 75;
+            masteries[(int)Element.Fire] = 120;
+            var info = new SpeciesInfo("s", "m", "t", CreatureStage.Juvenile, FieldUtility.None, resists, masteries);
+            resists[(int)Element.Fire] = 1;
+            masteries[(int)Element.Fire] = 1;
+            Assert.AreEqual(75, info.GetResist(Element.Fire));
+            Assert.AreEqual(120, info.GetMastery(Element.Fire));
+            Assert.Throws<ContractException>(() => info.GetResist((Element)99));
+            Assert.Throws<ContractException>(() => info.GetMastery((Element)99));
         }
 
         // ---- C5: evolution blockers and identity (M35, M44, M45) ----
@@ -339,8 +360,10 @@ namespace Cosmimera.Creatures.Tests
             foreach (string id in new[] { "a", "b", "c" })
             {
                 CreatureDef c = New<CreatureDef>(id);
-                c.Set("line", CreatureStage.Adult, CreatureSizeClass.M, AiStyle.Hold, null, null, 0, new List<EvolutionMaterial>(), new int[10],
-                    new List<ElementValue>(), default, moveB, traitB, "{}", false);
+                var resists = new[] { 100, 100, 100, 65, 100, 100, 100, 100, 100, 100 };
+                var mastery = id == "b" ? new List<ElementValue> { new ElementValue(Element.Fire, 125) } : new List<ElementValue>();
+                c.Set("line", CreatureStage.Adult, CreatureSizeClass.M, AiStyle.Hold, null, null, 0, new List<EvolutionMaterial>(), resists,
+                    mastery, default, moveB, traitB, "{}", false);
                 creatures.Add(id, c);
                 defs.Add(c);
             }
@@ -377,6 +400,9 @@ namespace Cosmimera.Creatures.Tests
             Assert.AreEqual("b", info.SpeciesId);
             Assert.AreEqual("move_b", info.SignatureMoveId);
             Assert.AreEqual("trait_b", info.TraitId);
+            Assert.AreEqual(65, info.GetResist(Element.Fire));
+            Assert.AreEqual(125, info.GetMastery(Element.Fire));
+            Assert.AreEqual(0, info.GetMastery(Element.Water));
             Assert.IsFalse(lookup.TryGet("move_b", out _), "ids of other kinds are not species");
             Assert.IsFalse(lookup.TryGet("zz", out _));
         }

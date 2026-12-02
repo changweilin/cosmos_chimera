@@ -31,6 +31,11 @@ namespace Cosmimera.Save.Tests
                 _map[id] = new SpeciesInfo(id, "m_" + id, "t_" + id, stage, FieldUtility.None);
             }
 
+            public void Add(string id, CreatureStage stage, int[] resist, int[] mastery)
+            {
+                _map[id] = new SpeciesInfo(id, "m_" + id, "t_" + id, stage, FieldUtility.None, resist, mastery);
+            }
+
             public bool TryGet(string speciesId, out SpeciesInfo info) => _map.TryGetValue(speciesId, out info);
         }
 
@@ -187,6 +192,41 @@ namespace Cosmimera.Save.Tests
             Assert.That(FieldLoadoutRules.TryEquipPartner(save, 1, 34, rel, sp, 4, inCombat: false, carried),
                 Is.EqualTo(FieldLoadoutOpResult.NoRelation));
             Assert.That(save.ToJson(), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void TryEquipPartner_and_TryDemoteMainToPartner_refuse_sub_element_exceeding_twice_main_resist()
+        {
+            var save = new LobbySave();
+            var rel = new FakeRelations();
+            var sp = new FakeSpecies();
+            var weakFire = new[] { 100, 100, 100, 50, 100, 100, 100, 100, 100, 100 };
+            var neutral = new[] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+            var fireMax = new[] { 0, 0, 0, 100, 0, 0, 0, 0, 0, 0 }; // 100 >= 50 * 2
+            var zeroMastery = new int[10];
+
+            sp.Add("main_weak_fire", CreatureStage.Adult, weakFire, zeroMastery);
+            sp.Add("sub_fire_100", CreatureStage.Juvenile, neutral, fireMax);
+            rel.Connect("main_weak_fire", "sub_fire_100");
+
+            save.Add("main_weak_fire", VesselKind.TalismanCard, 0); // #1
+            save.Add("sub_fire_100", VesselKind.GlassBead, 0);    // #2
+            save.SetParty(new[] { 1, 2 });
+            var carried = new[] { 1, 2 };
+
+            string beforeDemote = save.ToJson();
+            Assert.That(FieldLoadoutRules.TryDemoteMainToPartner(
+                    save, mainToDemoteId: 2, targetMainId: 1, rel, sp, unlockedSubsPerMain: 4,
+                    inCombat: false, carriedIds: carried, faintedIds: new[] { 2 }),
+                Is.EqualTo(FieldLoadoutOpResult.SubElementExceedsMainResist));
+            Assert.That(save.ToJson(), Is.EqualTo(beforeDemote));
+
+            save.SetParty(new[] { 1 });
+            string beforeEquip = save.ToJson();
+            Assert.That(FieldLoadoutRules.TryEquipPartner(
+                    save, mainId: 1, subId: 2, rel, sp, unlockedSubsPerMain: 4, inCombat: false, carriedIds: carried),
+                Is.EqualTo(FieldLoadoutOpResult.SubElementExceedsMainResist));
+            Assert.That(save.ToJson(), Is.EqualTo(beforeEquip));
         }
     }
 }

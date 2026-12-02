@@ -33,6 +33,9 @@ namespace Cosmimera.Creatures
 
         /// <summary>The sub is at a later evolution stage than the main (sub stage must be &lt;= main stage, for every vessel kind).</summary>
         SubStageAboveMain = 8,
+
+        /// <summary>At least one innate elemental mastery of the sub is &gt;= 2x the main's corresponding innate resistance.</summary>
+        SubElementExceedsMainResist = 9,
     }
 
     /// <summary>One main/sub assignment, identified by instance ids.</summary>

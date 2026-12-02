@@ -263,6 +263,8 @@ namespace Cosmimera.Save
         SubStageAboveMain = 10,
         /// <summary>Species definition was not found in lookup.</summary>
         UnknownSpecies = 11,
+        /// <summary>At least one innate elemental mastery of the sub is &gt;= 2x the main's corresponding innate resistance.</summary>
+        SubElementExceedsMainResist = 12,
     }
 
     /// <summary>
@@ -560,7 +562,7 @@ namespace Cosmimera.Save
         /// <remarks>
         /// Pre: save != null; relations != null; species != null; 0 &lt;= unlockedSubsPerMain &lt;= 4.
         /// Post: Ok iff not in combat, mainId in Party, subId not in Party, both owned (and carried if carriedIds != null),
-        ///       and PartnerLoadout validates relation, stage, and slot limit. Reassigns subId from another main if needed.
+        ///       and PartnerLoadout validates relation, stage, element-vs-resist, and slot limit. Reassigns subId from another main if needed.
         /// Side effects: mutates save.Partners on Ok.
         /// </remarks>
         public static FieldLoadoutOpResult TryEquipPartner(
@@ -640,6 +642,7 @@ namespace Cosmimera.Save
             PartnerResult.MainFull => FieldLoadoutOpResult.PartnerFull,
             PartnerResult.NoRelation => FieldLoadoutOpResult.NoRelation,
             PartnerResult.SubStageAboveMain => FieldLoadoutOpResult.SubStageAboveMain,
+            PartnerResult.SubElementExceedsMainResist => FieldLoadoutOpResult.SubElementExceedsMainResist,
             _ => FieldLoadoutOpResult.PartnerFull,
         };
 

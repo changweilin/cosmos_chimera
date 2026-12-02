@@ -75,6 +75,139 @@ namespace Cosmimera.Creatures.Tests
             Assert.AreEqual(PartnerResult.NoRelation, _loadout.TryAssign(MainA, Make.Creature(30, "stranger"), _graph, _stages));
         }
 
+        private static int[] UniformArray(int value)
+        {
+            var arr = new int[SpeciesInfo.ElementCount];
+            for (int i = 0; i < arr.Length; i++) arr[i] = value;
+            return arr;
+        }
+
+        [Test]
+        public void Sub_element_must_be_strictly_less_than_twice_main_resist_for_every_vessel()
+        {
+            int[] mainResist = UniformArray(100);
+            mainResist[(int)Element.Fire] = 50; // 2x = 100
+            int[] mainMastery = UniformArray(0);
+
+            int[] subEqMastery = UniformArray(0);
+            subEqMastery[(int)Element.Fire] = 100; // == 2 * 50 -> refused
+
+            int[] subGtMastery = UniformArray(0);
+            subGtMastery[(int)Element.Fire] = 125; // > 2 * 62 -> refused
+
+            int[] mainTightResist = UniformArray(100);
+            mainTightResist[(int)Element.Fire] = 63; // 2x = 126
+            int[] subPassMastery = UniformArray(0);
+            subPassMastery[(int)Element.Fire] = 125; // 125 < 126 -> Ok
+
+            foreach (VesselKind vessel in new[] { VesselKind.TalismanCard, VesselKind.GlassBead, VesselKind.MagicCube })
+            {
+                SetUp();
+                _stages.SetStats("sun_juvenile", mainResist, mainMastery);
+                _stages.SetStats("sub_10", UniformArray(100), subEqMastery);
+                _stages.SetStats("sub_11", UniformArray(100), subGtMastery);
+                _stages.SetStats("sub_12", UniformArray(100), subPassMastery);
+
+                Assert.AreEqual(PartnerResult.SubElementExceedsMainResist,
+                    _loadout.TryAssign(MainA, Sub(10, vessel), _graph, _stages), vessel + " == 2x boundary");
+                Assert.AreEqual(PartnerResult.SubElementExceedsMainResist,
+                    _loadout.TryAssign(MainA, Sub(11, vessel), _graph, _stages), vessel + " > 2x");
+                Assert.IsEmpty(_loadout.SubsOf(1), "refusals leave state unchanged");
+                Assert.IsFalse(_loadout.TryGetMainOf(10, out _));
+
+                _stages.SetStats("sun_juvenile", mainTightResist, mainMastery);
+                Assert.AreEqual(PartnerResult.Ok,
+                    _loadout.TryAssign(MainA, Sub(12, vessel), _graph, _stages), vessel + " 125 < 126 passes");
+                CollectionAssert.AreEqual(new[] { 12 }, _loadout.SubsOf(1));
+            }
+        }
+
+        [Test]
+        public void Element_resist_check_precedence_and_overflow_safety()
+        {
+            int[] mainResist = UniformArray(100);
+            mainResist[(int)Element.Water] = 25;
+            int[] subBadMastery = UniformArray(0);
+            subBadMastery[(int)Element.Water] = 50;
+
+            _stages.SetStats("sun_juvenile", mainResist, UniformArray(0));
+            _stages.SetStats("stranger", UniformArray(100), subBadMastery);
+            _stages.Set("sub_10", CreatureStage.Adult);
+            _stages.SetStats("sub_10", UniformArray(100), subBadMastery);
+
+            Assert.AreEqual(PartnerResult.NoRelation,
+                _loadout.TryAssign(MainA, Make.Creature(30, "stranger"), _graph, _stages),
+                "NoRelation wins over SubElementExceedsMainResist");
+            Assert.AreEqual(PartnerResult.SubStageAboveMain,
+                _loadout.TryAssign(MainA, Sub(10), _graph, _stages),
+                "SubStageAboveMain wins over SubElementExceedsMainResist");
+
+            int[] zeroResist = UniformArray(0);
+            int[] negResist = UniformArray(-10);
+            int[] bigResist = UniformArray(int.MaxValue);
+            int[] zeroMastery = UniformArray(0);
+            int[] bigMastery = UniformArray(int.MaxValue);
+
+            var mainZero = new SpeciesInfo("m0", "mm", "mt", CreatureStage.Adult, FieldUtility.None, zeroResist, zeroMastery);
+            var mainNeg = new SpeciesInfo("mn", "mm", "mt", CreatureStage.Adult, FieldUtility.None, negResist, zeroMastery);
+            var mainMax = new SpeciesInfo("mx", "mm", "mt", CreatureStage.Adult, FieldUtility.None, bigResist, zeroMastery);
+            var subZero = new SpeciesInfo("s0", "sm", "st", CreatureStage.Juvenile, FieldUtility.None, zeroResist, zeroMastery);
+            var subMax = new SpeciesInfo("sx", "sm", "st", CreatureStage.Juvenile, FieldUtility.None, zeroResist, bigMastery);
+
+            Assert.IsFalse(PartnerLoadout.MeetsElementResistRule(mainZero, subZero), "0 < 0*2 is false");
+            Assert.IsFalse(PartnerLoadout.MeetsElementResistRule(mainNeg, subZero), "0 < -20 is false");
+            Assert.IsTrue(PartnerLoadout.MeetsElementResistRule(mainMax, subMax), "int.MaxValue < 2*int.MaxValue without overflow");
+        }
+
+        [Test]
+        public void FindInvalidPairs_with_species_detects_relation_stage_and_element_resist_violations()
+        {
+            _stages.Set("sun_juvenile", CreatureStage.Adult);
+            _stages.SetStats("sun_juvenile", UniformArray(100), UniformArray(0));
+            _stages.SetStats("sub_10", UniformArray(100), UniformArray(100));
+            _stages.SetStats("sub_11", UniformArray(100), UniformArray(100));
+            _stages.SetStats("sub_12", UniformArray(100), UniformArray(100));
+
+            _loadout.TryAssign(MainA, Sub(10), _graph, _stages);
+            _loadout.TryAssign(MainA, Sub(11), _graph, _stages);
+            _loadout.TryAssign(MainA, Sub(12), _graph, _stages);
+
+            // Evolve main to a form with low fire resist (40 => 2x = 80 < sub_10's 100), break relation on sub_11,
+            // and evolve sub_12 above main stage.
+            int[] weakFire = UniformArray(100);
+            weakFire[(int)Element.Fire] = 40;
+            _stages.Set("main_evolved", CreatureStage.Adolescent).SetStats("main_evolved", weakFire, UniformArray(0));
+
+            int[] fireMastery = UniformArray(0);
+            fireMastery[(int)Element.Fire] = 100;
+            _stages.SetStats("sub_10_fire", UniformArray(100), fireMastery);
+            _stages.Set("sub_12_adult", CreatureStage.Adult);
+
+            _graph.Relate("main_evolved", "sub_10_fire");
+            _graph.Relate("main_evolved", "sub_12_adult");
+
+            var species = new Dictionary<int, string>
+            {
+                [1] = "main_evolved",
+                [10] = "sub_10_fire",
+                [11] = "sub_11",
+                [12] = "sub_12_adult",
+            };
+
+            IReadOnlyList<PartnerPair> invalid = _loadout.FindInvalidPairs(_graph, _stages, Make.SpeciesOf(species));
+            Assert.AreEqual(3, invalid.Count);
+            Assert.AreEqual(10, invalid[0].SubInstanceId);
+            Assert.AreEqual(11, invalid[1].SubInstanceId);
+            Assert.AreEqual(12, invalid[2].SubInstanceId);
+            Assert.AreEqual(3, _loadout.SubsOf(1).Count, "nothing is auto-removed");
+
+            var sparseLookup = new FakeSpeciesLookup().Add("sub_10_fire", "m", "t");
+            Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(null, _stages, Make.SpeciesOf(species)));
+            Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(_graph, null, Make.SpeciesOf(species)));
+            Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(_graph, _stages, null));
+            Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(_graph, sparseLookup, Make.SpeciesOf(species)));
+        }
+
         [Test]
         public void Unknown_species_in_stage_check_is_a_contract_violation()
         {

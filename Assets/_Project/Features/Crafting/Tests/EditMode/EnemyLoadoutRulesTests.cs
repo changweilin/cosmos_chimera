@@ -143,6 +143,31 @@ namespace Cosmimera.Crafting.Tests
             Assert.Throws<ContractException>(() => EnemyLoadoutRules.Build(1UL, main, (PlanetSize)99, new[] { main }));
         }
 
+        [Test]
+        public void Build_excludes_sub_partners_whose_mastery_reaches_twice_main_resist()
+        {
+            CreatureDef main = MakeCreature("main_adult", CreatureStage.Adult, Element.Metal);
+            var weakFireResists = new[] { 100, 100, 100, 50, 100, 100, 100, 100, 100, 100 };
+            main.Set("line_main", CreatureStage.Adult, CreatureSizeClass.M, AiStyle.Charge, null, null, 0,
+                new List<EvolutionMaterial>(), weakFireResists, new List<ElementValue> { new ElementValue(Element.Metal, 125) },
+                new CreatureStats(100, 100, 100, 100, 100, 100), main.SignatureMove, main.Trait, "{}", false);
+
+            CreatureDef badSub = MakeCreature("bad_fire", CreatureStage.Juvenile, Element.Fire); // 125 >= 50 * 2
+            CreatureDef eqSub = MakeCreature("eq_fire", CreatureStage.Juvenile, Element.Fire);
+            eqSub.Set("line_eq", CreatureStage.Juvenile, CreatureSizeClass.M, AiStyle.Charge, null, null, 0,
+                new List<EvolutionMaterial>(), new[] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 },
+                new List<ElementValue> { new ElementValue(Element.Fire, 100) },
+                new CreatureStats(100, 100, 100, 100, 100, 100), eqSub.SignatureMove, eqSub.Trait, "{}", false);
+            CreatureDef okSub = MakeCreature("ok_water", CreatureStage.Juvenile, Element.Water); // water 125 < 100 * 2
+
+            var pool = new[] { main, badSub, eqSub, okSub };
+            EnemyDeploymentLoadout loadout = EnemyLoadoutRules.Build(
+                42UL, main, PlanetSize.Supergiant, pool, areRelated: (_, __) => true);
+
+            Assert.That(loadout.PartnerMoves.Count + loadout.PartnerTraits.Count, Is.EqualTo(1));
+            Assert.That(loadout.PartnerMoves[0].Id, Is.EqualTo(okSub.SignatureMove.Id));
+        }
+
         private static CraftCatalog CraftJournalCatalogForTest()
         {
             const string itemsJson = "[" +
