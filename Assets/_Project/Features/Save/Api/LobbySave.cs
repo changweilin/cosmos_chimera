@@ -90,13 +90,15 @@ namespace Cosmimera.Save
     /// Version 25 (ui.md, field-utility-side-quests.md): adds <c>tracked_quest_id</c> (pinned navigation target, or empty
     /// for automatic main-story tracking) and <c>completed_side_quests</c> (completed field-utility side quest ids);
     /// formats 1–24 load with empty defaults.
+    /// Version 26 (ui.md, lobby-meta.md): adds OS-style Creature Box directory hierarchy (<c>box_next_folder_id</c>,
+    /// <c>box_folders</c>, <c>box_assignments</c>); formats 1–25 load with empty folders (all creatures in root 0).
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 25;
+        public const int FormatVersion = 26;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -245,6 +247,11 @@ namespace Cosmimera.Save
         private readonly HashSet<string> _capturedMythics = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<RoamingMythicSaveEntry> _roamingMythics = new List<RoamingMythicSaveEntry>();
         private readonly HashSet<string> _completedSideQuests = new HashSet<string>(StringComparer.Ordinal);
+        private readonly CreatureBoxDirectory _creatureBox = new CreatureBoxDirectory();
+
+        /// <summary>OS-style folder directory organizing owned creatures (v26+).</summary>
+        /// <remarks>Pre: main thread. Post: same instance for this save's lifetime. Side effects: mutating it changes this save.</remarks>
+        public CreatureBoxDirectory CreatureBox => _creatureBox;
 
         /// <summary>True when signature recipe <paramref name="recipeId"/> has been cooked in some run.</summary>
         /// <remarks>REQ: docs/design/cuisine.md#6. Pre: recipeId non-empty. Post: discovery state. Side effects: none.</remarks>
@@ -1167,6 +1174,7 @@ namespace Cosmimera.Save
             {
                 c._completedSideQuests.Add(sq);
             }
+            c._creatureBox.Restore(_creatureBox.NextFolderId, _creatureBox.Folders, _creatureBox.AssignmentsSnapshot());
             Array.Copy(_presets, c._presets, MaxPresets); // LoadoutPreset is immutable
 
             return c;
@@ -1477,6 +1485,30 @@ namespace Cosmimera.Save
             for (int i = 0; i < completedSideQuests.Count; i++)
             {
                 dto.completed_side_quests[i] = completedSideQuests[i];
+            }
+
+            dto.box_next_folder_id = _creatureBox.NextFolderId;
+            IReadOnlyList<BoxFolder> boxFolders = _creatureBox.Folders;
+            dto.box_folders = new BoxFolderDto[boxFolders.Count];
+            for (int i = 0; i < boxFolders.Count; i++)
+            {
+                dto.box_folders[i] = new BoxFolderDto
+                {
+                    id = boxFolders[i].Id,
+                    parent_id = boxFolders[i].ParentId,
+                    name = boxFolders[i].Name,
+                };
+            }
+
+            IReadOnlyList<KeyValuePair<int, int>> boxAssignments = _creatureBox.AssignmentsSnapshot();
+            dto.box_assignments = new BoxAssignmentDto[boxAssignments.Count];
+            for (int i = 0; i < boxAssignments.Count; i++)
+            {
+                dto.box_assignments[i] = new BoxAssignmentDto
+                {
+                    instance_id = boxAssignments[i].Key,
+                    folder_id = boxAssignments[i].Value,
+                };
             }
             var presetDtos = new List<PresetDto>();
             for (int slot = 0; slot < MaxPresets; slot++)
@@ -1986,6 +2018,64 @@ namespace Cosmimera.Save
                 }
             }
 
+            if (dto.version >= 26)
+            {
+                BoxFolderDto[] folderDtos = dto.box_folders ?? Array.Empty<BoxFolderDto>();
+                Check(folderDtos.Length <= BoxFolder.MaxFolders, "too many creature box folders");
+                int nextFolderId = dto.box_next_folder_id == 0 ? 1 : dto.box_next_folder_id;
+                Check(nextFolderId >= 1, "invalid box_next_folder_id");
+
+                var folderList = new List<BoxFolder>(folderDtos.Length);
+                var folderMap = new Dictionary<int, BoxFolder>(folderDtos.Length);
+                int maxFolderId = 0;
+                foreach (BoxFolderDto fd in folderDtos)
+                {
+                    Check(fd != null && fd.id >= 1 && fd.parent_id >= 0 && fd.parent_id != fd.id &&
+                        BoxFolder.IsValidName(fd.name), "invalid creature box folder entry");
+                    Check(!folderMap.ContainsKey(fd.id), "duplicate creature box folder id");
+                    var folder = new BoxFolder(fd.id, fd.parent_id, fd.name);
+                    folderMap.Add(folder.Id, folder);
+                    folderList.Add(folder);
+                    if (folder.Id > maxFolderId) maxFolderId = folder.Id;
+                }
+
+                Check(nextFolderId > maxFolderId, "box_next_folder_id must exceed all folder ids");
+
+                var siblingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < folderList.Count; i++)
+                {
+                    BoxFolder f = folderList[i];
+                    Check(f.ParentId == BoxFolder.RootId || folderMap.ContainsKey(f.ParentId),
+                        "creature box folder parent does not exist");
+                    Check(siblingNames.Add(f.ParentId + ":" + f.Name), "duplicate sibling creature box folder name");
+
+                    int depth = 0;
+                    int cursor = f.Id;
+                    var visited = new HashSet<int>();
+                    while (cursor != BoxFolder.RootId)
+                    {
+                        Check(visited.Add(cursor), "creature box folder cycle detected");
+                        depth++;
+                        Check(depth <= BoxFolder.MaxDepth, "creature box folder depth exceeds limit");
+                        cursor = folderMap[cursor].ParentId;
+                    }
+                }
+
+                BoxAssignmentDto[] assignDtos = dto.box_assignments ?? Array.Empty<BoxAssignmentDto>();
+                var assignList = new List<KeyValuePair<int, int>>(assignDtos.Length);
+                var seenCreatures = new HashSet<int>();
+                foreach (BoxAssignmentDto ad in assignDtos)
+                {
+                    Check(ad != null && ids.Contains(ad.instance_id) && seenCreatures.Add(ad.instance_id),
+                        "invalid or duplicate creature box assignment");
+                    Check(ad.folder_id == BoxFolder.RootId || folderMap.ContainsKey(ad.folder_id),
+                        "creature box assignment references missing folder");
+                    assignList.Add(new KeyValuePair<int, int>(ad.instance_id, ad.folder_id));
+                }
+
+                save._creatureBox.Restore(nextFolderId, folderList, assignList);
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -2221,6 +2311,22 @@ namespace Cosmimera.Save
             public RoamingMythicDto[] roaming_mythics;
             public string tracked_quest_id;
             public string[] completed_side_quests;
+            public int box_next_folder_id;
+            public BoxFolderDto[] box_folders;
+            public BoxAssignmentDto[] box_assignments;
+        }
+
+        [Serializable] private sealed class BoxFolderDto
+        {
+            public int id;
+            public int parent_id;
+            public string name;
+        }
+
+        [Serializable] private sealed class BoxAssignmentDto
+        {
+            public int instance_id;
+            public int folder_id;
         }
 
         [Serializable] private sealed class RoamingMythicDto

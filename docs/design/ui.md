@@ -24,7 +24,8 @@
 
 ## 3. 實作與技術邊界
 
-- **UI 框架**：全數以 Unity UI Toolkit 實作於 `Assets/_Project/Bootstrap/Resources/UI/`（`CosmimeraTheme.uss`、`GameHud.*`、`AdventureHandbook.*`）與 `Assets/_Project/Bootstrap/Demo/UI/`。
+- **UI 框架**：全數以 Unity UI Toolkit 實作於 `Assets/_Project/Bootstrap/Resources/UI/`（`CosmimeraTheme.uss`、`GameHud.*`、`AdventureHandbook.*`、`CreatureBox.*`）與 `Assets/_Project/Bootstrap/Demo/UI/`。
+- **宙獸盒子（安全區域限定）**：仿照作業系統目錄樹之獨立視窗（`CreatureBoxView`），支援多層資料夾建立／重命名／刪除（安全移回上層）／批次搬移、快速存取智慧目錄（全部／現行主力／已指派副手／帶詞綴／未分類）、**圖示／清單**雙檢視、9 項排序、屬性／階段／器皿／身分／詞綴篩選與多關鍵字即時搜尋，並可自由手動或一鍵隨機配裝／組隊／套用預設組。僅可在有人居住之聚落安全區域（非戰鬥、非訓練家對戰、非室內地城、非新手任務鎖定期間）透過 HUD 按鈕、快捷鍵 `P` 或手冊「夥伴」分頁開啟。
 - **熱路徑零配置**：`RunSession.Hud.cs`（`LateUpdate`）與 `GameHudView.cs` 透過狀態欄位進行 dirty check，並以預先配置 buffer 與 `VisualElement` pool 更新按鍵列、教學鍵帽與隊伍卡片；禁止每幀 `Clear()` 重建或產生 LINQ / 字串配置。
 - **USS 相容規範**：嚴格禁用 UI Toolkit 不支援的屬性（`gap`、`box-shadow`、`backdrop-filter`、`linear-gradient`）；動畫 `transition-duration` 定義於基底 class。
 - **既有面板相容**：`GameOverlay`（選角／星隙結晶／聚落 NPC 服務／御三家確認／結算）沿用 `CosmimeraTheme.uss` 基礎類別維持深色可讀性；`AdventurePanel` 維持原有 C# 建構 API 與元件名稱不變（僅新增 `System` 分頁）。移除舊 IMGUI 獨立大廳畫面。

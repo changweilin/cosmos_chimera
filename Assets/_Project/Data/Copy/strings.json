@@ -4333,5 +4333,290 @@
     "zh-TW": "支線導航",
     "en": "Side Quest",
     "ja": "サブナビ"
+  },
+  "ui.box.title": {
+    "zh-TW": "宙獸盒子",
+    "en": "Creature Box",
+    "ja": "コスミメラボックス"
+  },
+  "ui.box.open_hud": {
+    "zh-TW": "宙獸盒子 [{key}]",
+    "en": "Box [{key}]",
+    "ja": "ボックス [{key}]"
+  },
+  "ui.box.locked_hud": {
+    "zh-TW": "[安全區] 宙獸盒子",
+    "en": "[Safe Zone] Box",
+    "ja": "[セーフゾーン] ボックス"
+  },
+  "ui.box.open_btn": {
+    "zh-TW": "開啟宙獸盒子",
+    "en": "Open Creature Box",
+    "ja": "ボックスを開く"
+  },
+  "ui.box.safe_zone_badge": {
+    "zh-TW": "安全區域",
+    "en": "Safe Zone",
+    "ja": "セーフゾーン"
+  },
+  "ui.box.safe_zone_only": {
+    "zh-TW": "僅可在聚落安全區域內啟用宙獸盒子",
+    "en": "Creature Box can only be opened inside a settlement safe zone",
+    "ja": "ボックスは集落のセーフゾーン内でのみ使用できます"
+  },
+  "ui.box.refusal.OutsideSafeZone": {
+    "zh-TW": "需進入聚落安全區域才可啟用宙獸盒子",
+    "en": "Enter a settlement safe zone to open the Creature Box",
+    "ja": "集落のセーフゾーンに入るとボックスを開けます"
+  },
+  "ui.box.refusal.InCombat": {
+    "zh-TW": "戰鬥中無法開啟宙獸盒子",
+    "en": "Cannot open Creature Box during combat",
+    "ja": "戦闘中はボックスを開けません"
+  },
+  "ui.box.refusal.InTrainerBattle": {
+    "zh-TW": "訓練家對戰中無法開啟宙獸盒子",
+    "en": "Cannot open Creature Box during a trainer battle",
+    "ja": "トレーナー戦中はボックスを開けません"
+  },
+  "ui.box.refusal.InDungeon": {
+    "zh-TW": "室內地城內無法開啟宙獸盒子",
+    "en": "Cannot open Creature Box inside a dungeon",
+    "ja": "ダンジョン内ではボックスを開けません"
+  },
+  "ui.box.refusal.BeginnerQuestLocked": {
+    "zh-TW": "完成新手任務後解鎖宙獸盒子",
+    "en": "Complete the beginner quest to unlock the Creature Box",
+    "ja": "初心者クエスト完了後にボックスが解放されます"
+  },
+  "ui.box.view.icons": {
+    "zh-TW": "圖示",
+    "en": "Icons",
+    "ja": "アイコン"
+  },
+  "ui.box.view.list": {
+    "zh-TW": "清單",
+    "en": "List",
+    "ja": "リスト"
+  },
+  "ui.box.folder.quick_access": {
+    "zh-TW": "快速存取",
+    "en": "Quick Access",
+    "ja": "クイックアクセス"
+  },
+  "ui.box.folder.my_dirs": {
+    "zh-TW": "我的目錄",
+    "en": "Directories",
+    "ja": "ディレクトリ"
+  },
+  "ui.box.folder.root": {
+    "zh-TW": "根目錄 /",
+    "en": "Root /",
+    "ja": "ルート /"
+  },
+  "ui.box.folder.all": {
+    "zh-TW": "全部宙獸",
+    "en": "All Creatures",
+    "ja": "すべて"
+  },
+  "ui.box.folder.party": {
+    "zh-TW": "現行主力",
+    "en": "Active Party",
+    "ja": "主力パーティ"
+  },
+  "ui.box.folder.partners": {
+    "zh-TW": "已指派副手",
+    "en": "Assigned Subs",
+    "ja": "設定中サブ"
+  },
+  "ui.box.folder.affixed": {
+    "zh-TW": "帶詞綴個體",
+    "en": "Affixed",
+    "ja": "特性付き個体"
+  },
+  "ui.box.folder.uncategorized": {
+    "zh-TW": "未分類",
+    "en": "Uncategorized",
+    "ja": "未分類"
+  },
+  "ui.box.folder.new": {
+    "zh-TW": "+ 新增資料夾",
+    "en": "+ New Folder",
+    "ja": "+ 新規フォルダ"
+  },
+  "ui.box.folder.rename": {
+    "zh-TW": "重命名",
+    "en": "Rename",
+    "ja": "名前変更"
+  },
+  "ui.box.folder.delete": {
+    "zh-TW": "刪除資料夾",
+    "en": "Delete Folder",
+    "ja": "フォルダ削除"
+  },
+  "ui.box.folder.up": {
+    "zh-TW": "上一層",
+    "en": "Up",
+    "ja": "上へ"
+  },
+  "ui.box.folder.move_here": {
+    "zh-TW": "搬移至此目錄",
+    "en": "Move Here",
+    "ja": "ここへ移動"
+  },
+  "ui.box.sort.AcquisitionOrder": {
+    "zh-TW": "入手順序",
+    "en": "Acquired",
+    "ja": "入手順"
+  },
+  "ui.box.sort.Name": {
+    "zh-TW": "名稱",
+    "en": "Name",
+    "ja": "名前"
+  },
+  "ui.box.sort.Level": {
+    "zh-TW": "等級",
+    "en": "Level",
+    "ja": "レベル"
+  },
+  "ui.box.sort.Stage": {
+    "zh-TW": "進化階段",
+    "en": "Stage",
+    "ja": "進化段階"
+  },
+  "ui.box.sort.StatTotal": {
+    "zh-TW": "能力總和",
+    "en": "Stat Total",
+    "ja": "合計種族値"
+  },
+  "ui.box.sort.PrimaryElement": {
+    "zh-TW": "主屬性",
+    "en": "Element",
+    "ja": "主属性"
+  },
+  "ui.box.sort.Vessel": {
+    "zh-TW": "收服器皿",
+    "en": "Vessel",
+    "ja": "捕獲器"
+  },
+  "ui.box.sort.PartyStatus": {
+    "zh-TW": "隊伍狀態",
+    "en": "Role",
+    "ja": "編成状態"
+  },
+  "ui.box.sort.AffixTier": {
+    "zh-TW": "詞綴階級",
+    "en": "Affix Tier",
+    "ja": "特性ランク"
+  },
+  "ui.box.sort.asc": {
+    "zh-TW": "▲ 升冪",
+    "en": "▲ Asc",
+    "ja": "▲ 昇順"
+  },
+  "ui.box.sort.desc": {
+    "zh-TW": "▼ 降冪",
+    "en": "▼ Desc",
+    "ja": "▼ 降順"
+  },
+  "ui.box.filter.scope_direct": {
+    "zh-TW": "僅此目錄",
+    "en": "This Folder",
+    "ja": "このフォルダ"
+  },
+  "ui.box.filter.scope_subtree": {
+    "zh-TW": "含子目錄",
+    "en": "With Subfolders",
+    "ja": "サブ含む"
+  },
+  "ui.box.filter.scope_global": {
+    "zh-TW": "搜尋全盒",
+    "en": "Global Search",
+    "ja": "全ボックス検索"
+  },
+  "ui.box.filter.reset": {
+    "zh-TW": "清除篩選",
+    "en": "Reset",
+    "ja": "リセット"
+  },
+  "ui.box.filter.role_All": {
+    "zh-TW": "身分：全部",
+    "en": "Role: All",
+    "ja": "役割：すべて"
+  },
+  "ui.box.filter.role_InParty": {
+    "zh-TW": "身分：主力",
+    "en": "Role: Party",
+    "ja": "役割：主力"
+  },
+  "ui.box.filter.role_AssignedSub": {
+    "zh-TW": "身分：副手",
+    "en": "Role: Sub",
+    "ja": "役割：サブ"
+  },
+  "ui.box.filter.role_BoxedOnly": {
+    "zh-TW": "身分：待機",
+    "en": "Role: Boxed",
+    "ja": "役割：待機"
+  },
+  "ui.box.filter.affix_All": {
+    "zh-TW": "詞綴：全部",
+    "en": "Affix: All",
+    "ja": "特性：すべて"
+  },
+  "ui.box.filter.affix_WithAffix": {
+    "zh-TW": "詞綴：有",
+    "en": "Affix: Yes",
+    "ja": "特性：あり"
+  },
+  "ui.box.filter.affix_WithoutAffix": {
+    "zh-TW": "詞綴：無",
+    "en": "Affix: No",
+    "ja": "特性：なし"
+  },
+  "ui.box.random.full": {
+    "zh-TW": "全套隨機",
+    "en": "Random All",
+    "ja": "おまかせ全編成"
+  },
+  "ui.box.random.prefer_affix": {
+    "zh-TW": "詞綴優先隨機",
+    "en": "Affix Priority",
+    "ja": "特性優先"
+  },
+  "ui.box.random.party_only": {
+    "zh-TW": "隨機組隊",
+    "en": "Random Team",
+    "ja": "ランダム編成"
+  },
+  "ui.box.random.folder_party": {
+    "zh-TW": "依此篩選隨機組隊",
+    "en": "Random From View",
+    "ja": "表示中から編成"
+  },
+  "ui.box.random.gear_only": {
+    "zh-TW": "隨機配裝",
+    "en": "Random Gear",
+    "ja": "ランダム装備"
+  },
+  "ui.box.inspector.tab_creature": {
+    "zh-TW": "個體與組隊",
+    "en": "Creature & Team",
+    "ja": "個体・編成"
+  },
+  "ui.box.inspector.tab_gear": {
+    "zh-TW": "手動配裝",
+    "en": "Equipment",
+    "ja": "装備編成"
+  },
+  "ui.box.inspector.tab_presets": {
+    "zh-TW": "預設組合",
+    "en": "Presets",
+    "ja": "プリセット"
+  },
+  "ui.box.footer": {
+    "zh-TW": "安全區域限定 · 點擊目錄切換路徑 · 勾選多隻可批次搬移或快速組隊 · Esc / P 關閉",
+    "en": "Safe Zone Only · Browse folders, sort/filter/search, and configure party/gear manually or randomly · Esc / P to close",
+    "ja": "セーフゾーン限定 · フォルダ整理・検索・手動/ランダム編成対応 · Esc / P で閉じる"
   }
 }

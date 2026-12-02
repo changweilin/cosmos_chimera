@@ -302,6 +302,15 @@
     border-color: rgb(232, 206, 148);
 }
 
+.hud-box-btn {
+    margin-right: 6px;
+}
+
+.hud-box-btn-disabled {
+    opacity: 0.55;
+    border-color: rgba(140, 134, 118, 0.42);
+}
+
 .hud-team-list {
     width: 100%;
     align-items: flex-end;

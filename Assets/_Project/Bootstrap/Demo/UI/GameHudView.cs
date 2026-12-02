@@ -62,6 +62,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly Label _tutorialStepBadge;
         private readonly Label _tutorialTitle;
         private readonly VisualElement _tutorialKeys;
+        private readonly Button _boxBtn;
         private readonly Button _journalBtn;
         private readonly VisualElement _teamList;
         private readonly Label _toastLabel;
@@ -123,7 +124,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private string _dialogueSpeakerText;
         private string _dialogueBodyText;
 
-        internal GameHudView(Action onOpenJournal, Transform parent = null)
+        internal GameHudView(Action onOpenJournal, Transform parent = null, Action onOpenCreatureBox = null)
         {
             _doc = UitkRuntimeHost.CreateDocument("GameHudUI", "UI/GameHud", 50, parent);
             VisualElement root = _doc.rootVisualElement;
@@ -148,6 +149,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _tutorialStepBadge = root.Q<Label>("tutorialStepBadge");
             _tutorialTitle = root.Q<Label>("tutorialTitle");
             _tutorialKeys = root.Q<VisualElement>("tutorialKeys");
+            _boxBtn = root.Q<Button>("boxBtn");
             _journalBtn = root.Q<Button>("journalBtn");
             _teamList = root.Q<VisualElement>("teamList");
             _toastLabel = root.Q<Label>("toastLabel");
@@ -163,6 +165,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _keyPromptsRow = root.Q<VisualElement>("keyPromptsRow");
             _controlsText = root.Q<Label>("controlsText");
 
+            if (_boxBtn != null)
+            {
+                _boxBtn.clicked += () => onOpenCreatureBox?.Invoke();
+            }
             _journalBtn.clicked += () => onOpenJournal?.Invoke();
         }
 
@@ -283,6 +289,21 @@ namespace Cosmimera.Bootstrap.Demo.UI
             if (!string.Equals(_journalBtn.text, value, StringComparison.Ordinal))
             {
                 _journalBtn.text = value;
+            }
+        }
+
+        internal void SetCreatureBoxStatus(bool visible, bool enabled, string text)
+        {
+            if (_boxBtn == null) return;
+            SetShown(_boxBtn, visible);
+            if (!visible) return;
+            _boxBtn.SetEnabled(enabled);
+            if (enabled) _boxBtn.RemoveFromClassList("hud-box-btn-disabled");
+            else _boxBtn.AddToClassList("hud-box-btn-disabled");
+            string value = text ?? string.Empty;
+            if (!string.Equals(_boxBtn.text, value, StringComparison.Ordinal))
+            {
+                _boxBtn.text = value;
             }
         }
 

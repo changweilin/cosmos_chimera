@@ -171,6 +171,7 @@ namespace Cosmimera.Bootstrap.Demo
             _globalInput = _actions.FindActionMap("DemoGlobal", true).Clone();
             _journalAction = _globalInput.FindAction("Journal", true);
             _codexAction = _globalInput.FindAction("Codex", true);
+            _boxAction = _globalInput.FindAction("CreatureBox", throwIfNotFound: false);
             _commandModifierAction = _actions.FindAction("Player/CommandModifier", true);
             _inputHints = new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput);
             if (isActiveAndEnabled) _globalInput.Enable();
@@ -222,6 +223,11 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     CloseServiceOverlay();
                 }
+                return true;
+            }
+
+            if (ReadCreatureBoxInput())
+            {
                 return true;
             }
 
@@ -287,6 +293,17 @@ namespace Cosmimera.Bootstrap.Demo
                 case AdventurePanel.Page.Partners:
                     if (_setup.Services != null)
                     {
+                        bool inSafeZone = IsPlayerInSafeZone();
+                        ui.Heading(_copy.Ui("ui.box.title"));
+                        ui.Label(inSafeZone
+                            ? _copy.Ui("ui.box.safe_zone_badge") + " · " + CurrentSafeZoneSettlementName()
+                            : _copy.Ui("ui.box.safe_zone_only"));
+                        if (ui.Button(_copy.Ui("ui.box.open_btn"), inSafeZone))
+                        {
+                            TryOpenCreatureBox();
+                            return;
+                        }
+
                         bool allowEdit = (_team == null || !_team.InCombat) && !_setup.IsBeginnerQuest;
                         _setup.Services.DrawPartnersTab(ui, allowEdit, RefreshLiveLoadoutFromSave);
                     }
@@ -370,6 +387,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _copy = _setup.Services.CycleLanguage();
                     _hudControlsGamepad = -1;
                     _hudJournalGamepad = -1;
+                    _hudBoxState = -1;
                     _hudKeyPromptMode = int.MinValue;
                     _hudTutorialGamepad = -1;
                     _cachedReadyDetail1 = _cachedReadyDetail2 = _cachedReadyDetail3 = _cachedReadyDetail4 = null;

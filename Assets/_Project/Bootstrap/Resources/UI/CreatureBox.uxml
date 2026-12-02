@@ -1,0 +1,59 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="CosmimeraTheme.uss" />
+    <ui:Style src="CreatureBox.uss" />
+    <ui:VisualElement name="backdrop" class="screen-backdrop">
+        <ui:VisualElement name="shell" class="panel-shell box-shell">
+            <ui:VisualElement name="header" class="box-header">
+                <ui:VisualElement class="box-header-left">
+                    <ui:Label name="titleLabel" text="宙獸盒子" class="title-xl box-title" />
+                    <ui:Label name="safeZoneBadge" text="安全區域" class="badge badge-ok box-safe-badge" />
+                    <ui:Label name="countBadge" text="" class="badge badge-info" />
+                </ui:VisualElement>
+                <ui:VisualElement class="box-header-right">
+                    <ui:Button name="viewIconsBtn" text="圖示" class="btn box-view-btn" />
+                    <ui:Button name="viewListBtn" text="清單" class="btn box-view-btn" />
+                    <ui:Button name="closeBtn" text="關閉 [Esc]" class="btn btn-danger box-close-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="randomBar" class="box-random-bar">
+                <ui:Button name="randFullBtn" text="全套隨機" class="btn btn-accent box-rand-btn" />
+                <ui:Button name="randAffixBtn" text="詞綴優先隨機" class="btn btn-accent box-rand-btn" />
+                <ui:Button name="randPartyBtn" text="隨機組隊" class="btn btn-primary box-rand-btn" />
+                <ui:Button name="randScopedBtn" text="依此篩選隨機組隊" class="btn btn-primary box-rand-btn" />
+                <ui:Button name="randGearBtn" text="隨機配裝" class="btn btn-primary box-rand-btn" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="toolbar" class="box-toolbar">
+                <ui:VisualElement class="box-toolbar-row">
+                    <ui:Button name="upFolderBtn" text="上一層" class="btn box-tool-btn" />
+                    <ui:VisualElement name="breadcrumbs" class="box-breadcrumbs" />
+                    <ui:TextField name="folderNameField" class="text-input box-folder-input" />
+                    <ui:Button name="newFolderBtn" text="+ 新增資料夾" class="btn btn-primary box-tool-btn" />
+                    <ui:Button name="renameFolderBtn" text="重命名" class="btn box-tool-btn" />
+                    <ui:Button name="deleteFolderBtn" text="刪除資料夾" class="btn btn-danger box-tool-btn" />
+                    <ui:TextField name="searchField" class="text-input box-search-input" />
+                    <ui:Button name="clearSearchBtn" text="×" class="btn box-mini-btn" />
+                </ui:VisualElement>
+                <ui:VisualElement name="filterBar" class="box-toolbar-row box-filter-row" />
+            </ui:VisualElement>
+
+            <ui:Label name="messageBanner" text="" class="box-message hidden" />
+
+            <ui:VisualElement name="workspace" class="box-workspace">
+                <ui:ScrollView name="sidebarScroll" class="box-sidebar" />
+
+                <ui:VisualElement name="contentPane" class="box-content-pane">
+                    <ui:VisualElement name="batchBar" class="box-batch-bar hidden" />
+                    <ui:ScrollView name="contentScroll" class="box-content-scroll" />
+                </ui:VisualElement>
+
+                <ui:ScrollView name="inspectorScroll" class="box-inspector" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="footer" class="box-footer">
+                <ui:Label name="footerLabel" text="" class="box-footer-text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

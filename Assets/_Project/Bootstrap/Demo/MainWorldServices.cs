@@ -60,6 +60,23 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: non-empty string. Side effects: none.</remarks>
         public string Language => _game.LiveLanguage;
 
+        /// <summary>2D portrait catalog for creature and character thumbnails.</summary>
+        /// <remarks>Pre: none. Post: may be null in minimal test scenes. Side effects: none.</remarks>
+        public ConceptPortraitTable Portraits => _game.LivePortraits;
+
+        /// <summary>Current number of unlocked sub-partner slots per party main.</summary>
+        /// <remarks>Pre: save loaded. Post: 0..PartnerLoadout.MaxSubsPerMain. Side effects: none.</remarks>
+        public int UnlockedPartnerSlots() => _game.UnlockedPartnerSlotsForServices();
+
+        /// <summary>Attempts to evolve <paramref name="creature"/> via <see cref="LobbyTransactions.Evolve"/>.</summary>
+        /// <remarks>
+        /// Pre: creature is owned in Save.
+        /// Post: returns true and updates Save on commit; returns false with localized refusal/error message otherwise.
+        /// Side effects: atomic save file I/O on true.
+        /// </remarks>
+        public bool TryEvolve(OwnedCreature creature, out string message) =>
+            _game.TryEvolveFromServices(creature, out message);
+
         /// <summary>Available selectable non-cradle planet types.</summary>
         /// <remarks>Pre: none. Post: non-null list. Side effects: allocates returned list.</remarks>
         public List<PlanetTypeDef> SelectablePlanetTypes() => _game.BuildSelectablePlanetTypes();

@@ -56,6 +56,7 @@
 
             <ui:VisualElement name="rightCol" picking-mode="Ignore" class="hud-col-right">
                 <ui:VisualElement picking-mode="Ignore" class="hud-actions-row">
+                    <ui:Button name="boxBtn" text="宙獸盒子 [P]" class="hud-journal-btn hud-box-btn" />
                     <ui:Button name="journalBtn" text="冒險手冊 [I]" class="hud-journal-btn" />
                 </ui:VisualElement>
                 <ui:VisualElement name="teamList" picking-mode="Ignore" class="hud-team-list" />

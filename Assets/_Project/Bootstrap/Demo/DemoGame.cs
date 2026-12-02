@@ -105,7 +105,45 @@ namespace Cosmimera.Bootstrap.Demo
         internal CraftCatalog LiveCraftCatalog => CraftCatalog;
         internal DemoCopy LiveCopy => _copy;
         internal string LiveLanguage => _language;
+        internal ConceptPortraitTable LivePortraits => _portraits;
+        internal string SavePathForServices => _savePath;
         internal MainWorldServices Services => _services ??= new MainWorldServices(this);
+
+        internal int UnlockedPartnerSlotsForServices() => UnlockedPartnerSlots();
+
+        internal bool TryEvolveFromServices(OwnedCreature o, out string message)
+        {
+            message = string.Empty;
+            if (!HasEvolveButton(o))
+            {
+                message = _copy.Ui("ui.lobby.save_failed");
+                return false;
+            }
+
+            _database.TryGet(o.SpeciesId, out CreatureDef def);
+            EvolutionRequirement req = EvolutionRequirement.FromDef(def);
+            _database.TryGet(req.NextSpeciesId, out CreatureDef nextDef);
+            CommitStatus status = LobbyTransactions.Evolve(_save, o.InstanceId, req, _progression, _savePath,
+                out LobbySave next, out EvolutionResult r, out System.Exception error, nextDef);
+            if (status == CommitStatus.Committed)
+            {
+                _save = next;
+                SyncRunPartyIdsFromSave();
+                message = _copy.Ui("ui.lobby.evolve_success").Replace("{from}", _copy.Name(o.SpeciesId))
+                    .Replace("{to}", _copy.Name(r.Creature.SpeciesId));
+                return true;
+            }
+
+            if (status == CommitStatus.Refused)
+            {
+                message = DescribeRefusal(req, r.Check);
+                return false;
+            }
+
+            Debug.LogException(error);
+            message = _copy.Ui("ui.lobby.save_failed");
+            return false;
+        }
 
         private void Awake()
         {

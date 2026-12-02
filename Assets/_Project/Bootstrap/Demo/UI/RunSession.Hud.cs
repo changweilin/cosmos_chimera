@@ -55,6 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly List<HudMemberKey> _hudTeamKeys = new List<HudMemberKey>(6);
         private int _hudJournalGamepad = -1;
+        private int _hudBoxState = -1;
 
         private int _hudWeatherPinnedSec = int.MinValue;
         private DayPhase _hudWeatherPhase;
@@ -101,10 +102,10 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_hud == null)
             {
-                _hud = new GameHudView(() => OpenJournal(), transform);
+                _hud = new GameHudView(() => OpenJournal(), transform, () => TryOpenCreatureBox());
             }
 
-            if (_rig == null || _ended || _journal != null || _serviceOverlayOpen)
+            if (_rig == null || _ended || _journal != null || _creatureBox != null || _serviceOverlayOpen)
             {
                 _hud.SetVisible(false);
                 return;
@@ -645,13 +646,29 @@ namespace Cosmimera.Bootstrap.Demo
             bool hasCustomInteract = _interactTarget < 0 &&
                 (HasBeginnerVillagePrompt() || HasLobbyGatekeeperPrompt() || _nearestMainWorldNpcIndex >= 0 || _nearestStarRiftIndex >= 0);
             bool hasInteractable = _interactTarget < 0 && (_interactable >= 0 || hasCustomInteract);
+            bool inSafeZone = IsPlayerInSafeZone();
+
+            int boxState = (_setup.Services != null && !_setup.IsBeginnerQuest ? 1 : 0)
+                | (inSafeZone ? 2 : 0)
+                | (usesGamepad << 2);
+            if (_hudBoxState != boxState)
+            {
+                _hudBoxState = boxState;
+                bool showBox = (boxState & 1) != 0;
+                string keyText = _boxAction != null ? BindingLabel(_boxAction) : "P";
+                string boxLabel = inSafeZone
+                    ? _copy.Ui("ui.box.open_hud").Replace("{key}", keyText)
+                    : _copy.Ui("ui.box.locked_hud");
+                _hud.SetCreatureBoxStatus(showBox, inSafeZone, boxLabel);
+            }
 
             int keyMode = usesGamepad
                 | (inCombat ? 2 : 0)
                 | (directControl ? 4 : 0)
                 | (interactMenuOpen ? 8 : 0)
                 | (hasCapture ? 16 : 0)
-                | (hasInteractable ? 32 : 0);
+                | (hasInteractable ? 32 : 0)
+                | (inSafeZone ? 64 : 0);
 
             if (_hudKeyPromptMode != keyMode)
             {
@@ -699,6 +716,10 @@ namespace Cosmimera.Bootstrap.Demo
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定目標"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_codexAction), _copy.Ui("ui.journal.tab.Codex")));
+                    if (inSafeZone && _boxAction != null)
+                    {
+                        _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_boxAction), _copy.Ui("ui.box.title")));
+                    }
                 }
 
                 _hud.SetKeyPrompts(_hudKeyPromptBuffer);

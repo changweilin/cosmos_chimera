@@ -539,6 +539,7 @@ namespace Cosmimera.Bootstrap.Demo
         private RunPlan _plan;
         private System.Func<float3, string> _habitatAt;
         private RunLayout _layout;
+        private LayoutClearance _clearance;
         private bool _hasOcean;
         private float _playerWaterDepthM;
         private float _playerAltitudeM;
@@ -895,6 +896,7 @@ namespace Cosmimera.Bootstrap.Demo
             // 1.5 m keeps tree crowns and rocks off the road edge and out of doorways (scatter only; creature collision
             // passes its own body radius to IsInsideBuilding).
             var clearance = new LayoutClearance(config, _layout, 1.5f);
+            _clearance = clearance;
             // REQ: creature-ecology.md — niche, habit, wander means and out-of-settlement relocation per spawn.
             _habitatAt = TemplatePlanner.HabitatAt(templates, setup.PlanetType.Id);
             _plan = RunEcology.Apply(_plan, wildPool, config.Radius, _habitatAt, isLand, clearance.IsInsideSettlement);
@@ -2760,6 +2762,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _ended = true;
+            CloseCreatureBox();
             _outcome.PartyExp.AddRange(_partyExp);
             _outcome.PlayerExp = _playerExp;
             _outcome.Victory = victory;
@@ -2942,6 +2945,7 @@ namespace Cosmimera.Bootstrap.Demo
             CloseServiceOverlay();
             _serviceOverlay?.Dispose();
             _serviceOverlay = null;
+            CloseCreatureBox();
             CloseJournal();
             DisposeHud();
             _inputHints?.Dispose();

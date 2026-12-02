@@ -168,7 +168,32 @@ namespace Cosmimera.Save
             IRelationGraph relations,
             ISpeciesLookup species,
             int unlockedSubsPerMain,
-            in PlayerAutoLoadoutOptions options)
+            in PlayerAutoLoadoutOptions options) =>
+            TryApply(save, seed, catalog, relations, species, unlockedSubsPerMain, options, allowedCreatureIds: null);
+
+        /// <summary>
+        /// Atomically randomizes the requested sections (party, sub-partners, 7-slot equipment) from what
+        /// <paramref name="save"/> currently owns, optionally restricting party and partner candidates to
+        /// <paramref name="allowedCreatureIds"/> (used when rolling a team from a Creature Box folder/filter).
+        /// </summary>
+        /// <remarks>
+        /// Pre: save != null; catalog != null; relations != null; species != null;
+        ///      0 &lt;= unlockedSubsPerMain &lt;= PartnerLoadout.MaxSubsPerMain;
+        ///      0 &lt;= options.TargetPartySize &lt;= LobbySave.MaxParty.
+        /// Post: Applied == false leaves save completely untouched; Applied == true preserves all owned creatures and
+        ///       total item counts (CraftStock + Equipment), keeps party/partner choices inside allowedCreatureIds when
+        ///       provided, and guarantees valid PartnerLoadout &amp; PlayerGrips.
+        /// Side effects: mutates save on Applied == true.
+        /// </remarks>
+        public static PlayerAutoLoadoutResult TryApply(
+            LobbySave save,
+            ulong seed,
+            CraftCatalog catalog,
+            IRelationGraph relations,
+            ISpeciesLookup species,
+            int unlockedSubsPerMain,
+            in PlayerAutoLoadoutOptions options,
+            IReadOnlyCollection<int> allowedCreatureIds)
         {
             Contract.Requires(save != null, "save is required");
             Contract.Requires(catalog != null, "catalog is required");
@@ -185,12 +210,22 @@ namespace Cosmimera.Save
                 return BuildResult(save, seed, applied: false, catalog);
             }
 
+            HashSet<int> allowedSet = null;
+            if (allowedCreatureIds != null)
+            {
+                allowedSet = allowedCreatureIds as HashSet<int> ?? new HashSet<int>(allowedCreatureIds);
+                if (allowedSet.Count == 0 && (options.RandomizeParty || options.RandomizePartners))
+                {
+                    return BuildResult(save, seed, applied: false, catalog);
+                }
+            }
+
             LobbySave candidate = save.Clone();
             var rng = new Pcg32(seed, 0x9E3779B97F4A7C15UL);
 
             if (options.RandomizeParty)
             {
-                if (!RandomizeParty(candidate, options, ref rng))
+                if (!RandomizeParty(candidate, options, allowedSet, ref rng))
                 {
                     return BuildResult(save, seed, applied: false, catalog);
                 }
@@ -198,7 +233,7 @@ namespace Cosmimera.Save
 
             if (options.RandomizePartners)
             {
-                RandomizePartners(candidate, relations, species, unlockedSubsPerMain, options.PreferAffixed, ref rng);
+                RandomizePartners(candidate, relations, species, unlockedSubsPerMain, options.PreferAffixed, allowedSet, ref rng);
             }
 
             if (options.RandomizeEquipment)
@@ -222,22 +257,33 @@ namespace Cosmimera.Save
             return BuildResult(save, seed, applied: true, catalog);
         }
 
-        private static bool RandomizeParty(LobbySave candidate, in PlayerAutoLoadoutOptions options, ref Pcg32 rng)
+        private static bool RandomizeParty(
+            LobbySave candidate,
+            in PlayerAutoLoadoutOptions options,
+            HashSet<int> allowedSet,
+            ref Pcg32 rng)
         {
-            if (candidate.Owned.Count == 0) return false;
-            int maxAllowed = Math.Min(candidate.Owned.Count, LobbySave.MaxParty);
-            int targetCount = options.TargetPartySize > 0
-                ? Math.Min(options.TargetPartySize, maxAllowed)
-                : maxAllowed;
-
             var affixed = new List<OwnedCreature>(candidate.Owned.Count);
             var regular = new List<OwnedCreature>(candidate.Owned.Count);
             for (int i = 0; i < candidate.Owned.Count; i++)
             {
                 OwnedCreature o = candidate.Owned[i];
+                if (allowedSet != null && !allowedSet.Contains(o.InstanceId))
+                {
+                    continue;
+                }
+
                 if (options.PreferAffixed && o.HasAffix) affixed.Add(o);
                 else regular.Add(o);
             }
+
+            int eligibleCount = affixed.Count + regular.Count;
+            if (eligibleCount == 0) return false;
+
+            int maxAllowed = Math.Min(eligibleCount, LobbySave.MaxParty);
+            int targetCount = options.TargetPartySize > 0
+                ? Math.Min(options.TargetPartySize, maxAllowed)
+                : maxAllowed;
 
             affixed.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
             regular.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
@@ -275,6 +321,7 @@ namespace Cosmimera.Save
             ISpeciesLookup species,
             int unlockedSubsPerMain,
             bool preferAffixed,
+            HashSet<int> allowedSet,
             ref Pcg32 rng)
         {
             if (candidate.Party.Count == 0) return;
@@ -288,7 +335,7 @@ namespace Cosmimera.Save
             for (int i = 0; i < candidate.Owned.Count; i++)
             {
                 OwnedCreature o = candidate.Owned[i];
-                if (!partySet.Contains(o.InstanceId))
+                if (!partySet.Contains(o.InstanceId) && (allowedSet == null || allowedSet.Contains(o.InstanceId)))
                 {
                     reserve.Add(o);
                 }
