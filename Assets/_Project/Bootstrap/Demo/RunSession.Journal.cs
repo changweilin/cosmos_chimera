@@ -48,6 +48,10 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _showLockedGathering;
         private readonly List<string> _pot = new List<string>(PotCookingRules.MaxPotSize);
         private CookingMethod _potMethod = CookingMethod.Grill;
+        private FieldCarriedRoster _carriedRoster;
+        private readonly Dictionary<int, int> _carriedHpBySaveId = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _carriedMaxHpBySaveId = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _carriedExpBySaveId = new Dictionary<int, int>();
 
         private EncounterUnit AddEquippedPartyCreature(int slot)
         {
@@ -203,8 +207,40 @@ namespace Cosmimera.Bootstrap.Demo
                 if (utility != FieldUtility.Mount && utility != FieldUtility.Fly && utility != FieldUtility.Levitate &&
                     utility != FieldUtility.PartyStealth) _enabledUtilities.Add(utility);
             ApplyUtilities();
+            InitializeCarriedRoster();
             if (_setup.Database != null) _codex = new CodexPanel(_setup.Database, _copy, OwnsSpecies, _setup.Portraits, _outcome.Codex,
                 _foodCatalog, _outcome.DiscoveredRecipes.Contains);
+        }
+
+        private void InitializeCarriedRoster()
+        {
+            if (_setup.Services?.Save != null)
+            {
+                _carriedRoster = FieldCarriedRoster.FromLoadout(
+                    _setup.Services.Save,
+                    _setup.Services.UnlockedPartnerSlots());
+                return;
+            }
+
+            if (_setup.PartyIds != null && _setup.PartyIds.Count > 0)
+            {
+                var pairs = new List<PartnerPair>();
+                int unlocked = _setup.Partners?.UnlockedSubsPerMain ?? PartnerLoadout.MaxSubsPerMain;
+                if (_setup.Partners != null)
+                {
+                    foreach (int mainId in _setup.Partners.Mains)
+                    {
+                        foreach (int subId in _setup.Partners.SubsOf(mainId))
+                        {
+                            pairs.Add(new PartnerPair(mainId, subId));
+                        }
+                    }
+                }
+                _carriedRoster = FieldCarriedRoster.FromIds(_setup.PartyIds, pairs, unlocked);
+                return;
+            }
+
+            _carriedRoster = FieldCarriedRoster.FromIds(Array.Empty<int>(), Array.Empty<PartnerPair>(), 0);
         }
 
         private bool OwnsSpecies(string species)
@@ -305,7 +341,11 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         bool allowEdit = (_team == null || !_team.InCombat) && !_setup.IsBeginnerQuest;
-                        _setup.Services.DrawPartnersTab(ui, allowEdit, RefreshLiveLoadoutFromSave);
+                        _setup.Services.DrawPartnersTab(
+                            ui,
+                            allowEdit,
+                            () => RefreshLiveLoadoutFromSave(fromSafeZone: inSafeZone),
+                            BuildFieldLoadoutUiContext(inSafeZone));
                     }
                     else
                     {
@@ -331,7 +371,11 @@ namespace Cosmimera.Bootstrap.Demo
                     DrawItems(ui);
                     if (_setup.Services != null && !_setup.IsBeginnerQuest && (_team == null || !_team.InCombat))
                     {
-                        _setup.Services.DrawEquipmentTab(ui, RefreshLiveLoadoutFromSave);
+                        bool inSafeZone = IsPlayerInSafeZone();
+                        _setup.Services.DrawEquipmentTab(
+                            ui,
+                            () => RefreshLiveLoadoutFromSave(fromSafeZone: inSafeZone),
+                            BuildFieldLoadoutUiContext(inSafeZone));
                     }
                     break;
                 case AdventurePanel.Page.Skills: DrawSkills(ui); break;
@@ -494,6 +538,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _characterAnimDriver?.TriggerStandUp();
                 }
                 _characterAnimDriver?.TriggerUseItem();
+                CaptureLivePartyHpSnapshot();
                 NotifyBeginnerHealUsed();
             }
             ConsumptionMessage(reason, outcome);
@@ -526,6 +571,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _characterAnimDriver?.TriggerStandUp();
                 }
                 _characterAnimDriver?.TriggerUseItem();
+                CaptureLivePartyHpSnapshot();
                 NotifyBeginnerHealUsed();
             }
             ConsumptionMessage(reason, outcome);
@@ -1025,7 +1071,74 @@ namespace Cosmimera.Bootstrap.Demo
             ApplyPlayerEnvironment();
         }
 
-        private void RefreshLiveLoadoutFromSave()
+        private void CaptureLivePartyHpSnapshot()
+        {
+            if (_encounter == null || _partyUnits == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _partyUnits.Count; i++)
+            {
+                int uid = _partyUnits[i];
+                if (uid < 0 || uid >= _encounter.Units.Count) continue;
+                if (!_unitSaveIds.TryGetValue(uid, out int saveId)) continue;
+                Combatant c = _encounter.Units[uid].Combatant;
+                _carriedHpBySaveId[saveId] = c.Hp;
+                _carriedMaxHpBySaveId[saveId] = c.MaxHp;
+            }
+        }
+
+        private HashSet<int> CollectFaintedSaveIds()
+        {
+            CaptureLivePartyHpSnapshot();
+            var fainted = new HashSet<int>();
+            foreach (KeyValuePair<int, int> kv in _carriedHpBySaveId)
+            {
+                if (kv.Value <= 0)
+                {
+                    fainted.Add(kv.Key);
+                }
+            }
+            return fainted;
+        }
+
+        private (int hp, int maxHp, bool hasLiveHp) ResolveLiveHpForSaveId(int saveId)
+        {
+            if (_encounter != null)
+            {
+                for (int i = 0; i < _partyUnits.Count; i++)
+                {
+                    int uid = _partyUnits[i];
+                    if (uid >= 0 && uid < _encounter.Units.Count &&
+                        _unitSaveIds.TryGetValue(uid, out int mapped) && mapped == saveId)
+                    {
+                        Combatant c = _encounter.Units[uid].Combatant;
+                        return (c.Hp, c.MaxHp, true);
+                    }
+                }
+            }
+
+            if (_carriedHpBySaveId.TryGetValue(saveId, out int hp))
+            {
+                int maxHp = _carriedMaxHpBySaveId.TryGetValue(saveId, out int max) && max > 0 ? max : 1;
+                return (hp, maxHp, true);
+            }
+
+            return (0, 0, false);
+        }
+
+        private FieldLoadoutUiContext BuildFieldLoadoutUiContext(bool inSafeZone) =>
+            new FieldLoadoutUiContext(
+                inSafeZone,
+                _team != null && _team.InCombat,
+                _carriedRoster,
+                CollectFaintedSaveIds(),
+                ResolveLiveHpForSaveId);
+
+        private void RefreshLiveLoadoutFromSave() => RefreshLiveLoadoutFromSave(fromSafeZone: false);
+
+        private void RefreshLiveLoadoutFromSave(bool fromSafeZone)
         {
             if (_setup.Services == null || (_team != null && _team.InCombat) || _setup.IsBeginnerQuest)
             {
@@ -1035,13 +1148,27 @@ namespace Cosmimera.Bootstrap.Demo
             LobbySave save = _setup.Services.Save;
             if (save == null) return;
 
-            var sessionExp = new Dictionary<int, int>();
+            CaptureLivePartyHpSnapshot();
+
+            // Preserve earned run XP across arbitrary main <-> sub-partner swaps without polluting _outcome.PartnerExp.
+            foreach (KeyValuePair<int, int> kv in _outcome.PartnerExp)
+            {
+                if (!_carriedExpBySaveId.TryGetValue(kv.Key, out int existing) || kv.Value > existing)
+                {
+                    _carriedExpBySaveId[kv.Key] = kv.Value;
+                }
+            }
             if (_setup.PartyIds != null && _partyExp != null)
             {
                 int n = Math.Min(_setup.PartyIds.Count, _partyExp.Length);
                 for (int i = 0; i < n; i++)
                 {
-                    sessionExp[_setup.PartyIds[i]] = _partyExp[i];
+                    int saveId = _setup.PartyIds[i];
+                    int xp = _partyExp[i];
+                    if (!_carriedExpBySaveId.TryGetValue(saveId, out int existing) || xp > existing)
+                    {
+                        _carriedExpBySaveId[saveId] = xp;
+                    }
                 }
             }
 
@@ -1058,6 +1185,7 @@ namespace Cosmimera.Bootstrap.Demo
                 int uid = _partyUnits[i];
                 if (_lockedTarget == uid) _lockedTarget = -1;
                 if (_mainId == uid) _mainId = CombatAi.NoTarget;
+                _unitSaveIds.Remove(uid);
                 _encounter.Remove(uid);
                 if (_views.TryGetValue(uid, out ICreatureView view))
                 {
@@ -1087,7 +1215,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     newParty.Add(def);
                     newPartyIds.Add(id);
-                    newPartyExp.Add(sessionExp.TryGetValue(id, out int xp) && xp > owned.Exp ? xp : owned.Exp);
+                    newPartyExp.Add(_carriedExpBySaveId.TryGetValue(id, out int xp) && xp > owned.Exp ? xp : owned.Exp);
                 }
             }
 
@@ -1099,6 +1227,12 @@ namespace Cosmimera.Bootstrap.Demo
             _partyExp = newPartyExp.ToArray();
 
             int unlockedSubs = StarSelectRules.UnlockedPartnerSlots(save.TutorialDone, ResolveUnlockedPlanetSize(save));
+            if (fromSafeZone)
+            {
+                if (_carriedRoster == null) _carriedRoster = FieldCarriedRoster.FromLoadout(save, unlockedSubs);
+                else _carriedRoster.SyncFromSafeZoneLoadout(save, unlockedSubs);
+            }
+
             var loadout = new PartnerLoadout(newPartyIds, unlockedSubs);
             if (_setup.Database != null)
             {
@@ -1121,14 +1255,30 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _team = new TeamState(roster, _balance.SwitchCooldownMs);
-            _team.SetPool(roster.GetRange(0, math.min(roster.Count, 4)));
+            _team.SetPool(roster.GetRange(0, math.min(roster.Count, TeamState.MaxPool)));
             _encounter.SetPlayerHpPool(_team.Pool);
+
+            // Restore persistent run HP (including 0 HP fainted state) AFTER SetPlayerHpPool applies gear HP bonuses.
+            for (int i = 0; i < _partyUnits.Count; i++)
+            {
+                int unitId = _partyUnits[i];
+                int saveId = newPartyIds[i];
+                Combatant combatant = _encounter.Units[unitId].Combatant;
+                if (_carriedHpBySaveId.TryGetValue(saveId, out int savedHp))
+                {
+                    int clamped = math.clamp(savedHp, 0, combatant.MaxHp);
+                    _encounter.RestoreUnitHp(unitId, clamped);
+                }
+                _carriedMaxHpBySaveId[saveId] = combatant.MaxHp;
+            }
 
             foreach (CreatureDef creature in _setup.Party)
             {
                 if (creature.FieldUtility != FieldUtility.None) _utilities.Add(creature.FieldUtility);
                 foreach (ElementValue mastery in creature.Mastery) _partyElements.Add(mastery.Element);
             }
+            // Rebuild _outcome.PartnerExp strictly for active sub-partners so LobbyTransactions.Settle preconditions hold.
+            _outcome.PartnerExp.Clear();
             foreach (int main in loadout.Mains)
             {
                 var subs = new List<OwnedCreature>();
@@ -1136,7 +1286,10 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     OwnedCreature sc = OwnedAtDeparture(sub);
                     subs.Add(sc);
-                    if (!_outcome.PartnerExp.ContainsKey(sub)) _outcome.PartnerExp[sub] = sc.Exp;
+                    int subExp = _carriedExpBySaveId.TryGetValue(sub, out int prevSubExp) && prevSubExp > sc.Exp
+                        ? prevSubExp
+                        : sc.Exp;
+                    _outcome.PartnerExp[sub] = subExp;
                 }
                 if (subs.Count > 0 && _setup.Database != null)
                 {

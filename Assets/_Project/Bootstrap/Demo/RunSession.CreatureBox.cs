@@ -123,7 +123,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _copy,
                 CurrentSafeZoneSettlementName(),
                 CommitCreatureBoxSave,
-                RefreshLiveLoadoutFromSave,
+                () => RefreshLiveLoadoutFromSave(fromSafeZone: true),
                 CloseCreatureBox);
             return true;
         }
@@ -138,7 +138,7 @@ namespace Cosmimera.Bootstrap.Demo
             bool ok = _setup.Services.CommitSave(candidate, out string err);
             if (ok)
             {
-                RefreshLiveLoadoutFromSave();
+                RefreshLiveLoadoutFromSave(fromSafeZone: true);
             }
             return (ok, err);
         }

@@ -928,7 +928,22 @@ namespace Cosmimera.Save
         ///       from the stored preset. Creatures outside the preset keep their gear.
         /// Side effects: mutates this save on success (party, partners, owned, equipment, craft stock).
         /// </remarks>
-        public PresetApplyResult TryApplyPreset(int slot, CraftCatalog catalog)
+        public PresetApplyResult TryApplyPreset(int slot, CraftCatalog catalog) =>
+            TryApplyPreset(slot, catalog, allowedCreatureIds: null);
+
+        /// <summary>
+        /// Switches to the favourite loadout in <paramref name="slot"/>, all-or-nothing, optionally restricting
+        /// party and sub-partner candidates to <paramref name="allowedCreatureIds"/> (wilderness carried-only check).
+        /// </summary>
+        /// <remarks>
+        /// REQ: crafting.md#穿戴與數值, creatures.md#隊伍規則.
+        /// Pre: 0 &lt;= slot &lt; MaxPresets; slot non-empty; catalog non-null.
+        /// Post: Applied false leaves this save untouched (no preset creature left in the roster/allowedCreatureIds, or a
+        ///       covered wearer's gear could not return to a full stack). Creatures outside allowedCreatureIds are skipped
+        ///       and counted in MissingCreatures.
+        /// Side effects: mutates this save on success (party, partners, owned, equipment, craft stock).
+        /// </remarks>
+        public PresetApplyResult TryApplyPreset(int slot, CraftCatalog catalog, IReadOnlyCollection<int> allowedCreatureIds)
         {
             Contract.Requires(slot >= 0 && slot < MaxPresets, "preset slot out of range");
             Contract.Requires(catalog != null, "catalog is required");
@@ -938,11 +953,15 @@ namespace Cosmimera.Save
             // Work on a copy: equipment moves items through the bag, and a mid-way refusal must not leak.
             LobbySave c = Clone();
             int missingCreatures = 0, missingItems = 0;
+            HashSet<int> allowedSet = allowedCreatureIds != null
+                ? (allowedCreatureIds as HashSet<int> ?? new HashSet<int>(allowedCreatureIds))
+                : null;
 
             var party = new List<int>();
             foreach (int id in preset.Party)
             {
-                if (c._owned.Exists(o => o.InstanceId == id)) party.Add(id); else missingCreatures++;
+                bool allowed = allowedSet == null || allowedSet.Contains(id);
+                if (allowed && c._owned.Exists(o => o.InstanceId == id)) party.Add(id); else missingCreatures++;
             }
 
             if (party.Count == 0) return new PresetApplyResult(false, missingCreatures, 0);
@@ -955,7 +974,8 @@ namespace Cosmimera.Save
             foreach (PartnerPair pair in preset.Partners)
             {
                 perMain.TryGetValue(pair.MainInstanceId, out int n);
-                bool fits = party.Contains(pair.MainInstanceId) && !party.Contains(pair.SubInstanceId) &&
+                bool subAllowed = allowedSet == null || allowedSet.Contains(pair.SubInstanceId);
+                bool fits = subAllowed && party.Contains(pair.MainInstanceId) && !party.Contains(pair.SubInstanceId) &&
                     c._owned.Exists(o => o.InstanceId == pair.SubInstanceId) && n < PartnerLoadout.MaxSubsPerMain &&
                     subs.Add(pair.SubInstanceId);
                 if (!fits) { missingCreatures++; continue; }

@@ -810,8 +810,11 @@ namespace Cosmimera.Bootstrap.Demo.UI
         {
             _inspectorScroll.Clear();
 
-            // Persistent 6-slot active party bar
-            var partyHead = new Label($"{_copy.Ui("ui.lobby.team")} ({save.Party.Count}/{LobbySave.MaxParty})");
+            // Persistent 6-slot active party bar (slots #1-#4 battle pool, #5-#6 bench; carried cap 6*(1+unlocked))
+            int unlockedSubs = _services.UnlockedPartnerSlots();
+            int carriedCap = FieldCarriedRoster.CapacityFor(unlockedSubs);
+            int carriedCount = FieldCarriedRoster.FromLoadout(save, unlockedSubs).Count;
+            var partyHead = new Label($"{_copy.Ui("ui.lobby.team")} ({save.Party.Count}/{LobbySave.MaxParty} · 攜帶 {carriedCount}/{carriedCap})");
             partyHead.AddToClassList("heading-lg");
             _inspectorScroll.Add(partyHead);
 
@@ -829,7 +832,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 slotCard.AddToClassList("box-party-slot");
                 if (memberId == _focusedMainId) slotCard.AddToClassList("box-party-slot-active");
 
-                var title = new Label($"{i + 1}. {_copy.Name(member.SpeciesId)} LV{lv} (副{subCount})");
+                string slotTag = i < FieldCarriedRoster.MaxBattleMains
+                    ? _copy.Ui("ui.field.slot_battle").Replace("{n}", (i + 1).ToString())
+                    : _copy.Ui("ui.field.slot_bench").Replace("{n}", (i + 1).ToString());
+                var title = new Label($"{slotTag} {_copy.Name(member.SpeciesId)} LV{lv} (副{subCount})");
                 title.AddToClassList("body-text");
                 slotCard.Add(title);
 

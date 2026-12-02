@@ -15,6 +15,14 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _appeared.Clear();
             _team.BeginCombat();
+            for (int i = 0; i < _team.Pool.Count; i++)
+            {
+                int id = _team.Pool[i];
+                if (_encounter.Units[id].Combatant.IsFainted && !_team.IsRetired(id))
+                {
+                    _team.Faint(id);
+                }
+            }
             _returnedToPlayer = false;
             UpdateDirectControlState();
             // REQ: lobby-meta.md#孵蛋進度 (Q-M3): each battle (one BeginCombat) advances incubating eggs.
@@ -64,7 +72,8 @@ namespace Cosmimera.Bootstrap.Demo
                     foreach (int sub in _setup.Partners.SubsOf(_setup.PartyIds[i]))
                     {
                         subIds.Add(sub);
-                        recipients.Add(new XpRecipient(sub, _outcome.PartnerExp[sub], false, false, i));
+                        bool subFainted = _carriedHpBySaveId.TryGetValue(sub, out int subHp) && subHp <= 0;
+                        recipients.Add(new XpRecipient(sub, _outcome.PartnerExp[sub], subFainted, false, i));
                     }
                 }
             }

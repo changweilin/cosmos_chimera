@@ -22,16 +22,23 @@ namespace Cosmimera.Bootstrap.Demo
         private CraftCatalog CraftCatalog => _craftCatalog ??= CraftJournal.LoadCatalog();
 
         private Action _onEquipmentChanged;
+        private FieldLoadoutUiContext _fieldLoadoutContext;
 
-        internal void DrawEquipmentInMenu(AdventurePanel ui, Action onEquipmentChanged)
+        internal void DrawEquipmentInMenu(
+            AdventurePanel ui,
+            Action onEquipmentChanged,
+            FieldLoadoutUiContext context = null)
         {
             _onEquipmentChanged = onEquipmentChanged;
+            FieldLoadoutUiContext previousContext = _fieldLoadoutContext;
+            _fieldLoadoutContext = context;
             try
             {
                 DrawEquipment(ui);
             }
             finally
             {
+                _fieldLoadoutContext = previousContext;
                 _onEquipmentChanged = null;
             }
         }
@@ -293,6 +300,12 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            bool wilderness = _fieldLoadoutContext != null &&
+                !_fieldLoadoutContext.InSafeZone &&
+                _fieldLoadoutContext.CarriedRoster != null;
+            IReadOnlyCollection<int> allowedIds = wilderness ? _fieldLoadoutContext.CarriedRoster.IdSet : null;
+            IReadOnlyCollection<int> faintedIds = _fieldLoadoutContext?.FaintedSaveIds;
+
             var candidate = _save.Clone();
             var graph = new GameDatabaseRelationGraph(_database);
             var species = new GameDatabaseSpeciesLookup(_database);
@@ -303,7 +316,9 @@ namespace Cosmimera.Bootstrap.Demo
                 graph,
                 species,
                 UnlockedPartnerSlots(),
-                options);
+                options,
+                allowedIds,
+                faintedIds);
 
             if (!result.Applied)
             {
@@ -390,14 +405,20 @@ namespace Cosmimera.Bootstrap.Demo
                     GUIUtility.ExitGUI();
                 }
 
-                if (preset != null && ui.Button(_copy.Ui("ui.preset.apply")))
+                bool wilderness = _fieldLoadoutContext != null &&
+                    !_fieldLoadoutContext.InSafeZone &&
+                    _fieldLoadoutContext.CarriedRoster != null;
+                bool presetAllowed = !wilderness || _fieldLoadoutContext.CarriedRoster.IsPresetWithinCarried(preset);
+                if (preset != null && ui.Button(_copy.Ui("ui.preset.apply"), presetAllowed))
                 {
                     var candidate = _save.Clone();
-                    PresetApplyResult result = candidate.TryApplyPreset(slot, CraftCatalog);
-                    if (!result.Applied) ui.Message = _copy.Ui("ui.preset.failed");
+                    IReadOnlyCollection<int> allowedIds = wilderness ? _fieldLoadoutContext.CarriedRoster.IdSet : null;
+                    PresetApplyResult result = candidate.TryApplyPreset(slot, CraftCatalog, allowedIds);
+                    if (!result.Applied) ui.Message = _copy.Ui(wilderness ? "ui.field.preset_box_only" : "ui.preset.failed");
                     else if (!CommitLobby(candidate)) ui.Message = _partyMsg;
                     else
                     {
+                        SyncRunPartyIdsFromSave();
                         ui.Message = (result.MissingCreatures + result.MissingItems == 0) ? string.Empty
                             : _copy.Ui("ui.preset.applied").Replace("{creatures}", result.MissingCreatures.ToString())
                                 .Replace("{items}", result.MissingItems.ToString());
@@ -405,6 +426,11 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     ui.EndRow();
                     GUIUtility.ExitGUI();
+                }
+
+                if (wilderness && preset != null && !presetAllowed)
+                {
+                    ui.Label(_copy.Ui("ui.field.preset_box_only"));
                 }
 
                 if (preset != null && ui.Button(_copy.Ui("ui.preset.clear")))

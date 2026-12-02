@@ -4618,5 +4618,105 @@
     "zh-TW": "安全區域限定 · 點擊目錄切換路徑 · 勾選多隻可批次搬移或快速組隊 · Esc / P 關閉",
     "en": "Safe Zone Only · Browse folders, sort/filter/search, and configure party/gear manually or randomly · Esc / P to close",
     "ja": "セーフゾーン限定 · フォルダ整理・検索・手動/ランダム編成対応 · Esc / P で閉じる"
+  },
+  "ui.field.carried_summary": {
+    "zh-TW": "身上攜帶 {carried}/{cap} · 主力 {party}/{max_party}（前 {battle} 隻單場出戰）· 副手每主力最多 {subs} 隻",
+    "en": "Carried {carried}/{cap} · Mains {party}/{max_party} (First {battle} deploy in battle) · Up to {subs} sub(s)/main",
+    "ja": "手持ち {carried}/{cap} · 主力 {party}/{max_party}（先頭 {battle} 体が戦闘出場）· サブ各最大 {subs} 体"
+  },
+  "ui.field.wilderness_only_hint": {
+    "zh-TW": "野外狀態僅可使用身上攜帶的宙獸進行手動或隨機組隊／配裝；非戰鬥時 0 HP 宙獸可移至副手位置。",
+    "en": "In the wilderness, manual or random team/gear setup only uses carried creatures; out of combat, 0 HP creatures can move to sub slots.",
+    "ja": "フィールドでは手持ちの宙獣のみで手動・ランダム編成/装備が可能。非戦闘時はHP0の宙獣をサブへ配置できます。"
+  },
+  "ui.field.slot_battle": {
+    "zh-TW": "[出戰#{n}]",
+    "en": "[Battle#{n}]",
+    "ja": "[出撃#{n}]"
+  },
+  "ui.field.slot_bench": {
+    "zh-TW": "[後備#{n}]",
+    "en": "[Bench#{n}]",
+    "ja": "[控え#{n}]"
+  },
+  "ui.field.fainted_tag": {
+    "zh-TW": "昏厥",
+    "en": "0 HP",
+    "ja": "戦闘不能"
+  },
+  "ui.field.partner_tag": {
+    "zh-TW": "副手",
+    "en": "Sub",
+    "ja": "サブ"
+  },
+  "ui.field.demote_to_partner": {
+    "zh-TW": "移作副手",
+    "en": "To Sub",
+    "ja": "サブへ"
+  },
+  "ui.field.move_down": {
+    "zh-TW": "下移",
+    "en": "Down",
+    "ja": "下へ"
+  },
+  "ui.field.preset_box_only": {
+    "zh-TW": "此預設包含宙獸盒子內的宙獸，請先返回聚落安全區域再套用。",
+    "en": "This preset includes creatures stored in the Box; return to a settlement safe zone to apply.",
+    "ja": "このプリセットにはボックス内の宙獣が含まれるため、集落セーフゾーンで適用してください。"
+  },
+  "ui.field.refusal.InCombat": {
+    "zh-TW": "戰鬥中無法調整主力與副手配置。",
+    "en": "Cannot reorganize party or sub-partners during combat.",
+    "ja": "戦闘中は主力やサブの編成を変更できません。"
+  },
+  "ui.field.refusal.NotCarried": {
+    "zh-TW": "野外僅能使用身上攜帶的宙獸；盒內宙獸請於安全區域取用。",
+    "en": "Wilderness editing only allows carried creatures; visit a safe zone for Box creatures.",
+    "ja": "フィールドでは手持ちの宙獣のみ使用できます。ボックスの宙獣はセーフゾーンで編成してください。"
+  },
+  "ui.field.refusal.NotInParty": {
+    "zh-TW": "目標不在主力隊伍中。",
+    "en": "Target creature is not in the main party.",
+    "ja": "対象は主力パーティにいません。"
+  },
+  "ui.field.refusal.PartyFull": {
+    "zh-TW": "主力隊伍已達上限（6 隻）。",
+    "en": "Main party is already full (6).",
+    "ja": "主力パーティが上限（6体）に達しています。"
+  },
+  "ui.field.refusal.LastMain": {
+    "zh-TW": "至少須保留 1 隻主力。",
+    "en": "At least one main creature must stay in the party.",
+    "ja": "主力は最低1体残す必要があります。"
+  },
+  "ui.field.refusal.NoAliveBattleMain": {
+    "zh-TW": "出戰位置（#1–#4）必須保留至少 1 隻尚有 HP 的主力。",
+    "en": "Battle slots (#1-#4) must keep at least one main with HP > 0.",
+    "ja": "出撃枠（#1〜#4）にはHPが残っている主力を1体以上残す必要があります。"
+  },
+  "ui.field.refusal.SameCreature": {
+    "zh-TW": "無法對同一隻宙獸執行此配置。",
+    "en": "Cannot perform that assignment on the same creature.",
+    "ja": "同じ宙獣に対してこの操作はできません。"
+  },
+  "ui.field.refusal.PartnerFull": {
+    "zh-TW": "目標主力的已解鎖副手格位已滿。",
+    "en": "Target main has no remaining unlocked sub-partner slots.",
+    "ja": "対象主力の解放済みサブ枠がいっぱいです。"
+  },
+  "ui.field.refusal.NoRelation": {
+    "zh-TW": "兩隻宙獸在關係表中沒有連線，無法設為副手。",
+    "en": "No relation edge connects these species.",
+    "ja": "関係図につながりがないためサブに設定できません。"
+  },
+  "ui.field.refusal.SubStageAboveMain": {
+    "zh-TW": "副手進化階段不可高於目標主力。",
+    "en": "Sub-partner stage cannot exceed the target main's stage.",
+    "ja": "サブの進化段階は主力より高くできません。"
+  },
+  "ui.field.refusal.UnknownSpecies": {
+    "zh-TW": "找不到宙獸物種資料。",
+    "en": "Creature species data was not found.",
+    "ja": "宙獣の種族データが見つかりません。"
   }
 }

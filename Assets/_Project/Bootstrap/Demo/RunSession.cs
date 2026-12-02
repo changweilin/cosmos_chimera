@@ -1535,9 +1535,13 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < _team.Pool.Count && _team.Active.Count < 2; i++)
             {
                 int id = _team.Pool[i];
+                if (_encounter.Units[id].Combatant.IsFainted)
+                {
+                    continue;
+                }
                 if (_team.Summon(id, _nowMs) == TeamResult.Ok)
                 {
-                    _encounter.Field(id, BesidePlayer(player, i), false, _nowMs);
+                    _encounter.Field(id, BesidePlayer(player, _team.Active.Count), false, _nowMs);
                 }
             }
 
@@ -1837,9 +1841,14 @@ namespace Cosmimera.Bootstrap.Demo
                     return;
                 }
 
-                if (_team != null)
+                if (_team != null && !_team.IsRetired(unitId))
                 {
                     _team.Faint(unitId);
+                }
+                if (_unitSaveIds.TryGetValue(unitId, out int faintedSaveId))
+                {
+                    _carriedHpBySaveId[faintedSaveId] = 0;
+                    _carriedMaxHpBySaveId[faintedSaveId] = u.Combatant.MaxHp;
                 }
                 if (u.Fielded)
                 {

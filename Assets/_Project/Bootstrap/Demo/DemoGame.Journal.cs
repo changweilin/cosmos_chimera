@@ -255,17 +255,95 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        internal void DrawPartnersInMenu(AdventurePanel ui, bool allowEdit, Action onPartyChanged)
+        internal void DrawPartnersInMenu(
+            AdventurePanel ui,
+            bool allowEdit,
+            Action onPartyChanged,
+            FieldLoadoutUiContext context = null)
         {
+            FieldLoadoutUiContext previousContext = _fieldLoadoutContext;
+            _fieldLoadoutContext = context;
+            try
+            {
+                DrawPartnersInMenuCore(ui, allowEdit, onPartyChanged, context);
+            }
+            finally
+            {
+                _fieldLoadoutContext = previousContext;
+            }
+        }
+
+        private string FormatLiveHpSuffix(int saveId, FieldLoadoutUiContext context)
+        {
+            if (context?.GetLiveHp == null) return string.Empty;
+            (int hp, int maxHp, bool hasLiveHp) = context.GetLiveHp(saveId);
+            if (!hasLiveHp || maxHp <= 0) return string.Empty;
+            if (hp <= 0)
+            {
+                return $" · HP 0/{maxHp} [{_copy.Ui("ui.field.fainted_tag")}]";
+            }
+            return $" · HP {hp}/{maxHp}";
+        }
+
+        private void ApplyFieldLoadoutOp(
+            AdventurePanel ui,
+            LobbySave candidate,
+            FieldLoadoutOpResult op,
+            Action onPartyChanged)
+        {
+            if (op != FieldLoadoutOpResult.Ok)
+            {
+                ui.Message = _copy.Ui("ui.field.refusal." + op);
+                return;
+            }
+
+            if (CommitLobby(candidate))
+            {
+                ui.Message = string.Empty;
+                SyncRunPartyIdsFromSave();
+                onPartyChanged?.Invoke();
+            }
+            else
+            {
+                ui.Message = _partyMsg;
+            }
+        }
+
+        private void DrawPartnersInMenuCore(
+            AdventurePanel ui,
+            bool allowEdit,
+            Action onPartyChanged,
+            FieldLoadoutUiContext context)
+        {
+            bool wilderness = context != null && !context.InSafeZone && context.CarriedRoster != null;
+            bool inCombat = context != null && context.InCombat;
+            IReadOnlyCollection<int> carriedIds = wilderness ? context.CarriedRoster.IdSet : null;
+            IReadOnlyCollection<int> faintedIds = context?.FaintedSaveIds;
+            int unlockedSubs = UnlockedPartnerSlots();
+            int carriedCount = context?.CarriedRoster != null
+                ? context.CarriedRoster.Count
+                : FieldCarriedRoster.FromLoadout(_save, unlockedSubs).Count;
+            int carriedCap = context?.CarriedRoster != null
+                ? context.CarriedRoster.Capacity
+                : FieldCarriedRoster.CapacityFor(unlockedSubs);
+
             ui.Heading(PlayerLevelLabel());
             ui.Heading($"{_copy.Ui("ui.lobby.team")} ({_save.Party.Count}/{LobbySave.MaxParty})");
+            ui.Label(_copy.Ui("ui.field.carried_summary")
+                .Replace("{carried}", carriedCount.ToString())
+                .Replace("{cap}", carriedCap.ToString())
+                .Replace("{party}", _save.Party.Count.ToString())
+                .Replace("{max_party}", LobbySave.MaxParty.ToString())
+                .Replace("{battle}", FieldCarriedRoster.MaxBattleMains.ToString())
+                .Replace("{subs}", unlockedSubs.ToString()));
+
             if (!allowEdit)
             {
                 ui.Label(_copy.Ui("ui.partner.lobby_only"));
             }
             else
             {
-                ui.Label(_copy.Ui("ui.lobby.party_hint"));
+                ui.Label(wilderness ? _copy.Ui("ui.field.wilderness_only_hint") : _copy.Ui("ui.lobby.party_hint"));
                 DrawAutoLoadoutBar(ui, includePartyOptions: true, onApplied: onPartyChanged);
             }
 
@@ -274,12 +352,19 @@ namespace Cosmimera.Bootstrap.Demo
                 _partnerMain = _save.Party[0];
             }
 
+            var graph = new GameDatabaseRelationGraph(_database);
+            var species = new GameDatabaseSpeciesLookup(_database);
             var party = new List<int>(_save.Party);
             for (int i = 0; i < party.Count; i++)
             {
                 OwnedCreature o = _save.Get(party[i]);
+                string slotTag = i < FieldCarriedRoster.MaxBattleMains
+                    ? _copy.Ui("ui.field.slot_battle").Replace("{n}", (i + 1).ToString())
+                    : _copy.Ui("ui.field.slot_bench").Replace("{n}", (i + 1).ToString());
+                string hpSuffix = FormatLiveHpSuffix(o.InstanceId, context);
+
                 ui.BeginRow();
-                ui.Label((party[i] == _partnerMain ? "★ " : "· ") + PartyLabel(o));
+                ui.Label((party[i] == _partnerMain ? "★ " : "· ") + slotTag + " " + PartyLabel(o) + hpSuffix);
                 if (ui.Button("設為副手配置主力"))
                 {
                     _partnerMain = party[i];
@@ -291,8 +376,32 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     if (ui.Button(_copy.Ui("ui.lobby.move_up"), i > 0))
                     {
-                        (party[i - 1], party[i]) = (party[i], party[i - 1]);
-                        if (CommitParty(party)) onPartyChanged?.Invoke();
+                        LobbySave candidate = _save.Clone();
+                        FieldLoadoutOpResult op = FieldLoadoutRules.TryReorderParty(
+                            candidate, i, i - 1, inCombat, faintedIds);
+                        ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
+                        ui.EndRow();
+                        GUIUtility.ExitGUI();
+                    }
+
+                    if (ui.Button(_copy.Ui("ui.field.move_down"), i + 1 < party.Count))
+                    {
+                        LobbySave candidate = _save.Clone();
+                        FieldLoadoutOpResult op = FieldLoadoutRules.TryReorderParty(
+                            candidate, i, i + 1, inCombat, faintedIds);
+                        ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
+                        ui.EndRow();
+                        GUIUtility.ExitGUI();
+                    }
+
+                    if (party.Count > 1 && party[i] != _partnerMain && unlockedSubs > 0 &&
+                        ui.Button(_copy.Ui("ui.field.demote_to_partner")))
+                    {
+                        LobbySave candidate = _save.Clone();
+                        FieldLoadoutOpResult op = FieldLoadoutRules.TryDemoteMainToPartner(
+                            candidate, party[i], _partnerMain, graph, species,
+                            unlockedSubs, inCombat, carriedIds, faintedIds);
+                        ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
                         GUIUtility.ExitGUI();
                     }
@@ -306,8 +415,10 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (ui.Button(_copy.Ui("ui.lobby.remove_from_party"), party.Count > 1))
                     {
-                        party.RemoveAt(i);
-                        if (CommitParty(party)) onPartyChanged?.Invoke();
+                        LobbySave candidate = _save.Clone();
+                        FieldLoadoutOpResult op = FieldLoadoutRules.TryRemoveFromParty(
+                            candidate, party[i], inCombat, faintedIds);
+                        ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
                         GUIUtility.ExitGUI();
                     }
@@ -316,11 +427,30 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             ui.Heading(_copy.Ui("ui.lobby.reserve"));
-            foreach (OwnedCreature o in _save.Owned)
+            var reserveCandidates = new List<OwnedCreature>();
+            if (wilderness)
             {
-                if (party.Contains(o.InstanceId)) continue;
+                foreach (int id in context.CarriedRoster.Ids)
+                {
+                    if (party.Contains(id)) continue;
+                    int idx = FindOwnedIndex(_save, id);
+                    if (idx >= 0) reserveCandidates.Add(_save.Owned[idx]);
+                }
+            }
+            else
+            {
+                foreach (OwnedCreature o in _save.Owned)
+                {
+                    if (!party.Contains(o.InstanceId)) reserveCandidates.Add(o);
+                }
+            }
+
+            foreach (OwnedCreature o in reserveCandidates)
+            {
+                string hpSuffix = FormatLiveHpSuffix(o.InstanceId, context);
+                string subTag = IsSub(o.InstanceId) ? $" [{_copy.Ui("ui.field.partner_tag")}]" : string.Empty;
                 ui.BeginRow();
-                ui.Label("· " + PartyLabel(o));
+                ui.Label("· " + PartyLabel(o) + hpSuffix + subTag);
                 if (allowEdit)
                 {
                     if (HasEvolveButton(o) && ui.Button(_copy.Ui("ui.lobby.evolve")))
@@ -330,11 +460,13 @@ namespace Cosmimera.Bootstrap.Demo
                         GUIUtility.ExitGUI();
                     }
 
-                    bool canAdd = !IsSub(o.InstanceId) && party.Count < LobbySave.MaxParty;
+                    bool canAdd = party.Count < LobbySave.MaxParty && (wilderness || !IsSub(o.InstanceId));
                     if (ui.Button(_copy.Ui("ui.lobby.add_to_party"), canAdd))
                     {
-                        party.Add(o.InstanceId);
-                        if (CommitParty(party)) onPartyChanged?.Invoke();
+                        LobbySave candidate = _save.Clone();
+                        FieldLoadoutOpResult op = FieldLoadoutRules.TryPromoteCarriedToParty(
+                            candidate, o.InstanceId, inCombat, carriedIds);
+                        ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
                         GUIUtility.ExitGUI();
                     }
@@ -357,7 +489,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (pair.MainInstanceId != _partnerMain) continue;
                 count++;
                 OwnedCreature sub = _save.Get(pair.SubInstanceId);
-                ui.Label(PartyLabel(sub) + " · " + ProvisionLabel(sub));
+                ui.Label(PartyLabel(sub) + FormatLiveHpSuffix(sub.InstanceId, context) + " · " + ProvisionLabel(sub));
                 if (allowEdit && ui.Button(_copy.Ui("ui.partner.remove") + " #" + sub.InstanceId))
                 {
                     var pairs = new List<PartnerPair>(_save.Partners);
@@ -377,11 +509,26 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             OwnedCreature main = _save.Get(_partnerMain);
-            var graph = new GameDatabaseRelationGraph(_database);
-            var species = new GameDatabaseSpeciesLookup(_database);
-            foreach (OwnedCreature sub in _save.Owned)
+            var partnerPool = new List<OwnedCreature>();
+            if (wilderness)
             {
-                if (ContainsParty(sub.InstanceId)) continue;
+                foreach (int id in context.CarriedRoster.Ids)
+                {
+                    if (ContainsParty(id)) continue;
+                    int idx = FindOwnedIndex(_save, id);
+                    if (idx >= 0) partnerPool.Add(_save.Owned[idx]);
+                }
+            }
+            else
+            {
+                foreach (OwnedCreature sub in _save.Owned)
+                {
+                    if (!ContainsParty(sub.InstanceId)) partnerPool.Add(sub);
+                }
+            }
+
+            foreach (OwnedCreature sub in partnerPool)
+            {
                 bool known = _database.TryGet(sub.SpeciesId, out CreatureDef _);
                 PartnerResult result = PartnerResult.NoRelation;
                 if (valid && known)
@@ -389,19 +536,27 @@ namespace Cosmimera.Bootstrap.Demo
                     result = loadout.TryAssign(main, sub, graph, species);
                     if (result == PartnerResult.Ok) loadout.Unassign(sub.InstanceId);
                 }
-                ui.Label(PartyLabel(sub) + " · " + ProvisionLabel(sub));
+                ui.Label(PartyLabel(sub) + FormatLiveHpSuffix(sub.InstanceId, context) + " · " + ProvisionLabel(sub));
                 if (result != PartnerResult.Ok) ui.Label(_copy.Ui("ui.partner.reason." + result));
                 if (ui.Button(_copy.Ui("ui.partner.equip") + " #" + sub.InstanceId, valid && known && result == PartnerResult.Ok))
                 {
-                    var candidate = _save.Clone();
-                    var pairs = new List<PartnerPair>(_save.Partners) { new PartnerPair(_partnerMain, sub.InstanceId) };
-                    candidate.SetPartners(pairs);
-                    bool ok = CommitLobby(candidate);
-                    ui.Message = ok ? string.Empty : _partyMsg;
-                    if (ok) onPartyChanged?.Invoke();
+                    LobbySave candidate = _save.Clone();
+                    FieldLoadoutOpResult op = FieldLoadoutRules.TryEquipPartner(
+                        candidate, _partnerMain, sub.InstanceId, graph, species,
+                        unlockedSubs, inCombat, carriedIds);
+                    ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                     GUIUtility.ExitGUI();
                 }
             }
+        }
+
+        private static int FindOwnedIndex(LobbySave save, int instanceId)
+        {
+            for (int i = 0; i < save.Owned.Count; i++)
+            {
+                if (save.Owned[i].InstanceId == instanceId) return i;
+            }
+            return -1;
         }
 
         private void TryEvolveInMenu(AdventurePanel ui, OwnedCreature o, Action onPartyChanged)

@@ -232,5 +232,44 @@ namespace Cosmimera.Save.Tests
             Assert.Throws<ContractException>(() => PlayerAutoLoadoutRules.TryApply(empty, 1UL, catalog, rel, null, 0, PlayerAutoLoadoutOptions.Full));
             Assert.Throws<ContractException>(() => PlayerAutoLoadoutRules.TryApply(empty, 1UL, catalog, rel, sp, 5, PlayerAutoLoadoutOptions.Full));
         }
+
+        [Test]
+        public void Wilderness_roll_stays_within_carried_subset_and_routes_0_hp_creatures_to_partners()
+        {
+            (LobbySave save, FakeRelations rel, FakeSpecies sp) = BuildRichSave();
+            CraftCatalog catalog = TestCatalog();
+
+            // Carried subset: 2 alive adult mains (#1, #2) + 2 fainted 0 HP subs (#9, #13) + 1 fainted main (#3).
+            // All other owned creatures are in the Box and must never appear in party or partners.
+            var carried = new HashSet<int> { 1, 2, 3, 9, 13 };
+            var fainted = new HashSet<int> { 3, 9, 13 };
+
+            PlayerAutoLoadoutResult res = PlayerAutoLoadoutRules.TryApply(
+                save,
+                777UL,
+                catalog,
+                rel,
+                sp,
+                unlockedSubsPerMain: 4,
+                PlayerAutoLoadoutOptions.PartyAndPartnersOnly,
+                carried,
+                fainted);
+
+            Assert.That(res.Applied, Is.True);
+            foreach (int mainId in res.PartyIds)
+            {
+                Assert.That(carried.Contains(mainId), Is.True, "must only pick carried creatures");
+                Assert.That(fainted.Contains(mainId), Is.False, "alive carried creatures must fill main slots before 0 HP ones");
+            }
+            Assert.That(res.PartyIds, Is.EquivalentTo(new[] { 1, 2 }));
+
+            // Fainted carried creatures (#3, #9, #13) remain eligible as sub-partners!
+            Assert.That(res.PartnerPairs.Count, Is.GreaterThanOrEqualTo(1));
+            foreach (PartnerPair pair in res.PartnerPairs)
+            {
+                Assert.That(carried.Contains(pair.MainInstanceId), Is.True);
+                Assert.That(carried.Contains(pair.SubInstanceId), Is.True);
+            }
+        }
     }
 }

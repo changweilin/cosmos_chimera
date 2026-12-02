@@ -12,6 +12,30 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
+    /// <summary>Live run context passed into Journal party/equipment UI to enforce safe-zone vs wilderness rules.</summary>
+    internal sealed class FieldLoadoutUiContext
+    {
+        internal FieldLoadoutUiContext(
+            bool inSafeZone,
+            bool inCombat,
+            FieldCarriedRoster carriedRoster,
+            IReadOnlyCollection<int> faintedSaveIds,
+            Func<int, (int hp, int maxHp, bool hasLiveHp)> getLiveHp)
+        {
+            InSafeZone = inSafeZone;
+            InCombat = inCombat;
+            CarriedRoster = carriedRoster;
+            FaintedSaveIds = faintedSaveIds;
+            GetLiveHp = getLiveHp;
+        }
+
+        internal bool InSafeZone { get; }
+        internal bool InCombat { get; }
+        internal FieldCarriedRoster CarriedRoster { get; }
+        internal IReadOnlyCollection<int> FaintedSaveIds { get; }
+        internal Func<int, (int hp, int maxHp, bool hasLiveHp)> GetLiveHp { get; }
+    }
+
     /// <summary>
     /// Live bridge exposing persistent save, menu services, Star Rift launches, and starter selection between
     /// <see cref="DemoGame"/> and an active <see cref="RunSession"/>.
@@ -147,12 +171,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Draws the full Party / Sub-Partner / Evolution UI into <paramref name="ui"/>.</summary>
         /// <remarks>Pre: ui != null. Post: UI populated. Side effects: may commit save and invoke onPartyChanged on edit.</remarks>
-        internal void DrawPartnersTab(AdventurePanel ui, bool allowEdit, Action onPartyChanged) =>
-            _game.DrawPartnersInMenu(ui, allowEdit, onPartyChanged);
+        internal void DrawPartnersTab(AdventurePanel ui, bool allowEdit, Action onPartyChanged,
+            FieldLoadoutUiContext context = null) =>
+            _game.DrawPartnersInMenu(ui, allowEdit, onPartyChanged, context);
 
         /// <summary>Draws the Equipment Paperdoll &amp; NG+ Cosmetics UI into <paramref name="ui"/>.</summary>
         /// <remarks>Pre: ui != null. Post: UI populated. Side effects: may commit save and update preview.</remarks>
-        internal void DrawEquipmentTab(AdventurePanel ui, Action onEquipmentChanged) =>
-            _game.DrawEquipmentInMenu(ui, onEquipmentChanged);
+        internal void DrawEquipmentTab(AdventurePanel ui, Action onEquipmentChanged,
+            FieldLoadoutUiContext context = null) =>
+            _game.DrawEquipmentInMenu(ui, onEquipmentChanged, context);
     }
 }

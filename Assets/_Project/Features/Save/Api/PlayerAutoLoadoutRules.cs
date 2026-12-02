@@ -193,7 +193,34 @@ namespace Cosmimera.Save
             ISpeciesLookup species,
             int unlockedSubsPerMain,
             in PlayerAutoLoadoutOptions options,
-            IReadOnlyCollection<int> allowedCreatureIds)
+            IReadOnlyCollection<int> allowedCreatureIds) =>
+            TryApply(save, seed, catalog, relations, species, unlockedSubsPerMain, options, allowedCreatureIds, faintedCreatureIds: null);
+
+        /// <summary>
+        /// Atomically randomizes the requested sections (party, sub-partners, 7-slot equipment) from what
+        /// <paramref name="save"/> currently owns, optionally restricting party and partner candidates to
+        /// <paramref name="allowedCreatureIds"/> and avoiding placing <paramref name="faintedCreatureIds"/> (0 HP)
+        /// into the main party when alive candidates exist (so 0 HP creatures can be routed to sub-partner slots).
+        /// </summary>
+        /// <remarks>
+        /// Pre: save != null; catalog != null; relations != null; species != null;
+        ///      0 &lt;= unlockedSubsPerMain &lt;= PartnerLoadout.MaxSubsPerMain;
+        ///      0 &lt;= options.TargetPartySize &lt;= LobbySave.MaxParty.
+        /// Post: Applied == false leaves save completely untouched; Applied == true preserves all owned creatures and
+        ///       total item counts (CraftStock + Equipment), keeps party/partner choices inside allowedCreatureIds when
+        ///       provided, prioritizes alive creatures as mains when available, and guarantees valid PartnerLoadout &amp; PlayerGrips.
+        /// Side effects: mutates save on Applied == true.
+        /// </remarks>
+        public static PlayerAutoLoadoutResult TryApply(
+            LobbySave save,
+            ulong seed,
+            CraftCatalog catalog,
+            IRelationGraph relations,
+            ISpeciesLookup species,
+            int unlockedSubsPerMain,
+            in PlayerAutoLoadoutOptions options,
+            IReadOnlyCollection<int> allowedCreatureIds,
+            IReadOnlyCollection<int> faintedCreatureIds)
         {
             Contract.Requires(save != null, "save is required");
             Contract.Requires(catalog != null, "catalog is required");
@@ -220,12 +247,18 @@ namespace Cosmimera.Save
                 }
             }
 
+            HashSet<int> faintedSet = null;
+            if (faintedCreatureIds != null && faintedCreatureIds.Count > 0)
+            {
+                faintedSet = faintedCreatureIds as HashSet<int> ?? new HashSet<int>(faintedCreatureIds);
+            }
+
             LobbySave candidate = save.Clone();
             var rng = new Pcg32(seed, 0x9E3779B97F4A7C15UL);
 
             if (options.RandomizeParty)
             {
-                if (!RandomizeParty(candidate, options, allowedSet, ref rng))
+                if (!RandomizeParty(candidate, options, allowedSet, faintedSet, ref rng))
                 {
                     return BuildResult(save, seed, applied: false, catalog);
                 }
@@ -261,10 +294,13 @@ namespace Cosmimera.Save
             LobbySave candidate,
             in PlayerAutoLoadoutOptions options,
             HashSet<int> allowedSet,
+            HashSet<int> faintedSet,
             ref Pcg32 rng)
         {
-            var affixed = new List<OwnedCreature>(candidate.Owned.Count);
-            var regular = new List<OwnedCreature>(candidate.Owned.Count);
+            var aliveAffixed = new List<OwnedCreature>(candidate.Owned.Count);
+            var aliveRegular = new List<OwnedCreature>(candidate.Owned.Count);
+            var faintedAffixed = new List<OwnedCreature>();
+            var faintedRegular = new List<OwnedCreature>();
             for (int i = 0; i < candidate.Owned.Count; i++)
             {
                 OwnedCreature o = candidate.Owned[i];
@@ -273,26 +309,41 @@ namespace Cosmimera.Save
                     continue;
                 }
 
-                if (options.PreferAffixed && o.HasAffix) affixed.Add(o);
-                else regular.Add(o);
+                bool fainted = faintedSet != null && faintedSet.Contains(o.InstanceId);
+                if (fainted)
+                {
+                    if (options.PreferAffixed && o.HasAffix) faintedAffixed.Add(o);
+                    else faintedRegular.Add(o);
+                }
+                else
+                {
+                    if (options.PreferAffixed && o.HasAffix) aliveAffixed.Add(o);
+                    else aliveRegular.Add(o);
+                }
             }
 
-            int eligibleCount = affixed.Count + regular.Count;
-            if (eligibleCount == 0) return false;
+            int aliveCount = aliveAffixed.Count + aliveRegular.Count;
+            int totalCount = aliveCount + faintedAffixed.Count + faintedRegular.Count;
+            if (totalCount == 0) return false;
 
-            int maxAllowed = Math.Min(eligibleCount, LobbySave.MaxParty);
+            // Prioritize alive creatures for mains so 0 HP creatures remain in reserve for sub-partner assignment.
+            List<OwnedCreature> primaryAffixed = aliveCount > 0 ? aliveAffixed : faintedAffixed;
+            List<OwnedCreature> primaryRegular = aliveCount > 0 ? aliveRegular : faintedRegular;
+            int poolCount = primaryAffixed.Count + primaryRegular.Count;
+
+            int maxAllowed = Math.Min(poolCount, LobbySave.MaxParty);
             int targetCount = options.TargetPartySize > 0
                 ? Math.Min(options.TargetPartySize, maxAllowed)
                 : maxAllowed;
 
-            affixed.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
-            regular.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
-            Shuffle(affixed, ref rng);
-            Shuffle(regular, ref rng);
+            primaryAffixed.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
+            primaryRegular.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
+            Shuffle(primaryAffixed, ref rng);
+            Shuffle(primaryRegular, ref rng);
 
             var newParty = new List<int>(targetCount);
-            for (int i = 0; i < affixed.Count && newParty.Count < targetCount; i++) newParty.Add(affixed[i].InstanceId);
-            for (int i = 0; i < regular.Count && newParty.Count < targetCount; i++) newParty.Add(regular[i].InstanceId);
+            for (int i = 0; i < primaryAffixed.Count && newParty.Count < targetCount; i++) newParty.Add(primaryAffixed[i].InstanceId);
+            for (int i = 0; i < primaryRegular.Count && newParty.Count < targetCount; i++) newParty.Add(primaryRegular[i].InstanceId);
 
             var priorPartners = new List<PartnerPair>(candidate.Partners);
             candidate.SetPartners(Array.Empty<PartnerPair>());

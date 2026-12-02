@@ -76,6 +76,38 @@ namespace Cosmimera.Combat
         }
 
         /// <summary>
+        /// Restores an unfielded player-side unit's persistent HP (including 0 HP fainted state) after loadout refresh
+        /// and <see cref="SetPlayerHpPool"/>.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/combat.md#召喚與輪替.
+        /// Pre: unitId indexes an EncounterSide.Player unit; !unit.Fielded; 0 &lt;= hp &lt;= unit.Combatant.MaxHp.
+        /// Post: unit.Combatant.Hp == hp; pooled player HP sum and selected status reflect the restored value.
+        /// Side effects: mutates unit.Combatant.Hp and refreshes player master/status view when in _playerHpPool.
+        /// </remarks>
+        public void RestoreUnitHp(int unitId, int hp)
+        {
+            EncounterUnit u = Get(unitId);
+            Contract.Requires(u.Side == EncounterSide.Player, "only player-side units can restore persistent HP");
+            Contract.Requires(!u.Fielded, "cannot overwrite HP of a fielded unit");
+            Contract.Requires(hp >= 0 && hp <= u.Combatant.MaxHp, "hp must be in 0..MaxHp");
+
+            u.Combatant.SyncHpExternal(hp, u.Combatant.MaxHp);
+            if (_playerHpPool != null && ContainsId(_playerHpPool, unitId))
+            {
+                if (_playerMasterMode)
+                {
+                    long nowMs = _lastTickMs >= 0 ? _lastTickMs : 0;
+                    RefreshPlayerMasterState(nowMs, emitSwitchEvent: false);
+                }
+                else
+                {
+                    SyncPlayerStatusToSelected();
+                }
+            }
+        }
+
+        /// <summary>
         /// Unit id of the pool creature that absorbs damage and single-target healing aimed at the player,
         /// or <see cref="CombatAi.NoTarget"/> when no pool is bound or all pool units are fainted.
         /// </summary>

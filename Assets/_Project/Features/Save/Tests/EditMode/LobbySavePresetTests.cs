@@ -172,5 +172,29 @@ namespace Cosmimera.Save.Tests
             Assert.That(r.Applied, Is.False);
             Assert.That(s.ToJson(), Is.EqualTo(before));
         }
+
+        [Test]
+        public void Apply_scoped_to_carried_skips_or_refuses_box_creatures()
+        {
+            LobbySave s = Roster();
+            s.SetParty(new[] { 1, 2 });
+            s.SetPartners(new[] { new PartnerPair(1, 3) });
+            s.SavePreset(0, "Full");
+
+            // Switching to #1 alone: if #2 and #3 are in the Box (not in carried {1}), they are skipped.
+            s.SetPartners(Array.Empty<PartnerPair>());
+            s.SetParty(new[] { 1 });
+            PresetApplyResult partial = s.TryApplyPreset(0, Catalog, new[] { 1 });
+            Assert.That(partial.Applied, Is.True);
+            Assert.That(partial.MissingCreatures, Is.EqualTo(2));
+            Assert.That(s.Party, Is.EqualTo(new[] { 1 }));
+            Assert.That(s.Partners, Is.Empty);
+
+            // If no preset main is carried (only #3 carried), preset is refused atomically.
+            string before = s.ToJson();
+            PresetApplyResult refused = s.TryApplyPreset(0, Catalog, new[] { 3 });
+            Assert.That(refused.Applied, Is.False);
+            Assert.That(s.ToJson(), Is.EqualTo(before));
+        }
     }
 }

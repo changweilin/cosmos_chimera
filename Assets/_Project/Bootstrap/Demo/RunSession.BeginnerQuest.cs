@@ -364,6 +364,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            _carriedHpBySaveId.Clear();
             _vitals.Revive(_nowMs);
         }
 
@@ -1309,6 +1310,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             EncounterUnit unit = AddEquippedPartyCreature(0);
             _partyUnits.Add(unit.Id);
+            _carriedRoster?.TryInclude(starterId);
             CreateView(unit, SpawnRole.Normal);
 
             var roster = new List<int> { unit.Id };

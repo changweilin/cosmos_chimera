@@ -984,5 +984,40 @@ namespace Cosmimera.Combat.Tests
             Assert.That(enc.TrySwitchPlayerMoveSet(f2.Id, 100), Is.True);
             Assert.That(enc.PlayerCombatant.EffectiveMasteryPercent(Element.Water, 100), Is.LessThan(100));
         }
+
+        [Test]
+        public void RestoreUnitHp_sets_persistent_hp_including_zero_and_enforces_contracts()
+        {
+            MoveDef m = MakeMove("m_rhp", Element.Fire, 20, 500);
+            CreatureDef d = MakeCreature("c_rhp", 500, 100, 100, m, null);
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 408UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+
+            EncounterUnit f1 = enc.AddCreature(EncounterSide.Player, d, null, dir, 15);
+            EncounterUnit f2 = enc.AddCreature(EncounterSide.Player, d, null, dir, 15);
+            EncounterUnit wild = enc.AddWildT(d, null, dir, 15);
+            enc.SetPlayerHpPool(new[] { f1.Id, f2.Id });
+            enc.SetPlayerMasterMode(true);
+
+            int maxHp = f1.Combatant.MaxHp;
+            enc.RestoreUnitHp(f1.Id, maxHp / 2);
+            enc.RestoreUnitHp(f2.Id, 0);
+
+            Assert.That(f1.Combatant.Hp, Is.EqualTo(maxHp / 2));
+            Assert.That(f2.Combatant.Hp, Is.Zero);
+            Assert.That(f2.Combatant.IsFainted, Is.True);
+            Assert.That(vitals.Hp, Is.EqualTo(maxHp / 2));
+            Assert.That(vitals.MaxHp, Is.EqualTo(maxHp * 2));
+
+            // Preconditions: wild side, negative/over-max HP, and fielded unit throw ContractException.
+            Assert.Throws<ContractException>(() => enc.RestoreUnitHp(wild.Id, 1));
+            Assert.Throws<ContractException>(() => enc.RestoreUnitHp(f1.Id, -1));
+            Assert.Throws<ContractException>(() => enc.RestoreUnitHp(f1.Id, maxHp + 1));
+
+            enc.Field(f1.Id, dir, false, 0);
+            Assert.Throws<ContractException>(() => enc.RestoreUnitHp(f1.Id, 10));
+        }
     }
 }
