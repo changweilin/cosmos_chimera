@@ -161,7 +161,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _bqBossTrainerId = _encounter.RegisterTrainer();
-            EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(_bqBossDef, 0xB055UL, CurrentPlanetSize());
+            EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(
+                _bqBossDef, 0xB055UL, CurrentPlanetSize(), ComputerAiTier.BossMythic);
             EncounterUnit boss = _encounter.AddTrialBoss(_bqBossDef, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits,
                 _bqBossDirection, _bqBossLevel, _bqBossIndividual, _bqBossTrainerId, false);
             ApplyEnemyLoadout(boss, bossLoadout, isStoryBoss: true);
@@ -169,7 +170,8 @@ namespace Cosmimera.Bootstrap.Demo
             CreateView(boss, SpawnRole.Boss);
 
             CreatureDef rivalDef = _setup.RivalStarter ?? _bqBossDef;
-            EnemyDeploymentLoadout rivalLoadout = BuildEnemyLoadout(rivalDef, 0xB056UL, CurrentPlanetSize());
+            EnemyDeploymentLoadout rivalLoadout = BuildEnemyLoadout(
+                rivalDef, 0xB056UL, CurrentPlanetSize(), ComputerAiTier.StoryPlayer);
             EncounterUnit rival = _encounter.AddTrainerCreature(rivalDef, rivalLoadout.PartnerMoves, rivalLoadout.PartnerTraits,
                 BesidePlayer(_bqBossDirection, 2), _progression.StarterLevel, _bqBossTrainerId, 1);
             _encounter.SetUnitAiProfile(rival.Id, ComputerAiTier.StoryPlayer, ComputerAiPersonality.Aggressive);
@@ -751,10 +753,15 @@ namespace Cosmimera.Bootstrap.Demo
                 ? (_setup.FriendStarter ?? _wildPool[gate.SettlementIndex % _wildPool.Count])
                 : (_setup.RivalStarter ?? _wildPool[(gate.SettlementIndex + 1) % _wildPool.Count]);
 
+            PlanetSize ringSize = gate.SettlementIndex <= 1 ? PlanetSize.Asteroid
+                : gate.SettlementIndex <= 3 ? PlanetSize.Moon
+                : gate.SettlementIndex <= 6 ? PlanetSize.Planet
+                : PlanetSize.Supergiant;
             for (int m = 0; m < teamCount; m++)
             {
                 CreatureDef def = m == 0 ? primaryDef : _wildPool[(gate.SettlementIndex * 3 + m) % _wildPool.Count];
-                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(s.Index * 16 + m + 1), CurrentPlanetSize());
+                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(
+                    def, (ulong)(s.Index * 16 + m + 1), ringSize, ComputerAiTier.StoryPlayer);
                 EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
                     BesidePlayer(player, m + 1), level, trainerId, m);
                 _encounter.SetUnitAiProfile(u.Id, ComputerAiTier.StoryPlayer,

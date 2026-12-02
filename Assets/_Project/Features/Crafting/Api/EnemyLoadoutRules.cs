@@ -23,7 +23,13 @@ namespace Cosmimera.Crafting
             IReadOnlyList<TraitDef> partnerTraits,
             IReadOnlyList<EffectSpec> equipmentEffects,
             in WeaponLoadout weapons,
-            IReadOnlyList<string> equippedItemIds)
+            IReadOnlyList<string> equippedItemIds,
+            ComputerAiTier aiTier = ComputerAiTier.BossMythic,
+            IReadOnlyList<Element> masteryFloorElements = null,
+            CreatureAffix mainAffix = null,
+            IReadOnlyList<ComputerPartnerSlot> partners = null,
+            IReadOnlyList<ComputerEquippedSlot> equippedSlots = null,
+            int equipmentEnchantCount = 0)
         {
             Size = size;
             EquipmentTier = equipmentTier;
@@ -34,11 +40,41 @@ namespace Cosmimera.Crafting
             EquipmentEffects = equipmentEffects;
             Weapons = weapons;
             EquippedItemIds = equippedItemIds;
+            AiTier = aiTier;
+            MasteryFloorElements = masteryFloorElements ?? Array.Empty<Element>();
+            MainAffix = mainAffix;
+            Partners = partners ?? Array.Empty<ComputerPartnerSlot>();
+            EquippedSlots = equippedSlots ?? Array.Empty<ComputerEquippedSlot>();
+            EquipmentEnchantCount = equipmentEnchantCount;
         }
 
         /// <summary>Planet tier used to build this loadout.</summary>
         /// <remarks>Pre: none. Post: defined PlanetSize. Side effects: none.</remarks>
         public PlanetSize Size { get; }
+
+        /// <summary>AI strength tier used when built via the tiered auto-loadout overload.</summary>
+        /// <remarks>Pre: none. Post: defined ComputerAiTier. Side effects: none.</remarks>
+        public ComputerAiTier AiTier { get; }
+
+        /// <summary>Elements granted a 100% mastery floor by equipment enchants, cube partners, or innate affix.</summary>
+        /// <remarks>Pre: none. Post: non-null distinct elements. Side effects: none.</remarks>
+        public IReadOnlyList<Element> MasteryFloorElements { get; }
+
+        /// <summary>Optional main creature innate affix rolled for this unit.</summary>
+        /// <remarks>Pre: none. Post: null or validated CreatureAffix. Side effects: none.</remarks>
+        public CreatureAffix MainAffix { get; }
+
+        /// <summary>Selected sub-partner slots with functional roles and optional innate affixes.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<ComputerPartnerSlot> Partners { get; }
+
+        /// <summary>Concrete catalog slots equipped by this computer unit.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<ComputerEquippedSlot> EquippedSlots { get; }
+
+        /// <summary>Total equipment enchantment slots rolled for this loadout.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int EquipmentEnchantCount { get; }
 
         /// <summary>Equipment star tier: 0 (none) on Asteroid, 1 on Moon, 2 on Planet, 3 on Supergiant.</summary>
         /// <remarks>Pre: none. Post: 0..3. Side effects: none.</remarks>
@@ -255,6 +291,48 @@ namespace Cosmimera.Crafting
                 equipEffects.AsReadOnly(),
                 weapons,
                 equippedIds.AsReadOnly());
+        }
+
+        /// <summary>
+        /// Deterministically builds an auto-random loadout scaled by <see cref="ComputerAiTier"/>
+        /// (Wild &lt; GeneralPlayer &lt; StoryPlayer &lt; BossMythic) and <paramref name="size"/> using sub-partners from
+        /// the planet's <paramref name="pool"/>.
+        /// </summary>
+        /// <remarks>
+        /// Pre: main != null; pool != null; tier and size are defined enums.
+        /// Post: EquipmentTier == auto.Profile.EquipmentTier; Enchanted == (auto.Profile.EnchantTier &gt;= 1);
+        ///       EquipmentEffects.Count &lt;= EffectBook.MaxEquipmentEffects.
+        /// Side effects: allocates result collections.
+        /// </remarks>
+        public static EnemyDeploymentLoadout Build(
+            ulong seed,
+            CreatureDef main,
+            ComputerAiTier tier,
+            PlanetSize size,
+            IReadOnlyList<CreatureDef> pool,
+            CraftCatalog catalog = null,
+            Func<string, string, bool> areRelated = null,
+            bool isMythic = false,
+            GripTuning gripTuning = null)
+        {
+            ComputerAutoLoadout auto = ComputerAutoLoadoutRules.Build(
+                seed, main, tier, size, pool, catalog, areRelated, isMythic, gripTuning);
+            return new EnemyDeploymentLoadout(
+                size,
+                auto.Profile.EquipmentTier,
+                auto.Profile.EnchantTier >= 1,
+                auto.UnlocksOverload,
+                auto.PartnerMoves,
+                auto.PartnerTraits,
+                auto.EquipmentEffects,
+                auto.Weapons,
+                auto.EquippedItemIds,
+                tier,
+                auto.MasteryFloorElements,
+                auto.MainAffix,
+                auto.Partners,
+                auto.EquippedSlots,
+                auto.EquipmentEnchantCount);
         }
 
         /// <summary>

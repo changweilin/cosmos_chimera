@@ -266,6 +266,7 @@ namespace Cosmimera.Bootstrap.Demo
             else
             {
                 ui.Label(_copy.Ui("ui.lobby.party_hint"));
+                DrawAutoLoadoutBar(ui, includePartyOptions: true, onApplied: onPartyChanged);
             }
 
             if (_save.Party.Count > 0 && !ContainsParty(_partnerMain))

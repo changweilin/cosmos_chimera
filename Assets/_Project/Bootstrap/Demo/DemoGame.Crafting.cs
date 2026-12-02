@@ -44,6 +44,7 @@ namespace Cosmimera.Bootstrap.Demo
             ui.Label(_copy.Ui("ui.craft.gear_preview"));
 
             DrawWearerSelector(ui);
+            DrawAutoLoadoutBar(ui, includePartyOptions: true);
             DrawPresetBar(ui);
 
             IReadOnlyCollection<GripMode> grips = WearerGrips(_equipmentOwner);
@@ -238,6 +239,100 @@ namespace Cosmimera.Bootstrap.Demo
 
         private int _presetEditSlot = -1;
         private string _presetEditText = string.Empty;
+        private ulong _autoLoadoutRollCounter;
+
+        internal void DrawAutoLoadoutBar(AdventurePanel ui, bool includePartyOptions, Action onApplied = null)
+        {
+            ui.Heading(_copy.Ui("ui.autoloadout.title"));
+            ui.BeginRow();
+            if (includePartyOptions && ui.Button(_copy.Ui("ui.autoloadout.full")))
+            {
+                TryApplyPlayerAutoLoadout(ui, PlayerAutoLoadoutOptions.Full, onApplied);
+                ui.EndRow();
+                GUIUtility.ExitGUI();
+            }
+
+            if (includePartyOptions && ui.Button(_copy.Ui("ui.autoloadout.prefer_affix")))
+            {
+                TryApplyPlayerAutoLoadout(ui, PlayerAutoLoadoutOptions.FullPreferAffixed, onApplied);
+                ui.EndRow();
+                GUIUtility.ExitGUI();
+            }
+
+            if (ui.Button(_copy.Ui("ui.autoloadout.gear_only")))
+            {
+                TryApplyPlayerAutoLoadout(ui, PlayerAutoLoadoutOptions.EquipmentOnly, onApplied);
+                ui.EndRow();
+                GUIUtility.ExitGUI();
+            }
+
+            if (includePartyOptions && ui.Button(_copy.Ui("ui.autoloadout.party_only")))
+            {
+                TryApplyPlayerAutoLoadout(ui, PlayerAutoLoadoutOptions.PartyAndPartnersOnly, onApplied);
+                ui.EndRow();
+                GUIUtility.ExitGUI();
+            }
+            ui.EndRow();
+        }
+
+        private ulong NextAutoLoadoutSeed()
+        {
+            _autoLoadoutRollCounter++;
+            ulong seed = (_save != null ? _save.LastPlanet.PlanetSeed : 0UL)
+                ^ ((ulong)(_save?.Owned.Count ?? 0) << 32)
+                ^ ((ulong)(_save?.Gold ?? 0) << 16)
+                ^ (_autoLoadoutRollCounter * 0x9E3779B97F4A7C15UL);
+            return seed == 0UL ? 0xD1B54A32D192ED03UL : seed;
+        }
+
+        private void TryApplyPlayerAutoLoadout(AdventurePanel ui, in PlayerAutoLoadoutOptions options, Action onApplied)
+        {
+            if (_save == null || _database == null)
+            {
+                ui.Message = _copy.Ui("ui.autoloadout.failed");
+                return;
+            }
+
+            var candidate = _save.Clone();
+            var graph = new GameDatabaseRelationGraph(_database);
+            var species = new GameDatabaseSpeciesLookup(_database);
+            PlayerAutoLoadoutResult result = PlayerAutoLoadoutRules.TryApply(
+                candidate,
+                NextAutoLoadoutSeed(),
+                CraftCatalog,
+                graph,
+                species,
+                UnlockedPartnerSlots(),
+                options);
+
+            if (!result.Applied)
+            {
+                ui.Message = _copy.Ui("ui.autoloadout.failed");
+                return;
+            }
+
+            if (!CommitLobby(candidate))
+            {
+                ui.Message = _partyMsg;
+                return;
+            }
+
+            SyncRunPartyIdsFromSave();
+            if (_save.Party.Count > 0)
+            {
+                _partnerMain = _save.Party[0];
+            }
+
+            int affixes = result.MainAffixCount + result.PartnerAffixCount;
+            ui.Message = _copy.Ui("ui.autoloadout.applied")
+                .Replace("{party}", result.PartyIds.Count.ToString())
+                .Replace("{partners}", result.PartnerPairs.Count.ToString())
+                .Replace("{gear}", result.EquippedItems.Count.ToString())
+                .Replace("{affixes}", affixes.ToString())
+                .Replace("{effects}", result.EquipmentEffectCount.ToString());
+            onApplied?.Invoke();
+            _onEquipmentChanged?.Invoke();
+        }
 
         private void DrawPresetBar(AdventurePanel ui)
         {

@@ -598,5 +598,40 @@
     "zh-TW": "精金錠",
     "en": "Adamant Ingot",
     "ja": "アダマントインゴット"
+  },
+  "ui.autoloadout.title": {
+    "zh-TW": "自動隨機配裝（使用現有宙獸與裝備）",
+    "en": "Auto-Random Loadout (Owned Roster & Gear)",
+    "ja": "自動ランダム編成（所持宙獣・装備）"
+  },
+  "ui.autoloadout.full": {
+    "zh-TW": "一鍵自動隨機配裝",
+    "en": "Auto-Randomize All",
+    "ja": "一括ランダム編成"
+  },
+  "ui.autoloadout.prefer_affix": {
+    "zh-TW": "優先詞綴隨機配裝",
+    "en": "Auto-Randomize (Prefer Affixes)",
+    "ja": "特性・効果優先ランダム編成"
+  },
+  "ui.autoloadout.gear_only": {
+    "zh-TW": "僅隨機裝備",
+    "en": "Randomize Gear Only",
+    "ja": "装備のみランダム"
+  },
+  "ui.autoloadout.party_only": {
+    "zh-TW": "僅隨機隊伍與副手",
+    "en": "Randomize Party & Partners",
+    "ja": "編成とサポートのみランダム"
+  },
+  "ui.autoloadout.applied": {
+    "zh-TW": "已隨機配裝：主力 {party} · 副手 {partners} · 裝備 {gear} 格 · 詞綴 {affixes} 項（效果 {effects}）",
+    "en": "Auto-equipped: {party} mains · {partners} partners · {gear} gear slots · {affixes} affixes ({effects} effects)",
+    "ja": "自動編成完了：主力 {party}・サポート {partners}・装備 {gear}枠・個体特性 {affixes}件（効果 {effects}）"
+  },
+  "ui.autoloadout.failed": {
+    "zh-TW": "無法完成自動隨機配裝（請確認持有宙獸或背包空間）",
+    "en": "Unable to auto-randomize loadout (check owned creatures or bag capacity)",
+    "ja": "自動ランダム編成に失敗しました（所持数やバッグ容量を確認してください）"
   }
 }

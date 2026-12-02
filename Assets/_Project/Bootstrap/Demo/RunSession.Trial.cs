@@ -1173,7 +1173,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 CreatureDef def = dt.Team[m];
                 float3 spawnDir = BesidePlayer(dt.Direction, m + 1);
-                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(index * 16 + m + 500), size);
+                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(
+                    def, (ulong)(index * 16 + m + 500), size, ComputerAiTier.GeneralPlayer);
                 EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
                     spawnDir, dt.Level, encTrainerId, m);
                 ApplyEnemyLoadout(u, loadout, isStoryBoss: false);
@@ -1238,7 +1239,8 @@ namespace Cosmimera.Bootstrap.Demo
                         WildIndividual.KeyFor(_setup.Seed, TrialIndividualKeyBase - 1));
                     int first = _trial.Maze ? 1 : 0;
                     PlanetSize trialSize = _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize();
-                    EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(bossDef, (ulong)(TrialIndividualKeyBase + 1), trialSize);
+                    EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(
+                        bossDef, (ulong)(TrialIndividualKeyBase + 1), trialSize, ComputerAiTier.BossMythic);
                     EncounterUnit bossUnit = _encounter.AddBoss(bossDef, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits,
                         g.SpawnPoint(bossRoom, first), plan.Level, bossInd);
                     ApplyEnemyLoadout(bossUnit, bossLoadout, isStoryBoss: false);
@@ -1284,7 +1286,8 @@ namespace Cosmimera.Bootstrap.Demo
                     WildIndividual.KeyFor(_setup.Seed, TrialIndividualKeyBase - 1));
                 int first = _trial.Maze ? 1 : 0;
                 PlanetSize trialSize = _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize();
-                EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(bossDef, (ulong)(TrialIndividualKeyBase + 1), trialSize);
+                EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(
+                    bossDef, (ulong)(TrialIndividualKeyBase + 1), trialSize, ComputerAiTier.BossMythic);
                 EncounterUnit bossUnit = _encounter.AddTrialBoss(bossDef, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits,
                     g.SpawnPoint(boss, first), plan.Level, bossInd, tid, plan.BossOverloads);
                 ApplyEnemyLoadout(bossUnit, bossLoadout, isStoryBoss: true);
@@ -1294,7 +1297,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     TrainerTeamMember member = plan.MasterTeam[m];
                     CreatureDef memberDef = FindForm(_wildPool, member.CreatureId);
-                    EnemyDeploymentLoadout memberLoadout = BuildEnemyLoadout(memberDef, TrialIndividualKeyBase + (ulong)m + 10UL, trialSize);
+                    EnemyDeploymentLoadout memberLoadout = BuildEnemyLoadout(
+                        memberDef, TrialIndividualKeyBase + (ulong)m + 10UL, trialSize, ComputerAiTier.StoryPlayer);
                     EncounterUnit u = _encounter.AddTrainerCreature(memberDef, memberLoadout.PartnerMoves, memberLoadout.PartnerTraits,
                         g.SpawnPoint(boss, first + m + 1), member.Level, tid, m);
                     _encounter.SetUnitAiProfile(u.Id, ComputerAiTier.StoryPlayer, ComputerAiPersonality.Standard);

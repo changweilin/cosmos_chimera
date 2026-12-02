@@ -350,6 +350,9 @@ namespace Cosmimera.Crafting
         /// <summary>Permanent creature modifiers, applied independently of partner traits.</summary>
         /// <remarks>Pre: none. Post: immutable non-instant effects. Side effects: none.</remarks>
         public IReadOnlyList<EffectSpec> CreatureEffects { get; }
+        /// <summary>Number of permanent creature modifier entries on this item.</summary>
+        /// <remarks>Pre: none. Post: nonnegative. Side effects: none.</remarks>
+        public int CreatureEffectCount => CreatureEffects.Count;
 
         /// <summary>Whether an owner category may wear this item (player-only equipment: owner == 0).</summary>
         /// <remarks>Pre: owner nonnegative. Post: true iff owner == 0. Side effects: none.</remarks>

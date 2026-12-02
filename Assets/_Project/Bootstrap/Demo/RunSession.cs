@@ -1303,7 +1303,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     PlanetSize size = IsOverworldCradle ? PlanetSize.Asteroid : CurrentPlanetSize();
                     int bossLevel = IsOverworldCradle ? LobbyPlanet.CradleWildBossLevel : level;
-                    EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(def, (ulong)(s + 1) * 0x9E3779B97F4A7C15UL, size);
+                    EnemyDeploymentLoadout bossLoadout = BuildEnemyLoadout(
+                        def, (ulong)(s + 1) * 0x9E3779B97F4A7C15UL, size, ComputerAiTier.BossMythic);
                     u = _encounter.AddBoss(def, bossLoadout.PartnerMoves, bossLoadout.PartnerTraits, spawn.Direction, bossLevel, spawn.Individual);
                     ApplyEnemyLoadout(u, bossLoadout, isStoryBoss: false);
                     _bossUnitIds.Add(u.Id);
@@ -1316,7 +1317,8 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 buddyDir = BesidePlayer(spawn.Direction, 1);
                         WildIndividual buddyInd = WildIndividual.Draw(buddyDef, _habitatAt(buddyDir),
                             WildIndividual.KeyFor(setup.Seed, (ulong)(_plan.Spawns.Count + 1000)));
-                        EnemyDeploymentLoadout buddyLoadout = BuildEnemyLoadout(buddyDef, (ulong)(s + 2) * 0x9E3779B97F4A7C15UL, size);
+                        EnemyDeploymentLoadout buddyLoadout = BuildEnemyLoadout(
+                            buddyDef, (ulong)(s + 2) * 0x9E3779B97F4A7C15UL, size, ComputerAiTier.BossMythic);
                         EncounterUnit u2 = _encounter.AddBossFollower(u.Id, buddyDef, buddyLoadout.PartnerMoves, buddyLoadout.PartnerTraits,
                             buddyDir, bossLevel, buddyInd, waveOrder: 0);
                         ApplyEnemyLoadout(u2, buddyLoadout, isStoryBoss: false);
@@ -1348,7 +1350,8 @@ namespace Cosmimera.Bootstrap.Demo
                     CreatureDef def = FindForm(wildPool, spec.CreatureId);
                     WildIndividual ind = WildIndividual.Draw(def, _habitatAt(spec.Direction),
                         WildIndividual.KeyFor(setup.Seed, (ulong)(_plan.Spawns.Count + 2000 + b * 2)));
-                    EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(b + 1) * 0x9E3779B97F4A7C15UL, spec.TierSize);
+                    EnemyDeploymentLoadout loadout = BuildEnemyLoadout(
+                        def, (ulong)(b + 1) * 0x9E3779B97F4A7C15UL, spec.TierSize, ComputerAiTier.BossMythic);
                     EncounterUnit boss = _encounter.AddBoss(def, loadout.PartnerMoves, loadout.PartnerTraits,
                         spec.Direction, spec.Level, ind);
                     ApplyEnemyLoadout(boss, loadout, isStoryBoss: false);
@@ -1374,7 +1377,8 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 buddyDir = BesidePlayer(spec.Direction, 1);
                         WildIndividual buddyInd = WildIndividual.Draw(buddyDef, _habitatAt(buddyDir),
                             WildIndividual.KeyFor(setup.Seed, (ulong)(_plan.Spawns.Count + 2000 + b * 2 + 1)));
-                        EnemyDeploymentLoadout buddyLoadout = BuildEnemyLoadout(buddyDef, (ulong)(b + 10) * 0x9E3779B97F4A7C15UL, spec.TierSize);
+                        EnemyDeploymentLoadout buddyLoadout = BuildEnemyLoadout(
+                            buddyDef, (ulong)(b + 10) * 0x9E3779B97F4A7C15UL, spec.TierSize, ComputerAiTier.BossMythic);
                         EncounterUnit buddy = _encounter.AddBossFollower(boss.Id, buddyDef, buddyLoadout.PartnerMoves,
                             buddyLoadout.PartnerTraits, buddyDir, spec.Level, buddyInd, waveOrder: 0);
                         ApplyEnemyLoadout(buddy, buddyLoadout, isStoryBoss: false);
@@ -2279,7 +2283,8 @@ namespace Cosmimera.Bootstrap.Demo
                 TrainerTeamMember member = trainer.Team[m];
                 CreatureDef def = FindForm(_wildPool, member.CreatureId);
                 float3 spawnDir = BesidePlayer(tDir, m + 1);
-                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(def, (ulong)(trainerIndex * 16 + m + 100), CurrentPlanetSize());
+                EnemyDeploymentLoadout loadout = BuildEnemyLoadout(
+                    def, (ulong)(trainerIndex * 16 + m + 100), CurrentPlanetSize(), ComputerAiTier.GeneralPlayer);
                 EncounterUnit u = _encounter.AddTrainerCreature(def, loadout.PartnerMoves, loadout.PartnerTraits,
                     spawnDir, member.Level, encTrainerId, m);
                 ApplyEnemyLoadout(u, loadout, isStoryBoss: false);
@@ -2357,17 +2362,22 @@ namespace Cosmimera.Bootstrap.Demo
             return PlanetSize.Supergiant;
         }
 
-        private EnemyDeploymentLoadout BuildEnemyLoadout(CreatureDef def, ulong key, PlanetSize size)
+        private EnemyDeploymentLoadout BuildEnemyLoadout(CreatureDef def, ulong key, PlanetSize size, ComputerAiTier aiTier)
         {
             var relations = _setup.Database != null ? new GameDatabaseRelationGraph(_setup.Database) : null;
             Func<string, string, bool> areRelated = relations != null ? (a, b) => relations.AreRelated(a, b) : (Func<string, string, bool>)null;
-            return EnemyLoadoutRules.Build(_setup.Seed ^ key, def, size, _wildPool, _craftCatalog, areRelated);
+            return EnemyLoadoutRules.Build(_setup.Seed ^ key, def, aiTier, size, _wildPool, _craftCatalog, areRelated,
+                def.IsMythic, _balance.Grips);
         }
 
         private void ApplyEnemyLoadout(EncounterUnit unit, EnemyDeploymentLoadout loadout, bool isStoryBoss)
         {
             if (loadout.EquipmentEffects.Count > 0) unit.Combatant.Book.SetEquipmentEffects(loadout.EquipmentEffects);
-            if (loadout.Weapons.HandCount > 0) unit.Combatant.SetWeapons(loadout.Weapons);
+            if (loadout.Weapons.HandCount > 0 || loadout.Weapons.HasShield) unit.Combatant.SetWeapons(loadout.Weapons);
+            for (int i = 0; i < loadout.MasteryFloorElements.Count; i++)
+            {
+                unit.Combatant.SetElementMasteryFloor(loadout.MasteryFloorElements[i], true);
+            }
             if (loadout.UnlocksOverload) _overloadUnlocked.Add(unit.Id);
             if (loadout.EquippedItemIds.Count > 0) _enemyLoadouts[unit.Id] = (loadout.EquippedItemIds, isStoryBoss);
         }
