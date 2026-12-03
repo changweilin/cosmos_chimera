@@ -25,6 +25,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly HashSet<int> _codexEncountered = new HashSet<int>();
         private InputAction _journalAction;
         private InputAction _codexAction;
+        private InputAction _portalAction;
+        private InputAction _homesteadBuildAction;
         private InputActionMap _globalInput;
         private InputAction _commandModifierAction;
         private InputHints _inputHints;
@@ -176,6 +178,8 @@ namespace Cosmimera.Bootstrap.Demo
             _journalAction = _globalInput.FindAction("Journal", true);
             _codexAction = _globalInput.FindAction("Codex", true);
             _boxAction = _globalInput.FindAction("CreatureBox", throwIfNotFound: false);
+            _portalAction = _globalInput.FindAction("StarPortal", throwIfNotFound: false);
+            _homesteadBuildAction = _globalInput.FindAction("HomesteadBuild", throwIfNotFound: false);
             _commandModifierAction = _actions.FindAction("Player/CommandModifier", true);
             _inputHints = new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput);
             if (isActiveAndEnabled) _globalInput.Enable();
@@ -263,6 +267,11 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             if (ReadCreatureBoxInput())
+            {
+                return true;
+            }
+
+            if (ReadStarPortalInput())
             {
                 return true;
             }
@@ -1306,6 +1315,11 @@ namespace Cosmimera.Bootstrap.Demo
             }
             ApplyUtilities();
             SummonOpening();
+            if (_setup.IsHomesteadPlanet)
+            {
+                SyncHomesteadGuardianPeace();
+                RebuildHomesteadStationedViews();
+            }
         }
     }
 }

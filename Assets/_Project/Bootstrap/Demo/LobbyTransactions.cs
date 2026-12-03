@@ -8,6 +8,7 @@ using Cosmimera.Core.Random;
 using Cosmimera.Creatures;
 using Cosmimera.Crafting;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
 
@@ -242,7 +243,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: writes files on success; rewrites hatch.Hatched when hatch is non-null.
         /// </remarks>
         public static CommitStatus Settle(LobbySave live, IReadOnlyList<int> partyIds, RunOutcome outcome, Progression progression,
-            string path, out LobbySave next, out MaterialKey overflow, out Exception error, HatchSettlement hatch = null)
+            string path, out LobbySave next, out MaterialKey overflow, out Exception error, HatchSettlement hatch = null,
+            GameDatabase db = null, CraftCatalog craftCatalog = null)
         {
             Contract.Requires(live != null && partyIds != null && outcome != null && progression != null,
                 "live, partyIds, outcome and progression are required");
@@ -296,15 +298,57 @@ namespace Cosmimera.Bootstrap.Demo
             candidate.SetPlayerExp(outcome.PlayerExp, progression);
             foreach (KeyValuePair<int, int> partner in outcome.PartnerExp) candidate.SetExp(partner.Key, partner.Value);
 
+            var capturedIds = new List<int>(outcome.Captured.Count);
+            long homesteadEggProgressPpm = 0;
             try
             {
                 foreach ((string speciesId, VesselKind vessel, int exp, string nicheId, Habit habit, DielActivity? diel,
                              IndividualLook? look, CreatureAffix affix) in outcome.Captured)
                 {
-                    candidate.Add(speciesId, vessel, exp, nicheId, habit, diel, look, affix);
+                    OwnedCreature added = candidate.Add(speciesId, vessel, exp, nicheId, habit, diel, look, affix);
+                    capturedIds.Add(added.InstanceId);
                 }
 
-                hatched = ApplyHatchery(candidate, outcome.EggProgressPpm, hatch);
+                if (outcome.PendingHomesteadClaim != null &&
+                    candidate.NgPlusUnlocked &&
+                    outcome.PendingHomesteadClaim.CapturedBossIndex >= 0 &&
+                    outcome.PendingHomesteadClaim.CapturedBossIndex < capturedIds.Count)
+                {
+                    RunOutcome.HomesteadClaimRequest claim = outcome.PendingHomesteadClaim;
+                    int bossInstanceId = capturedIds[claim.CapturedBossIndex];
+                    if (claim.LiberateHomesteadId > 0)
+                    {
+                        candidate.LiberateHomestead(claim.LiberateHomesteadId);
+                    }
+
+                    if (candidate.Homesteads.Count < candidate.UnlockedHomesteadSlotCount() &&
+                        candidate.FindHomesteadByPlanet(claim.PlanetSeed, claim.PlanetTypeId) == null &&
+                        !(candidate.Party.Count == 1 && candidate.Party[0] == bossInstanceId))
+                    {
+                        candidate.CreateHomestead(
+                            claim.DisplayName,
+                            claim.PlanetSeed,
+                            claim.PlanetTypeId,
+                            claim.PlanetSize,
+                            claim.BossStage,
+                            claim.MainElement,
+                            bossInstanceId);
+                    }
+                }
+
+                if (!outcome.Abandoned && candidate.Homesteads.Count > 0)
+                {
+                    homesteadEggProgressPpm = ApplyHomesteadWorkTick(
+                        candidate,
+                        db,
+                        craftCatalog,
+                        progression,
+                        outcome.PendingHomesteadClaim?.PlanetSeed ?? candidate.LastPlanet.PlanetSeed,
+                        tickCounter: candidate.Owned.Count + outcome.NewRiftRefreshEpoch,
+                        applyEggProgressToCandidate: false);
+                }
+
+                hatched = ApplyHatchery(candidate, outcome.EggProgressPpm + homesteadEggProgressPpm, hatch);
             }
             catch (InvalidOperationException e)
             {
@@ -422,6 +466,136 @@ namespace Cosmimera.Bootstrap.Demo
 
             candidate.SetEggs(hatchery.Eggs);
             return hatched;
+        }
+
+        private static readonly string[] FallbackRawMaterialIds = { "raw_iron_ore", "raw_stone", "raw_crystal" };
+
+        /// <summary>
+        /// Simulates one settlement or Healer-rest work tick across every claimed Homestead planet,
+        /// accumulating Hatching, Production, and Building progress deterministically.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#星球家園系統.
+        /// Pre: candidate != null; progression != null; tickCounter >= 0.
+        /// Post: returns total egg progress (ppm) generated; updates blueprint progress and pending production on candidate;
+        ///       also advances candidate.Eggs when <paramref name="applyEggProgressToCandidate"/> is true.
+        /// Side effects: mutates candidate homesteads (and candidate.Eggs if applyEggProgressToCandidate is true).
+        /// </remarks>
+        internal static long ApplyHomesteadWorkTick(
+            LobbySave candidate,
+            GameDatabase db,
+            CraftCatalog craftCatalog,
+            Progression progression,
+            ulong seed,
+            int tickCounter,
+            bool applyEggProgressToCandidate)
+        {
+            Contract.Requires(candidate != null, "candidate is required");
+            Contract.Requires(progression != null, "progression is required");
+            Contract.Requires(tickCounter >= 0, "tickCounter must be >= 0");
+
+            if (candidate.Homesteads.Count == 0)
+            {
+                return 0L;
+            }
+
+            List<string> rawMaterialIds = null;
+            if (craftCatalog != null)
+            {
+                rawMaterialIds = new List<string>();
+                foreach (CraftItem item in craftCatalog.Items)
+                {
+                    if (item != null && string.Equals(item.Category, "raw", StringComparison.Ordinal))
+                    {
+                        rawMaterialIds.Add(item.Id);
+                    }
+                }
+            }
+            IReadOnlyList<string> validMaterials = rawMaterialIds != null && rawMaterialIds.Count > 0
+                ? (IReadOnlyList<string>)rawMaterialIds
+                : FallbackRawMaterialIds;
+
+            long totalEggProgressPpm = 0L;
+            for (int h = 0; h < candidate.Homesteads.Count; h++)
+            {
+                HomesteadPlanet homestead = candidate.Homesteads[h];
+                int completedHatcheries = 0;
+                int completedWorkshops = 0;
+                for (int p = 0; p < homestead.PlacedItems.Count; p++)
+                {
+                    HomesteadPlacedItem item = homestead.PlacedItems[p];
+                    if (item.Kind != HomesteadItemKind.Building || !item.IsCompleted) continue;
+                    if (string.Equals(item.CatalogId, "hatchery", StringComparison.Ordinal)) completedHatcheries++;
+                    else if (string.Equals(item.CatalogId, "workshop", StringComparison.Ordinal)) completedWorkshops++;
+                }
+
+                var workers = new List<HomesteadWorkerInfo>(homestead.Assignments.Count);
+                for (int a = 0; a < homestead.Assignments.Count; a++)
+                {
+                    HomesteadAssignment assign = homestead.Assignments[a];
+                    OwnedCreature owned = candidate.Get(assign.CreatureInstanceId);
+                    Element primary = homestead.MainElement;
+                    bool hasHatchBoost = false;
+                    if (db != null && db.TryGet(owned.SpeciesId, out CreatureDef def))
+                    {
+                        if (def.Mastery.Count > 0) primary = def.Mastery[0].Element;
+                        hasHatchBoost = def.FieldUtility == FieldUtility.EggHatchBoost;
+                    }
+                    int level = Math.Max(1, progression.LevelOf(owned.Exp));
+                    workers.Add(new HomesteadWorkerInfo(
+                        owned.InstanceId, (int)assign.Job, primary, level, hasHatchBoost));
+                }
+
+                HomesteadWorkTickResult result = HomesteadWorkRules.ComputeSettlementTick(
+                    seed ^ (ulong)homestead.HomesteadId * 0x9E3779B97F4A7C15UL,
+                    tickCounter + h,
+                    homestead.MainElement,
+                    workers,
+                    completedHatcheries,
+                    completedWorkshops,
+                    validMaterials);
+
+                totalEggProgressPpm += result.EggProgressPpm;
+
+                if (result.BuildProgressPerBlueprintPpm > 0)
+                {
+                    for (int p = 0; p < homestead.PlacedItems.Count; p++)
+                    {
+                        HomesteadPlacedItem item = homestead.PlacedItems[p];
+                        if (!item.IsCompleted)
+                        {
+                            candidate.AdvanceHomesteadItemProgress(
+                                homestead.HomesteadId,
+                                item.PlacementId,
+                                result.BuildProgressPerBlueprintPpm);
+                        }
+                    }
+                }
+
+                if (result.ProducedMaterials.Count > 0 || result.ProducedCraftItems.Count > 0)
+                {
+                    var craftStacks = new List<CraftStack>(result.ProducedCraftItems.Count);
+                    for (int c = 0; c < result.ProducedCraftItems.Count; c++)
+                    {
+                        HomesteadCraftProduction cp = result.ProducedCraftItems[c];
+                        craftStacks.Add(new CraftStack(cp.ItemId, cp.Quantity));
+                    }
+                    candidate.AddHomesteadPendingProduction(homestead.HomesteadId, result.ProducedMaterials, craftStacks);
+                }
+            }
+
+            if (applyEggProgressToCandidate && totalEggProgressPpm > 0 && candidate.Eggs.Count > 0)
+            {
+                var hatchery = new EggHatchery(HatchConfig.Default);
+                foreach (IncubatingEgg egg in candidate.Eggs)
+                {
+                    hatchery.TryPlace(egg);
+                }
+                hatchery.AddProgressPpm(totalEggProgressPpm);
+                candidate.SetEggs(hatchery.Eggs);
+            }
+
+            return totalEggProgressPpm;
         }
     }
 }

@@ -56,6 +56,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<HudMemberKey> _hudTeamKeys = new List<HudMemberKey>(6);
         private int _hudJournalGamepad = -1;
         private int _hudBoxState = -1;
+        private int _hudPortalState = -1;
+        private int _hudBuildState = -1;
 
         private int _hudWeatherPinnedSec = int.MinValue;
         private DayPhase _hudWeatherPhase;
@@ -102,7 +104,12 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_hud == null)
             {
-                _hud = new GameHudView(() => OpenJournal(), transform, () => TryOpenCreatureBox());
+                _hud = new GameHudView(
+                    () => OpenJournal(),
+                    transform,
+                    () => TryOpenCreatureBox(),
+                    () => TryOpenSafeZoneStarPortal(),
+                    () => ToggleHomesteadBuildMode());
             }
 
             if (_rig == null || _ended || _journal != null || _creatureBox != null || _serviceOverlayOpen)
@@ -660,6 +667,34 @@ namespace Cosmimera.Bootstrap.Demo
                     ? _copy.Ui("ui.box.open_hud").Replace("{key}", keyText)
                     : _copy.Ui("ui.box.locked_hud");
                 _hud.SetCreatureBoxStatus(showBox, inSafeZone, boxLabel);
+            }
+
+            int portalState = (_setup.Services != null && !_setup.IsBeginnerQuest ? 1 : 0)
+                | (inSafeZone ? 2 : 0)
+                | (usesGamepad << 2);
+            if (_hudPortalState != portalState)
+            {
+                _hudPortalState = portalState;
+                bool showPortal = (portalState & 1) != 0;
+                string portalKey = _portalAction != null ? BindingLabel(_portalAction) : "U";
+                string portalLabel = inSafeZone
+                    ? _copy.Ui("ui.hud.portal_btn").Replace("{key}", portalKey)
+                    : _copy.Ui("ui.hud.portal_locked");
+                _hud.SetStarPortalStatus(showPortal, inSafeZone, portalLabel);
+            }
+
+            int buildState = (_setup.IsHomesteadPlanet ? 1 : 0)
+                | (_homesteadBuildMode ? 2 : 0)
+                | (usesGamepad << 2);
+            if (_hudBuildState != buildState)
+            {
+                _hudBuildState = buildState;
+                bool showBuild = (buildState & 1) != 0;
+                string buildKey = _homesteadBuildAction != null ? BindingLabel(_homesteadBuildAction) : "N";
+                string buildLabel = (_homesteadBuildMode
+                    ? _copy.Ui("ui.hud.homestead_build_active")
+                    : _copy.Ui("ui.hud.homestead_build_btn")).Replace("{key}", buildKey);
+                _hud.SetHomesteadBuildStatus(showBuild, _homesteadBuildMode, buildLabel);
             }
 
             int keyMode = usesGamepad

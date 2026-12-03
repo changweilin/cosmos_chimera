@@ -62,6 +62,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly Label _tutorialStepBadge;
         private readonly Label _tutorialTitle;
         private readonly VisualElement _tutorialKeys;
+        private readonly Button _portalBtn;
+        private readonly Button _buildBtn;
         private readonly Button _boxBtn;
         private readonly Button _journalBtn;
         private readonly VisualElement _teamList;
@@ -124,7 +126,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private string _dialogueSpeakerText;
         private string _dialogueBodyText;
 
-        internal GameHudView(Action onOpenJournal, Transform parent = null, Action onOpenCreatureBox = null)
+        internal GameHudView(
+            Action onOpenJournal,
+            Transform parent = null,
+            Action onOpenCreatureBox = null,
+            Action onOpenStarPortal = null,
+            Action onToggleHomesteadBuild = null)
         {
             _doc = UitkRuntimeHost.CreateDocument("GameHudUI", "UI/GameHud", 50, parent);
             VisualElement root = _doc.rootVisualElement;
@@ -149,6 +156,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _tutorialStepBadge = root.Q<Label>("tutorialStepBadge");
             _tutorialTitle = root.Q<Label>("tutorialTitle");
             _tutorialKeys = root.Q<VisualElement>("tutorialKeys");
+            _portalBtn = root.Q<Button>("portalBtn");
+            _buildBtn = root.Q<Button>("buildBtn");
             _boxBtn = root.Q<Button>("boxBtn");
             _journalBtn = root.Q<Button>("journalBtn");
             _teamList = root.Q<VisualElement>("teamList");
@@ -165,6 +174,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _keyPromptsRow = root.Q<VisualElement>("keyPromptsRow");
             _controlsText = root.Q<Label>("controlsText");
 
+            if (_portalBtn != null)
+            {
+                _portalBtn.clicked += () => onOpenStarPortal?.Invoke();
+            }
+            if (_buildBtn != null)
+            {
+                _buildBtn.clicked += () => onToggleHomesteadBuild?.Invoke();
+            }
             if (_boxBtn != null)
             {
                 _boxBtn.clicked += () => onOpenCreatureBox?.Invoke();
@@ -304,6 +321,35 @@ namespace Cosmimera.Bootstrap.Demo.UI
             if (!string.Equals(_boxBtn.text, value, StringComparison.Ordinal))
             {
                 _boxBtn.text = value;
+            }
+        }
+
+        internal void SetStarPortalStatus(bool visible, bool enabled, string text)
+        {
+            if (_portalBtn == null) return;
+            SetShown(_portalBtn, visible);
+            if (!visible) return;
+            _portalBtn.SetEnabled(enabled);
+            if (enabled) _portalBtn.RemoveFromClassList("hud-box-btn-disabled");
+            else _portalBtn.AddToClassList("hud-box-btn-disabled");
+            string value = text ?? string.Empty;
+            if (!string.Equals(_portalBtn.text, value, StringComparison.Ordinal))
+            {
+                _portalBtn.text = value;
+            }
+        }
+
+        internal void SetHomesteadBuildStatus(bool visible, bool active, string text)
+        {
+            if (_buildBtn == null) return;
+            SetShown(_buildBtn, visible);
+            if (!visible) return;
+            if (active) _buildBtn.AddToClassList("hud-build-btn-active");
+            else _buildBtn.RemoveFromClassList("hud-build-btn-active");
+            string value = text ?? string.Empty;
+            if (!string.Equals(_buildBtn.text, value, StringComparison.Ordinal))
+            {
+                _buildBtn.text = value;
             }
         }
 

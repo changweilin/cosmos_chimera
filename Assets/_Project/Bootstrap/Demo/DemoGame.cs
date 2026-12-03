@@ -37,6 +37,7 @@ namespace Cosmimera.Bootstrap.Demo
             public WorldGen.PlanetElements Elements;
             public bool IsBeginnerQuest;
             public bool IsLobbyPlanet;
+            public int HomesteadId;
         }
 
         internal const ulong BeginnerQuestSeed = 20261117UL;
@@ -636,6 +637,34 @@ namespace Cosmimera.Bootstrap.Demo
             });
         }
 
+        internal void LaunchHomestead(HomesteadPlanet homestead)
+        {
+            if (homestead == null)
+            {
+                LaunchLobbyPlanet();
+                return;
+            }
+
+            PlanetTypeDef planetType = FindPlanetTypeById(homestead.PlanetTypeId);
+            if (planetType == null)
+            {
+                Debug.LogError($"DemoGame: missing PlanetTypeDef '{homestead.PlanetTypeId}' for Homestead #{homestead.HomesteadId}.");
+                LaunchLobbyPlanet();
+                return;
+            }
+
+            _activeRiftIndex = -1;
+            Launch(new PlanetOption
+            {
+                Type = planetType,
+                Seed = homestead.Seed,
+                Radius = RadiusFor(homestead.Size),
+                BossStage = homestead.BossStage,
+                Elements = WorldGen.PlanetElementDraw.Draw(homestead.Seed, homestead.Size, planetType.ElementBias),
+                HomesteadId = homestead.HomesteadId,
+            });
+        }
+
         /// <summary>Builds the deterministic beginner-quest planet option (cradle asteroid, juvenile boss).</summary>
         /// <remarks>
         /// Pre: types is non-null and has at least one entry.
@@ -751,6 +780,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Services = Services,
                 RiftRefreshEpoch = _riftRefreshEpoch,
                 ClearedRiftIndices = new HashSet<int>(_clearedRiftIndices),
+                HomesteadId = o.HomesteadId,
             });
         }
 
@@ -839,6 +869,16 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             TrySettle();
+            if (_settleError == null && outcome.PendingHomesteadVisitId > 0)
+            {
+                HomesteadPlanet targetHomestead = _save.FindHomestead(outcome.PendingHomesteadVisitId);
+                if (targetHomestead != null)
+                {
+                    LaunchHomestead(targetHomestead);
+                    return;
+                }
+            }
+
             if (_settleError == null && outcome.PendingStarRiftLaunch.HasValue && outcome.PendingStarRiftPlanetType != null)
             {
                 StarRiftEntry rift = outcome.PendingStarRiftLaunch.Value;
@@ -975,6 +1015,34 @@ namespace Cosmimera.Bootstrap.Demo
                 }, primary: false);
             }
 
+            if (_save != null && _save.NgPlusUnlocked)
+            {
+                bool s2 = _save.HomesteadSlot2Unlocked;
+                bool s3 = _save.HomesteadSlot3Unlocked;
+                _overlay.AddCard(
+                    "二周目家園名額劇情旗標（Dev 開關）",
+                    $"目前開放名額：{_save.UnlockedHomesteadSlotCount()} / {HomesteadPlanet.MaxHomesteadSlots}（第 2 格：{(s2 ? "已解鎖" : "未解鎖")} · 第 3 格：{(s3 ? "已解鎖" : "未解鎖")}）",
+                    s2 ? "鎖回第 2 格" : "解鎖第 2 格",
+                    () =>
+                    {
+                        LobbySave candidate = _save.Clone();
+                        candidate.SetHomesteadSlotUnlocked(2, !s2);
+                        CommitLobby(candidate);
+                        OpenDevTestSavesOverlay();
+                    },
+                    primary: false);
+                _overlay.AddActionCard(
+                    "第 3 格名額切換",
+                    "獨立測試二周目第 3 顆星球家園劇情旗標",
+                    (s3 ? "鎖回第 3 格" : "解鎖第 3 格", () =>
+                    {
+                        LobbySave candidate = _save.Clone();
+                        candidate.SetHomesteadSlotUnlocked(3, !s3);
+                        CommitLobby(candidate);
+                        OpenDevTestSavesOverlay();
+                    }, true, false));
+            }
+
             _overlay.AddFooterButton("關閉", () => _overlay.Hide());
         }
 
@@ -1085,7 +1153,8 @@ namespace Cosmimera.Bootstrap.Demo
         private void TrySettle()
         {
             CommitStatus status = LobbyTransactions.Settle(_save, _runPartyIds, _outcome, _progression, _savePath,
-                out LobbySave next, out MaterialKey overflow, out System.Exception error);
+                out LobbySave next, out MaterialKey overflow, out System.Exception error,
+                hatch: null, db: _database, craftCatalog: CraftCatalog);
             if (status == CommitStatus.Committed)
             {
                 _save = next;

@@ -220,7 +220,36 @@ namespace Cosmimera.Save
             int unlockedSubsPerMain,
             in PlayerAutoLoadoutOptions options,
             IReadOnlyCollection<int> allowedCreatureIds,
-            IReadOnlyCollection<int> faintedCreatureIds)
+            IReadOnlyCollection<int> faintedCreatureIds) =>
+            TryApply(save, seed, catalog, relations, species, unlockedSubsPerMain, options, allowedCreatureIds,
+                faintedCreatureIds, excludedCreatureIds: null);
+
+        /// <summary>
+        /// Atomically randomizes the requested sections (party, sub-partners, 7-slot equipment) from what
+        /// <paramref name="save"/> currently owns, optionally restricting candidates to
+        /// <paramref name="allowedCreatureIds"/>, avoiding <paramref name="faintedCreatureIds"/> as mains,
+        /// and excluding <paramref name="excludedCreatureIds"/> (such as creatures stationed on Homesteads).
+        /// </summary>
+        /// <remarks>
+        /// Pre: save != null; catalog != null; relations != null; species != null;
+        ///      0 &lt;= unlockedSubsPerMain &lt;= PartnerLoadout.MaxSubsPerMain;
+        ///      0 &lt;= options.TargetPartySize &lt;= LobbySave.MaxParty.
+        /// Post: Applied == false leaves save completely untouched; Applied == true preserves all owned creatures and
+        ///       total item counts (CraftStock + Equipment), keeps party/partner choices inside allowedCreatureIds when
+        ///       provided and outside excludedCreatureIds when provided, and guarantees valid PartnerLoadout &amp; PlayerGrips.
+        /// Side effects: mutates save on Applied == true.
+        /// </remarks>
+        public static PlayerAutoLoadoutResult TryApply(
+            LobbySave save,
+            ulong seed,
+            CraftCatalog catalog,
+            IRelationGraph relations,
+            ISpeciesLookup species,
+            int unlockedSubsPerMain,
+            in PlayerAutoLoadoutOptions options,
+            IReadOnlyCollection<int> allowedCreatureIds,
+            IReadOnlyCollection<int> faintedCreatureIds,
+            IReadOnlyCollection<int> excludedCreatureIds)
         {
             Contract.Requires(save != null, "save is required");
             Contract.Requires(catalog != null, "catalog is required");
@@ -253,12 +282,18 @@ namespace Cosmimera.Save
                 faintedSet = faintedCreatureIds as HashSet<int> ?? new HashSet<int>(faintedCreatureIds);
             }
 
+            HashSet<int> excludedSet = null;
+            if (excludedCreatureIds != null && excludedCreatureIds.Count > 0)
+            {
+                excludedSet = excludedCreatureIds as HashSet<int> ?? new HashSet<int>(excludedCreatureIds);
+            }
+
             LobbySave candidate = save.Clone();
             var rng = new Pcg32(seed, 0x9E3779B97F4A7C15UL);
 
             if (options.RandomizeParty)
             {
-                if (!RandomizeParty(candidate, options, allowedSet, faintedSet, ref rng))
+                if (!RandomizeParty(candidate, options, allowedSet, faintedSet, excludedSet, ref rng))
                 {
                     return BuildResult(save, seed, applied: false, catalog);
                 }
@@ -266,7 +301,8 @@ namespace Cosmimera.Save
 
             if (options.RandomizePartners)
             {
-                RandomizePartners(candidate, relations, species, unlockedSubsPerMain, options.PreferAffixed, allowedSet, ref rng);
+                RandomizePartners(candidate, relations, species, unlockedSubsPerMain, options.PreferAffixed,
+                    allowedSet, excludedSet, ref rng);
             }
 
             if (options.RandomizeEquipment)
@@ -295,6 +331,7 @@ namespace Cosmimera.Save
             in PlayerAutoLoadoutOptions options,
             HashSet<int> allowedSet,
             HashSet<int> faintedSet,
+            HashSet<int> excludedSet,
             ref Pcg32 rng)
         {
             var aliveAffixed = new List<OwnedCreature>(candidate.Owned.Count);
@@ -305,6 +342,10 @@ namespace Cosmimera.Save
             {
                 OwnedCreature o = candidate.Owned[i];
                 if (allowedSet != null && !allowedSet.Contains(o.InstanceId))
+                {
+                    continue;
+                }
+                if (excludedSet != null && excludedSet.Contains(o.InstanceId))
                 {
                     continue;
                 }
@@ -373,6 +414,7 @@ namespace Cosmimera.Save
             int unlockedSubsPerMain,
             bool preferAffixed,
             HashSet<int> allowedSet,
+            HashSet<int> excludedSet,
             ref Pcg32 rng)
         {
             if (candidate.Party.Count == 0) return;
@@ -386,7 +428,9 @@ namespace Cosmimera.Save
             for (int i = 0; i < candidate.Owned.Count; i++)
             {
                 OwnedCreature o = candidate.Owned[i];
-                if (!partySet.Contains(o.InstanceId) && (allowedSet == null || allowedSet.Contains(o.InstanceId)))
+                if (!partySet.Contains(o.InstanceId) &&
+                    (allowedSet == null || allowedSet.Contains(o.InstanceId)) &&
+                    (excludedSet == null || !excludedSet.Contains(o.InstanceId)))
                 {
                     reserve.Add(o);
                 }

@@ -116,6 +116,48 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
         public int NewRiftRefreshEpoch;
 
+        /// <summary>Pending request to establish a Homestead planet from a captured BOSS upon settlement.</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#星球家園系統. Pre: none. Post: immutable record. Side effects: none.</remarks>
+        public sealed class HomesteadClaimRequest
+        {
+            public HomesteadClaimRequest(
+                ulong planetSeed,
+                string planetTypeId,
+                PlanetSize planetSize,
+                CreatureStage bossStage,
+                Element mainElement,
+                string displayName,
+                int capturedBossIndex,
+                int liberateHomesteadId = 0)
+            {
+                PlanetSeed = planetSeed;
+                PlanetTypeId = planetTypeId;
+                PlanetSize = planetSize;
+                BossStage = bossStage;
+                MainElement = mainElement;
+                DisplayName = displayName;
+                CapturedBossIndex = capturedBossIndex;
+                LiberateHomesteadId = liberateHomesteadId;
+            }
+
+            public ulong PlanetSeed { get; }
+            public string PlanetTypeId { get; }
+            public PlanetSize PlanetSize { get; }
+            public CreatureStage BossStage { get; }
+            public Element MainElement { get; }
+            public string DisplayName { get; }
+            public int CapturedBossIndex { get; }
+            public int LiberateHomesteadId { get; }
+        }
+
+        /// <summary>Optional Homestead establishment request chosen after capturing a random-planet BOSS in NG+.</summary>
+        /// <remarks>Pre: none. Post: null unless player chose to claim this planet. Side effects: none.</remarks>
+        public HomesteadClaimRequest PendingHomesteadClaim;
+
+        /// <summary>Optional Homestead id (> 0) chosen from the Safe-Zone Star Portal to visit immediately after settlement.</summary>
+        /// <remarks>Pre: none. Post: 0 unless departing to a Homestead planet. Side effects: none.</remarks>
+        public int PendingHomesteadVisitId;
+
         /// <summary>Records one completed battle (victory or defeat) against trainer profession <paramref name="professionId"/>.</summary>
         /// <remarks>Pre: professionId valid snake_case id. Post: TrainerBattles[professionId] incremented by 1. Side effects: mutates TrainerBattles.</remarks>
         public void RecordTrainerBattle(string professionId)
@@ -301,6 +343,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Rift indices already cleared in <see cref="RiftRefreshEpoch"/>.</summary>
         /// <remarks>Pre: null or valid rift indices. Post: none. Side effects: none.</remarks>
         public IReadOnlyCollection<int> ClearedRiftIndices;
+
+        /// <summary>Persistent Homestead id (> 0) when visiting a claimed NG+ Homestead planet.</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#星球家園系統. Pre: &gt;= 0. Post: IsHomesteadPlanet iff &gt; 0. Side effects: none.</remarks>
+        public int HomesteadId;
+
+        /// <summary>True when this session is visiting a claimed NG+ Homestead planet.</summary>
+        /// <remarks>Pre: none. Post: HomesteadId &gt; 0. Side effects: none.</remarks>
+        public bool IsHomesteadPlanet => HomesteadId > 0;
     }
 
     /// <summary>
@@ -1294,9 +1344,9 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                if (_setup.IsLobbyPlanet && spawn.Role == SpawnRole.Boss)
+                if ((_setup.IsLobbyPlanet || _setup.IsHomesteadPlanet) && spawn.Role == SpawnRole.Boss)
                 {
-                    // Mother Planet uses 4 tiered fixed wild BOSS lairs via LobbyPlanetPlanner.BuildWildBosses below.
+                    // Mother Planet uses 4 tiered fixed wild BOSS lairs; Homestead planets already had their BOSS captured.
                     continue;
                 }
 
@@ -1448,6 +1498,7 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureLobbyGatekeepers(toonShader);
             ConfigureMainWorldNpcs(toonShader);
             ConfigureStarRifts(toonShader);
+            ConfigureHomestead(toonShader, scenery?.Props);
             if (_rig != null && _rig.Character != null)
             {
                 _rig.Character.SetCeilingProvider(surface.CeilingAltitude);
@@ -1488,6 +1539,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             if (ReadJournalInput()) return;
             ReadInput();
+            StepHomestead(Time.deltaTime);
             TickLightning(Time.deltaTime);
             TickSea(Time.deltaTime);
             TickDive(Time.deltaTime);
@@ -2061,7 +2113,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_setup.IsLobbyPlanet || IsOverworldCradle)
+            if (_setup.IsLobbyPlanet || IsOverworldCradle || _setup.IsHomesteadPlanet)
             {
                 if (!AnyPartyPoolAlive())
                 {
@@ -2098,7 +2150,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // REQ: combat.md#收服時機 (Q-C55 / P2-17) — knocked-out wilds stay until captured or region unload;
             // the boss stays until captured or the player leaves the boss region.
-            if (_bossDownAtMs >= 0)
+            if (_bossDownAtMs >= 0 && !_serviceOverlayOpen)
             {
                 int bossUnit = BossUnit();
                 if (_wild[bossUnit].Gone || _region != _plan.BossRegion)
@@ -2548,6 +2600,7 @@ namespace Cosmimera.Bootstrap.Demo
                         ^ ((ulong)_outcome.Captured.Count * 0xBF58476D1CE4E5B9UL);
                     rolledAffix = CreatureAffixRules.RollForSpecies(capturedDef, affixTier, affixSeed);
                 }
+                int capturedIndex = _outcome.Captured.Count;
                 _outcome.Captured.Add((creatureId, _vessel, _progression.XpThreshold(w.Level),
                     ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look, rolledAffix));
                 EncyclopediaCatalog.RecordOwned(_outcome.Codex, _encounter.Units[best].Def);
@@ -2568,6 +2621,17 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
                 Toast(_copy.Ui("ui.hud.capture_success") + " " + _copy.Name(creatureId));
+                if (role == SpawnRole.Boss &&
+                    !_setup.IsLobbyPlanet &&
+                    !IsOverworldCradle &&
+                    !_setup.IsBeginnerQuest &&
+                    !_setup.IsHomesteadPlanet &&
+                    _setup.Services?.Save != null &&
+                    _setup.Services.Save.NgPlusUnlocked &&
+                    _setup.Services.Save.FindHomesteadByPlanet(_setup.Seed, _setup.PlanetType.Id) == null)
+                {
+                    OpenHomesteadClaimPrompt(capturedIndex, capturedDef, w);
+                }
             }
             else
             {
@@ -2968,6 +3032,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeLobbyGatekeepers();
             DisposeMainWorldNpcs();
             DisposeStarRifts();
+            DisposeHomestead();
             DisposeNavigationBeacon();
             DisposeBeginnerVillage();
             _rig?.Dispose();

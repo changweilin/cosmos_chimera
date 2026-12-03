@@ -4728,5 +4728,245 @@
     "zh-TW": "找不到宙獸物種資料。",
     "en": "Creature species data was not found.",
     "ja": "宙獣の種族データが見つかりません。"
+  },
+  "ui.hud.portal_btn": {
+    "zh-TW": "星界入口 [{key}]",
+    "en": "Star Portal [{key}]",
+    "ja": "星界ポータル [{key}]"
+  },
+  "ui.hud.portal_locked": {
+    "zh-TW": "[安全區] 星界入口",
+    "en": "[Safe Zone] Portal",
+    "ja": "[セーフゾーン] ポータル"
+  },
+  "ui.hud.homestead_build_btn": {
+    "zh-TW": "沙盒建造 [{key}]",
+    "en": "Sandbox Build [{key}]",
+    "ja": "建築モード [{key}]"
+  },
+  "ui.hud.homestead_build_active": {
+    "zh-TW": "建造中 [{key}/M]",
+    "en": "Building [{key}/M]",
+    "ja": "建築中 [{key}/M]"
+  },
+  "ui.portal.title": {
+    "zh-TW": "安全區星界入口",
+    "en": "Safe Zone Star Portal",
+    "ja": "セーフゾーン・星界ポータル"
+  },
+  "ui.portal.subtitle_rifts": {
+    "zh-TW": "選擇隨機星球星隙或輸入 Seed 出發（消耗對應元素素材）。",
+    "en": "Select a random Star Rift planet or enter a custom Seed (requires elemental materials).",
+    "ja": "ランダム惑星の星隙を選択するか、シード値を入力して出発します。"
+  },
+  "ui.portal.subtitle_homestead": {
+    "zh-TW": "管理或前往二周目解鎖的星球家園，派駐宙獸孵蛋、生產與建造。",
+    "en": "Manage or visit unlocked NG+ Homestead planets where Box creatures hatch, produce, and build.",
+    "ja": "解放済みの2周目ホームステッド惑星へ移動・管理します。"
+  },
+  "ui.portal.switch_to_homestead": {
+    "zh-TW": "切換：星球家園",
+    "en": "Tab: Homesteads",
+    "ja": "切替：ホームステッド"
+  },
+  "ui.portal.switch_to_rifts": {
+    "zh-TW": "切換：隨機星球",
+    "en": "Tab: Random Planets",
+    "ja": "切替：ランダム惑星"
+  },
+  "ui.portal.refusal.OutsideSafeZone": {
+    "zh-TW": "須位於安全區域（聚落或家園和平區）才可開啟星界入口。",
+    "en": "You must be in a safe zone to open the Star Portal.",
+    "ja": "セーフゾーン内でのみ星界ポータルを開けます。"
+  },
+  "ui.portal.refusal.InCombat": {
+    "zh-TW": "戰鬥中無法開啟星界入口。",
+    "en": "Cannot open the Star Portal during combat.",
+    "ja": "戦闘中は星界ポータルを開けません。"
+  },
+  "ui.portal.refusal.InTrainerBattle": {
+    "zh-TW": "訓練家對戰中無法開啟星界入口。",
+    "en": "Cannot open the Star Portal during a trainer battle.",
+    "ja": "トレーナー戦中は星界ポータルを開けません。"
+  },
+  "ui.portal.refusal.InDungeon": {
+    "zh-TW": "室內地城中無法開啟星界入口。",
+    "en": "Cannot open the Star Portal inside an indoor dungeon.",
+    "ja": "屋内ダンジョン内では星界ポータルを開けません。"
+  },
+  "ui.portal.refusal.BeginnerQuestLocked": {
+    "zh-TW": "新手教學任務進行中，完成後開放星界入口。",
+    "en": "Complete the beginner quest to unlock the Star Portal.",
+    "ja": "初心者クエスト完了後に星界ポータルが解放されます。"
+  },
+  "ui.homestead.locked_title": {
+    "zh-TW": "星球家園系統尚未解鎖",
+    "en": "Planet Homestead Locked",
+    "ja": "ホームステッド未解放"
+  },
+  "ui.homestead.locked_body": {
+    "zh-TW": "完成一周目主線並進入二周目後，收服隨機星球 BOSS 時即可選擇將該星球設為家園。",
+    "en": "Unlock New Game+ by clearing Loop 1, then capture a random-planet BOSS to claim a Homestead.",
+    "ja": "1周目をクリアして2周目を解放すると、ランダム惑星のBOSS捕獲時にホームステッドを設立できます。"
+  },
+  "ui.homestead.slots_header": {
+    "zh-TW": "星球家園名額：{used} / {unlocked}（二周目劇情最高 {max} 顆）",
+    "en": "Homestead Slots: {used} / {unlocked} (Max {max} via NG+ Story)",
+    "ja": "ホームステッド枠：{used} / {unlocked}（2周目ストーリーで最大 {max}）"
+  },
+  "ui.homestead.slots_hint": {
+    "zh-TW": "鎮守 BOSS 駐守於家園時，星內野生宙獸全部不會主動攻擊；調離鎮守 BOSS 則恢復主動攻擊。",
+    "en": "While the captured Guardian BOSS stays stationed, wild creatures never proactively aggro.",
+    "ja": "守護BOSSが駐留している間、惑星内の野生宙獣は先制攻撃しません。"
+  },
+  "ui.homestead.empty_title": {
+    "zh-TW": "尚未建立任何星球家園",
+    "en": "No Homesteads Claimed",
+    "ja": "ホームステッド未設立"
+  },
+  "ui.homestead.empty_body": {
+    "zh-TW": "前往隨機星球擊敗並收服該星球的表面 BOSS，即可選擇將其建立為家園。",
+    "en": "Visit a random planet and capture its surface BOSS to claim it as a Homestead.",
+    "ja": "ランダム惑星の地上BOSSを捕獲すると、その惑星をホームステッドとして設立できます。"
+  },
+  "ui.homestead.peace_on": {
+    "zh-TW": "鎮守和平生效中（野生不主動攻擊）",
+    "en": "Guardian Peace Active (No Wild Aggro)",
+    "ja": "守護平和有効（野生の先制攻撃なし）"
+  },
+  "ui.homestead.peace_off": {
+    "zh-TW": "鎮守 BOSS 不在（野生會主動攻擊）",
+    "en": "Guardian Absent (Wild Aggro Active)",
+    "ja": "守護BOSS不在（野生が先制攻撃）"
+  },
+  "ui.homestead.enter_btn": {
+    "zh-TW": "進入家園星球",
+    "en": "Enter Homestead",
+    "ja": "惑星へ移動"
+  },
+  "ui.homestead.manage_btn": {
+    "zh-TW": "家園管理",
+    "en": "Manage",
+    "ja": "管理"
+  },
+  "ui.homestead.liberate_btn": {
+    "zh-TW": "解放家園",
+    "en": "Liberate",
+    "ja": "解放"
+  },
+  "ui.homestead.return_lobby": {
+    "zh-TW": "返回母星球",
+    "en": "Return to Mother Planet",
+    "ja": "母星へ戻る"
+  },
+  "ui.homestead.job_idle": {
+    "zh-TW": "駐守待機",
+    "en": "Idle",
+    "ja": "待機"
+  },
+  "ui.homestead.job_hatching": {
+    "zh-TW": "孵蛋協助",
+    "en": "Hatching",
+    "ja": "孵化補助"
+  },
+  "ui.homestead.job_production": {
+    "zh-TW": "資源生產",
+    "en": "Production",
+    "ja": "生産"
+  },
+  "ui.homestead.job_building": {
+    "zh-TW": "藍圖建造",
+    "en": "Building",
+    "ja": "建築"
+  },
+  "ui.homestead.claim_title": {
+    "zh-TW": "是否將此星球設為家園？",
+    "en": "Establish Homestead on This Planet?",
+    "ja": "この惑星をホームステッドにしますか？"
+  },
+  "ui.homestead.claim_subtitle": {
+    "zh-TW": "已收服「{planet}」BOSS {boss}！建立家園將自動派駐該 BOSS 鎮守，且不需再花費星隙素材即可隨時自由來往。",
+    "en": "Captured {boss} on {planet}! Claiming this Homestead stations it as Guardian for free peaceful visits.",
+    "ja": "「{planet}」のBOSS {boss} を捕獲！設立すると守護配置され、以降は自由に行き来できます。"
+  },
+  "ui.homestead.claim_confirm": {
+    "zh-TW": "建立星球家園",
+    "en": "Establish Homestead",
+    "ja": "ホームステッド設立"
+  },
+  "ui.homestead.claim_skip": {
+    "zh-TW": "暫不建立（僅收服）",
+    "en": "Skip (Capture Only)",
+    "ja": "設立せず捕獲のみ"
+  },
+  "ui.homestead.claim_full_title": {
+    "zh-TW": "家園名額已滿（須先解放一顆）",
+    "en": "Homestead Slots Full (Liberate One First)",
+    "ja": "ホームステッド枠上限（1つ解放が必要）"
+  },
+  "ui.homestead.claim_full_subtitle": {
+    "zh-TW": "目前已持有 {used}/{unlocked} 顆家園星球。請選擇欲解放的家園以收編這顆新星球，或放棄建立。",
+    "en": "Holding {used}/{unlocked} Homesteads. Liberate an existing Homestead to claim this planet, or skip.",
+    "ja": "現在 {used}/{unlocked} 個のホームステッドを保有しています。解放して新設するか、スキップしてください。"
+  },
+  "ui.homestead.claim_queued": {
+    "zh-TW": "已選擇將「{planet}」收編為家園（結算完成生效）！",
+    "en": "Queued Homestead claim for {planet} (applies on settlement)!",
+    "ja": "「{planet}」のホームステッド設立を予約しました！"
+  },
+  "ui.homestead.build_mode_on": {
+    "zh-TW": "沙盒建造模式已開啟（[ / ] 切換物件 · , / . 旋轉 · \\ 切分類 · M 開藍圖面板 · Enter 放置 · Backspace 拆除）",
+    "en": "Sandbox Build Mode ON ([/] Item · ,/. Rotate · \\ Category · M Palette · Enter Place · Backspace Demolish)",
+    "ja": "建築モードON（[/] 切替 · ,/. 回転 · \\ 分類 · M パレット · Enter 設置 · Backspace 撤去）"
+  },
+  "ui.homestead.build_mode_off": {
+    "zh-TW": "已關閉沙盒建造模式。",
+    "en": "Sandbox Build Mode OFF.",
+    "ja": "建築モードを終了しました。"
+  },
+  "ui.homestead.palette_title": {
+    "zh-TW": "家園自由座標沙盒建造",
+    "en": "Homestead Free-Coordinate Sandbox Builder",
+    "ja": "ホームステッド自由座標建築"
+  },
+  "ui.homestead.placed_toast": {
+    "zh-TW": "已放置：{item}",
+    "en": "Placed: {item}",
+    "ja": "設置しました：{item}"
+  },
+  "ui.homestead.demolish_none": {
+    "zh-TW": "8 公尺內沒有可拆除的家園物件。",
+    "en": "No placed Homestead item within 8 m to demolish.",
+    "ja": "8m以内に撤去できるオブジェクトがありません。"
+  },
+  "ui.homestead.demolished_toast": {
+    "zh-TW": "已拆除最近的家園物件。",
+    "en": "Demolished nearest Homestead item.",
+    "ja": "最寄りのオブジェクトを撤去しました。"
+  },
+  "ui.homestead.blueprint_finished": {
+    "zh-TW": "家園藍圖建造完工！",
+    "en": "Homestead blueprint construction finished!",
+    "ja": "ブループリントの建築が完了しました！"
+  },
+  "ui.homestead.place_invalid.InvalidDirection": {
+    "zh-TW": "目標座標無效，請移動角色位置後再試。",
+    "en": "Invalid placement coordinate.",
+    "ja": "設置座標が無効です。"
+  },
+  "ui.homestead.place_invalid.Underwater": {
+    "zh-TW": "無法在水面下放置家園物件。",
+    "en": "Cannot place Homestead items underwater.",
+    "ja": "水面下には設置できません。"
+  },
+  "ui.homestead.place_invalid.TooCloseToExisting": {
+    "zh-TW": "與鄰近家園建築或物件過近，請保持距離。",
+    "en": "Too close to an existing Homestead structure or object.",
+    "ja": "他の建物またはオブジェクトに近すぎます。"
+  },
+  "ui.homestead.place_invalid.CapacityReached": {
+    "zh-TW": "此家園沙盒放置數量已達上限。",
+    "en": "Homestead placement capacity reached.",
+    "ja": "このホームステッドの設置上限に達しています。"
   }
 }

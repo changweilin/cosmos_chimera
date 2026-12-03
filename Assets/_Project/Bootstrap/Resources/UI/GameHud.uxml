@@ -56,6 +56,8 @@
 
             <ui:VisualElement name="rightCol" picking-mode="Ignore" class="hud-col-right">
                 <ui:VisualElement picking-mode="Ignore" class="hud-actions-row">
+                    <ui:Button name="buildBtn" text="沙盒建造 [N]" class="hud-journal-btn hud-box-btn hud-build-btn hidden" />
+                    <ui:Button name="portalBtn" text="星界入口 [U]" class="hud-journal-btn hud-box-btn hud-portal-btn" />
                     <ui:Button name="boxBtn" text="宙獸盒子 [P]" class="hud-journal-btn hud-box-btn" />
                     <ui:Button name="journalBtn" text="冒險手冊 [I]" class="hud-journal-btn" />
                 </ui:VisualElement>

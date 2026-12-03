@@ -123,7 +123,7 @@ namespace Cosmimera.Save.Tests
         [Test]
         public void All_dev_test_saves_build_and_round_trip_cleanly()
         {
-            Assert.That(DevTestSaves.All.Count, Is.EqualTo(6));
+            Assert.That(DevTestSaves.All.Count, Is.EqualTo(7));
             foreach (DevTestSavePreset preset in DevTestSaves.All)
             {
                 LobbySave built = preset.Build();
@@ -157,6 +157,11 @@ namespace Cosmimera.Save.Tests
             LobbySave ngPlus = DevTestSaves.All[5].Build();
             Assert.That(ngPlus.RivalQuestDone, Is.True);
             Assert.That(ngPlus.NgPlusUnlocked, Is.True);
+
+            LobbySave homesteadReady = DevTestSaves.All[6].Build();
+            Assert.That(homesteadReady.NgPlusUnlocked, Is.True);
+            Assert.That(homesteadReady.UnlockedHomesteadSlotCount(), Is.EqualTo(3));
+            Assert.That(homesteadReady.Homesteads.Count, Is.EqualTo(1));
         }
 
         [Test]

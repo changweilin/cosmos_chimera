@@ -1438,6 +1438,39 @@ namespace Cosmimera.Combat
         private Func<float3, float3, bool> _treeCoverBetween;
         private int _partyDetectionPermille = 1000;
         private bool _preventWildEscape;
+        private bool _wildProactiveAggroSuppressed;
+
+        /// <summary>True when wild creatures on this planet are prevented from proactively aggroing (homestead Guardian BOSS peace).</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#星球家園系統. Pre: none. Post: boolean state. Side effects: none.</remarks>
+        public bool WildProactiveAggroSuppressed => _wildProactiveAggroSuppressed;
+
+        /// <summary>Suppresses or restores proactive territory aggro for wild creatures on this planet.</summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#星球家園系統 — while the captured Guardian BOSS is stationed on a Homestead
+        /// planet, wild creatures never proactively aggro (manual provoke/hit still starts combat); withdrawing the BOSS
+        /// immediately restores normal wild aggro.
+        /// Pre: none.
+        /// Post: WildProactiveAggroSuppressed == suppressed; when suppressed is true, any unengaged/unprovoked wilds
+        ///       immediately clear WantsEngage.
+        /// Side effects: updates _wildProactiveAggroSuppressed and clears WantsEngage on idle wilds when suppressed.
+        /// </remarks>
+        public void SetWildProactiveAggroSuppressed(bool suppressed)
+        {
+            _wildProactiveAggroSuppressed = suppressed;
+            if (!suppressed)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (u.Side == EncounterSide.Wild && !u.Engaged && !u.Provoked)
+                {
+                    u.WantsEngage = false;
+                }
+            }
+        }
 
         /// <summary>Maximum ground speed (m/s) that still qualifies as stationary/slow-moving for grass or fog stealth.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -4087,7 +4120,7 @@ namespace Cosmimera.Combat
 
                 // WeatherProfile.TerritoryRadiusPermille <= 1000 everywhere; skip expensive region weather lookup when far.
                 float maxTerritoryM = _balance.Territory.RadiusMm(w.Individual.Habit) * 0.001f * stealthScale;
-                if (nearest > maxTerritoryM + 1e-3f)
+                if (_wildProactiveAggroSuppressed || nearest > maxTerritoryM + 1e-3f)
                 {
                     w.EngageDistanceM = nearest;
                     if (w.Engaged)

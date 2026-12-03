@@ -1559,6 +1559,20 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 ^ (_rollCounter * 0x9E3779B97F4A7C15UL);
             if (seed == 0UL) seed = 0xD1B54A32D192ED03UL;
 
+            List<int> excludedFromRandom = null;
+            if (!scopedToView && save.Homesteads.Count > 0)
+            {
+                excludedFromRandom = new List<int>();
+                for (int h = 0; h < save.Homesteads.Count; h++)
+                {
+                    IReadOnlyList<HomesteadAssignment> assignments = save.Homesteads[h].Assignments;
+                    for (int a = 0; a < assignments.Count; a++)
+                    {
+                        excludedFromRandom.Add(assignments[a].CreatureInstanceId);
+                    }
+                }
+            }
+
             PlayerAutoLoadoutResult result = PlayerAutoLoadoutRules.TryApply(
                 candidate,
                 seed,
@@ -1567,7 +1581,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 new GameDatabaseSpeciesLookup(_services.Database),
                 _services.UnlockedPartnerSlots(),
                 options,
-                allowed);
+                allowed,
+                faintedCreatureIds: null,
+                excludedCreatureIds: excludedFromRandom);
 
             if (!result.Applied)
             {

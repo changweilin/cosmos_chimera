@@ -733,6 +733,7 @@ namespace Cosmimera.Bootstrap.Demo
                     RestoreAllPartyVitals();
                     RefreshStarRifts();
                     StepRoamingMythics();
+                    _setup.Services?.ApplyHomesteadRestTick(out _);
                     CloseServiceOverlay();
                     Toast("休息完畢！主世界已刷新一輪新的星隙結晶。");
                 }, true, false));

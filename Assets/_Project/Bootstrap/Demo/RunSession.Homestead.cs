@@ -1,0 +1,996 @@
+using System;
+using System.Collections.Generic;
+using Cosmimera.Combat;
+using Cosmimera.Creatures;
+using Cosmimera.GameData;
+using Cosmimera.Lobby;
+using Cosmimera.Planet;
+using Cosmimera.Save;
+using Cosmimera.WorldGen;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Cosmimera.Bootstrap.Demo
+{
+    public sealed partial class RunSession
+    {
+        private sealed class HomesteadPlacedInstance
+        {
+            public HomesteadPlacedItem Item;
+            public GameObject Root;
+            public MeshRenderer Renderer;
+            public Material[] CompletedMaterials;
+            public readonly List<UnityEngine.Object> Owned = new List<UnityEngine.Object>();
+        }
+
+        private readonly List<HomesteadPlacedInstance> _homesteadPlacedViews = new List<HomesteadPlacedInstance>();
+        private readonly List<ICreatureView> _homesteadCreatureViews = new List<ICreatureView>();
+        private readonly List<(float3 Dir, bool IsBuilding)> _homesteadOccupancyBuffer = new List<(float3, bool)>(128);
+        private readonly List<Material> _homesteadSharedMaterials = new List<Material>();
+
+        private Shader _homesteadSceneryShader;
+        private Shader _homesteadToonShader;
+        private Material _homesteadBlueprintMat;
+        private Material[] _homesteadObjectMaterials;
+        private Material _homesteadPreviewValidMat;
+        private Material _homesteadPreviewInvalidMat;
+        private GameObject _homesteadPreviewRoot;
+        private MeshFilter _homesteadPreviewFilter;
+        private MeshRenderer _homesteadPreviewRenderer;
+        private Mesh _homesteadPreviewMesh;
+
+        private bool _homesteadPeaceActive;
+        private bool _homesteadBuildMode;
+        private HomesteadItemKind _buildCategory = HomesteadItemKind.Building;
+        private int _buildCatalogIndex;
+        private ArchRegion _buildRegion = ArchRegion.Verdant;
+        private ArchEra _buildEra = ArchEra.Mercantile;
+        private float _buildYawDeg;
+        private int _previewCacheKey = int.MinValue;
+        private float3 _lastPreviewDir;
+        private PlacementValidationResult _lastPreviewValid;
+        private float _realtimeBuildAccumPpm;
+
+        internal bool IsHomesteadBuildMode => _homesteadBuildMode;
+        internal bool IsHomesteadPeaceActiveForTests => _homesteadPeaceActive;
+        internal int HomesteadPlacedViewCountForTests => _homesteadPlacedViews.Count;
+
+        private void ConfigureHomestead(Shader toonShader, Shader sceneryShader)
+        {
+            _homesteadToonShader = toonShader;
+            _homesteadSceneryShader = sceneryShader ?? Shader.Find("Cosmimera/ToonScenery");
+            _homesteadBuildMode = false;
+            _realtimeBuildAccumPpm = 0f;
+
+            if (_setup == null || !_setup.IsHomesteadPlanet)
+            {
+                return;
+            }
+
+            ArchPlanetStyle planetStyle = ArchitectureMeshes.PlanetStyleFor(_setup.PlanetType.Id, _setup.Seed);
+            _buildRegion = planetStyle.Tradition;
+            _buildEra = planetStyle.Era;
+
+            if (_homesteadToonShader != null)
+            {
+                _homesteadBlueprintMat = PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.28f, 0.78f, 0.96f), 0f);
+                _homesteadPreviewValidMat = PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.24f, 0.88f, 0.42f), 0f);
+                _homesteadPreviewInvalidMat = PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.92f, 0.28f, 0.24f), 0f);
+                _homesteadSharedMaterials.Add(_homesteadBlueprintMat);
+                _homesteadSharedMaterials.Add(_homesteadPreviewValidMat);
+                _homesteadSharedMaterials.Add(_homesteadPreviewInvalidMat);
+            }
+
+            if (_homesteadSceneryShader != null)
+            {
+                _homesteadObjectMaterials = ObjectMeshes.CreateMaterials(_homesteadSceneryShader);
+                for (int i = 0; i < _homesteadObjectMaterials.Length; i++)
+                {
+                    _homesteadSharedMaterials.Add(_homesteadObjectMaterials[i]);
+                }
+            }
+
+            SyncHomesteadGuardianPeace();
+            RebuildHomesteadPlacedObjects();
+            RebuildHomesteadStationedViews();
+        }
+
+        internal void SyncHomesteadGuardianPeace()
+        {
+            if (_encounter == null || _setup == null || !_setup.IsHomesteadPlanet)
+            {
+                return;
+            }
+
+            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            bool peaceful = h != null && h.IsGuardianPresent;
+            _homesteadPeaceActive = peaceful;
+            _encounter.SetWildProactiveAggroSuppressed(peaceful);
+        }
+
+        internal bool IsPlayerInHomesteadSafeZone()
+        {
+            if (_setup == null || !_setup.IsHomesteadPlanet || _rig == null)
+            {
+                return false;
+            }
+
+            if (_homesteadPeaceActive)
+            {
+                return true;
+            }
+
+            float3 playerPos = PlayerPosition();
+            float3 playerDir = _rig.Config.ToDirection(playerPos);
+            float radius = _rig.Config.Radius;
+            float3 anchor = StartAnchorDirection();
+            if (math.distance(playerDir, anchor) * radius <= 25f)
+            {
+                return true;
+            }
+
+            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            if (h != null)
+            {
+                for (int i = 0; i < h.PlacedItems.Count; i++)
+                {
+                    HomesteadPlacedItem item = h.PlacedItems[i];
+                    if (item.Kind == HomesteadItemKind.Building &&
+                        string.Equals(item.CatalogId, "camp_hub", StringComparison.Ordinal))
+                    {
+                        float3 hubDir = new float3(item.DirX, item.DirY, item.DirZ);
+                        if (math.distance(playerDir, hubDir) * radius <= 25f)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        internal void ToggleHomesteadBuildMode()
+        {
+            if (_setup == null || !_setup.IsHomesteadPlanet)
+            {
+                return;
+            }
+
+            _homesteadBuildMode = !_homesteadBuildMode;
+            if (_homesteadBuildMode)
+            {
+                _previewCacheKey = int.MinValue;
+                Toast(_copy.Ui("ui.homestead.build_mode_on"));
+            }
+            else
+            {
+                SetHomesteadPreviewVisible(false);
+                Toast(_copy.Ui("ui.homestead.build_mode_off"));
+            }
+        }
+
+        private void StepHomestead(float dt)
+        {
+            if (_setup == null || !_setup.IsHomesteadPlanet || _started == false || _ended)
+            {
+                return;
+            }
+
+            StepRealtimeHomesteadBuilding(dt);
+            if (!_homesteadBuildMode || _journal != null || _creatureBox != null || _serviceOverlayOpen || _interactTarget >= 0)
+            {
+                SetHomesteadPreviewVisible(false);
+                return;
+            }
+
+            UpdateHomesteadPreviewPose();
+            ReadHomesteadBuildHotkeys();
+        }
+
+        private void StepRealtimeHomesteadBuilding(float dt)
+        {
+            LobbySave save = _setup.Services?.Save;
+            HomesteadPlanet h = save?.FindHomestead(_setup.HomesteadId);
+            if (save == null || h == null || dt <= 0f)
+            {
+                return;
+            }
+
+            int builders = 0;
+            for (int i = 0; i < h.Assignments.Count; i++)
+            {
+                if (h.Assignments[i].Job == HomesteadJob.Building)
+                {
+                    builders++;
+                }
+            }
+
+            if (builders == 0)
+            {
+                return;
+            }
+
+            int unfinishedPlacementId = -1;
+            int currentPpm = 0;
+            for (int i = 0; i < h.PlacedItems.Count; i++)
+            {
+                if (!h.PlacedItems[i].IsCompleted)
+                {
+                    unfinishedPlacementId = h.PlacedItems[i].PlacementId;
+                    currentPpm = h.PlacedItems[i].BuildProgressPpm;
+                    break;
+                }
+            }
+
+            if (unfinishedPlacementId < 0)
+            {
+                _realtimeBuildAccumPpm = 0f;
+                return;
+            }
+
+            _realtimeBuildAccumPpm += HomesteadWorkRules.ComputeRealtimeBuildStepPpm(builders, dt);
+            int stepPpm = (int)_realtimeBuildAccumPpm;
+            if (stepPpm < 100_000 && currentPpm + stepPpm < HomesteadPlacedItem.FullBuildProgressPpm)
+            {
+                return;
+            }
+
+            _realtimeBuildAccumPpm -= stepPpm;
+            LobbySave candidate = save.Clone();
+            if (candidate.AdvanceHomesteadItemProgress(h.HomesteadId, unfinishedPlacementId, stepPpm) &&
+                _setup.Services.CommitSave(candidate, out _))
+            {
+                HomesteadPlanet updated = candidate.FindHomestead(h.HomesteadId);
+                for (int i = 0; i < updated.PlacedItems.Count; i++)
+                {
+                    if (updated.PlacedItems[i].PlacementId == unfinishedPlacementId && updated.PlacedItems[i].IsCompleted)
+                    {
+                        RebuildHomesteadPlacedObjects();
+                        Toast(_copy.Ui("ui.homestead.blueprint_finished"));
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void ReadHomesteadBuildHotkeys()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb == null)
+            {
+                return;
+            }
+
+            if (kb.backslashKey.wasPressedThisFrame)
+            {
+                _buildCategory = _buildCategory == HomesteadItemKind.Building
+                    ? HomesteadItemKind.EverydayObject
+                    : HomesteadItemKind.Building;
+                _buildCatalogIndex = 0;
+                _previewCacheKey = int.MinValue;
+            }
+            else if (kb.leftBracketKey.wasPressedThisFrame)
+            {
+                CycleBuildCatalog(-1);
+            }
+            else if (kb.rightBracketKey.wasPressedThisFrame)
+            {
+                CycleBuildCatalog(1);
+            }
+            else if (kb.commaKey.wasPressedThisFrame)
+            {
+                _buildYawDeg = (_buildYawDeg + 345f) % 360f;
+            }
+            else if (kb.periodKey.wasPressedThisFrame)
+            {
+                _buildYawDeg = (_buildYawDeg + 15f) % 360f;
+            }
+            else if (kb.mKey.wasPressedThisFrame)
+            {
+                OpenHomesteadBuildPaletteOverlay();
+            }
+            else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+            {
+                TryPlaceCurrentHomesteadItem();
+            }
+            else if (kb.backspaceKey.wasPressedThisFrame || kb.deleteKey.wasPressedThisFrame)
+            {
+                TryDemolishNearestHomesteadItem();
+            }
+        }
+
+        private void CycleBuildCatalog(int delta)
+        {
+            int count = _buildCategory == HomesteadItemKind.Building
+                ? HomesteadPlacementRules.Buildings.Count
+                : HomesteadPlacementRules.CuratedEverydayObjects.Count;
+            if (count == 0) return;
+            _buildCatalogIndex = (_buildCatalogIndex % count + count + delta) % count;
+            _previewCacheKey = int.MinValue;
+        }
+
+        private string CurrentBuildCatalogId()
+        {
+            if (_buildCategory == HomesteadItemKind.Building)
+            {
+                int idx = Mathf.Clamp(_buildCatalogIndex, 0, HomesteadPlacementRules.Buildings.Count - 1);
+                return HomesteadPlacementRules.Buildings[idx].CatalogId;
+            }
+
+            int objIdx = Mathf.Clamp(_buildCatalogIndex, 0, HomesteadPlacementRules.CuratedEverydayObjects.Count - 1);
+            return HomesteadPlacementRules.CuratedEverydayObjects[objIdx];
+        }
+
+        private string CurrentBuildDisplayLabel()
+        {
+            string id = CurrentBuildCatalogId();
+            if (_buildCategory == HomesteadItemKind.Building && HomesteadPlacementRules.TryFindBuilding(id, out HomesteadBlueprintSpec spec))
+            {
+                return spec.DefaultLabel;
+            }
+            return id;
+        }
+
+        private void UpdateHomesteadPreviewPose()
+        {
+            if (_rig == null || _rig.Character == null || _surface == null)
+            {
+                return;
+            }
+
+            float3 playerPos = PlayerPosition();
+            float3 playerDir = _rig.Config.ToDirection(playerPos);
+            PlanetFrame frame = PlanetFrame.FromUp(playerDir);
+            float3 fwd = (float3)_rig.Character.transform.forward;
+            float3 tangentFwd = fwd - frame.Up * math.dot(fwd, frame.Up);
+            if (math.lengthsq(tangentFwd) <= 1e-5f)
+            {
+                tangentFwd = frame.North;
+            }
+            tangentFwd = math.normalize(tangentFwd);
+
+            float arcRad = 5.0f / _rig.Config.Radius;
+            float3 targetDir = math.normalize(playerDir * math.cos(arcRad) + tangentFwd * math.sin(arcRad));
+            float groundAlt = _surface.GroundAltitude(targetDir);
+
+            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            _homesteadOccupancyBuffer.Clear();
+            if (h != null)
+            {
+                for (int i = 0; i < h.PlacedItems.Count; i++)
+                {
+                    HomesteadPlacedItem item = h.PlacedItems[i];
+                    _homesteadOccupancyBuffer.Add((new float3(item.DirX, item.DirY, item.DirZ),
+                        item.Kind == HomesteadItemKind.Building));
+                }
+            }
+
+            _lastPreviewDir = targetDir;
+            _lastPreviewValid = HomesteadPlacementRules.ValidatePlacement(
+                targetDir,
+                groundAlt,
+                seaLevel: 0f,
+                _rig.Config.Radius,
+                _buildCategory == HomesteadItemKind.Building,
+                _homesteadOccupancyBuffer,
+                HomesteadPlanet.MaxPlacedItems);
+
+            if (_homesteadToonShader == null)
+            {
+                return;
+            }
+
+            EnsureHomesteadPreviewMesh();
+            if (_homesteadPreviewRoot == null)
+            {
+                return;
+            }
+
+            _homesteadPreviewRoot.SetActive(true);
+            float3 world = _rig.Config.ToWorld(targetDir, groundAlt);
+            PlanetFrame targetFrame = PlanetFrame.FromUp(targetDir);
+            Quaternion rot = Quaternion.LookRotation((Vector3)targetFrame.North, (Vector3)targetFrame.Up)
+                             * Quaternion.AngleAxis(_buildYawDeg, Vector3.up);
+            _homesteadPreviewRoot.transform.SetPositionAndRotation((Vector3)world, rot);
+
+            if (_homesteadPreviewRenderer != null)
+            {
+                Material mat = _lastPreviewValid == PlacementValidationResult.Ok
+                    ? _homesteadPreviewValidMat
+                    : _homesteadPreviewInvalidMat;
+                int subCount = _homesteadPreviewMesh != null ? Math.Max(1, _homesteadPreviewMesh.subMeshCount) : 1;
+                var mats = new Material[subCount];
+                for (int i = 0; i < subCount; i++) mats[i] = mat;
+                _homesteadPreviewRenderer.sharedMaterials = mats;
+            }
+        }
+
+        private void EnsureHomesteadPreviewMesh()
+        {
+            int key = ((int)_buildCategory << 24) ^ (_buildCatalogIndex << 16) ^ ((int)_buildRegion << 8) ^ (int)_buildEra;
+            if (_homesteadPreviewRoot != null && _previewCacheKey == key)
+            {
+                return;
+            }
+
+            _previewCacheKey = key;
+            if (_homesteadPreviewRoot == null)
+            {
+                _homesteadPreviewRoot = new GameObject("HomesteadBuildPreview");
+                _homesteadPreviewRoot.transform.SetParent(transform, false);
+                _homesteadPreviewFilter = _homesteadPreviewRoot.AddComponent<MeshFilter>();
+                _homesteadPreviewRenderer = _homesteadPreviewRoot.AddComponent<MeshRenderer>();
+            }
+
+            if (_homesteadPreviewMesh != null)
+            {
+                Destroy(_homesteadPreviewMesh);
+                _homesteadPreviewMesh = null;
+            }
+
+            string id = CurrentBuildCatalogId();
+            _homesteadPreviewMesh = BuildSandboxMesh(_buildCategory, id, _buildRegion, _buildEra, 0x70524556UL);
+            _homesteadPreviewFilter.sharedMesh = _homesteadPreviewMesh;
+        }
+
+        private void SetHomesteadPreviewVisible(bool visible)
+        {
+            if (_homesteadPreviewRoot != null && _homesteadPreviewRoot.activeSelf != visible)
+            {
+                _homesteadPreviewRoot.SetActive(visible);
+            }
+        }
+
+        private void TryPlaceCurrentHomesteadItem()
+        {
+            LobbySave save = _setup.Services?.Save;
+            HomesteadPlanet h = save?.FindHomestead(_setup.HomesteadId);
+            if (save == null || h == null)
+            {
+                return;
+            }
+
+            UpdateHomesteadPreviewPose();
+            if (_lastPreviewValid != PlacementValidationResult.Ok)
+            {
+                Toast(_copy.Ui("ui.homestead.place_invalid." + _lastPreviewValid));
+                return;
+            }
+
+            string catalogId = CurrentBuildCatalogId();
+            // Everyday objects complete immediately; architectural buildings start at 50% blueprint (or 100% if no builders? start at 0% so builders/assist finish them, or 100% for camp_hub/everyday objects).
+            int initialProgress = _buildCategory == HomesteadItemKind.EverydayObject
+                ? HomesteadPlacedItem.FullBuildProgressPpm
+                : 0;
+
+            LobbySave candidate = save.Clone();
+            candidate.PlaceHomesteadItem(
+                h.HomesteadId,
+                _buildCategory,
+                catalogId,
+                (int)_buildRegion,
+                (int)_buildEra,
+                _lastPreviewDir.x,
+                _lastPreviewDir.y,
+                _lastPreviewDir.z,
+                _buildYawDeg,
+                initialProgress);
+
+            if (!_setup.Services.CommitSave(candidate, out string err))
+            {
+                Toast(err);
+                return;
+            }
+
+            RebuildHomesteadPlacedObjects();
+            Toast(_copy.Ui("ui.homestead.placed_toast").Replace("{item}", CurrentBuildDisplayLabel()));
+        }
+
+        private void TryDemolishNearestHomesteadItem()
+        {
+            LobbySave save = _setup.Services?.Save;
+            HomesteadPlanet h = save?.FindHomestead(_setup.HomesteadId);
+            if (save == null || h == null || h.PlacedItems.Count == 0 || _rig == null)
+            {
+                Toast(_copy.Ui("ui.homestead.demolish_none"));
+                return;
+            }
+
+            float3 playerDir = _rig.Config.ToDirection(PlayerPosition());
+            float radius = _rig.Config.Radius;
+            int bestId = -1;
+            float bestDist = 8.0f;
+            for (int i = 0; i < h.PlacedItems.Count; i++)
+            {
+                HomesteadPlacedItem item = h.PlacedItems[i];
+                float dist = math.distance(playerDir, new float3(item.DirX, item.DirY, item.DirZ)) * radius;
+                if (dist <= bestDist)
+                {
+                    bestDist = dist;
+                    bestId = item.PlacementId;
+                }
+            }
+
+            if (bestId < 0)
+            {
+                Toast(_copy.Ui("ui.homestead.demolish_none"));
+                return;
+            }
+
+            LobbySave candidate = save.Clone();
+            if (candidate.RemoveHomesteadItem(h.HomesteadId, bestId) &&
+                _setup.Services.CommitSave(candidate, out string err))
+            {
+                RebuildHomesteadPlacedObjects();
+                Toast(_copy.Ui("ui.homestead.demolished_toast"));
+            }
+        }
+
+        private void OpenHomesteadBuildPaletteOverlay()
+        {
+            if (!_setup.IsHomesteadPlanet || _setup.Services?.Save == null)
+            {
+                return;
+            }
+
+            OpenServiceOverlay();
+            LobbySave save = _setup.Services.Save;
+            HomesteadPlanet h = save.FindHomestead(_setup.HomesteadId);
+            string currentName = CurrentBuildDisplayLabel();
+            _serviceOverlay.Show(
+                _copy.Ui("ui.homestead.palette_title"),
+                $"目前選取：{currentName} · 風格：{_buildRegion} / {_buildEra} · 朝向 {_buildYawDeg:0}°",
+                _buildCategory == HomesteadItemKind.Building ? "切換：生活器物" : "切換：建築藍圖",
+                () =>
+                {
+                    _buildCategory = _buildCategory == HomesteadItemKind.Building
+                        ? HomesteadItemKind.EverydayObject
+                        : HomesteadItemKind.Building;
+                    _buildCatalogIndex = 0;
+                    _previewCacheKey = int.MinValue;
+                    OpenHomesteadBuildPaletteOverlay();
+                });
+
+            _serviceOverlay.AddActionCard(
+                "座標與風格設定",
+                "於目前角色前方 5 m 地表座標放置（[ / ] 換物件 · , / . 旋轉 · Enter 放置 · Backspace 拆除）。",
+                ($"地區風格：{_buildRegion}", () =>
+                {
+                    _buildRegion = (ArchRegion)(((int)_buildRegion + 1) % 10);
+                    _previewCacheKey = int.MinValue;
+                    OpenHomesteadBuildPaletteOverlay();
+                }, true, false),
+                ($"時代工藝：{_buildEra}", () =>
+                {
+                    _buildEra = (ArchEra)(((int)_buildEra + 1) % 8);
+                    _previewCacheKey = int.MinValue;
+                    OpenHomesteadBuildPaletteOverlay();
+                }, true, false),
+                ($"旋轉 +45° ({_buildYawDeg:0}°)", () =>
+                {
+                    _buildYawDeg = (_buildYawDeg + 45f) % 360f;
+                    OpenHomesteadBuildPaletteOverlay();
+                }, true, false),
+                ("立即放置於前方", () =>
+                {
+                    CloseServiceOverlay();
+                    TryPlaceCurrentHomesteadItem();
+                }, true, true));
+
+            if (h != null)
+            {
+                int unfinishedId = -1;
+                for (int i = 0; i < h.PlacedItems.Count; i++)
+                {
+                    if (!h.PlacedItems[i].IsCompleted)
+                    {
+                        unfinishedId = h.PlacedItems[i].PlacementId;
+                        break;
+                    }
+                }
+
+                _serviceOverlay.AddActionCard(
+                    "建造進度與拆除",
+                    $"目前放置物件數：{h.PlacedItems.Count} / {HomesteadPlanet.MaxPlacedItems}",
+                    ("協助最近藍圖完工", () =>
+                    {
+                        if (unfinishedId > 0)
+                        {
+                            LobbySave candidate = save.Clone();
+                            candidate.AdvanceHomesteadItemProgress(h.HomesteadId, unfinishedId, HomesteadPlacedItem.FullBuildProgressPpm);
+                            if (_setup.Services.CommitSave(candidate, out _))
+                            {
+                                RebuildHomesteadPlacedObjects();
+                                Toast(_copy.Ui("ui.homestead.blueprint_finished"));
+                            }
+                        }
+                        OpenHomesteadBuildPaletteOverlay();
+                    }, unfinishedId > 0, false),
+                    ("拆除 8 m 內最近物件", () =>
+                    {
+                        CloseServiceOverlay();
+                        TryDemolishNearestHomesteadItem();
+                    }, h.PlacedItems.Count > 0, false));
+            }
+
+            if (_buildCategory == HomesteadItemKind.Building)
+            {
+                for (int i = 0; i < HomesteadPlacementRules.Buildings.Count; i++)
+                {
+                    int idx = i;
+                    HomesteadBlueprintSpec bp = HomesteadPlacementRules.Buildings[i];
+                    _serviceOverlay.AddActionCard(
+                        bp.DefaultLabel,
+                        $"尺寸 {bp.WidthM:0.#}×{bp.DepthM:0.#} m · {bp.Storeys} 層",
+                        (idx == _buildCatalogIndex ? "已選取" : "選擇此藍圖", () =>
+                        {
+                            _buildCatalogIndex = idx;
+                            _previewCacheKey = int.MinValue;
+                            CloseServiceOverlay();
+                            TryPlaceCurrentHomesteadItem();
+                        }, true, idx == _buildCatalogIndex));
+                }
+            }
+            else
+            {
+                for (int i = 0; i < HomesteadPlacementRules.CuratedEverydayObjects.Count; i++)
+                {
+                    int idx = i;
+                    string objId = HomesteadPlacementRules.CuratedEverydayObjects[i];
+                    _serviceOverlay.AddActionCard(
+                        objId,
+                        "生活器物擺設（依所選地區與時代即時組裝）",
+                        (idx == _buildCatalogIndex ? "已選取並放置" : "選擇並放置", () =>
+                        {
+                            _buildCatalogIndex = idx;
+                            _previewCacheKey = int.MinValue;
+                            CloseServiceOverlay();
+                            TryPlaceCurrentHomesteadItem();
+                        }, true, idx == _buildCatalogIndex));
+                }
+            }
+
+            _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
+        }
+
+        private void RebuildHomesteadPlacedObjects()
+        {
+            DisposeHomesteadPlacedViews();
+            if (_setup == null || !_setup.IsHomesteadPlanet || _surface == null || _rig == null)
+            {
+                return;
+            }
+
+            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            if (h == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < h.PlacedItems.Count; i++)
+            {
+                HomesteadPlacedItem item = h.PlacedItems[i];
+                var inst = new HomesteadPlacedInstance { Item = item };
+                if (_homesteadToonShader != null || _homesteadSceneryShader != null)
+                {
+                    BuildHomesteadPlacedView(inst);
+                }
+                _homesteadPlacedViews.Add(inst);
+            }
+        }
+
+        private void BuildHomesteadPlacedView(HomesteadPlacedInstance inst)
+        {
+            HomesteadPlacedItem item = inst.Item;
+            float3 dir = new float3(item.DirX, item.DirY, item.DirZ);
+            float groundAlt = _surface.GroundAltitude(dir);
+            float3 world = _rig.Config.ToWorld(dir, groundAlt - 0.1f);
+            PlanetFrame frame = PlanetFrame.FromUp(dir);
+            Quaternion rot = Quaternion.LookRotation((Vector3)frame.North, (Vector3)frame.Up)
+                             * Quaternion.AngleAxis(item.YawDeg, Vector3.up);
+
+            var root = new GameObject($"HomesteadItem_{item.PlacementId}_{item.CatalogId}");
+            root.transform.SetParent(transform, false);
+            root.transform.SetPositionAndRotation((Vector3)world, rot);
+
+            var region = (ArchRegion)item.ArchRegion;
+            var era = (ArchEra)item.ArchEra;
+            Mesh mesh = BuildSandboxMesh(item.Kind, item.CatalogId, region, era,
+                _setup.Seed ^ ((ulong)item.PlacementId * 0x9E3779B97F4A7C15UL));
+            inst.Owned.Add(mesh);
+            root.AddComponent<MeshFilter>().sharedMesh = mesh;
+
+            MeshRenderer renderer = root.AddComponent<MeshRenderer>();
+            Material[] completedMats = BuildCompletedMaterials(item.Kind, item.CatalogId, region, era, mesh.subMeshCount, inst.Owned);
+            inst.CompletedMaterials = completedMats;
+
+            if (!item.IsCompleted && _homesteadBlueprintMat != null)
+            {
+                var bpMats = new Material[Math.Max(1, mesh.subMeshCount)];
+                for (int i = 0; i < bpMats.Length; i++) bpMats[i] = _homesteadBlueprintMat;
+                renderer.sharedMaterials = bpMats;
+            }
+            else
+            {
+                renderer.sharedMaterials = completedMats;
+            }
+
+            if (item.Kind == HomesteadItemKind.Building &&
+                HomesteadPlacementRules.TryFindBuilding(item.CatalogId, out HomesteadBlueprintSpec bp))
+            {
+                var archSpec = new ArchSpec(bp.MeshKind, region, era, bp.WidthM, bp.DepthM, bp.Storeys, 0.35f, 1UL);
+                Vector3 body = ArchitectureMeshes.BodySize(archSpec);
+                var box = root.AddComponent<BoxCollider>();
+                box.size = body;
+                box.center = new Vector3(0f, body.y * 0.5f, 0f);
+            }
+            else
+            {
+                var box = root.AddComponent<BoxCollider>();
+                box.size = new Vector3(0.9f, 1.0f, 0.9f);
+                box.center = new Vector3(0f, 0.5f, 0f);
+            }
+
+            inst.Root = root;
+            inst.Renderer = renderer;
+        }
+
+        private Mesh BuildSandboxMesh(HomesteadItemKind kind, string catalogId, ArchRegion region, ArchEra era, ulong seed)
+        {
+            if (kind == HomesteadItemKind.Building &&
+                HomesteadPlacementRules.TryFindBuilding(catalogId, out HomesteadBlueprintSpec bp))
+            {
+                var spec = new ArchSpec(bp.MeshKind, region, era, bp.WidthM, bp.DepthM, bp.Storeys, 0.35f, seed);
+                return ArchitectureMeshes.Build(spec);
+            }
+
+            if (Enum.TryParse(catalogId, ignoreCase: true, out ObjectFunction fn))
+            {
+                ObjectKitTable kit = ObjectKitTable.Shared;
+                if (kit != null)
+                {
+                    ObjectLookSpec lookSpec = ObjectLooks.Sample(fn, region, era, ArchMix.Pure(region, era), seed);
+                    if (ObjectMeshes.TryBuild(lookSpec, kit, out Mesh objMesh))
+                    {
+                        return objMesh;
+                    }
+                }
+            }
+
+            // Fallback placeholder box when kit resources are absent in minimal test environments.
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh copy = UnityEngine.Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
+            Destroy(cube);
+            return copy;
+        }
+
+        private Material[] BuildCompletedMaterials(
+            HomesteadItemKind kind,
+            string catalogId,
+            ArchRegion region,
+            ArchEra era,
+            int subMeshCount,
+            List<UnityEngine.Object> owned)
+        {
+            if (kind == HomesteadItemKind.Building &&
+                HomesteadPlacementRules.TryFindBuilding(catalogId, out HomesteadBlueprintSpec bp) &&
+                _homesteadSceneryShader != null &&
+                subMeshCount >= ArchitectureMeshes.SubMeshCount)
+            {
+                ArchPalette p = ArchitectureMeshes.PaletteFor(region, era, bp.MeshKind);
+                var mats = new Material[ArchitectureMeshes.SubMeshCount];
+                mats[ArchitectureMeshes.WallSubMesh] = PlanetLook.SceneryMaterial(
+                    _homesteadSceneryShader, p.Wall, p.Weathering, p.WeatheringStrength, 0f, 0f, 0f);
+                mats[ArchitectureMeshes.RoofSubMesh] = PlanetLook.SceneryMaterial(
+                    _homesteadSceneryShader, p.Roof, p.Weathering, p.WeatheringStrength, 0f, 0f, 0f);
+                mats[ArchitectureMeshes.TrimSubMesh] = PlanetLook.SceneryMaterial(
+                    _homesteadSceneryShader, p.Trim, p.Trim, 0f, 0f, 0f, 0f);
+                mats[ArchitectureMeshes.GlowSubMesh] = PlanetLook.SceneryMaterial(
+                    _homesteadSceneryShader, p.Glow, p.Glow, 0f, 0f, 0f, 0.9f);
+                for (int i = 0; i < mats.Length; i++) owned.Add(mats[i]);
+                return mats;
+            }
+
+            if (_homesteadObjectMaterials != null && subMeshCount == _homesteadObjectMaterials.Length)
+            {
+                return _homesteadObjectMaterials;
+            }
+
+            Material fallback = _homesteadToonShader != null
+                ? PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.82f, 0.78f, 0.68f), 0f)
+                : new Material(Shader.Find("Hidden/InternalErrorShader"));
+            owned.Add(fallback);
+            var arr = new Material[Math.Max(1, subMeshCount)];
+            for (int i = 0; i < arr.Length; i++) arr[i] = fallback;
+            return arr;
+        }
+
+        internal void RebuildHomesteadStationedViews()
+        {
+            DisposeHomesteadCreatureViews();
+            if (_setup == null || !_setup.IsHomesteadPlanet || _viewFactory == null || _rig == null || _surface == null)
+            {
+                return;
+            }
+
+            LobbySave save = _setup.Services?.Save;
+            HomesteadPlanet h = save?.FindHomestead(_setup.HomesteadId);
+            if (save == null || h == null || _setup.Database == null)
+            {
+                return;
+            }
+
+            float3 anchorDir = StartAnchorDirection();
+            PlanetFrame anchorFrame = PlanetFrame.FromUp(anchorDir);
+            for (int i = 0; i < h.Assignments.Count; i++)
+            {
+                HomesteadAssignment assign = h.Assignments[i];
+                OwnedCreature owned = save.Get(assign.CreatureInstanceId);
+                if (!_setup.Database.TryGet(owned.SpeciesId, out CreatureDef def))
+                {
+                    continue;
+                }
+
+                bool isGuardian = owned.InstanceId == h.GuardianBossInstanceId;
+                SpawnRole role = isGuardian ? SpawnRole.Boss : SpawnRole.Normal;
+                float radiusM = StageBodyRadiusM(def.Stage);
+                ICreatureView view = _viewFactory.Create(new CreatureViewRequest(
+                    def,
+                    ally: true,
+                    role,
+                    radiusM,
+                    owned.Look ?? IndividualLook.Neutral));
+
+                float angle = i * (2f * math.PI / Math.Max(1, h.Assignments.Count));
+                float ringRadiusM = isGuardian ? 4.5f : 7.5f + (i % 3) * 2.2f;
+                float3 offsetDir = math.normalize(
+                    anchorDir + (anchorFrame.East * math.cos(angle) + anchorFrame.North * math.sin(angle)) * (ringRadiusM / _rig.Config.Radius));
+                float alt = _surface.GroundAltitude(offsetDir);
+                float3 pos = _rig.Config.ToWorld(offsetDir, alt);
+                PlanetFrame f = PlanetFrame.FromUp(offsetDir);
+                float3 lookDir = math.normalize(anchorDir - offsetDir);
+                float3 tangentLook = lookDir - f.Up * math.dot(lookDir, f.Up);
+                if (math.lengthsq(tangentLook) <= 1e-5f) tangentLook = f.North;
+                view.Root.SetPositionAndRotation((Vector3)pos, Quaternion.LookRotation((Vector3)tangentLook, (Vector3)f.Up));
+                view.Root.gameObject.SetActive(true);
+                _homesteadCreatureViews.Add(view);
+            }
+        }
+
+        private static float StageBodyRadiusM(CreatureStage stage) => stage switch
+        {
+            CreatureStage.Juvenile => 0.65f,
+            CreatureStage.Adolescent => 0.90f,
+            CreatureStage.Adult => 1.15f,
+            CreatureStage.Overload => 1.35f,
+            _ => 0.75f,
+        };
+
+        private void OpenHomesteadClaimPrompt(int capturedIndex, CreatureDef bossDef, WildInfo wildInfo)
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null || !save.NgPlusUnlocked)
+            {
+                return;
+            }
+
+            PlanetSize size = CurrentPlanetSize();
+            Element mainElement = _plan != null && _plan.Elements != null && _plan.Elements.Shares.Count > 0
+                ? _plan.Elements.Shares[0].Element
+                : Element.Wood;
+            string planetName = _copy.PlanetName(_setup.PlanetType.Id, _setup.Seed);
+            string bossName = _copy.Name(bossDef.Id);
+            int unlocked = save.UnlockedHomesteadSlotCount();
+
+            OpenServiceOverlay();
+            if (save.Homesteads.Count < unlocked)
+            {
+                _serviceOverlay.Show(
+                    _copy.Ui("ui.homestead.claim_title"),
+                    _copy.Ui("ui.homestead.claim_subtitle")
+                        .Replace("{planet}", planetName)
+                        .Replace("{boss}", bossName));
+                _serviceOverlay.AddActionCard(
+                    $"{planetName}（{_copy.Planet(_setup.PlanetType.Id)}）",
+                    $"收服鎮守 BOSS：{bossName}\n建立家園後該 BOSS 將自動進駐鎮守，星內野生宙獸都不會主動攻擊！\n目前家園名額：{save.Homesteads.Count}/{unlocked}",
+                    (_copy.Ui("ui.homestead.claim_confirm"), () =>
+                    {
+                        _outcome.PendingHomesteadClaim = new RunOutcome.HomesteadClaimRequest(
+                            _setup.Seed,
+                            _setup.PlanetType.Id,
+                            size,
+                            _setup.BossStage,
+                            mainElement,
+                            planetName,
+                            capturedIndex);
+                        CloseServiceOverlay();
+                        Toast(_copy.Ui("ui.homestead.claim_queued").Replace("{planet}", planetName));
+                    }, true, true),
+                    (_copy.Ui("ui.homestead.claim_skip"), CloseServiceOverlay, true, false));
+            }
+            else
+            {
+                _serviceOverlay.Show(
+                    _copy.Ui("ui.homestead.claim_full_title"),
+                    _copy.Ui("ui.homestead.claim_full_subtitle")
+                        .Replace("{used}", save.Homesteads.Count.ToString())
+                        .Replace("{unlocked}", unlocked.ToString()));
+                for (int i = 0; i < save.Homesteads.Count; i++)
+                {
+                    HomesteadPlanet existing = save.Homesteads[i];
+                    int libId = existing.HomesteadId;
+                    string libName = existing.DisplayName;
+                    _serviceOverlay.AddActionCard(
+                        $"解放「{libName}」並收編「{planetName}」",
+                        $"解放後「{libName}」的建築將清空、宙獸退回盒子；新家園由 {bossName} 自動進駐鎮守。",
+                        ("解放並建立新家園", () =>
+                        {
+                            _outcome.PendingHomesteadClaim = new RunOutcome.HomesteadClaimRequest(
+                                _setup.Seed,
+                                _setup.PlanetType.Id,
+                                size,
+                                _setup.BossStage,
+                                mainElement,
+                                planetName,
+                                capturedIndex,
+                                liberateHomesteadId: libId);
+                            CloseServiceOverlay();
+                            Toast(_copy.Ui("ui.homestead.claim_queued").Replace("{planet}", planetName));
+                        }, true, true));
+                }
+                _serviceOverlay.AddFooterButton(_copy.Ui("ui.homestead.claim_skip"), CloseServiceOverlay, false);
+            }
+        }
+
+        private void DisposeHomesteadPlacedViews()
+        {
+            for (int i = 0; i < _homesteadPlacedViews.Count; i++)
+            {
+                HomesteadPlacedInstance inst = _homesteadPlacedViews[i];
+                if (inst.Root != null) Destroy(inst.Root);
+                for (int o = 0; o < inst.Owned.Count; o++)
+                {
+                    if (inst.Owned[o] != null) Destroy(inst.Owned[o]);
+                }
+            }
+            _homesteadPlacedViews.Clear();
+        }
+
+        private void DisposeHomesteadCreatureViews()
+        {
+            for (int i = 0; i < _homesteadCreatureViews.Count; i++)
+            {
+                _homesteadCreatureViews[i]?.Dispose();
+            }
+            _homesteadCreatureViews.Clear();
+        }
+
+        private void DisposeHomestead()
+        {
+            DisposeHomesteadPlacedViews();
+            DisposeHomesteadCreatureViews();
+            if (_homesteadPreviewRoot != null)
+            {
+                Destroy(_homesteadPreviewRoot);
+                _homesteadPreviewRoot = null;
+            }
+            if (_homesteadPreviewMesh != null)
+            {
+                Destroy(_homesteadPreviewMesh);
+                _homesteadPreviewMesh = null;
+            }
+            for (int i = 0; i < _homesteadSharedMaterials.Count; i++)
+            {
+                if (_homesteadSharedMaterials[i] != null) Destroy(_homesteadSharedMaterials[i]);
+            }
+            _homesteadSharedMaterials.Clear();
+            _homesteadObjectMaterials = null;
+            _homesteadBlueprintMat = null;
+            _homesteadPreviewValidMat = null;
+            _homesteadPreviewInvalidMat = null;
+            _homesteadBuildMode = false;
+        }
+    }
+}

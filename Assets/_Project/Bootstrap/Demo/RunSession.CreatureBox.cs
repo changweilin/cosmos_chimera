@@ -39,6 +39,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_setup != null && _setup.IsHomesteadPlanet && IsPlayerInHomesteadSafeZone())
+            {
+                return true;
+            }
+
             return false;
         }
 
@@ -65,7 +70,18 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            return nearestIdx >= 0 ? SettlementDisplayName(_layout.Settlements[nearestIdx]) : string.Empty;
+            if (nearestIdx >= 0)
+            {
+                return SettlementDisplayName(_layout.Settlements[nearestIdx]);
+            }
+
+            if (_setup != null && _setup.IsHomesteadPlanet)
+            {
+                HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+                if (h != null) return h.DisplayName;
+            }
+
+            return string.Empty;
         }
 
         internal CreatureBoxAccessRefusal EvaluateCreatureBoxAccess()

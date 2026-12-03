@@ -133,6 +133,44 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
         public void OpenDevTestSaves() => _game.OpenDevTestSavesOverlay();
 
+        /// <summary>Toggles NG+ Homestead slot <paramref name="slotNumber"/> (2 or 3) and commits to disk.</summary>
+        /// <remarks>Pre: slotNumber is 2 or 3. Post: returns true iff save commit succeeded. Side effects: file I/O.</remarks>
+        public bool SetHomesteadSlotUnlocked(int slotNumber, bool unlocked, out string error)
+        {
+            Contract.Requires(slotNumber == 2 || slotNumber == 3, "slotNumber must be 2 or 3");
+            if (_game.LiveSave == null)
+            {
+                error = "Save not loaded";
+                return false;
+            }
+
+            LobbySave candidate = _game.LiveSave.Clone();
+            candidate.SetHomesteadSlotUnlocked(slotNumber, unlocked);
+            return _game.CommitFromServices(candidate, out error);
+        }
+
+        /// <summary>Executes one Homestead work tick (Hatching, Production, Building) during a Healer rest.</summary>
+        /// <remarks>Pre: none. Post: returns true if committed or no homesteads exist. Side effects: updates and writes save.</remarks>
+        public bool ApplyHomesteadRestTick(out long eggProgressPpm)
+        {
+            eggProgressPpm = 0L;
+            if (_game.LiveSave == null || _game.LiveSave.Homesteads.Count == 0)
+            {
+                return true;
+            }
+
+            LobbySave candidate = _game.LiveSave.Clone();
+            eggProgressPpm = LobbyTransactions.ApplyHomesteadWorkTick(
+                candidate,
+                _game.LiveDatabase,
+                _game.LiveCraftCatalog,
+                _game.LiveProgression,
+                candidate.LastPlanet.PlanetSeed ^ 0x484F4D45UL,
+                tickCounter: candidate.Owned.Count + 1,
+                applyEggProgressToCandidate: true);
+            return _game.CommitFromServices(candidate, out _);
+        }
+
         /// <summary>Quits the application.</summary>
         /// <remarks>Pre: none. Post: requests application exit. Side effects: Application.Quit.</remarks>
         public void QuitGame() => Application.Quit();

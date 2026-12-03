@@ -311,6 +311,19 @@
     border-color: rgba(140, 134, 118, 0.42);
 }
 
+.hud-portal-btn {
+    border-color: rgba(124, 186, 232, 0.72);
+}
+
+.hud-build-btn {
+    border-color: rgba(116, 212, 146, 0.72);
+}
+
+.hud-build-btn-active {
+    background-color: rgba(34, 78, 52, 0.88);
+    border-color: rgb(146, 236, 172);
+}
+
 .hud-team-list {
     width: 100%;
     align-items: flex-end;

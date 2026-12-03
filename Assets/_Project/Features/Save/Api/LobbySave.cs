@@ -92,13 +92,16 @@ namespace Cosmimera.Save
     /// formats 1–24 load with empty defaults.
     /// Version 26 (ui.md, lobby-meta.md): adds OS-style Creature Box directory hierarchy (<c>box_next_folder_id</c>,
     /// <c>box_folders</c>, <c>box_assignments</c>); formats 1–25 load with empty folders (all creatures in root 0).
+    /// Version 27 (lobby-meta.md#星球家園系統): adds NG+ Planet Homestead slots (<c>homestead_next_id</c>,
+    /// <c>homesteads</c> with guardian boss, stationed jobs, free-coordinate sandbox items, and pending production);
+    /// formats 1–26 load with empty homesteads.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 26;
+        public const int FormatVersion = 27;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -248,10 +251,361 @@ namespace Cosmimera.Save
         private readonly List<RoamingMythicSaveEntry> _roamingMythics = new List<RoamingMythicSaveEntry>();
         private readonly HashSet<string> _completedSideQuests = new HashSet<string>(StringComparer.Ordinal);
         private readonly CreatureBoxDirectory _creatureBox = new CreatureBoxDirectory();
+        private int _nextHomesteadId = 1;
+        private readonly List<HomesteadPlanet> _homesteads = new List<HomesteadPlanet>();
 
         /// <summary>OS-style folder directory organizing owned creatures (v26+).</summary>
         /// <remarks>Pre: main thread. Post: same instance for this save's lifetime. Side effects: mutating it changes this save.</remarks>
         public CreatureBoxDirectory CreatureBox => _creatureBox;
+
+        /// <summary>Claimed NG+ Homestead planets (0..HomesteadPlanet.MaxHomesteadSlots).</summary>
+        /// <remarks>REQ: docs/design/lobby-meta.md#星球家園系統. Pre: none. Post: read-only list. Side effects: none.</remarks>
+        public IReadOnlyList<HomesteadPlanet> Homesteads => _homesteads;
+
+        /// <summary>True when NG+ story progression has unlocked the 2nd Homestead slot.</summary>
+        /// <remarks>Pre: none. Post: boolean state. Side effects: none.</remarks>
+        public bool HomesteadSlot2Unlocked => _completedStoryEvents.Contains(HomesteadPlanet.Slot2StoryEventId);
+
+        /// <summary>True when NG+ story progression has unlocked the 3rd Homestead slot.</summary>
+        /// <remarks>Pre: none. Post: boolean state. Side effects: none.</remarks>
+        public bool HomesteadSlot3Unlocked => _completedStoryEvents.Contains(HomesteadPlanet.Slot3StoryEventId);
+
+        /// <summary>Number of Homestead slots currently unlocked (0 before NG+, 1..3 during NG+).</summary>
+        /// <remarks>Pre: none. Post: 0 when !NgPlusUnlocked, else 1..3. Side effects: none.</remarks>
+        public int UnlockedHomesteadSlotCount()
+        {
+            if (!NgPlusUnlocked)
+            {
+                return 0;
+            }
+
+            int slots = 1;
+            if (HomesteadSlot2Unlocked) slots++;
+            if (HomesteadSlot3Unlocked) slots++;
+            return Math.Min(HomesteadPlanet.MaxHomesteadSlots, slots);
+        }
+
+        /// <summary>Unlocks or locks NG+ Homestead slot <paramref name="slotNumber"/> (2 or 3).</summary>
+        /// <remarks>
+        /// Pre: slotNumber is 2 or 3.
+        /// Post: corresponding story event flag matches <paramref name="unlocked"/>.
+        /// Side effects: mutates CompletedStoryEvents.
+        /// </remarks>
+        public void SetHomesteadSlotUnlocked(int slotNumber, bool unlocked)
+        {
+            Contract.Requires(slotNumber == 2 || slotNumber == 3, "slotNumber must be 2 or 3");
+            string eventId = slotNumber == 2
+                ? HomesteadPlanet.Slot2StoryEventId
+                : HomesteadPlanet.Slot3StoryEventId;
+            if (unlocked)
+            {
+                _completedStoryEvents.Add(eventId);
+            }
+            else
+            {
+                _completedStoryEvents.Remove(eventId);
+            }
+        }
+
+        /// <summary>Returns the Homestead with <paramref name="homesteadId"/>, or null if absent.</summary>
+        /// <remarks>Pre: homesteadId >= 1. Post: matching HomesteadPlanet or null. Side effects: none.</remarks>
+        public HomesteadPlanet FindHomestead(int homesteadId)
+        {
+            Contract.Requires(homesteadId >= 1, "homesteadId must be >= 1");
+            for (int i = 0; i < _homesteads.Count; i++)
+            {
+                if (_homesteads[i].HomesteadId == homesteadId)
+                {
+                    return _homesteads[i];
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Returns the Homestead matching (<paramref name="seed"/>, <paramref name="planetTypeId"/>), or null.</summary>
+        /// <remarks>Pre: planetTypeId non-empty. Post: matching HomesteadPlanet or null. Side effects: none.</remarks>
+        public HomesteadPlanet FindHomesteadByPlanet(ulong seed, string planetTypeId)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(planetTypeId), "planetTypeId must be non-empty");
+            for (int i = 0; i < _homesteads.Count; i++)
+            {
+                if (_homesteads[i].Seed == seed &&
+                    string.Equals(_homesteads[i].PlanetTypeId, planetTypeId, StringComparison.Ordinal))
+                {
+                    return _homesteads[i];
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Returns the HomesteadId where <paramref name="creatureInstanceId"/> is currently stationed, or 0 if none.</summary>
+        /// <remarks>Pre: creatureInstanceId >= 1. Post: 0 or valid HomesteadId. Side effects: none.</remarks>
+        public int FindHomesteadIdOfCreature(int creatureInstanceId)
+        {
+            Contract.Requires(creatureInstanceId >= 1, "creatureInstanceId must be >= 1");
+            for (int i = 0; i < _homesteads.Count; i++)
+            {
+                IReadOnlyList<HomesteadAssignment> assignments = _homesteads[i].Assignments;
+                for (int j = 0; j < assignments.Count; j++)
+                {
+                    if (assignments[j].CreatureInstanceId == creatureInstanceId)
+                    {
+                        return _homesteads[i].HomesteadId;
+                    }
+                }
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// Establishes a new NG+ Homestead planet upon capturing its BOSS, automatically stationing
+        /// <paramref name="guardianBossInstanceId"/> on the planet so wild creatures stay peaceful.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#星球家園系統.
+        /// Pre: NgPlusUnlocked is true; Homesteads.Count &lt; UnlockedHomesteadSlotCount();
+        ///      FindHomesteadByPlanet(seed, planetTypeId) == null; guardianBossInstanceId owned and not sole party member.
+        /// Post: created HomesteadPlanet added to Homesteads with IsGuardianPresent == true; guardian removed from party/partners/other homesteads.
+        /// Side effects: mutates Homesteads, Party, Partners, and NextHomesteadId.
+        /// </remarks>
+        public HomesteadPlanet CreateHomestead(
+            string displayName,
+            ulong seed,
+            string planetTypeId,
+            PlanetSize size,
+            CreatureStage bossStage,
+            Element mainElement,
+            int guardianBossInstanceId)
+        {
+            Contract.Requires(NgPlusUnlocked, "NG+ must be unlocked before claiming a homestead");
+            Contract.Requires(_homesteads.Count < UnlockedHomesteadSlotCount(), "no unlocked homestead slots available");
+            Contract.Requires(_nextHomesteadId < int.MaxValue, "homestead ids exhausted");
+            Contract.Requires(!string.IsNullOrWhiteSpace(displayName), "displayName must be non-empty");
+            Contract.Requires(seed > 0UL, "seed must be > 0");
+            Contract.Requires(CraftInventory.ValidId(planetTypeId), "planetTypeId must be valid snake_case id");
+            Contract.Requires(FindHomesteadByPlanet(seed, planetTypeId) == null, "planet is already a homestead");
+            Contract.Requires(_owned.Exists(o => o.InstanceId == guardianBossInstanceId), "guardian boss must be owned");
+            Contract.Requires(!(_party.Count == 1 && _party[0] == guardianBossInstanceId),
+                "cannot station the sole remaining party member");
+
+            RemoveCreatureFromActiveLoadoutAndHomesteads(guardianBossInstanceId);
+
+            var homestead = new HomesteadPlanet(
+                _nextHomesteadId,
+                displayName,
+                seed,
+                planetTypeId,
+                size,
+                bossStage,
+                mainElement,
+                guardianBossInstanceId);
+            _nextHomesteadId++;
+            homestead.AssignCreature(guardianBossInstanceId, HomesteadJob.Idle);
+            _homesteads.Add(homestead);
+            return homestead;
+        }
+
+        /// <summary>Liberates a claimed Homestead planet so its slot becomes free for a new planet.</summary>
+        /// <remarks>
+        /// Pre: homesteadId >= 1.
+        /// Post: returns true iff removed; all stationed creatures remain safely owned in the Creature Box.
+        /// Side effects: mutates Homesteads.
+        /// </remarks>
+        public bool LiberateHomestead(int homesteadId)
+        {
+            Contract.Requires(homesteadId >= 1, "homesteadId must be >= 1");
+            for (int i = 0; i < _homesteads.Count; i++)
+            {
+                if (_homesteads[i].HomesteadId == homesteadId)
+                {
+                    _homesteads.RemoveAt(i);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Stations an owned creature on <paramref name="homesteadId"/> with <paramref name="job"/>.</summary>
+        /// <remarks>
+        /// Pre: homestead exists; creature owned; creature is not the sole remaining party member;
+        ///      if newly stationed here, Assignments.Count &lt; MaxStationedCreatures.
+        /// Post: creature is removed from party, partners, and any other homestead, and assigned here.
+        /// Side effects: mutates Homesteads, Party, and Partners.
+        /// </remarks>
+        public void AssignCreatureToHomestead(int homesteadId, int creatureInstanceId, HomesteadJob job)
+        {
+            HomesteadPlanet target = FindHomestead(homesteadId);
+            Contract.Requires(target != null, "homestead not found");
+            Contract.Requires(_owned.Exists(o => o.InstanceId == creatureInstanceId), "creature must be owned");
+            Contract.Requires(Enum.IsDefined(typeof(HomesteadJob), job), "job must be defined");
+            Contract.Requires(!(_party.Count == 1 && _party[0] == creatureInstanceId),
+                "cannot station the sole remaining party member");
+
+            int currentHomesteadId = FindHomesteadIdOfCreature(creatureInstanceId);
+            if (currentHomesteadId == homesteadId)
+            {
+                target.AssignCreature(creatureInstanceId, job);
+                return;
+            }
+
+            Contract.Requires(target.Assignments.Count < HomesteadPlanet.MaxStationedCreatures,
+                "homestead creature capacity reached");
+            RemoveCreatureFromActiveLoadoutAndHomesteads(creatureInstanceId);
+            target.AssignCreature(creatureInstanceId, job);
+        }
+
+        /// <summary>Recalls <paramref name="creatureInstanceId"/> from whichever Homestead currently stations it.</summary>
+        /// <remarks>Pre: creatureInstanceId >= 1. Post: returns true iff recalled. Side effects: mutates Homesteads.</remarks>
+        public bool UnassignCreatureFromHomestead(int creatureInstanceId)
+        {
+            Contract.Requires(creatureInstanceId >= 1, "creatureInstanceId must be >= 1");
+            for (int i = 0; i < _homesteads.Count; i++)
+            {
+                if (_homesteads[i].UnassignCreature(creatureInstanceId))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Places a sandbox building or everyday object at spherical coordinates on <paramref name="homesteadId"/>.</summary>
+        /// <remarks>
+        /// Pre: homestead exists; capacity not exceeded; valid placement args.
+        /// Post: returns newly created <see cref="HomesteadPlacedItem"/>.
+        /// Side effects: mutates target Homestead PlacedItems.
+        /// </remarks>
+        public HomesteadPlacedItem PlaceHomesteadItem(
+            int homesteadId,
+            HomesteadItemKind kind,
+            string catalogId,
+            int archRegion,
+            int archEra,
+            float dirX,
+            float dirY,
+            float dirZ,
+            float yawDeg,
+            int initialProgressPpm = 0)
+        {
+            HomesteadPlanet target = FindHomestead(homesteadId);
+            Contract.Requires(target != null, "homestead not found");
+            return target.AddPlacedItem(kind, catalogId, archRegion, archEra, dirX, dirY, dirZ, yawDeg, initialProgressPpm);
+        }
+
+        /// <summary>Advances construction progress on a placed blueprint by <paramref name="deltaPpm"/>.</summary>
+        /// <remarks>
+        /// Pre: homesteadId >= 1; placementId >= 1; deltaPpm >= 0.
+        /// Post: returns true iff homestead and item exist and progress was updated (clamped to FullBuildProgressPpm).
+        /// Side effects: mutates target Homestead PlacedItems.
+        /// </remarks>
+        public bool AdvanceHomesteadItemProgress(int homesteadId, int placementId, int deltaPpm)
+        {
+            Contract.Requires(deltaPpm >= 0, "deltaPpm must be >= 0");
+            HomesteadPlanet target = FindHomestead(homesteadId);
+            if (target == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < target.PlacedItems.Count; i++)
+            {
+                if (target.PlacedItems[i].PlacementId == placementId)
+                {
+                    long next = Math.Min((long)HomesteadPlacedItem.FullBuildProgressPpm,
+                        (long)target.PlacedItems[i].BuildProgressPpm + deltaPpm);
+                    return target.SetPlacedItemProgress(placementId, (int)next);
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Removes placed item <paramref name="placementId"/> from <paramref name="homesteadId"/>.</summary>
+        /// <remarks>Pre: homesteadId >= 1; placementId >= 1. Post: returns true iff found and removed. Side effects: mutates target Homestead.</remarks>
+        public bool RemoveHomesteadItem(int homesteadId, int placementId)
+        {
+            HomesteadPlanet target = FindHomestead(homesteadId);
+            return target != null && target.RemovePlacedItem(placementId);
+        }
+
+        /// <summary>Adds produced materials and crafting items to <paramref name="homesteadId"/>'s unclaimed buffer.</summary>
+        /// <remarks>
+        /// Pre: homestead exists; stacks non-null when provided.
+        /// Post: materials and craft items aggregated into PendingMaterials / PendingCraftItems.
+        /// Side effects: mutates target Homestead.
+        /// </remarks>
+        public void AddHomesteadPendingProduction(
+            int homesteadId,
+            IReadOnlyList<MaterialStack> materials,
+            IReadOnlyList<CraftStack> craftItems)
+        {
+            HomesteadPlanet target = FindHomestead(homesteadId);
+            Contract.Requires(target != null, "homestead not found");
+            if (materials != null)
+            {
+                for (int i = 0; i < materials.Count; i++)
+                {
+                    target.AddPendingMaterial(materials[i].Key, materials[i].Qty);
+                }
+            }
+
+            if (craftItems != null)
+            {
+                for (int i = 0; i < craftItems.Count; i++)
+                {
+                    target.AddPendingCraftItem(craftItems[i].Id, craftItems[i].Quantity);
+                }
+            }
+        }
+
+        /// <summary>Claims all pending materials and craft items from <paramref name="homesteadId"/> atomically.</summary>
+        /// <remarks>
+        /// Pre: homestead exists.
+        /// Post: returns true and clears pending buffer on success; returns false with <paramref name="overflowMaterial"/>
+        ///       set if material stock would overflow (nothing mutated).
+        /// Side effects: mutates Materials, CraftStock, and target Homestead pending buffer on true.
+        /// </remarks>
+        public bool ClaimHomesteadProduction(int homesteadId, out MaterialKey overflowMaterial)
+        {
+            HomesteadPlanet target = FindHomestead(homesteadId);
+            Contract.Requires(target != null, "homestead not found");
+            overflowMaterial = default;
+
+            if (target.PendingMaterials.Count > 0 && WouldOverflow(target.PendingMaterials, out overflowMaterial))
+            {
+                return false;
+            }
+
+            if (target.PendingCraftItems.Count > 0)
+            {
+                var probe = new CraftInventory();
+                probe.CopyFrom(_craftStock);
+                if (!probe.TryExchange(Array.Empty<CraftStack>(), target.PendingCraftItems))
+                {
+                    return false;
+                }
+            }
+
+            if (target.PendingMaterials.Count > 0)
+            {
+                AddMaterials(target.PendingMaterials);
+            }
+
+            if (target.PendingCraftItems.Count > 0)
+            {
+                _craftStock.TryExchange(Array.Empty<CraftStack>(), target.PendingCraftItems);
+            }
+
+            target.ClearPendingProduction();
+            return true;
+        }
+
+        private void RemoveCreatureFromActiveLoadoutAndHomesteads(int creatureInstanceId)
+        {
+            _party.Remove(creatureInstanceId);
+            _partners.RemoveAll(p => p.MainInstanceId == creatureInstanceId || p.SubInstanceId == creatureInstanceId);
+            UnassignCreatureFromHomestead(creatureInstanceId);
+        }
 
         /// <summary>True when signature recipe <paramref name="recipeId"/> has been cooked in some run.</summary>
         /// <remarks>REQ: docs/design/cuisine.md#6. Pre: recipeId non-empty. Post: discovery state. Side effects: none.</remarks>
@@ -865,6 +1219,10 @@ namespace Cosmimera.Save
             }
             _partners.Clear();
             _partners.AddRange(copy);
+            foreach (PartnerPair pair in copy)
+            {
+                UnassignCreatureFromHomestead(pair.SubInstanceId);
+            }
         }
 
         /// <summary>The favourite loadout in <paramref name="slot"/>, or null when the slot is empty.</summary>
@@ -1014,6 +1372,7 @@ namespace Cosmimera.Save
             _owned.Clear(); _owned.AddRange(c._owned);
             _party.Clear(); _party.AddRange(c._party);
             _partners.Clear(); _partners.AddRange(c._partners);
+            _homesteads.Clear(); _homesteads.AddRange(c._homesteads);
             _equipment.Restore(c._equipment.Snapshot());
             return new PresetApplyResult(true, missingCreatures, missingItems);
         }
@@ -1195,6 +1554,11 @@ namespace Cosmimera.Save
                 c._completedSideQuests.Add(sq);
             }
             c._creatureBox.Restore(_creatureBox.NextFolderId, _creatureBox.Folders, _creatureBox.AssignmentsSnapshot());
+            c._nextHomesteadId = _nextHomesteadId;
+            for (int i = 0; i < _homesteads.Count; i++)
+            {
+                c._homesteads.Add(_homesteads[i].Clone());
+            }
             Array.Copy(_presets, c._presets, MaxPresets); // LoadoutPreset is immutable
 
             return c;
@@ -1290,6 +1654,10 @@ namespace Cosmimera.Save
             _party.Clear();
             _party.AddRange(copy);
             _partners.RemoveAll(p => !_party.Contains(p.MainInstanceId));
+            foreach (int id in copy)
+            {
+                UnassignCreatureFromHomestead(id);
+            }
         }
 
         /// <summary>Replaces an owned creature's cumulative XP (run rewards are applied in the lobby, Q-M4).</summary>
@@ -1530,6 +1898,9 @@ namespace Cosmimera.Save
                     folder_id = boxAssignments[i].Value,
                 };
             }
+
+            dto.homestead_next_id = _nextHomesteadId;
+            dto.homesteads = ToHomesteadDtos(_homesteads);
             var presetDtos = new List<PresetDto>();
             for (int slot = 0; slot < MaxPresets; slot++)
             {
@@ -2096,6 +2467,129 @@ namespace Cosmimera.Save
                 save._creatureBox.Restore(nextFolderId, folderList, assignList);
             }
 
+            if (dto.version >= 27)
+            {
+                HomesteadDto[] homesteadDtos = dto.homesteads ?? Array.Empty<HomesteadDto>();
+                Check(homesteadDtos.Length <= HomesteadPlanet.MaxHomesteadSlots, "too many homesteads");
+                int nextHomesteadId = dto.homestead_next_id == 0 ? 1 : dto.homestead_next_id;
+                Check(nextHomesteadId >= 1, "invalid homestead_next_id");
+
+                var inPartners = new HashSet<int>();
+                foreach (PartnerPair pair in save._partners)
+                {
+                    inPartners.Add(pair.SubInstanceId);
+                }
+
+                var stationedAcrossAll = new HashSet<int>();
+                var seenHomesteadIds = new HashSet<int>();
+                var seenPlanets = new HashSet<string>(StringComparer.Ordinal);
+                int maxHomesteadId = 0;
+                foreach (HomesteadDto hd in homesteadDtos)
+                {
+                    Check(hd != null && hd.homestead_id >= 1 && seenHomesteadIds.Add(hd.homestead_id),
+                        "invalid or duplicate homestead_id");
+                    Check(!string.IsNullOrWhiteSpace(hd.display_name), "homestead display_name is required");
+                    ulong hSeed = unchecked((ulong)hd.seed);
+                    Check(hSeed > 0UL && CraftInventory.ValidId(hd.planet_type_id), "invalid homestead seed or planet_type_id");
+                    Check(seenPlanets.Add(hSeed + ":" + hd.planet_type_id), "duplicate homestead planet");
+                    Check(Enum.IsDefined(typeof(PlanetSize), hd.planet_size), "invalid homestead planet_size");
+                    Check(Enum.IsDefined(typeof(CreatureStage), hd.boss_stage), "invalid homestead boss_stage");
+                    Check(TryParseElement(hd.main_element, out Element mainElement), "invalid homestead main_element");
+                    Check(hd.guardian_boss_instance_id >= 1 && ids.Contains(hd.guardian_boss_instance_id),
+                        "homestead guardian_boss_instance_id must be owned");
+
+                    int nextPlacementId = hd.next_placement_id <= 0 ? 1 : hd.next_placement_id;
+                    var h = new HomesteadPlanet(
+                        hd.homestead_id,
+                        hd.display_name,
+                        hSeed,
+                        hd.planet_type_id,
+                        (PlanetSize)hd.planet_size,
+                        (CreatureStage)hd.boss_stage,
+                        mainElement,
+                        hd.guardian_boss_instance_id,
+                        nextPlacementId);
+
+                    foreach (HomesteadAssignmentDto ad in hd.assignments ?? Array.Empty<HomesteadAssignmentDto>())
+                    {
+                        Check(ad != null && Enum.IsDefined(typeof(HomesteadJob), ad.job),
+                            "invalid homestead assignment job");
+                        if (ad.creature_instance_id < 1 || !ids.Contains(ad.creature_instance_id))
+                        {
+                            continue;
+                        }
+
+                        if (inParty.Contains(ad.creature_instance_id) ||
+                            inPartners.Contains(ad.creature_instance_id) ||
+                            !stationedAcrossAll.Add(ad.creature_instance_id))
+                        {
+                            continue;
+                        }
+
+                        if (h.Assignments.Count < HomesteadPlanet.MaxStationedCreatures)
+                        {
+                            h.AssignCreature(ad.creature_instance_id, (HomesteadJob)ad.job);
+                        }
+                    }
+
+                    HomesteadPlacedDto[] placedDtos = hd.placed_items ?? Array.Empty<HomesteadPlacedDto>();
+                    Check(placedDtos.Length <= HomesteadPlanet.MaxPlacedItems, "too many homestead placed_items");
+                    var seenPlacements = new HashSet<int>();
+                    foreach (HomesteadPlacedDto pd in placedDtos)
+                    {
+                        Check(pd != null && pd.placement_id >= 1 && seenPlacements.Add(pd.placement_id),
+                            "invalid or duplicate homestead placement_id");
+                        Check(Enum.IsDefined(typeof(HomesteadItemKind), pd.kind), "invalid homestead item kind");
+                        Check(CraftInventory.ValidId(pd.catalog_id), "invalid homestead item catalog_id");
+                        Check(pd.arch_region >= 0 && pd.arch_region <= 9, "homestead item arch_region out of range");
+                        Check(pd.arch_era >= 0 && pd.arch_era <= 7, "homestead item arch_era out of range");
+                        Check(!float.IsNaN(pd.dir_x) && !float.IsInfinity(pd.dir_x)
+                              && !float.IsNaN(pd.dir_y) && !float.IsInfinity(pd.dir_y)
+                              && !float.IsNaN(pd.dir_z) && !float.IsInfinity(pd.dir_z),
+                            "homestead item direction must be finite");
+                        double dirLenSq = (double)pd.dir_x * pd.dir_x + (double)pd.dir_y * pd.dir_y + (double)pd.dir_z * pd.dir_z;
+                        Check(dirLenSq > 1e-8, "homestead item direction must be non-zero");
+                        Check(!float.IsNaN(pd.yaw_deg) && !float.IsInfinity(pd.yaw_deg),
+                            "homestead item yaw_deg must be finite");
+                        Check(pd.build_progress_ppm >= 0 && pd.build_progress_ppm <= HomesteadPlacedItem.FullBuildProgressPpm,
+                            "homestead item build_progress_ppm out of range");
+                        h.RestorePlacedItem(new HomesteadPlacedItem(
+                            pd.placement_id,
+                            (HomesteadItemKind)pd.kind,
+                            pd.catalog_id,
+                            pd.arch_region,
+                            pd.arch_era,
+                            pd.dir_x,
+                            pd.dir_y,
+                            pd.dir_z,
+                            pd.yaw_deg,
+                            pd.build_progress_ppm));
+                    }
+
+                    foreach (MaterialDto md in hd.pending_materials ?? Array.Empty<MaterialDto>())
+                    {
+                        Element matElem = default;
+                        Check(md != null && TryParseElement(md.element, out matElem),
+                            "invalid homestead pending material element");
+                        Check(md.tier >= 1 && md.tier <= MaterialDrops.MaxTier && md.qty >= 1,
+                            "invalid homestead pending material tier or qty");
+                        h.AddPendingMaterial(new MaterialKey(matElem, md.tier), md.qty);
+                    }
+
+                    foreach (HomesteadCraftDto cd in hd.pending_craft_items ?? Array.Empty<HomesteadCraftDto>())
+                    {
+                        Check(cd != null && CraftInventory.ValidId(cd.id) && cd.qty >= 1,
+                            "invalid homestead pending craft item");
+                        h.AddPendingCraftItem(cd.id, cd.qty);
+                    }
+
+                    if (h.HomesteadId > maxHomesteadId) maxHomesteadId = h.HomesteadId;
+                    save._homesteads.Add(h);
+                }
+
+                save._nextHomesteadId = Math.Max(nextHomesteadId, maxHomesteadId + 1);
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -2334,6 +2828,129 @@ namespace Cosmimera.Save
             public int box_next_folder_id;
             public BoxFolderDto[] box_folders;
             public BoxAssignmentDto[] box_assignments;
+            public int homestead_next_id;
+            public HomesteadDto[] homesteads;
+        }
+
+        [Serializable] private sealed class HomesteadDto
+        {
+            public int homestead_id;
+            public string display_name;
+            public long seed;
+            public string planet_type_id;
+            public int planet_size;
+            public int boss_stage;
+            public string main_element;
+            public int guardian_boss_instance_id;
+            public int next_placement_id;
+            public HomesteadAssignmentDto[] assignments;
+            public HomesteadPlacedDto[] placed_items;
+            public MaterialDto[] pending_materials;
+            public HomesteadCraftDto[] pending_craft_items;
+        }
+
+        [Serializable] private sealed class HomesteadAssignmentDto
+        {
+            public int creature_instance_id;
+            public int job;
+        }
+
+        [Serializable] private sealed class HomesteadPlacedDto
+        {
+            public int placement_id;
+            public int kind;
+            public string catalog_id;
+            public int arch_region;
+            public int arch_era;
+            public float dir_x;
+            public float dir_y;
+            public float dir_z;
+            public float yaw_deg;
+            public int build_progress_ppm;
+        }
+
+        [Serializable] private sealed class HomesteadCraftDto
+        {
+            public string id;
+            public int qty;
+        }
+
+        private static HomesteadDto[] ToHomesteadDtos(List<HomesteadPlanet> list)
+        {
+            var result = new HomesteadDto[list.Count];
+            for (int i = 0; i < list.Count; i++)
+            {
+                HomesteadPlanet h = list[i];
+                var assignments = new HomesteadAssignmentDto[h.Assignments.Count];
+                for (int a = 0; a < h.Assignments.Count; a++)
+                {
+                    assignments[a] = new HomesteadAssignmentDto
+                    {
+                        creature_instance_id = h.Assignments[a].CreatureInstanceId,
+                        job = (int)h.Assignments[a].Job,
+                    };
+                }
+
+                var placed = new HomesteadPlacedDto[h.PlacedItems.Count];
+                for (int p = 0; p < h.PlacedItems.Count; p++)
+                {
+                    HomesteadPlacedItem item = h.PlacedItems[p];
+                    placed[p] = new HomesteadPlacedDto
+                    {
+                        placement_id = item.PlacementId,
+                        kind = (int)item.Kind,
+                        catalog_id = item.CatalogId,
+                        arch_region = item.ArchRegion,
+                        arch_era = item.ArchEra,
+                        dir_x = item.DirX,
+                        dir_y = item.DirY,
+                        dir_z = item.DirZ,
+                        yaw_deg = item.YawDeg,
+                        build_progress_ppm = item.BuildProgressPpm,
+                    };
+                }
+
+                var pendingMats = new MaterialDto[h.PendingMaterials.Count];
+                for (int m = 0; m < h.PendingMaterials.Count; m++)
+                {
+                    MaterialStack ms = h.PendingMaterials[m];
+                    pendingMats[m] = new MaterialDto
+                    {
+                        element = ElementId(ms.Key.Element),
+                        tier = ms.Key.Tier,
+                        qty = ms.Qty,
+                    };
+                }
+
+                var pendingCrafts = new HomesteadCraftDto[h.PendingCraftItems.Count];
+                for (int c = 0; c < h.PendingCraftItems.Count; c++)
+                {
+                    CraftStack cs = h.PendingCraftItems[c];
+                    pendingCrafts[c] = new HomesteadCraftDto
+                    {
+                        id = cs.Id,
+                        qty = cs.Quantity,
+                    };
+                }
+
+                result[i] = new HomesteadDto
+                {
+                    homestead_id = h.HomesteadId,
+                    display_name = h.DisplayName,
+                    seed = unchecked((long)h.Seed),
+                    planet_type_id = h.PlanetTypeId,
+                    planet_size = (int)h.Size,
+                    boss_stage = (int)h.BossStage,
+                    main_element = ElementId(h.MainElement),
+                    guardian_boss_instance_id = h.GuardianBossInstanceId,
+                    next_placement_id = h.NextPlacementId,
+                    assignments = assignments,
+                    placed_items = placed,
+                    pending_materials = pendingMats,
+                    pending_craft_items = pendingCrafts,
+                };
+            }
+            return result;
         }
 
         [Serializable] private sealed class BoxFolderDto

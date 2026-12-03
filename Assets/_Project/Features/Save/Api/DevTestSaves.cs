@@ -82,7 +82,7 @@ namespace Cosmimera.Save
         };
 
         /// <summary>All built-in developer test save presets in story progression order.</summary>
-        /// <remarks>Pre: none. Post: 6 non-null presets. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 7 non-null presets. Side effects: none.</remarks>
         public static IReadOnlyList<DevTestSavePreset> All { get; } = new[]
         {
             new DevTestSavePreset(
@@ -115,6 +115,11 @@ namespace Cosmimera.Save
                 "6. 解鎖二周目（一週目完成／超巨星解鎖）",
                 "06_ng_plus_unlocked.json",
                 BuildNgPlusUnlocked),
+            new DevTestSavePreset(
+                "ng_plus_homestead_ready",
+                "7. 二周目：星球家園全解鎖（3 格／含範例家園）",
+                "07_ng_plus_homestead_ready.json",
+                BuildNgPlusHomesteadReady),
         };
 
         private static LobbySave BuildCradleQuestUnlocked()
@@ -250,6 +255,58 @@ namespace Cosmimera.Save
             LobbySave save = BuildBeforeFinalBattle();
             save.CompleteRivalQuest();
             save.Codex.Record(CodexEvent.Capture, RivalCharId);
+            return save;
+        }
+
+        private static LobbySave BuildNgPlusHomesteadReady()
+        {
+            LobbySave save = BuildNgPlusUnlocked();
+            save.SetHomesteadSlotUnlocked(2, true);
+            save.SetHomesteadSlotUnlocked(3, true);
+            save.Materials.Add(new MaterialKey(Element.Fire, 1), 25);
+            save.Materials.Add(new MaterialKey(Element.Wood, 1), 25);
+            save.Materials.Add(new MaterialKey(Element.Water, 1), 25);
+            save.Materials.Add(new MaterialKey(Element.Earth, 1), 25);
+            save.Materials.Add(new MaterialKey(Element.Wind, 1), 25);
+            save.CraftStock.TryExchange(System.Array.Empty<Crafting.CraftStack>(), new[]
+            {
+                new Crafting.CraftStack("raw_iron_ore", 10),
+                new Crafting.CraftStack("raw_stone", 10),
+                new Crafting.CraftStack("raw_crystal", 8),
+            });
+            save.SetEggs(new[]
+            {
+                new Capture.IncubatingEgg("egg_mixed", "sun_mirror_chick", (int)VesselKind.GlassBead, 250_000, 2),
+            });
+
+            OwnedCreature boss = save.Add("cr_fire_wisp_adult", VesselKind.MagicCube, 64000);
+            OwnedCreature hatcher = save.Add("sun_mirror_chick", VesselKind.GlassBead, 18000);
+            OwnedCreature producer = save.Add("cr_earth_golem_juvenile", VesselKind.TalismanCard, 22000);
+            OwnedCreature builder = save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 20000);
+
+            HomesteadPlanet homestead = save.CreateHomestead(
+                "翡翠家園一號星",
+                0x202612030001UL,
+                "verdant_planet",
+                PlanetSize.Moon,
+                CreatureStage.Adult,
+                Element.Wood,
+                boss.InstanceId);
+
+            save.AssignCreatureToHomestead(homestead.HomesteadId, hatcher.InstanceId, HomesteadJob.Hatching);
+            save.AssignCreatureToHomestead(homestead.HomesteadId, producer.InstanceId, HomesteadJob.Production);
+            save.AssignCreatureToHomestead(homestead.HomesteadId, builder.InstanceId, HomesteadJob.Building);
+
+            save.PlaceHomesteadItem(homestead.HomesteadId, HomesteadItemKind.Building, "camp_hub",
+                archRegion: 0, archEra: 2, 0f, 1f, 0f, yawDeg: 0f,
+                initialProgressPpm: HomesteadPlacedItem.FullBuildProgressPpm);
+            save.PlaceHomesteadItem(homestead.HomesteadId, HomesteadItemKind.Building, "hatchery",
+                archRegion: 0, archEra: 2, 0.02f, 0.9998f, 0.01f, yawDeg: 45f,
+                initialProgressPpm: 400_000);
+            save.PlaceHomesteadItem(homestead.HomesteadId, HomesteadItemKind.EverydayObject, "lantern",
+                archRegion: 0, archEra: 2, -0.012f, 0.9999f, 0.008f, yawDeg: 90f,
+                initialProgressPpm: HomesteadPlacedItem.FullBuildProgressPpm);
+
             return save;
         }
     }

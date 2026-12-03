@@ -1,5 +1,5 @@
 {
-    "version": 17,
+    "version": 27,
     "next_instance_id": 3,
     "starter_line": "starter_sun_line",
     "party": [
@@ -14,7 +14,17 @@
             "visual_vessel": 0,
             "exp": 1200,
             "niche_id": "",
-            "habit": 0
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
         },
         {
             "instance_id": 2,
@@ -23,7 +33,17 @@
             "visual_vessel": 1,
             "exp": 1100,
             "niche_id": "",
-            "habit": 0
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
         }
     ],
     "materials": [
@@ -95,5 +115,25 @@
         ],
         "surface_boss_defeated": false,
         "dungeon_boss_defeated": false
-    }
+    },
+    "gold": 0,
+    "cosmetic_character_id": "",
+    "cosmetic_outfit_character_id": "",
+    "cosmetic_accessory_character_id": "",
+    "cosmetic_favorites": [],
+    "weapon_quest_done": false,
+    "armor_quest_done": false,
+    "cradle_friend_duel_done": false,
+    "first_loop_polar_mythic": "",
+    "defeated_gatekeepers": [],
+    "completed_story_events": [],
+    "captured_mythics": [],
+    "roaming_mythics": [],
+    "tracked_quest_id": "",
+    "completed_side_quests": [],
+    "box_next_folder_id": 1,
+    "box_folders": [],
+    "box_assignments": [],
+    "homestead_next_id": 1,
+    "homesteads": []
 }

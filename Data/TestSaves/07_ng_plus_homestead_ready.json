@@ -1,0 +1,430 @@
+{
+    "version": 27,
+    "next_instance_id": 9,
+    "starter_line": "starter_sun_line",
+    "party": [
+        1,
+        2,
+        3,
+        4
+    ],
+    "owned": [
+        {
+            "instance_id": 1,
+            "species_id": "sun_array_skyheron",
+            "vessel": 0,
+            "visual_vessel": 0,
+            "exp": 65000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 2,
+            "species_id": "cr_frostblade_penguin_adult",
+            "vessel": 1,
+            "visual_vessel": 1,
+            "exp": 62000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 3,
+            "species_id": "cr_chrono_beetle_adult",
+            "vessel": 0,
+            "visual_vessel": 0,
+            "exp": 60000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 4,
+            "species_id": "cr_fire_wisp_adult",
+            "vessel": 2,
+            "visual_vessel": 2,
+            "exp": 58000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 5,
+            "species_id": "cr_fire_wisp_adult",
+            "vessel": 2,
+            "visual_vessel": 2,
+            "exp": 64000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 6,
+            "species_id": "sun_mirror_chick",
+            "vessel": 1,
+            "visual_vessel": 1,
+            "exp": 18000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 7,
+            "species_id": "cr_earth_golem_juvenile",
+            "vessel": 0,
+            "visual_vessel": 0,
+            "exp": 22000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        },
+        {
+            "instance_id": 8,
+            "species_id": "cr_aqua_slime_juvenile",
+            "vessel": 1,
+            "visual_vessel": 1,
+            "exp": 20000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0,
+            "affix": {
+                "category": 0,
+                "tier": 0,
+                "floor_element": 0,
+                "effects": []
+            }
+        }
+    ],
+    "materials": [
+        {
+            "element": "wood",
+            "tier": 1,
+            "qty": 25
+        },
+        {
+            "element": "water",
+            "tier": 1,
+            "qty": 25
+        },
+        {
+            "element": "fire",
+            "tier": 1,
+            "qty": 25
+        },
+        {
+            "element": "earth",
+            "tier": 1,
+            "qty": 25
+        },
+        {
+            "element": "wind",
+            "tier": 1,
+            "qty": 25
+        },
+        {
+            "element": "light",
+            "tier": 1,
+            "qty": 20
+        },
+        {
+            "element": "shadow",
+            "tier": 1,
+            "qty": 20
+        }
+    ],
+    "player_exp": 70000,
+    "partners": [],
+    "eggs": [
+        {
+            "egg_id": "egg_mixed",
+            "species_id": "sun_mirror_chick",
+            "vessel": 1,
+            "progress_ppm": 250000,
+            "affix_tier": 2
+        }
+    ],
+    "craft_stock": [
+        {
+            "id": "raw_crystal",
+            "qty": 8,
+            "looks": []
+        },
+        {
+            "id": "raw_iron_ore",
+            "qty": 10,
+            "looks": []
+        },
+        {
+            "id": "raw_stone",
+            "qty": 10,
+            "looks": []
+        }
+    ],
+    "equipment": [],
+    "codex": [
+        {
+            "kind": 0,
+            "id": "cr_aqua_slime_juvenile",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "cr_chrono_beetle_adult",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "cr_earth_golem_juvenile",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "cr_fire_wisp_adult",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "cr_frostblade_penguin_adult",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "luo_en",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "sun_array_skyheron",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "sun_mirror_chick",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "ye_chengxi",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "yumori_sumiha",
+            "level": 2
+        }
+    ],
+    "presets": [],
+    "last_planet": {
+        "planet": "cradle_planet",
+        "seed": 0
+    },
+    "character_id": "ye_chengxi",
+    "friend_id": "luo_en",
+    "rival_id": "yumori_sumiha",
+    "rival_starter_id": "moon_night_pup",
+    "friend_starter_id": "star_blaze_foal",
+    "tutorial_done": true,
+    "trainer_battles": [],
+    "completed_trials": [
+        "cave",
+        "deep_sea",
+        "ice_cap",
+        "laboratory",
+        "labyrinth",
+        "rainforest",
+        "space",
+        "temple",
+        "tower",
+        "volcano"
+    ],
+    "discovered_recipes": [],
+    "food_quest_done": true,
+    "migratory_return_done": true,
+    "rival_quest_done": true,
+    "ng_plus_unlocked": true,
+    "has_checkpoint": true,
+    "active_checkpoint": {
+        "world_kind": 1,
+        "checkpoint_kind": 0,
+        "planet_seed": 5498686522774270001,
+        "planet_type_id": "verdant_planet",
+        "planet_size": 3,
+        "boss_stage": 2,
+        "dir_x": 0.0,
+        "dir_y": 1.0,
+        "dir_z": 0.0,
+        "beginner_quest_phase": 0,
+        "discovered_settlements": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+        ],
+        "surface_boss_defeated": false,
+        "dungeon_boss_defeated": false
+    },
+    "gold": 0,
+    "cosmetic_character_id": "",
+    "cosmetic_outfit_character_id": "",
+    "cosmetic_accessory_character_id": "",
+    "cosmetic_favorites": [],
+    "weapon_quest_done": false,
+    "armor_quest_done": false,
+    "cradle_friend_duel_done": false,
+    "first_loop_polar_mythic": "",
+    "defeated_gatekeepers": [],
+    "completed_story_events": [
+        "homestead_slot_2_unlocked",
+        "homestead_slot_3_unlocked"
+    ],
+    "captured_mythics": [],
+    "roaming_mythics": [],
+    "tracked_quest_id": "",
+    "completed_side_quests": [],
+    "box_next_folder_id": 1,
+    "box_folders": [],
+    "box_assignments": [],
+    "homestead_next_id": 2,
+    "homesteads": [
+        {
+            "homestead_id": 1,
+            "display_name": "翡翠家園一號星",
+            "seed": 35347883032577,
+            "planet_type_id": "verdant_planet",
+            "planet_size": 1,
+            "boss_stage": 2,
+            "main_element": "wood",
+            "guardian_boss_instance_id": 5,
+            "next_placement_id": 4,
+            "assignments": [
+                {
+                    "creature_instance_id": 5,
+                    "job": 0
+                },
+                {
+                    "creature_instance_id": 6,
+                    "job": 1
+                },
+                {
+                    "creature_instance_id": 7,
+                    "job": 2
+                },
+                {
+                    "creature_instance_id": 8,
+                    "job": 3
+                }
+            ],
+            "placed_items": [
+                {
+                    "placement_id": 1,
+                    "kind": 0,
+                    "catalog_id": "camp_hub",
+                    "arch_region": 0,
+                    "arch_era": 2,
+                    "dir_x": 0.0,
+                    "dir_y": 1.0,
+                    "dir_z": 0.0,
+                    "yaw_deg": 0.0,
+                    "build_progress_ppm": 1000000
+                },
+                {
+                    "placement_id": 2,
+                    "kind": 0,
+                    "catalog_id": "hatchery",
+                    "arch_region": 0,
+                    "arch_era": 2,
+                    "dir_x": 0.019998999312520028,
+                    "dir_y": 0.999750018119812,
+                    "dir_z": 0.009999499656260014,
+                    "yaw_deg": 45.0,
+                    "build_progress_ppm": 400000
+                },
+                {
+                    "placement_id": 3,
+                    "kind": 1,
+                    "catalog_id": "lantern",
+                    "arch_region": 0,
+                    "arch_era": 2,
+                    "dir_x": -0.011999952606856823,
+                    "dir_y": 0.9998959898948669,
+                    "dir_z": 0.007999968715012074,
+                    "yaw_deg": 90.0,
+                    "build_progress_ppm": 1000000
+                }
+            ],
+            "pending_materials": [],
+            "pending_craft_items": []
+        }
+    ]
+}
