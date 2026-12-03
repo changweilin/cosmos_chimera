@@ -15,6 +15,7 @@
 
 .box-header {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     background-color: rgb(32, 37, 45);
@@ -83,6 +84,7 @@
 .box-random-bar {
     flex-direction: row;
     flex-wrap: wrap;
+    flex-shrink: 0;
     align-items: center;
     background-color: rgb(236, 229, 214);
     border-bottom-width: 1px;
@@ -104,6 +106,7 @@
 }
 
 .box-toolbar {
+    flex-shrink: 0;
     background-color: rgb(248, 244, 235);
     border-bottom-width: 1px;
     border-bottom-color: rgb(206, 194, 170);
@@ -161,6 +164,7 @@
 }
 
 .box-crumb-btn {
+    background-image: none;
     background-color: transparent;
     border-width: 0;
     color: rgb(38, 60, 92);
@@ -170,7 +174,11 @@
     padding-right: 4px;
     padding-top: 2px;
     padding-bottom: 2px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
     margin-bottom: 0;
+    flex-shrink: 0;
 }
 
 .box-crumb-btn:hover {
@@ -220,6 +228,8 @@
 .box-sidebar {
     width: 218px;
     min-width: 196px;
+    min-height: 0;
+    flex-shrink: 0;
     background-color: rgb(248, 244, 234);
     border-right-width: 1px;
     border-right-color: rgb(206, 194, 170);
@@ -238,6 +248,8 @@
 .box-tree-btn {
     flex-direction: row;
     align-items: center;
+    flex-shrink: 0;
+    background-image: none;
     background-color: transparent;
     border-width: 1px;
     border-color: transparent;
@@ -246,10 +258,27 @@
     padding-right: 8px;
     padding-top: 5px;
     padding-bottom: 5px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
     margin-bottom: 2px;
     color: rgb(42, 36, 30);
     font-size: 13px;
     -unity-text-align: middle-left;
+}
+
+.box-tree-label {
+    color: rgb(42, 36, 30);
+    font-size: 13px;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.box-tree-btn-active .box-tree-label {
+    color: rgb(252, 248, 240);
+    -unity-font-style: bold;
 }
 
 .box-tree-btn:hover {
@@ -284,6 +313,8 @@
 
 .box-content-scroll {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
     padding: 10px;
 }
 
@@ -296,11 +327,15 @@
 .box-folder-tile {
     width: 142px;
     height: 118px;
+    flex-shrink: 0;
+    background-image: none;
     background-color: rgb(251, 248, 240);
     border-width: 1px;
     border-color: rgb(186, 170, 138);
     border-radius: 8px;
     padding: 8px;
+    margin-left: 0;
+    margin-top: 0;
     margin-right: 8px;
     margin-bottom: 8px;
     flex-direction: column;
@@ -444,6 +479,8 @@
 .box-list-row {
     flex-direction: row;
     align-items: center;
+    flex-shrink: 0;
+    background-image: none;
     background-color: rgb(251, 248, 240);
     border-width: 1px;
     border-color: rgb(206, 194, 170);
@@ -452,6 +489,9 @@
     padding-right: 8px;
     padding-top: 6px;
     padding-bottom: 6px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
     margin-bottom: 4px;
 }
 
@@ -519,6 +559,8 @@
 .box-inspector {
     width: 356px;
     min-width: 326px;
+    min-height: 0;
+    flex-shrink: 0;
     background-color: rgb(248, 244, 234);
     border-left-width: 1px;
     border-left-color: rgb(206, 194, 170);
@@ -573,6 +615,7 @@
 }
 
 .box-footer {
+    flex-shrink: 0;
     background-color: rgb(32, 37, 45);
     border-top-width: 2px;
     border-top-color: rgb(172, 142, 86);

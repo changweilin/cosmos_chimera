@@ -14,7 +14,7 @@ namespace Cosmimera.Bootstrap.EditorTools
         private const string UiDir = "Assets/_Project/Bootstrap/Resources/UI";
         private const string TssPath = UiDir + "/CosmimeraTheme.tss";
         private const string PanelSettingsPath = UiDir + "/CosmimeraPanelSettings.asset";
-        private const string TssContent = "@import url(\"CosmimeraTheme.uss\");\n";
+        private const string TssContent = "@import url(\"unity-theme://default\");\n@import url(\"CosmimeraTheme.uss\");\n";
 
         /// <summary>Builds or refreshes CosmimeraTheme.tss and CosmimeraPanelSettings.asset idempotently.</summary>
         /// <remarks>Pre: running in Unity Editor outside PlayMode. Post: Resources/UI/CosmimeraPanelSettings loads cleanly with themeStyleSheet assigned. Side effects: writes and imports Unity assets.</remarks>

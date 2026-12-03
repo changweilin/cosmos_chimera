@@ -11,6 +11,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    flex-shrink: 0;
     padding-bottom: 12px;
     margin-bottom: 10px;
     border-bottom-width: 1px;
@@ -21,6 +22,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+    flex-shrink: 0;
     margin-bottom: 10px;
     padding-bottom: 6px;
     border-bottom-width: 1px;
@@ -28,6 +30,7 @@
 }
 
 .overlay-tab-btn {
+    background-image: none;
     background-color: rgb(26, 33, 44);
     border-width: 1px;
     border-color: rgba(198, 166, 102, 0.35);
@@ -36,8 +39,12 @@
     padding-right: 14px;
     padding-top: 6px;
     padding-bottom: 6px;
+    margin-top: 0;
+    margin-left: 0;
     margin-right: 8px;
     margin-bottom: 4px;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
     color: rgb(206, 198, 182);
     font-size: 14px;
     -unity-font-style: bold;
@@ -96,11 +103,14 @@
 
 .overlay-scroll {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
     padding-right: 6px;
 }
 
 .overlay-footer {
     flex-direction: row;
+    flex-shrink: 0;
     justify-content: flex-end;
     padding-top: 12px;
     margin-top: 10px;

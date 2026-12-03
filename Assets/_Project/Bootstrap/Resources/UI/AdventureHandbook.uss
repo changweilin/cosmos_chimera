@@ -17,6 +17,7 @@
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
+    flex-shrink: 0;
     background-color: rgb(32, 37, 45);
     padding-left: 18px;
     padding-right: 18px;
@@ -30,9 +31,11 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-end;
+    flex-shrink: 1;
 }
 
 .tab-btn {
+    background-image: none;
     background-color: rgb(52, 60, 72);
     border-top-width: 1px;
     border-left-width: 1px;
@@ -47,7 +50,12 @@
     padding-right: 18px;
     padding-top: 9px;
     padding-bottom: 9px;
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
     margin-right: 6px;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
     color: rgb(224, 218, 206);
     font-size: 14px;
     -unity-font-style: bold;
@@ -98,6 +106,8 @@
 
 .handbook-scroll {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
     padding-left: 18px;
     padding-right: 18px;
     padding-top: 14px;
@@ -113,6 +123,7 @@
     border-radius: 8px;
     padding: 14px;
     margin-bottom: 12px;
+    flex-shrink: 0;
 }
 
 .handbook-row {
@@ -132,6 +143,7 @@
     padding-top: 10px;
     padding-bottom: 10px;
     margin-bottom: 8px;
+    flex-shrink: 0;
 }
 
 .handbook-item-card-accent {
@@ -270,6 +282,7 @@
 }
 
 .handbook-footer {
+    flex-shrink: 0;
     background-color: rgb(28, 32, 38);
     border-top-width: 2px;
     border-top-color: rgb(172, 142, 86);

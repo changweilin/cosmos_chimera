@@ -336,6 +336,132 @@ namespace Cosmimera.Bootstrap.Tests
                 }
             }
         }
+
+        [UnityTest]
+        public IEnumerator Overlay_hud_and_handbook_buttons_have_valid_non_overlapping_bounds()
+        {
+            SceneManager.LoadScene("Demo");
+            yield return null;
+            var game = Object.FindFirstObjectByType<DemoGame>();
+            Assert.That(game, Is.Not.Null);
+
+            // Ensure overlay has CharacterSelect cards and buttons
+            var fresh = new LobbySave();
+            game.GetType().GetField("_save", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, fresh);
+            game.GetType().GetMethod("EnterCharacterSelect", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(game, null);
+            yield return null;
+            yield return null;
+
+            var overlay = (GameOverlayView)Field(game, "_overlay");
+            var overlayDoc = (UnityEngine.UIElements.UIDocument)overlay.GetType()
+                .GetField("_doc", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(overlay);
+            var overlayRoot = overlayDoc.rootVisualElement;
+            Assert.That(overlayRoot.worldBound.width, Is.GreaterThanOrEqualTo(300f), $"overlayRoot collapsed: {overlayRoot.worldBound}");
+            Assert.That(overlayRoot.worldBound.height, Is.GreaterThanOrEqualTo(200f), $"overlayRoot collapsed: {overlayRoot.worldBound}");
+
+            var header = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.VisualElement>(overlayRoot, "header");
+            var bodyScroll = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.VisualElement>(overlayRoot, "bodyScroll");
+            var footer = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.VisualElement>(overlayRoot, "footer");
+            Assert.That(header.worldBound.height, Is.GreaterThan(10f), $"header height={header.worldBound}");
+            Assert.That(bodyScroll.worldBound.height, Is.GreaterThan(40f), $"bodyScroll height={bodyScroll.worldBound}");
+            Assert.That(footer.worldBound.height, Is.GreaterThan(10f), $"footer height={footer.worldBound}");
+            Assert.That(header.worldBound.yMax, Is.LessThanOrEqualTo(bodyScroll.worldBound.yMin + 1f),
+                $"header={header.worldBound} overlaps bodyScroll={bodyScroll.worldBound}");
+            Assert.That(bodyScroll.worldBound.yMax, Is.LessThanOrEqualTo(footer.worldBound.yMin + 1f),
+                $"bodyScroll={bodyScroll.worldBound} overlaps footer={footer.worldBound}");
+
+            AssertNoOverlappingButtons(bodyScroll, "Overlay.bodyScroll", minWidth: 40f, minHeight: 20f);
+            AssertNoOverlappingButtons(footer, "Overlay.footer", minWidth: 40f, minHeight: 20f);
+            overlay.Hide();
+
+            // Verify GameHudView with all 4 top-right buttons active
+            using (var hud = new GameHudView(onOpenJournal: null))
+            {
+                hud.SetHomesteadBuildStatus(true, false, "沙盒建造 [N]");
+                hud.SetStarPortalStatus(true, true, "星界入口 [U]");
+                hud.SetCreatureBoxStatus(true, true, "宙獸盒子 [P]");
+                hud.SetJournalButtonText("冒險手冊 [I]");
+                yield return null;
+                yield return null;
+
+                var hudDoc = (UnityEngine.UIElements.UIDocument)hud.GetType()
+                    .GetField("_doc", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(hud);
+                var hudRoot = hudDoc.rootVisualElement;
+                Assert.That(hudRoot.worldBound.width, Is.GreaterThanOrEqualTo(300f), $"hudRoot collapsed: {hudRoot.worldBound}");
+                Assert.That(hudRoot.worldBound.height, Is.GreaterThanOrEqualTo(200f), $"hudRoot collapsed: {hudRoot.worldBound}");
+
+                var rightCol = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.VisualElement>(hudRoot, "rightCol");
+                AssertNoOverlappingButtons(rightCol, "GameHud.rightCol", minWidth: 40f, minHeight: 20f);
+            }
+
+            // Verify AdventurePanel tabs and close button on Quests page
+            var starters = (List<CreatureDef>)Field(game, "_starters");
+            var save = new LobbySave();
+            save.ChooseStarter(starters[0].LineId, starters[0].Id, 0);
+            game.GetType().GetField("_save", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(game, save);
+            game.GetType().GetMethod("OpenJournalAt", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(game, new object[] { AdventurePanel.Page.Quests });
+            yield return null;
+            yield return null;
+
+            var journal = (AdventurePanel)Field(game, "_journal");
+            var journalDoc = (UnityEngine.UIElements.UIDocument)journal.GetType()
+                .GetField("_doc", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(journal);
+            var journalRoot = journalDoc.rootVisualElement;
+            Assert.That(journalRoot.worldBound.width, Is.GreaterThanOrEqualTo(300f), $"journalRoot collapsed: {journalRoot.worldBound}");
+            Assert.That(journalRoot.worldBound.height, Is.GreaterThanOrEqualTo(200f), $"journalRoot collapsed: {journalRoot.worldBound}");
+
+            var jHeader = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.VisualElement>(journalRoot, "header");
+            AssertNoOverlappingButtons(jHeader, "Handbook.header", minWidth: 30f, minHeight: 20f);
+
+            game.GetType().GetMethod("CloseJournal", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(game, null);
+        }
+
+        private static void AssertNoOverlappingButtons(
+            UnityEngine.UIElements.VisualElement scope,
+            string scopeName,
+            float minWidth,
+            float minHeight)
+        {
+            var buttons = UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Button>(scope).ToList();
+            var visible = new List<(string label, Rect rect)>();
+            foreach (var btn in buttons)
+            {
+                if (btn.ClassListContains("hidden") ||
+                    btn.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None)
+                {
+                    continue;
+                }
+
+                Rect r = btn.worldBound;
+                string labelText = btn.text;
+                if (string.IsNullOrEmpty(labelText))
+                {
+                    var childLbl = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(btn);
+                    labelText = childLbl != null ? childLbl.text : btn.name;
+                }
+
+                Assert.That(r.width, Is.GreaterThanOrEqualTo(minWidth),
+                    $"{scopeName} button '{labelText}' width too small: {r}");
+                Assert.That(r.height, Is.GreaterThanOrEqualTo(minHeight),
+                    $"{scopeName} button '{labelText}' height too small: {r}");
+                visible.Add((labelText, r));
+            }
+
+            Assert.That(visible.Count, Is.GreaterThan(0), $"{scopeName} had no visible buttons");
+            for (int i = 0; i < visible.Count; i++)
+            {
+                for (int j = i + 1; j < visible.Count; j++)
+                {
+                    Rect a = visible[i].rect;
+                    Rect b = visible[j].rect;
+                    bool overlaps = a.xMin < b.xMax - 1f && a.xMax > b.xMin + 1f &&
+                                    a.yMin < b.yMax - 1f && a.yMax > b.yMin + 1f;
+                    Assert.That(overlaps, Is.False,
+                        $"{scopeName} buttons overlap: '{visible[i].label}' {a} vs '{visible[j].label}' {b}");
+                }
+            }
+        }
     }
 }
 #endif

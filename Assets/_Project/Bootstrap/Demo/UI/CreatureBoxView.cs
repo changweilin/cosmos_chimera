@@ -652,11 +652,13 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             bool rootActive = _smartFolder == BoxSmartFolder.None && _currentFolderId == BoxFolder.RootId;
             Action selectRoot = () => SelectFolder(BoxFolder.RootId);
-            var rootBtn = new Button(selectRoot)
-            { text = $"{_copy.Ui("ui.box.folder.root")} ({save.Owned.Count})" };
+            var rootBtn = new Button(selectRoot);
             rootBtn.AddToClassList("box-tree-btn");
-            rootBtn.Insert(0, UiProceduralArt.CreateIcon(
-                UiProceduralArt.Icon(rootActive ? UiIconKind.FolderOpen : UiIconKind.Folder), 15f));
+            SetButtonIconAndLabel(
+                rootBtn,
+                $"{_copy.Ui("ui.box.folder.root")} ({save.Owned.Count})",
+                rootActive ? UiIconKind.FolderOpen : UiIconKind.Folder,
+                15f);
             SetActiveClass(rootBtn, "box-tree-btn-active", rootActive);
             _sidebarScroll.Add(rootBtn);
             RegisterFocusTarget(rootBtn, selectRoot, _sidebarScroll);
@@ -671,12 +673,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 _smartFolder = folder;
                 RefreshQueryAndViews();
             };
-            var btn = new Button(onClick) { text = label };
+            var btn = new Button(onClick);
             btn.AddToClassList("box-tree-btn");
-            if (icon.HasValue)
-            {
-                btn.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(icon.Value), 14f));
-            }
+            SetButtonIconAndLabel(btn, label, icon, 14f);
             SetActiveClass(btn, "box-tree-btn-active", _smartFolder == folder);
             _sidebarScroll.Add(btn);
             RegisterFocusTarget(btn, onClick, _sidebarScroll);
@@ -691,18 +690,32 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 int count = save.CreatureBox.CountInFolder(folder.Id, save.Owned, includeSubfolders: true);
                 bool isActive = _smartFolder == BoxSmartFolder.None && _currentFolderId == folder.Id;
                 Action onClick = () => SelectFolder(folder.Id);
-                var btn = new Button(onClick)
-                { text = $"{folder.Name} ({count})" };
+                var btn = new Button(onClick);
                 btn.AddToClassList("box-tree-btn");
                 btn.style.paddingLeft = 8 + depth * 12;
-                btn.Insert(0, UiProceduralArt.CreateIcon(
-                    UiProceduralArt.Icon(isActive ? UiIconKind.FolderOpen : UiIconKind.Folder), 15f));
+                SetButtonIconAndLabel(
+                    btn,
+                    $"{folder.Name} ({count})",
+                    isActive ? UiIconKind.FolderOpen : UiIconKind.Folder,
+                    15f);
                 SetActiveClass(btn, "box-tree-btn-active", isActive);
                 _sidebarScroll.Add(btn);
                 RegisterFocusTarget(btn, onClick, _sidebarScroll);
 
                 AppendFolderTreeButtons(save, folder.Id, depth + 1);
             }
+        }
+
+        private static void SetButtonIconAndLabel(Button btn, string text, UiIconKind? icon = null, float iconSize = 15f)
+        {
+            btn.text = string.Empty;
+            if (icon.HasValue)
+            {
+                btn.Add(UiProceduralArt.CreateIcon(UiProceduralArt.Icon(icon.Value), iconSize));
+            }
+            var lbl = new Label(text ?? string.Empty) { pickingMode = PickingMode.Ignore };
+            lbl.AddToClassList("box-tree-label");
+            btn.Add(lbl);
         }
 
         private void RebuildBatchBar(LobbySave save)
@@ -811,11 +824,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
                         BoxFolder f = subfolders[i];
                         int count = save.CreatureBox.CountInFolder(f.Id, save.Owned, includeSubfolders: true);
                         Action onOpen = () => SelectFolder(f.Id);
-                        var folderRow = new Button(onOpen)
-                        { text = $"{f.Name}   ({count})" };
+                        var folderRow = new Button(onOpen);
                         folderRow.AddToClassList("box-list-row");
                         folderRow.AddToClassList("body-text");
-                        folderRow.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Folder), 16f));
+                        SetButtonIconAndLabel(folderRow, $"{f.Name}   ({count})", UiIconKind.Folder, 16f);
                         _contentScroll.Add(folderRow);
                         RegisterFocusTarget(folderRow, onOpen, _contentScroll);
                     }

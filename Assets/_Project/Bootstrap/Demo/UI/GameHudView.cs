@@ -58,6 +58,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly VisualElement _questCard;
         private readonly Label _questTag;
         private readonly Label _questCompass;
+        private readonly Label _questCompassLabel;
         private readonly Label _questTitle;
         private readonly Label _questBody;
         private readonly Label _questMeta;
@@ -74,9 +75,13 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly Label _tutorialTitle;
         private readonly VisualElement _tutorialKeys;
         private readonly Button _portalBtn;
+        private readonly Label _portalBtnLabel;
         private readonly Button _buildBtn;
+        private readonly Label _buildBtnLabel;
         private readonly Button _boxBtn;
+        private readonly Label _boxBtnLabel;
         private readonly Button _journalBtn;
+        private readonly Label _journalBtnLabel;
         private readonly VisualElement _teamList;
         private readonly Label _toastLabel;
         private readonly VisualElement _buildHudBar;
@@ -205,14 +210,11 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _keyPromptsRow = root.Q<VisualElement>("keyPromptsRow");
             _controlsText = root.Q<Label>("controlsText");
 
-            PrependButtonIcon(_buildBtn, UiIconKind.Build);
-            PrependButtonIcon(_portalBtn, UiIconKind.Portal);
-            PrependButtonIcon(_boxBtn, UiIconKind.Box);
-            PrependButtonIcon(_journalBtn, UiIconKind.Book);
-            if (_questCompass != null)
-            {
-                _questCompass.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Compass), 13f));
-            }
+            _buildBtnLabel = AttachIconAndLabel(_buildBtn, UiIconKind.Build);
+            _portalBtnLabel = AttachIconAndLabel(_portalBtn, UiIconKind.Portal);
+            _boxBtnLabel = AttachIconAndLabel(_boxBtn, UiIconKind.Box);
+            _journalBtnLabel = AttachIconAndLabel(_journalBtn, UiIconKind.Book);
+            _questCompassLabel = AttachCompassIconAndLabel(_questCompass);
             UiProceduralArt.ApplySoftBannerSurface(_toastLabel);
             UiProceduralArt.ApplySoftBannerSurface(_tutorialBanner);
             UiProceduralArt.ApplyNineSliceFrame(_bossCard, washi: false);
@@ -291,7 +293,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             SetText(_questTag, safeTag);
             SetShown(_questTag, safeTag.Length > 0);
-            SetText(_questCompass, safeCompass);
+            SetText(_questCompassLabel ?? _questCompass, safeCompass);
             SetShown(_questCompass, safeCompass.Length > 0);
             SetText(_questTitle, safeTitle);
             SetText(_questBody, safeBody);
@@ -350,11 +352,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         internal void SetJournalButtonText(string text)
         {
-            string value = text ?? string.Empty;
-            if (!string.Equals(_journalBtn.text, value, StringComparison.Ordinal))
-            {
-                _journalBtn.text = value;
-            }
+            SetText(_journalBtnLabel, text);
         }
 
         internal void SetCreatureBoxStatus(bool visible, bool enabled, string text)
@@ -365,11 +363,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _boxBtn.SetEnabled(enabled);
             if (enabled) _boxBtn.RemoveFromClassList("hud-box-btn-disabled");
             else _boxBtn.AddToClassList("hud-box-btn-disabled");
-            string value = text ?? string.Empty;
-            if (!string.Equals(_boxBtn.text, value, StringComparison.Ordinal))
-            {
-                _boxBtn.text = value;
-            }
+            SetText(_boxBtnLabel, text);
         }
 
         internal void SetStarPortalStatus(bool visible, bool enabled, string text)
@@ -380,11 +374,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _portalBtn.SetEnabled(enabled);
             if (enabled) _portalBtn.RemoveFromClassList("hud-box-btn-disabled");
             else _portalBtn.AddToClassList("hud-box-btn-disabled");
-            string value = text ?? string.Empty;
-            if (!string.Equals(_portalBtn.text, value, StringComparison.Ordinal))
-            {
-                _portalBtn.text = value;
-            }
+            SetText(_portalBtnLabel, text);
         }
 
         internal void SetHomesteadBuildStatus(bool visible, bool active, string text)
@@ -394,11 +384,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             if (!visible) return;
             if (active) _buildBtn.AddToClassList("hud-build-btn-active");
             else _buildBtn.RemoveFromClassList("hud-build-btn-active");
-            string value = text ?? string.Empty;
-            if (!string.Equals(_buildBtn.text, value, StringComparison.Ordinal))
-            {
-                _buildBtn.text = value;
-            }
+            SetText(_buildBtnLabel, text);
         }
 
         internal void SetTeam(IReadOnlyList<TeamMemberDisplay> members)
@@ -626,10 +612,28 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
         }
 
-        private static void PrependButtonIcon(Button btn, UiIconKind iconKind)
+        private static Label AttachIconAndLabel(Button btn, UiIconKind iconKind)
         {
-            if (btn == null) return;
-            btn.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(iconKind), 14f));
+            if (btn == null) return null;
+            string initial = btn.text ?? string.Empty;
+            btn.text = string.Empty;
+            btn.Add(UiProceduralArt.CreateIcon(UiProceduralArt.Icon(iconKind), 14f));
+            var lbl = new Label(initial) { pickingMode = PickingMode.Ignore };
+            lbl.AddToClassList("hud-btn-label");
+            btn.Add(lbl);
+            return lbl;
+        }
+
+        private static Label AttachCompassIconAndLabel(Label compass)
+        {
+            if (compass == null) return null;
+            string initial = compass.text ?? string.Empty;
+            compass.text = string.Empty;
+            compass.Add(UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Compass), 13f));
+            var lbl = new Label(initial) { pickingMode = PickingMode.Ignore };
+            lbl.AddToClassList("hud-compass-label");
+            compass.Add(lbl);
+            return lbl;
         }
 
         private static void ApplyHpColorClass(VisualElement fill, int hp, int maxHp)

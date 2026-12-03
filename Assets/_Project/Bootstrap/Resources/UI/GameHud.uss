@@ -114,6 +114,15 @@
     padding-bottom: 1px;
 }
 
+.hud-compass-label {
+    color: rgb(245, 241, 232);
+    font-size: 12px;
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
+}
+
 .hud-quest-title {
     font-size: 14px;
     -unity-font-style: bold;
@@ -290,6 +299,8 @@
 .hud-journal-btn {
     flex-direction: row;
     align-items: center;
+    flex-shrink: 0;
+    background-image: none;
     background-color: rgba(16, 20, 26, 0.78);
     border-width: 1px;
     border-color: rgba(198, 166, 102, 0.58);
@@ -300,12 +311,23 @@
     padding-bottom: 5px;
     margin-left: 5px;
     margin-right: 0;
+    margin-top: 0;
     margin-bottom: 5px;
+    -unity-text-align: middle-center;
     color: rgb(245, 241, 232);
     font-size: 13px;
     -unity-font-style: bold;
     transition-property: background-color, border-color, scale;
     transition-duration: 0.12s;
+}
+
+.hud-btn-label {
+    color: rgb(245, 241, 232);
+    font-size: 13px;
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
 }
 
 .hud-journal-btn:hover {

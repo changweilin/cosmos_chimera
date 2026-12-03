@@ -56,6 +56,12 @@ namespace Cosmimera.Bootstrap.Tests
             var settings = Resources.Load<PanelSettings>("UI/CosmimeraPanelSettings");
             Assert.That(settings, Is.Not.Null);
             Assert.That(settings.themeStyleSheet, Is.Not.Null);
+
+            string tssPath = Path.Combine(Application.dataPath, "_Project", "Bootstrap", "Resources", "UI", "CosmimeraTheme.tss");
+            Assert.That(File.Exists(tssPath), Is.True);
+            string tss = File.ReadAllText(tssPath);
+            Assert.That(tss, Does.Contain("unity-theme://default"));
+            Assert.That(tss, Does.Contain("CosmimeraTheme.uss"));
         }
 
         [Test]

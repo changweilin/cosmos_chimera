@@ -54,9 +54,18 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
 
             Font uiFont = TryResolveUiFont();
-            if (uiFont != null && doc.rootVisualElement != null)
+            if (doc.rootVisualElement != null)
             {
-                doc.rootVisualElement.style.unityFontDefinition = FontDefinition.FromFont(uiFont);
+                doc.rootVisualElement.pickingMode = PickingMode.Ignore;
+                doc.rootVisualElement.style.position = Position.Absolute;
+                doc.rootVisualElement.style.left = 0f;
+                doc.rootVisualElement.style.top = 0f;
+                doc.rootVisualElement.style.right = 0f;
+                doc.rootVisualElement.style.bottom = 0f;
+                if (uiFont != null)
+                {
+                    doc.rootVisualElement.style.unityFontDefinition = FontDefinition.FromFont(uiFont);
+                }
             }
 
             return doc;
