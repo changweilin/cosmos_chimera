@@ -76,11 +76,11 @@ namespace Cosmimera.Bootstrap.Demo
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f)),
                     Own(PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 1.2f)),
                     Own(PlanetLook.OutlineHullMaterial(shader, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
-                        NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre)),
+                        NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre, fromVertexColor: true)),
                 }
                 : new[]
                 {
-                    Own(PlanetLook.CreatureMaterial(shader, new Color(0.78f, 0.7f, 0.62f), 0.02f)),
+                    Own(PlanetLook.NpcMaterial(shader, new Color(0.78f, 0.7f, 0.62f))),
                     Own(PlanetLook.CreatureMaterial(shader, new Color(1f, 0.9f, 0.6f), 0f)),
                 };
 

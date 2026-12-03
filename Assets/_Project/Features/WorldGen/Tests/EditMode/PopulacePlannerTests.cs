@@ -18,9 +18,9 @@ namespace Cosmimera.WorldGen.Tests
         // fixture's Make(12345) against the compiled WorldGen (the same harness reproduces the v2 pin above).
         private const ulong SnapshotSeed12345V3 = 8962639623588896654UL;
 
-        // v4: era groups name a main race per planet type. A temper without an era draws exactly as v3 did on verdant,
-        // so the v3 pin still holds there; this pin covers the era path (lava, age of sail).
-        private const ulong SnapshotSeed12345V4Era = 14829486194604952974UL;
+        // v5: scale-matched settlement caps, smaller households, round-robin distribution, and 2.2 m spacing.
+        private const ulong SnapshotSeed12345V5 = 16930393040411613690UL;
+        private const ulong SnapshotSeed12345V5Era = 7380979635076464351UL;
 
         private static readonly string[] PlanetTypes =
         {
@@ -108,7 +108,7 @@ namespace Cosmimera.WorldGen.Tests
                     Assert.That(p.MeanAgePermille, Is.InRange(200, 650));
                     Assert.That(p.MeanHealthPermille, Is.InRange(300, 950));
                     Assert.That(p.FirstResident, Is.EqualTo(next));
-                    Assert.That(p.ResidentCount, Is.InRange(0, PopulacePlanner.MaxPerSettlement));
+                    Assert.That(p.ResidentCount, Is.InRange(0, PopulacePlanner.MaxResidentsFor(layout.Settlements[p.Settlement].Kind)));
                     next += p.ResidentCount;
                 }
 
@@ -172,7 +172,7 @@ namespace Cosmimera.WorldGen.Tests
                         if (people.Residents[k].Settlement == r.Settlement)
                         {
                             Assert.That(math.distance(people.Residents[k].Direction, r.Direction) * planet.Radius,
-                                Is.GreaterThanOrEqualTo(0.99f));
+                                Is.GreaterThanOrEqualTo(2.19f));
                         }
                     }
                 }
@@ -403,6 +403,56 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => people.CurrentFacing(people.Residents.Count));
             Assert.Throws<ContractException>(() => PopulacePlanner.DutyFor((NpcRole)99));
             Assert.Throws<ContractException>(() => PopulacePlanner.DutySpecFor((NpcDuty)99));
+            Assert.Throws<ContractException>(() => PopulacePlanner.MaxResidentsFor((SettlementKind)99));
+        }
+
+        [Test]
+        public void Settlement_population_scales_with_settlement_kind_without_overcrowding()
+        {
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.Ruins), Is.Zero);
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.Lair), Is.Zero);
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.SkyTribe),
+                Is.EqualTo(PopulacePlanner.MaxResidentsFor(SettlementKind.IslandSettlement)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.SkyTribe),
+                Is.LessThan(PopulacePlanner.MaxResidentsFor(SettlementKind.Tribe)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.Tribe),
+                Is.LessThan(PopulacePlanner.MaxResidentsFor(SettlementKind.Village)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.Village),
+                Is.LessThanOrEqualTo(PopulacePlanner.MaxResidentsFor(SettlementKind.DeepSeaCity)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.DeepSeaCity),
+                Is.LessThan(PopulacePlanner.MaxResidentsFor(SettlementKind.Town)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.Town),
+                Is.LessThan(PopulacePlanner.MaxResidentsFor(SettlementKind.City)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.City),
+                Is.LessThan(PopulacePlanner.MaxResidentsFor(SettlementKind.CityState)));
+            Assert.That(PopulacePlanner.MaxResidentsFor(SettlementKind.CityState),
+                Is.EqualTo(PopulacePlanner.MaxPerSettlement));
+
+            var counts = new Dictionary<SettlementKind, (int total, int settlements)>();
+            foreach (float r in new[] { 320f, 1280f })
+            {
+                for (ulong seed = 0; seed < 40; seed++)
+                {
+                    var (_, _, layout, people) = Make(seed, radius: r);
+                    foreach (SettlementPopulace sp in people.Settlements)
+                    {
+                        SettlementKind kind = layout.Settlements[sp.Settlement].Kind;
+                        Assert.That(sp.ResidentCount, Is.InRange(0, PopulacePlanner.MaxResidentsFor(kind)),
+                            $"radius {r} seed {seed} {kind}");
+                        counts.TryGetValue(kind, out var c);
+                        counts[kind] = (c.total + sp.ResidentCount, c.settlements + 1);
+                    }
+                }
+            }
+
+            float Avg(SettlementKind k) => (float)counts[k].total / counts[k].settlements;
+            Assert.That(counts.ContainsKey(SettlementKind.Tribe), Is.True);
+            Assert.That(counts.ContainsKey(SettlementKind.Town), Is.True);
+            Assert.That(counts.ContainsKey(SettlementKind.City), Is.True);
+            Assert.That(counts.ContainsKey(SettlementKind.CityState), Is.True);
+            Assert.That(Avg(SettlementKind.Tribe), Is.LessThan(Avg(SettlementKind.Town)));
+            Assert.That(Avg(SettlementKind.Town), Is.LessThan(Avg(SettlementKind.City)));
+            Assert.That(Avg(SettlementKind.City), Is.LessThan(Avg(SettlementKind.CityState)));
         }
 
         [Test]
@@ -455,12 +505,12 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(PopulacePlanner.GeneratorVersion, Is.EqualTo(4), "bump the pin with the version");
+            Assert.That(PopulacePlanner.GeneratorVersion, Is.EqualTo(5), "bump the pin with the version");
             ulong h = PopulacePlanner.Hash(Make(12345).people);
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V3), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V5), "actual " + h);
             ulong e = PopulacePlanner.Hash(Make(12345, planetType: "lava_planet",
                 temper: new PopulaceTemper(0, 0, WorldEra.AgeOfSail)).people);
-            Assert.That(e, Is.EqualTo(SnapshotSeed12345V4Era), "actual " + e);
+            Assert.That(e, Is.EqualTo(SnapshotSeed12345V5Era), "actual " + e);
         }
 
         [Test]

@@ -420,7 +420,7 @@ namespace Cosmimera.Bootstrap.Demo
             renderer.sharedMesh = mesh;
             renderer.bones = stride.Bones;
             renderer.rootBone = root.transform;
-            Material body = PlanetLook.CreatureMaterial(toonShader, new Color(0.78f, 0.7f, 0.62f), 0.02f);
+            Material body = PlanetLook.NpcMaterial(toonShader, new Color(0.78f, 0.7f, 0.62f));
             Material glow = PlanetLook.CreatureMaterial(toonShader, new Color(1f, 0.9f, 0.6f), 0f);
             renderer.sharedMaterials = new[] { body, glow };
 

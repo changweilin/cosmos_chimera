@@ -11,9 +11,9 @@ namespace Cosmimera.WorldGen.Tests
     // REQ: docs/design/everyday-objects.md#擺設點, Q-A17 (規則層佈點＋阻擋), Q-A18 (容器落地、柄具靠牆).
     public sealed class PropPlannerTests
     {
-        // Pinned digest of seed 12345 on the PopulacePlannerTests fixture, every spot stocked (PropPlanner v3: furniture
-        // corners and street lamps, Q-A29; home doorsteps and workshop machines, Q-A31), on SettlementPlanner v7 layouts.
-        private const ulong SnapshotSeed12345V3 = 8419406914472127884UL;
+        // Pinned digest of seed 12345 on the PopulacePlannerTests fixture, every spot stocked (PropPlanner v4:
+        // PopulacePlanner v5 scale-matched population and 2.2 m spacing), on SettlementPlanner v12 layouts.
+        private const ulong SnapshotSeed12345V4 = 15262985232374997248UL;
 
         private readonly List<Object> _created = new List<Object>();
         private List<CreatureDef> _pool;
@@ -77,8 +77,8 @@ namespace Cosmimera.WorldGen.Tests
             RunProps b = PropPlanner.Generate(planet, layout, people, 12345, All, null);
             Assert.That(a.Props.Count, Is.GreaterThan(0));
             Assert.That(Digest(b), Is.EqualTo(Digest(a)));
-            Assert.That(RunProps.GeneratorVersion, Is.EqualTo(3), "re-pin the digest with GeneratorVersion");
-            Assert.That(Digest(a), Is.EqualTo(SnapshotSeed12345V3), "bump RunProps.GeneratorVersion when this changes");
+            Assert.That(RunProps.GeneratorVersion, Is.EqualTo(4), "re-pin the digest with GeneratorVersion");
+            Assert.That(Digest(a), Is.EqualTo(SnapshotSeed12345V4), "bump RunProps.GeneratorVersion when this changes; actual " + Digest(a));
         }
 
         [Test]

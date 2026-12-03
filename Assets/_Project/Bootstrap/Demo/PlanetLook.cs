@@ -404,15 +404,36 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
+        /// <summary>Outlined toon material for a solid-tinted NPC figure using the standard thin NPC outline settings.</summary>
+        /// <remarks>
+        /// Pre: shader non-null.
+        /// Post: new Cosmimera/ToonOutlined material tinted by <paramref name="color"/> with NpcMeshes outline width,
+        ///       per-metre rate, depth bias, outline colour and base-coloured distance-thinned outline enabled.
+        /// Side effects: allocates a Material.
+        /// </remarks>
+        public static Material NpcMaterial(Shader shader, Color color)
+        {
+            Contract.Requires(shader != null, "shader required");
+            var m = new Material(shader);
+            m.SetColor("_BaseColor", color);
+            m.SetColor("_OutlineColor", NpcMeshes.OutlineColor);
+            m.SetFloat("_OutlineWidth", NpcMeshes.OutlineWidthM);
+            m.SetFloat("_OutlineDepthBias", NpcMeshes.OutlineDepthBiasM);
+            m.SetFloat("_OutlinePerMetre", NpcMeshes.OutlinePerMetre);
+            return m;
+        }
+
         /// <summary>Material that draws only the inverted-hull outline of Cosmimera/ToonOutlined, nothing else.</summary>
         /// <remarks>
         /// Pre: shader is Cosmimera/ToonOutlined; widthM &gt; 0; depthBiasM ≥ 0; perMetre ≥ 0.
         /// Post: new material whose lit and shadow passes are disabled, so a sub-mesh drawn with it adds only the
         ///       dark rim (the surface itself is shaded by the sub-mesh's own material); with perMetre &gt; 0 the rim is
-        ///       distance × perMetre wide, capped at widthM, else widthM everywhere. Side effects: allocates a Material.
+        ///       distance × perMetre wide, capped at widthM, else widthM everywhere; when <paramref name="fromVertexColor"/>
+        ///       is true, vertex colours drive base-coloured darkened ink and 12–40 m thinning (P1-20 D), else fixed <paramref name="color"/>.
+        /// Side effects: allocates a Material.
         /// </remarks>
         public static Material OutlineHullMaterial(Shader shader, Color color, float widthM, float depthBiasM,
-            float perMetre = 0f)
+            float perMetre = 0f, bool fromVertexColor = false)
         {
             Contract.Requires(shader != null && shader.name == "Cosmimera/ToonOutlined", "Cosmimera/ToonOutlined required");
             Contract.Requires(widthM > 0f && depthBiasM >= 0f && perMetre >= 0f, "width > 0, depth bias and per-metre >= 0");
@@ -421,8 +442,17 @@ namespace Cosmimera.Bootstrap.Demo
             m.SetFloat("_OutlineWidth", widthM);
             m.SetFloat("_OutlineDepthBias", depthBiasM);
             m.SetFloat("_OutlinePerMetre", perMetre);
-            // A hull outlines a sub-mesh whose own colour it never sees, so it keeps the fixed colour (P1-20 D).
-            m.SetFloat("_OutlineFromBase", 0f);
+            if (fromVertexColor)
+            {
+                m.SetColor("_BaseColor", Color.white);
+                m.SetFloat("_VertexColor", 1f);
+                m.SetFloat("_OutlineFromBase", 1f);
+            }
+            else
+            {
+                // A hull without vertex-colour sampling never sees the surface colour, so it keeps the fixed colour.
+                m.SetFloat("_OutlineFromBase", 0f);
+            }
             // Pass names here are LightMode tags. Without these two the hull sub-mesh would shade the body a second
             // time (z-equal overdraw) and double its shadow.
             m.SetShaderPassEnabled("UniversalForward", false);

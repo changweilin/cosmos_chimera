@@ -170,7 +170,7 @@ namespace Cosmimera.Bootstrap.Tests
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 1.2f),
                 // The same hull PopulaceView adds, so the lineup shows the outline residents wear in a run.
                 PlanetLook.OutlineHullMaterial(Shader.Find("Cosmimera/ToonOutlined"), NpcMeshes.OutlineColor,
-                    NpcMeshes.OutlineWidthM, NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre),
+                    NpcMeshes.OutlineWidthM, NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre, fromVertexColor: true),
             };
 
             ArchEra[] eras =

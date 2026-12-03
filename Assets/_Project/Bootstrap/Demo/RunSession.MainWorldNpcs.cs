@@ -85,7 +85,7 @@ namespace Cosmimera.Bootstrap.Demo
             renderer.bones = stride.Bones;
             renderer.rootBone = root.transform;
             Color primary = NpcRoleColor(p.Role);
-            Material body = PlanetLook.CreatureMaterial(toonShader, primary, 0.02f);
+            Material body = PlanetLook.NpcMaterial(toonShader, primary);
             Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
             renderer.sharedMaterials = new[] { body, accent };
 

@@ -156,8 +156,14 @@ namespace Cosmimera.Bootstrap.Tests
         {
             Shader toon = Shader.Find("Cosmimera/ToonOutlined");
             Assert.That(toon, Is.Not.Null);
+            Assert.That(NpcMeshes.OutlineWidthM, Is.InRange(0.001f, 0.01f));
+            Assert.That(NpcMeshes.OutlinePerMetre, Is.InRange(0.0001f, 0.001f));
+
             Material m = PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
                 NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre);
+            Material vc = PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
+                NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre, fromVertexColor: true);
+            Material npc = PlanetLook.NpcMaterial(toon, Color.white);
             try
             {
                 Assert.That(m.GetShaderPassEnabled("UniversalForward"), Is.False);
@@ -166,14 +172,30 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(m.GetFloat("_OutlineWidth"), Is.EqualTo(NpcMeshes.OutlineWidthM));
                 Assert.That(m.GetFloat("_OutlineDepthBias"), Is.EqualTo(NpcMeshes.OutlineDepthBiasM));
                 Assert.That(m.GetFloat("_OutlinePerMetre"), Is.EqualTo(NpcMeshes.OutlinePerMetre));
+                Assert.That(m.GetFloat("_OutlineFromBase"), Is.Zero);
+
+                Assert.That(vc.GetShaderPassEnabled("UniversalForward"), Is.False);
+                Assert.That(vc.GetShaderPassEnabled("ShadowCaster"), Is.False);
+                Assert.That(vc.GetShaderPassEnabled("SRPDefaultUnlit"), Is.True);
+                Assert.That(vc.GetFloat("_VertexColor"), Is.EqualTo(1f));
+                Assert.That(vc.GetFloat("_OutlineFromBase"), Is.EqualTo(1f));
+
+                Assert.That(npc.GetFloat("_OutlineWidth"), Is.EqualTo(NpcMeshes.OutlineWidthM));
+                Assert.That(npc.GetFloat("_OutlineDepthBias"), Is.EqualTo(NpcMeshes.OutlineDepthBiasM));
+                Assert.That(npc.GetFloat("_OutlinePerMetre"), Is.EqualTo(NpcMeshes.OutlinePerMetre));
+                Assert.That(npc.GetFloat("_OutlineFromBase"), Is.EqualTo(1f));
+
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0.02f, 0f, -1f));
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0f, 0f));
                 Shader scenery = Shader.Find("Cosmimera/ToonScenery");
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(scenery, Color.black, 0.02f, 0f));
+                Assert.Throws<ContractException>(() => PlanetLook.NpcMaterial(null, Color.white));
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(m);
+                UnityEngine.Object.DestroyImmediate(vc);
+                UnityEngine.Object.DestroyImmediate(npc);
             }
         }
 

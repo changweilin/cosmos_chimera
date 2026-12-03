@@ -316,21 +316,19 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Widest the outline hull gets, metres (reached at OutlineWidthM / OutlinePerMetre from the camera).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
-        public const float OutlineWidthM = 0.03f;
+        public const float OutlineWidthM = 0.006f;
 
         /// <summary>Outline width per metre of camera distance, below the OutlineWidthM cap.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
-        // A fixed 0.02 m (what creatures wear) was a heavy ring that broke into teeth at hair and cuff edges in close-up
-        // (Logs/npc-faces-*.png); a fixed 0.012 m cleared that but left the crowd at plaza distance with almost no line.
-        // 0.002 m/m: ~3 mm at a face 1.5 m away, 0.02 m at 10 m, the cap from 15 m.
-        public const float OutlinePerMetre = 0.002f;
+        // 0.00055 m/m: ~0.8 mm at a face 1.5 m away, ~3.3 mm at 6 m gameplay, reaching the 6 mm cap around 11 m; past
+        // 12 m ToonOutlined's distance fade thins it further so figures stay crisp without heavy black borders.
+        public const float OutlinePerMetre = 0.00055f;
 
         /// <summary>How far the hull is pushed away from the camera, metres.</summary>
         /// <remarks>Pre: none. Post: constant ≥ 0. Side effects: none.</remarks>
-        // Garments are thin shells over the body (sleeves, skirts, sashes): unpushed, a 2 cm body hull pokes through any
-        // closer than that as dark streaks. Pushed back, inner hulls fall behind the cloth while the silhouette, with
-        // nothing in front of it, still draws (ToonOutlined's _OutlineDepthBias). Tune by eye on Logs/npc-*.png.
-        public const float OutlineDepthBiasM = 0.04f;
+        // Garments are thin shells over the body (sleeves, skirts, sashes): unpushed, an inner hull pokes through as
+        // dark streaks. Pushed back (2× max hull width), inner hulls fall behind the cloth while the silhouette still draws.
+        public const float OutlineDepthBiasM = 0.012f;
 
         /// <summary>Outline colour: ToonOutlined's default ink, so residents and creatures share one line.</summary>
         /// <remarks>Pre: none. Post: same value every read. Side effects: none.</remarks>

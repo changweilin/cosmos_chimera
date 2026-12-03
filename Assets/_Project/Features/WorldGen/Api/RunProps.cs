@@ -99,7 +99,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when the same inputs would place different props.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 4;
 
         private readonly float _radius;
         private readonly RunProp[] _props;

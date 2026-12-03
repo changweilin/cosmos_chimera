@@ -24,15 +24,15 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump when any output for the same inputs changes (snapshot tests pin it).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 4;
+        public const int GeneratorVersion = 5;
 
         /// <summary>Radius of the circle a resident blocks (m).</summary>
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>
         public const float BodyRadiusM = 0.4f;
 
-        /// <summary>Most residents one settlement holds.</summary>
+        /// <summary>Most residents one settlement holds (the cap for the largest scale, <see cref="SettlementKind.CityState"/>).</summary>
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>
-        public const int MaxPerSettlement = 60;
+        public const int MaxPerSettlement = 24;
 
         /// <summary>Number of races.</summary>
         /// <remarks>Pre: none. Post: constant; every NpcRace value is below it. Side effects: none.</remarks>
@@ -42,8 +42,8 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: constant; every NpcRole value is below it. Side effects: none.</remarks>
         public const int RoleCount = 14;
 
-        private const float ResidentGapM = 1f;
-        private const int StandAttempts = 12;
+        private const float ResidentGapM = 2.2f;
+        private const int StandAttempts = 16;
         // Individual spread around the settlement mean, permille per standard deviation.
         private const int AgeSigma = 170;
         private const int HealthSigma = 130;
@@ -347,13 +347,39 @@ namespace Cosmimera.WorldGen
             _ => (NpcRace.Human, 1),
         };
 
+        /// <summary>Maximum number of residents allowed in a settlement of <paramref name="kind"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/characters.md#人數與互動 — settlement population scales with settlement size to prevent overcrowding.
+        /// Pre: kind defined.
+        /// Post: 0 for Ruins and Lair; otherwise in [1, MaxPerSettlement] scaling with settlement size.
+        /// Side effects: none.
+        /// </remarks>
+        public static int MaxResidentsFor(SettlementKind kind)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(SettlementKind), kind), "kind must be defined");
+            return kind switch
+            {
+                SettlementKind.Ruins => 0,
+                SettlementKind.Lair => 0,
+                SettlementKind.SkyTribe => 5,
+                SettlementKind.IslandSettlement => 5,
+                SettlementKind.Tribe => 7,
+                SettlementKind.DeepSeaCity => 8,
+                SettlementKind.Village => 8,
+                SettlementKind.Town => 12,
+                SettlementKind.City => 18,
+                SettlementKind.CityState => MaxPerSettlement,
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "undefined SettlementKind"),
+            };
+        }
+
         /// <summary>Peoples every inhabited settlement of <paramref name="layout"/>.</summary>
         /// <remarks>
         /// Pre: planet valid; plan and layout non-null and layout generated from plan; isStandable null (anywhere) or a
         ///      pure predicate on unit directions (land that no wall or landmark owns).
         /// Post: one SettlementPopulace per settlement that is not Ruins or Lair, in layout order; each holds at most
-        ///       MaxPerSettlement residents, every one standing outside all building footprints, on isStandable ground,
-        ///       at least 1 m from its neighbours, in front of a building of its own settlement. Residents are drawn
+        ///       MaxResidentsFor(s.Kind) residents, every one standing outside all building footprints, on isStandable ground,
+        ///       at least 2.2 m from its neighbours, in front of a building of its own settlement. Residents are drawn
         ///       around their settlement's race mix, mean age and mean health with bounded normals; every Child has
         ///       role None. Races are drawn with RaceWeights(plan.PlanetTypeId, temper.Era) when the temper has an era, else
         ///       RaceWeights(plan.PlanetTypeId, temper.TechTier). Same inputs → same populace.
@@ -432,8 +458,22 @@ namespace Cosmimera.WorldGen
                 int healthShift = temper.HealthShiftPermille;
 
                 PopulaceSettlementOverride? ov = settlementOverride?.Invoke(s.Index);
+                int settlementCap = MaxResidentsFor(s.Kind);
                 NpcRace[] raceDeck = null;
-                int[] households = null;
+                var households = new int[s.BuildingCount];
+                int totalSlots = 0;
+                int maxHousehold = 0;
+                for (int idx = 0; idx < s.BuildingCount; idx++)
+                {
+                    int h = Household(layout.Buildings[s.FirstBuilding + idx].Kind, ref rng);
+                    households[idx] = h;
+                    totalSlots += h;
+                    if (h > maxHousehold)
+                    {
+                        maxHousehold = h;
+                    }
+                }
+
                 var deckRng = new Pcg32(plan.Seed ^ (ulong)(s.Index + 1), 'Q');
                 int deckCursor = 0;
                 if (ov.HasValue)
@@ -441,16 +481,7 @@ namespace Cosmimera.WorldGen
                     ageShift = ov.Value.AgeShiftPermille;
                     healthShift = ov.Value.HealthShiftPermille;
                     SummarizeOverrideRaces(ov.Value.RaceShares, out local, out second, out secondaryShare, out minorityShare);
-                    households = new int[s.BuildingCount];
-                    int totalSlots = 0;
-                    for (int idx = 0; idx < s.BuildingCount; idx++)
-                    {
-                        int h = Household(layout.Buildings[s.FirstBuilding + idx].Kind, ref rng);
-                        households[idx] = h;
-                        totalSlots += h;
-                    }
-
-                    int deckSize = math.max(1, math.min(MaxPerSettlement, totalSlots));
+                    int deckSize = math.max(1, math.min(settlementCap, totalSlots));
                     raceDeck = BuildRaceDeck(ov.Value.RaceShares, deckSize, ref deckRng);
                 }
 
@@ -466,12 +497,19 @@ namespace Cosmimera.WorldGen
                     roles[role] *= BoundedNormal.Sample(ref culture, tradeWeights[role], 12, tradeWeights[role] - 30, tradeWeights[role] + 30);
                 }
 
-                for (int b = s.FirstBuilding; b < s.FirstBuilding + s.BuildingCount; b++)
+                // Distribute residents round-robin across buildings so scale caps spread people through the settlement
+                // instead of filling only the first few buildings and leaving the rest empty.
+                for (int slot = 0; slot < maxHousehold; slot++)
                 {
-                    RunBuilding building = layout.Buildings[b];
-                    int household = households != null ? households[b - s.FirstBuilding] : Household(building.Kind, ref rng);
-                    for (int i = 0; i < household; i++)
+                    for (int idx = 0; idx < s.BuildingCount; idx++)
                     {
+                        if (slot >= households[idx])
+                        {
+                            continue;
+                        }
+
+                        int b = s.FirstBuilding + idx;
+                        RunBuilding building = layout.Buildings[b];
                         NpcRace? forcedRace = null;
                         if (raceDeck != null)
                         {
@@ -487,7 +525,7 @@ namespace Cosmimera.WorldGen
                         // Drawn even when the settlement is full: the cap must not shift later settlements' streams.
                         Identity id = Identity.Draw(local, second, secondaryShare, minorityShare, meanAge, meanHealth, weights, roles,
                             ref rng, forcedRace);
-                        if (residents.Count - first >= MaxPerSettlement)
+                        if (residents.Count - first >= settlementCap)
                         {
                             continue;
                         }
@@ -882,13 +920,13 @@ namespace Cosmimera.WorldGen
             switch (kind)
             {
                 case BuildingKind.Tent:
-                    return 1 + (int)rng.NextUInt(2);
+                    return 1;
                 case BuildingKind.House:
-                    return 1 + (int)rng.NextUInt(3);
-                case BuildingKind.Hall:
-                    return 3 + (int)rng.NextUInt(4);
-                case BuildingKind.Tower:
                     return 1 + (int)rng.NextUInt(2);
+                case BuildingKind.Hall:
+                    return 2 + (int)rng.NextUInt(2);
+                case BuildingKind.Tower:
+                    return 1;
                 default:
                     return 0;
             }
