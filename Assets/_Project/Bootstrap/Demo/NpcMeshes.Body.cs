@@ -40,6 +40,7 @@ namespace Cosmimera.Bootstrap.Demo
                     new float3(foot * 0.95f, foot * 0.6f, foot * len * 0.6f), footTone, 7, 4, -0.5f);
 
                 b.Leg = 0;
+                b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                 float3 upper = math.lerp(shoulder, elbow, 0.38f), fore = math.lerp(elbow, hand, 0.25f);
                 b.Tube(shoulder, upper, r.UpperR, r.UpperMidR, skin, skin, 6);
@@ -52,6 +53,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Hand(b, spec, r, look, hand, fore, s, skin, (s < 0 ? r.Left : r.Right) == ArmPose.Hang);
                 }
                 b.Ball(shoulder, new float3(r.ArmR * 1.3f), skin, 6, 4);
+                b.Zone = ZoneDefault;
             }
 
             if (bones)
@@ -72,7 +74,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (!bones)
             {
+                b.Zone = ZoneHead;
                 b.Tube(r.Chest, r.Head, r.NeckR, r.NeckR * 0.9f, dark, skin, 6);
+                b.Zone = ZoneDefault;
             }
 
             Tail(b, spec, r, look);
@@ -286,10 +290,12 @@ namespace Cosmimera.Bootstrap.Demo
                         Fin(b, math.lerp(knee, ankle, 0.08f) + behind, math.lerp(knee, ankle, 0.92f) + behind, new float3(s * 0.35f, -0.1f, -1f),
                             0.075f * r.H, 5, limbFin);
                         b.Leg = 0;
+                        b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
                         float3 elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                         float3 outer = new float3(s * r.ForeR * 0.8f, 0f, -r.ForeR * 0.5f);
                         Fin(b, math.lerp(elbow, hand, 0.12f) + outer, math.lerp(elbow, hand, 0.78f) + outer, new float3(s * 0.7f, 0f, -0.7f),
                             0.05f * r.H, 4, limbFin);
+                        b.Zone = ZoneDefault;
                     }
 
                     break;
@@ -453,7 +459,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (spec.Race == NpcRace.Angel)
             {
+                glow.Zone = ZoneHead;
                 glow.Hoop(r.Head + new float3(0f, r.HeadR * 1.55f, 0f), r.HeadR * 0.85f, r.HeadR * 0.09f, Hex(0xFFF0B0));
+                glow.Zone = ZoneDefault;
             }
         }
     }

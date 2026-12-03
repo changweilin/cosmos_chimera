@@ -112,6 +112,7 @@ namespace Cosmimera.Bootstrap.Demo
             float size = math.lerp(0.8f, 1.2f, pv.NextFloat());
             for (int s = -1; s <= 1; s += 2)
             {
+                b.Zone = s < 0 ? ZoneHandL : ZoneHandR;
                 float3 hand = s < 0 ? r.HandL : r.HandR, elbow = s < 0 ? r.ElbowL : r.ElbowR;
                 float3 along = math.normalizesafe(hand - elbow, new float3(0f, -1f, 0f));
                 float3 outw = math.normalizesafe(new float3(s, 0f, 0f) - along * along.x * s, new float3(s, 0f, 0f));
@@ -144,6 +145,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Bump(b, Fig.Bezier(dactBase, dactBase + along * (0.45f * k) + outw * (0.22f * k), dactTip, q) - outw * (0.1f * k), -outw, 0.04f * k, pale);
                 }
             }
+            b.Zone = ZoneDefault;
         }
 
         // What grows on or is painted on a crabfolk's shell: the region's growth, the town's or the era's mark, and with

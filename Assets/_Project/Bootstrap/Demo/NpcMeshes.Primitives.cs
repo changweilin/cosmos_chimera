@@ -47,18 +47,35 @@ namespace Cosmimera.Bootstrap.Demo
             return o;
         }
 
+        // Temporary UV1 construction tags consumed by ResidentStride and stripped before returning the mesh.
+        internal const int ZoneDefault = 0;
+        internal const int ZoneArmL = -3;
+        internal const int ZoneArmR = 3;
+        internal const int ZoneHandL = -4;
+        internal const int ZoneHandR = 4;
+        internal const int ZoneSpine = 5;
+        internal const int ZoneHead = 10;
+
         /// <summary>One sub-mesh under construction; every face is wound by the direction it must look.</summary>
         private sealed class Fig
         {
             public readonly SceneryMeshes.Part Part = new SceneryMeshes.Part();
 
             internal int Leg;
+            internal int Zone;
             internal float ClothHipWidth;
+
+            internal float2 CurrentTag()
+            {
+                if (ClothHipWidth > 0f) return new float2(0f, 0.7f);
+                int tag = Leg != 0 ? Leg : Zone;
+                return new float2(tag, 1f);
+            }
 
             private int V(float3 p, Color c)
             {
                 c.a = 1f;
-                float side = ClothHipWidth > 0f ? math.clamp(p.x / ClothHipWidth, -1f, 1f) : Leg;
+                float side = ClothHipWidth > 0f ? math.clamp(p.x / ClothHipWidth, -1f, 1f) : (Leg != 0 ? Leg : Zone);
                 return Part.Add(p, c, new float2(side, ClothHipWidth > 0f ? 0.7f : 1f));
             }
 

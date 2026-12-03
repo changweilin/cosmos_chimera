@@ -22,6 +22,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             public SettlementNpcPlacement Placement;
             public GameObject Root;
+            public ResidentStride Stride;
             public readonly List<UnityEngine.Object> Owned = new List<UnityEngine.Object>();
         }
 
@@ -80,10 +81,14 @@ namespace Cosmimera.Bootstrap.Demo
             NpcSpec spec = NpcMeshes.SpecForTrialMaster(_setup.Seed ^ unchecked((ulong)(index + 503)));
             var root = new GameObject($"MainWorldNpc_S{p.SettlementIndex + 1}_{p.Role}");
             Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
+            stride.SetRole(AnimationRoleFor(p.Role));
             var renderer = root.AddComponent<SkinnedMeshRenderer>();
             renderer.sharedMesh = mesh;
             renderer.bones = stride.Bones;
             renderer.rootBone = root.transform;
+            Bounds bounds = mesh.bounds;
+            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
+            renderer.localBounds = bounds;
             Color primary = NpcRoleColor(p.Role);
             Material body = PlanetLook.NpcMaterial(toonShader, primary);
             Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
@@ -105,7 +110,40 @@ namespace Cosmimera.Bootstrap.Demo
             inst.Owned.Add(body);
             inst.Owned.Add(accent);
             inst.Owned.Add(haloMat);
+            inst.Stride = stride;
             inst.Root = root;
+        }
+
+        private static NpcRole AnimationRoleFor(SettlementNpcRole role) => role switch
+        {
+            SettlementNpcRole.Merchant => NpcRole.Merchant,
+            SettlementNpcRole.Craftsman => NpcRole.Artisan,
+            SettlementNpcRole.Hatchery => NpcRole.Farmer,
+            SettlementNpcRole.VesselConverter => NpcRole.Scholar,
+            SettlementNpcRole.QuestGuide => NpcRole.Leader,
+            SettlementNpcRole.Healer => NpcRole.Healer,
+            _ => NpcRole.None,
+        };
+
+        private void TickMainWorldNpcAnimations(float dt, Vector3 focusPos)
+        {
+            if (_mainWorldNpcs.Count == 0 || dt <= 0f)
+            {
+                return;
+            }
+
+            const float MaxDistSq = PopulaceView.DrawDistanceM * PopulaceView.DrawDistanceM;
+            for (int i = 0; i < _mainWorldNpcs.Count; i++)
+            {
+                MainWorldNpcInstance inst = _mainWorldNpcs[i];
+                if (inst.Stride == null || inst.Root == null || !inst.Root.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                bool near = (inst.Root.transform.position - focusPos).sqrMagnitude < MaxDistSq;
+                inst.Stride.Tick(0f, dt, near);
+            }
         }
 
         private static Color NpcRoleColor(SettlementNpcRole role) => role switch

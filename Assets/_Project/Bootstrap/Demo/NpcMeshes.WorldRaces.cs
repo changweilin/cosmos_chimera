@@ -538,12 +538,14 @@ namespace Cosmimera.Bootstrap.Demo
                     // Folded forearm blades: the silhouette of a mantis without a second pair of arms.
                     for (int s = -1; s <= 1; s += 2)
                     {
+                        b.Zone = s < 0 ? ZoneHandL : ZoneHandR;
                         float3 elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                         float3 outer = new float3(s * r.ForeR * 0.6f, 0f, -r.ForeR * 0.4f);
                         float3 a = math.lerp(elbow, hand, 0.1f) + outer, e = math.lerp(elbow, hand, 0.95f) + outer;
                         b.Panel(a, e, math.lerp(a, e, 0.35f) + new float3(s * 0.03f * r.H, 0.01f * r.H, -0.05f * r.H), Shade(look.Skin, 0.85f));
                     }
 
+                    b.Zone = ZoneDefault;
                     break;
                 case NpcRace.Automaton:
                     AutomatonBody(b, glow, spec, r, look, back);
@@ -762,6 +764,8 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 hip = s < 0 ? r.HipL : r.HipR, knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
                 // Turned wood and composite are round, hewn stone is square.
                 int sides = chassis == 2 ? 10 : chassis == 5 ? 4 : 6;
+                b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
+                glow.Zone = s < 0 ? ZoneArmL : ZoneArmR;
                 // Ball bearings at the joints and a plate over each limb segment; between them the frame shows.
                 b.Ball(elbow, new float3(r.ElbowRad * 1.35f), trim, 6, 4);
                 float fore = chassis == 1 || chassis == 5 ? 1.5f : chassis == 3 && s == odd ? 1.6f : 1.2f;
@@ -784,6 +788,8 @@ namespace Cosmimera.Bootstrap.Demo
                     glow.Hoop(math.lerp(elbow, hand, 0.84f), r.WristR * 1.3f, 0.004f * r.H, light);
                 }
 
+                b.Zone = ZoneDefault;
+                glow.Zone = ZoneDefault;
                 b.Leg = s;
                 b.Ball(knee, new float3(r.KneeRad * 1.35f), trim, 6, 4);
                 float shin = chassis == 1 || chassis == 5 ? 1.45f : 1.2f;
@@ -1324,6 +1330,8 @@ namespace Cosmimera.Bootstrap.Demo
                     case ArchEra.Future:
                     {
                         // A sensor ring floating over the head: the ring, three emitter nodes on it, a fainter inner ring.
+                        b.Zone = ZoneHead;
+                        glow.Zone = ZoneHead;
                         float3 c = r.Head + new float3(0f, 1.35f, 0f) * r.HeadR;
                         glow.Hoop(c, 0.72f * r.HeadR, 0.04f * r.HeadR, light);
                         glow.Hoop(c, 0.45f * r.HeadR, 0.02f * r.HeadR, Shade(light, 0.7f));
@@ -1333,6 +1341,8 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Ball(c + new float3(math.cos(a), 0f, math.sin(a)) * 0.72f * r.HeadR, new float3(0.1f * r.HeadR, 0.07f * r.HeadR, 0.1f * r.HeadR), Hex(0x3A4450), 6, 3);
                         }
 
+                        b.Zone = ZoneDefault;
+                        glow.Zone = ZoneDefault;
                         break;
                     }
                     case ArchEra.Wasteland:
@@ -1420,6 +1430,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // One forearm replaced from another make of machine, fitted with a bolted collar at the elbow.
                 int other = (chassis + 1 + (int)tv.NextUInt(ChassisCount - 1)) % ChassisCount;
                 int arm = tv.NextUInt(2) == 0 ? -1 : 1;
+                b.Zone = arm < 0 ? ZoneHandL : ZoneHandR;
                 float3 elbow = arm < 0 ? r.ElbowL : r.ElbowR, hand = arm < 0 ? r.HandL : r.HandR;
                 b.Tube(math.lerp(elbow, hand, 0.15f), math.lerp(elbow, hand, 0.82f), r.ForeR * 1.55f, r.WristR * 1.55f, Hex(ChassisTones[other][0]), Hex(ChassisTones[other][1]), 6);
                 float3 collar = math.lerp(elbow, hand, 0.16f);
@@ -1432,6 +1443,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float a = k * math.PI / 2f + 0.78f;
                     b.Ball(collar + (u * math.cos(a) + v * math.sin(a)) * r.ForeR * 1.8f, new float3(0.005f * h), Hex(0x9A9A96), 5, 3);
                 }
+                b.Zone = ZoneDefault;
             }
         }
     }

@@ -1570,11 +1570,15 @@ namespace Cosmimera.Bootstrap.Demo
 
             SyncViews();
             UpdateFleeingViews(Time.deltaTime);
-            StepNavigationBeacon(_rig.Config.ToDirection(PlayerPosition()));
+            Vector3 playerWorld = PlayerPosition();
+            StepNavigationBeacon(_rig.Config.ToDirection(playerWorld));
             if (_trial != null)
             {
                 SyncTrialMaster();
             }
+
+            TickMainWorldNpcAnimations(Time.deltaTime, playerWorld);
+            TickBeginnerNpcAnimations(Time.deltaTime, playerWorld);
         }
 
         private void SummonOpening()

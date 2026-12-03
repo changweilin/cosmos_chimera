@@ -121,6 +121,140 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [Test]
+        public void Skeleton_has_upper_body_bones_with_valid_normalized_weights_for_every_role()
+        {
+            NpcRole[] roles =
+            {
+                NpcRole.Farmer, NpcRole.Artisan, NpcRole.Guard, NpcRole.Scholar,
+                NpcRole.Laborer, NpcRole.Performer, NpcRole.Cleric, NpcRole.Merchant,
+            };
+            NpcRace[] races =
+            {
+                NpcRace.Human, NpcRace.Skeleton, NpcRace.Crabfolk, NpcRace.Automaton, NpcRace.Dragonkin,
+            };
+
+            for (int r = 0; r < roles.Length; r++)
+            {
+                NpcRace race = races[r % races.Length];
+                var root = new GameObject($"Rig_{roles[r]}");
+                try
+                {
+                    NpcSpec spec = Spec(race, roles[r], ArchEra.Future, age: 0.45f, health: 0.9f);
+                    Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride gait);
+                    _meshes.Add(mesh);
+
+                    Assert.That(gait.Bones.Length, Is.EqualTo(ResidentStride.BoneCount));
+                    BoneWeight[] weights = mesh.boneWeights;
+                    Assert.That(weights.Length, Is.EqualTo(mesh.vertexCount));
+
+                    float[] boneTotals = new float[ResidentStride.BoneCount];
+                    for (int i = 0; i < weights.Length; i++)
+                    {
+                        BoneWeight bw = weights[i];
+                        Assert.That(bw.boneIndex0, Is.InRange(0, ResidentStride.BoneCount - 1));
+                        Assert.That(bw.boneIndex1, Is.InRange(0, ResidentStride.BoneCount - 1));
+                        Assert.That(bw.boneIndex2, Is.InRange(0, ResidentStride.BoneCount - 1));
+                        Assert.That(bw.boneIndex3, Is.InRange(0, ResidentStride.BoneCount - 1));
+                        Assert.That(bw.weight0, Is.GreaterThanOrEqualTo(0f));
+                        Assert.That(bw.weight1, Is.GreaterThanOrEqualTo(0f));
+                        Assert.That(bw.weight2, Is.GreaterThanOrEqualTo(0f));
+                        Assert.That(bw.weight3, Is.GreaterThanOrEqualTo(0f));
+                        Assert.That(bw.weight0, Is.GreaterThanOrEqualTo(bw.weight1));
+                        Assert.That(bw.weight1, Is.GreaterThanOrEqualTo(bw.weight2));
+                        Assert.That(bw.weight2, Is.GreaterThanOrEqualTo(bw.weight3));
+                        float sum = bw.weight0 + bw.weight1 + bw.weight2 + bw.weight3;
+                        Assert.That(sum, Is.EqualTo(1f).Within(1e-4f));
+
+                        boneTotals[bw.boneIndex0] += bw.weight0;
+                        boneTotals[bw.boneIndex1] += bw.weight1;
+                        boneTotals[bw.boneIndex2] += bw.weight2;
+                        boneTotals[bw.boneIndex3] += bw.weight3;
+                    }
+
+                    Assert.That(boneTotals[7], Is.GreaterThan(0f), $"Spine unweighted for {roles[r]}");
+                    Assert.That(boneTotals[8], Is.GreaterThan(0f), $"Head unweighted for {roles[r]}");
+                    Assert.That(boneTotals[9] + boneTotals[10], Is.GreaterThan(0f), $"Left arm unweighted for {roles[r]}");
+                    Assert.That(boneTotals[11] + boneTotals[12], Is.GreaterThan(0f), $"Right arm unweighted for {roles[r]}");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
+        public void Walk_and_idle_articulate_upper_body_and_differ_by_profession()
+        {
+            static (float spineAngle, float headAngle, float shoulderLAngle, float shoulderRAngle, float elbowRAngle)
+                SampleUpperMotion(NpcRole role, float distancePerTick, int ticks, float age = 0.35f, float health = 0.9f)
+            {
+                var root = new GameObject($"Motion_{role}");
+                try
+                {
+                    NpcSpec spec = Spec(NpcRace.Human, role, ArchEra.Future, age: age, health: health);
+                    Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride gait);
+                    Transform ankleL = gait.Bones[5], ankleR = gait.Bones[6];
+                    Vector3 restL = ankleL.position, restR = ankleR.position;
+
+                    float maxSpine = 0f, maxHead = 0f, maxShoL = 0f, maxShoR = 0f, maxElbR = 0f;
+                    for (int i = 0; i < ticks; i++)
+                    {
+                        gait.Tick(distancePerTick, 1f / 60f, true);
+                        float riseL = ankleL.position.y - restL.y;
+                        float riseR = ankleR.position.y - restR.y;
+                        if (distancePerTick > 0f)
+                        {
+                            Assert.That(math.min(riseL, riseR), Is.EqualTo(0f).Within(1e-5f));
+                        }
+                        else if (i > 12)
+                        {
+                            Assert.That(Vector3.Distance(ankleL.position, restL), Is.LessThan(1e-5f));
+                            Assert.That(Vector3.Distance(ankleR.position, restR), Is.LessThan(1e-5f));
+                        }
+
+                        maxSpine = math.max(maxSpine, Quaternion.Angle(Quaternion.identity, gait.Bones[7].localRotation));
+                        maxHead = math.max(maxHead, Quaternion.Angle(Quaternion.identity, gait.Bones[8].localRotation));
+                        maxShoL = math.max(maxShoL, Quaternion.Angle(Quaternion.identity, gait.Bones[9].localRotation));
+                        maxShoR = math.max(maxShoR, Quaternion.Angle(Quaternion.identity, gait.Bones[11].localRotation));
+                        maxElbR = math.max(maxElbR, Quaternion.Angle(Quaternion.identity, gait.Bones[12].localRotation));
+                    }
+
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                    return (maxSpine, maxHead, maxShoL, maxShoR, maxElbR);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+
+            // Walking articulates spine, head, and shoulders smoothly while planting one foot.
+            var guardWalk = SampleUpperMotion(NpcRole.Guard, 0.045f, 45);
+            Assert.That(guardWalk.spineAngle, Is.GreaterThan(0.5f));
+            Assert.That(guardWalk.headAngle, Is.GreaterThan(0.3f));
+            Assert.That(guardWalk.shoulderLAngle, Is.GreaterThan(1.0f));
+            Assert.That(guardWalk.shoulderRAngle, Is.GreaterThan(1.0f));
+
+            // Idle work animations are distinct per profession and keep feet planted.
+            var artisanIdle = SampleUpperMotion(NpcRole.Artisan, 0f, 120);
+            var guardIdle = SampleUpperMotion(NpcRole.Guard, 0f, 120);
+            var scholarIdle = SampleUpperMotion(NpcRole.Scholar, 0f, 120);
+            var performerIdle = SampleUpperMotion(NpcRole.Performer, 0f, 120);
+            var laborerIdle = SampleUpperMotion(NpcRole.Laborer, 0f, 120);
+
+            Assert.That(artisanIdle.elbowRAngle, Is.GreaterThan(guardIdle.elbowRAngle + 2.0f));
+            Assert.That(scholarIdle.headAngle, Is.GreaterThan(guardIdle.headAngle));
+            Assert.That(performerIdle.spineAngle, Is.GreaterThan(guardIdle.spineAngle + 0.5f));
+            Assert.That(laborerIdle.shoulderRAngle, Is.LessThan(artisanIdle.shoulderRAngle));
+
+            // Cane-bearing elder restrains left arm motion compared to a healthy peer of the same role.
+            var scholarWalk = SampleUpperMotion(NpcRole.Scholar, 0.045f, 45);
+            var elderWalk = SampleUpperMotion(NpcRole.Scholar, 0.03f, 45, age: 0.92f, health: 0.5f);
+            Assert.That(elderWalk.shoulderLAngle, Is.LessThan(scholarWalk.shoulderLAngle * 0.5f));
+        }
+
         [TestCaseSource(nameof(RaceByEra))]
         public void Every_race_in_every_era_keeps_the_mesh_contracts(NpcRace race, ArchEra era)
         {

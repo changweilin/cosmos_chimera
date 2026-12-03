@@ -111,12 +111,14 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 at;
                 Quaternion rot;
                 float scale = kitScale;
+                float2 tag;
                 if (carried[i] == ObjectFunction.Backpack)
                 {
                     // The kit hangs from its haul loop with the bag behind the straps: hook it under the nape.
                     backed = true;
                     at = r.Chest + new float3(0f, 0.12f * h, -r.TrunkZ * 1.15f);
                     rot = turn;
+                    tag = new float2(ZoneSpine, 1f);
                 }
                 else if (family == ObjectFamily.Vessel && !shouldered)
                 {
@@ -126,6 +128,7 @@ namespace Cosmimera.Bootstrap.Demo
                     scale = kitScale * ShoulderedVesselScale;
                     at = r.ShoulderR + new float3(0.02f * h, 0.03f * h, 0f);
                     rot = turn;
+                    tag = new float2(ZoneSpine, 1f);
                 }
                 else if (family == ObjectFamily.Vessel)
                 {
@@ -134,6 +137,7 @@ namespace Cosmimera.Bootstrap.Demo
                 else if (!held && HandFree(spec.Role))
                 {
                     held = true;
+                    tag = new float2(ZoneHandR, 1f);
                     if (hafted && height > 0.6f * h)
                     {
                         // A long tool stands on the ground through the hand, like the old farmer's pole.
@@ -157,6 +161,7 @@ namespace Cosmimera.Bootstrap.Demo
                     rot = Quaternion.Euler(0f, 0f, 35f) * turn;
                     float3 back = r.Chest + new float3(0f, -0.08f * h, -r.TrunkZ * 1.5f);
                     at = back - (float3)(rot * new Vector3(0f, 0.5f * height, 0f));
+                    tag = new float2(ZoneSpine, 1f);
                 }
                 else
                 {
@@ -164,18 +169,19 @@ namespace Cosmimera.Bootstrap.Demo
                     at = hip + new float3(hipSide * r.TrunkX * 0.6f, -0.03f * h, r.TrunkZ * 0.2f);
                     rot = turn;
                     hipSide = -hipSide;
+                    tag = new float2(ZoneDefault, 1f);
                 }
 
                 float4x4 m = float4x4.TRS(at, rot, new float3(scale));
-                Append(b.Part, m, pos, col, body);
-                Append(glow.Part, m, pos, col, lit);
+                Append(b.Part, m, pos, col, body, tag);
+                Append(glow.Part, m, pos, col, lit, tag);
             }
 
             return held;
         }
 
         // Copies only the vertices a triangle list uses, so body and glow figures do not carry each other's vertices.
-        private static void Append(SceneryMeshes.Part into, float4x4 m, List<Vector3> pos, List<Color> col, List<int> tris)
+        private static void Append(SceneryMeshes.Part into, float4x4 m, List<Vector3> pos, List<Color> col, List<int> tris, float2 tag)
         {
             Contract.Requires(tris.Count % 3 == 0, "whole triangles");
             var remap = new Dictionary<int, int>();
@@ -184,7 +190,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!remap.TryGetValue(t, out int index))
                 {
                     index = into.P.Count;
-                    into.Add(math.transform(m, (float3)pos[t]), col[t], float2.zero);
+                    into.Add(math.transform(m, (float3)pos[t]), col[t], tag);
                     remap[t] = index;
                 }
 

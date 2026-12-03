@@ -55,6 +55,9 @@ namespace Cosmimera.Bootstrap.Demo
             public GameObject InteriorRoot;
             public PlanetTerrain InteriorTerrain;
             public GameObject MasterRoot;
+            public ResidentStride MasterStride;
+            public Vector3 LastMasterPos;
+            public bool HasLastMasterPos;
             public readonly List<Object> Owned = new List<Object>();
             public bool Inside;
             public bool Spawned;
@@ -420,6 +423,9 @@ namespace Cosmimera.Bootstrap.Demo
             renderer.sharedMesh = mesh;
             renderer.bones = stride.Bones;
             renderer.rootBone = root.transform;
+            Bounds bounds = mesh.bounds;
+            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
+            renderer.localBounds = bounds;
             Material body = PlanetLook.NpcMaterial(toonShader, new Color(0.78f, 0.7f, 0.62f));
             Material glow = PlanetLook.CreatureMaterial(toonShader, new Color(1f, 0.9f, 0.6f), 0f);
             renderer.sharedMaterials = new[] { body, glow };
@@ -436,6 +442,8 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.Owned.Add(body);
             _trial.Owned.Add(glow);
             _trial.Owned.Add(haloMat);
+            _trial.MasterStride = stride;
+            _trial.HasLastMasterPos = false;
             _trial.MasterRoot = root;
             SyncTrialMaster();
         }
@@ -1511,8 +1519,18 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 world = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) - 0.03f);
             float3 tangent = SphericalTangent(dir, facing, PlanetFrame.FromUp(dir).North);
-            _trial.MasterRoot.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
+            var newPos = new Vector3(world.x, world.y, world.z);
+            float moved = _trial.HasLastMasterPos ? Vector3.Distance(_trial.LastMasterPos, newPos) : 0f;
+            if (moved > 2f)
+            {
+                moved = 0f;
+            }
+
+            _trial.LastMasterPos = newPos;
+            _trial.HasLastMasterPos = true;
+            _trial.MasterRoot.transform.SetPositionAndRotation(newPos,
                 Quaternion.LookRotation((Vector3)tangent, (Vector3)dir));
+            _trial.MasterStride?.Tick(moved, Time.deltaTime, _trial.MasterRoot.activeInHierarchy);
         }
 
         private float3 FindClearTrialGround(float3 preferredDir, float3 gateDir, float minRadiusM)

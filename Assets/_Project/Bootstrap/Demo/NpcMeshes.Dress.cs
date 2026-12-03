@@ -185,6 +185,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             for (int s = -1; s <= 1; s += 2)
             {
+                b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                 int cover = look.UpperEra == ArchEra.Wasteland && s > 0 ? 2 : sleeve;
                 if (cover >= 1)
@@ -200,6 +201,7 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Tube(elbow, math.lerp(elbow, hand, 0.88f), r.ArmR * 1.25f, r.ArmR * cuff, Shade(sleeveCloth, 0.92f), Shade(sleeveCloth, 0.85f), 6);
                 }
             }
+            b.Zone = ZoneDefault;
 
             Overgarment(b, spec, r, look, fit, hem);
             float3 front = r.Chest + new float3(0f, -0.07f * h, r.TrunkZ * 1.1f * fit);
@@ -253,7 +255,11 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (look.Hat && !RoleHat(spec.Role))
             {
+                b.Zone = ZoneHead;
+                glow.Zone = ZoneHead;
                 Headwear(b, glow, spec, r, look, ref rng);
+                b.Zone = ZoneDefault;
+                glow.Zone = ZoneDefault;
             }
         }
 
@@ -344,14 +350,18 @@ namespace Cosmimera.Bootstrap.Demo
                     // A sash from shoulder to hip and a brow band, both the colour of the forge.
                     b.Tube(r.ShoulderL + new float3(0.02f * h, 0.01f * h, 0f), r.HipR + new float3(0.01f * h, 0.02f * h, r.TrunkZ * 0.6f),
                         0.03f * h, 0.03f * h, look.Accent, Shade(look.Accent, 0.85f), 5);
+                    b.Zone = ZoneHead;
                     b.Hoop(r.Head + new float3(0f, 0.35f * hr, 0f), hr * 0.97f, 0.012f * h, look.Accent);
+                    b.Zone = ZoneDefault;
                     break;
                 case ArchRegion.Ice:
                     b.Hoop(r.Neck + new float3(0f, -0.008f * h, 0f), r.TrunkX * 0.72f * fit, 0.03f * h, Hex(0xEFEBE2), r.TrunkZ * 1.05f * fit);
                     for (int s = -1; s <= 1; s += 2)
                     {
+                        b.Zone = s < 0 ? ZoneHandL : ZoneHandR;
                         b.Ball(s < 0 ? r.HandL : r.HandR, new float3(r.ArmR * 1.6f), Shade(look.Leather, 1.25f), 6, 4);
                     }
+                    b.Zone = ZoneDefault;
 
 
                     break;
@@ -362,7 +372,9 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Hoop(math.lerp(r.Hip, r.Waist, 0.6f), r.TrunkX * 0.93f * fit, 0.024f * h, look.Accent, r.TrunkZ * 1.12f * fit);
                     b.Tube(r.HipL + new float3(0f, 0.03f * h, r.TrunkZ * fit), r.HipL + new float3(-0.01f * h, -0.2f * h, r.TrunkZ * fit),
                         0.022f * h, 0.03f * h, look.Accent, Shade(look.Accent, 0.85f), 5);
+                    glow.Zone = ZoneHead;
                     glow.Ball(r.Head + new float3(0f, 0.42f * hr, 0.9f * hr), new float3(0.11f, 0.13f, 0.06f) * hr, look.Glow, 5, 3);
+                    glow.Zone = ZoneDefault;
                     break;
                 // REQ: characters.md#外觀 (Q-A30) — the newer planets' signature pieces; a head wrap or turban only on a
                 // bare head, so it never fights the era's hat.
@@ -381,8 +393,10 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (!look.Hat)
                     {
+                        b.Zone = ZoneHead;
                         b.Hoop(r.Head + new float3(0f, 0.42f * hr, 0f), hr * 1.0f, 0.05f * hr * 2.2f, Shade(look.Cloth2, 0.95f));
                         b.Ball(r.Head + new float3(0f, 0.5f * hr, -0.85f * hr), new float3(0.2f, 0.16f, 0.14f) * hr, Shade(look.Cloth2, 0.85f), 8, 5);
+                        b.Zone = ZoneDefault;
                     }
 
                     switch (look.UpperEra)
@@ -440,8 +454,10 @@ namespace Cosmimera.Bootstrap.Demo
                         Shade(look.Accent, 0.85f), Shade(look.Accent, 0.75f), 6);
                     if (!look.Hat)
                     {
+                        b.Zone = ZoneHead;
                         b.Ball(r.Head + new float3(0f, 0.55f * hr, -0.05f * hr), new float3(1.08f, 0.62f, 1.1f) * hr, Shade(look.Cloth2, 0.97f), 12, 6);
                         b.Ball(r.Head + new float3(0f, 0.62f * hr, 0.95f * hr), new float3(0.1f, 0.12f, 0.06f) * hr, look.Accent, 6, 4);
+                        b.Zone = ZoneDefault;
                     }
 
                     if (look.UpperEra == ArchEra.Future)
@@ -474,10 +490,12 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Slab(inner, sh + new float3(0f, 0.008f * h, 0f), 0.035f * h, 0.008f * h, look.Accent);
                     }
 
+                    b.Zone = ZoneHead;
                     float3 ear = r.Head + new float3(r.HipR.x > r.Hip.x ? hr * 0.98f : -hr * 0.98f, 0f, 0f);
                     b.Ball(ear, new float3(0.14f, 0.2f, 0.18f) * hr, Hex(0x2A2E36), 8, 5);
                     b.Tube(ear + new float3(0f, -0.08f * hr, 0.08f * hr), ear + new float3(0f, -0.45f * hr, 0.55f * hr), 0.025f * hr,
                         0.02f * hr, Hex(0x2A2E36), Hex(0x2A2E36), 4);
+                    b.Zone = ZoneDefault;
                     break;
                 }
                 default:

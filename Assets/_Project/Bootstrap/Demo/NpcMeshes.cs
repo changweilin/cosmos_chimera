@@ -650,32 +650,37 @@ namespace Cosmimera.Bootstrap.Demo
             int carried = CarriedObjects(spec, ObjectKitTable.Shared).Count;
             // The budget counts emitted vertices, as before ToMesh began merging identical ones; counting the merged mesh
             // would let some figures keep objects they used to drop.
-            Mesh mesh = BuildFigures(spec, carried, out Rig posed, out int emitted);
+            Mesh mesh = BuildFigures(spec, carried, out Rig posed, out bool hasCane, out int emitted);
             while (emitted >= VertexBudget && carried > 0)
             {
                 carried--;
                 CreatureGearAttachments.DestroyObject(mesh);
-                mesh = BuildFigures(spec, carried, out posed, out emitted);
+                mesh = BuildFigures(spec, carried, out posed, out hasCane, out emitted);
             }
 
-            stride = root == null ? null : new ResidentStride(root, mesh, posed.HipL, posed.HipR, posed.KneeL, posed.KneeR, posed.AnkleL, posed.AnkleR, spec);
+            stride = root == null ? null : new ResidentStride(root, mesh, in posed, spec, hasCane);
             // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader.
             mesh.SetUVs(1, Array.Empty<Vector2>());
 
             return mesh;
         }
 
-        private static Mesh BuildFigures(in NpcSpec spec, int maxCarried, out Rig posed, out int emitted)
+        private static Mesh BuildFigures(in NpcSpec spec, int maxCarried, out Rig posed, out bool hasCane, out int emitted)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
             var glow = new Fig();
             Traits traits = TraitsOf(spec);
             Look look = Look.Draw(spec, traits, ref rng);
+            hasCane = look.Cane;
             Rig rig = Rig.Pose(spec, traits, look, ref rng);
             posed = rig;
             Flesh(body, glow, spec, traits, rig, look);
+            body.Zone = ZoneHead;
+            glow.Zone = ZoneHead;
             Head(body, glow, spec, traits, rig, look, ref rng);
+            body.Zone = ZoneDefault;
+            glow.Zone = ZoneDefault;
             if (Clothed(spec.Race))
             {
                 Dress(body, glow, spec, rig, look, ref rng);

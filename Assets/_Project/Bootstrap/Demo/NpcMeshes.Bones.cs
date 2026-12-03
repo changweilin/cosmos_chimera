@@ -205,6 +205,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             b.Leg = 0;
+            b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
             float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
             b.Tube(shoulder, elbow, 0.0095f * h, 0.008f * h, bone, dark, 7);
             b.Ball(elbow, new float3(0.013f * h, 0.011f * h, 0.012f * h), pale, 8, 5);
@@ -215,6 +216,7 @@ namespace Cosmimera.Bootstrap.Demo
             Disc(b, hand - along * (0.006f * h), along, 0.009f * h, 0.008f * h, pale, 6);
             Hand(b, spec, r, look, hand, math.lerp(elbow, hand, 0.75f), s, bone, (s < 0 ? r.Left : r.Right) == ArmPose.Hang);
             b.Ball(shoulder, new float3(0.017f * h), pale, 8, 5);
+            b.Zone = ZoneDefault;
         }
 
         // A point on the cranium (head radii: x right, y up, front on +z or the back), lifted just proud of the bone.
@@ -338,6 +340,7 @@ namespace Cosmimera.Bootstrap.Demo
             // Town colour: a ribbon tied round the upper arm bone, a knot and two swallow-tailed ends hanging from it.
             if (plan.Ribbon)
             {
+                b.Zone = side < 0 ? ZoneArmL : ZoneArmR;
                 float3 at = math.lerp(shoulder, elbow, 0.45f);
                 b.Tube(at + new float3(0f, 0.008f * h, 0f), at - new float3(0f, 0.008f * h, 0f), 0.0125f * h, 0.0125f * h, look.Accent, Shade(look.Accent, 0.85f), 8);
                 float3 knot = at + new float3(side * 0.013f * h, 0f, 0.004f * h);
@@ -349,6 +352,7 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Panel(knot, end + wide, end + new float3(0f, 0.01f * h, 0f), look.Accent);
                     b.Panel(knot, end + new float3(0f, 0.01f * h, 0f), end - wide, Shade(look.Accent, 0.9f));
                 }
+                b.Zone = ZoneDefault;
             }
 
             if (plan.Region)
@@ -442,6 +446,8 @@ namespace Cosmimera.Bootstrap.Demo
                     case ArchRegion.Storm:
                     {
                         // Copper wire wound round the forearm, a spark crackling at its loose end.
+                        b.Zone = side < 0 ? ZoneArmL : ZoneArmR;
+                        glow.Zone = side < 0 ? ZoneArmL : ZoneArmR;
                         Color copper = Hex(0xB87333);
                         float3 a0 = math.lerp(elbow, hand, 0.15f), a1 = math.lerp(elbow, hand, 0.8f);
                         float3 along = math.normalizesafe(a1 - a0);
@@ -464,6 +470,8 @@ namespace Cosmimera.Bootstrap.Demo
                             glow.Tube(loose, loose + new float3(math.cos(a), math.sin(a), 0.4f) * 0.014f * h, 0.0016f * h, 0.0004f * h, Hex(0xC0E0FF), Hex(0xFFFFFF), 3);
                         }
 
+                        b.Zone = ZoneDefault;
+                        glow.Zone = ZoneDefault;
                         break;
                     }
                     case ArchRegion.Crystal:
@@ -653,6 +661,7 @@ namespace Cosmimera.Bootstrap.Demo
                         Color gold = Hex(0xD8A838);
                         for (int s = -1; s <= 1; s += 2)
                         {
+                            b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
                             float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR, el = s < 0 ? r.ElbowL : r.ElbowR;
                             float3 a = math.lerp(sh, el, 0.3f), e = math.lerp(sh, el, 0.4f);
                             b.Tube(a, e, 0.012f * h, 0.012f * h, gold, Shade(gold, 0.85f), 8);
@@ -661,6 +670,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Hoop(e, 0.013f * h, 0.0025f * h, Shade(gold, 1.15f));
                         }
 
+                        b.Zone = ZoneDefault;
                         break;
                     }
                     case ArchEra.Wasteland:
@@ -697,6 +707,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 a1 = leg ? (s < 0 ? r.KneeL : r.KneeR) : (s < 0 ? r.ElbowL : r.ElbowR);
                 float rad = (leg ? 0.0105f : 0.009f) * h;
                 b.Leg = leg ? s : 0;
+                b.Zone = leg ? ZoneDefault : (s < 0 ? ZoneArmL : ZoneArmR);
                 float3 prev = math.lerp(a0, a1, 0.35f) + new float3(0f, 0f, rad);
                 for (int k = 1; k <= 3; k++)
                 {
@@ -707,8 +718,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             b.Leg = 0;
+            b.Zone = ZoneDefault;
             if (plan.Mended)
             {
+                b.Zone = side < 0 ? ZoneArmR : ZoneArmL;
                 float3 el = side < 0 ? r.ElbowR : r.ElbowL, hd = side < 0 ? r.HandR : r.HandL;
                 float3 out_ = new float3(-side * 0.012f * h, 0f, 0.006f * h);
                 b.Tube(math.lerp(el, hd, 0.1f) + out_, math.lerp(el, hd, 0.85f) + out_, 0.0045f * h, 0.004f * h, Hex(0x8A6A42), Hex(0x6A5032), 5);
@@ -718,6 +731,7 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Hoop(at, 0.02f * h, 0.0022f * h, Hex(0xC8A870), 0.016f * h);
                     b.Hoop(at + new float3(0f, 0.005f * h, 0f), 0.02f * h, 0.0022f * h, Hex(0xB89860), 0.016f * h);
                 }
+                b.Zone = ZoneDefault;
             }
         }
 

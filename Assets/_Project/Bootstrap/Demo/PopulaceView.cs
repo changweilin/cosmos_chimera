@@ -29,6 +29,7 @@ namespace Cosmimera.Bootstrap.Demo
         // People sink a finger's width so soles never hover over the terrain's interpolated triangles.
         private const float SinkM = 0.03f;
         private const float CullEveryS = 0.25f;
+        private const float TurnRateRadS = 7.5f;
 
         private readonly List<GameObject> _roots = new List<GameObject>();
         private readonly List<Renderer> _renderers = new List<Renderer>();
@@ -39,7 +40,11 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<bool> _residentIsSky = new List<bool>();
         private readonly List<float> _residentSkyAltM = new List<float>();
         private readonly List<bool> _needsSync = new List<bool>();
-        private readonly List<float3> _previousFacing = new List<float3>();
+        private readonly List<float3> _visualFacing = new List<float3>();
+        private readonly List<float3> _targetFacing = new List<float3>();
+        private readonly List<float> _pendingDist = new List<float>();
+        private readonly List<float> _moveSpeed = new List<float>();
+        private readonly List<Vector3> _visualLagWorld = new List<Vector3>();
         private PlanetConfig _config;
         private RunPopulace _populace;
         private Func<float3, float> _groundAltitude;
@@ -122,7 +127,7 @@ namespace Cosmimera.Bootstrap.Demo
                     renderer.bones = stride.Bones;
                     renderer.rootBone = root.transform;
                     Bounds bounds = mesh.bounds;
-                    bounds.Expand(new Vector3(0f, stride.LegLength * 0.3f, stride.LegLength));
+                    bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
                     renderer.localBounds = bounds;
                     _meshes.Add(mesh);
                     stride.PreviousDirection = resident.Direction;
@@ -139,7 +144,11 @@ namespace Cosmimera.Bootstrap.Demo
                     _residentIsSky.Add(isSky);
                     _residentSkyAltM.Add(settlement.AltitudeM);
                     _needsSync.Add(false);
-                    _previousFacing.Add(resident.Facing);
+                    _visualFacing.Add(resident.Facing);
+                    _targetFacing.Add(resident.Facing);
+                    _pendingDist.Add(0f);
+                    _moveSpeed.Add(0f);
+                    _visualLagWorld.Add(Vector3.zero);
                 }
             }
         }
@@ -163,13 +172,51 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 dir = _populace.CurrentDirection(idx);
                     float3 facing = _populace.CurrentFacing(idx);
                     if (!_needsSync[i] && math.distancesq(dir, stride.PreviousDirection) < 1e-12f &&
-                        math.distancesq(facing, _previousFacing[i]) < 1e-12f)
+                        math.distancesq(facing, _targetFacing[i]) < 1e-12f)
                     {
-                        stride.Advance(0f, _renderers[i].enabled);
                         continue;
                     }
 
-                    SyncResident(i, true);
+                    SyncResident(i, !_needsSync[i]);
+                }
+            }
+
+            if (_populace != null)
+            {
+                float dt = Time.deltaTime;
+                float lagDecay = 1f - math.exp(-dt * 26f);
+                float maxTurn = TurnRateRadS * dt;
+                for (int i = 0; i < _roots.Count; i++)
+                {
+                    if (!_renderers[i].enabled)
+                    {
+                        continue;
+                    }
+
+                    int idx = _residentIndices[i];
+                    float3 dir = _populace.CurrentDirection(idx);
+                    float3 visFacing = SlerpTangent(dir, _visualFacing[i], _targetFacing[i], maxTurn);
+                    _visualFacing[i] = visFacing;
+                    _roots[i].transform.rotation = Quaternion.LookRotation((Vector3)visFacing, (Vector3)dir);
+
+                    Vector3 lag = _visualLagWorld[i];
+                    if (lag.sqrMagnitude > 1e-7f)
+                    {
+                        lag = Vector3.Lerp(lag, Vector3.zero, lagDecay);
+                        if (lag.sqrMagnitude < 1e-7f) lag = Vector3.zero;
+                        _visualLagWorld[i] = lag;
+                    }
+
+                    float pending = _pendingDist[i];
+                    float stepDist = 0f;
+                    if (pending > 0f)
+                    {
+                        stepDist = math.min(pending, math.max(_moveSpeed[i] * dt, pending * math.saturate(dt / 0.05f)));
+                        _pendingDist[i] = pending - stepDist;
+                    }
+
+                    Vector3 lagLocal = lag.sqrMagnitude > 0f ? _roots[i].transform.InverseTransformDirection(lag) : Vector3.zero;
+                    _strides[i].Tick(stepDist, dt, true, lagLocal);
                 }
             }
 
@@ -206,13 +253,54 @@ namespace Cosmimera.Bootstrap.Demo
             float alt = _residentIsSky[i] ? _residentSkyAltM[i] : _groundAltitude(dir);
             float3 world = _config.ToWorld(dir, alt - SinkM);
             ResidentStride stride = _strides[i];
-            float dist = animate ? math.distance(dir, stride.PreviousDirection) * _config.Radius : 0f;
-            stride.Advance(dist, _renderers[i].enabled);
+            Vector3 oldPos = _roots[i].transform.position;
+            var newPos = new Vector3(world.x, world.y, world.z);
+            _roots[i].transform.position = newPos;
+
+            if (animate)
+            {
+                float dist = math.distance(dir, stride.PreviousDirection) * _config.Radius;
+                if (dist > 1e-5f && dist < 1.5f)
+                {
+                    _pendingDist[i] = math.min(_pendingDist[i] + dist, 1.5f);
+                    _moveSpeed[i] = math.max(_moveSpeed[i], dist / 0.05f);
+                    _visualLagWorld[i] = Vector3.ClampMagnitude(_visualLagWorld[i] + (oldPos - newPos), 1.2f);
+                }
+            }
+            else
+            {
+                _pendingDist[i] = 0f;
+                _moveSpeed[i] = 0f;
+                _visualLagWorld[i] = Vector3.zero;
+                _visualFacing[i] = facing;
+                _roots[i].transform.rotation = Quaternion.LookRotation((Vector3)facing, (Vector3)dir);
+            }
+
+            _targetFacing[i] = facing;
             stride.PreviousDirection = dir;
-            _previousFacing[i] = facing;
             _needsSync[i] = false;
-            _roots[i].transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
-                Quaternion.LookRotation((Vector3)facing, (Vector3)dir));
+        }
+
+        private static float3 SlerpTangent(float3 up, float3 current, float3 target, float maxRadians)
+        {
+            float3 a = math.normalizesafe(current - up * math.dot(current, up), target);
+            float3 b = math.normalizesafe(target - up * math.dot(target, up), a);
+            float dot = math.clamp(math.dot(a, b), -1f, 1f);
+            float angle = math.acos(dot);
+            if (angle <= 1e-4f || angle <= maxRadians)
+            {
+                return b;
+            }
+
+            float t = maxRadians / angle;
+            float sinA = math.sin(angle);
+            if (sinA < 1e-5f)
+            {
+                float3 perp = math.normalizesafe(math.cross(up, a));
+                return math.normalize(math.cos(maxRadians) * a + math.sin(maxRadians) * perp);
+            }
+
+            return math.normalize((math.sin((1f - t) * angle) * a + math.sin(t * angle) * b) / sinA);
         }
 
         private Material Own(Material material)

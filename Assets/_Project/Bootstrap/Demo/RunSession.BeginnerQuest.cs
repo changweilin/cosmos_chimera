@@ -497,6 +497,7 @@ namespace Cosmimera.Bootstrap.Demo
             public float BlockRadiusM;
             public bool PreviewShown;
             public GameObject Root;
+            public ResidentStride Stride;
             public readonly List<Object> Owned = new List<Object>();
         }
 
@@ -580,6 +581,9 @@ namespace Cosmimera.Bootstrap.Demo
             renderer.sharedMesh = mesh;
             renderer.bones = stride.Bones;
             renderer.rootBone = root.transform;
+            Bounds bounds = mesh.bounds;
+            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
+            renderer.localBounds = bounds;
             Color primary = gate.Role == LobbyGatekeeper.Friend
                 ? new Color(0.28f, 0.72f, 0.92f)
                 : new Color(0.86f, 0.25f, 0.32f);
@@ -603,6 +607,7 @@ namespace Cosmimera.Bootstrap.Demo
             gate.Owned.Add(body);
             gate.Owned.Add(accent);
             gate.Owned.Add(haloMat);
+            gate.Stride = stride;
             gate.Root = root;
         }
 
@@ -979,6 +984,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float3 _bqVillageCenterDir;
         private float3 _bqFriendNpcDir;
         private GameObject _bqFriendNpcRoot;
+        private ResidentStride _bqFriendNpcStride;
         private readonly List<Object> _bqFriendNpcOwned = new List<Object>();
         private readonly List<StarterStationVisual> _bqStarterStations = new List<StarterStationVisual>();
         private int _nearestBeginnerTarget = -1; // 0 = Friend NPC, 1..3 = Starter station index + 1
@@ -1045,10 +1051,14 @@ namespace Cosmimera.Bootstrap.Demo
             NpcSpec spec = NpcMeshes.SpecForTrialMaster(_setup.Seed ^ 0x46524E44UL);
             var root = new GameObject("BeginnerVillage_Friend");
             Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
+            stride.SetRole(NpcRole.Leader);
             var renderer = root.AddComponent<SkinnedMeshRenderer>();
             renderer.sharedMesh = mesh;
             renderer.bones = stride.Bones;
             renderer.rootBone = root.transform;
+            Bounds bounds = mesh.bounds;
+            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
+            renderer.localBounds = bounds;
             Color primary = new Color(0.28f, 0.72f, 0.92f);
             Material body = PlanetLook.NpcMaterial(toonShader, primary);
             Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
@@ -1061,7 +1071,34 @@ namespace Cosmimera.Bootstrap.Demo
             _bqFriendNpcOwned.Add(mesh);
             _bqFriendNpcOwned.Add(body);
             _bqFriendNpcOwned.Add(accent);
+            _bqFriendNpcStride = stride;
             _bqFriendNpcRoot = root;
+        }
+
+        private void TickBeginnerNpcAnimations(float dt, Vector3 focusPos)
+        {
+            if (dt <= 0f)
+            {
+                return;
+            }
+
+            if (_bqFriendNpcStride != null && _bqFriendNpcRoot != null && _bqFriendNpcRoot.activeInHierarchy)
+            {
+                _bqFriendNpcStride.Tick(0f, dt, true);
+            }
+
+            const float MaxDistSq = PopulaceView.DrawDistanceM * PopulaceView.DrawDistanceM;
+            for (int i = 0; i < _lobbyGatekeepers.Count; i++)
+            {
+                LobbyGatekeeperState gate = _lobbyGatekeepers[i];
+                if (gate.Stride == null || gate.Root == null || !gate.Root.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                bool near = (gate.Root.transform.position - focusPos).sqrMagnitude < MaxDistSq;
+                gate.Stride.Tick(0f, dt, near);
+            }
         }
 
         private void SpawnStarterStations(Shader toonShader)
@@ -1334,6 +1371,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Destroy(_bqFriendNpcRoot);
                 _bqFriendNpcRoot = null;
             }
+            _bqFriendNpcStride = null;
             for (int i = 0; i < _bqFriendNpcOwned.Count; i++)
             {
                 if (_bqFriendNpcOwned[i] != null) Destroy(_bqFriendNpcOwned[i]);
