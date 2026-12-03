@@ -68,6 +68,13 @@
         <ui:VisualElement name="centerPrompts" picking-mode="Ignore" class="hud-center-prompts">
             <ui:Label name="toastLabel" text="" picking-mode="Ignore" class="hud-toast hidden" />
 
+            <ui:VisualElement name="buildHudBar" picking-mode="Ignore" class="hud-build-bar hidden">
+                <ui:Label name="buildCategoryBadge" text="" picking-mode="Ignore" class="badge badge-info" />
+                <ui:Label name="buildItemLabel" text="" picking-mode="Ignore" class="hud-build-item" />
+                <ui:Label name="buildStyleLabel" text="" picking-mode="Ignore" class="hud-build-meta" />
+                <ui:Label name="buildStatusBadge" text="" picking-mode="Ignore" class="badge badge-ok" />
+            </ui:VisualElement>
+
             <ui:VisualElement name="interactMenu" class="hud-interact-menu hidden">
                 <ui:Label name="interactTitle" text="" class="heading-lg" />
                 <ui:VisualElement name="interactButtons" />

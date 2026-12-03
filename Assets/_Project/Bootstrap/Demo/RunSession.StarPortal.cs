@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Combat;
 using Cosmimera.Core.Random;
 using Cosmimera.Crafting;
@@ -10,7 +11,6 @@ using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -138,26 +138,28 @@ namespace Cosmimera.Bootstrap.Demo
 
             LobbySave save = _setup.Services?.Save;
             bool ngPlus = save != null && save.NgPlusUnlocked;
-            string tabSwitchLabel = _starPortalTab == 0
-                ? _copy.Ui("ui.portal.switch_to_homestead")
-                : _copy.Ui("ui.portal.switch_to_rifts");
             string subtitle = string.IsNullOrEmpty(_portalError)
                 ? (_starPortalTab == 0
                     ? _copy.Ui("ui.portal.subtitle_rifts")
                     : _copy.Ui("ui.portal.subtitle_homestead"))
                 : _portalError;
 
-            _serviceOverlay.Show(
-                _copy.Ui("ui.portal.title"),
-                subtitle,
-                tabSwitchLabel,
-                () =>
+            _serviceOverlay.Show(_copy.Ui("ui.portal.title"), subtitle);
+            _serviceOverlay.SetTabs(
+                (_copy.Ui("ui.portal.tab_rifts"), _starPortalTab == 0, () =>
                 {
-                    _starPortalTab = _starPortalTab == 0 ? 1 : 0;
+                    _starPortalTab = 0;
                     _portalError = string.Empty;
                     _confirmLiberateHomesteadId = 0;
                     OpenStarPortalOverlay();
-                });
+                }),
+                (_copy.Ui("ui.portal.tab_homestead"), _starPortalTab == 1, () =>
+                {
+                    _starPortalTab = 1;
+                    _portalError = string.Empty;
+                    _confirmLiberateHomesteadId = 0;
+                    OpenStarPortalOverlay();
+                }));
 
             if (_starPortalTab == 0)
             {
@@ -205,12 +207,29 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 StarRiftEntry captured = rift;
-                _serviceOverlay.AddActionCard(
+                string body = _copy.Ui("ui.portal.rift_card_body")
+                    .Replace("{size}", sizeLabel)
+                    .Replace("{boss}", bossLabel)
+                    .Replace("{elements}", elemDesc.ToString())
+                    .Replace("{material}", _copy.Material(cost.Key))
+                    .Replace("{qty}", cost.Qty.ToString())
+                    .Replace("{held}", held.ToString())
+                    .Replace("{seed}", rift.Seed.ToString());
+
+                var elemSegments = new List<(Color color, float fraction)>(rift.Elements.Shares.Count);
+                for (int s = 0; s < rift.Elements.Shares.Count; s++)
+                {
+                    PlanetElementShare sh = rift.Elements.Shares[s];
+                    elemSegments.Add((UiProceduralArt.ElementAccentColor(sh.Element), sh.Percent / 100f));
+                }
+
+                _serviceOverlay.AddRichPlanetCard(
                     $"{starsStr} {planetName}（{_copy.Planet(rift.PlanetTypeId)}）",
-                    $"規模：{sizeLabel} · BOSS 階段：{bossLabel}\n" +
-                    $"屬性分佈：{elemDesc}\n" +
-                    $"所需元素素材：{_copy.Material(cost.Key)} ×{cost.Qty}（持有：{held}）\n" +
-                    $"Seed：{rift.Seed}",
+                    body,
+                    UiProceduralArt.PlanetGlobe(rift.PlanetTypeId, rift.MainElement),
+                    sizeLabel,
+                    held >= cost.Qty ? "badge-info" : "badge-err",
+                    elemSegments,
                     (_copy.Ui("ui.star_rift.launch"), () => LaunchPortalRift(captured), held >= cost.Qty, true));
             }
 
@@ -221,23 +240,24 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _customPlanetTypeIndex = Mathf.Clamp(_customPlanetTypeIndex, 0, selectable.Count - 1);
                 PlanetTypeDef customType = selectable[_customPlanetTypeIndex];
+                string planetLabel = _copy.Planet(customType.Id);
                 _serviceOverlay.AddSeedInputCard(
                     _copy.Ui("ui.star_rift.custom_seed"),
-                    $"輸入自訂 Seed 並選擇星球類型（目前：{_copy.Planet(customType.Id)}）；出發仍依實際尺寸與主屬性消耗元素素材。",
+                    _copy.Ui("ui.portal.custom_seed_body").Replace("{planet}", planetLabel),
                     _customSeedInput,
                     val => _customSeedInput = val,
-                    $"切換類型：{_copy.Planet(customType.Id)}",
+                    _copy.Ui("ui.portal.custom_seed_cycle").Replace("{planet}", planetLabel),
                     () =>
                     {
                         _customPlanetTypeIndex = (_customPlanetTypeIndex + 1) % selectable.Count;
                         OpenStarPortalOverlay();
                     },
-                    "以此 Seed 啟動星隙",
+                    _copy.Ui("ui.portal.custom_seed_launch"),
                     () =>
                     {
                         if (!ulong.TryParse((_customSeedInput ?? string.Empty).Trim(), out ulong parsedSeed) || parsedSeed == 0UL)
                         {
-                            _portalError = "請輸入大於 0 的有效整數 Seed。";
+                            _portalError = _copy.Ui("ui.portal.custom_seed_invalid");
                             OpenStarPortalOverlay();
                             return;
                         }
@@ -250,7 +270,7 @@ namespace Cosmimera.Bootstrap.Demo
                         if (!StarRiftRules.TryBuildCustomSeedRift(parsedSeed, customType, maxUnlocked, maxBossStage,
                                 out StarRiftEntry customRift))
                         {
-                            _portalError = "此 Seed 或星球類型無效。";
+                            _portalError = _copy.Ui("ui.portal.custom_seed_type_invalid");
                             OpenStarPortalOverlay();
                             return;
                         }
@@ -265,7 +285,7 @@ namespace Cosmimera.Bootstrap.Demo
             PlanetTypeDef planetType = _setup.Services?.FindPlanetType(rift.PlanetTypeId);
             if (planetType == null || _setup.Services == null)
             {
-                _portalError = "無法解析目標星球類型";
+                _portalError = _copy.Ui("ui.portal.resolve_type_failed");
                 OpenStarPortalOverlay();
                 return;
             }
@@ -323,19 +343,29 @@ namespace Cosmimera.Bootstrap.Demo
                     : _copy.Ui("ui.homestead.peace_off");
 
                 CountHomesteadJobs(h, out int hatchers, out int producers, out int builders);
-                string body =
-                    $"類型：{_copy.Planet(h.PlanetTypeId)} · 規模：{sizeLabel} · 主屬性：{_copy.Element(h.MainElement.ToString())}\n" +
-                    $"鎮守 BOSS：{guardianName}（{peaceBadge}）\n" +
-                    $"駐守宙獸：{h.Assignments.Count}/{HomesteadPlanet.MaxStationedCreatures}（孵蛋 {hatchers} · 生產 {producers} · 建造 {builders}）\n" +
-                    $"沙盒物件：{h.PlacedItems.Count}/{HomesteadPlanet.MaxPlacedItems} · 待領物資：元素 {h.PendingMaterials.Count} 種 / 素材 {h.PendingCraftItems.Count} 種";
+                string body = _copy.Ui("ui.homestead.card_body")
+                    .Replace("{planet}", _copy.Planet(h.PlanetTypeId))
+                    .Replace("{size}", sizeLabel)
+                    .Replace("{element}", _copy.Element(h.MainElement.ToString()))
+                    .Replace("{guardian}", guardianName)
+                    .Replace("{peace}", peaceBadge)
+                    .Replace("{stationed}", h.Assignments.Count.ToString())
+                    .Replace("{maxStationed}", HomesteadPlanet.MaxStationedCreatures.ToString())
+                    .Replace("{hatchers}", hatchers.ToString())
+                    .Replace("{producers}", producers.ToString())
+                    .Replace("{builders}", builders.ToString())
+                    .Replace("{placed}", h.PlacedItems.Count.ToString())
+                    .Replace("{maxPlaced}", HomesteadPlanet.MaxPlacedItems.ToString())
+                    .Replace("{mats}", h.PendingMaterials.Count.ToString())
+                    .Replace("{crafts}", h.PendingCraftItems.Count.ToString());
 
                 HomesteadPlanet captured = h;
                 if (_confirmLiberateHomesteadId == h.HomesteadId)
                 {
                     _serviceOverlay.AddActionCard(
-                        $"確認解放「{h.DisplayName}」？",
-                        "解放後家園建築與地形進駐將清除，鎮守 BOSS 與所有駐守宙獸會安全保留在宙獸盒子中。",
-                        ("確認解放家園", () =>
+                        _copy.Ui("ui.homestead.liberate_confirm_title").Replace("{name}", h.DisplayName),
+                        _copy.Ui("ui.homestead.liberate_confirm_body"),
+                        (_copy.Ui("ui.homestead.liberate_confirm_btn"), () =>
                         {
                             LobbySave candidate = save.Clone();
                             candidate.LiberateHomestead(captured.HomesteadId);
@@ -356,7 +386,7 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                             OpenStarPortalOverlay();
                         }, true, true),
-                        ("取消", () =>
+                        (_copy.Ui("ui.homestead.cancel_btn"), () =>
                         {
                             _confirmLiberateHomesteadId = 0;
                             OpenStarPortalOverlay();
@@ -364,10 +394,19 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else
                 {
-                    _serviceOverlay.AddActionCard(
-                        here ? $"{h.DisplayName}（目前所在）" : h.DisplayName,
+                    float capFrac = Mathf.Clamp01(h.Assignments.Count / (float)HomesteadPlanet.MaxStationedCreatures);
+                    var capSegments = new (Color, float)[]
+                    {
+                        (peaceful ? new Color(0.36f, 0.78f, 0.52f) : new Color(0.92f, 0.68f, 0.28f), capFrac)
+                    };
+                    _serviceOverlay.AddRichPlanetCard(
+                        here ? h.DisplayName + _copy.Ui("ui.homestead.here_suffix") : h.DisplayName,
                         body,
-                        (here ? "目前已在星內" : _copy.Ui("ui.homestead.enter_btn"), () =>
+                        UiProceduralArt.PlanetGlobe(h.PlanetTypeId, h.MainElement),
+                        sizeLabel,
+                        peaceful ? "badge-ok" : "badge-warn",
+                        capSegments,
+                        (here ? _copy.Ui("ui.homestead.already_here") : _copy.Ui("ui.homestead.enter_btn"), () =>
                         {
                             _outcome.PendingHomesteadVisitId = captured.HomesteadId;
                             CloseServiceOverlay();
@@ -408,9 +447,9 @@ namespace Cosmimera.Bootstrap.Demo
                 : _portalError;
 
             _serviceOverlay.Show(
-                $"家園管理 · {h.DisplayName}",
+                _copy.Ui("ui.homestead.manage_title").Replace("{name}", h.DisplayName),
                 subtitle,
-                "返回家園清單",
+                _copy.Ui("ui.homestead.back_to_list"),
                 () =>
                 {
                     _managingHomesteadId = 0;
@@ -419,12 +458,13 @@ namespace Cosmimera.Bootstrap.Demo
                 });
 
             bool canStationGuardian = !(save.Party.Count == 1 && save.Party[0] == h.GuardianBossInstanceId);
-            _serviceOverlay.AddActionCard(
-                $"鎮守 BOSS：{guardianName}",
-                peaceful
-                    ? "鎮守 BOSS 目前駐守於此家園，星內所有野生宙獸均不會主動攻擊。"
-                    : "鎮守 BOSS 目前不在家園（位於隊伍／盒子／其他位置），星內野生宙獸會恢復主動攻擊！",
-                (peaceful ? "調回宙獸盒子（解除和平）" : "派駐鎮守（啟用和平）", () =>
+            _serviceOverlay.AddActionCardWithBadge(
+                _copy.Ui("ui.homestead.guardian_title").Replace("{boss}", guardianName),
+                _copy.Ui(peaceful ? "ui.homestead.guardian_peace_desc" : "ui.homestead.guardian_aggro_desc"),
+                UiProceduralArt.ElementBadge(h.MainElement),
+                peaceful ? _copy.Ui("ui.homestead.peace_on") : _copy.Ui("ui.homestead.peace_off"),
+                peaceful ? "badge-ok" : "badge-warn",
+                (_copy.Ui(peaceful ? "ui.homestead.guardian_recall" : "ui.homestead.guardian_station"), () =>
                 {
                     LobbySave candidate = save.Clone();
                     if (peaceful)
@@ -438,7 +478,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     CommitPortalSave(candidate);
                 }, peaceful || canStationGuardian, true),
-                ("開啟宙獸盒子（配裝／組隊）", () =>
+                (_copy.Ui("ui.homestead.open_box_btn"), () =>
                 {
                     CloseServiceOverlay();
                     TryOpenCreatureBox();
@@ -448,7 +488,7 @@ namespace Cosmimera.Bootstrap.Demo
             var prodText = new System.Text.StringBuilder();
             if (h.PendingMaterials.Count == 0 && h.PendingCraftItems.Count == 0)
             {
-                prodText.Append("目前無待領取的生產物資（指派「生產」宙獸並經過結算或休息後產出）。");
+                prodText.Append(_copy.Ui("ui.homestead.warehouse_empty"));
             }
             else
             {
@@ -465,20 +505,20 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _serviceOverlay.AddActionCard(
-                "家園生產倉庫",
+                _copy.Ui("ui.homestead.warehouse_title"),
                 prodText.ToString(),
-                ("一鍵領取物資", () =>
+                (_copy.Ui("ui.homestead.warehouse_claim"), () =>
                 {
                     LobbySave candidate = save.Clone();
                     if (!candidate.ClaimHomesteadProduction(h.HomesteadId, out MaterialKey overflow))
                     {
-                        _portalError = $"領取失敗：{_copy.Material(overflow)} 庫存已滿";
+                        _portalError = _copy.Ui("ui.homestead.warehouse_overflow").Replace("{material}", _copy.Material(overflow));
                         OpenStarPortalOverlay();
                         return;
                     }
                     CommitPortalSave(candidate);
                 }, h.PendingMaterials.Count > 0 || h.PendingCraftItems.Count > 0, true),
-                ("一鍵隨機指派盒子宙獸工作", () =>
+                (_copy.Ui("ui.homestead.auto_assign_btn"), () =>
                 {
                     AutoAssignHomesteadWorkers(save, h.HomesteadId);
                 }, h.Assignments.Count < HomesteadPlanet.MaxStationedCreatures, false));
@@ -490,19 +530,22 @@ namespace Cosmimera.Bootstrap.Demo
                 OwnedCreature c = save.Get(assign.CreatureInstanceId);
                 int level = _progression.LevelOf(c.Exp);
                 bool isGuardian = c.InstanceId == h.GuardianBossInstanceId;
-                string tag = isGuardian ? " [鎮守BOSS]" : string.Empty;
+                string tag = isGuardian ? _copy.Ui("ui.homestead.worker_guardian_tag") : string.Empty;
                 HomesteadJob nextJob = (HomesteadJob)(((int)assign.Job + 1) % 4);
                 int capturedId = c.InstanceId;
-                _serviceOverlay.AddActionCard(
+                _serviceOverlay.AddActionCardWithBadge(
                     $"{_copy.Name(c.SpeciesId)} LV{level}{tag}",
-                    $"目前任務：{HomesteadJobLabel(assign.Job)}",
-                    ($"切換任務 → {HomesteadJobLabel(nextJob)}", () =>
+                    _copy.Ui("ui.homestead.worker_job_line").Replace("{job}", HomesteadJobLabel(assign.Job)),
+                    UiProceduralArt.Icon(UiIconKind.Worker),
+                    HomesteadJobLabel(assign.Job),
+                    "badge-info",
+                    (_copy.Ui("ui.homestead.worker_cycle_job").Replace("{job}", HomesteadJobLabel(nextJob)), () =>
                     {
                         LobbySave candidate = save.Clone();
                         candidate.AssignCreatureToHomestead(h.HomesteadId, capturedId, nextJob);
                         CommitPortalSave(candidate);
                     }, true, false),
-                    ("調回盒子", () =>
+                    (_copy.Ui("ui.homestead.worker_recall"), () =>
                     {
                         LobbySave candidate = save.Clone();
                         candidate.UnassignCreatureFromHomestead(capturedId);
@@ -532,11 +575,13 @@ namespace Cosmimera.Bootstrap.Demo
                     int cid = o.InstanceId;
                     int lv = _progression.LevelOf(o.Exp);
                     _serviceOverlay.AddActionCard(
-                        $"進駐候選：{_copy.Name(o.SpeciesId)} LV{lv}",
-                        "目前位於宙獸盒子待機，可指派至本家園協助孵蛋、生產或建造。",
-                        ("孵蛋", () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Hatching), true, false),
-                        ("生產", () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Production), true, false),
-                        ("建造", () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Building), true, false));
+                        _copy.Ui("ui.homestead.candidate_title")
+                            .Replace("{name}", _copy.Name(o.SpeciesId))
+                            .Replace("{lv}", lv.ToString()),
+                        _copy.Ui("ui.homestead.candidate_body"),
+                        (_copy.Ui("ui.homestead.job_hatching"), () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Hatching), true, false),
+                        (_copy.Ui("ui.homestead.job_production"), () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Production), true, false),
+                        (_copy.Ui("ui.homestead.job_building"), () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Building), true, false));
                 }
             }
 
@@ -594,7 +639,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (assigned == 0)
             {
-                _portalError = "盒子內沒有可進駐的空閒宙獸（主力／副手不會被自動調離）。";
+                _portalError = _copy.Ui("ui.homestead.auto_assign_empty");
                 OpenStarPortalOverlay();
                 return;
             }

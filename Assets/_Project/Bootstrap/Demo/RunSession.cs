@@ -742,8 +742,10 @@ namespace Cosmimera.Bootstrap.Demo
         private GUIStyle _label;
         private GUIStyle _weatherLabel;
         private GUIStyle _worldBarLabelStyle;
+        private GUIStyle _worldBarShadowStyle;
         private GUIStyle _affixPlateStyle;
         private GUIStyle _markerStyle;
+        private GUIStyle _markerShadowStyle;
         private Material _terrainMaterial;
         private Material _playerMaterial;
 
@@ -3003,6 +3005,7 @@ namespace Cosmimera.Bootstrap.Demo
             _runInput?.Disable();
             _combatInput?.Disable();
             _menuInput?.Disable();
+            _buildInput?.Disable();
         }
 
         private void OnDestroy()

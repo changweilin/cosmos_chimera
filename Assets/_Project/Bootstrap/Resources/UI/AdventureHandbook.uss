@@ -131,7 +131,45 @@
     padding-right: 12px;
     padding-top: 10px;
     padding-bottom: 10px;
+    margin-bottom: 8px;
+}
+
+.handbook-item-card-accent {
+    background-color: rgb(252, 244, 222);
+    border-color: rgb(172, 142, 86);
+    border-left-width: 4px;
+    border-left-color: rgb(184, 58, 48);
+}
+
+.handbook-progress-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
     margin-bottom: 6px;
+}
+
+.handbook-progress-label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(38, 60, 92);
+    margin-right: 10px;
+    min-width: 140px;
+}
+
+.handbook-progress-track {
+    height: 8px;
+    background-color: rgb(222, 212, 192);
+    border-width: 1px;
+    border-color: rgb(186, 172, 148);
+    border-radius: 4px;
+    overflow: hidden;
+    flex-grow: 1;
+}
+
+.handbook-progress-fill {
+    height: 100%;
+    background-color: rgb(56, 88, 126);
+    border-radius: 3px;
 }
 
 .handbook-item-label {
@@ -158,6 +196,26 @@
 
 .handbook-shell .muted-text {
     color: rgb(108, 96, 82);
+}
+
+.handbook-shell .badge-info {
+    background-color: rgb(56, 88, 126);
+    color: rgb(248, 244, 234);
+}
+
+.handbook-shell .badge-ok {
+    background-color: rgb(42, 118, 72);
+    color: rgb(248, 244, 234);
+}
+
+.handbook-shell .badge-warn {
+    background-color: rgb(164, 108, 28);
+    color: rgb(255, 252, 244);
+}
+
+.handbook-shell .badge-err {
+    background-color: rgb(164, 52, 46);
+    color: rgb(254, 236, 232);
 }
 
 .handbook-shell .btn {

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
+using Cosmimera.GameData;
 using Cosmimera.Lobby;
+using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
@@ -50,6 +52,8 @@ namespace Cosmimera.Bootstrap.Demo
             public bool IsMain;
             public bool Overloaded;
             public bool Fainted;
+            public bool HasElement;
+            public Element PrimaryElement;
             public string Detail;
         }
 
@@ -58,6 +62,15 @@ namespace Cosmimera.Bootstrap.Demo
         private int _hudBoxState = -1;
         private int _hudPortalState = -1;
         private int _hudBuildState = -1;
+
+        private bool _hudBuildBarInitialized;
+        private bool _hudBuildBarVisible;
+        private HomesteadItemKind _hudBuildBarCategory;
+        private int _hudBuildBarCatalogIdx = int.MinValue;
+        private ArchRegion _hudBuildBarRegion;
+        private ArchEra _hudBuildBarEra;
+        private float _hudBuildBarYaw = float.NaN;
+        private PlacementValidationResult _hudBuildBarValid;
 
         private int _hudWeatherPinnedSec = int.MinValue;
         private DayPhase _hudWeatherPhase;
@@ -338,7 +351,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (!string.IsNullOrEmpty(navCrossNote))
                 {
-                    compass = "跨天體目標";
+                    compass = _copy.Ui("ui.quests.cross_planet_tag");
                 }
             }
             else
@@ -476,6 +489,8 @@ namespace Cosmimera.Bootstrap.Demo
                 bool isMain = id == _mainId;
                 bool overloaded = u.Combatant.IsOverloaded;
                 bool fainted = u.Combatant.IsFainted;
+                bool hasElement = u.Def != null && u.Def.Mastery.Count > 0;
+                Element primaryElement = hasElement ? u.Def.Mastery[0].Element : default;
                 string detail = string.Empty;
                 if (fainted)
                 {
@@ -523,6 +538,8 @@ namespace Cosmimera.Bootstrap.Demo
                         k.IsMain != isMain ||
                         k.Overloaded != overloaded ||
                         k.Fainted != fainted ||
+                        k.HasElement != hasElement ||
+                        k.PrimaryElement != primaryElement ||
                         !string.Equals(k.Detail, detail, StringComparison.Ordinal))
                     {
                         dirty = true;
@@ -540,6 +557,8 @@ namespace Cosmimera.Bootstrap.Demo
                     IsMain = isMain,
                     Overloaded = overloaded,
                     Fainted = fainted,
+                    HasElement = hasElement,
+                    PrimaryElement = primaryElement,
                     Detail = detail,
                 };
                 if (i < _hudTeamKeys.Count) _hudTeamKeys[i] = nextKey;
@@ -567,7 +586,8 @@ namespace Cosmimera.Bootstrap.Demo
                     k.Hp,
                     k.MaxHp,
                     k.Detail,
-                    k.Active));
+                    k.Active,
+                    k.HasElement ? k.PrimaryElement : (Element?)null));
             }
 
             _hud.SetTeam(_hudTeamBuffer);
@@ -703,7 +723,8 @@ namespace Cosmimera.Bootstrap.Demo
                 | (interactMenuOpen ? 8 : 0)
                 | (hasCapture ? 16 : 0)
                 | (hasInteractable ? 32 : 0)
-                | (inSafeZone ? 64 : 0);
+                | (inSafeZone ? 64 : 0)
+                | (_homesteadBuildMode ? 128 : 0);
 
             if (_hudKeyPromptMode != keyMode)
             {
@@ -733,6 +754,16 @@ namespace Cosmimera.Bootstrap.Demo
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_switchAction), _copy.Ui("ui.hud.switch")));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
                 }
+                else if (_homesteadBuildMode)
+                {
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_buildPlaceAction), _copy.Ui("ui.homestead.build_prompt_place")));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_buildDemolishAction), _copy.Ui("ui.homestead.build_prompt_demolish")));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_buildPrevAction) + "/" + BindingLabel(_buildNextAction), _copy.Ui("ui.homestead.build_prompt_item")));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_buildRotateLeftAction) + "/" + BindingLabel(_buildRotateRightAction), _copy.Ui("ui.homestead.build_prompt_rotate")));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_buildToggleCategoryAction), _copy.Ui("ui.homestead.build_prompt_cat")));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_buildOpenPaletteAction), _copy.Ui("ui.homestead.build_prompt_palette")));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_homesteadBuildAction), _copy.Ui("ui.homestead.build_prompt_exit")));
+                }
                 else
                 {
                     _hudJumpAction ??= _actions.FindAction("Player/Jump");
@@ -759,6 +790,8 @@ namespace Cosmimera.Bootstrap.Demo
 
                 _hud.SetKeyPrompts(_hudKeyPromptBuffer);
             }
+
+            SyncHomesteadBuildBarHud(inCombat, directControl, interactMenuOpen);
 
             _hud.SetToast(_nowMs < _toastUntilMs ? _toast : null);
 
@@ -855,6 +888,55 @@ namespace Cosmimera.Bootstrap.Demo
 
             _hudPromptInteractableId = int.MinValue;
             _hud.SetInteractPrompt(null, null);
+        }
+
+        private void SyncHomesteadBuildBarHud(bool inCombat, bool directControl, bool interactMenuOpen)
+        {
+            bool show = _homesteadBuildMode && _setup != null && _setup.IsHomesteadPlanet &&
+                        !inCombat && !directControl && !interactMenuOpen;
+            if (!show)
+            {
+                if (!_hudBuildBarInitialized || _hudBuildBarVisible)
+                {
+                    _hudBuildBarInitialized = true;
+                    _hudBuildBarVisible = false;
+                    _hud.SetHomesteadBuildBar(false, null, null, null, null, false);
+                }
+                return;
+            }
+
+            if (_hudBuildBarInitialized &&
+                _hudBuildBarVisible &&
+                _hudBuildBarCategory == _buildCategory &&
+                _hudBuildBarCatalogIdx == _buildCatalogIndex &&
+                _hudBuildBarRegion == _buildRegion &&
+                _hudBuildBarEra == _buildEra &&
+                Mathf.Approximately(_hudBuildBarYaw, _buildYawDeg) &&
+                _hudBuildBarValid == _lastPreviewValid)
+            {
+                return;
+            }
+
+            _hudBuildBarInitialized = true;
+            _hudBuildBarVisible = true;
+            _hudBuildBarCategory = _buildCategory;
+            _hudBuildBarCatalogIdx = _buildCatalogIndex;
+            _hudBuildBarRegion = _buildRegion;
+            _hudBuildBarEra = _buildEra;
+            _hudBuildBarYaw = _buildYawDeg;
+            _hudBuildBarValid = _lastPreviewValid;
+
+            string catTag = _copy.Ui(_buildCategory == HomesteadItemKind.Building
+                ? "ui.homestead.tab_buildings"
+                : "ui.homestead.tab_objects");
+            string itemName = CurrentBuildDisplayLabel();
+            string styleText = $"{ArchRegionLabel(_buildRegion)} · {ArchEraLabel(_buildEra)} · {_buildYawDeg:0}°";
+            bool isValid = _lastPreviewValid == PlacementValidationResult.Ok;
+            string statusText = isValid
+                ? _copy.Ui("ui.homestead.build_hud_valid")
+                : _copy.Ui("ui.homestead.build_hud_invalid");
+
+            _hud.SetHomesteadBuildBar(true, catTag, itemName, styleText, statusText, isValid);
         }
 
         private string ResolveCustomInteractPrompt()

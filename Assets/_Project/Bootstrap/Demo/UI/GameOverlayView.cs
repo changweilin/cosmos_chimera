@@ -1,45 +1,67 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Cosmimera.Bootstrap.Demo.UI
 {
     /// <summary>
-    /// UI Toolkit controller for full-screen modal overlays (Results, Star Select, Quick Menu).
+    /// UI Toolkit controller for full-screen modal overlays (Results, Star Select, Quick Menu, Star Portal).
+    /// Supports mouse/touch as well as MenuFocus-driven keyboard/gamepad navigation.
     /// </summary>
     internal sealed class GameOverlayView : IDisposable
     {
+        private static readonly string[] NavigationActions = { "Up", "Down", "Left", "Right" };
+
         private readonly UIDocument _doc;
         private readonly VisualElement _backdrop;
+        private readonly VisualElement _shell;
         private readonly Label _titleLabel;
         private readonly Button _headerActionBtn;
+        private readonly VisualElement _tabBar;
         private readonly Label _subtitleLabel;
         private readonly ScrollView _bodyScroll;
         private readonly VisualElement _footer;
+
+        private readonly MenuFocus _focus = new MenuFocus();
+        private readonly List<(Button btn, Action onClick, bool inBody)> _focusButtons =
+            new List<(Button, Action, bool)>();
+        private int _editingFocusCount;
+        private bool _scrollToFocus;
 
         internal GameOverlayView(Transform parent = null)
         {
             _doc = UitkRuntimeHost.CreateDocument("GameOverlayUI", "UI/GameOverlay", 150, parent);
             VisualElement root = _doc.rootVisualElement;
             _backdrop = root.Q<VisualElement>("backdrop");
+            _shell = root.Q<VisualElement>("shell");
             _titleLabel = root.Q<Label>("titleLabel");
             _headerActionBtn = root.Q<Button>("headerActionBtn");
+            _tabBar = root.Q<VisualElement>("tabBar");
             _subtitleLabel = root.Q<Label>("subtitleLabel");
             _bodyScroll = root.Q<ScrollView>("bodyScroll");
             _footer = root.Q<VisualElement>("footer");
+
+            UiProceduralArt.ApplyNineSliceFrame(_shell, washi: false);
         }
 
         internal bool IsVisible => _backdrop != null && !_backdrop.ClassListContains("hidden");
+        internal bool EditingText => _editingFocusCount > 0;
 
         internal void Hide()
         {
             _backdrop.AddToClassList("hidden");
+            _editingFocusCount = 0;
         }
 
         internal void Show(string title, string subtitle = null, string headerActionLabel = null, Action onHeaderAction = null)
         {
             _backdrop.RemoveFromClassList("hidden");
             _titleLabel.text = title ?? string.Empty;
+            _editingFocusCount = 0;
+            _focusButtons.Clear();
+            _focus.SetCount(0);
 
             if (string.IsNullOrEmpty(subtitle))
             {
@@ -49,6 +71,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
             {
                 _subtitleLabel.text = subtitle;
                 _subtitleLabel.RemoveFromClassList("hidden");
+            }
+
+            if (_tabBar != null)
+            {
+                _tabBar.Clear();
+                _tabBar.AddToClassList("hidden");
             }
 
             _headerActionBtn.clickable = null;
@@ -61,11 +89,92 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 _headerActionBtn.text = headerActionLabel;
                 _headerActionBtn.RemoveFromClassList("hidden");
                 _headerActionBtn.clicked += () => onHeaderAction?.Invoke();
+                RegisterFocusableButton(_headerActionBtn, onHeaderAction, inBody: false);
             }
 
             _bodyScroll.Clear();
             _footer.Clear();
             _footer.AddToClassList("hidden");
+        }
+
+        /// <summary>Displays a horizontal tab bar at the top of the overlay.</summary>
+        internal void SetTabs(params (string label, bool active, Action onClick)[] tabs)
+        {
+            if (_tabBar == null) return;
+            _tabBar.Clear();
+            if (tabs == null || tabs.Length == 0)
+            {
+                _tabBar.AddToClassList("hidden");
+                return;
+            }
+
+            _tabBar.RemoveFromClassList("hidden");
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                (string label, bool active, Action onClick) t = tabs[i];
+                var btn = new Button(() => t.onClick?.Invoke()) { text = t.label };
+                btn.AddToClassList("overlay-tab-btn");
+                if (t.active)
+                {
+                    btn.AddToClassList("overlay-tab-btn-active");
+                }
+                _tabBar.Add(btn);
+                RegisterFocusableButton(btn, t.onClick, inBody: false);
+            }
+        }
+
+        internal void ReadInput(InputActionMap menuInput)
+        {
+            if (!IsVisible || menuInput == null || _focusButtons.Count == 0)
+            {
+                return;
+            }
+
+            if (EditingText)
+            {
+                bool padNavigation = false;
+                for (int i = 0; i < NavigationActions.Length; i++)
+                {
+                    InputAction action = menuInput.FindAction(NavigationActions[i]);
+                    padNavigation |= action != null && action.WasPressedThisFrame() && action.activeControl?.device is Gamepad;
+                }
+                if (!padNavigation)
+                {
+                    if (menuInput.FindAction("Submit")?.WasPressedThisFrame() == true)
+                    {
+                        BlurTextInputs(_bodyScroll);
+                        _editingFocusCount = 0;
+                    }
+                    return;
+                }
+            }
+
+            bool prev = menuInput.FindAction("Up")?.WasPressedThisFrame() == true ||
+                        menuInput.FindAction("Left")?.WasPressedThisFrame() == true;
+            bool next = menuInput.FindAction("Down")?.WasPressedThisFrame() == true ||
+                        menuInput.FindAction("Right")?.WasPressedThisFrame() == true;
+
+            if (prev)
+            {
+                _focus.Move(-1);
+                _scrollToFocus = true;
+                UpdateFocusHighlight();
+            }
+            else if (next)
+            {
+                _focus.Move(1);
+                _scrollToFocus = true;
+                UpdateFocusHighlight();
+            }
+
+            if (menuInput.FindAction("Submit")?.WasPressedThisFrame() == true)
+            {
+                int idx = _focus.Index;
+                if (idx >= 0 && idx < _focusButtons.Count)
+                {
+                    _focusButtons[idx].onClick?.Invoke();
+                }
+            }
         }
 
         internal void AddCard(string heading, string body, string buttonLabel = null, Action onClick = null, bool primary = true)
@@ -90,6 +199,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 btn.AddToClassList("btn");
                 btn.AddToClassList(primary ? "btn-primary" : "btn-accent");
                 card.Add(btn);
+                RegisterFocusableButton(btn, onClick, inBody: true);
             }
             _bodyScroll.Add(card);
         }
@@ -136,19 +246,53 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 btn.style.marginTop = 8f;
                 btn.SetEnabled(enabled);
                 card.Add(btn);
+                if (enabled) RegisterFocusableButton(btn, onClick, inBody: true);
             }
             _bodyScroll.Add(card);
         }
 
         internal void AddActionCard(string heading, string body, params (string label, Action onClick, bool enabled, bool primary)[] actions)
         {
+            AddActionCardWithBadge(heading, body, icon: null, badgeText: null, badgeClass: null, actions);
+        }
+
+        internal void AddActionCardWithBadge(
+            string heading,
+            string body,
+            Texture2D icon,
+            string badgeText,
+            string badgeClass,
+            params (string label, Action onClick, bool enabled, bool primary)[] actions)
+        {
             var card = new VisualElement();
             card.AddToClassList("card");
-            if (!string.IsNullOrEmpty(heading))
+            if (!string.IsNullOrEmpty(heading) || icon != null || !string.IsNullOrEmpty(badgeText))
             {
-                var h = new Label(heading);
-                h.AddToClassList("heading-lg");
-                card.Add(h);
+                var hdr = new VisualElement();
+                hdr.AddToClassList("ui-badge-row");
+                hdr.style.marginBottom = 4f;
+                if (icon != null)
+                {
+                    hdr.Add(UiProceduralArt.CreateIcon(icon, 20f));
+                }
+                if (!string.IsNullOrEmpty(heading))
+                {
+                    var h = new Label(heading);
+                    h.AddToClassList("heading-lg");
+                    h.style.marginTop = 0f;
+                    h.style.marginBottom = 0f;
+                    h.style.flexGrow = 1f;
+                    hdr.Add(h);
+                }
+                if (!string.IsNullOrEmpty(badgeText))
+                {
+                    var badge = new Label(badgeText);
+                    badge.AddToClassList("badge");
+                    badge.AddToClassList(string.IsNullOrEmpty(badgeClass) ? "badge-info" : badgeClass);
+                    badge.style.marginRight = 0f;
+                    hdr.Add(badge);
+                }
+                card.Add(hdr);
             }
             if (!string.IsNullOrEmpty(body))
             {
@@ -156,25 +300,113 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 b.AddToClassList("body-text");
                 card.Add(b);
             }
-            if (actions != null && actions.Length > 0)
-            {
-                var row = new VisualElement();
-                row.style.flexDirection = FlexDirection.Row;
-                row.style.flexWrap = Wrap.Wrap;
-                row.style.marginTop = 8f;
-                for (int i = 0; i < actions.Length; i++)
-                {
-                    (string label, Action onClick, bool enabled, bool primary) act = actions[i];
-                    var btn = new Button(() => act.onClick?.Invoke()) { text = act.label };
-                    btn.AddToClassList("btn");
-                    btn.AddToClassList(act.primary ? "btn-primary" : "btn-accent");
-                    btn.style.marginRight = 8f;
-                    btn.SetEnabled(act.enabled);
-                    row.Add(btn);
-                }
-                card.Add(row);
-            }
+            AddActionButtonsRow(card, actions);
             _bodyScroll.Add(card);
+        }
+
+        internal void AddRichPlanetCard(
+            string heading,
+            string body,
+            Texture2D globe,
+            string badgeText,
+            string badgeClass,
+            IReadOnlyList<(Color color, float fraction)> barSegments,
+            params (string label, Action onClick, bool enabled, bool primary)[] actions)
+        {
+            var card = new VisualElement();
+            card.AddToClassList("card");
+
+            var row = new VisualElement();
+            row.AddToClassList("overlay-planet-row");
+
+            if (globe != null)
+            {
+                var medallion = new VisualElement();
+                medallion.AddToClassList("overlay-planet-medallion");
+                medallion.pickingMode = PickingMode.Ignore;
+                medallion.style.backgroundImage = new StyleBackground(globe);
+                row.Add(medallion);
+            }
+
+            var content = new VisualElement();
+            content.style.flexGrow = 1f;
+            content.style.flexShrink = 1f;
+
+            if (!string.IsNullOrEmpty(heading) || !string.IsNullOrEmpty(badgeText))
+            {
+                var hdr = new VisualElement();
+                hdr.AddToClassList("ui-badge-row");
+                hdr.style.marginBottom = 4f;
+                if (!string.IsNullOrEmpty(heading))
+                {
+                    var h = new Label(heading);
+                    h.AddToClassList("heading-lg");
+                    h.style.marginTop = 0f;
+                    h.style.marginBottom = 0f;
+                    h.style.flexGrow = 1f;
+                    hdr.Add(h);
+                }
+                if (!string.IsNullOrEmpty(badgeText))
+                {
+                    var badge = new Label(badgeText);
+                    badge.AddToClassList("badge");
+                    badge.AddToClassList(string.IsNullOrEmpty(badgeClass) ? "badge-info" : badgeClass);
+                    badge.style.marginRight = 0f;
+                    hdr.Add(badge);
+                }
+                content.Add(hdr);
+            }
+
+            if (barSegments != null && barSegments.Count > 0)
+            {
+                var bar = new VisualElement();
+                bar.AddToClassList("overlay-elem-bar");
+                for (int i = 0; i < barSegments.Count; i++)
+                {
+                    var segData = barSegments[i];
+                    if (segData.fraction <= 0f) continue;
+                    var seg = new VisualElement();
+                    seg.AddToClassList("overlay-elem-seg");
+                    seg.style.width = Length.Percent(Mathf.Clamp01(segData.fraction) * 100f);
+                    seg.style.backgroundColor = segData.color;
+                    UiProceduralArt.ApplyBarSheen(seg);
+                    bar.Add(seg);
+                }
+                content.Add(bar);
+            }
+
+            if (!string.IsNullOrEmpty(body))
+            {
+                var b = new Label(body);
+                b.AddToClassList("body-text");
+                content.Add(b);
+            }
+
+            AddActionButtonsRow(content, actions);
+            row.Add(content);
+            card.Add(row);
+            _bodyScroll.Add(card);
+        }
+
+        private void AddActionButtonsRow(VisualElement parent, (string label, Action onClick, bool enabled, bool primary)[] actions)
+        {
+            if (actions == null || actions.Length == 0) return;
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.flexWrap = Wrap.Wrap;
+            row.style.marginTop = 8f;
+            for (int i = 0; i < actions.Length; i++)
+            {
+                (string label, Action onClick, bool enabled, bool primary) act = actions[i];
+                var btn = new Button(() => act.onClick?.Invoke()) { text = act.label };
+                btn.AddToClassList("btn");
+                btn.AddToClassList(act.primary ? "btn-primary" : "btn-accent");
+                btn.style.marginRight = 8f;
+                btn.SetEnabled(act.enabled);
+                row.Add(btn);
+                if (act.enabled) RegisterFocusableButton(btn, act.onClick, inBody: true);
+            }
+            parent.Add(row);
         }
 
         internal void AddSeedInputCard(
@@ -204,6 +436,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
             var tf = new TextField { value = seedValue ?? string.Empty };
             tf.AddToClassList("text-input");
             tf.RegisterValueChangedCallback(evt => onSeedChanged?.Invoke(evt.newValue));
+            tf.RegisterCallback<FocusInEvent>(_ => _editingFocusCount++);
+            tf.RegisterCallback<FocusOutEvent>(_ => _editingFocusCount = Math.Max(0, _editingFocusCount - 1));
             card.Add(tf);
 
             var row = new VisualElement();
@@ -213,11 +447,13 @@ namespace Cosmimera.Bootstrap.Demo.UI
             cycleBtn.AddToClassList("btn");
             cycleBtn.style.marginRight = 8f;
             row.Add(cycleBtn);
+            RegisterFocusableButton(cycleBtn, onCyclePlanet, inBody: true);
 
             var launchBtn = new Button(() => onLaunch?.Invoke()) { text = launchLabel };
             launchBtn.AddToClassList("btn");
             launchBtn.AddToClassList("btn-primary");
             row.Add(launchBtn);
+            RegisterFocusableButton(launchBtn, onLaunch, inBody: true);
 
             card.Add(row);
             _bodyScroll.Add(card);
@@ -231,14 +467,46 @@ namespace Cosmimera.Bootstrap.Demo.UI
             btn.AddToClassList("overlay-footer-btn");
             if (primary) btn.AddToClassList("btn-primary");
             _footer.Add(btn);
+            RegisterFocusableButton(btn, onClick, inBody: false);
+        }
+
+        private void RegisterFocusableButton(Button btn, Action onClick, bool inBody)
+        {
+            _focusButtons.Add((btn, onClick, inBody));
+            _focus.SetCount(_focusButtons.Count);
+            UpdateFocusHighlight();
+        }
+
+        private void UpdateFocusHighlight()
+        {
+            for (int i = 0; i < _focusButtons.Count; i++)
+            {
+                Button btn = _focusButtons[i].btn;
+                if (i == _focus.Index)
+                {
+                    btn.AddToClassList("btn-focused");
+                    if (_scrollToFocus && _focusButtons[i].inBody && _bodyScroll != null)
+                    {
+                        _bodyScroll.ScrollTo(btn);
+                    }
+                }
+                else
+                {
+                    btn.RemoveFromClassList("btn-focused");
+                }
+            }
+            _scrollToFocus = false;
+        }
+
+        private static void BlurTextInputs(VisualElement root)
+        {
+            if (root == null) return;
+            root.Query<TextField>().ForEach(tf => tf.Blur());
         }
 
         public void Dispose()
         {
-            if (_doc != null)
-            {
-                UnityEngine.Object.Destroy(_doc.gameObject);
-            }
+            UitkRuntimeHost.DestroyDocument(_doc);
         }
     }
 }

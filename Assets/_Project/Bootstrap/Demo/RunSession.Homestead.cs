@@ -52,6 +52,47 @@ namespace Cosmimera.Bootstrap.Demo
         private PlacementValidationResult _lastPreviewValid;
         private float _realtimeBuildAccumPpm;
 
+        private InputActionMap _buildInput;
+        private InputAction _buildPlaceAction;
+        private InputAction _buildDemolishAction;
+        private InputAction _buildNextAction;
+        private InputAction _buildPrevAction;
+        private InputAction _buildRotateRightAction;
+        private InputAction _buildRotateLeftAction;
+        private InputAction _buildToggleCategoryAction;
+        private InputAction _buildOpenPaletteAction;
+
+        private void ConfigureHomesteadBuildInput()
+        {
+            if (_actions == null || _buildInput != null)
+            {
+                return;
+            }
+
+            InputActionMap found = _actions.FindActionMap("DemoBuild", throwIfNotFound: false);
+            if (found == null)
+            {
+                return;
+            }
+
+            _buildInput = found.Clone();
+            _buildPlaceAction = _buildInput.FindAction("Place", throwIfNotFound: false);
+            _buildDemolishAction = _buildInput.FindAction("Demolish", throwIfNotFound: false);
+            _buildNextAction = _buildInput.FindAction("NextItem", throwIfNotFound: false);
+            _buildPrevAction = _buildInput.FindAction("PrevItem", throwIfNotFound: false);
+            _buildRotateRightAction = _buildInput.FindAction("RotateRight", throwIfNotFound: false);
+            _buildRotateLeftAction = _buildInput.FindAction("RotateLeft", throwIfNotFound: false);
+            _buildToggleCategoryAction = _buildInput.FindAction("ToggleCategory", throwIfNotFound: false);
+            _buildOpenPaletteAction = _buildInput.FindAction("OpenPalette", throwIfNotFound: false);
+        }
+
+        private void SyncBuildInputEnabled(bool active)
+        {
+            if (_buildInput == null) return;
+            if (active && !_buildInput.enabled) _buildInput.Enable();
+            else if (!active && _buildInput.enabled) _buildInput.Disable();
+        }
+
         internal bool IsHomesteadBuildMode => _homesteadBuildMode;
         internal bool IsHomesteadPeaceActiveForTests => _homesteadPeaceActive;
         internal int HomesteadPlacedViewCountForTests => _homesteadPlacedViews.Count;
@@ -72,7 +113,17 @@ namespace Cosmimera.Bootstrap.Demo
             _buildRegion = planetStyle.Tradition;
             _buildEra = planetStyle.Era;
 
-            if (_homesteadToonShader != null)
+            Shader hologramShader = Resources.Load<Shader>("HomesteadHologram") ?? Shader.Find("Cosmimera/HomesteadHologram");
+            if (hologramShader != null)
+            {
+                _homesteadBlueprintMat = CreateHologramMaterial(hologramShader, new Color(0.28f, 0.82f, 0.98f, 0.44f));
+                _homesteadPreviewValidMat = CreateHologramMaterial(hologramShader, new Color(0.24f, 0.90f, 0.46f, 0.50f));
+                _homesteadPreviewInvalidMat = CreateHologramMaterial(hologramShader, new Color(0.96f, 0.28f, 0.24f, 0.54f));
+                _homesteadSharedMaterials.Add(_homesteadBlueprintMat);
+                _homesteadSharedMaterials.Add(_homesteadPreviewValidMat);
+                _homesteadSharedMaterials.Add(_homesteadPreviewInvalidMat);
+            }
+            else if (_homesteadToonShader != null)
             {
                 _homesteadBlueprintMat = PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.28f, 0.78f, 0.96f), 0f);
                 _homesteadPreviewValidMat = PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.24f, 0.88f, 0.42f), 0f);
@@ -162,10 +213,12 @@ namespace Cosmimera.Bootstrap.Demo
             if (_homesteadBuildMode)
             {
                 _previewCacheKey = int.MinValue;
+                SyncBuildInputEnabled(true);
                 Toast(_copy.Ui("ui.homestead.build_mode_on"));
             }
             else
             {
+                SyncBuildInputEnabled(false);
                 SetHomesteadPreviewVisible(false);
                 Toast(_copy.Ui("ui.homestead.build_mode_off"));
             }
@@ -175,16 +228,19 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_setup == null || !_setup.IsHomesteadPlanet || _started == false || _ended)
             {
+                SyncBuildInputEnabled(false);
                 return;
             }
 
             StepRealtimeHomesteadBuilding(dt);
             if (!_homesteadBuildMode || _journal != null || _creatureBox != null || _serviceOverlayOpen || _interactTarget >= 0)
             {
+                SyncBuildInputEnabled(false);
                 SetHomesteadPreviewVisible(false);
                 return;
             }
 
+            SyncBuildInputEnabled(true);
             UpdateHomesteadPreviewPose();
             ReadHomesteadBuildHotkeys();
         }
@@ -257,13 +313,12 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void ReadHomesteadBuildHotkeys()
         {
-            Keyboard kb = Keyboard.current;
-            if (kb == null)
+            if (_buildInput == null || !_buildInput.enabled)
             {
                 return;
             }
 
-            if (kb.backslashKey.wasPressedThisFrame)
+            if (_buildToggleCategoryAction != null && _buildToggleCategoryAction.WasPressedThisFrame())
             {
                 _buildCategory = _buildCategory == HomesteadItemKind.Building
                     ? HomesteadItemKind.EverydayObject
@@ -271,31 +326,31 @@ namespace Cosmimera.Bootstrap.Demo
                 _buildCatalogIndex = 0;
                 _previewCacheKey = int.MinValue;
             }
-            else if (kb.leftBracketKey.wasPressedThisFrame)
+            else if (_buildPrevAction != null && _buildPrevAction.WasPressedThisFrame())
             {
                 CycleBuildCatalog(-1);
             }
-            else if (kb.rightBracketKey.wasPressedThisFrame)
+            else if (_buildNextAction != null && _buildNextAction.WasPressedThisFrame())
             {
                 CycleBuildCatalog(1);
             }
-            else if (kb.commaKey.wasPressedThisFrame)
+            else if (_buildRotateLeftAction != null && _buildRotateLeftAction.WasPressedThisFrame())
             {
                 _buildYawDeg = (_buildYawDeg + 345f) % 360f;
             }
-            else if (kb.periodKey.wasPressedThisFrame)
+            else if (_buildRotateRightAction != null && _buildRotateRightAction.WasPressedThisFrame())
             {
                 _buildYawDeg = (_buildYawDeg + 15f) % 360f;
             }
-            else if (kb.mKey.wasPressedThisFrame)
+            else if (_buildOpenPaletteAction != null && _buildOpenPaletteAction.WasPressedThisFrame())
             {
                 OpenHomesteadBuildPaletteOverlay();
             }
-            else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+            else if (_buildPlaceAction != null && _buildPlaceAction.WasPressedThisFrame())
             {
                 TryPlaceCurrentHomesteadItem();
             }
-            else if (kb.backspaceKey.wasPressedThisFrame || kb.deleteKey.wasPressedThisFrame)
+            else if (_buildDemolishAction != null && _buildDemolishAction.WasPressedThisFrame())
             {
                 TryDemolishNearestHomesteadItem();
             }
@@ -328,9 +383,37 @@ namespace Cosmimera.Bootstrap.Demo
             string id = CurrentBuildCatalogId();
             if (_buildCategory == HomesteadItemKind.Building && HomesteadPlacementRules.TryFindBuilding(id, out HomesteadBlueprintSpec spec))
             {
-                return spec.DefaultLabel;
+                return BuildingDisplayLabel(spec);
             }
-            return id;
+            return ObjectDisplayLabel(id);
+        }
+
+        private string BuildingDisplayLabel(in HomesteadBlueprintSpec spec)
+        {
+            string key = "ui.homestead.building." + spec.CatalogId;
+            string loc = _copy.Ui(key);
+            return !string.Equals(loc, key, StringComparison.Ordinal) ? loc : spec.DefaultLabel;
+        }
+
+        private string ObjectDisplayLabel(string catalogId)
+        {
+            string key = "ui.homestead.object." + catalogId;
+            string loc = _copy.Ui(key);
+            return !string.Equals(loc, key, StringComparison.Ordinal) ? loc : catalogId;
+        }
+
+        private string ArchRegionLabel(ArchRegion region)
+        {
+            string key = "ui.arch.region." + region;
+            string loc = _copy.Ui(key);
+            return !string.Equals(loc, key, StringComparison.Ordinal) ? loc : region.ToString();
+        }
+
+        private string ArchEraLabel(ArchEra era)
+        {
+            string key = "ui.arch.era." + era;
+            string loc = _copy.Ui(key);
+            return !string.Equals(loc, key, StringComparison.Ordinal) ? loc : era.ToString();
         }
 
         private void UpdateHomesteadPreviewPose()
@@ -539,41 +622,53 @@ namespace Cosmimera.Bootstrap.Demo
             LobbySave save = _setup.Services.Save;
             HomesteadPlanet h = save.FindHomestead(_setup.HomesteadId);
             string currentName = CurrentBuildDisplayLabel();
+            string regionText = ArchRegionLabel(_buildRegion);
+            string eraText = ArchEraLabel(_buildEra);
             _serviceOverlay.Show(
                 _copy.Ui("ui.homestead.palette_title"),
-                $"目前選取：{currentName} · 風格：{_buildRegion} / {_buildEra} · 朝向 {_buildYawDeg:0}°",
-                _buildCategory == HomesteadItemKind.Building ? "切換：生活器物" : "切換：建築藍圖",
-                () =>
+                _copy.Ui("ui.homestead.palette_subtitle")
+                    .Replace("{item}", currentName)
+                    .Replace("{region}", regionText)
+                    .Replace("{era}", eraText)
+                    .Replace("{yaw}", _buildYawDeg.ToString("0")));
+
+            _serviceOverlay.SetTabs(
+                (_copy.Ui("ui.homestead.tab_buildings"), _buildCategory == HomesteadItemKind.Building, () =>
                 {
-                    _buildCategory = _buildCategory == HomesteadItemKind.Building
-                        ? HomesteadItemKind.EverydayObject
-                        : HomesteadItemKind.Building;
+                    _buildCategory = HomesteadItemKind.Building;
                     _buildCatalogIndex = 0;
                     _previewCacheKey = int.MinValue;
                     OpenHomesteadBuildPaletteOverlay();
-                });
+                }),
+                (_copy.Ui("ui.homestead.tab_objects"), _buildCategory == HomesteadItemKind.EverydayObject, () =>
+                {
+                    _buildCategory = HomesteadItemKind.EverydayObject;
+                    _buildCatalogIndex = 0;
+                    _previewCacheKey = int.MinValue;
+                    OpenHomesteadBuildPaletteOverlay();
+                }));
 
             _serviceOverlay.AddActionCard(
-                "座標與風格設定",
-                "於目前角色前方 5 m 地表座標放置（[ / ] 換物件 · , / . 旋轉 · Enter 放置 · Backspace 拆除）。",
-                ($"地區風格：{_buildRegion}", () =>
+                _copy.Ui("ui.homestead.palette_settings_title"),
+                _copy.Ui("ui.homestead.palette_settings_body"),
+                (_copy.Ui("ui.homestead.palette_region_btn").Replace("{region}", regionText), () =>
                 {
                     _buildRegion = (ArchRegion)(((int)_buildRegion + 1) % 10);
                     _previewCacheKey = int.MinValue;
                     OpenHomesteadBuildPaletteOverlay();
                 }, true, false),
-                ($"時代工藝：{_buildEra}", () =>
+                (_copy.Ui("ui.homestead.palette_era_btn").Replace("{era}", eraText), () =>
                 {
                     _buildEra = (ArchEra)(((int)_buildEra + 1) % 8);
                     _previewCacheKey = int.MinValue;
                     OpenHomesteadBuildPaletteOverlay();
                 }, true, false),
-                ($"旋轉 +45° ({_buildYawDeg:0}°)", () =>
+                (_copy.Ui("ui.homestead.palette_rotate_btn").Replace("{yaw}", _buildYawDeg.ToString("0")), () =>
                 {
                     _buildYawDeg = (_buildYawDeg + 45f) % 360f;
                     OpenHomesteadBuildPaletteOverlay();
                 }, true, false),
-                ("立即放置於前方", () =>
+                (_copy.Ui("ui.homestead.palette_place_now"), () =>
                 {
                     CloseServiceOverlay();
                     TryPlaceCurrentHomesteadItem();
@@ -592,9 +687,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _serviceOverlay.AddActionCard(
-                    "建造進度與拆除",
-                    $"目前放置物件數：{h.PlacedItems.Count} / {HomesteadPlanet.MaxPlacedItems}",
-                    ("協助最近藍圖完工", () =>
+                    _copy.Ui("ui.homestead.palette_progress_title"),
+                    _copy.Ui("ui.homestead.palette_progress_body")
+                        .Replace("{count}", h.PlacedItems.Count.ToString())
+                        .Replace("{max}", HomesteadPlanet.MaxPlacedItems.ToString()),
+                    (_copy.Ui("ui.homestead.palette_assist_btn"), () =>
                     {
                         if (unfinishedId > 0)
                         {
@@ -608,7 +705,7 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                         OpenHomesteadBuildPaletteOverlay();
                     }, unfinishedId > 0, false),
-                    ("拆除 8 m 內最近物件", () =>
+                    (_copy.Ui("ui.homestead.palette_demolish_btn"), () =>
                     {
                         CloseServiceOverlay();
                         TryDemolishNearestHomesteadItem();
@@ -622,9 +719,12 @@ namespace Cosmimera.Bootstrap.Demo
                     int idx = i;
                     HomesteadBlueprintSpec bp = HomesteadPlacementRules.Buildings[i];
                     _serviceOverlay.AddActionCard(
-                        bp.DefaultLabel,
-                        $"尺寸 {bp.WidthM:0.#}×{bp.DepthM:0.#} m · {bp.Storeys} 層",
-                        (idx == _buildCatalogIndex ? "已選取" : "選擇此藍圖", () =>
+                        BuildingDisplayLabel(bp),
+                        _copy.Ui("ui.homestead.palette_size_meta")
+                            .Replace("{w}", bp.WidthM.ToString("0.#"))
+                            .Replace("{d}", bp.DepthM.ToString("0.#"))
+                            .Replace("{storeys}", bp.Storeys.ToString()),
+                        (idx == _buildCatalogIndex ? _copy.Ui("ui.homestead.palette_selected") : _copy.Ui("ui.homestead.palette_select_bp"), () =>
                         {
                             _buildCatalogIndex = idx;
                             _previewCacheKey = int.MinValue;
@@ -640,9 +740,9 @@ namespace Cosmimera.Bootstrap.Demo
                     int idx = i;
                     string objId = HomesteadPlacementRules.CuratedEverydayObjects[i];
                     _serviceOverlay.AddActionCard(
-                        objId,
-                        "生活器物擺設（依所選地區與時代即時組裝）",
-                        (idx == _buildCatalogIndex ? "已選取並放置" : "選擇並放置", () =>
+                        ObjectDisplayLabel(objId),
+                        _copy.Ui("ui.homestead.palette_object_desc"),
+                        (idx == _buildCatalogIndex ? _copy.Ui("ui.homestead.palette_selected_place") : _copy.Ui("ui.homestead.palette_select_place"), () =>
                         {
                             _buildCatalogIndex = idx;
                             _previewCacheKey = int.MinValue;
@@ -859,6 +959,13 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private static Material CreateHologramMaterial(Shader shader, Color color)
+        {
+            var mat = new Material(shader);
+            mat.SetColor("_BaseColor", color);
+            return mat;
+        }
+
         private static float StageBodyRadiusM(CreatureStage stage) => stage switch
         {
             CreatureStage.Juvenile => 0.65f,
@@ -894,7 +1001,10 @@ namespace Cosmimera.Bootstrap.Demo
                         .Replace("{boss}", bossName));
                 _serviceOverlay.AddActionCard(
                     $"{planetName}（{_copy.Planet(_setup.PlanetType.Id)}）",
-                    $"收服鎮守 BOSS：{bossName}\n建立家園後該 BOSS 將自動進駐鎮守，星內野生宙獸都不會主動攻擊！\n目前家園名額：{save.Homesteads.Count}/{unlocked}",
+                    _copy.Ui("ui.homestead.claim_card_body")
+                        .Replace("{boss}", bossName)
+                        .Replace("{used}", save.Homesteads.Count.ToString())
+                        .Replace("{unlocked}", unlocked.ToString()),
                     (_copy.Ui("ui.homestead.claim_confirm"), () =>
                     {
                         _outcome.PendingHomesteadClaim = new RunOutcome.HomesteadClaimRequest(
@@ -923,9 +1033,13 @@ namespace Cosmimera.Bootstrap.Demo
                     int libId = existing.HomesteadId;
                     string libName = existing.DisplayName;
                     _serviceOverlay.AddActionCard(
-                        $"解放「{libName}」並收編「{planetName}」",
-                        $"解放後「{libName}」的建築將清空、宙獸退回盒子；新家園由 {bossName} 自動進駐鎮守。",
-                        ("解放並建立新家園", () =>
+                        _copy.Ui("ui.homestead.claim_liberate_title")
+                            .Replace("{liberate}", libName)
+                            .Replace("{planet}", planetName),
+                        _copy.Ui("ui.homestead.claim_liberate_body")
+                            .Replace("{liberate}", libName)
+                            .Replace("{boss}", bossName),
+                        (_copy.Ui("ui.homestead.claim_liberate_btn"), () =>
                         {
                             _outcome.PendingHomesteadClaim = new RunOutcome.HomesteadClaimRequest(
                                 _setup.Seed,
@@ -991,6 +1105,9 @@ namespace Cosmimera.Bootstrap.Demo
             _homesteadPreviewValidMat = null;
             _homesteadPreviewInvalidMat = null;
             _homesteadBuildMode = false;
+            _buildInput?.Disable();
+            _buildInput?.Dispose();
+            _buildInput = null;
         }
     }
 }

@@ -171,6 +171,7 @@ namespace Cosmimera.Bootstrap.Demo
             _count = 0;
             _renderedButtons.Clear();
             _currentSection = null;
+            _cardContainer = null;
             _rowContainer = null;
 
             // Preserve any active TextField so typing does not lose focus or cursor position.
@@ -218,6 +219,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _doc = UitkRuntimeHost.CreateDocument("AdventureHandbookUI", "UI/AdventureHandbook", 200);
             _root = _doc.rootVisualElement;
+            UiProceduralArt.ApplyWashiSurface(_root.Q<VisualElement>("shell"));
             _tabButtons = new[]
             {
                 _root.Q<Button>("tabPartners"),
@@ -274,12 +276,18 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private VisualElement _rowContainer;
+        private VisualElement _cardContainer;
 
         private VisualElement CurrentContainer()
         {
             if (_rowContainer != null)
             {
                 return _rowContainer;
+            }
+
+            if (_cardContainer != null)
+            {
+                return _cardContainer;
             }
 
             if (_currentSection != null)
@@ -291,6 +299,62 @@ namespace Cosmimera.Bootstrap.Demo
             _currentSection.AddToClassList("handbook-section");
             _contentScroll.Add(_currentSection);
             return _currentSection;
+        }
+
+        internal void BeginCard(bool accent = false)
+        {
+            _rowContainer = null;
+            if (_currentSection == null)
+            {
+                _currentSection = new VisualElement();
+                _currentSection.AddToClassList("handbook-section");
+                _contentScroll.Add(_currentSection);
+            }
+
+            var card = new VisualElement();
+            card.AddToClassList("handbook-item-card");
+            if (accent)
+            {
+                card.AddToClassList("handbook-item-card-accent");
+            }
+            _currentSection.Add(card);
+            _cardContainer = card;
+        }
+
+        internal void EndCard()
+        {
+            _rowContainer = null;
+            _cardContainer = null;
+        }
+
+        internal void Badge(string text, string styleClass = "badge-info")
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            var lbl = new Label(text);
+            lbl.AddToClassList("badge");
+            lbl.AddToClassList(string.IsNullOrEmpty(styleClass) ? "badge-info" : styleClass);
+            CurrentContainer().Add(lbl);
+        }
+
+        internal void ProgressBar(float fraction, string label = null)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("handbook-progress-row");
+            if (!string.IsNullOrEmpty(label))
+            {
+                var lbl = new Label(label);
+                lbl.AddToClassList("handbook-progress-label");
+                row.Add(lbl);
+            }
+            var track = new VisualElement();
+            track.AddToClassList("handbook-progress-track");
+            var fill = new VisualElement();
+            fill.AddToClassList("handbook-progress-fill");
+            fill.style.width = Length.Percent(Mathf.Clamp01(fraction) * 100f);
+            UiProceduralArt.ApplyBarSheen(fill);
+            track.Add(fill);
+            row.Add(track);
+            CurrentContainer().Add(row);
         }
 
         internal void BeginRow()
@@ -344,6 +408,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal void Heading(string value)
         {
+            _rowContainer = null;
+            _cardContainer = null;
             _currentSection = new VisualElement();
             _currentSection.AddToClassList("handbook-section");
             _contentScroll.Add(_currentSection);
@@ -413,12 +479,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         public void Dispose()
         {
-            if (_doc != null)
-            {
-                UnityEngine.Object.Destroy(_doc.gameObject);
-                _doc = null;
-                _root = null;
-            }
+            UitkRuntimeHost.DestroyDocument(_doc);
+            _doc = null;
+            _root = null;
             _textFields.Clear();
             _renderedButtons.Clear();
             _pendingTextEdits.Clear();

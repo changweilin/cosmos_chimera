@@ -4968,5 +4968,910 @@
     "zh-TW": "此家園沙盒放置數量已達上限。",
     "en": "Homestead placement capacity reached.",
     "ja": "このホームステッドの設置上限に達しています。"
+  },
+  "ui.quests.auto_mode": {
+    "zh-TW": "自動主線追蹤",
+    "en": "Auto Main-Story Tracking",
+    "ja": "メイン自動追跡"
+  },
+  "ui.quests.manual_mode": {
+    "zh-TW": "手動指定導航",
+    "en": "Pinned Quest Navigation",
+    "ja": "手動ナビ固定"
+  },
+  "ui.quests.current_objective": {
+    "zh-TW": "當前目標：{objective}",
+    "en": "Objective: {objective}",
+    "ja": "目標：{objective}"
+  },
+  "ui.quests.nav_location": {
+    "zh-TW": "導航地點：{target}",
+    "en": "Destination: {target}",
+    "ja": "目的地：{target}"
+  },
+  "ui.quests.view_active_hints": {
+    "zh-TW": "查看目前導航提示",
+    "en": "View Active Hints",
+    "ja": "現在のヒントを見る"
+  },
+  "ui.quests.view_hints": {
+    "zh-TW": "查看提示",
+    "en": "Hints",
+    "ja": "ヒント"
+  },
+  "ui.quests.hide_hints": {
+    "zh-TW": "收合提示",
+    "en": "Hide Hints",
+    "ja": "ヒントを閉じる"
+  },
+  "ui.quests.status_done": {
+    "zh-TW": "[已完成]",
+    "en": "[Done]",
+    "ja": "[完了]"
+  },
+  "ui.quests.status_active": {
+    "zh-TW": "[進行中]",
+    "en": "[Active]",
+    "ja": "[進行中]"
+  },
+  "ui.quests.status_locked": {
+    "zh-TW": "[未解鎖]",
+    "en": "[Locked]",
+    "ja": "[未解放]"
+  },
+  "ui.quests.status_available": {
+    "zh-TW": "[可接取]",
+    "en": "[Available]",
+    "ja": "[受注可]"
+  },
+  "ui.quests.main_list_heading": {
+    "zh-TW": "主線任務清單",
+    "en": "Main Story Quests",
+    "ja": "メイン任務一覧"
+  },
+  "ui.quests.side_filter_heading": {
+    "zh-TW": "支線任務篩選",
+    "en": "Filter Side Quests",
+    "ja": "サブ任務フィルター"
+  },
+  "ui.quests.search_prompt": {
+    "zh-TW": "搜尋支線名稱／角色／屬性／技能 ID：",
+    "en": "Search title / NPC / element / skill ID:",
+    "ja": "任務名・キャラ・属性・スキルIDで検索："
+  },
+  "ui.quests.filter_all_status": {
+    "zh-TW": "全部狀態",
+    "en": "All Status",
+    "ja": "すべて"
+  },
+  "ui.quests.filter_all_categories": {
+    "zh-TW": "全部分類",
+    "en": "All Categories",
+    "ja": "全分類"
+  },
+  "ui.quests.page_info": {
+    "zh-TW": "第 {page}/{total} 頁 · 符合 {count} / {all} 項",
+    "en": "Page {page}/{total} · {count} / {all} shown",
+    "ja": "{page}/{total} ページ · {count} / {all} 件"
+  },
+  "ui.quests.kind_move": {
+    "zh-TW": "主動",
+    "en": "Active",
+    "ja": "主動技"
+  },
+  "ui.quests.kind_trait": {
+    "zh-TW": "被動",
+    "en": "Passive",
+    "ja": "特性"
+  },
+  "ui.quests.giver_line": {
+    "zh-TW": "委託人：{giver} ｜ 地點：{settlement} 號聚落周邊 ｜ 能力：{utility}",
+    "en": "Client: {giver} | Settlement #{settlement} | Utility: {utility}",
+    "ja": "依頼人：{giver} ｜ 第{settlement}集落周辺 ｜ 能力：{utility}"
+  },
+  "ui.quests.tracking_pin_btn": {
+    "zh-TW": "★ 導航中（鎖定此項）",
+    "en": "★ Active (Pin This)",
+    "ja": "★ ナビ中（固定する）"
+  },
+  "ui.quests.nav_updated": {
+    "zh-TW": "已更新導航目標！",
+    "en": "Navigation target updated!",
+    "ja": "ナビゲーション目標を更新しました！"
+  },
+  "ui.quests.nav_restored": {
+    "zh-TW": "已恢復自動主線導航",
+    "en": "Restored automatic main-story tracking.",
+    "ja": "メイン自動追跡に戻しました。"
+  },
+  "ui.quests.cross_planet_tag": {
+    "zh-TW": "跨天體目標",
+    "en": "Off-World Target",
+    "ja": "他天体の目標"
+  },
+  "ui.box.sort_prefix": {
+    "zh-TW": "排序：",
+    "en": "Sort: ",
+    "ja": "並び替え："
+  },
+  "ui.box.stage_prefix": {
+    "zh-TW": "階段：",
+    "en": "Stage: ",
+    "ja": "段階："
+  },
+  "ui.box.vessel_prefix": {
+    "zh-TW": "器皿：",
+    "en": "Vessel: ",
+    "ja": "器："
+  },
+  "ui.box.elem_prefix": {
+    "zh-TW": "屬性：",
+    "en": "Element: ",
+    "ja": "属性："
+  },
+  "ui.box.all_option": {
+    "zh-TW": "全部",
+    "en": "All",
+    "ja": "すべて"
+  },
+  "ui.box.batch_count": {
+    "zh-TW": "已勾選 {count} 隻：",
+    "en": "{count} selected:",
+    "ja": "{count} 体選択中："
+  },
+  "ui.box.fill_party": {
+    "zh-TW": "以勾選補滿主力",
+    "en": "Fill Party from Selected",
+    "ja": "選択で主力編成"
+  },
+  "ui.box.select_page": {
+    "zh-TW": "全選此頁",
+    "en": "Select All",
+    "ja": "全選択"
+  },
+  "ui.box.clear_selection": {
+    "zh-TW": "取消勾選",
+    "en": "Clear",
+    "ja": "解除"
+  },
+  "ui.box.col_name": {
+    "zh-TW": "名稱 / #ID",
+    "en": "Name / #ID",
+    "ja": "名前 / #ID"
+  },
+  "ui.box.col_folder": {
+    "zh-TW": "目錄",
+    "en": "Folder",
+    "ja": "フォルダ"
+  },
+  "ui.box.col_role": {
+    "zh-TW": "身分",
+    "en": "Role",
+    "ja": "役割"
+  },
+  "ui.box.col_lv": {
+    "zh-TW": "Lv",
+    "en": "Lv",
+    "ja": "Lv"
+  },
+  "ui.box.col_elem": {
+    "zh-TW": "屬性",
+    "en": "Elem",
+    "ja": "属性"
+  },
+  "ui.box.col_vessel": {
+    "zh-TW": "器皿",
+    "en": "Vessel",
+    "ja": "器"
+  },
+  "ui.box.col_stats": {
+    "zh-TW": "總和",
+    "en": "Total",
+    "ja": "合計"
+  },
+  "ui.box.role_main": {
+    "zh-TW": "主力#{slot}",
+    "en": "Main #{slot}",
+    "ja": "主力#{slot}"
+  },
+  "ui.box.role_sub": {
+    "zh-TW": "副手→#{id}",
+    "en": "Sub→#{id}",
+    "ja": "副手→#{id}"
+  },
+  "ui.box.role_idle": {
+    "zh-TW": "待機",
+    "en": "Box",
+    "ja": "待機"
+  },
+  "ui.box.carried_count": {
+    "zh-TW": "{team} ({party}/{maxParty} · 攜帶 {carried}/{cap})",
+    "en": "{team} ({party}/{maxParty} · Carried {carried}/{cap})",
+    "ja": "{team} ({party}/{maxParty} · 携帯 {carried}/{cap})"
+  },
+  "ui.box.select_btn": {
+    "zh-TW": "選取",
+    "en": "Focus",
+    "ja": "選択"
+  },
+  "ui.box.main_subs_heading": {
+    "zh-TW": "主力「{name}」副手 ({count}/{max})",
+    "en": "Sub-Partners for {name} ({count}/{max})",
+    "ja": "主力「{name}」の副手 ({count}/{max})"
+  },
+  "ui.box.cannot_sub": {
+    "zh-TW": "無法設為副手：",
+    "en": "Cannot assign sub: ",
+    "ja": "副手に設定不可："
+  },
+  "ui.box.swap_main": {
+    "zh-TW": "替換主力 #{slot}",
+    "en": "Swap Main #{slot}",
+    "ja": "主力#{slot}と交代"
+  },
+  "ui.box.assign_sub": {
+    "zh-TW": "設為 #{slot} 副手",
+    "en": "Assign Sub to #{slot}",
+    "ja": "#{slot}の副手に設定"
+  },
+  "ui.box.move_to_folder": {
+    "zh-TW": "移動至資料夾：",
+    "en": "Move to Folder:",
+    "ja": "フォルダへ移動："
+  },
+  "ui.box.unequip_all": {
+    "zh-TW": "全部卸下",
+    "en": "Unequip All",
+    "ja": "すべて外す"
+  },
+  "ui.box.folder_default": {
+    "zh-TW": "資料夾 {id}",
+    "en": "Folder {id}",
+    "ja": "フォルダ {id}"
+  },
+  "ui.box.folder_create_fail": {
+    "zh-TW": "無法建立資料夾（名稱重複／無效、已達上限 64 個或深度超過 5 層）",
+    "en": "Cannot create folder (duplicate/invalid name, max 64 folders, or depth > 5).",
+    "ja": "フォルダを作成できません（重複・無効名、上限64個、または階層5超過）。"
+  },
+  "ui.box.folder_created": {
+    "zh-TW": "已建立資料夾「{name}」",
+    "en": "Created folder '{name}'.",
+    "ja": "フォルダ「{name}」を作成しました。"
+  },
+  "ui.box.folder_rename_fail": {
+    "zh-TW": "重命名失敗（請輸入有效且不與同層重複的名稱）",
+    "en": "Rename failed (enter a valid unique sibling name).",
+    "ja": "名前変更に失敗しました（有効かつ重複しない名前を入力してください）。"
+  },
+  "ui.box.folder_renamed": {
+    "zh-TW": "已重新命名資料夾",
+    "en": "Folder renamed.",
+    "ja": "フォルダ名を変更しました。"
+  },
+  "ui.box.folder_deleted": {
+    "zh-TW": "已刪除資料夾（宙獸已安全移回上層目錄）",
+    "en": "Deleted folder (creatures safely moved to parent).",
+    "ja": "フォルダを削除しました（宙獣は親フォルダへ移動）。"
+  },
+  "ui.box.folder_moved_single": {
+    "zh-TW": "已移至 {path}",
+    "en": "Moved to {path}",
+    "ja": "{path} へ移動しました"
+  },
+  "ui.box.folder_moved_batch": {
+    "zh-TW": "已將 {count} 隻宙獸移至目前目錄",
+    "en": "Moved {count} creature(s) to current folder.",
+    "ja": "{count} 体の宙獣を現在のフォルダへ移動しました。"
+  },
+  "ui.box.party_filled": {
+    "zh-TW": "已從勾選項目編成 {count} 隻主力隊伍",
+    "en": "Updated party ({count} mains) from selection.",
+    "ja": "選択から主力 {count} 体を編成しました。"
+  },
+  "ui.box.stats_summary": {
+    "zh-TW": "HP {hp} · 速 {spd} · 陰攻/守 {yinAtk}/{yinDef} · 陽攻/守 {yangAtk}/{yangDef}（總 {total}）",
+    "en": "HP {hp} · SPD {spd} · Yin {yinAtk}/{yinDef} · Yang {yangAtk}/{yangDef} (Total {total})",
+    "ja": "HP {hp} · 速 {spd} · 陰 {yinAtk}/{yinDef} · 陽 {yangAtk}/{yangDef}（合計 {total}）"
+  },
+  "ui.box.vessel_short_talisman": {
+    "zh-TW": "符籙",
+    "en": "Card",
+    "ja": "符札"
+  },
+  "ui.box.vessel_short_bead": {
+    "zh-TW": "琉璃",
+    "en": "Bead",
+    "ja": "玉"
+  },
+  "ui.box.vessel_short_cube": {
+    "zh-TW": "魔方",
+    "en": "Cube",
+    "ja": "立方"
+  },
+  "ui.portal.tab_rifts": {
+    "zh-TW": "隨機星球（星隙）",
+    "en": "Random Planets (Rifts)",
+    "ja": "ランダム惑星（星隙）"
+  },
+  "ui.portal.tab_homestead": {
+    "zh-TW": "星球家園 (NG+)",
+    "en": "Planet Homesteads (NG+)",
+    "ja": "ホームステッド (NG+)"
+  },
+  "ui.portal.rift_card_body": {
+    "zh-TW": "規模：{size} · BOSS 階段：{boss}\n屬性分佈：{elements}\n所需元素素材：{material} ×{qty}（持有：{held}）\nSeed：{seed}",
+    "en": "Size: {size} · BOSS Stage: {boss}\nElements: {elements}\nCost: {material} ×{qty} (Held: {held})\nSeed: {seed}",
+    "ja": "規模：{size} · BOSS段階：{boss}\n属性分布：{elements}\n必要素材：{material} ×{qty}（所持：{held}）\nSeed：{seed}"
+  },
+  "ui.portal.custom_seed_body": {
+    "zh-TW": "輸入自訂 Seed 並選擇星球類型（目前：{planet}）；出發仍依實際尺寸與主屬性消耗元素素材。",
+    "en": "Enter a custom Seed and choose a planet type (Current: {planet}). Launch cost scales with size and main element.",
+    "ja": "カスタムSeedと惑星タイプ（現在：{planet}）を指定して出発します。出発時は規模・主属性に応じた素材を消費します。"
+  },
+  "ui.portal.custom_seed_cycle": {
+    "zh-TW": "切換類型：{planet}",
+    "en": "Type: {planet}",
+    "ja": "タイプ切替：{planet}"
+  },
+  "ui.portal.custom_seed_launch": {
+    "zh-TW": "以此 Seed 啟動星隙",
+    "en": "Open Rift with Seed",
+    "ja": "このSeedで星隙を開く"
+  },
+  "ui.portal.custom_seed_invalid": {
+    "zh-TW": "請輸入大於 0 的有效整數 Seed。",
+    "en": "Enter a valid positive integer Seed (> 0).",
+    "ja": "0より大きい有効な整数Seedを入力してください。"
+  },
+  "ui.portal.custom_seed_type_invalid": {
+    "zh-TW": "此 Seed 或星球類型無效。",
+    "en": "Invalid Seed or planet type.",
+    "ja": "無効なSeedまたは惑星タイプです。"
+  },
+  "ui.portal.resolve_type_failed": {
+    "zh-TW": "無法解析目標星球類型",
+    "en": "Failed to resolve target planet type.",
+    "ja": "対象の惑星タイプを解決できません。"
+  },
+  "ui.homestead.card_body": {
+    "zh-TW": "類型：{planet} · 規模：{size} · 主屬性：{element}\n鎮守 BOSS：{guardian}（{peace}）\n駐守宙獸：{stationed}/{maxStationed}（孵蛋 {hatchers} · 生產 {producers} · 建造 {builders}）\n沙盒物件：{placed}/{maxPlaced} · 待領物資：元素 {mats} 種 / 素材 {crafts} 種",
+    "en": "Type: {planet} · Size: {size} · Element: {element}\nGuardian BOSS: {guardian} ({peace})\nStationed: {stationed}/{maxStationed} (Hatch {hatchers} · Prod {producers} · Build {builders})\nPlaced Items: {placed}/{maxPlaced} · Pending: {mats} elem / {crafts} craft",
+    "ja": "タイプ：{planet} · 規模：{size} · 主属性：{element}\n守護BOSS：{guardian}（{peace}）\n駐留：{stationed}/{maxStationed}（孵化 {hatchers} · 生産 {producers} · 建築 {builders}）\n配置物：{placed}/{maxPlaced} · 未受取：元素 {mats}種 / 素材 {crafts}種"
+  },
+  "ui.homestead.here_suffix": {
+    "zh-TW": "（目前所在）",
+    "en": " (Current)",
+    "ja": "（現在地）"
+  },
+  "ui.homestead.already_here": {
+    "zh-TW": "目前已在星內",
+    "en": "Currently Here",
+    "ja": "現在滞在中の惑星"
+  },
+  "ui.homestead.liberate_confirm_title": {
+    "zh-TW": "確認解放「{name}」？",
+    "en": "Liberate '{name}'?",
+    "ja": "「{name}」を解放しますか？"
+  },
+  "ui.homestead.liberate_confirm_body": {
+    "zh-TW": "解放後家園建築與地形進駐將清除，鎮守 BOSS 與所有駐守宙獸會安全保留在宙獸盒子中。",
+    "en": "Liberating clears placed buildings on this planet, while the Guardian BOSS and all stationed creatures stay safe in your Creature Box.",
+    "ja": "解放すると建築物と駐留は解除されますが、守護BOSSとすべての宙獣は宙獣ボックスに安全に保管されます。"
+  },
+  "ui.homestead.liberate_confirm_btn": {
+    "zh-TW": "確認解放家園",
+    "en": "Confirm Liberate",
+    "ja": "解放を確定"
+  },
+  "ui.homestead.cancel_btn": {
+    "zh-TW": "取消",
+    "en": "Cancel",
+    "ja": "キャンセル"
+  },
+  "ui.homestead.manage_title": {
+    "zh-TW": "家園管理 · {name}",
+    "en": "Manage Homestead · {name}",
+    "ja": "ホームステッド管理 · {name}"
+  },
+  "ui.homestead.back_to_list": {
+    "zh-TW": "返回家園清單",
+    "en": "Back to List",
+    "ja": "一覧へ戻る"
+  },
+  "ui.homestead.guardian_title": {
+    "zh-TW": "鎮守 BOSS：{boss}",
+    "en": "Guardian BOSS: {boss}",
+    "ja": "守護BOSS：{boss}"
+  },
+  "ui.homestead.guardian_peace_desc": {
+    "zh-TW": "鎮守 BOSS 目前駐守於此家園，星內所有野生宙獸均不會主動攻擊。",
+    "en": "The Guardian BOSS is stationed here. Wild creatures on this planet will not proactively aggro.",
+    "ja": "守護BOSSが駐留中のため、惑星内の野生宙獣は先制攻撃しません。"
+  },
+  "ui.homestead.guardian_aggro_desc": {
+    "zh-TW": "鎮守 BOSS 目前不在家園（位於隊伍／盒子／其他位置），星內野生宙獸會恢復主動攻擊！",
+    "en": "The Guardian BOSS is absent (in party/box/elsewhere). Wild creatures will aggro normally!",
+    "ja": "守護BOSSが不在のため、野生宙獣は通常通り先制攻撃します！"
+  },
+  "ui.homestead.guardian_recall": {
+    "zh-TW": "調回宙獸盒子（解除和平）",
+    "en": "Recall to Box (Disable Peace)",
+    "ja": "ボックスへ戻す（平和解除）"
+  },
+  "ui.homestead.guardian_station": {
+    "zh-TW": "派駐鎮守（啟用和平）",
+    "en": "Station Guardian (Enable Peace)",
+    "ja": "守護配置（平和有効）"
+  },
+  "ui.homestead.open_box_btn": {
+    "zh-TW": "開啟宙獸盒子（配裝／組隊）",
+    "en": "Open Creature Box (Loadout)",
+    "ja": "宙獣ボックスを開く"
+  },
+  "ui.homestead.warehouse_title": {
+    "zh-TW": "家園生產倉庫",
+    "en": "Homestead Production Warehouse",
+    "ja": "ホームステッド生産倉庫"
+  },
+  "ui.homestead.warehouse_empty": {
+    "zh-TW": "目前無待領取的生產物資（指派「生產」宙獸並經過結算或休息後產出）。",
+    "en": "No pending production. Assign creatures to Production and complete runs to gather yields.",
+    "ja": "未受取の生産物資はありません（「生産」担当を配置すると生成されます）。"
+  },
+  "ui.homestead.warehouse_claim": {
+    "zh-TW": "一鍵領取物資",
+    "en": "Claim All Yields",
+    "ja": "一括受取"
+  },
+  "ui.homestead.warehouse_overflow": {
+    "zh-TW": "領取失敗：{material} 庫存已滿",
+    "en": "Claim failed: {material} storage is full.",
+    "ja": "受取失敗：{material} の所持上限に達しています。"
+  },
+  "ui.homestead.auto_assign_btn": {
+    "zh-TW": "一鍵隨機指派盒子宙獸工作",
+    "en": "Auto-Assign Idle Box Workers",
+    "ja": "待機宙獣をおまかせ配置"
+  },
+  "ui.homestead.auto_assign_empty": {
+    "zh-TW": "盒子內沒有可進駐的空閒宙獸（主力／副手不會被自動調離）。",
+    "en": "No idle creatures in Box to station (party & sub-partners are never reassigned).",
+    "ja": "配置できる待機宙獣がいません（主力・副手は自動移動されません）。"
+  },
+  "ui.homestead.worker_guardian_tag": {
+    "zh-TW": " [鎮守BOSS]",
+    "en": " [Guardian BOSS]",
+    "ja": " [守護BOSS]"
+  },
+  "ui.homestead.worker_job_line": {
+    "zh-TW": "目前任務：{job}",
+    "en": "Current Job: {job}",
+    "ja": "現在の任務：{job}"
+  },
+  "ui.homestead.worker_cycle_job": {
+    "zh-TW": "切換任務 → {job}",
+    "en": "Switch Job → {job}",
+    "ja": "任務切替 → {job}"
+  },
+  "ui.homestead.worker_recall": {
+    "zh-TW": "調回盒子",
+    "en": "Recall to Box",
+    "ja": "ボックスへ戻す"
+  },
+  "ui.homestead.candidate_title": {
+    "zh-TW": "進駐候選：{name} LV{lv}",
+    "en": "Candidate: {name} LV{lv}",
+    "ja": "配置候補：{name} LV{lv}"
+  },
+  "ui.homestead.candidate_body": {
+    "zh-TW": "目前位於宙獸盒子待機，可指派至本家園協助孵蛋、生產或建造。",
+    "en": "Currently idle in Creature Box. Assign to help Hatch, Produce, or Build here.",
+    "ja": "宙獣ボックスで待機中。孵化・生産・建築のいずれかに配置できます。"
+  },
+  "ui.homestead.claim_card_body": {
+    "zh-TW": "收服鎮守 BOSS：{boss}\n建立家園後該 BOSS 將自動進駐鎮守，星內野生宙獸都不會主動攻擊！\n目前家園名額：{used}/{unlocked}",
+    "en": "Guardian BOSS: {boss}\nClaiming stations this BOSS as Guardian so wild creatures here never proactively aggro.\nHomestead Slots: {used}/{unlocked}",
+    "ja": "守護BOSS：{boss}\n設立すると自動配置され、この惑星の野生宙獣が先制攻撃しなくなります！\n保有枠：{used}/{unlocked}"
+  },
+  "ui.homestead.claim_liberate_title": {
+    "zh-TW": "解放「{liberate}」並收編「{planet}」",
+    "en": "Liberate '{liberate}' & Claim '{planet}'",
+    "ja": "「{liberate}」を解放して「{planet}」を設立"
+  },
+  "ui.homestead.claim_liberate_body": {
+    "zh-TW": "解放後「{liberate}」的建築將清空、宙獸退回盒子；新家園由 {boss} 自動進駐鎮守。",
+    "en": "Buildings on '{liberate}' are cleared and creatures return to Box; {boss} will guard the new Homestead.",
+    "ja": "「{liberate}」の建築物は撤去され宙獣はボックスへ戻ります。新拠点は {boss} が守護します。"
+  },
+  "ui.homestead.claim_liberate_btn": {
+    "zh-TW": "解放並建立新家園",
+    "en": "Liberate & Claim New Homestead",
+    "ja": "解放して新設する"
+  },
+  "ui.homestead.tab_buildings": {
+    "zh-TW": "建築藍圖",
+    "en": "Building Blueprints",
+    "ja": "建築設計図"
+  },
+  "ui.homestead.tab_objects": {
+    "zh-TW": "生活器物",
+    "en": "Everyday Objects",
+    "ja": "生活道具・装飾"
+  },
+  "ui.homestead.palette_subtitle": {
+    "zh-TW": "目前選取：{item} · 風格：{region} / {era} · 朝向 {yaw}°",
+    "en": "Selected: {item} · Style: {region} / {era} · Yaw {yaw}°",
+    "ja": "選択中：{item} · 様式：{region} / {era} · 向き {yaw}°"
+  },
+  "ui.homestead.palette_settings_title": {
+    "zh-TW": "座標與風格設定",
+    "en": "Placement & Architectural Style",
+    "ja": "座標・様式設定"
+  },
+  "ui.homestead.palette_settings_body": {
+    "zh-TW": "於目前角色前方 5 m 地表座標放置（支援鍵盤與手把操作）。",
+    "en": "Places 5 m ahead on the planet surface (supports keyboard and gamepad).",
+    "ja": "キャラクター前方 5 m の地表に配置します（キーボード／ゲームパッド対応）。"
+  },
+  "ui.homestead.palette_region_btn": {
+    "zh-TW": "地區風格：{region}",
+    "en": "Region Style: {region}",
+    "ja": "地域様式：{region}"
+  },
+  "ui.homestead.palette_era_btn": {
+    "zh-TW": "時代工藝：{era}",
+    "en": "Craft Era: {era}",
+    "ja": "時代様式：{era}"
+  },
+  "ui.homestead.palette_rotate_btn": {
+    "zh-TW": "旋轉 +45° ({yaw}°)",
+    "en": "Rotate +45° ({yaw}°)",
+    "ja": "回転 +45° ({yaw}°)"
+  },
+  "ui.homestead.palette_place_now": {
+    "zh-TW": "立即放置於前方",
+    "en": "Place Ahead Now",
+    "ja": "前方に配置"
+  },
+  "ui.homestead.palette_progress_title": {
+    "zh-TW": "建造進度與拆除",
+    "en": "Construction & Demolition",
+    "ja": "建築進捗・撤去"
+  },
+  "ui.homestead.palette_progress_body": {
+    "zh-TW": "目前放置物件數：{count} / {max}",
+    "en": "Placed Items: {count} / {max}",
+    "ja": "配置済み：{count} / {max}"
+  },
+  "ui.homestead.palette_assist_btn": {
+    "zh-TW": "協助最近藍圖完工",
+    "en": "Complete Next Blueprint",
+    "ja": "次の設計図を完成させる"
+  },
+  "ui.homestead.palette_demolish_btn": {
+    "zh-TW": "拆除 8 m 內最近物件",
+    "en": "Demolish Nearest (8 m)",
+    "ja": "最寄りを撤去 (8 m)"
+  },
+  "ui.homestead.palette_size_meta": {
+    "zh-TW": "尺寸 {w}×{d} m · {storeys} 層",
+    "en": "Footprint {w}×{d} m · {storeys} Storey(s)",
+    "ja": "サイズ {w}×{d} m · {storeys} 階"
+  },
+  "ui.homestead.palette_selected": {
+    "zh-TW": "已選取",
+    "en": "Selected",
+    "ja": "選択中"
+  },
+  "ui.homestead.palette_select_bp": {
+    "zh-TW": "選擇此藍圖",
+    "en": "Select Blueprint",
+    "ja": "設計図を選択"
+  },
+  "ui.homestead.palette_object_desc": {
+    "zh-TW": "生活器物擺設（依所選地區與時代即時組裝）",
+    "en": "Everyday prop (assembled with selected region & era)",
+    "ja": "生活道具（選択した地域・時代様式で生成）"
+  },
+  "ui.homestead.palette_select_place": {
+    "zh-TW": "選擇並放置",
+    "en": "Select & Place",
+    "ja": "選択して配置"
+  },
+  "ui.homestead.palette_selected_place": {
+    "zh-TW": "已選取並放置",
+    "en": "Selected — Place",
+    "ja": "選択中・配置"
+  },
+  "ui.homestead.build_hud_valid": {
+    "zh-TW": "可放置",
+    "en": "Valid",
+    "ja": "配置可"
+  },
+  "ui.homestead.build_hud_invalid": {
+    "zh-TW": "位置不可放置",
+    "en": "Blocked",
+    "ja": "配置不可"
+  },
+  "ui.homestead.build_prompt_place": {
+    "zh-TW": "放置",
+    "en": "Place",
+    "ja": "配置"
+  },
+  "ui.homestead.build_prompt_demolish": {
+    "zh-TW": "拆除",
+    "en": "Demolish",
+    "ja": "撤去"
+  },
+  "ui.homestead.build_prompt_item": {
+    "zh-TW": "切換物件",
+    "en": "Item",
+    "ja": "項目切替"
+  },
+  "ui.homestead.build_prompt_rotate": {
+    "zh-TW": "旋轉",
+    "en": "Rotate",
+    "ja": "回転"
+  },
+  "ui.homestead.build_prompt_cat": {
+    "zh-TW": "切分類",
+    "en": "Category",
+    "ja": "分類切替"
+  },
+  "ui.homestead.build_prompt_palette": {
+    "zh-TW": "建造面板",
+    "en": "Palette",
+    "ja": "パレット"
+  },
+  "ui.homestead.build_prompt_exit": {
+    "zh-TW": "結束建造",
+    "en": "Exit Build",
+    "ja": "建築終了"
+  },
+  "ui.homestead.building.camp_hub": {
+    "zh-TW": "家園營地",
+    "en": "Homestead Camp Hub",
+    "ja": "キャンプ拠点"
+  },
+  "ui.homestead.building.hatchery": {
+    "zh-TW": "家園孵化場",
+    "en": "Homestead Hatchery",
+    "ja": "孵化場"
+  },
+  "ui.homestead.building.workshop": {
+    "zh-TW": "家園生產工坊",
+    "en": "Production Workshop",
+    "ja": "生産工房"
+  },
+  "ui.homestead.building.house": {
+    "zh-TW": "家園小屋",
+    "en": "Homestead Cottage",
+    "ja": "コテージ"
+  },
+  "ui.homestead.building.warehouse": {
+    "zh-TW": "家園倉庫",
+    "en": "Supply Warehouse",
+    "ja": "物資倉庫"
+  },
+  "ui.homestead.building.watchtower": {
+    "zh-TW": "家園瞭望塔",
+    "en": "Lookout Watchtower",
+    "ja": "見張り塔"
+  },
+  "ui.homestead.building.shrine": {
+    "zh-TW": "家園紀念碑",
+    "en": "Star Monument",
+    "ja": "記念碑"
+  },
+  "ui.homestead.object.workbench": {
+    "zh-TW": "木工工作台",
+    "en": "Workbench",
+    "ja": "作業台"
+  },
+  "ui.homestead.object.stall": {
+    "zh-TW": "市集貨攤",
+    "en": "Market Stall",
+    "ja": "露店"
+  },
+  "ui.homestead.object.table": {
+    "zh-TW": "木桌",
+    "en": "Table",
+    "ja": "テーブル"
+  },
+  "ui.homestead.object.chair": {
+    "zh-TW": "座椅",
+    "en": "Chair",
+    "ja": "椅子"
+  },
+  "ui.homestead.object.shelf": {
+    "zh-TW": "置物架",
+    "en": "Shelf",
+    "ja": "棚"
+  },
+  "ui.homestead.object.signboard": {
+    "zh-TW": "木製招牌",
+    "en": "Signboard",
+    "ja": "看板"
+  },
+  "ui.homestead.object.lantern": {
+    "zh-TW": "提燈",
+    "en": "Lantern",
+    "ja": "ランタン"
+  },
+  "ui.homestead.object.streetlamp": {
+    "zh-TW": "街燈",
+    "en": "Streetlamp",
+    "ja": "街灯"
+  },
+  "ui.homestead.object.torch": {
+    "zh-TW": "火把立柱",
+    "en": "Standing Torch",
+    "ja": "松明"
+  },
+  "ui.homestead.object.forge": {
+    "zh-TW": "鍛造爐",
+    "en": "Forge",
+    "ja": "鍛冶炉"
+  },
+  "ui.homestead.object.anvil": {
+    "zh-TW": "鐵砧",
+    "en": "Anvil",
+    "ja": "金床"
+  },
+  "ui.homestead.object.loom": {
+    "zh-TW": "織布機",
+    "en": "Loom",
+    "ja": "織機"
+  },
+  "ui.homestead.object.kiln": {
+    "zh-TW": "窯爐",
+    "en": "Kiln",
+    "ja": "窯"
+  },
+  "ui.homestead.object.generator": {
+    "zh-TW": "動力發電機",
+    "en": "Generator",
+    "ja": "発電機"
+  },
+  "ui.homestead.object.stove": {
+    "zh-TW": "烹飪爐灶",
+    "en": "Cooking Stove",
+    "ja": "コンロ"
+  },
+  "ui.homestead.object.pot": {
+    "zh-TW": "陶鍋",
+    "en": "Cooking Pot",
+    "ja": "鍋"
+  },
+  "ui.homestead.object.barrel": {
+    "zh-TW": "儲物木桶",
+    "en": "Barrel",
+    "ja": "樽"
+  },
+  "ui.homestead.object.crate": {
+    "zh-TW": "貨物木箱",
+    "en": "Crate",
+    "ja": "木箱"
+  },
+  "ui.homestead.object.strongbox": {
+    "zh-TW": "保險寶箱",
+    "en": "Strongbox",
+    "ja": "金庫"
+  },
+  "ui.homestead.object.altar": {
+    "zh-TW": "石質祭壇",
+    "en": "Altar",
+    "ja": "祭壇"
+  },
+  "ui.homestead.object.banner": {
+    "zh-TW": "儀典旗幟",
+    "en": "Banner",
+    "ja": "旗"
+  },
+  "ui.homestead.object.bell": {
+    "zh-TW": "銅鐘架",
+    "en": "Bell Stand",
+    "ja": "鐘"
+  },
+  "ui.homestead.object.cart": {
+    "zh-TW": "手推貨車",
+    "en": "Supply Cart",
+    "ja": "荷車"
+  },
+  "ui.homestead.object.boat": {
+    "zh-TW": "木舟",
+    "en": "Boat",
+    "ja": "小舟"
+  },
+  "ui.arch.region.Verdant": {
+    "zh-TW": "翠綠林木",
+    "en": "Verdant Timber",
+    "ja": "翠緑木造"
+  },
+  "ui.arch.region.Lava": {
+    "zh-TW": "熔岩玄武",
+    "en": "Lava Basalt",
+    "ja": "溶岩玄武"
+  },
+  "ui.arch.region.Ice": {
+    "zh-TW": "冰晶極地",
+    "en": "Ice Stave",
+    "ja": "氷晶様式"
+  },
+  "ui.arch.region.Storm": {
+    "zh-TW": "風暴石板",
+    "en": "Storm Slate",
+    "ja": "暴風石板"
+  },
+  "ui.arch.region.Crystal": {
+    "zh-TW": "晶礦砂岩",
+    "en": "Crystal Sandstone",
+    "ja": "晶鉱砂岩"
+  },
+  "ui.arch.region.Twilight": {
+    "zh-TW": "晨昏飛簷",
+    "en": "Twilight Eaves",
+    "ja": "黄昏反屋根"
+  },
+  "ui.arch.region.Ocean": {
+    "zh-TW": "海洋高腳",
+    "en": "Ocean Stilt",
+    "ja": "海洋高床"
+  },
+  "ui.arch.region.Gale": {
+    "zh-TW": "疾風夯土",
+    "en": "Gale Earthen",
+    "ja": "疾風日干し"
+  },
+  "ui.arch.region.Radiant": {
+    "zh-TW": "日耀穹頂",
+    "en": "Radiant Dome",
+    "ja": "日耀ドーム"
+  },
+  "ui.arch.region.Metropolis": {
+    "zh-TW": "鋼鐵摩天",
+    "en": "Metropolis Steel",
+    "ja": "鋼鉄摩天"
+  },
+  "ui.arch.era.Primal": {
+    "zh-TW": "遠古帳篷",
+    "en": "Primal",
+    "ja": "原始"
+  },
+  "ui.arch.era.Agrarian": {
+    "zh-TW": "農耕木構",
+    "en": "Agrarian",
+    "ja": "農耕"
+  },
+  "ui.arch.era.Mercantile": {
+    "zh-TW": "商業城鎮",
+    "en": "Mercantile",
+    "ja": "商業"
+  },
+  "ui.arch.era.Industrial": {
+    "zh-TW": "工業磚石",
+    "en": "Industrial",
+    "ja": "工業"
+  },
+  "ui.arch.era.Ancient": {
+    "zh-TW": "古代遺跡",
+    "en": "Ancient Ruins",
+    "ja": "古代遺跡"
+  },
+  "ui.arch.era.Steampunk": {
+    "zh-TW": "蒸汽龐克",
+    "en": "Steampunk",
+    "ja": "スチーム"
+  },
+  "ui.arch.era.Future": {
+    "zh-TW": "未來星際",
+    "en": "Future",
+    "ja": "未来"
+  },
+  "ui.arch.era.Wasteland": {
+    "zh-TW": "廢土拼裝",
+    "en": "Wasteland",
+    "ja": "廃土"
   }
 }

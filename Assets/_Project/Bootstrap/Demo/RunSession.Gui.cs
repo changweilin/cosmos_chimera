@@ -1,3 +1,4 @@
+using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Combat;
 using Cosmimera.WorldGen;
 using UnityEngine;
@@ -68,7 +69,13 @@ namespace Cosmimera.Bootstrap.Demo
                 fontSize = 28,
                 normal = { textColor = new Color(1f, 0.85f, 0.2f) },
             };
-            GUI.Label(new Rect(sp.x - 20, Screen.height - sp.y - 58, 40, 32), "▼", _markerStyle);
+            _markerShadowStyle ??= new GUIStyle(_markerStyle)
+            {
+                normal = { textColor = new Color(0.06f, 0.08f, 0.11f, 0.85f) },
+            };
+            var markerRect = new Rect(sp.x - 20, Screen.height - sp.y - 58, 40, 32);
+            GUI.Label(new Rect(markerRect.x + 1f, markerRect.y + 1.5f, markerRect.width, markerRect.height), "▼", _markerShadowStyle);
+            GUI.Label(markerRect, "▼", _markerStyle);
         }
 
         private void DrawWorldBars()
@@ -116,12 +123,21 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
-                var rect = new Rect(sp.x - 40, Screen.height - sp.y, 80, 8);
-                GUI.DrawTexture(rect, Texture2D.blackTexture);
-                float frac = u.Combatant.Hp / (float)u.Combatant.MaxHp;
+                var rect = new Rect(sp.x - 43, Screen.height - sp.y, 86, 10);
+                GUI.DrawTexture(rect, UiProceduralArt.WorldBarTrackTexture());
+                float frac = Mathf.Clamp01(u.Combatant.Hp / (float)u.Combatant.MaxHp);
                 Color old = GUI.color;
-                GUI.color = wild ? new Color(0.9f, 0.25f, 0.2f) : new Color(0.3f, 0.85f, 0.35f);
-                GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width * frac, rect.height), Texture2D.whiteTexture);
+                Color fillCol = wild
+                    ? new Color(0.86f, 0.26f, 0.22f)
+                    : (frac <= 0.20f ? new Color(0.84f, 0.26f, 0.22f) : (frac <= 0.50f ? new Color(0.90f, 0.68f, 0.22f) : new Color(0.36f, 0.78f, 0.52f)));
+                var fillRect = new Rect(rect.x + 2, rect.y + 2, (rect.width - 4) * frac, rect.height - 4);
+                if (fillRect.width > 0.5f)
+                {
+                    GUI.color = fillCol;
+                    GUI.DrawTexture(fillRect, Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                    GUI.DrawTexture(fillRect, UiProceduralArt.BarSheenTexture());
+                }
                 GUI.color = old;
                 string name = _copy.Name(u.Def.Id);
                 if (wild && RoleOf(_wild[u.Id]) == SpawnRole.Boss)
@@ -134,7 +150,13 @@ namespace Cosmimera.Bootstrap.Demo
                     name += " · " + _copy.Ui("ui.hud.knocked_out");
                 }
 
-                GUI.Label(new Rect(sp.x - 120, Screen.height - sp.y - 24, 240, 22), name, _worldBarLabelStyle);
+                _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
+                {
+                    normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
+                };
+                var nameRect = new Rect(sp.x - 120, Screen.height - sp.y - 24, 240, 22);
+                GUI.Label(new Rect(nameRect.x + 1f, nameRect.y + 1f, nameRect.width, nameRect.height), name, _worldBarShadowStyle);
+                GUI.Label(nameRect, name, _worldBarLabelStyle);
             }
         }
     }

@@ -182,6 +182,10 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     CloseCreatureBox();
                 }
+                else
+                {
+                    _creatureBox.ReadInput(_menuInput);
+                }
                 return true;
             }
 

@@ -114,7 +114,19 @@ namespace Cosmimera.Bootstrap.Tests
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(
                 "Assets/_Project/Settings/Input/InputSystem_Actions.inputactions");
             Assert.That(asset, Is.Not.Null);
-            foreach (string name in new[] { "DemoGlobal/StarPortal", "DemoGlobal/HomesteadBuild" })
+            foreach (string name in new[]
+                     {
+                         "DemoGlobal/StarPortal",
+                         "DemoGlobal/HomesteadBuild",
+                         "DemoBuild/Place",
+                         "DemoBuild/Demolish",
+                         "DemoBuild/NextItem",
+                         "DemoBuild/PrevItem",
+                         "DemoBuild/RotateRight",
+                         "DemoBuild/RotateLeft",
+                         "DemoBuild/ToggleCategory",
+                         "DemoBuild/OpenPalette",
+                     })
             {
                 InputAction action = asset.FindAction(name, throwIfNotFound: false);
                 Assert.That(action, Is.Not.Null, name);

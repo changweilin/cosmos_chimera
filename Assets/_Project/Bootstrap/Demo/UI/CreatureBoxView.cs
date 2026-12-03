@@ -9,6 +9,7 @@ using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Cosmimera.Bootstrap.Demo.UI
@@ -122,6 +123,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private List<CreatureBoxItem> _allItems = new List<CreatureBoxItem>();
         private List<CreatureBoxItem> _visibleItems = new List<CreatureBoxItem>();
 
+        private static readonly string[] NavigationActions = { "Up", "Down", "Left", "Right" };
+        private readonly MenuFocus _focus = new MenuFocus();
+        private readonly List<(VisualElement el, Action onSubmit, ScrollView scroll)> _focusTargets =
+            new List<(VisualElement, Action, ScrollView)>();
+        private bool _scrollToFocus;
+
         internal bool EditingText => _editingFocusCount > 0;
 
         internal CreatureBoxView(
@@ -146,6 +153,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             _doc = UitkRuntimeHost.CreateDocument("CreatureBoxUI", "UI/CreatureBox", 210, parent);
             VisualElement root = _doc.rootVisualElement;
+            UiProceduralArt.ApplyWashiSurface(root.Q<VisualElement>("shell"));
 
             _titleLabel = root.Q<Label>("titleLabel");
             _safeZoneBadge = root.Q<Label>("safeZoneBadge");
@@ -258,6 +266,88 @@ namespace Cosmimera.Bootstrap.Demo.UI
             RefreshQueryAndViews();
         }
 
+        internal void ReadInput(InputActionMap menuInput)
+        {
+            if (menuInput == null || _focusTargets.Count == 0)
+            {
+                return;
+            }
+
+            if (EditingText)
+            {
+                bool padNavigation = false;
+                for (int i = 0; i < NavigationActions.Length; i++)
+                {
+                    InputAction action = menuInput.FindAction(NavigationActions[i]);
+                    padNavigation |= action != null && action.WasPressedThisFrame() && action.activeControl?.device is Gamepad;
+                }
+                if (!padNavigation)
+                {
+                    if (menuInput.FindAction("Submit")?.WasPressedThisFrame() == true)
+                    {
+                        _folderNameField?.Blur();
+                        _searchField?.Blur();
+                        _editingFocusCount = 0;
+                    }
+                    return;
+                }
+            }
+
+            bool prev = menuInput.FindAction("Up")?.WasPressedThisFrame() == true ||
+                        menuInput.FindAction("Left")?.WasPressedThisFrame() == true;
+            bool next = menuInput.FindAction("Down")?.WasPressedThisFrame() == true ||
+                        menuInput.FindAction("Right")?.WasPressedThisFrame() == true;
+
+            if (prev)
+            {
+                _focus.Move(-1);
+                _scrollToFocus = true;
+                UpdateFocusHighlight();
+            }
+            else if (next)
+            {
+                _focus.Move(1);
+                _scrollToFocus = true;
+                UpdateFocusHighlight();
+            }
+
+            if (menuInput.FindAction("Submit")?.WasPressedThisFrame() == true)
+            {
+                int idx = _focus.Index;
+                if (idx >= 0 && idx < _focusTargets.Count)
+                {
+                    _focusTargets[idx].onSubmit?.Invoke();
+                }
+            }
+        }
+
+        private void RegisterFocusTarget(VisualElement el, Action onSubmit, ScrollView scroll = null)
+        {
+            if (el == null || onSubmit == null) return;
+            _focusTargets.Add((el, onSubmit, scroll));
+        }
+
+        private void UpdateFocusHighlight()
+        {
+            for (int i = 0; i < _focusTargets.Count; i++)
+            {
+                VisualElement el = _focusTargets[i].el;
+                if (i == _focus.Index)
+                {
+                    el.AddToClassList("btn-focused");
+                    if (_scrollToFocus && _focusTargets[i].scroll != null)
+                    {
+                        _focusTargets[i].scroll.ScrollTo(el);
+                    }
+                }
+                else
+                {
+                    el.RemoveFromClassList("btn-focused");
+                }
+            }
+            _scrollToFocus = false;
+        }
+
         private void RefreshQueryAndViews()
         {
             LobbySave save = _services.Save;
@@ -286,12 +376,28 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     : (save.Party.Count > 0 ? save.Party[0] : 0);
             }
 
+            _focusTargets.Clear();
+            RegisterFocusTarget(_viewIconsBtn, () => { _viewMode = ViewMode.Icons; RefreshAll(); });
+            RegisterFocusTarget(_viewListBtn, () => { _viewMode = ViewMode.List; RefreshAll(); });
+            RegisterFocusTarget(_closeBtn, () => _onClose?.Invoke());
+            RegisterFocusTarget(_randFullBtn, () => ApplyAutoLoadout(PlayerAutoLoadoutOptions.Full, false));
+            RegisterFocusTarget(_randAffixBtn, () => ApplyAutoLoadout(PlayerAutoLoadoutOptions.FullPreferAffixed, false));
+            RegisterFocusTarget(_randPartyBtn, () => ApplyAutoLoadout(PlayerAutoLoadoutOptions.PartyAndPartnersOnly, false));
+            if (_visibleItems.Count > 0)
+            {
+                RegisterFocusTarget(_randScopedBtn, () => ApplyAutoLoadout(PlayerAutoLoadoutOptions.PartyAndPartnersOnly, true));
+            }
+            RegisterFocusTarget(_randGearBtn, () => ApplyAutoLoadout(PlayerAutoLoadoutOptions.EquipmentOnly, false));
+
             UpdateHeaderAndToolbar(save);
             RebuildFilterBar();
             RebuildSidebar(save);
             RebuildBatchBar(save);
             RebuildContentPane(save);
             RebuildInspector(save);
+
+            _focus.SetCount(_focusTargets.Count);
+            UpdateFocusHighlight();
         }
 
         private void UpdateHeaderAndToolbar(LobbySave save)
@@ -319,7 +425,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _breadcrumbs.Clear();
             if (_smartFolder != BoxSmartFolder.None)
             {
-                var lbl = new Label("★ " + SmartFolderTitle(_smartFolder));
+                var lbl = new Label(SmartFolderTitle(_smartFolder));
                 lbl.AddToClassList("box-crumb-btn");
                 _breadcrumbs.Add(lbl);
             }
@@ -348,28 +454,32 @@ namespace Cosmimera.Bootstrap.Demo.UI
         {
             _filterBar.Clear();
 
-            var sortBtn = new Button(() =>
+            Action cycleSort = () =>
             {
                 int idx = Array.IndexOf(SortKeys, _sortKey);
                 _sortKey = SortKeys[(idx + 1) % SortKeys.Length];
                 RefreshQueryAndViews();
-            })
-            { text = "排序：" + _copy.Ui("ui.box.sort." + _sortKey) };
+            };
+            var sortBtn = new Button(cycleSort)
+            { text = _copy.Ui("ui.box.sort_prefix") + _copy.Ui("ui.box.sort." + _sortKey) };
             sortBtn.AddToClassList("btn");
             sortBtn.AddToClassList("box-tool-btn");
             _filterBar.Add(sortBtn);
+            RegisterFocusTarget(sortBtn, cycleSort);
 
-            var dirBtn = new Button(() =>
+            Action toggleDir = () =>
             {
                 _descending = !_descending;
                 RefreshQueryAndViews();
-            })
+            };
+            var dirBtn = new Button(toggleDir)
             { text = _copy.Ui(_descending ? "ui.box.sort.desc" : "ui.box.sort.asc") };
             dirBtn.AddToClassList("btn");
             dirBtn.AddToClassList("box-tool-btn");
             _filterBar.Add(dirBtn);
+            RegisterFocusTarget(dirBtn, toggleDir);
 
-            var scopeBtn = new Button(() =>
+            Action toggleScope = () =>
             {
                 if (_smartFolder == BoxSmartFolder.None)
                 {
@@ -380,7 +490,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     _searchEntireBox = !_searchEntireBox;
                 }
                 RefreshQueryAndViews();
-            })
+            };
+            var scopeBtn = new Button(toggleScope)
             {
                 text = _smartFolder == BoxSmartFolder.None
                     ? _copy.Ui(_includeSubfolders ? "ui.box.filter.scope_subtree" : "ui.box.filter.scope_direct")
@@ -390,41 +501,48 @@ namespace Cosmimera.Bootstrap.Demo.UI
             scopeBtn.AddToClassList("box-tool-btn");
             SetActiveClass(scopeBtn, "box-chip-active", _includeSubfolders);
             _filterBar.Add(scopeBtn);
+            RegisterFocusTarget(scopeBtn, toggleScope);
 
-            var globalSearchBtn = new Button(() =>
+            Action toggleGlobal = () =>
             {
                 _searchEntireBox = !_searchEntireBox;
                 RefreshQueryAndViews();
-            })
+            };
+            var globalSearchBtn = new Button(toggleGlobal)
             { text = _copy.Ui("ui.box.filter.scope_global") + (_searchEntireBox ? " ✓" : "") };
             globalSearchBtn.AddToClassList("btn");
             globalSearchBtn.AddToClassList("box-tool-btn");
             SetActiveClass(globalSearchBtn, "box-chip-active", _searchEntireBox);
             _filterBar.Add(globalSearchBtn);
+            RegisterFocusTarget(globalSearchBtn, toggleGlobal);
 
-            var roleBtn = new Button(() =>
+            Action cycleRole = () =>
             {
                 _roleFilter = (BoxRoleFilter)(((int)_roleFilter + 1) % 4);
                 RefreshQueryAndViews();
-            })
+            };
+            var roleBtn = new Button(cycleRole)
             { text = _copy.Ui("ui.box.filter.role_" + _roleFilter) };
             roleBtn.AddToClassList("btn");
             roleBtn.AddToClassList("box-tool-btn");
             SetActiveClass(roleBtn, "box-chip-active", _roleFilter != BoxRoleFilter.All);
             _filterBar.Add(roleBtn);
+            RegisterFocusTarget(roleBtn, cycleRole);
 
-            var affixBtn = new Button(() =>
+            Action cycleAffix = () =>
             {
                 _affixFilter = (BoxAffixFilter)(((int)_affixFilter + 1) % 3);
                 RefreshQueryAndViews();
-            })
+            };
+            var affixBtn = new Button(cycleAffix)
             { text = _copy.Ui("ui.box.filter.affix_" + _affixFilter) };
             affixBtn.AddToClassList("btn");
             affixBtn.AddToClassList("box-tool-btn");
             SetActiveClass(affixBtn, "box-chip-active", _affixFilter != BoxAffixFilter.All);
             _filterBar.Add(affixBtn);
+            RegisterFocusTarget(affixBtn, cycleAffix);
 
-            var stageBtn = new Button(() =>
+            Action cycleStage = () =>
             {
                 if (!_stageFilter.HasValue) _stageFilter = FilterStages[0];
                 else
@@ -433,14 +551,19 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     _stageFilter = idx + 1 < FilterStages.Length ? FilterStages[idx + 1] : (CreatureStage?)null;
                 }
                 RefreshQueryAndViews();
-            })
-            { text = _stageFilter.HasValue ? "階段：" + StageLabel(_stageFilter.Value) : "階段：全部" };
+            };
+            var stageBtn = new Button(cycleStage)
+            {
+                text = _copy.Ui("ui.box.stage_prefix") +
+                    (_stageFilter.HasValue ? StageLabel(_stageFilter.Value) : _copy.Ui("ui.box.all_option"))
+            };
             stageBtn.AddToClassList("btn");
             stageBtn.AddToClassList("box-tool-btn");
             SetActiveClass(stageBtn, "box-chip-active", _stageFilter.HasValue);
             _filterBar.Add(stageBtn);
+            RegisterFocusTarget(stageBtn, cycleStage);
 
-            var vesselBtn = new Button(() =>
+            Action cycleVessel = () =>
             {
                 if (!_vesselFilter.HasValue) _vesselFilter = AllVessels[0];
                 else
@@ -449,14 +572,19 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     _vesselFilter = idx + 1 < AllVessels.Length ? AllVessels[idx + 1] : (VesselKind?)null;
                 }
                 RefreshQueryAndViews();
-            })
-            { text = _vesselFilter.HasValue ? "器皿：" + VesselLabel(_vesselFilter.Value) : "器皿：全部" };
+            };
+            var vesselBtn = new Button(cycleVessel)
+            {
+                text = _copy.Ui("ui.box.vessel_prefix") +
+                    (_vesselFilter.HasValue ? VesselLabel(_vesselFilter.Value) : _copy.Ui("ui.box.all_option"))
+            };
             vesselBtn.AddToClassList("btn");
             vesselBtn.AddToClassList("box-tool-btn");
             SetActiveClass(vesselBtn, "box-chip-active", _vesselFilter.HasValue);
             _filterBar.Add(vesselBtn);
+            RegisterFocusTarget(vesselBtn, cycleVessel);
 
-            var elemBtn = new Button(() =>
+            Action cycleElement = () =>
             {
                 if (!_elementFilter.HasValue) _elementFilter = AllElements[0];
                 else
@@ -465,14 +593,19 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     _elementFilter = idx + 1 < AllElements.Length ? AllElements[idx + 1] : (Element?)null;
                 }
                 RefreshQueryAndViews();
-            })
-            { text = _elementFilter.HasValue ? "屬性：" + _copy.Element(_elementFilter.Value.ToString()) : "屬性：全部" };
+            };
+            var elemBtn = new Button(cycleElement)
+            {
+                text = _copy.Ui("ui.box.elem_prefix") +
+                    (_elementFilter.HasValue ? _copy.Element(_elementFilter.Value.ToString()) : _copy.Ui("ui.box.all_option"))
+            };
             elemBtn.AddToClassList("btn");
             elemBtn.AddToClassList("box-tool-btn");
             SetActiveClass(elemBtn, "box-chip-active", _elementFilter.HasValue);
             _filterBar.Add(elemBtn);
+            RegisterFocusTarget(elemBtn, cycleElement);
 
-            var resetBtn = new Button(() =>
+            Action resetFilters = () =>
             {
                 _elementFilter = null;
                 _stageFilter = null;
@@ -482,11 +615,13 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 _keyword = string.Empty;
                 _searchField.SetValueWithoutNotify(string.Empty);
                 RefreshQueryAndViews();
-            })
+            };
+            var resetBtn = new Button(resetFilters)
             { text = _copy.Ui("ui.box.filter.reset") };
             resetBtn.AddToClassList("btn");
             resetBtn.AddToClassList("box-tool-btn");
             _filterBar.Add(resetBtn);
+            RegisterFocusTarget(resetBtn, resetFilters);
         }
 
         private void RebuildSidebar(LobbySave save)
@@ -508,33 +643,43 @@ namespace Cosmimera.Bootstrap.Demo.UI
             AddSmartFolderButton(BoxSmartFolder.All, $"{_copy.Ui("ui.box.folder.all")} ({save.Owned.Count})");
             AddSmartFolderButton(BoxSmartFolder.Party, $"{_copy.Ui("ui.box.folder.party")} ({save.Party.Count}/{LobbySave.MaxParty})");
             AddSmartFolderButton(BoxSmartFolder.Partners, $"{_copy.Ui("ui.box.folder.partners")} ({save.Partners.Count})");
-            AddSmartFolderButton(BoxSmartFolder.Affixed, $"{_copy.Ui("ui.box.folder.affixed")} ({affixCount})");
+            AddSmartFolderButton(BoxSmartFolder.Affixed, $"{_copy.Ui("ui.box.folder.affixed")} ({affixCount})", UiIconKind.Star);
             AddSmartFolderButton(BoxSmartFolder.Uncategorized, $"{_copy.Ui("ui.box.folder.uncategorized")} ({rootCount})");
 
             var dirHead = new Label(_copy.Ui("ui.box.folder.my_dirs"));
             dirHead.AddToClassList("box-sidebar-heading");
             _sidebarScroll.Add(dirHead);
 
-            var rootBtn = new Button(() => SelectFolder(BoxFolder.RootId))
-            { text = $"📁 {_copy.Ui("ui.box.folder.root")} ({save.Owned.Count})" };
+            bool rootActive = _smartFolder == BoxSmartFolder.None && _currentFolderId == BoxFolder.RootId;
+            Action selectRoot = () => SelectFolder(BoxFolder.RootId);
+            var rootBtn = new Button(selectRoot)
+            { text = $"{_copy.Ui("ui.box.folder.root")} ({save.Owned.Count})" };
             rootBtn.AddToClassList("box-tree-btn");
-            SetActiveClass(rootBtn, "box-tree-btn-active", _smartFolder == BoxSmartFolder.None && _currentFolderId == BoxFolder.RootId);
+            rootBtn.Insert(0, UiProceduralArt.CreateIcon(
+                UiProceduralArt.Icon(rootActive ? UiIconKind.FolderOpen : UiIconKind.Folder), 15f));
+            SetActiveClass(rootBtn, "box-tree-btn-active", rootActive);
             _sidebarScroll.Add(rootBtn);
+            RegisterFocusTarget(rootBtn, selectRoot, _sidebarScroll);
 
             AppendFolderTreeButtons(save, BoxFolder.RootId, depth: 1);
         }
 
-        private void AddSmartFolderButton(BoxSmartFolder folder, string label)
+        private void AddSmartFolderButton(BoxSmartFolder folder, string label, UiIconKind? icon = null)
         {
-            var btn = new Button(() =>
+            Action onClick = () =>
             {
                 _smartFolder = folder;
                 RefreshQueryAndViews();
-            })
-            { text = label };
+            };
+            var btn = new Button(onClick) { text = label };
             btn.AddToClassList("box-tree-btn");
+            if (icon.HasValue)
+            {
+                btn.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(icon.Value), 14f));
+            }
             SetActiveClass(btn, "box-tree-btn-active", _smartFolder == folder);
             _sidebarScroll.Add(btn);
+            RegisterFocusTarget(btn, onClick, _sidebarScroll);
         }
 
         private void AppendFolderTreeButtons(LobbySave save, int parentId, int depth)
@@ -544,12 +689,17 @@ namespace Cosmimera.Bootstrap.Demo.UI
             {
                 BoxFolder folder = children[i];
                 int count = save.CreatureBox.CountInFolder(folder.Id, save.Owned, includeSubfolders: true);
-                string indent = new string(' ', depth * 2);
-                var btn = new Button(() => SelectFolder(folder.Id))
-                { text = $"{indent}📂 {folder.Name} ({count})" };
+                bool isActive = _smartFolder == BoxSmartFolder.None && _currentFolderId == folder.Id;
+                Action onClick = () => SelectFolder(folder.Id);
+                var btn = new Button(onClick)
+                { text = $"{folder.Name} ({count})" };
                 btn.AddToClassList("box-tree-btn");
-                SetActiveClass(btn, "box-tree-btn-active", _smartFolder == BoxSmartFolder.None && _currentFolderId == folder.Id);
+                btn.style.paddingLeft = 8 + depth * 12;
+                btn.Insert(0, UiProceduralArt.CreateIcon(
+                    UiProceduralArt.Icon(isActive ? UiIconKind.FolderOpen : UiIconKind.Folder), 15f));
+                SetActiveClass(btn, "box-tree-btn-active", isActive);
                 _sidebarScroll.Add(btn);
+                RegisterFocusTarget(btn, onClick, _sidebarScroll);
 
                 AppendFolderTreeButtons(save, folder.Id, depth + 1);
             }
@@ -565,7 +715,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
 
             _batchBar.RemoveFromClassList("hidden");
-            var countLbl = new Label($"已勾選 {_checkedIds.Count} 隻：");
+            var countLbl = new Label(_copy.Ui("ui.box.batch_count").Replace("{count}", _checkedIds.Count.ToString()));
             countLbl.AddToClassList("body-text");
             countLbl.style.marginRight = 8f;
             _batchBar.Add(countLbl);
@@ -579,36 +729,40 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 moveBtn.AddToClassList("btn-primary");
                 moveBtn.AddToClassList("box-tool-btn");
                 _batchBar.Add(moveBtn);
+                RegisterFocusTarget(moveBtn, MoveCheckedToCurrentFolder);
             }
 
-            var fillPartyBtn = new Button(FillPartyFromChecked) { text = "以勾選補滿主力" };
+            var fillPartyBtn = new Button(FillPartyFromChecked) { text = _copy.Ui("ui.box.fill_party") };
             fillPartyBtn.AddToClassList("btn");
             fillPartyBtn.AddToClassList("btn-accent");
             fillPartyBtn.AddToClassList("box-tool-btn");
             _batchBar.Add(fillPartyBtn);
+            RegisterFocusTarget(fillPartyBtn, FillPartyFromChecked);
 
-            var selectVisibleBtn = new Button(() =>
+            Action selectAllVisible = () =>
             {
                 for (int i = 0; i < _visibleItems.Count; i++)
                 {
                     _checkedIds.Add(_visibleItems[i].Creature.InstanceId);
                 }
                 RefreshQueryAndViews();
-            })
-            { text = "全選此頁" };
+            };
+            var selectVisibleBtn = new Button(selectAllVisible) { text = _copy.Ui("ui.box.select_page") };
             selectVisibleBtn.AddToClassList("btn");
             selectVisibleBtn.AddToClassList("box-tool-btn");
             _batchBar.Add(selectVisibleBtn);
+            RegisterFocusTarget(selectVisibleBtn, selectAllVisible);
 
-            var clearBtn = new Button(() =>
+            Action clearChecked = () =>
             {
                 _checkedIds.Clear();
                 RefreshQueryAndViews();
-            })
-            { text = "取消勾選" };
+            };
+            var clearBtn = new Button(clearChecked) { text = _copy.Ui("ui.box.clear_selection") };
             clearBtn.AddToClassList("btn");
             clearBtn.AddToClassList("box-tool-btn");
             _batchBar.Add(clearBtn);
+            RegisterFocusTarget(clearBtn, clearChecked);
         }
 
         private void RebuildContentPane(LobbySave save)
@@ -628,15 +782,17 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 {
                     BoxFolder f = subfolders[i];
                     int count = save.CreatureBox.CountInFolder(f.Id, save.Owned, includeSubfolders: true);
-                    var tile = new Button(() => SelectFolder(f.Id));
+                    Action onOpen = () => SelectFolder(f.Id);
+                    var tile = new Button(onOpen);
                     tile.AddToClassList("box-folder-tile");
-                    var glyph = new Label("📁");
-                    glyph.AddToClassList("box-folder-glyph");
+                    Image folderIcon = UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Folder), 28f);
+                    folderIcon.style.marginRight = 0f;
                     var nameLbl = new Label($"{f.Name}\n({count})");
                     nameLbl.AddToClassList("box-folder-tile-name");
-                    tile.Add(glyph);
+                    tile.Add(folderIcon);
                     tile.Add(nameLbl);
                     grid.Add(tile);
+                    RegisterFocusTarget(tile, onOpen, _contentScroll);
                 }
 
                 for (int i = 0; i < _visibleItems.Count; i++)
@@ -654,24 +810,27 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     {
                         BoxFolder f = subfolders[i];
                         int count = save.CreatureBox.CountInFolder(f.Id, save.Owned, includeSubfolders: true);
-                        var folderRow = new Button(() => SelectFolder(f.Id))
-                        { text = $"📁  {f.Name}   ({count} 隻)" };
+                        Action onOpen = () => SelectFolder(f.Id);
+                        var folderRow = new Button(onOpen)
+                        { text = $"{f.Name}   ({count})" };
                         folderRow.AddToClassList("box-list-row");
                         folderRow.AddToClassList("body-text");
+                        folderRow.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Folder), 16f));
                         _contentScroll.Add(folderRow);
+                        RegisterFocusTarget(folderRow, onOpen, _contentScroll);
                     }
                 }
 
                 var header = new VisualElement();
                 header.AddToClassList("box-list-header");
                 AddHeaderCell(header, "✓", "box-col-check");
-                AddHeaderCell(header, "名稱 / #ID", "box-col-name");
-                AddHeaderCell(header, "目錄", "box-col-folder");
-                AddHeaderCell(header, "身分", "box-col-role");
-                AddHeaderCell(header, "Lv", "box-col-lv");
-                AddHeaderCell(header, "屬性", "box-col-elem");
-                AddHeaderCell(header, "器皿", "box-col-vessel");
-                AddHeaderCell(header, "總和", "box-col-stats");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_name"), "box-col-name");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_folder"), "box-col-folder");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_role"), "box-col-role");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_lv"), "box-col-lv");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_elem"), "box-col-elem");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_vessel"), "box-col-vessel");
+                AddHeaderCell(header, _copy.Ui("ui.box.col_stats"), "box-col-stats");
                 _contentScroll.Add(header);
 
                 for (int i = 0; i < _visibleItems.Count; i++)
@@ -693,6 +852,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             int id = item.Creature.InstanceId;
             var tile = new VisualElement();
             tile.AddToClassList("box-creature-tile");
+            if (item.Creature.HasAffix) tile.AddToClassList("box-item-affixed");
             if (id == _selectedCreatureId) tile.AddToClassList("box-item-selected");
             if (item.PartySlot >= 0) tile.AddToClassList("box-item-party");
             else if (item.AssignedMainId > 0) tile.AddToClassList("box-item-sub");
@@ -708,8 +868,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
             top.Add(chkBtn);
 
             string roleTag = item.PartySlot >= 0
-                ? $"主{item.PartySlot + 1}"
-                : item.AssignedMainId > 0 ? $"副#{item.AssignedMainId}" : $"#{id}";
+                ? _copy.Ui("ui.box.role_main").Replace("{slot}", (item.PartySlot + 1).ToString())
+                : item.AssignedMainId > 0
+                    ? _copy.Ui("ui.box.role_sub").Replace("{id}", item.AssignedMainId.ToString())
+                    : $"#{id}";
             var roleLbl = new Label(roleTag);
             roleLbl.AddToClassList("box-tile-meta");
             top.Add(roleLbl);
@@ -717,10 +879,11 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             var thumb = new VisualElement();
             thumb.AddToClassList("box-tile-thumb");
+            thumb.style.borderTopColor = UiProceduralArt.ElementAccentColor(item.PrimaryElement);
             Texture2D portrait = _services.Portraits?.FindCreature(item.LineId, item.Stage);
             if (portrait != null)
             {
-                var img = new Image { image = portrait, scaleMode = ScaleMode.ScaleToFit };
+                var img = new Image { image = portrait, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 img.style.width = 52f;
                 img.style.height = 52f;
                 thumb.Add(img);
@@ -734,20 +897,34 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
             tile.Add(thumb);
 
-            string affixStar = item.Creature.HasAffix ? $" ★{item.Creature.Affix.Tier}" : string.Empty;
-            var nameLbl = new Label(item.DisplayName + affixStar);
+            var badgeRow = new VisualElement();
+            badgeRow.AddToClassList("box-tile-badges");
+            badgeRow.Add(UiProceduralArt.CreateIcon(UiProceduralArt.ElementBadge(item.PrimaryElement), 16f));
+            badgeRow.Add(UiProceduralArt.CreateIcon(UiProceduralArt.VesselIcon(item.Creature.Vessel), 15f));
+            if (item.Creature.HasAffix)
+            {
+                badgeRow.Add(UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Star), 14f));
+                var starLbl = new Label(item.Creature.Affix.Tier.ToString());
+                starLbl.AddToClassList("box-tile-meta");
+                badgeRow.Add(starLbl);
+            }
+            tile.Add(badgeRow);
+
+            var nameLbl = new Label(item.DisplayName);
             nameLbl.AddToClassList("box-tile-name");
             tile.Add(nameLbl);
 
-            var metaLbl = new Label($"LV{item.Level} · {_copy.Element(item.PrimaryElement.ToString())} · {ShortVesselLabel(item.Creature.Vessel)}");
+            var metaLbl = new Label($"LV{item.Level} · {_copy.Element(item.PrimaryElement.ToString())}");
             metaLbl.AddToClassList("box-tile-meta");
             tile.Add(metaLbl);
 
-            tile.RegisterCallback<ClickEvent>(_ =>
+            Action onSelect = () =>
             {
                 _selectedCreatureId = id;
                 RefreshQueryAndViews();
-            });
+            };
+            tile.RegisterCallback<ClickEvent>(_ => onSelect());
+            RegisterFocusTarget(tile, onSelect, _contentScroll);
 
             return tile;
         }
@@ -757,6 +934,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             int id = item.Creature.InstanceId;
             var row = new VisualElement();
             row.AddToClassList("box-list-row");
+            if (item.Creature.HasAffix) row.AddToClassList("box-item-affixed");
             if (id == _selectedCreatureId) row.AddToClassList("box-item-selected");
             if (item.PartySlot >= 0) row.AddToClassList("box-item-party");
             else if (item.AssignedMainId > 0) row.AddToClassList("box-item-sub");
@@ -771,23 +949,49 @@ namespace Cosmimera.Bootstrap.Demo.UI
             chkWrap.Add(chkBtn);
             row.Add(chkWrap);
 
-            string affixStar = item.Creature.HasAffix ? $" ★{item.Creature.Affix.Tier}" : string.Empty;
-            AddRowCell(row, $"{item.DisplayName}{affixStar} (#{id})", "box-col-name");
+            var nameCell = new VisualElement();
+            nameCell.AddToClassList("box-col-name");
+            if (item.Creature.HasAffix)
+            {
+                nameCell.Add(UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Star), 14f));
+            }
+            var nameLbl = new Label(item.Creature.HasAffix
+                ? $"{item.DisplayName} ★{item.Creature.Affix.Tier} (#{id})"
+                : $"{item.DisplayName} (#{id})");
+            nameLbl.AddToClassList("body-text");
+            nameCell.Add(nameLbl);
+            row.Add(nameCell);
+
             AddRowCell(row, item.FolderPath, "box-col-folder");
             string roleText = item.PartySlot >= 0
-                ? $"主力#{item.PartySlot + 1}"
-                : item.AssignedMainId > 0 ? $"副手→#{item.AssignedMainId}" : "待機";
+                ? _copy.Ui("ui.box.role_main").Replace("{slot}", (item.PartySlot + 1).ToString())
+                : item.AssignedMainId > 0
+                    ? _copy.Ui("ui.box.role_sub").Replace("{id}", item.AssignedMainId.ToString())
+                    : _copy.Ui("ui.box.role_idle");
             AddRowCell(row, roleText, "box-col-role");
             AddRowCell(row, "LV" + item.Level, "box-col-lv");
-            AddRowCell(row, _copy.Element(item.PrimaryElement.ToString()), "box-col-elem");
-            AddRowCell(row, ShortVesselLabel(item.Creature.Vessel), "box-col-vessel");
+
+            var elemCell = new VisualElement();
+            elemCell.AddToClassList("box-col-elem");
+            elemCell.Add(UiProceduralArt.CreateIcon(UiProceduralArt.ElementBadge(item.PrimaryElement), 15f));
+            elemCell.Add(new Label(_copy.Element(item.PrimaryElement.ToString())));
+            row.Add(elemCell);
+
+            var vesselCell = new VisualElement();
+            vesselCell.AddToClassList("box-col-vessel");
+            vesselCell.Add(UiProceduralArt.CreateIcon(UiProceduralArt.VesselIcon(item.Creature.Vessel), 15f));
+            vesselCell.Add(new Label(ShortVesselLabel(item.Creature.Vessel)));
+            row.Add(vesselCell);
+
             AddRowCell(row, item.StatTotal.ToString(), "box-col-stats");
 
-            row.RegisterCallback<ClickEvent>(_ =>
+            Action onSelect = () =>
             {
                 _selectedCreatureId = id;
                 RefreshQueryAndViews();
-            });
+            };
+            row.RegisterCallback<ClickEvent>(_ => onSelect());
+            RegisterFocusTarget(row, onSelect, _contentScroll);
 
             return row;
         }
@@ -814,7 +1018,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
             int unlockedSubs = _services.UnlockedPartnerSlots();
             int carriedCap = FieldCarriedRoster.CapacityFor(unlockedSubs);
             int carriedCount = FieldCarriedRoster.FromLoadout(save, unlockedSubs).Count;
-            var partyHead = new Label($"{_copy.Ui("ui.lobby.team")} ({save.Party.Count}/{LobbySave.MaxParty} · 攜帶 {carriedCount}/{carriedCap})");
+            var partyHead = new Label(_copy.Ui("ui.box.carried_count")
+                .Replace("{team}", _copy.Ui("ui.lobby.team"))
+                .Replace("{party}", save.Party.Count.ToString())
+                .Replace("{maxParty}", LobbySave.MaxParty.ToString())
+                .Replace("{carried}", carriedCount.ToString())
+                .Replace("{cap}", carriedCap.ToString()));
             partyHead.AddToClassList("heading-lg");
             _inspectorScroll.Add(partyHead);
 
@@ -835,42 +1044,49 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 string slotTag = i < FieldCarriedRoster.MaxBattleMains
                     ? _copy.Ui("ui.field.slot_battle").Replace("{n}", (i + 1).ToString())
                     : _copy.Ui("ui.field.slot_bench").Replace("{n}", (i + 1).ToString());
-                var title = new Label($"{slotTag} {_copy.Name(member.SpeciesId)} LV{lv} (副{subCount})");
+                var title = new Label($"{slotTag} {_copy.Name(member.SpeciesId)} LV{lv} ({subCount})");
                 title.AddToClassList("body-text");
                 slotCard.Add(title);
 
                 var actions = new VisualElement();
                 actions.AddToClassList("box-toolbar-row");
 
-                var focusBtn = new Button(() =>
+                Action onFocusMain = () =>
                 {
                     _focusedMainId = memberId;
                     _selectedCreatureId = memberId;
                     RefreshQueryAndViews();
-                })
-                { text = "選取" };
+                };
+                var focusBtn = new Button(onFocusMain) { text = _copy.Ui("ui.box.select_btn") };
                 focusBtn.AddToClassList("btn");
                 focusBtn.AddToClassList("box-mini-btn");
                 actions.Add(focusBtn);
+                RegisterFocusTarget(focusBtn, onFocusMain, _inspectorScroll);
 
-                var upBtn = new Button(() => MovePartySlot(slotIdx, -1)) { text = "◀" };
+                Action onMoveLeft = () => MovePartySlot(slotIdx, -1);
+                var upBtn = new Button(onMoveLeft) { text = "◀" };
                 upBtn.AddToClassList("btn");
                 upBtn.AddToClassList("box-mini-btn");
                 upBtn.SetEnabled(slotIdx > 0);
                 actions.Add(upBtn);
+                if (slotIdx > 0) RegisterFocusTarget(upBtn, onMoveLeft, _inspectorScroll);
 
-                var downBtn = new Button(() => MovePartySlot(slotIdx, 1)) { text = "▶" };
+                Action onMoveRight = () => MovePartySlot(slotIdx, 1);
+                var downBtn = new Button(onMoveRight) { text = "▶" };
                 downBtn.AddToClassList("btn");
                 downBtn.AddToClassList("box-mini-btn");
                 downBtn.SetEnabled(slotIdx + 1 < save.Party.Count);
                 actions.Add(downBtn);
+                if (slotIdx + 1 < save.Party.Count) RegisterFocusTarget(downBtn, onMoveRight, _inspectorScroll);
 
-                var remBtn = new Button(() => RemoveFromParty(memberId)) { text = "×" };
+                Action onRemove = () => RemoveFromParty(memberId);
+                var remBtn = new Button(onRemove) { text = "×" };
                 remBtn.AddToClassList("btn");
                 remBtn.AddToClassList("btn-danger");
                 remBtn.AddToClassList("box-mini-btn");
                 remBtn.SetEnabled(save.Party.Count > 1);
                 actions.Add(remBtn);
+                if (save.Party.Count > 1) RegisterFocusTarget(remBtn, onRemove, _inspectorScroll);
 
                 slotCard.Add(actions);
                 partyGrid.Add(slotCard);
@@ -901,16 +1117,17 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         private void AddInspectorTabButton(VisualElement row, InspectorTab tab, string label)
         {
-            var btn = new Button(() =>
+            Action onClick = () =>
             {
                 _inspectorTab = tab;
                 RefreshQueryAndViews();
-            })
-            { text = label };
+            };
+            var btn = new Button(onClick) { text = label };
             btn.AddToClassList("btn");
             btn.AddToClassList("box-tool-btn");
             SetActiveClass(btn, "box-chip-active", _inspectorTab == tab);
             row.Add(btn);
+            RegisterFocusTarget(btn, onClick, _inspectorScroll);
         }
 
         private void BuildCreatureInspectorTab(LobbySave save)
@@ -921,7 +1138,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 OwnedCreature main = save.Get(_focusedMainId);
                 int unlockedSubs = _services.UnlockedPartnerSlots();
                 int subCount = CountSubsForMain(save, _focusedMainId);
-                var subHead = new Label($"主力「{_copy.Name(main.SpeciesId)}」副手 ({subCount}/{unlockedSubs})");
+                var subHead = new Label(_copy.Ui("ui.box.main_subs_heading")
+                    .Replace("{name}", _copy.Name(main.SpeciesId))
+                    .Replace("{count}", subCount.ToString())
+                    .Replace("{max}", unlockedSubs.ToString()));
                 subHead.AddToClassList("heading-lg");
                 _inspectorScroll.Add(subHead);
 
@@ -935,10 +1155,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     var lbl = new Label($"#{sub.InstanceId} {_copy.Name(sub.SpeciesId)} LV{_services.Progression.LevelOf(sub.Exp)} · {ProvisionSummary(sub)}");
                     lbl.AddToClassList("body-text");
                     subCard.Add(lbl);
-                    var unassignBtn = new Button(() => UnassignSub(sub.InstanceId)) { text = _copy.Ui("ui.partner.remove") };
+                    Action onUnassign = () => UnassignSub(sub.InstanceId);
+                    var unassignBtn = new Button(onUnassign) { text = _copy.Ui("ui.partner.remove") };
                     unassignBtn.AddToClassList("btn");
                     unassignBtn.AddToClassList("box-mini-btn");
                     subCard.Add(unassignBtn);
+                    RegisterFocusTarget(unassignBtn, onUnassign, _inspectorScroll);
                     _inspectorScroll.Add(subCard);
                 }
             }
@@ -959,6 +1181,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
             hdr.AddToClassList("box-detail-header");
             var portraitBox = new VisualElement();
             portraitBox.AddToClassList("box-detail-portrait");
+            if (def != null && def.Mastery.Count > 0)
+            {
+                portraitBox.style.borderTopColor = UiProceduralArt.ElementAccentColor(def.Mastery[0].Element);
+            }
             Texture2D tex = def != null ? _services.Portraits?.FindCreature(def.LineId, def.Stage) : null;
             if (tex != null)
             {
@@ -980,7 +1206,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             nameLbl.AddToClassList("heading-lg");
             titleCol.Add(nameLbl);
             string pathText = save.CreatureBox.FormatPath(save.CreatureBox.FolderOf(sel.InstanceId), _copy.Ui("ui.box.folder.root"));
-            var subInfo = new Label($"LV{selLv} · {(def != null ? StageLabel(def.Stage) : "")} · {VesselLabel(sel.Vessel)}\n目錄：{pathText}");
+            var subInfo = new Label($"LV{selLv} · {(def != null ? StageLabel(def.Stage) : "")} · {VesselLabel(sel.Vessel)}\n{_copy.Ui("ui.box.col_folder")}: {pathText}");
             subInfo.AddToClassList("muted-text");
             titleCol.Add(subInfo);
             hdr.Add(titleCol);
@@ -989,18 +1215,25 @@ namespace Cosmimera.Bootstrap.Demo.UI
             if (def != null)
             {
                 var sb = new StringBuilder();
-                sb.Append("屬性：");
+                sb.Append(_copy.Ui("ui.box.elem_prefix"));
                 for (int i = 0; i < def.Mastery.Count; i++)
                 {
                     if (i > 0) sb.Append(" / ");
                     sb.Append(_copy.Element(def.Mastery[i].Element.ToString())).Append(' ').Append(def.Mastery[i].Value);
                 }
                 CreatureStats scaled = def.Stats.AtLevel(selLv);
-                sb.Append($"\nHP {scaled.Hp} · 速 {scaled.Speed} · 陰攻/守 {scaled.YinAtk}/{scaled.YinDef} · 陽攻/守 {scaled.YangAtk}/{scaled.YangDef}（總 {def.Stats.Total}）");
-                if (def.SignatureMove != null) sb.Append($"\n招牌招：{_copy.Name(def.SignatureMove.Id)}");
-                if (def.Trait != null) sb.Append($" · 特性：{_copy.Name(def.Trait.Id)}");
-                if (def.FieldUtility != FieldUtility.None) sb.Append($"\n生活技：{_copy.Ui("utility." + def.FieldUtility)}");
-                if (sel.HasAffix) sb.Append($"\n詞綴：{CraftJournal.FormatCreatureAffix(_copy, sel.Affix)}");
+                sb.Append('\n').Append(_copy.Ui("ui.box.stats_summary")
+                    .Replace("{hp}", scaled.Hp.ToString())
+                    .Replace("{spd}", scaled.Speed.ToString())
+                    .Replace("{yinAtk}", scaled.YinAtk.ToString())
+                    .Replace("{yinDef}", scaled.YinDef.ToString())
+                    .Replace("{yangAtk}", scaled.YangAtk.ToString())
+                    .Replace("{yangDef}", scaled.YangDef.ToString())
+                    .Replace("{total}", def.Stats.Total.ToString()));
+                if (def.SignatureMove != null) sb.Append($"\n{_copy.Ui("ui.quests.kind_move")}: {_copy.Name(def.SignatureMove.Id)}");
+                if (def.Trait != null) sb.Append($" · {_copy.Ui("ui.quests.kind_trait")}: {_copy.Name(def.Trait.Id)}");
+                if (def.FieldUtility != FieldUtility.None) sb.Append($"\n{_copy.Ui("ui.journal.tab.Skills")}: {_copy.Ui("utility." + def.FieldUtility)}");
+                if (sel.HasAffix) sb.Append($"\n{CraftJournal.FormatCreatureAffix(_copy, sel.Affix)}");
                 var statsLbl = new Label(sb.ToString());
                 statsLbl.AddToClassList("body-text");
                 card.Add(statsLbl);
@@ -1016,35 +1249,41 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             if (!inParty)
             {
-                var addPartyBtn = new Button(() => AddToParty(sel.InstanceId))
-                { text = _copy.Ui("ui.lobby.add_to_party") };
+                Action onAddParty = () => AddToParty(sel.InstanceId);
+                var addPartyBtn = new Button(onAddParty) { text = _copy.Ui("ui.lobby.add_to_party") };
                 addPartyBtn.AddToClassList("btn");
                 addPartyBtn.AddToClassList("btn-primary");
                 addPartyBtn.AddToClassList("box-tool-btn");
-                addPartyBtn.SetEnabled(assignedMain == 0 && save.Party.Count < LobbySave.MaxParty);
+                bool canAdd = assignedMain == 0 && save.Party.Count < LobbySave.MaxParty;
+                addPartyBtn.SetEnabled(canAdd);
                 actRow.Add(addPartyBtn);
+                if (canAdd) RegisterFocusTarget(addPartyBtn, onAddParty, _inspectorScroll);
 
                 if (_focusedMainId > 0 && ContainsId(save.Party, _focusedMainId))
                 {
-                    var swapBtn = new Button(() => SwapIntoFocusedPartySlot(sel.InstanceId))
-                    { text = $"替換主力 #{IndexOfId(save.Party, _focusedMainId) + 1}" };
+                    Action onSwap = () => SwapIntoFocusedPartySlot(sel.InstanceId);
+                    var swapBtn = new Button(onSwap)
+                    { text = _copy.Ui("ui.box.swap_main").Replace("{slot}", (IndexOfId(save.Party, _focusedMainId) + 1).ToString()) };
                     swapBtn.AddToClassList("btn");
                     swapBtn.AddToClassList("box-tool-btn");
                     swapBtn.SetEnabled(assignedMain == 0);
                     actRow.Add(swapBtn);
+                    if (assignedMain == 0) RegisterFocusTarget(swapBtn, onSwap, _inspectorScroll);
 
                     PartnerResult partnerCheck = CheckPartnerEligibility(save, _focusedMainId, sel);
-                    var assignSubBtn = new Button(() => AssignAsSub(_focusedMainId, sel.InstanceId))
-                    { text = $"設為 #{IndexOfId(save.Party, _focusedMainId) + 1} 副手" };
+                    Action onAssignSub = () => AssignAsSub(_focusedMainId, sel.InstanceId);
+                    var assignSubBtn = new Button(onAssignSub)
+                    { text = _copy.Ui("ui.box.assign_sub").Replace("{slot}", (IndexOfId(save.Party, _focusedMainId) + 1).ToString()) };
                     assignSubBtn.AddToClassList("btn");
                     assignSubBtn.AddToClassList("btn-primary");
                     assignSubBtn.AddToClassList("box-tool-btn");
                     assignSubBtn.SetEnabled(partnerCheck == PartnerResult.Ok);
                     actRow.Add(assignSubBtn);
+                    if (partnerCheck == PartnerResult.Ok) RegisterFocusTarget(assignSubBtn, onAssignSub, _inspectorScroll);
 
                     if (partnerCheck != PartnerResult.Ok)
                     {
-                        var reasonLbl = new Label("無法設為副手：" + _copy.Ui("ui.partner.reason." + partnerCheck));
+                        var reasonLbl = new Label(_copy.Ui("ui.box.cannot_sub") + _copy.Ui("ui.partner.reason." + partnerCheck));
                         reasonLbl.AddToClassList("muted-text");
                         card.Add(reasonLbl);
                     }
@@ -1052,36 +1291,41 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
             else
             {
-                var remBtn = new Button(() => RemoveFromParty(sel.InstanceId))
-                { text = _copy.Ui("ui.lobby.remove_from_party") };
+                Action onRemParty = () => RemoveFromParty(sel.InstanceId);
+                var remBtn = new Button(onRemParty) { text = _copy.Ui("ui.lobby.remove_from_party") };
                 remBtn.AddToClassList("btn");
                 remBtn.AddToClassList("btn-danger");
                 remBtn.AddToClassList("box-tool-btn");
                 remBtn.SetEnabled(save.Party.Count > 1);
                 actRow.Add(remBtn);
+                if (save.Party.Count > 1) RegisterFocusTarget(remBtn, onRemParty, _inspectorScroll);
             }
 
             if (assignedMain > 0)
             {
-                var unsubBtn = new Button(() => UnassignSub(sel.InstanceId)) { text = _copy.Ui("ui.partner.remove") };
+                Action onUnsub = () => UnassignSub(sel.InstanceId);
+                var unsubBtn = new Button(onUnsub) { text = _copy.Ui("ui.partner.remove") };
                 unsubBtn.AddToClassList("btn");
                 unsubBtn.AddToClassList("box-tool-btn");
                 actRow.Add(unsubBtn);
+                RegisterFocusTarget(unsubBtn, onUnsub, _inspectorScroll);
             }
 
             if (def != null && def.EvolvesTo != null)
             {
-                var evolveBtn = new Button(() => TryEvolveSelected(sel)) { text = _copy.Ui("ui.lobby.evolve") };
+                Action onEvolve = () => TryEvolveSelected(sel);
+                var evolveBtn = new Button(onEvolve) { text = _copy.Ui("ui.lobby.evolve") };
                 evolveBtn.AddToClassList("btn");
                 evolveBtn.AddToClassList("btn-accent");
                 evolveBtn.AddToClassList("box-tool-btn");
                 actRow.Add(evolveBtn);
+                RegisterFocusTarget(evolveBtn, onEvolve, _inspectorScroll);
             }
 
             card.Add(actRow);
 
             // Folder quick-move targets
-            var moveHead = new Label("移動至資料夾：");
+            var moveHead = new Label(_copy.Ui("ui.box.move_to_folder"));
             moveHead.AddToClassList("box-sidebar-heading");
             card.Add(moveHead);
 
@@ -1102,13 +1346,18 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         private void AddFolderMoveButton(VisualElement row, int creatureId, int folderId, string label, int currentFolderId)
         {
-            var btn = new Button(() => MoveSingleCreature(creatureId, folderId)) { text = label };
+            Action onMove = () => MoveSingleCreature(creatureId, folderId);
+            var btn = new Button(onMove) { text = label };
             btn.AddToClassList("btn");
             btn.AddToClassList("box-mini-btn");
             if (currentFolderId == folderId)
             {
                 btn.AddToClassList("box-chip-active");
                 btn.SetEnabled(false);
+            }
+            else
+            {
+                RegisterFocusTarget(btn, onMove, _inspectorScroll);
             }
             row.Add(btn);
         }
@@ -1131,18 +1380,21 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             var gearActRow = new VisualElement();
             gearActRow.AddToClassList("box-toolbar-row");
-            var randGear = new Button(() => ApplyAutoLoadout(PlayerAutoLoadoutOptions.EquipmentOnly, false))
+            Action onRandGear = () => ApplyAutoLoadout(PlayerAutoLoadoutOptions.EquipmentOnly, false);
+            var randGear = new Button(onRandGear)
             { text = _copy.Ui("ui.box.random.gear_only") };
             randGear.AddToClassList("btn");
             randGear.AddToClassList("btn-primary");
             randGear.AddToClassList("box-mini-btn");
             gearActRow.Add(randGear);
+            RegisterFocusTarget(randGear, onRandGear, _inspectorScroll);
 
-            var unequipAll = new Button(UnequipAllPlayerGear) { text = "全部卸下" };
+            var unequipAll = new Button(UnequipAllPlayerGear) { text = _copy.Ui("ui.box.unequip_all") };
             unequipAll.AddToClassList("btn");
             unequipAll.AddToClassList("btn-danger");
             unequipAll.AddToClassList("box-mini-btn");
             gearActRow.Add(unequipAll);
+            RegisterFocusTarget(unequipAll, UnequipAllPlayerGear, _inspectorScroll);
             summaryCard.Add(gearActRow);
             _inspectorScroll.Add(summaryCard);
 
@@ -1164,10 +1416,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 if (has)
                 {
                     string capturedSlot = slot;
-                    var uBtn = new Button(() => UnequipSlot(capturedSlot)) { text = _copy.Ui("ui.craft.unequip") };
+                    Action onUnequip = () => UnequipSlot(capturedSlot);
+                    var uBtn = new Button(onUnequip) { text = _copy.Ui("ui.craft.unequip") };
                     uBtn.AddToClassList("btn");
                     uBtn.AddToClassList("box-mini-btn");
                     row.Add(uBtn);
+                    RegisterFocusTarget(uBtn, onUnequip, _inspectorScroll);
                 }
                 slotCard.Add(row);
                 _inspectorScroll.Add(slotCard);
@@ -1180,20 +1434,25 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             var slotFilterRow = new VisualElement();
             slotFilterRow.AddToClassList("box-toolbar-row");
-            var allSlotBtn = new Button(() => { _equipSlotFilter = string.Empty; RefreshQueryAndViews(); }) { text = "全部" };
+            Action onAllSlots = () => { _equipSlotFilter = string.Empty; RefreshQueryAndViews(); };
+            var allSlotBtn = new Button(onAllSlots)
+            { text = _copy.Ui("ui.box.all_option") };
             allSlotBtn.AddToClassList("btn");
             allSlotBtn.AddToClassList("box-mini-btn");
             SetActiveClass(allSlotBtn, "box-chip-active", string.IsNullOrEmpty(_equipSlotFilter));
             slotFilterRow.Add(allSlotBtn);
+            RegisterFocusTarget(allSlotBtn, onAllSlots, _inspectorScroll);
             foreach (string slot in EquipmentSlots.All)
             {
                 string captured = slot;
-                var sb = new Button(() => { _equipSlotFilter = captured; RefreshQueryAndViews(); })
+                Action onFilterSlot = () => { _equipSlotFilter = captured; RefreshQueryAndViews(); };
+                var sb = new Button(onFilterSlot)
                 { text = _copy.Ui("ui.craft.slot." + slot) };
                 sb.AddToClassList("btn");
                 sb.AddToClassList("box-mini-btn");
                 SetActiveClass(sb, "box-chip-active", _equipSlotFilter == slot);
                 slotFilterRow.Add(sb);
+                RegisterFocusTarget(sb, onFilterSlot, _inspectorScroll);
             }
             _inspectorScroll.Add(slotFilterRow);
 
@@ -1246,12 +1505,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     string itemId = item.Id;
                     string targetSlot = slot;
                     int copyIdx = pick;
-                    var eqBtn = new Button(() => EquipItem(itemId, targetSlot, copyIdx))
+                    Action onEquip = () => EquipItem(itemId, targetSlot, copyIdx);
+                    var eqBtn = new Button(onEquip)
                     { text = _copy.Ui("ui.craft.equip_to").Replace("{slot}", _copy.Ui("ui.craft.slot." + slot)) };
                     eqBtn.AddToClassList("btn");
                     eqBtn.AddToClassList("btn-primary");
                     eqBtn.AddToClassList("box-mini-btn");
                     actRow.Add(eqBtn);
+                    RegisterFocusTarget(eqBtn, onEquip, _inspectorScroll);
                 }
 
                 itemCard.Add(actRow);
@@ -1323,7 +1584,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     var row = new VisualElement();
                     row.AddToClassList("box-toolbar-row");
 
-                    var saveBtn = new Button(() =>
+                    Action onSavePreset = () =>
                     {
                         LobbySave candidate = _services.Save.Clone();
                         string name = preset != null
@@ -1332,16 +1593,17 @@ namespace Cosmimera.Bootstrap.Demo.UI
                         candidate.SavePreset(capturedSlot, name);
                         CommitAndSetMessage(candidate, string.Empty);
                         RefreshAll();
-                    })
-                    { text = _copy.Ui("ui.preset.save") };
+                    };
+                    var saveBtn = new Button(onSavePreset) { text = _copy.Ui("ui.preset.save") };
                     saveBtn.AddToClassList("btn");
                     saveBtn.AddToClassList("btn-primary");
                     saveBtn.AddToClassList("box-mini-btn");
                     row.Add(saveBtn);
+                    RegisterFocusTarget(saveBtn, onSavePreset, _inspectorScroll);
 
                     if (preset != null)
                     {
-                        var applyBtn = new Button(() =>
+                        Action onApplyPreset = () =>
                         {
                             LobbySave candidate = _services.Save.Clone();
                             PresetApplyResult res = candidate.TryApplyPreset(capturedSlot, _services.CraftCatalog);
@@ -1358,36 +1620,39 @@ namespace Cosmimera.Bootstrap.Demo.UI
                                     .Replace("{items}", res.MissingItems.ToString());
                             CommitAndSetMessage(candidate, msg);
                             RefreshAll();
-                        })
-                        { text = _copy.Ui("ui.preset.apply") };
+                        };
+                        var applyBtn = new Button(onApplyPreset) { text = _copy.Ui("ui.preset.apply") };
                         applyBtn.AddToClassList("btn");
                         applyBtn.AddToClassList("btn-accent");
                         applyBtn.AddToClassList("box-mini-btn");
                         row.Add(applyBtn);
+                        RegisterFocusTarget(applyBtn, onApplyPreset, _inspectorScroll);
 
-                        var renameBtn = new Button(() =>
+                        Action onRenamePreset = () =>
                         {
                             _presetRenameSlot = capturedSlot;
                             _presetRenameText = preset.Name;
                             RefreshQueryAndViews();
-                        })
-                        { text = _copy.Ui("ui.preset.rename") };
+                        };
+                        var renameBtn = new Button(onRenamePreset) { text = _copy.Ui("ui.preset.rename") };
                         renameBtn.AddToClassList("btn");
                         renameBtn.AddToClassList("box-mini-btn");
                         row.Add(renameBtn);
+                        RegisterFocusTarget(renameBtn, onRenamePreset, _inspectorScroll);
 
-                        var clearBtn = new Button(() =>
+                        Action onClearPreset = () =>
                         {
                             LobbySave candidate = _services.Save.Clone();
                             candidate.ClearPreset(capturedSlot);
                             CommitAndSetMessage(candidate, string.Empty);
                             RefreshAll();
-                        })
-                        { text = _copy.Ui("ui.preset.clear") };
+                        };
+                        var clearBtn = new Button(onClearPreset) { text = _copy.Ui("ui.preset.clear") };
                         clearBtn.AddToClassList("btn");
                         clearBtn.AddToClassList("btn-danger");
                         clearBtn.AddToClassList("box-mini-btn");
                         row.Add(clearBtn);
+                        RegisterFocusTarget(clearBtn, onClearPreset, _inspectorScroll);
                     }
 
                     card.Add(row);
@@ -1423,16 +1688,16 @@ namespace Cosmimera.Bootstrap.Demo.UI
             LobbySave candidate = _services.Save.Clone();
             int parentId = _smartFolder == BoxSmartFolder.None ? _currentFolderId : BoxFolder.RootId;
             string rawName = string.IsNullOrWhiteSpace(_folderNameInput)
-                ? $"資料夾 {candidate.CreatureBox.NextFolderId}"
+                ? _copy.Ui("ui.box.folder_default").Replace("{id}", candidate.CreatureBox.NextFolderId.ToString())
                 : _folderNameInput;
             if (!candidate.CreatureBox.TryCreateFolder(parentId, rawName, out BoxFolder created))
             {
-                _message = "無法建立資料夾（名稱重複／無效、已達上限 64 個或深度超過 5 層）";
+                _message = _copy.Ui("ui.box.folder_create_fail");
                 RefreshQueryAndViews();
                 return;
             }
 
-            if (CommitAndSetMessage(candidate, $"已建立資料夾「{created.Name}」"))
+            if (CommitAndSetMessage(candidate, _copy.Ui("ui.box.folder_created").Replace("{name}", created.Name)))
             {
                 _folderNameInput = string.Empty;
                 _folderNameField.SetValueWithoutNotify(string.Empty);
@@ -1448,12 +1713,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
             LobbySave candidate = _services.Save.Clone();
             if (!candidate.CreatureBox.TryRenameFolder(_currentFolderId, _folderNameInput))
             {
-                _message = "重命名失敗（請輸入有效且不與同層重複的名稱）";
+                _message = _copy.Ui("ui.box.folder_rename_fail");
                 RefreshQueryAndViews();
                 return;
             }
 
-            if (CommitAndSetMessage(candidate, "已重新命名資料夾"))
+            if (CommitAndSetMessage(candidate, _copy.Ui("ui.box.folder_renamed")))
             {
                 _folderNameInput = string.Empty;
                 _folderNameField.SetValueWithoutNotify(string.Empty);
@@ -1472,7 +1737,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 return;
             }
 
-            if (CommitAndSetMessage(candidate, "已刪除資料夾（宙獸已安全移回上層目錄）"))
+            if (CommitAndSetMessage(candidate, _copy.Ui("ui.box.folder_deleted")))
             {
                 _currentFolderId = parentId;
             }
@@ -1484,7 +1749,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             LobbySave candidate = _services.Save.Clone();
             if (!candidate.CreatureBox.TryMoveCreature(creatureId, folderId)) return;
             string path = candidate.CreatureBox.FormatPath(folderId, _copy.Ui("ui.box.folder.root"));
-            CommitAndSetMessage(candidate, $"已移至 {path}");
+            CommitAndSetMessage(candidate, _copy.Ui("ui.box.folder_moved_single").Replace("{path}", path));
             RefreshAll();
         }
 
@@ -1494,7 +1759,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             LobbySave candidate = _services.Save.Clone();
             var ids = new List<int>(_checkedIds);
             int moved = candidate.CreatureBox.MoveCreatures(ids, _currentFolderId);
-            if (moved > 0 && CommitAndSetMessage(candidate, $"已將 {moved} 隻宙獸移至目前目錄"))
+            if (moved > 0 && CommitAndSetMessage(candidate, _copy.Ui("ui.box.folder_moved_batch").Replace("{count}", moved.ToString())))
             {
                 _checkedIds.Clear();
             }
@@ -1530,7 +1795,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             candidate.SetPartners(Array.Empty<PartnerPair>());
             candidate.SetParty(newParty);
             candidate.SetPartners(pairs);
-            if (CommitAndSetMessage(candidate, $"已從勾選項目編成 {newParty.Count} 隻主力隊伍"))
+            if (CommitAndSetMessage(candidate, _copy.Ui("ui.box.party_filled").Replace("{count}", newParty.Count.ToString())))
             {
                 _checkedIds.Clear();
             }
@@ -1836,24 +2101,17 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         private string VesselLabel(VesselKind v) => _copy.Ui("ui.vessel." + VesselKey(v));
 
-        private static string ShortVesselLabel(VesselKind v) => v switch
+        private string ShortVesselLabel(VesselKind v) => v switch
         {
-            VesselKind.TalismanCard => "符籙",
-            VesselKind.GlassBead => "琉璃",
-            _ => "魔方",
+            VesselKind.TalismanCard => _copy.Ui("ui.box.vessel_short_talisman"),
+            VesselKind.GlassBead => _copy.Ui("ui.box.vessel_short_bead"),
+            _ => _copy.Ui("ui.box.vessel_short_cube"),
         };
 
         private static string VesselKey(VesselKind v) => v == VesselKind.TalismanCard ? "talisman_card"
             : v == VesselKind.GlassBead ? "glass_bead" : "magic_cube";
 
-        private static string StageLabel(CreatureStage stage) => stage switch
-        {
-            CreatureStage.Juvenile => "幼年",
-            CreatureStage.Adolescent => "少年",
-            CreatureStage.Adult => "成年",
-            CreatureStage.Overload => "超載",
-            _ => stage.ToString(),
-        };
+        private string StageLabel(CreatureStage stage) => _copy.Ui("ui.stage." + stage.ToString().ToLowerInvariant());
 
         private static bool ContainsId(IReadOnlyList<int> list, int id) => IndexOfId(list, id) >= 0;
 
@@ -1902,10 +2160,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         public void Dispose()
         {
-            if (_doc != null)
-            {
-                UnityEngine.Object.Destroy(_doc.gameObject);
-            }
+            UitkRuntimeHost.DestroyDocument(_doc);
         }
     }
 }

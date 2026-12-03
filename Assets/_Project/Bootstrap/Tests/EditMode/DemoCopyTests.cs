@@ -179,5 +179,92 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(copy.Ui(key), Is.Not.Empty, key);
             }
         }
+
+        [TestCase("zh-TW")]
+        [TestCase("en")]
+        [TestCase("ja")]
+        public void Shipped_box_portal_homestead_and_quest_detail_copy_resolves(string language)
+        {
+            string strings = File.ReadAllText(Path.Combine(Application.dataPath, "_Project", "Data", "Copy", "strings.json"));
+            var copy = new DemoCopy(language, strings, "{\"entries\":[]}", "[]", "[]", "{\"steps\":[],\"chains\":[]}", "[]");
+
+            foreach (string key in new[]
+                     {
+                         "ui.quests.auto_mode", "ui.quests.manual_mode", "ui.quests.current_objective",
+                         "ui.quests.nav_location", "ui.quests.view_active_hints", "ui.quests.view_hints",
+                         "ui.quests.hide_hints", "ui.quests.status_done", "ui.quests.status_active",
+                         "ui.quests.status_locked", "ui.quests.status_available", "ui.quests.main_list_heading",
+                         "ui.quests.side_filter_heading", "ui.quests.search_prompt", "ui.quests.filter_all_status",
+                         "ui.quests.filter_all_categories", "ui.quests.page_info", "ui.quests.kind_move",
+                         "ui.quests.kind_trait", "ui.quests.giver_line", "ui.quests.tracking_pin_btn",
+                         "ui.quests.nav_updated", "ui.quests.nav_restored", "ui.quests.cross_planet_tag",
+                         "ui.box.sort_prefix", "ui.box.stage_prefix", "ui.box.vessel_prefix", "ui.box.elem_prefix",
+                         "ui.box.all_option", "ui.box.batch_count", "ui.box.fill_party", "ui.box.select_page",
+                         "ui.box.clear_selection", "ui.box.col_name", "ui.box.col_folder", "ui.box.col_role",
+                         "ui.box.col_lv", "ui.box.col_elem", "ui.box.col_vessel", "ui.box.col_stats",
+                         "ui.box.role_main", "ui.box.role_sub", "ui.box.role_idle", "ui.box.carried_count",
+                         "ui.box.select_btn", "ui.box.main_subs_heading", "ui.box.cannot_sub", "ui.box.swap_main",
+                         "ui.box.assign_sub", "ui.box.move_to_folder", "ui.box.unequip_all", "ui.box.folder_default",
+                         "ui.box.folder_create_fail", "ui.box.folder_created", "ui.box.folder_rename_fail",
+                         "ui.box.folder_renamed", "ui.box.folder_deleted", "ui.box.folder_moved_single",
+                         "ui.box.folder_moved_batch", "ui.box.party_filled", "ui.box.stats_summary",
+                         "ui.box.vessel_short_talisman", "ui.box.vessel_short_bead", "ui.box.vessel_short_cube",
+                         "ui.portal.tab_rifts", "ui.portal.tab_homestead", "ui.portal.rift_card_body",
+                         "ui.portal.custom_seed_body", "ui.portal.custom_seed_cycle", "ui.portal.custom_seed_launch",
+                         "ui.portal.custom_seed_invalid", "ui.portal.custom_seed_type_invalid", "ui.portal.resolve_type_failed",
+                         "ui.homestead.card_body", "ui.homestead.here_suffix", "ui.homestead.already_here",
+                         "ui.homestead.liberate_confirm_title", "ui.homestead.liberate_confirm_body",
+                         "ui.homestead.liberate_confirm_btn", "ui.homestead.cancel_btn", "ui.homestead.manage_title",
+                         "ui.homestead.back_to_list", "ui.homestead.guardian_title", "ui.homestead.guardian_peace_desc",
+                         "ui.homestead.guardian_aggro_desc", "ui.homestead.guardian_recall", "ui.homestead.guardian_station",
+                         "ui.homestead.open_box_btn", "ui.homestead.warehouse_title", "ui.homestead.warehouse_empty",
+                         "ui.homestead.warehouse_claim", "ui.homestead.warehouse_overflow", "ui.homestead.auto_assign_btn",
+                         "ui.homestead.auto_assign_empty", "ui.homestead.worker_guardian_tag", "ui.homestead.worker_job_line",
+                         "ui.homestead.worker_cycle_job", "ui.homestead.worker_recall", "ui.homestead.candidate_title",
+                         "ui.homestead.candidate_body", "ui.homestead.claim_card_body", "ui.homestead.claim_liberate_title",
+                         "ui.homestead.claim_liberate_body", "ui.homestead.claim_liberate_btn", "ui.homestead.tab_buildings",
+                         "ui.homestead.tab_objects", "ui.homestead.palette_subtitle", "ui.homestead.palette_settings_title",
+                         "ui.homestead.palette_settings_body", "ui.homestead.palette_region_btn", "ui.homestead.palette_era_btn",
+                         "ui.homestead.palette_rotate_btn", "ui.homestead.palette_place_now", "ui.homestead.palette_progress_title",
+                         "ui.homestead.palette_progress_body", "ui.homestead.palette_assist_btn", "ui.homestead.palette_demolish_btn",
+                         "ui.homestead.palette_size_meta", "ui.homestead.palette_selected", "ui.homestead.palette_select_bp",
+                         "ui.homestead.palette_object_desc", "ui.homestead.palette_select_place", "ui.homestead.palette_selected_place",
+                         "ui.homestead.build_hud_valid", "ui.homestead.build_hud_invalid", "ui.homestead.build_prompt_place",
+                         "ui.homestead.build_prompt_demolish", "ui.homestead.build_prompt_item", "ui.homestead.build_prompt_rotate",
+                         "ui.homestead.build_prompt_cat", "ui.homestead.build_prompt_palette", "ui.homestead.build_prompt_exit",
+                     })
+            {
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+
+            foreach (var bp in Cosmimera.Lobby.HomesteadPlacementRules.Buildings)
+            {
+                string key = "ui.homestead.building." + bp.CatalogId;
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+
+            foreach (string objId in Cosmimera.Lobby.HomesteadPlacementRules.CuratedEverydayObjects)
+            {
+                string key = "ui.homestead.object." + objId;
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+
+            foreach (ArchRegion region in (ArchRegion[])System.Enum.GetValues(typeof(ArchRegion)))
+            {
+                string key = "ui.arch.region." + region;
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+
+            foreach (ArchEra era in (ArchEra[])System.Enum.GetValues(typeof(ArchEra)))
+            {
+                string key = "ui.arch.era." + era;
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+        }
     }
 }

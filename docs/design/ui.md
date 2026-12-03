@@ -24,9 +24,13 @@
 
 ## 3. 實作與技術邊界
 
-- **UI 框架**：全數以 Unity UI Toolkit 實作於 `Assets/_Project/Bootstrap/Resources/UI/`（`CosmimeraTheme.uss`、`GameHud.*`、`AdventureHandbook.*`、`CreatureBox.*`）與 `Assets/_Project/Bootstrap/Demo/UI/`。
+- **UI 框架與雙層主題一致性**：全數以 Unity UI Toolkit 實作於 `Assets/_Project/Bootstrap/Resources/UI/`（`CosmimeraPanelSettings.asset`、`CosmimeraTheme.tss`、`CosmimeraTheme.uss`、`GameHud.*`、`AdventureHandbook.*`、`CreatureBox.*`、`GameOverlay.*`）與 `Assets/_Project/Bootstrap/Demo/UI/`。
+  - **和紙書卷（`Washi Scroll`）**：`AdventureHandbook` 與 `CreatureBox` 共用暖和紙底色（`rgb(243, 237, 224)`）＋深墨頂底欄＋靛青／朱紅重點，避免從手冊切換進盒子時產生亮暗跳切；並維持 Steam Deck 7 吋螢幕可讀字級（內文與清單欄 ≥ `13px`）。`AdventurePanel` 提供結構化卡片與進度條輔助元件（`BeginCard`/`EndCard`/`Badge`/`ProgressBar`），供日誌分頁呈現主線／支線完成度進度條與狀態徽章卡片。
+  - **暗墨古銅金（`Warm Ink & Bronze-Gold`）**：`GameHud` 與 `GameOverlay`（星界入口、家園管理、建造調色盤、NPC 服務、選角、結算）共用深墨半透明襯底與古銅金細邊框／分頁條（`.overlay-tabs`、`CosmimeraTheme.uss` `.card-title` 與捲軸樣式）。`GameHud` 首領／互動／對話框套用 9-slice 外框、血條高光與低血閾值變色（`<=50%` 琥珀、`<=20%` 警戒紅），隊伍卡附屬性徽章；`GameOverlay` 星界入口／家園分頁採用 `AddRichPlanetCard` 呈現 56×56 球體獎章與比例元素／容量條。世界空間血條與鎖定準星同步套用導角軌道與高光。
+- **程序化 UI 紋理與字型保底**：`UiProceduralArt.cs`（Phase 2 SDF 反鋸齒版）於執行期產生並快取無縫和紙紋理（`128×128`）、橫幅漸層（`128×16`）、9-slice 金框／紙框／投影框（`48×48`）、血條高光與世界條底軌（`32×12`）、10 屬性圓徽（`48×48`）、3 器皿剪影與 12 種系統圖示（`40×40`，全面取代易缺字的 Emoji）及 10 種星球陰影球體（`64×64`）；`UitkRuntimeHost.cs` 透過 `CosmimeraPanelSettings`（`1280×720` ScaleWithScreenSize）搭配 `CosmimeraTheme.tss` 與跨語系 OS CJK 保底字型解析。
+- **手把優先導覽**：`AdventurePanel`、`GameOverlayView` 與 `CreatureBoxView` 皆使用 `MenuFocus` 支援方向鍵／手把焦點高亮（`.btn-focused`）與自動捲動；家園沙盒建造使用獨立 `DemoBuild` Action Map（同時提供 `Keyboard&Mouse` 與 `Gamepad` 綁定）。
 - **宙獸盒子（安全區域限定）**：仿照作業系統目錄樹之獨立視窗（`CreatureBoxView`），支援多層資料夾建立／重命名／刪除（安全移回上層）／批次搬移、快速存取智慧目錄（全部／現行主力／已指派副手／帶詞綴／未分類）、**圖示／清單**雙檢視、9 項排序、屬性／階段／器皿／身分／詞綴篩選與多關鍵字即時搜尋，並可自由手動或一鍵隨機配裝／組隊／套用預設組。僅可在聚落／家園安全區域（非戰鬥、非訓練家對戰、非室內地城、非新手任務鎖定期間）透過 HUD 按鈕、快捷鍵 `P`（手把 `L + ←`）或手冊「夥伴」分頁開啟。
-- **安全區域星界入口與家園沙盒建造**：於安全區域透過 HUD「星界入口」按鈕、快捷鍵 `U`（手把 `L + →`）開啟整合面板（同入口內切換「隨機星球」與二周目「星球家園」分頁，支援進入家園、鎮守 BOSS 派駐／召回、盒內宙獸孵蛋／生產／建造指派、物資領取與解放）；身處家園星球時於 HUD 顯示「沙盒建造」按鈕（快捷鍵 `N`／手把 `L + L3`），提供角色前方球面貼地 3D 預覽、分類／風格／旋轉切換與自由座標擺放／拆除。
-- **熱路徑零配置**：`RunSession.Hud.cs`（`LateUpdate`）與 `GameHudView.cs` 透過狀態欄位進行 dirty check，並以預先配置 buffer 與 `VisualElement` pool 更新按鍵列、教學鍵帽與隊伍卡片；禁止每幀 `Clear()` 重建或產生 LINQ / 字串配置。
+- **安全區域星界入口與家園沙盒建造**：於安全區域透過 HUD「星界入口」按鈕、快捷鍵 `U`（手把 `L + →`）開啟整合面板（上方分頁列切換「隨機星球」與二周目「星球家園」，支援進入家園、鎮守 BOSS 派駐／召回、盒內宙獸孵蛋／生產／建造指派、物資領取與解放）；身處家園星球時於 HUD 顯示「沙盒建造」按鈕（快捷鍵 `N`／手把 `L + L3`），開啟時於中下方顯示即時建造狀態條（`#buildHudBar`：分類／物件／風格角度／合法狀態）與 `DemoBuild` 鍵帽列，並以半透明全息著色器（`HomesteadHologram.shader`）呈現藍圖與合法／衝突 3D 預覽；球面導航光柱採用 `LightShaft.shader` 疊加光帶與八面體浮動晶體。
+- **熱路徑零配置**：`RunSession.Hud.cs`（`LateUpdate`）與 `GameHudView.cs` 透過狀態欄位進行 dirty check，並以預先配置 buffer 與 `VisualElement` pool 更新按鍵列、教學鍵帽、建造狀態條與隊伍卡片；禁止每幀 `Clear()` 重建或產生 LINQ / 字串配置。
 - **USS 相容規範**：嚴格禁用 UI Toolkit 不支援的屬性（`gap`、`box-shadow`、`backdrop-filter`、`linear-gradient`）；動畫 `transition-duration` 定義於基底 class。
 - **既有面板相容**：`GameOverlay`（選角／星隙結晶／聚落 NPC 服務／御三家確認／結算）沿用 `CosmimeraTheme.uss` 基礎類別維持深色可讀性；`AdventurePanel` 維持原有 C# 建構 API 與元件名稱不變（僅新增 `System` 分頁）。移除舊 IMGUI 獨立大廳畫面。

@@ -20,8 +20,13 @@ namespace Cosmimera.Bootstrap.Demo
 
         private GameObject _navBeaconRoot;
         private Transform _navBeaconDiamond;
+        private float _navBeaconDiamondBaseY;
+        private Mesh _navBeaconBeamMesh;
+        private MeshFilter _navBeaconBeamFilter;
+        private Mesh _navBeaconDiamondMesh;
         private Material _navBeaconBeamMat;
         private Material _navBeaconDiamondMat;
+        private bool _navBeaconUsingLightShaft;
         private bool _navBeaconIsMain;
         private float3 _navBeaconDir;
         private bool _navBeaconPlaced;
@@ -285,6 +290,9 @@ namespace Cosmimera.Bootstrap.Demo
             if (_navBeaconDiamond != null)
             {
                 _navBeaconDiamond.Rotate(0f, 45f * Time.deltaTime, 0f, Space.Self);
+                Vector3 lp = _navBeaconDiamond.localPosition;
+                lp.y = _navBeaconDiamondBaseY + Mathf.Sin(Time.time * 2.2f) * 0.25f;
+                _navBeaconDiamond.localPosition = lp;
             }
         }
 
@@ -298,27 +306,33 @@ namespace Cosmimera.Bootstrap.Demo
             _navBeaconRoot = new GameObject("QuestNavigationBeacon");
             bool largePlanet = _rig.Config.Radius >= 1000f;
             float beamHeight = largePlanet ? 52f : 26f;
+            float beamHalfWidth = largePlanet ? 0.72f : 0.45f;
+            _navBeaconDiamondBaseY = largePlanet ? 8.5f : 5.5f;
 
             _navBeaconIsMain = true;
-            Color beamCol = new Color(0.98f, 0.80f, 0.24f, 0.72f);
+            Color beamCol = new Color(0.98f, 0.80f, 0.24f, 0.58f);
             Color diamondCol = new Color(1.0f, 0.88f, 0.36f);
-            _navBeaconBeamMat = PlanetLook.CreatureMaterial(_toonShader, beamCol, 0f);
+
+            Shader shaftShader = Resources.Load<Shader>("LightShaft") ?? Shader.Find("Cosmimera/LightShaft");
+            _navBeaconUsingLightShaft = shaftShader != null;
+            _navBeaconBeamMat = _navBeaconUsingLightShaft
+                ? new Material(shaftShader)
+                : PlanetLook.CreatureMaterial(_toonShader, beamCol, 0f);
             _navBeaconDiamondMat = PlanetLook.CreatureMaterial(_toonShader, diamondCol, 0.02f);
 
-            GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            UnityEngine.Object.Destroy(beam.GetComponent<Collider>());
+            _navBeaconBeamMesh = BuildBeaconRibbonMesh(beamHeight, beamHalfWidth, beamCol);
+            var beam = new GameObject("BeaconBeam");
             beam.transform.SetParent(_navBeaconRoot.transform, false);
-            beam.transform.localPosition = new Vector3(0f, beamHeight * 0.5f, 0f);
-            beam.transform.localScale = new Vector3(0.32f, beamHeight * 0.5f, 0.32f);
-            beam.GetComponent<Renderer>().sharedMaterial = _navBeaconBeamMat;
+            _navBeaconBeamFilter = beam.AddComponent<MeshFilter>();
+            _navBeaconBeamFilter.sharedMesh = _navBeaconBeamMesh;
+            beam.AddComponent<MeshRenderer>().sharedMaterial = _navBeaconBeamMat;
 
-            GameObject diamond = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            UnityEngine.Object.Destroy(diamond.GetComponent<Collider>());
+            _navBeaconDiamondMesh = BuildOctahedronMesh(largePlanet ? 0.95f : 0.65f, largePlanet ? 1.45f : 1.0f);
+            var diamond = new GameObject("BeaconDiamond");
             diamond.transform.SetParent(_navBeaconRoot.transform, false);
-            diamond.transform.localPosition = new Vector3(0f, largePlanet ? 8.5f : 5.5f, 0f);
-            diamond.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
-            diamond.transform.localScale = Vector3.one * (largePlanet ? 1.8f : 1.25f);
-            diamond.GetComponent<Renderer>().sharedMaterial = _navBeaconDiamondMat;
+            diamond.transform.localPosition = new Vector3(0f, _navBeaconDiamondBaseY, 0f);
+            diamond.AddComponent<MeshFilter>().sharedMesh = _navBeaconDiamondMesh;
+            diamond.AddComponent<MeshRenderer>().sharedMaterial = _navBeaconDiamondMat;
             _navBeaconDiamond = diamond.transform;
         }
 
@@ -331,13 +345,80 @@ namespace Cosmimera.Bootstrap.Demo
 
             _navBeaconIsMain = isMain;
             Color beamCol = isMain
-                ? new Color(0.98f, 0.80f, 0.24f, 0.72f)
-                : new Color(0.26f, 0.86f, 0.96f, 0.72f);
+                ? new Color(0.98f, 0.80f, 0.24f, 0.58f)
+                : new Color(0.26f, 0.86f, 0.96f, 0.58f);
             Color diamondCol = isMain
                 ? new Color(1.0f, 0.88f, 0.36f)
                 : new Color(0.38f, 0.94f, 1.0f);
-            _navBeaconBeamMat.color = beamCol;
+
+            if (_navBeaconUsingLightShaft && _navBeaconBeamMesh != null)
+            {
+                Color[] colors = _navBeaconBeamMesh.colors;
+                for (int i = 0; i < colors.Length; i++) colors[i] = beamCol;
+                _navBeaconBeamMesh.colors = colors;
+            }
+            else
+            {
+                _navBeaconBeamMat.color = beamCol;
+            }
             _navBeaconDiamondMat.color = diamondCol;
+        }
+
+        private static Mesh BuildBeaconRibbonMesh(float height, float halfWidth, Color vertexColor)
+        {
+            var mesh = new Mesh { name = "NavBeaconRibbon" };
+            // Crossed vertical quads so the additive LightShaft ribbon reads from any azimuth.
+            var verts = new[]
+            {
+                new Vector3(-halfWidth, 0f, 0f), new Vector3(halfWidth, 0f, 0f),
+                new Vector3(halfWidth, height, 0f), new Vector3(-halfWidth, height, 0f),
+                new Vector3(0f, 0f, -halfWidth), new Vector3(0f, 0f, halfWidth),
+                new Vector3(0f, height, halfWidth), new Vector3(0f, height, -halfWidth),
+            };
+            var uvs = new[]
+            {
+                new Vector2(0.08f, 0f), new Vector2(0.08f, 1f),
+                new Vector2(1.0f, 1f), new Vector2(1.0f, 0f),
+                new Vector2(0.08f, 0f), new Vector2(0.08f, 1f),
+                new Vector2(1.0f, 1f), new Vector2(1.0f, 0f),
+            };
+            var colors = new Color[8];
+            for (int i = 0; i < 8; i++) colors[i] = vertexColor;
+            var tris = new[]
+            {
+                0, 1, 2, 0, 2, 3,
+                4, 5, 6, 4, 6, 7,
+            };
+            mesh.vertices = verts;
+            mesh.uv = uvs;
+            mesh.colors = colors;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static Mesh BuildOctahedronMesh(float radius, float halfHeight)
+        {
+            var mesh = new Mesh { name = "NavBeaconCrystal" };
+            Vector3 top = new Vector3(0f, halfHeight, 0f);
+            Vector3 bot = new Vector3(0f, -halfHeight, 0f);
+            Vector3 p0 = new Vector3(radius, 0f, 0f);
+            Vector3 p1 = new Vector3(0f, 0f, radius);
+            Vector3 p2 = new Vector3(-radius, 0f, 0f);
+            Vector3 p3 = new Vector3(0f, 0f, -radius);
+            var verts = new[]
+            {
+                top, p0, p1, top, p1, p2, top, p2, p3, top, p3, p0,
+                bot, p1, p0, bot, p2, p1, bot, p3, p2, bot, p0, p3,
+            };
+            var tris = new int[verts.Length];
+            for (int i = 0; i < tris.Length; i++) tris[i] = i;
+            mesh.vertices = verts;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private void SetNavigationBeaconActive(bool active)
@@ -356,6 +437,17 @@ namespace Cosmimera.Bootstrap.Demo
                 _navBeaconRoot = null;
             }
             _navBeaconDiamond = null;
+            _navBeaconBeamFilter = null;
+            if (_navBeaconBeamMesh != null)
+            {
+                Destroy(_navBeaconBeamMesh);
+                _navBeaconBeamMesh = null;
+            }
+            if (_navBeaconDiamondMesh != null)
+            {
+                Destroy(_navBeaconDiamondMesh);
+                _navBeaconDiamondMesh = null;
+            }
             if (_navBeaconBeamMat != null)
             {
                 Destroy(_navBeaconBeamMat);

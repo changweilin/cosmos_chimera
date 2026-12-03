@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.GameData;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,14 +18,24 @@ namespace Cosmimera.Bootstrap.Demo.UI
             internal readonly int MaxHp;
             internal readonly string Detail;
             internal readonly bool Active;
+            internal readonly Element PrimaryElement;
+            internal readonly bool HasElement;
 
-            internal TeamMemberDisplay(string name, int hp, int maxHp, string detail, bool active)
+            internal TeamMemberDisplay(
+                string name,
+                int hp,
+                int maxHp,
+                string detail,
+                bool active,
+                Element? primaryElement = null)
             {
                 Name = name;
                 Hp = hp;
                 MaxHp = maxHp;
                 Detail = detail;
                 Active = active;
+                HasElement = primaryElement.HasValue;
+                PrimaryElement = primaryElement.GetValueOrDefault();
             }
         }
 
@@ -68,6 +79,11 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly Button _journalBtn;
         private readonly VisualElement _teamList;
         private readonly Label _toastLabel;
+        private readonly VisualElement _buildHudBar;
+        private readonly Label _buildCategoryBadge;
+        private readonly Label _buildItemLabel;
+        private readonly Label _buildStyleLabel;
+        private readonly Label _buildStatusBadge;
         private readonly VisualElement _interactPrompt;
         private readonly Label _interactPromptKey;
         private readonly Label _interactPromptText;
@@ -88,10 +104,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
             internal int MaxHp;
             internal string Detail;
             internal bool Active;
+            internal bool HasElement;
+            internal Element PrimaryElement;
         }
 
-        private readonly List<(VisualElement card, Label name, Label hpLabel, VisualElement hpFill, Label detail)> _teamCards
-            = new List<(VisualElement, Label, Label, VisualElement, Label)>();
+        private readonly List<(VisualElement card, Image elemIcon, Label name, Label hpLabel, VisualElement hpFill, Label detail)> _teamCards
+            = new List<(VisualElement, Image, Label, Label, VisualElement, Label)>();
         private readonly List<TeamCardState> _teamStates = new List<TeamCardState>(6);
 
         private readonly List<(VisualElement pill, Label key, Label label)> _keyPromptItems
@@ -125,6 +143,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private bool _dialogueVisible;
         private string _dialogueSpeakerText;
         private string _dialogueBodyText;
+
+        private bool _buildBarInitialized;
+        private bool _buildBarVisible;
+        private string _buildBarCategory;
+        private string _buildBarItem;
+        private string _buildBarStyle;
+        private string _buildBarStatus;
+        private bool _buildBarValid;
 
         internal GameHudView(
             Action onOpenJournal,
@@ -162,6 +188,11 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _journalBtn = root.Q<Button>("journalBtn");
             _teamList = root.Q<VisualElement>("teamList");
             _toastLabel = root.Q<Label>("toastLabel");
+            _buildHudBar = root.Q<VisualElement>("buildHudBar");
+            _buildCategoryBadge = root.Q<Label>("buildCategoryBadge");
+            _buildItemLabel = root.Q<Label>("buildItemLabel");
+            _buildStyleLabel = root.Q<Label>("buildStyleLabel");
+            _buildStatusBadge = root.Q<Label>("buildStatusBadge");
             _interactPrompt = root.Q<VisualElement>("interactPrompt");
             _interactPromptKey = root.Q<Label>("interactPromptKey");
             _interactPromptText = root.Q<Label>("interactPromptText");
@@ -173,6 +204,22 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _dialogueBody = root.Q<Label>("dialogueBody");
             _keyPromptsRow = root.Q<VisualElement>("keyPromptsRow");
             _controlsText = root.Q<Label>("controlsText");
+
+            PrependButtonIcon(_buildBtn, UiIconKind.Build);
+            PrependButtonIcon(_portalBtn, UiIconKind.Portal);
+            PrependButtonIcon(_boxBtn, UiIconKind.Box);
+            PrependButtonIcon(_journalBtn, UiIconKind.Book);
+            if (_questCompass != null)
+            {
+                _questCompass.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(UiIconKind.Compass), 13f));
+            }
+            UiProceduralArt.ApplySoftBannerSurface(_toastLabel);
+            UiProceduralArt.ApplySoftBannerSurface(_tutorialBanner);
+            UiProceduralArt.ApplyNineSliceFrame(_bossCard, washi: false);
+            UiProceduralArt.ApplyNineSliceFrame(_interactMenu, washi: false);
+            UiProceduralArt.ApplyNineSliceFrame(_dialogueBox, washi: true);
+            UiProceduralArt.ApplyBarSheen(_bossHpFill);
+            UiProceduralArt.ApplyBarSheen(_playerHpFill);
 
             if (_portalBtn != null)
             {
@@ -269,6 +316,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 {
                     float pct = Mathf.Clamp01((float)hp / maxHp) * 100f;
                     _playerHpFill.style.width = Length.Percent(pct);
+                    ApplyHpColorClass(_playerHpFill, hp, maxHp);
                 }
             }
         }
@@ -361,16 +409,26 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 card.AddToClassList("hud-member-card");
                 var row = new VisualElement { pickingMode = PickingMode.Ignore };
                 row.AddToClassList("hud-member-row");
+                var nameRow = new VisualElement { pickingMode = PickingMode.Ignore };
+                nameRow.AddToClassList("hud-member-name-row");
+                var elemIcon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                elemIcon.AddToClassList("ui-icon");
+                elemIcon.style.width = 16f;
+                elemIcon.style.height = 16f;
+                elemIcon.AddToClassList("hidden");
                 var nameLbl = new Label { pickingMode = PickingMode.Ignore };
                 nameLbl.AddToClassList("hud-member-name");
+                nameRow.Add(elemIcon);
+                nameRow.Add(nameLbl);
                 var hpLbl = new Label { pickingMode = PickingMode.Ignore };
                 hpLbl.AddToClassList("hud-member-hp-label");
-                row.Add(nameLbl);
+                row.Add(nameRow);
                 row.Add(hpLbl);
                 var track = new VisualElement { pickingMode = PickingMode.Ignore };
                 track.AddToClassList("bar-track");
                 var fill = new VisualElement { pickingMode = PickingMode.Ignore };
                 fill.AddToClassList("bar-fill-hp");
+                UiProceduralArt.ApplyBarSheen(fill);
                 track.Add(fill);
                 var detailLbl = new Label { pickingMode = PickingMode.Ignore };
                 detailLbl.AddToClassList("muted-text");
@@ -378,7 +436,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 card.Add(track);
                 card.Add(detailLbl);
                 _teamList.Add(card);
-                _teamCards.Add((card, nameLbl, hpLbl, fill, detailLbl));
+                _teamCards.Add((card, elemIcon, nameLbl, hpLbl, fill, detailLbl));
                 _teamStates.Add(default);
             }
 
@@ -390,6 +448,17 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 TeamMemberDisplay m = members[i];
                 TeamCardState prev = _teamStates[i];
                 string detail = m.Detail ?? string.Empty;
+                if (!prev.Initialized || prev.HasElement != m.HasElement || prev.PrimaryElement != m.PrimaryElement)
+                {
+                    SetShown(_teamCards[i].elemIcon, m.HasElement);
+                    if (m.HasElement)
+                    {
+                        _teamCards[i].elemIcon.image = UiProceduralArt.ElementBadge(m.PrimaryElement);
+                    }
+                    prev.HasElement = m.HasElement;
+                    prev.PrimaryElement = m.PrimaryElement;
+                }
+
                 if (!prev.Initialized || !string.Equals(prev.Name, m.Name, StringComparison.Ordinal))
                 {
                     SetText(_teamCards[i].name, m.Name);
@@ -401,6 +470,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     SetText(_teamCards[i].hpLabel, m.MaxHp > 0 ? $"{m.Hp}/{m.MaxHp}" : string.Empty);
                     float pct = m.MaxHp > 0 ? Mathf.Clamp01((float)m.Hp / m.MaxHp) * 100f : 0f;
                     _teamCards[i].hpFill.style.width = Length.Percent(pct);
+                    ApplyHpColorClass(_teamCards[i].hpFill, m.Hp, m.MaxHp);
                     prev.Hp = m.Hp;
                     prev.MaxHp = m.MaxHp;
                 }
@@ -498,6 +568,88 @@ namespace Cosmimera.Bootstrap.Demo.UI
             bool show = !string.IsNullOrEmpty(text);
             SetShown(_toastLabel, show);
             if (show) SetText(_toastLabel, text);
+        }
+
+        /// <summary>Updates the non-blocking Homestead Sandbox Build status bar only when state changes.</summary>
+        internal void SetHomesteadBuildBar(
+            bool visible,
+            string categoryTag,
+            string itemName,
+            string styleText,
+            string statusText,
+            bool isValid)
+        {
+            if (_buildHudBar == null) return;
+            string safeCat = categoryTag ?? string.Empty;
+            string safeItem = itemName ?? string.Empty;
+            string safeStyle = styleText ?? string.Empty;
+            string safeStatus = statusText ?? string.Empty;
+
+            if (_buildBarInitialized &&
+                _buildBarVisible == visible &&
+                _buildBarValid == isValid &&
+                string.Equals(_buildBarCategory, safeCat, StringComparison.Ordinal) &&
+                string.Equals(_buildBarItem, safeItem, StringComparison.Ordinal) &&
+                string.Equals(_buildBarStyle, safeStyle, StringComparison.Ordinal) &&
+                string.Equals(_buildBarStatus, safeStatus, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _buildBarInitialized = true;
+            _buildBarVisible = visible;
+            _buildBarValid = isValid;
+            _buildBarCategory = safeCat;
+            _buildBarItem = safeItem;
+            _buildBarStyle = safeStyle;
+            _buildBarStatus = safeStatus;
+
+            SetShown(_buildHudBar, visible);
+            if (!visible) return;
+
+            SetText(_buildCategoryBadge, safeCat);
+            SetText(_buildItemLabel, safeItem);
+            SetText(_buildStyleLabel, safeStyle);
+            SetText(_buildStatusBadge, safeStatus);
+            if (_buildStatusBadge != null)
+            {
+                if (isValid)
+                {
+                    _buildStatusBadge.AddToClassList("badge-ok");
+                    _buildStatusBadge.RemoveFromClassList("badge-err");
+                }
+                else
+                {
+                    _buildStatusBadge.AddToClassList("badge-err");
+                    _buildStatusBadge.RemoveFromClassList("badge-ok");
+                }
+            }
+        }
+
+        private static void PrependButtonIcon(Button btn, UiIconKind iconKind)
+        {
+            if (btn == null) return;
+            btn.Insert(0, UiProceduralArt.CreateIcon(UiProceduralArt.Icon(iconKind), 14f));
+        }
+
+        private static void ApplyHpColorClass(VisualElement fill, int hp, int maxHp)
+        {
+            if (fill == null || maxHp <= 0) return;
+            float frac = (float)hp / maxHp;
+            bool low = frac <= 0.20f;
+            bool mid = !low && frac <= 0.50f;
+            bool hasMid = fill.ClassListContains("bar-fill-hp-mid");
+            bool hasLow = fill.ClassListContains("bar-fill-hp-low");
+            if (mid != hasMid)
+            {
+                if (mid) fill.AddToClassList("bar-fill-hp-mid");
+                else fill.RemoveFromClassList("bar-fill-hp-mid");
+            }
+            if (low != hasLow)
+            {
+                if (low) fill.AddToClassList("bar-fill-hp-low");
+                else fill.RemoveFromClassList("bar-fill-hp-low");
+            }
         }
 
         internal void SetInteractPrompt(string text)
@@ -624,10 +776,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         public void Dispose()
         {
-            if (_doc != null)
-            {
-                UnityEngine.Object.Destroy(_doc.gameObject);
-            }
+            UitkRuntimeHost.DestroyDocument(_doc);
         }
     }
 }

@@ -181,7 +181,10 @@ namespace Cosmimera.Bootstrap.Demo
             _portalAction = _globalInput.FindAction("StarPortal", throwIfNotFound: false);
             _homesteadBuildAction = _globalInput.FindAction("HomesteadBuild", throwIfNotFound: false);
             _commandModifierAction = _actions.FindAction("Player/CommandModifier", true);
-            _inputHints = new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput);
+            ConfigureHomesteadBuildInput();
+            _inputHints = _buildInput != null
+                ? new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput, _buildInput)
+                : new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput);
             if (isActiveAndEnabled) _globalInput.Enable();
             _foodCatalog = FoodCatalog.CreateDefault();
             _foodRng = new Pcg32(_setup.Seed, 'F');
@@ -259,9 +262,13 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_serviceOverlayOpen)
             {
-                if (_menuCancel != null && _menuCancel.WasPressedThisFrame())
+                if (_menuCancel != null && _menuCancel.WasPressedThisFrame() && !(_serviceOverlay?.EditingText ?? false))
                 {
                     CloseServiceOverlay();
+                }
+                else
+                {
+                    _serviceOverlay?.ReadInput(_menuInput);
                 }
                 return true;
             }
@@ -420,8 +427,8 @@ namespace Cosmimera.Bootstrap.Demo
                     if (SetTrackedQuestFromUi(questId, out string error))
                     {
                         ui.Message = string.IsNullOrEmpty(questId)
-                            ? "已恢復自動主線導航"
-                            : "已更新導航目標！";
+                            ? _copy.Ui("ui.quests.nav_restored")
+                            : _copy.Ui("ui.quests.nav_updated");
                     }
                     else if (!string.IsNullOrEmpty(error))
                     {
@@ -441,6 +448,9 @@ namespace Cosmimera.Bootstrap.Demo
                     _hudControlsGamepad = -1;
                     _hudJournalGamepad = -1;
                     _hudBoxState = -1;
+                    _hudPortalState = -1;
+                    _hudBuildState = -1;
+                    _hudBuildBarInitialized = false;
                     _hudKeyPromptMode = int.MinValue;
                     _hudTutorialGamepad = -1;
                     _cachedReadyDetail1 = _cachedReadyDetail2 = _cachedReadyDetail3 = _cachedReadyDetail4 = null;

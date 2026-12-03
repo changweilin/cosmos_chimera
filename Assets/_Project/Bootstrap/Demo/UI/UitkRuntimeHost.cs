@@ -7,6 +7,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
     internal static class UitkRuntimeHost
     {
         private static PanelSettings _sharedPanelSettings;
+        private static Font _fallbackUiFont;
+        private static bool _fontResolved;
 
         internal static PanelSettings SharedPanelSettings()
         {
@@ -51,7 +53,53 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 Debug.LogError($"UitkRuntimeHost: missing VisualTreeAsset at Resources/{resourcePath}");
             }
 
+            Font uiFont = TryResolveUiFont();
+            if (uiFont != null && doc.rootVisualElement != null)
+            {
+                doc.rootVisualElement.style.unityFontDefinition = FontDefinition.FromFont(uiFont);
+            }
+
             return doc;
+        }
+
+        internal static void DestroyDocument(UIDocument doc)
+        {
+            if (doc == null)
+            {
+                return;
+            }
+
+            if (Application.isPlaying)
+            {
+                UnityEngine.Object.Destroy(doc.gameObject);
+            }
+            else
+            {
+                UnityEngine.Object.DestroyImmediate(doc.gameObject);
+            }
+        }
+
+        private static Font TryResolveUiFont()
+        {
+            if (_fontResolved)
+            {
+                return _fallbackUiFont;
+            }
+
+            _fontResolved = true;
+            try
+            {
+                // Ensure consistent CJK + Latin rendering even without an authored PanelSettings font asset.
+                _fallbackUiFont = Font.CreateDynamicFontFromOSFont(
+                    new[] { "Microsoft JhengHei", "Yu Gothic UI", "PingFang TC", "Noto Sans CJK TC", "Arial" },
+                    16);
+            }
+            catch
+            {
+                _fallbackUiFont = null;
+            }
+
+            return _fallbackUiFont;
         }
     }
 }

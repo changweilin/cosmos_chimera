@@ -322,6 +322,10 @@ namespace Cosmimera.Bootstrap.Demo
                     _journal?.Draw(DrawJournal, CloseJournal);
                 }
             }
+            else if (_overlay != null && _overlay.IsVisible)
+            {
+                _overlay.ReadInput(_menuInput);
+            }
         }
 
         private void CycleLanguage()

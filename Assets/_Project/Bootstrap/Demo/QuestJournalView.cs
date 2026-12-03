@@ -47,34 +47,48 @@ namespace Cosmimera.Bootstrap.Demo
                 if (sideStatuses[i].Completed) sideDone++;
             }
 
-            // 1. Active Navigation Header
+            // 1. Active Navigation Header + Completion Bars
             ui.Heading(copy.Ui("ui.journal.tab.Quests"));
-            string pinnedMode = string.IsNullOrEmpty(snapshot.TrackedQuestId) ? "自動主線追蹤" : "手動指定導航";
-            ui.Label($"[{pinnedMode}] {activeTrack.Title}");
-            ui.Label($"當前目標：{activeTrack.CurrentObjective}");
+            bool isManual = !string.IsNullOrEmpty(snapshot.TrackedQuestId);
+            string pinnedMode = isManual
+                ? copy.Ui("ui.quests.manual_mode")
+                : copy.Ui("ui.quests.auto_mode");
+
+            ui.BeginCard(accent: true);
+            ui.BeginRow();
+            ui.Badge(pinnedMode, isManual ? "badge-warn" : "badge-info");
+            ui.Label(activeTrack.Title);
+            ui.EndRow();
+            ui.Label(copy.Ui("ui.quests.current_objective").Replace("{objective}", activeTrack.CurrentObjective));
             if (!string.IsNullOrEmpty(activeTrack.TargetLabel))
             {
-                string navLine = string.IsNullOrEmpty(currentNavSummary)
-                    ? $"導航地點：{activeTrack.TargetLabel}"
-                    : $"導航地點：{activeTrack.TargetLabel} · {currentNavSummary}";
-                ui.Label(navLine);
+                string loc = string.IsNullOrEmpty(currentNavSummary)
+                    ? activeTrack.TargetLabel
+                    : $"{activeTrack.TargetLabel} · {currentNavSummary}";
+                ui.Label(copy.Ui("ui.quests.nav_location").Replace("{target}", loc));
             }
+            ui.ProgressBar(
+                mainDetails.Count > 0 ? mainDone / (float)mainDetails.Count : 0f,
+                $"{copy.Ui("ui.quests.main_tab")} ({mainDone}/{mainDetails.Count})");
+            ui.ProgressBar(
+                sideStatuses.Count > 0 ? sideDone / (float)sideStatuses.Count : 0f,
+                $"{copy.Ui("ui.quests.side_tab")} ({sideDone}/{sideStatuses.Count})");
 
             ui.BeginRow();
-            if (ui.Button("查看目前導航提示"))
+            if (ui.Button(copy.Ui("ui.quests.view_active_hints")))
             {
                 _selectedQuestId = activeTrack.QuestId;
                 GUIUtility.ExitGUI();
             }
-            if (!string.IsNullOrEmpty(snapshot.TrackedQuestId) && ui.Button(copy.Ui("ui.quests.auto_track")))
+            if (isManual && ui.Button(copy.Ui("ui.quests.auto_track")))
             {
                 onSetTrackedQuest?.Invoke(string.Empty);
                 GUIUtility.ExitGUI();
             }
             ui.EndRow();
+            ui.EndCard();
 
             // 2. Mode Switcher (Main Story vs Side Quests)
-            ui.Heading($"{copy.Ui("ui.quests.main_tab")} ({mainDone}/{mainDetails.Count}) · {copy.Ui("ui.quests.side_tab")} ({sideDone}/{sideStatuses.Count})");
             ui.BeginRow();
             if (ui.Button($"{(!_showingSideQuests ? "▶ " : "")}{copy.Ui("ui.quests.main_tab")} ({mainDone}/{mainDetails.Count})"))
             {
@@ -102,7 +116,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else
             {
-                DrawSideList(ui, copy, sideStatuses, snapshot, maxUnlocked, activeTrack.QuestId, onSetTrackedQuest);
+                DrawSideList(ui, copy, sideStatuses, activeTrack.QuestId, onSetTrackedQuest);
             }
         }
 
@@ -114,14 +128,23 @@ namespace Cosmimera.Bootstrap.Demo
             string activeId,
             Action<string> onSetTrackedQuest)
         {
-            string statusTag = detail.Completed ? "[已完成]" : (detail.Unlocked ? "[進行中]" : "[未解鎖]");
-            ui.Heading($"{copy.Ui("ui.quests.hints_heading")} — {statusTag} {detail.Title}");
+            string statusTag = detail.Completed
+                ? copy.Ui("ui.quests.status_done")
+                : (detail.Unlocked ? copy.Ui("ui.quests.status_active") : copy.Ui("ui.quests.status_locked"));
+            string statusBadgeCls = detail.Completed ? "badge-ok" : (detail.Unlocked ? "badge-info" : "badge-err");
+
+            ui.Heading(copy.Ui("ui.quests.hints_heading"));
+            ui.BeginCard(accent: true);
+            ui.BeginRow();
+            ui.Badge(statusTag.Trim('[', ']'), statusBadgeCls);
+            ui.Label(detail.Title);
+            ui.EndRow();
             if (!string.IsNullOrEmpty(detail.Summary))
             {
                 ui.Label(detail.Summary);
             }
-            ui.Label($"當前推進：{detail.CurrentObjective}");
-            ui.Label($"導航目標：{detail.TargetLabel}");
+            ui.Label(copy.Ui("ui.quests.current_objective").Replace("{objective}", detail.CurrentObjective));
+            ui.Label(copy.Ui("ui.quests.nav_location").Replace("{target}", detail.TargetLabel));
             for (int i = 0; i < detail.Hints.Count; i++)
             {
                 ui.Label("・" + detail.Hints[i]);
@@ -129,18 +152,23 @@ namespace Cosmimera.Bootstrap.Demo
 
             bool isPinned = string.Equals(pinnedId, detail.QuestId, StringComparison.Ordinal);
             bool isActive = string.Equals(activeId, detail.QuestId, StringComparison.Ordinal);
+            string trackLabel = isPinned
+                ? copy.Ui("ui.quests.tracking")
+                : (isActive ? copy.Ui("ui.quests.tracking_pin_btn") : copy.Ui("ui.quests.track_btn"));
+
             ui.BeginRow();
-            if (ui.Button(isPinned ? copy.Ui("ui.quests.tracking") : (isActive ? "★ 導航中（鎖定此項）" : copy.Ui("ui.quests.track_btn")), !isPinned))
+            if (ui.Button(trackLabel, !isPinned))
             {
                 onSetTrackedQuest?.Invoke(detail.QuestId);
                 GUIUtility.ExitGUI();
             }
-            if (ui.Button("收合提示"))
+            if (ui.Button(copy.Ui("ui.quests.hide_hints")))
             {
                 _selectedQuestId = string.Empty;
                 GUIUtility.ExitGUI();
             }
             ui.EndRow();
+            ui.EndCard();
         }
 
         private void DrawMainList(
@@ -150,15 +178,24 @@ namespace Cosmimera.Bootstrap.Demo
             string activeTrackId,
             Action<string> onSetTrackedQuest)
         {
-            ui.Heading($"{copy.Ui("ui.quests.main_tab")}清單");
+            ui.Heading(copy.Ui("ui.quests.main_list_heading"));
             for (int i = 0; i < mains.Count; i++)
             {
                 QuestHintDetail q = mains[i];
                 bool isTracked = string.Equals(activeTrackId, q.QuestId, StringComparison.Ordinal);
-                string badge = isTracked ? "[導航中]" : q.Completed ? "[已完成]" : (q.Unlocked ? "[進行中]" : "[未解鎖]");
-                ui.Label($"{badge} {q.Title}\n  目標：{q.CurrentObjective}（{q.TargetLabel}）");
+                string badge = isTracked
+                    ? copy.Ui("ui.quests.tracking")
+                    : q.Completed ? copy.Ui("ui.quests.status_done") : (q.Unlocked ? copy.Ui("ui.quests.status_active") : copy.Ui("ui.quests.status_locked"));
+                string badgeCls = isTracked ? "badge-warn" : (q.Completed ? "badge-ok" : (q.Unlocked ? "badge-info" : "badge-err"));
+
+                ui.BeginCard(accent: isTracked);
                 ui.BeginRow();
-                if (ui.Button("查看提示"))
+                ui.Badge(badge.Trim('[', ']'), badgeCls);
+                ui.Label(q.Title);
+                ui.EndRow();
+                ui.Label(copy.Ui("ui.quests.current_objective").Replace("{objective}", $"{q.CurrentObjective} ({q.TargetLabel})"));
+                ui.BeginRow();
+                if (ui.Button(copy.Ui("ui.quests.view_hints")))
                 {
                     _selectedQuestId = q.QuestId;
                     GUIUtility.ExitGUI();
@@ -169,6 +206,7 @@ namespace Cosmimera.Bootstrap.Demo
                     GUIUtility.ExitGUI();
                 }
                 ui.EndRow();
+                ui.EndCard();
             }
         }
 
@@ -176,13 +214,11 @@ namespace Cosmimera.Bootstrap.Demo
             AdventurePanel ui,
             DemoCopy copy,
             IReadOnlyList<SideQuestStatus> allSides,
-            StoryProgressSnapshot snapshot,
-            PlanetSize maxUnlocked,
             string activeTrackId,
             Action<string> onSetTrackedQuest)
         {
-            ui.Heading($"{copy.Ui("ui.quests.side_tab")}篩選");
-            ui.Label("搜尋支線名稱／角色／屬性／技能 ID：");
+            ui.Heading(copy.Ui("ui.quests.side_filter_heading"));
+            ui.Label(copy.Ui("ui.quests.search_prompt"));
             string nextSearch = ui.TextField("QuestSearch", _search);
             if (!string.Equals(nextSearch, _search, StringComparison.Ordinal))
             {
@@ -191,8 +227,13 @@ namespace Cosmimera.Bootstrap.Demo
                 GUIUtility.ExitGUI();
             }
 
-            // Status filter
-            string[] statusNames = { "全部狀態", "進行中", "已完成", "未解鎖" };
+            string[] statusNames =
+            {
+                copy.Ui("ui.quests.filter_all_status"),
+                copy.Ui("ui.quests.status_active").Trim('[', ']'),
+                copy.Ui("ui.quests.status_done").Trim('[', ']'),
+                copy.Ui("ui.quests.status_locked").Trim('[', ']'),
+            };
             ui.BeginRow();
             for (int s = 0; s < statusNames.Length; s++)
             {
@@ -206,9 +247,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
             ui.EndRow();
 
-            // Category filter
             ui.BeginRow();
-            if (ui.Button((_sideCategoryFilter == -1 ? "● " : "") + "全部分類"))
+            if (ui.Button((_sideCategoryFilter == -1 ? "● " : "") + copy.Ui("ui.quests.filter_all_categories")))
             {
                 _sideCategoryFilter = -1;
                 _sidePage = 0;
@@ -249,7 +289,11 @@ namespace Cosmimera.Bootstrap.Demo
                 _sidePage--;
                 GUIUtility.ExitGUI();
             }
-            ui.Label($"第 {_sidePage + 1}/{totalPages} 頁 · 符合 {filtered.Count} / {allSides.Count} 項");
+            ui.Label(copy.Ui("ui.quests.page_info")
+                .Replace("{page}", (_sidePage + 1).ToString())
+                .Replace("{total}", totalPages.ToString())
+                .Replace("{count}", filtered.Count.ToString())
+                .Replace("{all}", allSides.Count.ToString()));
             if (ui.Button("▶", _sidePage + 1 < totalPages))
             {
                 _sidePage++;
@@ -264,14 +308,26 @@ namespace Cosmimera.Bootstrap.Demo
                 SideQuestStatus st = filtered[i];
                 SideQuestSpec sp = st.Spec;
                 bool isTracked = string.Equals(activeTrackId, sp.Id, StringComparison.Ordinal);
-                string badge = isTracked ? "[導航中]" : st.Completed ? "[已完成]" : (st.Unlocked ? "[可接取]" : "[未解鎖]");
-                string kindText = sp.IsMove ? "主動" : "被動";
-                ui.Label(
-                    $"{badge} [{SideQuestCatalog.CategoryDisplayName(sp.Category)}] {sp.Title}（{kindText} {sp.StarRating}★ · {sp.AlignedElements}）\n" +
-                    $"  委託人：{sp.GiverName} ｜ 地點：{sp.PreferredSettlementIndex + 1} 號聚落周邊 ｜ 能力：{sp.Utility}");
+                string badge = isTracked
+                    ? copy.Ui("ui.quests.tracking")
+                    : st.Completed ? copy.Ui("ui.quests.status_done") : (st.Unlocked ? copy.Ui("ui.quests.status_available") : copy.Ui("ui.quests.status_locked"));
+                string badgeCls = isTracked ? "badge-warn" : (st.Completed ? "badge-ok" : (st.Unlocked ? "badge-info" : "badge-err"));
+                string kindText = copy.Ui(sp.IsMove ? "ui.quests.kind_move" : "ui.quests.kind_trait");
+                string giverLine = copy.Ui("ui.quests.giver_line")
+                    .Replace("{giver}", sp.GiverName)
+                    .Replace("{settlement}", (sp.PreferredSettlementIndex + 1).ToString())
+                    .Replace("{utility}", copy.Ui("utility." + sp.Utility));
+
+                ui.BeginCard(accent: isTracked);
+                ui.BeginRow();
+                ui.Badge(badge.Trim('[', ']'), badgeCls);
+                ui.Badge(SideQuestCatalog.CategoryDisplayName(sp.Category), "badge-info");
+                ui.Label($"{sp.Title} ({kindText} {sp.StarRating}★ · {sp.AlignedElements})");
+                ui.EndRow();
+                ui.Label(giverLine);
 
                 ui.BeginRow();
-                if (ui.Button("查看提示"))
+                if (ui.Button(copy.Ui("ui.quests.view_hints")))
                 {
                     _selectedQuestId = sp.Id;
                     GUIUtility.ExitGUI();
@@ -283,6 +339,7 @@ namespace Cosmimera.Bootstrap.Demo
                     GUIUtility.ExitGUI();
                 }
                 ui.EndRow();
+                ui.EndCard();
             }
 
             if (filtered.Count == 0)
