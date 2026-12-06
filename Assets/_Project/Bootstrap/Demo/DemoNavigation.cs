@@ -51,5 +51,90 @@ namespace Cosmimera.Bootstrap.Demo
             int clamped = meters < 0 ? 0 : meters;
             return clamped >= 1000 ? $"{clamped / 1000f:0.0} km" : $"{clamped} m";
         }
+
+        // Projects a target unit direction onto the player's local tangent plane normalized by rangeM (clamped to rim).
+        internal static bool TryProjectToMinimap(
+            float3 playerUp,
+            float3 targetDir,
+            float3 cameraHeading,
+            float planetRadiusM,
+            float rangeM,
+            out float nx,
+            out float ny,
+            out float distanceM,
+            out bool clampedToRim)
+        {
+            clampedToRim = false;
+            if (!TryProjectToMinimapUnclamped(
+                    playerUp, targetDir, cameraHeading, planetRadiusM, rangeM,
+                    out nx, out ny, out distanceM))
+            {
+                return false;
+            }
+
+            clampedToRim = distanceM > rangeM;
+            if (clampedToRim)
+            {
+                float len = math.sqrt(nx * nx + ny * ny);
+                if (len > 1e-5f)
+                {
+                    nx /= len;
+                    ny /= len;
+                }
+            }
+
+            return true;
+        }
+
+        // Unclamped tangent projection for road segments crossing the minimap rim.
+        internal static bool TryProjectToMinimapUnclamped(
+            float3 playerUp,
+            float3 targetDir,
+            float3 cameraHeading,
+            float planetRadiusM,
+            float rangeM,
+            out float nx,
+            out float ny,
+            out float distanceM)
+        {
+            nx = 0f;
+            ny = 0f;
+            distanceM = 0f;
+
+            if (!math.all(math.isfinite(playerUp)) || !math.all(math.isfinite(targetDir)) ||
+                !math.all(math.isfinite(cameraHeading)) || !math.isfinite(planetRadiusM) || !math.isfinite(rangeM) ||
+                planetRadiusM <= 0f || rangeM <= 0f ||
+                math.lengthsq(playerUp) < 1e-6f || math.lengthsq(targetDir) < 1e-6f || math.lengthsq(cameraHeading) < 1e-6f)
+            {
+                return false;
+            }
+
+            playerUp = math.normalize(playerUp);
+            targetDir = math.normalize(targetDir);
+            float dot = math.clamp(math.dot(playerUp, targetDir), -1f, 1f);
+            distanceM = math.acos(dot) * planetRadiusM;
+
+            float3 forwardRaw = cameraHeading - playerUp * math.dot(playerUp, cameraHeading);
+            if (math.lengthsq(forwardRaw) < 1e-6f)
+            {
+                return false;
+            }
+
+            PlanetFrame frame = PlanetFrame.FromUp(playerUp);
+            float3 fwd = frame.ProjectOnTangent(forwardRaw);
+            float3 right = math.cross(playerUp, fwd);
+
+            float3 toward = targetDir - playerUp * dot;
+            if (math.lengthsq(toward) < 1e-8f)
+            {
+                return dot >= 0f;
+            }
+
+            float3 towardDir = math.normalize(toward);
+            float scale = distanceM / rangeM;
+            nx = math.dot(towardDir, right) * scale;
+            ny = math.dot(towardDir, fwd) * scale;
+            return true;
+        }
     }
 }

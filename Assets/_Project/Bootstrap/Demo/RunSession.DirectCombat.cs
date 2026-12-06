@@ -36,6 +36,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else
             {
+                _recallHoldSeconds = 0f;
                 _combatInput?.Disable();
                 _encounter.SetPlayerBlockHeld(false, _nowMs);
             }
@@ -53,7 +54,9 @@ namespace Cosmimera.Bootstrap.Demo
                 ReadQuickWheelInput();
             }
 
-            if (_selectFirstAction.WasPressedThisFrame() && _team.Active.Count > 0)
+            // Keyboard 1/2 are bound to Cast2/Cast3 in combat; only Gamepad D-pad left/right trigger SelectFirst/SelectSecond directly.
+            if (_selectFirstAction.WasPressedThisFrame() && _selectFirstAction.activeControl?.device is Gamepad &&
+                _team.Active.Count > 0)
             {
                 if (_encounter.TrySwitchPlayerMoveSet(_team.Active[0], _nowMs))
                 {
@@ -66,9 +69,24 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_selectSecondAction.WasPressedThisFrame() && _team.Active.Count > 1)
+            if (_selectSecondAction.WasPressedThisFrame() && _selectSecondAction.activeControl?.device is Gamepad &&
+                _team.Active.Count > 1)
             {
                 if (_encounter.TrySwitchPlayerMoveSet(_team.Active[1], _nowMs))
+                {
+                    _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                    if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                }
+                else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
+                {
+                    Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                }
+            }
+
+            if (PressedWithoutCommand(_switchAction) && _team.Active.Count > 1)
+            {
+                int otherId = _mainId == _team.Active[0] ? _team.Active[1] : _team.Active[0];
+                if (_encounter.TrySwitchPlayerMoveSet(otherId, _nowMs))
                 {
                     _mainId = _encounter.ActivePlayerMoveSetUnitId;
                     if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
@@ -84,7 +102,10 @@ namespace Cosmimera.Bootstrap.Demo
                 CycleTarget();
             }
 
-            if (_rollAction.WasPressedThisFrame())
+            bool shiftTapRoll = _rig != null && _rig.Input != null && _rig.Input.ConsumeTapRoll();
+            bool padRoll = _rollAction.WasPressedThisFrame() &&
+                _rollAction.activeControl?.device is Gamepad && !_commandModifierAction.IsPressed();
+            if (shiftTapRoll || padRoll)
             {
                 _rollRequested = true;
             }
@@ -110,7 +131,9 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 playerFwd = _rig != null && _rig.Character != null
                     ? (float3)_rig.Character.transform.forward
                     : new float3(0f, 0f, 1f);
-                if (PressedWithoutCommand(_castActions[0]))
+                bool blockedByHud = _castActions[0].activeControl?.device is Mouse &&
+                    _hud != null && _hud.IsPointerOverInteractiveButton;
+                if (!blockedByHud && PressedWithoutCommand(_castActions[0]))
                 {
                     TriggerPlayerCast(0, targetId, playerPos, playerFwd);
                 }
@@ -124,20 +147,39 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_supportModeAction != null && _supportModeAction.WasPressedThisFrame())
+            if (_supportModeAction != null && PressedWithoutCommand(_supportModeAction))
             {
                 CycleSupportMode();
             }
 
-            if (_quickWheelAction != null && _quickWheelAction.WasPressedThisFrame())
+            if (_quickWheelAction != null && PressedWithoutCommand(_quickWheelAction))
             {
                 _quickWheelOpen = !_quickWheelOpen;
                 _quickWheelIndex = 0;
             }
 
-            if (_returnToPlayerAction != null && _returnToPlayerAction.WasPressedThisFrame())
+            if (_returnToPlayerAction != null)
             {
-                ReturnToPlayerInCombat();
+                if (_returnToPlayerAction.activeControl?.device is Gamepad)
+                {
+                    if (_returnToPlayerAction.WasPressedThisFrame())
+                    {
+                        ReturnToPlayerInCombat();
+                    }
+                }
+                else if (_returnToPlayerAction.IsPressed())
+                {
+                    _recallHoldSeconds += Time.deltaTime;
+                    if (_recallHoldSeconds >= 0.45f)
+                    {
+                        _recallHoldSeconds = 0f;
+                        ReturnToPlayerInCombat();
+                    }
+                }
+                else
+                {
+                    _recallHoldSeconds = 0f;
+                }
             }
         }
 

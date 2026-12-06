@@ -199,7 +199,9 @@ namespace Cosmimera.Player
         /// <remarks>Pre: none. Post: cleared once <see cref="TickStandUpAction"/> completes. Side effects: none.</remarks>
         public bool IsStandingUpForAction => _crouch.IsStandingUpForAction;
 
-        private bool CanGroundCrouch => !_traversal.AerialActive && !_inWaterTraversal;
+        /// <summary>True when grounded crouch toggling is permitted (neither flying nor in water traversal).</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanGroundCrouch => !_traversal.AerialActive && !_inWaterTraversal;
 
         /// <summary>Current radial altitude above <see cref="PlanetConfig.Radius"/> (m).</summary>
         /// <remarks>Pre: none. Post: finite altitude after Configure; 0 before Configure. Side effects: none.</remarks>

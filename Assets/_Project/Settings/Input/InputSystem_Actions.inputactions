@@ -109,7 +109,7 @@
                 {
                     "name": "",
                     "id": "0332f5d7-c57a-4603-8de0-0edc41244545",
-                    "path": "<Keyboard>/v",
+                    "path": "<Keyboard>/t",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -417,7 +417,7 @@
                 {
                     "name": "",
                     "id": "eb40bb66-4559-4dfa-9a2f-820438abb426",
-                    "path": "<Keyboard>/j",
+                    "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -494,7 +494,7 @@
                 {
                     "name": "",
                     "id": "4f4649ac-64a8-4a73-af11-b3faef356a4d",
-                    "path": "<Gamepad>/select",
+                    "path": "<Gamepad>/rightStickPress",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
@@ -506,6 +506,17 @@
                     "name": "",
                     "id": "36e52cba-0905-478e-a818-f4bfcb9f3b9a",
                     "path": "<Keyboard>/leftCtrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Crouch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b1d47e12-4a62-4e89-9e1a-7a3b2c4d5e91",
+                    "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1171,6 +1182,33 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "QuickSummon",
+                    "type": "Button",
+                    "id": "d2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f61",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "QuickUse",
+                    "type": "Button",
+                    "id": "d2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f62",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "CycleItemPrev",
+                    "type": "Button",
+                    "id": "d2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f63",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1265,7 +1303,7 @@
                 {
                     "name": "",
                     "id": "ede10a5a-dfd4-4ec7-81ff-0edf522a3ccf",
-                    "path": "<Keyboard>/f",
+                    "path": "<Keyboard>/g",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1341,6 +1379,17 @@
                 },
                 {
                     "name": "",
+                    "id": "4e129d8b-3a14-4d61-8f2a-c71e4b8a0112",
+                    "path": "<Mouse>/middleButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CycleTarget",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "472cce55-ad6b-4e4c-ac37-d57cf163a1f3",
                     "path": "<Gamepad>/leftTrigger",
                     "interactions": "",
@@ -1353,7 +1402,7 @@
                 {
                     "name": "",
                     "id": "9ff2f3d2-92d9-4d7b-91aa-6594ec476e4a",
-                    "path": "<Keyboard>/r",
+                    "path": "<Keyboard>/f8",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1386,7 +1435,7 @@
                 {
                     "name": "binding",
                     "id": "f0099a40-6a2b-4900-aafe-7235112114e5",
-                    "path": "<Gamepad>/dpad/down",
+                    "path": "<Gamepad>/buttonWest",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
@@ -1397,7 +1446,7 @@
                 {
                     "name": "",
                     "id": "57ecb580-6a5f-42de-b698-e0b0814b9ca8",
-                    "path": "<Keyboard>/t",
+                    "path": "<Keyboard>/f7",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1441,7 +1490,7 @@
                 {
                     "name": "",
                     "id": "859782d2-2314-4188-a117-715fad97dccc",
-                    "path": "<Keyboard>/g",
+                    "path": "<Keyboard>/h",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1495,6 +1544,17 @@
                 },
                 {
                     "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456701",
+                    "path": "<Mouse>/scroll/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CycleVessel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "cf4cde54-ccc1-4e16-8575-fe5639270f61",
                     "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
@@ -1507,7 +1567,7 @@
                 {
                     "name": "",
                     "id": "1f99d01d-7eff-467a-af58-d51cfe76bc1e",
-                    "path": "<Keyboard>/c",
+                    "path": "<Mouse>/leftButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1538,20 +1598,42 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "",
+                    "name": "One Modifier",
                     "id": "d0e37ea1-3148-4c21-a17f-597914a689a6",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Abandon",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "d0e37ea1-3148-4c21-a17f-597914a689a7",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Abandon",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "d0e37ea1-3148-4c21-a17f-597914a689a8",
                     "path": "<Gamepad>/start",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Abandon",
                     "isComposite": false,
-                    "isPartOfComposite": false
+                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
                     "id": "b8d2e3f4-5a6b-4c7d-9e0f-1a2b3c4d5e6f",
-                    "path": "<Keyboard>/space",
+                    "path": "<Keyboard>/leftShift",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1573,7 +1655,7 @@
                 {
                     "name": "",
                     "id": "e2f3a4b5-6c7d-4e8f-9a0b-1c2d3e4f5a6b",
-                    "path": "<Keyboard>/o",
+                    "path": "<Keyboard>/v",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -1613,6 +1695,72 @@
                     "action": "Overload",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456702",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "QuickSummon",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456703",
+                    "path": "<Gamepad>/dpad/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "QuickSummon",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456704",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "QuickUse",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456705",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "QuickUse",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456706",
+                    "path": "<Mouse>/scroll/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CycleItemPrev",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3c7b9f84-1c2d-4c87-946c-a8b123456707",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "CycleItemPrev",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -1968,6 +2116,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "Map",
+                    "type": "Button",
+                    "id": "c82a4e10-6b28-4e43-94a7-2c557a8e4101",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1985,7 +2142,7 @@
                 {
                     "name": "",
                     "id": "a4a2c5c6-d3ac-4b04-b10c-a3abd1d64d52",
-                    "path": "<Gamepad>/dpad/up",
+                    "path": "<Gamepad>/start",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
@@ -2005,15 +2162,37 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "",
+                    "name": "One Modifier",
                     "id": "eae2d0ef-1e09-4b5a-a04c-7f6f666fe2d2",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Codex",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "eae2d0ef-1e09-4b5a-a04c-7f6f666fe2d3",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Codex",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "eae2d0ef-1e09-4b5a-a04c-7f6f666fe2d4",
                     "path": "<Gamepad>/dpad/down",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Codex",
                     "isComposite": false,
-                    "isPartOfComposite": false
+                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
@@ -2146,6 +2325,28 @@
                     "action": "HomesteadBuild",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "c82a4e10-1a95-4918-b5df-3f1d09c44401",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Map",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c82a4e10-1a95-4918-b5df-3f1d09c44402",
+                    "path": "<Gamepad>/select",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Map",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -2261,7 +2462,7 @@
                 {
                     "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b003",
-                    "path": "<Keyboard>/r",
+                    "path": "<Keyboard>/1",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -2305,7 +2506,7 @@
                 {
                     "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b007",
-                    "path": "<Keyboard>/f",
+                    "path": "<Keyboard>/2",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -2349,7 +2550,7 @@
                 {
                     "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b011",
-                    "path": "<Keyboard>/t",
+                    "path": "<Keyboard>/3",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -2393,7 +2594,7 @@
                 {
                     "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b015",
-                    "path": "<Keyboard>/g",
+                    "path": "<Keyboard>/4",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -2468,29 +2669,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "One Modifier",
-                    "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b022",
-                    "path": "OneModifier",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "SupportMode",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "modifier",
-                    "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b023",
-                    "path": "<Gamepad>/leftShoulder",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "SupportMode",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "binding",
+                    "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b024",
                     "path": "<Gamepad>/dpad/up",
                     "interactions": "",
@@ -2498,12 +2677,12 @@
                     "groups": "Gamepad",
                     "action": "SupportMode",
                     "isComposite": false,
-                    "isPartOfComposite": true
+                    "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b025",
-                    "path": "<Keyboard>/c",
+                    "path": "<Keyboard>/z",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -2512,29 +2691,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "One Modifier",
-                    "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b026",
-                    "path": "OneModifier",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "QuickWheel",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "modifier",
-                    "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b027",
-                    "path": "<Gamepad>/leftShoulder",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "QuickWheel",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "binding",
+                    "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b028",
                     "path": "<Gamepad>/dpad/down",
                     "interactions": "",
@@ -2542,12 +2699,12 @@
                     "groups": "Gamepad",
                     "action": "QuickWheel",
                     "isComposite": false,
-                    "isPartOfComposite": true
+                    "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "9a1c4b72-1f8e-4c60-9a11-77e8d9f3b029",
-                    "path": "<Keyboard>/h",
+                    "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",

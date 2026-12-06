@@ -116,6 +116,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else if (ev.Kind == EncounterEventKind.PerfectBlock)
             {
+                if (ev.TargetId == Encounter.PlayerCharacterId)
+                {
+                    _perfectBlockFlashUntilMs = _nowMs + 450;
+                }
                 _feedback.ShowBlock(targetPos, targetFwd, targetUp, targetRadius, perfect: true);
             }
             else if (ev.Kind == EncounterEventKind.GuardBroken)

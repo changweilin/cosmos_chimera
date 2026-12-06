@@ -77,6 +77,27 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: true iff nowMs &lt; guard broken end. Side effects: none.</remarks>
         public bool IsPlayerGuardBroken(long nowMs) => nowMs < _playerGuardBrokenUntilMs;
 
+        /// <summary>Normalized guard stance gauge in [0, 1] toward guard break in Player Master mode.</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
+        public float PlayerStanceFraction
+        {
+            get
+            {
+                if (_player == null || _player.MaxHp <= 0)
+                {
+                    return 0f;
+                }
+
+                long capMilli = Math.Max(1L, (long)_balance.Block.CapacityHp(_player.MaxHp) * 1000L);
+                return math.clamp(_playerStanceGaugeMilli / (float)capMilli, 0f, 1f);
+            }
+        }
+
+        /// <summary>Equipped special shield trait in Player Master mode.</summary>
+        /// <remarks>Pre: none. Post: defined ShieldTrait (None when unequipped). Side effects: none.</remarks>
+        public ShieldTrait PlayerShieldTrait =>
+            _playerCombatant != null ? _playerCombatant.ShieldTrait : ShieldTrait.None;
+
         /// <summary>Player's current combatant stance HP/stats when in Player Master or pooled mode, or null.</summary>
         /// <remarks>Pre: none. Post: null until SetPlayerMasterMode, SetPlayerEquipment, or SetPlayerHpPool runs. Side effects: none.</remarks>
         public Combatant PlayerCombatant => _playerCombatant;
@@ -214,6 +235,31 @@ namespace Cosmimera.Combat
                 "follower is not registered in player master");
             CombatTime.Require(nowMs, _lastTickMs >= 0 ? _lastTickMs : 0);
             return _playerMaster.GetCooldowns(followerUnitId).RemainingMs(slot, nowMs);
+        }
+
+        /// <summary>Safely reads remaining cooldown (ms) for <paramref name="followerUnitId"/> without throwing if unregistered.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: returns true and sets <paramref name="remainingMs"/> &gt;= 0 when registered and slot/time are valid; otherwise false and 0.
+        /// Side effects: none.
+        /// </remarks>
+        public bool TryGetPlayerMoveCooldownRemainingMs(int followerUnitId, int slot, long nowMs, out long remainingMs)
+        {
+            remainingMs = 0;
+            long minNow = _lastTickMs >= 0 ? _lastTickMs : 0;
+            if (_playerMaster == null || !_playerMaster.HasSource(followerUnitId) || nowMs < minNow || nowMs > CombatTime.MaxMs)
+            {
+                return false;
+            }
+
+            MoveCooldowns cd = _playerMaster.GetCooldowns(followerUnitId);
+            if (slot < 0 || slot >= cd.SlotCount)
+            {
+                return false;
+            }
+
+            remainingMs = cd.RemainingMs(slot, nowMs);
+            return true;
         }
 
         /// <summary>

@@ -127,13 +127,76 @@ namespace Cosmimera.Bootstrap.Tests
                 hud.SetPlayerStats("Lv.5", "EXP 10/50", 15, 100);
                 var team = new[]
                 {
-                    new GameHudView.TeamMemberDisplay("Spark", 18, 40, "Lv.5", true, Element.Fire),
-                    new GameHudView.TeamMemberDisplay("Spark", 6, 40, "Lv.5", false, Element.Fire),
+                    new GameHudView.TeamMemberDisplay("★ Spark LV10", 18, 40, "Lv.10", true, Element.Fire),
+                    new GameHudView.TeamMemberDisplay("● Aqua LV9", 24, 30, "Lv.9", true, Element.Water),
+                    new GameHudView.TeamMemberDisplay("○ Terra LV8", 0, 35, "KO", false, Element.Earth),
+                    new GameHudView.TeamMemberDisplay("○ Gale LV8", 22, 22, "Lv.8", false, Element.Wind),
+                    new GameHudView.TeamMemberDisplay("○ Bench1 LV7", 20, 20, "Lv.7", false, Element.Light),
+                    new GameHudView.TeamMemberDisplay("○ Bench2 LV7", 0, 20, "KO", false, Element.Shadow),
                 };
                 hud.SetTeam(team);
+                hud.SetPlayerPoolHp("◆ HP 64/127", "Roll [Shift] Ready", 64, 127, new[]
+                {
+                    new GameHudView.PoolHpSegmentDisplay(18, 40, true, false, true, Element.Fire),
+                    new GameHudView.PoolHpSegmentDisplay(24, 30, false, false, true, Element.Water),
+                    new GameHudView.PoolHpSegmentDisplay(0, 35, false, true, true, Element.Earth),
+                    new GameHudView.PoolHpSegmentDisplay(22, 22, false, false, true, Element.Wind),
+                });
+                hud.SetStatusBadges(new[]
+                {
+                    new GameHudView.StatusBadgeDisplay("料理增益 ×1", GameHudView.StatusBadgeTone.Buff),
+                    new GameHudView.StatusBadgeDisplay("灼燒", GameHudView.StatusBadgeTone.Ailment),
+                    new GameHudView.StatusBadgeDisplay("暴雪", GameHudView.StatusBadgeTone.Hazard),
+                });
+                hud.SetQuestCompact(true);
+                hud.SetCombatSkillBar(
+                    true,
+                    false,
+                    "X",
+                    "支援:自由",
+                    true,
+                    true,
+                    false,
+                    "V",
+                    new[]
+                    {
+                        new GameHudView.MoveSlotDisplay("LMB", "Ember", Element.Fire, 0f, 3f, true),
+                        new GameHudView.MoveSlotDisplay("1", "Flame", Element.Fire, 1.4f, 4f, false),
+                    },
+                    new GameHudView.FrozenPartnerDisplay(true, "Aqua", "Tab", Element.Water, true, 0b10, 3, 1.2f));
+                hud.SetQuickWheel(true, "W/S · Enter", new[]
+                {
+                    new GameHudView.QuickWheelEntryDisplay("Gale", 22, 22, true, Element.Wind, true),
+                });
+                hud.SetCombatSkillBar(false, true, null, null, false, false, false, null, null, default);
+                hud.SetQuickWheel(false, null, null);
+                hud.SetQuestCompact(false);
                 hud.SetHomesteadBuildBar(true, "Blueprints", "Homestead Cottage", "Verdant · Mercantile · 45°", "Valid", true);
                 hud.SetHomesteadBuildBar(true, "Blueprints", "Homestead Cottage", "Verdant · Mercantile · 45°", "Valid", true);
                 hud.SetHomesteadBuildBar(false, null, null, null, null, false);
+
+                using (var minimap = new SphericalMinimapRenderer())
+                {
+                    Assert.That(minimap.Texture, Is.Not.Null);
+                    Assert.That(minimap.Texture.width, Is.EqualTo(SphericalMinimapRenderer.Size));
+                    Assert.That(minimap.Texture.height, Is.EqualTo(SphericalMinimapRenderer.Size));
+                    minimap.Render(new Unity.Mathematics.float3(0f, 1f, 0f), new Unity.Mathematics.float3(0f, 0f, 1f), 800f, 110f, null, true);
+                    hud.SetMinimap(minimap.Texture, 0f, 1f, true, true, 0.5f, 0.5f, true, new[]
+                    {
+                        new GameHudView.MinimapMarkerDisplay(0.2f, -0.3f, GameHudView.MinimapMarkerKind.Wild),
+                        new GameHudView.MinimapMarkerDisplay(-0.4f, 0.4f, GameHudView.MinimapMarkerKind.Boss),
+                    });
+                }
+
+                hud.SetEnvironmentGauges("星夜", "雨雪 30s", true, 1, true, "潛行隱蔽");
+                hud.SetQuickDock(true, 1, "Tab", "X/B", "RMB", UiProceduralArt.VesselIcon(VesselKind.TalismanCard), "符卡", "可收服 72%", true);
+                hud.SetQuickDock(false, 1, null, null, null, null, null, null, false);
+                hud.SetCharacterArcs(true, 420f, 280f, true, 0.5f, true, 0.8f, "架勢", true, true, true, 0.4f);
+                hud.SetCharacterArcs(false, 0f, 0f, false, 0f, false, 0f, null, false, false, false, 0f);
+                hud.SetKeyPromptPulse(true);
+                hud.SetKeyPromptPulse(false);
+                hud.SetProHud(true);
+                hud.SetProHud(false);
             }
 
             using (var overlay = new GameOverlayView())

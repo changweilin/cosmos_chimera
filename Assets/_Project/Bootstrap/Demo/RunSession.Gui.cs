@@ -1,6 +1,9 @@
 using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Combat;
+using Cosmimera.Creatures;
+using Cosmimera.GameData;
 using Cosmimera.WorldGen;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -74,6 +77,45 @@ namespace Cosmimera.Bootstrap.Demo
                 normal = { textColor = new Color(0.06f, 0.08f, 0.11f, 0.85f) },
             };
             var markerRect = new Rect(sp.x - 20, Screen.height - sp.y - 58, 40, 32);
+            if (_lockedTarget >= 0 && _views.TryGetValue(_lockedTarget, out ICreatureView lv) && lv.Root.gameObject.activeSelf)
+            {
+                EncounterUnit lu = _encounter.Units[_lockedTarget];
+                string habitGlyph = lu.Engaged ? "!" : (lu.Individual == null ? "·" : lu.Individual.Habit switch
+                {
+                    Habit.Aggressive or Habit.Territorial or Habit.Dominant => "!",
+                    Habit.Vigilant or Habit.Avoidant => "?",
+                    _ => "·",
+                });
+                string scoutLine = $"LV{lu.Level} {habitGlyph}";
+                if (_utilities != null && _utilities.Contains(FieldUtility.ScoutPotential))
+                {
+                    int minResist = 0;
+                    Element weakElem = Element.Metal;
+                    bool hasWeak = false;
+                    for (int e = 0; e <= (int)Element.Light; e++)
+                    {
+                        int res = lu.Combatant.EffectiveResistPercent((Element)e, _nowMs);
+                        if (res < minResist)
+                        {
+                            minResist = res;
+                            weakElem = (Element)e;
+                            hasWeak = true;
+                        }
+                    }
+                    if (hasWeak)
+                    {
+                        scoutLine += " 弱:" + _copy.Element(weakElem.ToString());
+                    }
+                }
+
+                _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
+                {
+                    normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
+                };
+                var scoutRect = new Rect(sp.x - 110, Screen.height - sp.y - 78, 220, 20);
+                GUI.Label(new Rect(scoutRect.x + 1f, scoutRect.y + 1f, scoutRect.width, scoutRect.height), scoutLine, _worldBarShadowStyle);
+                GUI.Label(scoutRect, scoutLine, _worldBarLabelStyle);
+            }
             GUI.Label(new Rect(markerRect.x + 1f, markerRect.y + 1.5f, markerRect.width, markerRect.height), "▼", _markerShadowStyle);
             GUI.Label(markerRect, "▼", _markerStyle);
         }
@@ -139,6 +181,51 @@ namespace Cosmimera.Bootstrap.Demo
                     GUI.DrawTexture(fillRect, UiProceduralArt.BarSheenTexture());
                 }
                 GUI.color = old;
+                _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
+                {
+                    normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
+                };
+                if (wild && u.Engaged && !u.Combatant.IsFainted)
+                {
+                    float staggerFrac = _encounter.UnitStaggerFraction(u.Id, _nowMs);
+                    bool isStaggered = u.IsStaggered(_nowMs);
+                    if (staggerFrac > 0.005f || isStaggered)
+                    {
+                        var staggerRect = new Rect(rect.x, rect.y + rect.height + 2f, rect.width, 4f);
+                        GUI.DrawTexture(staggerRect, UiProceduralArt.WorldBarTrackTexture());
+                        float fillW = (staggerRect.width - 2f) * Mathf.Clamp01(isStaggered ? 1f : staggerFrac);
+                        if (fillW > 0.5f)
+                        {
+                            GUI.color = isStaggered ? new Color(1f, 0.88f, 0.40f) : new Color(0.95f, 0.79f, 0.30f);
+                            GUI.DrawTexture(new Rect(staggerRect.x + 1f, staggerRect.y + 1f, fillW, staggerRect.height - 2f), Texture2D.whiteTexture);
+                            GUI.color = old;
+                        }
+                        if (isStaggered)
+                        {
+                            var stagRect = new Rect(sp.x - 80, staggerRect.y + 5f, 160, 18);
+                            GUI.Label(new Rect(stagRect.x + 1f, stagRect.y + 1f, stagRect.width, stagRect.height), "失衡 +25%", _worldBarShadowStyle);
+                            GUI.Label(stagRect, "失衡 +25%", _worldBarLabelStyle);
+                        }
+                    }
+                }
+                else if (wild && u.Combatant.IsFainted && math.distance(u.Position, PlayerPosition()) <= CaptureReachM)
+                {
+                    int chance = EstimateCaptureChancePercent(u.Id);
+                    string rateText = $"{chance}% · {_copy.Ui("ui.vessel." + VesselKey(_vessel))}";
+                    var rateRect = new Rect(sp.x - 90, rect.y + rect.height + 3f, 180, 20);
+                    GUI.Label(new Rect(rateRect.x + 1f, rateRect.y + 1f, rateRect.width, rateRect.height), rateText, _worldBarShadowStyle);
+                    Color rateColor = chance >= 70 ? new Color(0.36f, 0.86f, 0.56f)
+                        : (chance >= 40 ? new Color(0.96f, 0.78f, 0.28f) : new Color(0.94f, 0.36f, 0.32f));
+                    _affixPlateStyle ??= new GUIStyle(_worldBarLabelStyle)
+                    {
+                        fontSize = 13,
+                        fontStyle = FontStyle.Bold,
+                    };
+                    Color prevPlateCol = _affixPlateStyle.normal.textColor;
+                    _affixPlateStyle.normal.textColor = rateColor;
+                    GUI.Label(rateRect, rateText, _affixPlateStyle);
+                    _affixPlateStyle.normal.textColor = prevPlateCol;
+                }
                 string name = _copy.Name(u.Def.Id);
                 if (wild && RoleOf(_wild[u.Id]) == SpawnRole.Boss)
                 {
@@ -150,10 +237,6 @@ namespace Cosmimera.Bootstrap.Demo
                     name += " · " + _copy.Ui("ui.hud.knocked_out");
                 }
 
-                _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
-                {
-                    normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
-                };
                 var nameRect = new Rect(sp.x - 120, Screen.height - sp.y - 24, 240, 22);
                 GUI.Label(new Rect(nameRect.x + 1f, nameRect.y + 1f, nameRect.width, nameRect.height), name, _worldBarShadowStyle);
                 GUI.Label(nameRect, name, _worldBarLabelStyle);

@@ -276,7 +276,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(Time.timeScale, Is.EqualTo(1));
                 InputSystem.QueueStateEvent(pad, new GamepadState());
                 yield return null;
-                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadDown));
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.DpadDown));
                 yield return null;
                 yield return null;
                 Assert.That(((AdventurePanel)Field(session, "_journal")).Current, Is.EqualTo(AdventurePanel.Page.Codex));

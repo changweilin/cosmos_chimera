@@ -25,6 +25,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly HashSet<int> _codexEncountered = new HashSet<int>();
         private InputAction _journalAction;
         private InputAction _codexAction;
+        private InputAction _mapAction;
         private InputAction _portalAction;
         private InputAction _homesteadBuildAction;
         private InputActionMap _globalInput;
@@ -177,6 +178,7 @@ namespace Cosmimera.Bootstrap.Demo
             _globalInput = _actions.FindActionMap("DemoGlobal", true).Clone();
             _journalAction = _globalInput.FindAction("Journal", true);
             _codexAction = _globalInput.FindAction("Codex", true);
+            _mapAction = _globalInput.FindAction("Map", throwIfNotFound: false);
             _boxAction = _globalInput.FindAction("CreatureBox", throwIfNotFound: false);
             _portalAction = _globalInput.FindAction("StarPortal", throwIfNotFound: false);
             _homesteadBuildAction = _globalInput.FindAction("HomesteadBuild", throwIfNotFound: false);
@@ -285,10 +287,11 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_journal != null)
             {
-                // The same D-pad now navigates the open journal; only keyboard shortcuts toggle it closed.
+                // Start / Select / I / K / M close the open journal (when not typing in search).
                 if (_menuCancel.WasPressedThisFrame() ||
                     (!_journal.EditingText &&
-                        ((_journalAction.WasPressedThisFrame() && _journalAction.activeControl?.device is Keyboard) ||
+                        (PressedWithoutCommand(_journalAction) ||
+                         (_mapAction != null && PressedWithoutCommand(_mapAction)) ||
                          (_codexAction.WasPressedThisFrame() && _codexAction.activeControl?.device is Keyboard)))) CloseJournal();
                 else
                 {
@@ -300,7 +303,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (_interactTarget < 0 && _journalAction != null)
             {
                 if (PressedWithoutCommand(_journalAction)) { OpenJournal(); return true; }
-                if (PressedWithoutCommand(_codexAction)) { OpenJournal(AdventurePanel.Page.Codex); return true; }
+                if (_mapAction != null && PressedWithoutCommand(_mapAction)) { OpenJournal(AdventurePanel.Page.Quests); return true; }
+                if (_codexAction.WasPressedThisFrame() && (_team == null || !_team.InCombat)) { OpenJournal(AdventurePanel.Page.Codex); return true; }
             }
             return false;
         }
@@ -440,6 +444,12 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawSystemTab(AdventurePanel ui)
         {
             ui.Heading(_copy.Ui("ui.journal.tab.System"));
+            if (ui.Button("簡潔 HUD: " + (_proHudMode ? "開" : "關")))
+            {
+                _proHudMode = !_proHudMode;
+                _hud?.SetProHud(_proHudMode);
+                GUIUtility.ExitGUI();
+            }
             if (_setup.Services != null)
             {
                 if (ui.Button(_copy.Ui("ui.lobby.language") + ": " + _setup.Services.Language))
@@ -565,35 +575,97 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void EatFood(FoodItemSpec food)
         {
+            if (TryEatFoodQuick(food, out ConsumeRefusalReason reason, out ConsumeOutcome outcome, out string noTargetKey))
+            {
+                ConsumptionMessage(reason, outcome);
+                return;
+            }
+
+            if (noTargetKey != null)
+            {
+                _journal.Message = _copy.Ui(noTargetKey);
+                return;
+            }
+
+            ConsumptionMessage(reason, outcome);
+        }
+
+        private bool TryEatFoodQuick(FoodItemSpec food, out ConsumeRefusalReason reason, out ConsumeOutcome outcome, out string noTargetKey)
+        {
+            reason = ConsumeRefusalReason.None;
+            outcome = default;
+            noTargetKey = null;
+
             _foodTargets.Clear();
-            if (food.Target == FoodTarget.ActiveCreatures)
+            if (food.Target == FoodTarget.ActiveCreatures && _team != null)
                 foreach (int id in _team.Active) _foodTargets.Add(_encounter.Units[id].Combatant);
             else if (food.Target != FoodTarget.Player)
                 foreach (int id in _partyUnits) _foodTargets.Add(_encounter.Units[id].Combatant);
+
             PlayerVitals player = food.Target == FoodTarget.Player || food.Target == FoodTarget.PlayerAndParty ? _vitals : null;
             if (player == null && _foodTargets.Count == 0)
-            { _journal.Message = _copy.Ui("consume.NoEligibleTarget"); return; }
+            {
+                noTargetKey = "consume.NoEligibleTarget";
+                return false;
+            }
+
             _foodQualities.TryGetValue(food.Id, out Queue<CookingQuality> qualities);
             CookingQuality quality = qualities != null && qualities.Count > 0 ? qualities.Peek() : CookingQuality.Normal;
             var before = new HashSet<int>();
             foreach (int id in _partyUnits) if (_encounter.Units[id].Combatant.IsFainted) before.Add(id);
-            ConsumeRefusalReason reason = FoodConsumptionRules.TryEatFood(food.Id, _foodCatalog, _foodInventory,
-                player, _foodTargets, _foodBuffs, _nowMs, out ConsumeOutcome outcome, quality);
-            if (reason == ConsumeRefusalReason.None)
+            reason = FoodConsumptionRules.TryEatFood(food.Id, _foodCatalog, _foodInventory,
+                player, _foodTargets, _foodBuffs, _nowMs, out outcome, quality);
+            if (reason != ConsumeRefusalReason.None)
             {
-                if (qualities != null && qualities.Count > 0) qualities.Dequeue();
-                foreach (int id in before)
-                    if (!_encounter.Units[id].Combatant.IsFainted) _team.TryClearRetired(id);
-                if (_rig != null && _rig.Character != null &&
-                    _rig.Character.PrepareActionFromCrouch(PostureActionKind.UseItem, _nowMs))
-                {
-                    _characterAnimDriver?.TriggerStandUp();
-                }
-                _characterAnimDriver?.TriggerUseItem();
-                CaptureLivePartyHpSnapshot();
-                NotifyBeginnerHealUsed();
+                return false;
             }
-            ConsumptionMessage(reason, outcome);
+
+            if (qualities != null && qualities.Count > 0) qualities.Dequeue();
+            foreach (int id in before)
+                if (!_encounter.Units[id].Combatant.IsFainted) _team.TryClearRetired(id);
+            if (_rig != null && _rig.Character != null &&
+                _rig.Character.PrepareActionFromCrouch(PostureActionKind.UseItem, _nowMs))
+            {
+                _characterAnimDriver?.TriggerStandUp();
+            }
+            _characterAnimDriver?.TriggerUseItem();
+            CaptureLivePartyHpSnapshot();
+            NotifyBeginnerHealUsed();
+            return true;
+        }
+
+        private void TriggerExplorationQuickUse()
+        {
+            if (_foodCatalog == null)
+            {
+                Toast("無可用快捷補給");
+                return;
+            }
+
+            foreach (FoodItemSpec food in _foodCatalog.Foods)
+            {
+                if (_foodInventory.CountFood(food.Id) <= 0)
+                {
+                    continue;
+                }
+
+                if (TryEatFoodQuick(food, out ConsumeRefusalReason reason, out ConsumeOutcome outcome, out _))
+                {
+                    Toast(_copy.Ui("ui.items.consumed")
+                        .Replace("{player}", outcome.PlayerHpRestored.ToString())
+                        .Replace("{creature}", outcome.CreatureHpRestored.ToString())
+                        .Replace("{revived}", outcome.CreaturesRevived.ToString()));
+                    return;
+                }
+
+                if (reason != ConsumeRefusalReason.None)
+                {
+                    Toast(_copy.Ui("consume." + reason));
+                    return;
+                }
+            }
+
+            Toast("無可用快捷補給");
         }
 
         private void ConsumptionMessage(ConsumeRefusalReason reason, ConsumeOutcome outcome)

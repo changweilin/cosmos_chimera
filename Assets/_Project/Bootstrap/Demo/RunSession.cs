@@ -7,6 +7,7 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.Creatures;
 using Cosmimera.Crafting;
+using Cosmimera.Food;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Planet;
@@ -542,6 +543,10 @@ namespace Cosmimera.Bootstrap.Demo
         private InputAction _abandonAction;
         private InputAction _rollAction;
         private InputAction _overloadAction;
+        private InputAction _quickSummonAction;
+        private InputAction _quickUseAction;
+        private InputAction _cycleItemPrevAction;
+        private float _recallHoldSeconds;
         private bool _rollRequested;
         private long _lastRollAtMs = -1_000_000;
         private bool _overloadRequested;
@@ -729,8 +734,21 @@ namespace Cosmimera.Bootstrap.Demo
         }
         private readonly List<LockOption> _lockOptions = new List<LockOption>(32);
         private readonly List<DestructibleCandidate> _objectCandidates = new List<DestructibleCandidate>(32);
+        internal enum QuickDockTrack
+        {
+            Creature = 0,
+            Vessel = 1,
+            Tool = 2,
+        }
+
         private AiCommand _command = new AiCommand(AiCommandKind.Free, CombatAi.NoTarget);
         private VesselKind _vessel = VesselKind.TalismanCard;
+        private QuickDockTrack _dockTrack = QuickDockTrack.Vessel;
+        private int _dockCreatureIdx;
+        private int _dockToolIdx;
+        private bool _dockAutoFocusedCapture;
+        private long _perfectBlockFlashUntilMs = -1_000_000;
+        private bool _proHudMode;
         private int _region = -1;
         private bool _started;
         private bool _ended;
@@ -753,6 +771,14 @@ namespace Cosmimera.Bootstrap.Demo
         internal bool StartedForTests => _started;
 
         internal VesselKind VesselForTests => _vessel;
+
+        internal QuickDockTrack DockTrackForTests => _dockTrack;
+
+        internal void SetProHudForTests(bool enabled)
+        {
+            _proHudMode = enabled;
+            _hud?.SetProHud(enabled);
+        }
 
         internal int MainForTests => _mainId;
 
@@ -873,6 +899,9 @@ namespace Cosmimera.Bootstrap.Demo
             _rollAction = _runInput.FindAction("Roll", true);
             _overloadAction = _runInput.FindAction("Overload", true);
             _interactAction = _runInput.FindAction("Interact", true);
+            _quickSummonAction = _runInput.FindAction("QuickSummon", throwIfNotFound: false);
+            _quickUseAction = _runInput.FindAction("QuickUse", throwIfNotFound: false);
+            _cycleItemPrevAction = _runInput.FindAction("CycleItemPrev", throwIfNotFound: false);
             _feedback = new CombatFeedback(gameObject);
             _menuInput = actions.FindActionMap("DemoMenu", true).Clone();
             _menuUp = _menuInput.FindAction("Up", true);
@@ -2191,21 +2220,40 @@ namespace Cosmimera.Bootstrap.Demo
                 OpenInteract();
             }
 
-            if (_selectFirstAction.WasPressedThisFrame() && _team != null && _team.Active.Count > 0)
+            if (_selectFirstAction.WasPressedThisFrame())
             {
-                _mainId = _team.Active[0];
-                UpdateDirectControlState();
+                if (_selectFirstAction.activeControl?.device is Gamepad)
+                {
+                    CycleDockTrack(-1);
+                }
+                else
+                {
+                    _dockTrack = QuickDockTrack.Creature;
+                }
             }
 
-            if (_selectSecondAction.WasPressedThisFrame() && _team != null && _team.Active.Count > 1)
+            if (_selectSecondAction.WasPressedThisFrame())
             {
-                _mainId = _team.Active[1];
-                UpdateDirectControlState();
+                if (_selectSecondAction.activeControl?.device is Gamepad)
+                {
+                    CycleDockTrack(1);
+                }
+                else
+                {
+                    _dockTrack = QuickDockTrack.Vessel;
+                }
             }
 
             if (_switchAction.WasPressedThisFrame())
             {
-                SwitchMain();
+                if (_switchAction.activeControl?.device is Gamepad)
+                {
+                    SwitchMain();
+                }
+                else
+                {
+                    CycleDockTrack(1);
+                }
             }
 
             if (_focusAction.WasPressedThisFrame())
@@ -2235,23 +2283,62 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (PressedWithoutCommand(_cycleVesselAction))
             {
-                _vessel = (VesselKind)(((int)_vessel + 1) % 3);
-                _craftedVessel = null;
+                if (_cycleVesselAction.activeControl?.device is Keyboard)
+                {
+                    _dockTrack = QuickDockTrack.Vessel;
+                    _vessel = (VesselKind)(((int)_vessel + 1) % 3);
+                    _craftedVessel = null;
+                }
+                else
+                {
+                    CycleActiveDockItem(1);
+                }
+            }
+
+            if (_cycleItemPrevAction != null && PressedWithoutCommand(_cycleItemPrevAction))
+            {
+                CycleActiveDockItem(-1);
+            }
+
+            if (_quickSummonAction != null && PressedWithoutCommand(_quickSummonAction))
+            {
+                ToggleExplorationFollowers();
+            }
+
+            if (_quickUseAction != null && PressedWithoutCommand(_quickUseAction))
+            {
+                TriggerExplorationQuickUse();
             }
 
             if (PressedWithoutCommand(_captureAction))
             {
-                if (_team != null && _team.InCombat)
+                bool blockedByHud = _captureAction.activeControl?.device is Mouse &&
+                    _hud != null && _hud.IsPointerOverInteractiveButton;
+                if (!blockedByHud)
                 {
-                    Toast("戰鬥中無法投擲收服，請先結束戰鬥或脫戰");
-                }
-                else
-                {
-                    TryCapture();
+                    if (_team != null && _team.InCombat)
+                    {
+                        Toast("戰鬥中無法投擲收服，請先結束戰鬥或脫戰");
+                    }
+                    else if (_dockTrack == QuickDockTrack.Vessel || FindCaptureTarget(CaptureReachM) >= 0)
+                    {
+                        TryCapture();
+                    }
+                    else if (_dockTrack == QuickDockTrack.Creature)
+                    {
+                        UseQuickDockCreature();
+                    }
+                    else
+                    {
+                        UseQuickDockTool();
+                    }
                 }
             }
 
-            if (_rollAction.WasPressedThisFrame())
+            bool shiftTapRoll = _rig != null && _rig.Input != null && _rig.Input.ConsumeTapRoll();
+            bool padRoll = _rollAction.WasPressedThisFrame() &&
+                _rollAction.activeControl?.device is Gamepad && !_commandModifierAction.IsPressed();
+            if (shiftTapRoll || padRoll)
             {
                 _rollRequested = true;
             }
@@ -2267,8 +2354,287 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private void ToggleExplorationFollowers()
+        {
+            if (_team == null || _team.InCombat || _team.Pool.Count == 0)
+            {
+                return;
+            }
+
+            if (_team.Active.Count > 0)
+            {
+                for (int i = _team.Active.Count - 1; i >= 0; i--)
+                {
+                    _encounter.Unfield(_team.Active[i]);
+                }
+
+                _team.RecallAll(_nowMs);
+                _mainId = CombatAi.NoTarget;
+                Toast("已收回隨行宙獸");
+                return;
+            }
+
+            float3 player = PlayerPosition();
+            for (int i = 0; i < _team.Pool.Count && _team.Active.Count < TeamState.MaxActive; i++)
+            {
+                int id = _team.Pool[i];
+                if (_encounter.Units[id].Combatant.IsFainted || _team.IsRetired(id))
+                {
+                    continue;
+                }
+
+                if (_team.Summon(id, _nowMs) == TeamResult.Ok)
+                {
+                    _encounter.Field(id, BesidePlayer(player, _team.Active.Count), false, _nowMs);
+                }
+            }
+
+            _mainId = _team.Active.Count > 0 ? _team.Active[0] : CombatAi.NoTarget;
+            if (_mainId != CombatAi.NoTarget)
+            {
+                Toast("已召喚隨行宙獸");
+            }
+        }
+
         private bool PressedWithoutCommand(InputAction action) => action.WasPressedThisFrame() &&
             (!(action.activeControl?.device is Gamepad) || !_commandModifierAction.IsPressed());
+
+        private void CycleDockTrack(int delta)
+        {
+            int next = ((int)_dockTrack + delta) % 3;
+            if (next < 0) next += 3;
+            _dockTrack = (QuickDockTrack)next;
+        }
+
+        private void CycleActiveDockItem(int delta)
+        {
+            switch (_dockTrack)
+            {
+                case QuickDockTrack.Vessel:
+                    int nextVessel = ((int)_vessel + delta) % 3;
+                    if (nextVessel < 0) nextVessel += 3;
+                    _vessel = (VesselKind)nextVessel;
+                    _craftedVessel = null;
+                    break;
+                case QuickDockTrack.Creature:
+                    int poolCount = _team != null ? _team.Pool.Count : 0;
+                    if (poolCount > 0)
+                    {
+                        _dockCreatureIdx = (_dockCreatureIdx + delta) % poolCount;
+                        if (_dockCreatureIdx < 0) _dockCreatureIdx += poolCount;
+                    }
+                    break;
+                case QuickDockTrack.Tool:
+                    int toolCount = CountQuickDockTools();
+                    if (toolCount > 0)
+                    {
+                        _dockToolIdx = (_dockToolIdx + delta) % toolCount;
+                        if (_dockToolIdx < 0) _dockToolIdx += toolCount;
+                    }
+                    break;
+            }
+        }
+
+        private void UseQuickDockCreature()
+        {
+            if (_team == null || _team.Pool.Count == 0)
+            {
+                Toast("隊伍無可用宙獸");
+                return;
+            }
+
+            int idx = math.clamp(_dockCreatureIdx, 0, _team.Pool.Count - 1);
+            int unitId = _team.Pool[idx];
+            if (_encounter.Units[unitId].Combatant.IsFainted || _team.IsRetired(unitId))
+            {
+                Toast("該宙獸無法出戰");
+                return;
+            }
+
+            if (In(_team.Active, unitId))
+            {
+                _mainId = unitId;
+                UpdateDirectControlState();
+                Toast("已設為主力：" + _copy.Name(_encounter.Units[unitId].Def.Id));
+                return;
+            }
+
+            if (_team.Active.Count < TeamState.MaxActive)
+            {
+                if (_team.Summon(unitId, _nowMs) == TeamResult.Ok)
+                {
+                    _encounter.Field(unitId, BesidePlayer(PlayerPosition(), _team.Active.Count), false, _nowMs);
+                    _mainId = unitId;
+                    UpdateDirectControlState();
+                    Toast("已召喚：" + _copy.Name(_encounter.Units[unitId].Def.Id));
+                }
+                else
+                {
+                    Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                }
+                return;
+            }
+
+            if (_mainId != CombatAi.NoTarget)
+            {
+                TeamResult r = _team.Switch(_mainId, unitId, _nowMs);
+                if (r == TeamResult.Ok)
+                {
+                    float3 at = _encounter.Units[_mainId].Position;
+                    _encounter.Unfield(_mainId);
+                    _encounter.Field(unitId, _rig.Config.ToDirection(at), true, _nowMs);
+                    _mainId = unitId;
+                    UpdateDirectControlState();
+                    Toast("已切換：" + _copy.Name(_encounter.Units[unitId].Def.Id));
+                }
+                else if (r == TeamResult.SwitchOnCooldown)
+                {
+                    Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                }
+            }
+        }
+
+        private static readonly FieldUtility[] s_quickToggleUtilities =
+        {
+            FieldUtility.Mount,
+            FieldUtility.Fly,
+            FieldUtility.Levitate,
+            FieldUtility.Swim,
+            FieldUtility.Dive,
+            FieldUtility.PartyStealth,
+        };
+
+        private int CountQuickDockTools()
+        {
+            int count = 0;
+            if (_foodCatalog != null && _foodInventory != null)
+            {
+                foreach (FoodItemSpec f in _foodCatalog.Foods)
+                {
+                    if (_foodInventory.CountFood(f.Id) > 0) count++;
+                }
+            }
+            if (_utilities != null)
+            {
+                for (int i = 0; i < s_quickToggleUtilities.Length; i++)
+                {
+                    if (_utilities.Contains(s_quickToggleUtilities[i])) count++;
+                }
+            }
+            return count;
+        }
+
+        private bool TryGetQuickDockTool(int index, out FoodItemSpec food, out FieldUtility utility)
+        {
+            food = null;
+            utility = FieldUtility.None;
+            int cursor = 0;
+            if (_foodCatalog != null && _foodInventory != null)
+            {
+                foreach (FoodItemSpec f in _foodCatalog.Foods)
+                {
+                    if (_foodInventory.CountFood(f.Id) <= 0) continue;
+                    if (cursor == index)
+                    {
+                        food = f;
+                        return true;
+                    }
+                    cursor++;
+                }
+            }
+            if (_utilities != null)
+            {
+                for (int i = 0; i < s_quickToggleUtilities.Length; i++)
+                {
+                    FieldUtility u = s_quickToggleUtilities[i];
+                    if (!_utilities.Contains(u)) continue;
+                    if (cursor == index)
+                    {
+                        utility = u;
+                        return true;
+                    }
+                    cursor++;
+                }
+            }
+            return false;
+        }
+
+        private void UseQuickDockTool()
+        {
+            int total = CountQuickDockTools();
+            if (total == 0)
+            {
+                TriggerExplorationQuickUse();
+                return;
+            }
+            int idx = math.clamp(_dockToolIdx, 0, total - 1);
+            if (!TryGetQuickDockTool(idx, out FoodItemSpec food, out FieldUtility utility))
+            {
+                TriggerExplorationQuickUse();
+                return;
+            }
+            if (food != null)
+            {
+                if (TryEatFoodQuick(food, out ConsumeRefusalReason reason, out ConsumeOutcome outcome, out _))
+                {
+                    Toast(_copy.Ui("ui.items.consumed")
+                        .Replace("{player}", outcome.PlayerHpRestored.ToString())
+                        .Replace("{creature}", outcome.CreatureHpRestored.ToString())
+                        .Replace("{revived}", outcome.CreaturesRevived.ToString()));
+                }
+                else if (reason != ConsumeRefusalReason.None)
+                {
+                    Toast(_copy.Ui("consume." + reason));
+                }
+                return;
+            }
+
+            if (utility != FieldUtility.None)
+            {
+                bool wasEnabled = _enabledUtilities.Contains(utility);
+                if (wasEnabled) _enabledUtilities.Remove(utility);
+                else _enabledUtilities.Add(utility);
+                ApplyUtilities();
+                Toast((wasEnabled ? "已停用 " : "已啟用 ") + _copy.Ui("utility." + utility));
+            }
+        }
+
+        private int EstimateCaptureChancePercent(int wildUnitId)
+        {
+            if (!_wild.TryGetValue(wildUnitId, out WildInfo w)) return 0;
+            int craftBonus = 0;
+            CraftCaptureSpec captureSpec = null;
+            if (_craftedVessel != null && _craftCatalog != null &&
+                _craftCatalog.TryGetItem(_craftedVessel, out CraftItem craftedItem) &&
+                craftedItem.Category == "capture" &&
+                (craftedItem.Capture != null || _craftedVessel == CraftedVesselId(_vessel)))
+            {
+                craftBonus = craftedItem.CaptureBonusPercent;
+                captureSpec = craftedItem.Capture;
+            }
+
+            SpawnRole role = RoleOf(w);
+            int region = RegionOf(w);
+            bool bounty = region >= 0 && region < _plan.Regions.Count && _plan.Regions[region].AffixId == "affix_bounty";
+            int friendlyBonus = _encounter.Units[wildUnitId].IsFriendlyAfterConfrontation
+                ? _balance.CaptureFriendlyBonusPercent
+                : 0;
+            int bonusTotal = _utilityModifiers.CatchRateBonusPercent + _foodBuffs.GetCatchRateBonusPercent(_nowMs) + craftBonus + friendlyBonus;
+            if (w.IsDungeonBoss)
+            {
+                CaptureVesselSpec vesselSpec = captureSpec != null && captureSpec.Mode == "advanced"
+                    ? CaptureVesselSpec.Advanced(captureSpec.TerrainElement, captureSpec.BasePercent, captureSpec.AdvancedBonusPercent)
+                    : captureSpec != null
+                        ? CaptureVesselSpec.Basic(captureSpec.Tier, captureSpec.BasePercent)
+                        : CaptureVesselSpec.Basic(CreatureStage.Juvenile, _balance.CaptureBossPercent);
+                return CaptureRules.ChancePercent(
+                    vesselSpec,
+                    CaptureTarget.DungeonBoss(w.DungeonBossStage, w.DungeonElement),
+                    new CaptureEnvironment(bounty, bonusTotal, true, w.DungeonElement));
+            }
+            return CaptureRules.ChancePercent(role == SpawnRole.Boss, bounty, _balance.CaptureBasePercent,
+                _balance.CaptureBossPercent, bonusTotal);
+        }
 
         internal static InputActionMap RequireRunMap(InputActionAsset actions)
         {

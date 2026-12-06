@@ -51,6 +51,148 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
         }
 
+        internal readonly struct PoolHpSegmentDisplay
+        {
+            internal readonly int Hp;
+            internal readonly int MaxHp;
+            internal readonly bool Selected;
+            internal readonly bool Fainted;
+            internal readonly bool HasElement;
+            internal readonly Element Element;
+
+            internal PoolHpSegmentDisplay(int hp, int maxHp, bool selected, bool fainted, bool hasElement, Element element)
+            {
+                Hp = hp;
+                MaxHp = maxHp;
+                Selected = selected;
+                Fainted = fainted;
+                HasElement = hasElement;
+                Element = element;
+            }
+        }
+
+        internal enum StatusBadgeTone
+        {
+            Buff = 0,
+            Ailment = 1,
+            Hazard = 2,
+        }
+
+        internal readonly struct StatusBadgeDisplay
+        {
+            internal readonly string Label;
+            internal readonly StatusBadgeTone Tone;
+
+            internal StatusBadgeDisplay(string label, StatusBadgeTone tone)
+            {
+                Label = label ?? string.Empty;
+                Tone = tone;
+            }
+        }
+
+        internal readonly struct MoveSlotDisplay
+        {
+            internal readonly string Key;
+            internal readonly string Name;
+            internal readonly Element Element;
+            internal readonly float CooldownRemainingSec;
+            internal readonly float CooldownTotalSec;
+            internal readonly bool Ready;
+
+            internal MoveSlotDisplay(
+                string key,
+                string name,
+                Element element,
+                float cooldownRemainingSec,
+                float cooldownTotalSec,
+                bool ready)
+            {
+                Key = key ?? string.Empty;
+                Name = name ?? string.Empty;
+                Element = element;
+                CooldownRemainingSec = cooldownRemainingSec;
+                CooldownTotalSec = cooldownTotalSec;
+                Ready = ready;
+            }
+        }
+
+        internal readonly struct FrozenPartnerDisplay
+        {
+            internal readonly bool Visible;
+            internal readonly string Name;
+            internal readonly string SwitchKey;
+            internal readonly Element Element;
+            internal readonly bool HasElement;
+            internal readonly int CoolingMask;
+            internal readonly int SlotCount;
+            internal readonly float LockoutSec;
+
+            internal FrozenPartnerDisplay(
+                bool visible,
+                string name,
+                string switchKey,
+                Element element,
+                bool hasElement,
+                int coolingMask,
+                int slotCount,
+                float lockoutSec)
+            {
+                Visible = visible;
+                Name = name ?? string.Empty;
+                SwitchKey = switchKey ?? string.Empty;
+                Element = element;
+                HasElement = hasElement;
+                CoolingMask = coolingMask;
+                SlotCount = slotCount;
+                LockoutSec = lockoutSec;
+            }
+        }
+
+        internal readonly struct QuickWheelEntryDisplay
+        {
+            internal readonly string Name;
+            internal readonly int Hp;
+            internal readonly int MaxHp;
+            internal readonly bool HasElement;
+            internal readonly Element Element;
+            internal readonly bool Selected;
+
+            internal QuickWheelEntryDisplay(string name, int hp, int maxHp, bool hasElement, Element element, bool selected)
+            {
+                Name = name ?? string.Empty;
+                Hp = hp;
+                MaxHp = maxHp;
+                HasElement = hasElement;
+                Element = element;
+                Selected = selected;
+            }
+        }
+
+        internal enum MinimapMarkerKind
+        {
+            Wild = 0,
+            WildAlert = 1,
+            Boss = 2,
+            KnockedOut = 3,
+            StarRift = 4,
+            Settlement = 5,
+            Treasure = 6,
+        }
+
+        internal readonly struct MinimapMarkerDisplay
+        {
+            internal readonly float Nx;
+            internal readonly float Ny;
+            internal readonly MinimapMarkerKind Kind;
+
+            internal MinimapMarkerDisplay(float nx, float ny, MinimapMarkerKind kind)
+            {
+                Nx = nx;
+                Ny = ny;
+                Kind = kind;
+            }
+        }
+
         private readonly UIDocument _doc;
         private readonly VisualElement _hudRoot;
         private readonly VisualElement _loadingOverlay;
@@ -65,7 +207,27 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly VisualElement _playerCombatCard;
         private readonly Label _playerCombatTitle;
         private readonly Label _playerCombatDetail;
+        private readonly VisualElement _playerHpSingleTrack;
         private readonly VisualElement _playerHpFill;
+        private readonly VisualElement _playerHpSegmentedTrack;
+        private readonly VisualElement _statusBadgeRow;
+        private readonly VisualElement _partyCompactRow;
+        private readonly VisualElement _combatSkillPanel;
+        private readonly Label _supportModeKey;
+        private readonly Label _supportModeLabel;
+        private readonly VisualElement _overloadBadge;
+        private readonly Label _overloadKey;
+        private readonly Label _overloadLabel;
+        private readonly Label _switchLockLabel;
+        private readonly VisualElement _activeMovesGroup;
+        private readonly VisualElement _frozenPartnerCard;
+        private readonly Label _frozenSwitchKey;
+        private readonly Image _frozenElemIcon;
+        private readonly Label _frozenNameLabel;
+        private readonly VisualElement _frozenPipsRow;
+        private readonly VisualElement _quickWheelPanel;
+        private readonly VisualElement _quickWheelList;
+        private readonly Label _quickWheelHint;
         private readonly VisualElement _bossCard;
         private readonly Label _bossNameLabel;
         private readonly Label _bossHpLabel;
@@ -100,6 +262,34 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly Label _dialogueBody;
         private readonly VisualElement _keyPromptsRow;
         private readonly Label _controlsText;
+        private readonly VisualElement _characterArcAnchor;
+        private readonly VisualElement _charRollArc;
+        private readonly VisualElement _charRollFill;
+        private readonly VisualElement _charStanceArc;
+        private readonly Label _charStanceLabel;
+        private readonly VisualElement _charStanceFill;
+        private readonly VisualElement _charSwitchArc;
+        private readonly VisualElement _charSwitchFill;
+        private readonly VisualElement _quickDockPanel;
+        private readonly Label _dockSwitchKey;
+        private readonly Label _dockTabCreature;
+        private readonly Label _dockTabVessel;
+        private readonly Label _dockTabTool;
+        private readonly Image _dockIcon;
+        private readonly Label _dockItemName;
+        private readonly Label _dockItemSub;
+        private readonly Label _dockCycleKeys;
+        private readonly Label _dockUseKey;
+        private readonly VisualElement _minimapEnvRow;
+        private readonly Label _phaseGauge;
+        private readonly Label _weatherGauge;
+        private readonly VisualElement _stealthGauge;
+        private readonly Label _stealthLabel;
+        private readonly VisualElement[] _stealthBars = new VisualElement[5];
+        private readonly Image _minimapDiscImage;
+        private readonly VisualElement _minimapMarkersLayer;
+        private readonly Label _minimapNorth;
+        private readonly Label _minimapQuestArrow;
 
         private struct TeamCardState
         {
@@ -113,9 +303,60 @@ namespace Cosmimera.Bootstrap.Demo.UI
             internal Element PrimaryElement;
         }
 
-        private readonly List<(VisualElement card, Image elemIcon, Label name, Label hpLabel, VisualElement hpFill, Label detail)> _teamCards
-            = new List<(VisualElement, Image, Label, Label, VisualElement, Label)>();
+        private readonly List<(VisualElement card, Image elemIcon, Label pip, Label name, VisualElement hpFill, VisualElement benchDot)> _teamCards
+            = new List<(VisualElement, Image, Label, Label, VisualElement, VisualElement)>();
         private readonly List<TeamCardState> _teamStates = new List<TeamCardState>(6);
+
+        private readonly List<(VisualElement seg, VisualElement fill)> _poolHpSegments
+            = new List<(VisualElement, VisualElement)>(4);
+        private readonly List<PoolHpSegmentDisplay> _poolHpStates = new List<PoolHpSegmentDisplay>(4);
+
+        private readonly List<Label> _statusBadgeLabels = new List<Label>(8);
+        private readonly List<StatusBadgeDisplay> _statusBadgeStates = new List<StatusBadgeDisplay>(8);
+
+        private readonly List<(VisualElement card, VisualElement curtain, Label key, Label cd, Label name)> _moveSlotItems
+            = new List<(VisualElement, VisualElement, Label, Label, Label)>(5);
+        private readonly List<MoveSlotDisplay> _moveSlotStates = new List<MoveSlotDisplay>(5);
+
+        private readonly List<VisualElement> _frozenPipItems = new List<VisualElement>(5);
+        private readonly List<(VisualElement row, Image elem, Label name, Label hp)> _quickWheelItems
+            = new List<(VisualElement, Image, Label, Label)>(4);
+        private readonly List<QuickWheelEntryDisplay> _quickWheelStates = new List<QuickWheelEntryDisplay>(4);
+        private readonly List<VisualElement> _minimapMarkerDots = new List<VisualElement>(32);
+
+        private bool _proHudMode;
+        private string _envPhaseText;
+        private string _envWeatherText;
+        private bool _envWeatherControlled;
+        private int _envStealthLevel = -1;
+        private bool _envStealthConcealed;
+        private string _envStealthLabel;
+        private bool _dockInitialized;
+        private bool _dockVisible;
+        private int _dockTrackIndex = -1;
+        private string _dockSwitchKeyText;
+        private string _dockCycleKeysText;
+        private string _dockUseKeyText;
+        private string _dockItemNameText;
+        private string _dockItemSubText;
+        private Texture2D _dockIconTex;
+        private bool _dockCaptureHighlight;
+        private bool _keyPulseActive;
+
+        private bool _combatBarInitialized;
+        private bool _combatBarVisible;
+        private bool _combatGamepadLayout;
+        private string _combatSupportKey;
+        private string _combatSupportLabel;
+        private bool _combatOverloadVisible;
+        private bool _combatOverloadReady;
+        private bool _combatOverloadActive;
+        private string _combatOverloadKey;
+        private FrozenPartnerDisplay _frozenPartnerState;
+        private bool _quickWheelInitialized;
+        private bool _quickWheelVisible;
+        private string _quickWheelHintText;
+        private bool _questCompact;
 
         private readonly List<(VisualElement pill, Label key, Label label)> _keyPromptItems
             = new List<(VisualElement, Label, Label)>();
@@ -156,6 +397,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private string _buildBarStyle;
         private string _buildBarStatus;
         private bool _buildBarValid;
+        private int _pointerOverInteractiveCount;
+
+        internal bool IsPointerOverInteractiveButton => _pointerOverInteractiveCount > 0;
 
         internal GameHudView(
             Action onOpenJournal,
@@ -178,7 +422,27 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _playerCombatCard = root.Q<VisualElement>("playerCombatCard");
             _playerCombatTitle = root.Q<Label>("playerCombatTitle");
             _playerCombatDetail = root.Q<Label>("playerCombatDetail");
+            _playerHpSingleTrack = root.Q<VisualElement>("playerHpSingleTrack");
             _playerHpFill = root.Q<VisualElement>("playerHpFill");
+            _playerHpSegmentedTrack = root.Q<VisualElement>("playerHpSegmentedTrack");
+            _statusBadgeRow = root.Q<VisualElement>("statusBadgeRow");
+            _partyCompactRow = root.Q<VisualElement>("partyCompactRow");
+            _combatSkillPanel = root.Q<VisualElement>("combatSkillPanel");
+            _supportModeKey = root.Q<Label>("supportModeKey");
+            _supportModeLabel = root.Q<Label>("supportModeLabel");
+            _overloadBadge = root.Q<VisualElement>("overloadBadge");
+            _overloadKey = root.Q<Label>("overloadKey");
+            _overloadLabel = root.Q<Label>("overloadLabel");
+            _switchLockLabel = root.Q<Label>("switchLockLabel");
+            _activeMovesGroup = root.Q<VisualElement>("activeMovesGroup");
+            _frozenPartnerCard = root.Q<VisualElement>("frozenPartnerCard");
+            _frozenSwitchKey = root.Q<Label>("frozenSwitchKey");
+            _frozenElemIcon = root.Q<Image>("frozenElemIcon");
+            _frozenNameLabel = root.Q<Label>("frozenNameLabel");
+            _frozenPipsRow = root.Q<VisualElement>("frozenPipsRow");
+            _quickWheelPanel = root.Q<VisualElement>("quickWheelPanel");
+            _quickWheelList = root.Q<VisualElement>("quickWheelList");
+            _quickWheelHint = root.Q<Label>("quickWheelHint");
             _bossCard = root.Q<VisualElement>("bossCard");
             _bossNameLabel = root.Q<Label>("bossNameLabel");
             _bossHpLabel = root.Q<Label>("bossHpLabel");
@@ -209,6 +473,34 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _dialogueBody = root.Q<Label>("dialogueBody");
             _keyPromptsRow = root.Q<VisualElement>("keyPromptsRow");
             _controlsText = root.Q<Label>("controlsText");
+            _characterArcAnchor = root.Q<VisualElement>("characterArcAnchor");
+            _charRollArc = root.Q<VisualElement>("charRollArc");
+            _charRollFill = root.Q<VisualElement>("charRollFill");
+            _charStanceArc = root.Q<VisualElement>("charStanceArc");
+            _charStanceLabel = root.Q<Label>("charStanceLabel");
+            _charStanceFill = root.Q<VisualElement>("charStanceFill");
+            _charSwitchArc = root.Q<VisualElement>("charSwitchArc");
+            _charSwitchFill = root.Q<VisualElement>("charSwitchFill");
+            _quickDockPanel = root.Q<VisualElement>("quickDockPanel");
+            _dockSwitchKey = root.Q<Label>("dockSwitchKey");
+            _dockTabCreature = root.Q<Label>("dockTabCreature");
+            _dockTabVessel = root.Q<Label>("dockTabVessel");
+            _dockTabTool = root.Q<Label>("dockTabTool");
+            _dockIcon = root.Q<Image>("dockIcon");
+            _dockItemName = root.Q<Label>("dockItemName");
+            _dockItemSub = root.Q<Label>("dockItemSub");
+            _dockCycleKeys = root.Q<Label>("dockCycleKeys");
+            _dockUseKey = root.Q<Label>("dockUseKey");
+            _minimapEnvRow = root.Q<VisualElement>("minimapEnvRow");
+            _phaseGauge = root.Q<Label>("phaseGauge");
+            _weatherGauge = root.Q<Label>("weatherGauge");
+            _stealthGauge = root.Q<VisualElement>("stealthGauge");
+            _stealthLabel = root.Q<Label>("stealthLabel");
+            for (int i = 0; i < 5; i++) _stealthBars[i] = root.Q<VisualElement>("stealthBar" + i);
+            _minimapDiscImage = root.Q<Image>("minimapDiscImage");
+            _minimapMarkersLayer = root.Q<VisualElement>("minimapMarkersLayer");
+            _minimapNorth = root.Q<Label>("minimapNorth");
+            _minimapQuestArrow = root.Q<Label>("minimapQuestArrow");
 
             _buildBtnLabel = AttachIconAndLabel(_buildBtn, UiIconKind.Build);
             _portalBtnLabel = AttachIconAndLabel(_portalBtn, UiIconKind.Portal);
@@ -226,16 +518,31 @@ namespace Cosmimera.Bootstrap.Demo.UI
             if (_portalBtn != null)
             {
                 _portalBtn.clicked += () => onOpenStarPortal?.Invoke();
+                TrackInteractiveHover(_portalBtn);
             }
             if (_buildBtn != null)
             {
                 _buildBtn.clicked += () => onToggleHomesteadBuild?.Invoke();
+                TrackInteractiveHover(_buildBtn);
             }
             if (_boxBtn != null)
             {
                 _boxBtn.clicked += () => onOpenCreatureBox?.Invoke();
+                TrackInteractiveHover(_boxBtn);
             }
-            _journalBtn.clicked += () => onOpenJournal?.Invoke();
+            if (_journalBtn != null)
+            {
+                _journalBtn.clicked += () => onOpenJournal?.Invoke();
+                TrackInteractiveHover(_journalBtn);
+            }
+            TrackInteractiveHover(_interactMenu);
+        }
+
+        private void TrackInteractiveHover(VisualElement element)
+        {
+            if (element == null) return;
+            element.RegisterCallback<PointerEnterEvent>(_ => _pointerOverInteractiveCount++);
+            element.RegisterCallback<PointerLeaveEvent>(_ => _pointerOverInteractiveCount = Math.Max(0, _pointerOverInteractiveCount - 1));
         }
 
         internal void SetVisible(bool visible)
@@ -301,6 +608,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
             SetShown(_questMeta, safeMeta.Length > 0);
         }
 
+        internal void SetQuestCompact(bool compact)
+        {
+            if (_questCard == null || _questCompact == compact) return;
+            _questCompact = compact;
+            if (compact) _questCard.AddToClassList("hud-quest-compact");
+            else _questCard.RemoveFromClassList("hud-quest-compact");
+        }
+
         internal void SetPlayerStats(string title, string detail, int hp = -1, int maxHp = -1)
         {
             bool show = !string.IsNullOrEmpty(title);
@@ -309,17 +624,148 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             SetText(_playerCombatTitle, title);
             SetText(_playerCombatDetail, detail ?? string.Empty);
+            SetShown(_playerHpSegmentedTrack, false);
 
             if (_playerHpFill != null)
             {
                 bool showBar = maxHp > 0 && hp >= 0;
-                SetShown(_playerHpFill.parent, showBar);
+                SetShown(_playerHpSingleTrack ?? _playerHpFill.parent, showBar);
                 if (showBar)
                 {
                     float pct = Mathf.Clamp01((float)hp / maxHp) * 100f;
                     _playerHpFill.style.width = Length.Percent(pct);
                     ApplyHpColorClass(_playerHpFill, hp, maxHp);
                 }
+            }
+        }
+
+        /// <summary>Updates the top-left BotW-style segmented shared-pool HP bar using pooled segments.</summary>
+        internal void SetPlayerPoolHp(
+            string title,
+            string detail,
+            int totalHp,
+            int totalMaxHp,
+            IReadOnlyList<PoolHpSegmentDisplay> segments)
+        {
+            if (segments == null || segments.Count == 0)
+            {
+                SetPlayerStats(title, detail, totalHp, totalMaxHp);
+                return;
+            }
+
+            bool show = !string.IsNullOrEmpty(title);
+            SetShown(_playerCombatCard, show);
+            if (!show) return;
+
+            SetText(_playerCombatTitle, title);
+            SetText(_playerCombatDetail, detail ?? string.Empty);
+            SetShown(_playerHpSingleTrack, false);
+            SetShown(_playerHpSegmentedTrack, true);
+
+            if (_playerHpSegmentedTrack == null) return;
+            int count = segments.Count;
+            while (_poolHpSegments.Count < count)
+            {
+                var seg = new VisualElement { pickingMode = PickingMode.Ignore };
+                seg.AddToClassList("hud-hp-seg");
+                var fill = new VisualElement { pickingMode = PickingMode.Ignore };
+                fill.AddToClassList("hud-hp-seg-fill");
+                UiProceduralArt.ApplyBarSheen(fill);
+                seg.Add(fill);
+                _playerHpSegmentedTrack.Add(seg);
+                _poolHpSegments.Add((seg, fill));
+                _poolHpStates.Add(default);
+            }
+
+            long totalWeight = 0;
+            for (int i = 0; i < count; i++)
+            {
+                totalWeight += Math.Max(1, segments[i].MaxHp);
+            }
+
+            for (int i = 0; i < _poolHpSegments.Count; i++)
+            {
+                bool visible = i < count;
+                SetShown(_poolHpSegments[i].seg, visible);
+                if (!visible) continue;
+
+                PoolHpSegmentDisplay next = segments[i];
+                PoolHpSegmentDisplay prev = _poolHpStates[i];
+                if (prev.Hp == next.Hp &&
+                    prev.MaxHp == next.MaxHp &&
+                    prev.Selected == next.Selected &&
+                    prev.Fainted == next.Fainted &&
+                    prev.HasElement == next.HasElement &&
+                    prev.Element == next.Element &&
+                    _poolHpSegments[i].seg.style.flexGrow.value > 0f)
+                {
+                    continue;
+                }
+
+                float weight = Math.Max(1, next.MaxHp) / (float)Math.Max(1L, totalWeight);
+                _poolHpSegments[i].seg.style.flexGrow = weight;
+                _poolHpSegments[i].seg.style.marginRight = i == count - 1 ? 0f : 3f;
+
+                if (next.Selected) _poolHpSegments[i].seg.AddToClassList("hud-hp-seg-selected");
+                else _poolHpSegments[i].seg.RemoveFromClassList("hud-hp-seg-selected");
+
+                if (next.Fainted) _poolHpSegments[i].seg.AddToClassList("hud-hp-seg-fainted");
+                else _poolHpSegments[i].seg.RemoveFromClassList("hud-hp-seg-fainted");
+
+                float fracPct = next.MaxHp > 0 ? Mathf.Clamp01((float)next.Hp / next.MaxHp) * 100f : 0f;
+                _poolHpSegments[i].fill.style.width = Length.Percent(fracPct);
+                ApplyHpColorClass(_poolHpSegments[i].fill, next.Hp, next.MaxHp);
+                _poolHpStates[i] = next;
+            }
+        }
+
+        /// <summary>Updates the horizontal food-buff / ailment / terrain-hazard badge strip under the HP bar.</summary>
+        internal void SetStatusBadges(IReadOnlyList<StatusBadgeDisplay> badges)
+        {
+            if (_statusBadgeRow == null) return;
+            int count = badges != null ? badges.Count : 0;
+            SetShown(_statusBadgeRow, count > 0);
+
+            bool same = _statusBadgeStates.Count == count;
+            if (same)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    if (_statusBadgeStates[i].Tone != badges[i].Tone ||
+                        !string.Equals(_statusBadgeStates[i].Label, badges[i].Label, StringComparison.Ordinal))
+                    {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+
+            if (same) return;
+
+            _statusBadgeStates.Clear();
+            for (int i = 0; i < count; i++) _statusBadgeStates.Add(badges[i]);
+
+            while (_statusBadgeLabels.Count < count)
+            {
+                var lbl = new Label { pickingMode = PickingMode.Ignore };
+                lbl.AddToClassList("hud-status-pill");
+                _statusBadgeRow.Add(lbl);
+                _statusBadgeLabels.Add(lbl);
+            }
+
+            for (int i = 0; i < _statusBadgeLabels.Count; i++)
+            {
+                bool show = i < count;
+                SetShown(_statusBadgeLabels[i], show);
+                if (!show) continue;
+                StatusBadgeDisplay entry = badges[i];
+                Label lbl = _statusBadgeLabels[i];
+                SetText(lbl, entry.Label);
+                lbl.RemoveFromClassList("hud-status-buff");
+                lbl.RemoveFromClassList("hud-status-ailment");
+                lbl.RemoveFromClassList("hud-status-hazard");
+                lbl.AddToClassList(entry.Tone == StatusBadgeTone.Buff ? "hud-status-buff"
+                    : entry.Tone == StatusBadgeTone.Ailment ? "hud-status-ailment" : "hud-status-hazard");
             }
         }
 
@@ -389,51 +835,76 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         internal void SetTeam(IReadOnlyList<TeamMemberDisplay> members)
         {
-            while (_teamCards.Count < members.Count)
+            int count = members != null ? members.Count : 0;
+            while (_teamCards.Count < count)
             {
                 var card = new VisualElement { pickingMode = PickingMode.Ignore };
-                card.AddToClassList("hud-member-card");
-                var row = new VisualElement { pickingMode = PickingMode.Ignore };
-                row.AddToClassList("hud-member-row");
-                var nameRow = new VisualElement { pickingMode = PickingMode.Ignore };
-                nameRow.AddToClassList("hud-member-name-row");
+                card.AddToClassList("hud-party-badge");
+
+                var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
+                topRow.AddToClassList("hud-party-badge-top");
                 var elemIcon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 elemIcon.AddToClassList("ui-icon");
                 elemIcon.style.width = 16f;
                 elemIcon.style.height = 16f;
                 elemIcon.AddToClassList("hidden");
+                var pipLbl = new Label { pickingMode = PickingMode.Ignore };
+                pipLbl.AddToClassList("hud-party-pip");
+                topRow.Add(elemIcon);
+                topRow.Add(pipLbl);
+
                 var nameLbl = new Label { pickingMode = PickingMode.Ignore };
-                nameLbl.AddToClassList("hud-member-name");
-                nameRow.Add(elemIcon);
-                nameRow.Add(nameLbl);
-                var hpLbl = new Label { pickingMode = PickingMode.Ignore };
-                hpLbl.AddToClassList("hud-member-hp-label");
-                row.Add(nameRow);
-                row.Add(hpLbl);
+                nameLbl.AddToClassList("hud-party-name");
+
                 var track = new VisualElement { pickingMode = PickingMode.Ignore };
-                track.AddToClassList("bar-track");
+                track.AddToClassList("hud-party-track");
                 var fill = new VisualElement { pickingMode = PickingMode.Ignore };
                 fill.AddToClassList("bar-fill-hp");
                 UiProceduralArt.ApplyBarSheen(fill);
                 track.Add(fill);
-                var detailLbl = new Label { pickingMode = PickingMode.Ignore };
-                detailLbl.AddToClassList("muted-text");
-                card.Add(row);
+
+                card.Add(topRow);
+                card.Add(nameLbl);
                 card.Add(track);
-                card.Add(detailLbl);
+
+                var benchDot = new VisualElement { pickingMode = PickingMode.Ignore };
+                benchDot.AddToClassList("hud-bench-dot");
+                benchDot.AddToClassList("hidden");
+
                 _teamList.Add(card);
-                _teamCards.Add((card, elemIcon, nameLbl, hpLbl, fill, detailLbl));
+                _teamList.Add(benchDot);
+                _teamCards.Add((card, elemIcon, pipLbl, nameLbl, fill, benchDot));
                 _teamStates.Add(default);
             }
 
             for (int i = 0; i < _teamCards.Count; i++)
             {
-                bool show = i < members.Count;
-                SetShown(_teamCards[i].card, show);
+                bool show = i < count;
+                bool isBench = i >= 4;
+                SetShown(_teamCards[i].card, show && !isBench);
+                SetShown(_teamCards[i].benchDot, show && isBench);
                 if (!show) continue;
+
                 TeamMemberDisplay m = members[i];
                 TeamCardState prev = _teamStates[i];
-                string detail = m.Detail ?? string.Empty;
+                string rawName = m.Name ?? string.Empty;
+                bool isMain = rawName.StartsWith("★", StringComparison.Ordinal);
+                bool fainted = m.Hp <= 0;
+
+                if (isBench)
+                {
+                    if (!prev.Initialized || (prev.Hp <= 0) != fainted)
+                    {
+                        if (fainted) _teamCards[i].benchDot.AddToClassList("hud-bench-dot-fainted");
+                        else _teamCards[i].benchDot.RemoveFromClassList("hud-bench-dot-fainted");
+                    }
+                    prev.Hp = m.Hp;
+                    prev.MaxHp = m.MaxHp;
+                    prev.Initialized = true;
+                    _teamStates[i] = prev;
+                    continue;
+                }
+
                 if (!prev.Initialized || prev.HasElement != m.HasElement || prev.PrimaryElement != m.PrimaryElement)
                 {
                     SetShown(_teamCards[i].elemIcon, m.HasElement);
@@ -445,15 +916,19 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     prev.PrimaryElement = m.PrimaryElement;
                 }
 
-                if (!prev.Initialized || !string.Equals(prev.Name, m.Name, StringComparison.Ordinal))
+                if (!prev.Initialized || !string.Equals(prev.Name, rawName, StringComparison.Ordinal))
                 {
-                    SetText(_teamCards[i].name, m.Name);
-                    prev.Name = m.Name;
+                    string pip = fainted ? "✕" : isMain ? "★" : m.Active ? "●" : "○";
+                    SetText(_teamCards[i].pip, pip);
+                    string shortName = StripLeadingSymbol(rawName);
+                    int lvIdx = shortName.IndexOf(" LV", StringComparison.Ordinal);
+                    if (lvIdx > 0) shortName = shortName.Substring(0, lvIdx);
+                    SetText(_teamCards[i].name, shortName);
+                    prev.Name = rawName;
                 }
 
                 if (!prev.Initialized || prev.Hp != m.Hp || prev.MaxHp != m.MaxHp)
                 {
-                    SetText(_teamCards[i].hpLabel, m.MaxHp > 0 ? $"{m.Hp}/{m.MaxHp}" : string.Empty);
                     float pct = m.MaxHp > 0 ? Mathf.Clamp01((float)m.Hp / m.MaxHp) * 100f : 0f;
                     _teamCards[i].hpFill.style.width = Length.Percent(pct);
                     ApplyHpColorClass(_teamCards[i].hpFill, m.Hp, m.MaxHp);
@@ -461,23 +936,320 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     prev.MaxHp = m.MaxHp;
                 }
 
-                if (!prev.Initialized || !string.Equals(prev.Detail, detail, StringComparison.Ordinal))
+                if (!prev.Initialized || prev.Active != m.Active || prev.Hp <= 0 != fainted || !string.Equals(prev.Detail, m.Detail, StringComparison.Ordinal))
                 {
-                    SetText(_teamCards[i].detail, detail);
-                    SetShown(_teamCards[i].detail, detail.Length > 0);
-                    prev.Detail = detail;
-                }
-
-                if (!prev.Initialized || prev.Active != m.Active)
-                {
-                    if (m.Active) _teamCards[i].card.AddToClassList("hud-member-active");
-                    else _teamCards[i].card.RemoveFromClassList("hud-member-active");
+                    _teamCards[i].card.RemoveFromClassList("hud-party-badge-main");
+                    _teamCards[i].card.RemoveFromClassList("hud-party-badge-active");
+                    _teamCards[i].card.RemoveFromClassList("hud-party-badge-fainted");
+                    if (fainted) _teamCards[i].card.AddToClassList("hud-party-badge-fainted");
+                    else if (isMain) _teamCards[i].card.AddToClassList("hud-party-badge-main");
+                    else if (m.Active) _teamCards[i].card.AddToClassList("hud-party-badge-active");
                     prev.Active = m.Active;
+                    prev.Detail = m.Detail;
                 }
 
                 prev.Initialized = true;
                 _teamStates[i] = prev;
             }
+        }
+
+        /// <summary>Updates the bottom-left combat 5-move skill bar and second-active frozen cooldown preview.</summary>
+        internal void SetCombatSkillBar(
+            bool visible,
+            bool gamepadLayout,
+            string supportKey,
+            string supportLabel,
+            bool overloadVisible,
+            bool overloadReady,
+            bool overloadActive,
+            string overloadKey,
+            IReadOnlyList<MoveSlotDisplay> moves,
+            in FrozenPartnerDisplay frozenPartner)
+        {
+            if (!_combatBarInitialized || _combatBarVisible != visible)
+            {
+                _combatBarInitialized = true;
+                _combatBarVisible = visible;
+                SetShown(_combatSkillPanel, visible);
+                SetShown(_partyCompactRow, !visible);
+            }
+
+            if (!visible) return;
+
+            if (_combatGamepadLayout != gamepadLayout)
+            {
+                _combatGamepadLayout = gamepadLayout;
+                for (int i = 0; i < _moveSlotItems.Count; i++)
+                {
+                    if (gamepadLayout) _moveSlotItems[i].card.AddToClassList("hud-move-slot-pad");
+                    else _moveSlotItems[i].card.RemoveFromClassList("hud-move-slot-pad");
+                }
+            }
+
+            string sKey = supportKey ?? string.Empty;
+            string sLbl = supportLabel ?? string.Empty;
+            if (!string.Equals(_combatSupportKey, sKey, StringComparison.Ordinal) ||
+                !string.Equals(_combatSupportLabel, sLbl, StringComparison.Ordinal))
+            {
+                _combatSupportKey = sKey;
+                _combatSupportLabel = sLbl;
+                SetText(_supportModeKey, sKey);
+                SetShown(_supportModeKey, sKey.Length > 0);
+                SetText(_supportModeLabel, sLbl);
+            }
+
+            string oKey = overloadKey ?? string.Empty;
+            if (_combatOverloadVisible != overloadVisible ||
+                _combatOverloadReady != overloadReady ||
+                _combatOverloadActive != overloadActive ||
+                !string.Equals(_combatOverloadKey, oKey, StringComparison.Ordinal))
+            {
+                _combatOverloadVisible = overloadVisible;
+                _combatOverloadReady = overloadReady;
+                _combatOverloadActive = overloadActive;
+                _combatOverloadKey = oKey;
+                SetShown(_overloadBadge, overloadVisible);
+                if (overloadVisible && _overloadBadge != null)
+                {
+                    SetText(_overloadKey, oKey);
+                    SetShown(_overloadKey, oKey.Length > 0);
+                    _overloadBadge.RemoveFromClassList("hud-overload-ready");
+                    _overloadBadge.RemoveFromClassList("hud-overload-active");
+                    if (overloadActive) _overloadBadge.AddToClassList("hud-overload-active");
+                    else if (overloadReady) _overloadBadge.AddToClassList("hud-overload-ready");
+                    SetText(_overloadLabel, overloadActive ? "超載中" : "超載");
+                }
+            }
+
+            SyncCombatMoves(moves, gamepadLayout);
+            SyncFrozenPartner(frozenPartner);
+        }
+
+        private void SyncCombatMoves(IReadOnlyList<MoveSlotDisplay> moves, bool gamepadLayout)
+        {
+            if (_activeMovesGroup == null) return;
+            int count = moves != null ? Math.Min(5, moves.Count) : 0;
+            while (_moveSlotItems.Count < count)
+            {
+                var card = new VisualElement { pickingMode = PickingMode.Ignore };
+                card.AddToClassList("hud-move-slot");
+                if (gamepadLayout) card.AddToClassList("hud-move-slot-pad");
+
+                var curtain = new VisualElement { pickingMode = PickingMode.Ignore };
+                curtain.AddToClassList("hud-move-slot-curtain");
+                curtain.AddToClassList("hidden");
+
+                var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
+                topRow.AddToClassList("hud-move-slot-top");
+                var keyLbl = new Label { pickingMode = PickingMode.Ignore };
+                keyLbl.AddToClassList("hud-move-key");
+                var cdLbl = new Label { pickingMode = PickingMode.Ignore };
+                cdLbl.AddToClassList("hud-move-cd");
+                topRow.Add(keyLbl);
+                topRow.Add(cdLbl);
+
+                var nameLbl = new Label { pickingMode = PickingMode.Ignore };
+                nameLbl.AddToClassList("hud-move-name");
+
+                card.Add(curtain);
+                card.Add(topRow);
+                card.Add(nameLbl);
+                _activeMovesGroup.Add(card);
+                _moveSlotItems.Add((card, curtain, keyLbl, cdLbl, nameLbl));
+                _moveSlotStates.Add(default);
+            }
+
+            for (int i = 0; i < _moveSlotItems.Count; i++)
+            {
+                bool show = i < count;
+                SetShown(_moveSlotItems[i].card, show);
+                if (!show) continue;
+
+                MoveSlotDisplay next = moves[i];
+                MoveSlotDisplay prev = _moveSlotStates[i];
+                int nextTenths = next.Ready ? 0 : Math.Max(1, Mathf.CeilToInt(next.CooldownRemainingSec * 10f));
+                int prevTenths = prev.Ready ? 0 : Math.Max(1, Mathf.CeilToInt(prev.CooldownRemainingSec * 10f));
+
+                if (string.Equals(prev.Key, next.Key, StringComparison.Ordinal) &&
+                    string.Equals(prev.Name, next.Name, StringComparison.Ordinal) &&
+                    prev.Element == next.Element &&
+                    prev.Ready == next.Ready &&
+                    prevTenths == nextTenths &&
+                    Mathf.Approximately(prev.CooldownTotalSec, next.CooldownTotalSec) &&
+                    _moveSlotItems[i].name.text.Length > 0)
+                {
+                    continue;
+                }
+
+                _moveSlotStates[i] = next;
+                _moveSlotItems[i].card.style.borderTopColor = UiProceduralArt.ElementAccentColor(next.Element);
+                SetText(_moveSlotItems[i].key, next.Key);
+                SetText(_moveSlotItems[i].name, next.Name);
+                if (next.Ready)
+                {
+                    _moveSlotItems[i].card.RemoveFromClassList("hud-move-slot-cooling");
+                    SetShown(_moveSlotItems[i].curtain, false);
+                    SetText(_moveSlotItems[i].cd, string.Empty);
+                }
+                else
+                {
+                    _moveSlotItems[i].card.AddToClassList("hud-move-slot-cooling");
+                    float frac = next.CooldownTotalSec > 0.01f
+                        ? Mathf.Clamp01(next.CooldownRemainingSec / next.CooldownTotalSec)
+                        : 1f;
+                    _moveSlotItems[i].curtain.style.height = Length.Percent(frac * 100f);
+                    SetShown(_moveSlotItems[i].curtain, true);
+                    SetText(_moveSlotItems[i].cd, $"{nextTenths / 10f:0.0}s");
+                }
+            }
+        }
+
+        private void SyncFrozenPartner(in FrozenPartnerDisplay next)
+        {
+            if (_frozenPartnerCard == null) return;
+            int nextLockTenths = next.LockoutSec > 0.01f ? Mathf.CeilToInt(next.LockoutSec * 10f) : 0;
+            int prevLockTenths = _frozenPartnerState.LockoutSec > 0.01f ? Mathf.CeilToInt(_frozenPartnerState.LockoutSec * 10f) : 0;
+            bool lockChanged = nextLockTenths != prevLockTenths;
+
+            if (lockChanged)
+            {
+                SetShown(_switchLockLabel, nextLockTenths > 0);
+                if (nextLockTenths > 0) SetText(_switchLockLabel, $"切組 {nextLockTenths / 10f:0.0}s");
+            }
+
+            if (_frozenPartnerState.Visible == next.Visible &&
+                string.Equals(_frozenPartnerState.Name, next.Name, StringComparison.Ordinal) &&
+                string.Equals(_frozenPartnerState.SwitchKey, next.SwitchKey, StringComparison.Ordinal) &&
+                _frozenPartnerState.HasElement == next.HasElement &&
+                _frozenPartnerState.Element == next.Element &&
+                _frozenPartnerState.CoolingMask == next.CoolingMask &&
+                _frozenPartnerState.SlotCount == next.SlotCount &&
+                !lockChanged)
+            {
+                return;
+            }
+
+            _frozenPartnerState = next;
+            SetShown(_frozenPartnerCard, next.Visible);
+            if (!next.Visible) return;
+
+            SetText(_frozenSwitchKey, next.SwitchKey);
+            SetShown(_frozenSwitchKey, next.SwitchKey.Length > 0);
+            SetText(_frozenNameLabel, next.Name);
+            SetShown(_frozenElemIcon, next.HasElement);
+            if (next.HasElement && _frozenElemIcon != null)
+            {
+                _frozenElemIcon.image = UiProceduralArt.ElementBadge(next.Element);
+            }
+
+            if (_frozenPipsRow == null) return;
+            int slots = Math.Clamp(next.SlotCount, 0, 5);
+            while (_frozenPipItems.Count < slots)
+            {
+                var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                pip.AddToClassList("hud-frozen-pip");
+                _frozenPipsRow.Add(pip);
+                _frozenPipItems.Add(pip);
+            }
+
+            for (int i = 0; i < _frozenPipItems.Count; i++)
+            {
+                bool show = i < slots;
+                SetShown(_frozenPipItems[i], show);
+                if (!show) continue;
+                bool cooling = (next.CoolingMask & (1 << i)) != 0;
+                if (cooling) _frozenPipItems[i].AddToClassList("hud-frozen-pip-cooling");
+                else _frozenPipItems[i].RemoveFromClassList("hud-frozen-pip-cooling");
+            }
+        }
+
+        /// <summary>Updates the non-pausing combat reserve switch wheel above the skill bar.</summary>
+        internal void SetQuickWheel(bool visible, string hint, IReadOnlyList<QuickWheelEntryDisplay> entries)
+        {
+            if (_quickWheelPanel == null) return;
+            string safeHint = hint ?? string.Empty;
+            if (!_quickWheelInitialized || _quickWheelVisible != visible)
+            {
+                _quickWheelInitialized = true;
+                _quickWheelVisible = visible;
+                SetShown(_quickWheelPanel, visible);
+            }
+
+            if (!visible) return;
+
+            if (!string.Equals(_quickWheelHintText, safeHint, StringComparison.Ordinal))
+            {
+                _quickWheelHintText = safeHint;
+                SetText(_quickWheelHint, safeHint);
+                SetShown(_quickWheelHint, safeHint.Length > 0);
+            }
+
+            int count = entries != null ? entries.Count : 0;
+            bool same = _quickWheelStates.Count == count;
+            if (same)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    QuickWheelEntryDisplay a = _quickWheelStates[i];
+                    QuickWheelEntryDisplay b = entries[i];
+                    if (a.Selected != b.Selected || a.Hp != b.Hp || a.MaxHp != b.MaxHp ||
+                        a.HasElement != b.HasElement || a.Element != b.Element ||
+                        !string.Equals(a.Name, b.Name, StringComparison.Ordinal))
+                    {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+
+            if (same) return;
+            _quickWheelStates.Clear();
+            for (int i = 0; i < count; i++) _quickWheelStates.Add(entries[i]);
+
+            while (_quickWheelItems.Count < count)
+            {
+                var row = new VisualElement { pickingMode = PickingMode.Ignore };
+                row.AddToClassList("hud-quick-wheel-item");
+                var left = new VisualElement { pickingMode = PickingMode.Ignore };
+                left.style.flexDirection = FlexDirection.Row;
+                left.style.alignItems = Align.Center;
+                var elem = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                elem.style.width = 14f;
+                elem.style.height = 14f;
+                elem.style.marginRight = 5f;
+                var name = new Label { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("hud-quick-wheel-name");
+                left.Add(elem);
+                left.Add(name);
+                var hp = new Label { pickingMode = PickingMode.Ignore };
+                hp.AddToClassList("hud-quick-wheel-hp");
+                row.Add(left);
+                row.Add(hp);
+                _quickWheelList.Add(row);
+                _quickWheelItems.Add((row, elem, name, hp));
+            }
+
+            for (int i = 0; i < _quickWheelItems.Count; i++)
+            {
+                bool show = i < count;
+                SetShown(_quickWheelItems[i].row, show);
+                if (!show) continue;
+                QuickWheelEntryDisplay entry = entries[i];
+                if (entry.Selected) _quickWheelItems[i].row.AddToClassList("hud-quick-wheel-item-selected");
+                else _quickWheelItems[i].row.RemoveFromClassList("hud-quick-wheel-item-selected");
+                SetShown(_quickWheelItems[i].elem, entry.HasElement);
+                if (entry.HasElement) _quickWheelItems[i].elem.image = UiProceduralArt.ElementBadge(entry.Element);
+                SetText(_quickWheelItems[i].name, entry.Selected ? "▶ " + entry.Name : entry.Name);
+                SetText(_quickWheelItems[i].hp, $"{entry.Hp}/{entry.MaxHp}");
+            }
+        }
+
+        private static string StripLeadingSymbol(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length < 2) return s;
+            char c = s[0];
+            if ((c == '★' || c == '●' || c == '○') && s[1] == ' ') return s.Substring(2);
+            return s;
         }
 
         /// <summary>Updates the bottom BotW-style contextual key prompt bar using pooled elements.</summary>
@@ -554,6 +1326,304 @@ namespace Cosmimera.Bootstrap.Demo.UI
             bool show = !string.IsNullOrEmpty(text);
             SetShown(_toastLabel, show);
             if (show) SetText(_toastLabel, text);
+        }
+
+        internal void SetProHud(bool enabled)
+        {
+            if (_proHudMode == enabled) return;
+            _proHudMode = enabled;
+            SetShown(_minimapEnvRow, !enabled);
+            SetShown(_keyPromptsRow, !enabled);
+        }
+
+        internal void SetKeyPromptPulse(bool pulse)
+        {
+            if (_keyPromptsRow == null || _keyPulseActive == pulse) return;
+            _keyPulseActive = pulse;
+            if (pulse) _keyPromptsRow.AddToClassList("hud-keybar-pulse");
+            else _keyPromptsRow.RemoveFromClassList("hud-keybar-pulse");
+        }
+
+        internal void SetMinimap(
+            Texture2D discTexture,
+            float northNx,
+            float northNy,
+            bool hasNorth,
+            bool hasQuestArrow,
+            float questNx,
+            float questNy,
+            bool questIsMain,
+            IReadOnlyList<MinimapMarkerDisplay> markers)
+        {
+            if (_minimapDiscImage != null && !ReferenceEquals(_minimapDiscImage.image, discTexture))
+            {
+                _minimapDiscImage.image = discTexture;
+            }
+
+            const float centerPx = 62f;
+            const float rimRadius = 53f;
+            const float plotRadius = 56f;
+
+            if (_minimapNorth != null)
+            {
+                SetShown(_minimapNorth, hasNorth);
+                if (hasNorth)
+                {
+                    float len = Mathf.Max(0.001f, Mathf.Sqrt(northNx * northNx + northNy * northNy));
+                    _minimapNorth.style.left = centerPx + (northNx / len) * rimRadius - 8f;
+                    _minimapNorth.style.top = centerPx - (northNy / len) * rimRadius - 8f;
+                }
+            }
+
+            if (_minimapQuestArrow != null)
+            {
+                SetShown(_minimapQuestArrow, hasQuestArrow);
+                if (hasQuestArrow)
+                {
+                    if (questIsMain) _minimapQuestArrow.RemoveFromClassList("hud-minimap-quest-side");
+                    else _minimapQuestArrow.AddToClassList("hud-minimap-quest-side");
+                    float len = Mathf.Max(0.001f, Mathf.Sqrt(questNx * questNx + questNy * questNy));
+                    float scale = Mathf.Min(1f, len) * rimRadius;
+                    _minimapQuestArrow.style.left = centerPx + (questNx / len) * scale - 7f;
+                    _minimapQuestArrow.style.top = centerPx - (questNy / len) * scale - 7f;
+                }
+            }
+
+            if (_minimapMarkersLayer == null) return;
+            int count = markers != null ? markers.Count : 0;
+            while (_minimapMarkerDots.Count < count)
+            {
+                var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+                dot.AddToClassList("hud-minimap-dot");
+                _minimapMarkersLayer.Insert(0, dot);
+                _minimapMarkerDots.Add(dot);
+            }
+
+            for (int i = 0; i < _minimapMarkerDots.Count; i++)
+            {
+                bool show = i < count;
+                VisualElement dot = _minimapMarkerDots[i];
+                SetShown(dot, show);
+                if (!show) continue;
+                MinimapMarkerDisplay m = markers[i];
+                dot.RemoveFromClassList("hud-minimap-dot-wild");
+                dot.RemoveFromClassList("hud-minimap-dot-alert");
+                dot.RemoveFromClassList("hud-minimap-dot-boss");
+                dot.RemoveFromClassList("hud-minimap-dot-ko");
+                dot.RemoveFromClassList("hud-minimap-dot-rift");
+                dot.RemoveFromClassList("hud-minimap-dot-settlement");
+                dot.RemoveFromClassList("hud-minimap-dot-treasure");
+                string cls = m.Kind switch
+                {
+                    MinimapMarkerKind.WildAlert => "hud-minimap-dot-alert",
+                    MinimapMarkerKind.Boss => "hud-minimap-dot-boss",
+                    MinimapMarkerKind.KnockedOut => "hud-minimap-dot-ko",
+                    MinimapMarkerKind.StarRift => "hud-minimap-dot-rift",
+                    MinimapMarkerKind.Settlement => "hud-minimap-dot-settlement",
+                    MinimapMarkerKind.Treasure => "hud-minimap-dot-treasure",
+                    _ => "hud-minimap-dot-wild",
+                };
+                dot.AddToClassList(cls);
+                float half = m.Kind == MinimapMarkerKind.Boss ? 4.5f : (m.Kind == MinimapMarkerKind.KnockedOut ? 4f : 3f);
+                dot.style.left = centerPx + Mathf.Clamp(m.Nx, -1f, 1f) * plotRadius - half;
+                dot.style.top = centerPx - Mathf.Clamp(m.Ny, -1f, 1f) * plotRadius - half;
+            }
+        }
+
+        internal void SetEnvironmentGauges(
+            string phaseText,
+            string weatherText,
+            bool weatherControlled,
+            int stealthLevel0To5,
+            bool isConcealed,
+            string stealthLabel)
+        {
+            if (_minimapEnvRow == null) return;
+            SetShown(_minimapEnvRow, !_proHudMode);
+
+            string safePhase = phaseText ?? string.Empty;
+            if (!string.Equals(_envPhaseText, safePhase, StringComparison.Ordinal))
+            {
+                _envPhaseText = safePhase;
+                SetText(_phaseGauge, safePhase);
+                SetShown(_phaseGauge, safePhase.Length > 0);
+            }
+
+            string safeWeather = weatherText ?? string.Empty;
+            if (!string.Equals(_envWeatherText, safeWeather, StringComparison.Ordinal) || _envWeatherControlled != weatherControlled)
+            {
+                _envWeatherText = safeWeather;
+                _envWeatherControlled = weatherControlled;
+                SetText(_weatherGauge, safeWeather);
+                SetShown(_weatherGauge, safeWeather.Length > 0);
+                if (_weatherGauge != null)
+                {
+                    if (weatherControlled) _weatherGauge.AddToClassList("hud-env-pill-controlled");
+                    else _weatherGauge.RemoveFromClassList("hud-env-pill-controlled");
+                }
+            }
+
+            int clampedLevel = Mathf.Clamp(stealthLevel0To5, 0, 5);
+            string safeStealth = stealthLabel ?? string.Empty;
+            if (_envStealthLevel != clampedLevel || _envStealthConcealed != isConcealed ||
+                !string.Equals(_envStealthLabel, safeStealth, StringComparison.Ordinal))
+            {
+                _envStealthLevel = clampedLevel;
+                _envStealthConcealed = isConcealed;
+                _envStealthLabel = safeStealth;
+                SetText(_stealthLabel, safeStealth);
+                if (_stealthGauge != null)
+                {
+                    if (isConcealed) _stealthGauge.AddToClassList("hud-stealth-concealed");
+                    else _stealthGauge.RemoveFromClassList("hud-stealth-concealed");
+                }
+
+                for (int i = 0; i < 5; i++)
+                {
+                    VisualElement bar = _stealthBars[i];
+                    if (bar == null) continue;
+                    bar.style.height = 4f + i * 1.6f;
+                    bar.RemoveFromClassList("hud-stealth-bar-on");
+                    bar.RemoveFromClassList("hud-stealth-bar-quiet");
+                    bar.RemoveFromClassList("hud-stealth-bar-loud");
+                    if (i < clampedLevel)
+                    {
+                        bar.AddToClassList(isConcealed ? "hud-stealth-bar-quiet"
+                            : clampedLevel >= 4 ? "hud-stealth-bar-loud" : "hud-stealth-bar-on");
+                    }
+                }
+            }
+        }
+
+        internal void SetQuickDock(
+            bool visible,
+            int activeTrackIndex,
+            string trackSwitchKey,
+            string cycleKeys,
+            string useKey,
+            Texture2D icon,
+            string itemName,
+            string itemSub,
+            bool highlightCapture)
+        {
+            if (_quickDockPanel == null) return;
+            if (!_dockInitialized || _dockVisible != visible)
+            {
+                _dockInitialized = true;
+                _dockVisible = visible;
+                SetShown(_quickDockPanel, visible);
+            }
+
+            if (!visible) return;
+
+            string safeSwitch = trackSwitchKey ?? string.Empty;
+            string safeCycle = cycleKeys ?? string.Empty;
+            string safeUse = useKey ?? string.Empty;
+            string safeName = itemName ?? string.Empty;
+            string safeSub = itemSub ?? string.Empty;
+
+            if (_dockTrackIndex == activeTrackIndex &&
+                _dockCaptureHighlight == highlightCapture &&
+                ReferenceEquals(_dockIconTex, icon) &&
+                string.Equals(_dockSwitchKeyText, safeSwitch, StringComparison.Ordinal) &&
+                string.Equals(_dockCycleKeysText, safeCycle, StringComparison.Ordinal) &&
+                string.Equals(_dockUseKeyText, safeUse, StringComparison.Ordinal) &&
+                string.Equals(_dockItemNameText, safeName, StringComparison.Ordinal) &&
+                string.Equals(_dockItemSubText, safeSub, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _dockTrackIndex = activeTrackIndex;
+            _dockCaptureHighlight = highlightCapture;
+            _dockIconTex = icon;
+            _dockSwitchKeyText = safeSwitch;
+            _dockCycleKeysText = safeCycle;
+            _dockUseKeyText = safeUse;
+            _dockItemNameText = safeName;
+            _dockItemSubText = safeSub;
+
+            if (highlightCapture) _quickDockPanel.AddToClassList("hud-quick-dock-capture");
+            else _quickDockPanel.RemoveFromClassList("hud-quick-dock-capture");
+
+            SetTabActive(_dockTabCreature, activeTrackIndex == 0);
+            SetTabActive(_dockTabVessel, activeTrackIndex == 1);
+            SetTabActive(_dockTabTool, activeTrackIndex == 2);
+
+            SetText(_dockSwitchKey, safeSwitch);
+            SetText(_dockCycleKeys, safeCycle);
+            SetText(_dockUseKey, safeUse);
+            SetText(_dockItemName, safeName);
+            SetText(_dockItemSub, safeSub);
+            if (_dockIcon != null)
+            {
+                SetShown(_dockIcon, icon != null);
+                _dockIcon.image = icon;
+            }
+        }
+
+        internal void SetCharacterArcs(
+            bool visible,
+            float panelLeft,
+            float panelTop,
+            bool showRoll,
+            float rollFraction,
+            bool showStance,
+            float stanceFraction,
+            string stanceLabel,
+            bool stanceWarning,
+            bool stancePerfectFlash,
+            bool showSwitch,
+            float switchFraction)
+        {
+            if (_characterArcAnchor == null) return;
+            bool any = visible && (showRoll || showStance || showSwitch);
+            SetShown(_characterArcAnchor, any);
+            if (!any) return;
+
+            _characterArcAnchor.style.left = panelLeft;
+            _characterArcAnchor.style.top = panelTop;
+
+            SetShown(_charRollArc, showRoll);
+            if (showRoll && _charRollFill != null)
+            {
+                _charRollFill.style.width = Length.Percent(Mathf.Clamp01(rollFraction) * 100f);
+            }
+
+            SetShown(_charStanceArc, showStance);
+            if (showStance)
+            {
+                SetText(_charStanceLabel, stanceLabel ?? "盾");
+                if (_charStanceFill != null)
+                {
+                    _charStanceFill.style.width = Length.Percent(Mathf.Clamp01(stanceFraction) * 100f);
+                    if (stancePerfectFlash) _charStanceFill.AddToClassList("hud-char-arc-fill-stance-perfect");
+                    else _charStanceFill.RemoveFromClassList("hud-char-arc-fill-stance-perfect");
+                    if (stanceWarning) _charStanceFill.AddToClassList("hud-char-arc-fill-stance-warn");
+                    else _charStanceFill.RemoveFromClassList("hud-char-arc-fill-stance-warn");
+                }
+            }
+
+            SetShown(_charSwitchArc, showSwitch);
+            if (showSwitch && _charSwitchFill != null)
+            {
+                _charSwitchFill.style.width = Length.Percent(Mathf.Clamp01(switchFraction) * 100f);
+            }
+        }
+
+        internal Vector2 PanelLayoutSize()
+        {
+            if (_doc == null || _doc.rootVisualElement == null) return new Vector2(1280f, 720f);
+            float w = _doc.rootVisualElement.layout.width;
+            float h = _doc.rootVisualElement.layout.height;
+            return w > 1f && h > 1f ? new Vector2(w, h) : new Vector2(1280f, 720f);
+        }
+
+        private static void SetTabActive(Label tab, bool active)
+        {
+            if (tab == null) return;
+            if (active) tab.AddToClassList("hud-dock-tab-active");
+            else tab.RemoveFromClassList("hud-dock-tab-active");
         }
 
         /// <summary>Updates the non-blocking Homestead Sandbox Build status bar only when state changes.</summary>

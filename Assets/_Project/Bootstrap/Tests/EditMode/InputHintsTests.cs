@@ -50,10 +50,11 @@ namespace Cosmimera.Bootstrap.Tests
         public void Connected_pad_does_not_override_keyboard_until_an_owned_action_is_used()
         {
             Assert.That(_hints.UsesGamepad, Is.False);
-            Assert.That(_hints.BindingLabel(_actions.FindAction("DemoRun/Capture")), Is.EqualTo("C"));
-            // Every pad button is bound somewhere since Crouch took Select; with Crouch off, Select is owned by nothing here.
-            InputAction crouch = _actions.FindAction("Player/Crouch");
-            crouch.Disable();
+            Assert.That(_hints.BindingLabel(_actions.FindAction("DemoRun/Capture")),
+                Is.EqualTo(_actions.FindAction("DemoRun/Capture").GetBindingDisplayString(group: "Keyboard&Mouse")));
+            // When Map is disabled, Select is owned by nothing here.
+            InputAction mapAction = _actions.FindAction("DemoGlobal/Map");
+            mapAction.Disable();
             using (var unrelated = new InputAction("Other", InputActionType.Button, "<Gamepad>/select"))
             {
                 unrelated.Enable();
@@ -61,7 +62,7 @@ namespace Cosmimera.Bootstrap.Tests
                 InputSystem.Update();
                 Assert.That(_hints.UsesGamepad, Is.False);
             }
-            crouch.Enable();
+            mapAction.Enable();
             InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(GamepadButton.North));
             InputSystem.Update();
             Assert.That(_hints.UsesGamepad, Is.True);
@@ -90,7 +91,7 @@ namespace Cosmimera.Bootstrap.Tests
             InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(GamepadButton.RightStick));
             InputSystem.Update();
             Assert.That(_hints.UsesGamepad, Is.True);
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.V));
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.T));
             InputSystem.Update();
             Assert.That(_hints.UsesGamepad, Is.False, "view toggle uses the shared action map");
             InputSystem.QueueStateEvent(_pad, new GamepadState());
@@ -103,7 +104,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             _actions.FindActionMap("Player").Disable();
             _actions.FindActionMap("DemoRun").Disable();
-            InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(GamepadButton.DpadUp));
+            InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(GamepadButton.Start));
             InputSystem.Update();
             Assert.That(_hints.UsesGamepad, Is.True);
             Assert.That(_hints.BindingLabel(_journal), Is.EqualTo(_journal.GetBindingDisplayString(group: "Gamepad")));
@@ -144,19 +145,19 @@ namespace Cosmimera.Bootstrap.Tests
                     Assert.That(action.GetBindingDisplayString(group: "Gamepad"), Is.Not.Empty, action.ToString());
                 }
 
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Space));
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.LeftShift));
             InputSystem.Update();
             Assert.That(_actions.FindAction("DemoRun/Roll").WasPressedThisFrame(), Is.True);
             Assert.That(_actions.FindAction("Player/Jump").WasPressedThisFrame(), Is.False);
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Space));
             InputSystem.Update();
             Assert.That(_actions.FindAction("Player/Jump").WasPressedThisFrame(), Is.True);
             Assert.That(_actions.FindAction("DemoRun/Roll").WasPressedThisFrame(), Is.False);
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.V));
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.T));
             InputSystem.Update();
             Assert.That(_actions.FindAction("Player/ToggleView").WasPressedThisFrame(), Is.True);
             Assert.That(_actions.FindAction("DemoRun/Overload").WasPressedThisFrame(), Is.False);
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.O));
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.V));
             InputSystem.Update();
             Assert.That(_actions.FindAction("DemoRun/Overload").WasPressedThisFrame(), Is.True);
             Assert.That(_actions.FindAction("Player/ToggleView").WasPressedThisFrame(), Is.False);

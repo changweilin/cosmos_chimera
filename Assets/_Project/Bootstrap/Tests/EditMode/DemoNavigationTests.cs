@@ -67,5 +67,44 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(DemoNavigation.FormatDistance(1000), Is.EqualTo("1.0 km"));
             Assert.That(DemoNavigation.FormatDistance(1250), Is.EqualTo("1.3 km"));
         }
+
+        [Test]
+        public void Minimap_projection_maps_cardinals_and_clamps_distant_targets_to_rim()
+        {
+            float3 up = new float3(0f, 1f, 0f);
+            float3 fwd = new float3(0f, 0f, 1f);
+            float3 right = new float3(1f, 0f, 0f);
+            const float radius = 640f;
+            const float range = 110f;
+
+            float angle55 = 55f / radius;
+            float3 frontTarget = math.normalize(up * math.cos(angle55) + fwd * math.sin(angle55));
+            Assert.That(DemoNavigation.TryProjectToMinimap(up, frontTarget, fwd, radius, range,
+                out float nx, out float ny, out float dist, out bool clamped), Is.True);
+            Assert.That(nx, Is.EqualTo(0f).Within(1e-3f));
+            Assert.That(ny, Is.EqualTo(0.5f).Within(1e-3f));
+            Assert.That(dist, Is.EqualTo(55f).Within(0.1f));
+            Assert.That(clamped, Is.False);
+
+            float3 rightTarget = math.normalize(up * math.cos(angle55) + right * math.sin(angle55));
+            Assert.That(DemoNavigation.TryProjectToMinimap(up, rightTarget, fwd, radius, range,
+                out nx, out ny, out _, out clamped), Is.True);
+            Assert.That(nx, Is.EqualTo(0.5f).Within(1e-3f));
+            Assert.That(ny, Is.EqualTo(0f).Within(1e-3f));
+            Assert.That(clamped, Is.False);
+
+            float farAngle = 220f / radius;
+            float3 farDiag = math.normalize(up * math.cos(farAngle) + math.normalize(-right - fwd) * math.sin(farAngle));
+            Assert.That(DemoNavigation.TryProjectToMinimap(up, farDiag, fwd, radius, range,
+                out nx, out ny, out dist, out clamped), Is.True);
+            Assert.That(clamped, Is.True);
+            Assert.That(math.sqrt(nx * nx + ny * ny), Is.EqualTo(1f).Within(1e-3f));
+            Assert.That(nx, Is.LessThan(0f));
+            Assert.That(ny, Is.LessThan(0f));
+
+            Assert.That(DemoNavigation.TryProjectToMinimap(up, -up, fwd, radius, range, out _, out _, out _, out _), Is.False);
+            Assert.That(DemoNavigation.TryProjectToMinimap(float3.zero, fwd, fwd, radius, range, out _, out _, out _, out _), Is.False);
+            Assert.That(DemoNavigation.TryProjectToMinimap(up, fwd, fwd, 0f, range, out _, out _, out _, out _), Is.False);
+        }
     }
 }

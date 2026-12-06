@@ -1083,6 +1083,26 @@ namespace Cosmimera.Combat
                 u.Combatant.StaggerCapacityPercent(nowMs), _balance.Effects);
         }
 
+        /// <summary>Normalized stagger gauge fraction in [0, 1] for unit <paramref name="unitId"/> at <paramref name="nowMs"/>.</summary>
+        /// <remarks>
+        /// Pre: <paramref name="unitId"/> indexes Units; <paramref name="nowMs"/> &gt;= 0.
+        /// Post: 1f while staggered; otherwise gauge / capacity clamped to [0, 1].
+        /// Side effects: none.
+        /// </remarks>
+        public float UnitStaggerFraction(int unitId, long nowMs)
+        {
+            Contract.Requires(unitId >= 0 && unitId < _units.Count, "unknown unit");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            EncounterUnit u = _units[unitId];
+            if (u.IsStaggered(nowMs))
+            {
+                return 1f;
+            }
+
+            long capMilli = Math.Max(1L, (long)StaggerCapacityHp(u, nowMs) * 1000L);
+            return math.clamp(u.StaggerGaugeMilli / (float)capMilli, 0f, 1f);
+        }
+
         // REQ: combat.md#格擋 — armor's 格擋減免率 adds percentage points to the base / shield block value (a special
         // shield's own, lower value; Q-A41). The block itself
         // saturates at 100 %; only the excess goes to the perfect-block reflect, as extra percent of the move's damage.

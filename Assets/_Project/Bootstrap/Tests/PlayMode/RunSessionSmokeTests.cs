@@ -118,11 +118,11 @@ namespace Cosmimera.Bootstrap.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
                 vessel = session.VesselForTests;
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.V));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.T));
                 yield return null;
                 yield return null;
-                Assert.That(session.FirstPersonForTests, Is.Not.EqualTo(view), "V toggles the view");
-                Assert.That(session.VesselForTests, Is.EqualTo(vessel), "V leaves the vessel alone");
+                Assert.That(session.FirstPersonForTests, Is.Not.EqualTo(view), "T toggles the view");
+                Assert.That(session.VesselForTests, Is.EqualTo(vessel), "T leaves the vessel alone");
                 session.ToggleViewForTests();
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
@@ -132,11 +132,12 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.VesselForTests, Is.Not.EqualTo(vessel), "R cycles vessels");
                 Assert.That(session.FirstPersonForTests, Is.EqualTo(view), "vessel input leaves the view alone");
 
-                int main = session.MainForTests;
+                RunSession.QuickDockTrack track = session.DockTrackForTests;
                 yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.DpadRight));
-                Assert.That(session.MainForTests, Is.Not.EqualTo(main), "d-pad right selects the other active lead");
+                Assert.That(session.DockTrackForTests, Is.Not.EqualTo(track), "d-pad right switches quick dock track");
                 yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.DpadLeft));
-                Assert.That(session.MainForTests, Is.EqualTo(main), "d-pad left selects the first active lead");
+                Assert.That(session.DockTrackForTests, Is.EqualTo(track), "d-pad left returns to previous quick dock track");
+                int main = session.MainForTests;
                 vessel = session.VesselForTests;
                 yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.RightShoulder));
                 Assert.That(session.MainForTests, Is.Not.EqualTo(main), "L+R switches to a reserve creature");
@@ -146,13 +147,17 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.CommandForTests, Is.EqualTo(AiCommandKind.Follow));
                 yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.South));
                 Assert.That(session.CommandForTests, Is.EqualTo(AiCommandKind.Retreat));
-                yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.DpadDown));
+                yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.West));
                 Assert.That(session.CommandForTests, Is.EqualTo(AiCommandKind.Free));
 
                 yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.RightStick));
                 Assert.That(session.FirstPersonForTests, Is.EqualTo(view), "overload leaves the view alone");
-                yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.RightStick));
-                Assert.That(session.FirstPersonForTests, Is.Not.EqualTo(view), "right stick alone toggles view");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.T));
+                yield return null;
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Assert.That(session.FirstPersonForTests, Is.Not.EqualTo(view), "dedicated toggle-view key switches view");
                 session.ToggleViewForTests();
 
                 session.enabled = false;

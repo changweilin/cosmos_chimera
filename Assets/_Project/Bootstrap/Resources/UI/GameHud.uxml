@@ -8,6 +8,18 @@
 
         <ui:VisualElement name="topRow" picking-mode="Ignore" class="hud-top-row">
             <ui:VisualElement name="leftCol" picking-mode="Ignore" class="hud-col-left">
+                <ui:VisualElement name="playerCombatCard" picking-mode="Ignore" class="hud-player-card hidden">
+                    <ui:VisualElement picking-mode="Ignore" class="hud-player-header">
+                        <ui:Label name="playerCombatTitle" text="" picking-mode="Ignore" class="hud-member-name" />
+                        <ui:Label name="playerCombatDetail" text="" picking-mode="Ignore" class="hud-player-roll" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="playerHpSingleTrack" picking-mode="Ignore" class="hud-player-track">
+                        <ui:VisualElement name="playerHpFill" picking-mode="Ignore" class="bar-fill-hp" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="playerHpSegmentedTrack" picking-mode="Ignore" class="hud-hp-segmented-track hidden" />
+                    <ui:VisualElement name="statusBadgeRow" picking-mode="Ignore" class="hud-status-row hidden" />
+                </ui:VisualElement>
+
                 <ui:VisualElement name="questCard" picking-mode="Ignore" class="hud-quest-card">
                     <ui:VisualElement name="questStripe" picking-mode="Ignore" class="hud-quest-stripe" />
                     <ui:VisualElement picking-mode="Ignore" class="hud-quest-content">
@@ -18,16 +30,6 @@
                         <ui:Label name="questTitle" text="" picking-mode="Ignore" class="hud-quest-title" />
                         <ui:Label name="questBody" text="" picking-mode="Ignore" class="hud-quest-body" />
                         <ui:Label name="questMeta" text="" picking-mode="Ignore" class="hud-quest-meta hidden" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-
-                <ui:VisualElement name="playerCombatCard" picking-mode="Ignore" class="hud-player-card hidden">
-                    <ui:VisualElement picking-mode="Ignore" class="hud-player-header">
-                        <ui:Label name="playerCombatTitle" text="" picking-mode="Ignore" class="hud-member-name" />
-                        <ui:Label name="playerCombatDetail" text="" picking-mode="Ignore" class="hud-player-roll" />
-                    </ui:VisualElement>
-                    <ui:VisualElement picking-mode="Ignore" class="hud-player-track">
-                        <ui:VisualElement name="playerHpFill" picking-mode="Ignore" class="bar-fill-hp" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -57,11 +59,119 @@
             <ui:VisualElement name="rightCol" picking-mode="Ignore" class="hud-col-right">
                 <ui:VisualElement picking-mode="Ignore" class="hud-actions-row">
                     <ui:Button name="buildBtn" text="沙盒建造 [N]" class="hud-journal-btn hud-box-btn hud-build-btn hidden" />
-                    <ui:Button name="portalBtn" text="星界入口 [U]" class="hud-journal-btn hud-box-btn hud-portal-btn" />
-                    <ui:Button name="boxBtn" text="宙獸盒子 [P]" class="hud-journal-btn hud-box-btn" />
+                    <ui:Button name="portalBtn" text="星界入口 [U]" class="hud-journal-btn hud-box-btn hud-portal-btn hidden" />
+                    <ui:Button name="boxBtn" text="宙獸盒子 [P]" class="hud-journal-btn hud-box-btn hidden" />
                     <ui:Button name="journalBtn" text="冒險手冊 [I]" class="hud-journal-btn" />
                 </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottomLeftArea" picking-mode="Ignore" class="hud-bottom-left-area">
+            <ui:VisualElement name="quickWheelPanel" picking-mode="Ignore" class="hud-quick-wheel hidden">
+                <ui:Label name="quickWheelTitle" text="備援替換" picking-mode="Ignore" class="hud-quick-wheel-title" />
+                <ui:VisualElement name="quickWheelList" picking-mode="Ignore" class="hud-quick-wheel-list" />
+                <ui:Label name="quickWheelHint" text="" picking-mode="Ignore" class="hud-quick-wheel-hint" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="partyCompactRow" picking-mode="Ignore" class="hud-party-compact-row">
                 <ui:VisualElement name="teamList" picking-mode="Ignore" class="hud-team-list" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="combatSkillPanel" picking-mode="Ignore" class="hud-combat-panel hidden">
+                <ui:VisualElement name="combatHeaderRow" picking-mode="Ignore" class="hud-combat-header">
+                    <ui:VisualElement name="supportModeBadge" picking-mode="Ignore" class="hud-combat-pill">
+                        <ui:Label name="supportModeKey" text="" picking-mode="Ignore" class="key-glyph hud-combat-key" />
+                        <ui:Label name="supportModeLabel" text="" picking-mode="Ignore" class="hud-combat-pill-text" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="overloadBadge" picking-mode="Ignore" class="hud-combat-pill hud-overload-pill hidden">
+                        <ui:Label name="overloadKey" text="" picking-mode="Ignore" class="key-glyph hud-combat-key" />
+                        <ui:Label name="overloadLabel" text="超載" picking-mode="Ignore" class="hud-combat-pill-text" />
+                    </ui:VisualElement>
+                    <ui:Label name="switchLockLabel" text="" picking-mode="Ignore" class="hud-switch-lock hidden" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="combatMovesRow" picking-mode="Ignore" class="hud-combat-moves-row">
+                    <ui:VisualElement name="activeMovesGroup" picking-mode="Ignore" class="hud-active-moves-group" />
+                    <ui:VisualElement name="frozenPartnerCard" picking-mode="Ignore" class="hud-frozen-card hidden">
+                        <ui:VisualElement picking-mode="Ignore" class="hud-frozen-header">
+                            <ui:Label name="frozenSwitchKey" text="" picking-mode="Ignore" class="key-glyph hud-frozen-key" />
+                            <ui:Label name="frozenFrostBadge" text="❄" picking-mode="Ignore" class="hud-frost-badge" />
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="hud-frozen-identity">
+                            <ui:Image name="frozenElemIcon" picking-mode="Ignore" class="hud-frozen-elem" />
+                            <ui:Label name="frozenNameLabel" text="" picking-mode="Ignore" class="hud-frozen-name" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="frozenPipsRow" picking-mode="Ignore" class="hud-frozen-pips" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="characterArcAnchor" picking-mode="Ignore" class="hud-char-arc-anchor hidden">
+            <ui:VisualElement name="charRollArc" picking-mode="Ignore" class="hud-char-arc hidden">
+                <ui:Label name="charRollLabel" text="翻滾" picking-mode="Ignore" class="hud-char-arc-label" />
+                <ui:VisualElement picking-mode="Ignore" class="hud-char-arc-track">
+                    <ui:VisualElement name="charRollFill" picking-mode="Ignore" class="hud-char-arc-fill-roll" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="charStanceArc" picking-mode="Ignore" class="hud-char-arc hidden">
+                <ui:Label name="charStanceLabel" text="盾" picking-mode="Ignore" class="hud-char-arc-label" />
+                <ui:VisualElement picking-mode="Ignore" class="hud-char-arc-track">
+                    <ui:VisualElement name="charStanceFill" picking-mode="Ignore" class="hud-char-arc-fill-stance" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="charSwitchArc" picking-mode="Ignore" class="hud-char-arc hidden">
+                <ui:Label name="charSwitchLabel" text="切組" picking-mode="Ignore" class="hud-char-arc-label" />
+                <ui:VisualElement picking-mode="Ignore" class="hud-char-arc-track">
+                    <ui:VisualElement name="charSwitchFill" picking-mode="Ignore" class="hud-char-arc-fill-switch" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottomRightArea" picking-mode="Ignore" class="hud-bottom-right-area">
+            <ui:VisualElement name="quickDockPanel" picking-mode="Ignore" class="hud-quick-dock hidden">
+                <ui:VisualElement name="dockTabRow" picking-mode="Ignore" class="hud-dock-tabs">
+                    <ui:Label name="dockSwitchKey" text="" picking-mode="Ignore" class="key-glyph hud-dock-switch-key" />
+                    <ui:Label name="dockTabCreature" text="宙獸" picking-mode="Ignore" class="hud-dock-tab" />
+                    <ui:Label name="dockTabVessel" text="器皿" picking-mode="Ignore" class="hud-dock-tab" />
+                    <ui:Label name="dockTabTool" text="工具" picking-mode="Ignore" class="hud-dock-tab" />
+                </ui:VisualElement>
+                <ui:VisualElement name="dockHeroCard" picking-mode="Ignore" class="hud-dock-hero">
+                    <ui:Image name="dockIcon" picking-mode="Ignore" class="hud-dock-icon" />
+                    <ui:VisualElement picking-mode="Ignore" class="hud-dock-info">
+                        <ui:Label name="dockItemName" text="" picking-mode="Ignore" class="hud-dock-name" />
+                        <ui:Label name="dockItemSub" text="" picking-mode="Ignore" class="hud-dock-sub" />
+                    </ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="hud-dock-keys">
+                        <ui:Label name="dockCycleKeys" text="" picking-mode="Ignore" class="hud-dock-cycle" />
+                        <ui:Label name="dockUseKey" text="" picking-mode="Ignore" class="key-glyph hud-dock-use-key" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="minimapColumn" picking-mode="Ignore" class="hud-minimap-column">
+                <ui:VisualElement name="minimapEnvRow" picking-mode="Ignore" class="hud-minimap-env-row">
+                    <ui:Label name="phaseGauge" text="" picking-mode="Ignore" class="hud-env-pill" />
+                    <ui:Label name="weatherGauge" text="" picking-mode="Ignore" class="hud-env-pill" />
+                    <ui:VisualElement name="stealthGauge" picking-mode="Ignore" class="hud-stealth-pill">
+                        <ui:VisualElement picking-mode="Ignore" class="hud-stealth-bars">
+                            <ui:VisualElement name="stealthBar0" picking-mode="Ignore" class="hud-stealth-bar" />
+                            <ui:VisualElement name="stealthBar1" picking-mode="Ignore" class="hud-stealth-bar" />
+                            <ui:VisualElement name="stealthBar2" picking-mode="Ignore" class="hud-stealth-bar" />
+                            <ui:VisualElement name="stealthBar3" picking-mode="Ignore" class="hud-stealth-bar" />
+                            <ui:VisualElement name="stealthBar4" picking-mode="Ignore" class="hud-stealth-bar" />
+                        </ui:VisualElement>
+                        <ui:Label name="stealthLabel" text="" picking-mode="Ignore" class="hud-stealth-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="minimapFrame" picking-mode="Ignore" class="hud-minimap-frame">
+                    <ui:Image name="minimapDiscImage" picking-mode="Ignore" class="hud-minimap-disc" />
+                    <ui:VisualElement name="minimapMarkersLayer" picking-mode="Ignore" class="hud-minimap-markers">
+                        <ui:Label name="minimapNorth" text="N" picking-mode="Ignore" class="hud-minimap-north" />
+                        <ui:Label name="minimapQuestArrow" text="◆" picking-mode="Ignore" class="hud-minimap-quest hidden" />
+                        <ui:Label name="minimapPlayerArrow" text="▲" picking-mode="Ignore" class="hud-minimap-player" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
