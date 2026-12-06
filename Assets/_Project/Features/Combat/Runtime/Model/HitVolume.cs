@@ -270,6 +270,35 @@ namespace Cosmimera.Combat
         }
 
         /// <summary>
+        /// Scales AoE footprint dimensions (Circle radius and non-dash Rect width) by <paramref name="bonusPercent"/>.
+        /// REQ: docs/design/combat.md#強化招式.
+        /// </summary>
+        /// <remarks>
+        /// Pre: bonusPercent >= 0.
+        /// Post: equals volume when bonusPercent == 0 or volume is Caster / Ally / Dash; otherwise Circle.ReachMm and
+        ///       non-dash Rect.WidthMm are multiplied by (100 + bonusPercent) / 100 rounded half up.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static HitVolume ScaleAoE(in HitVolume volume, int bonusPercent)
+        {
+            Contract.Requires(bonusPercent >= 0, "bonusPercent must be >= 0");
+            if (bonusPercent == 0 || volume.DashDistanceMm > 0 ||
+                volume.Kind == HitVolumeKind.Caster || volume.Kind == HitVolumeKind.Ally)
+            {
+                return volume;
+            }
+
+            int reach = volume.Kind == HitVolumeKind.Circle
+                ? ScaleMm(volume.ReachMm, 1000 + bonusPercent * 10)
+                : volume.ReachMm;
+            int width = volume.Kind == HitVolumeKind.Rect
+                ? ScaleMm(volume.WidthMm, 1000 + bonusPercent * 10)
+                : volume.WidthMm;
+            return new HitVolume(volume.Kind, volume.Anchor, reach, width, volume.HalfAngleDeciDeg,
+                volume.HalfHeightMm, volume.CastDistanceMm, volume.DashDistanceMm, volume.IsProjectile);
+        }
+
+        /// <summary>
         /// <paramref name="volume"/> with every distance the caster can reach bounded by the planet's cap.
         /// REQ: docs/design/derived-stats.md#星球射程上限 (Q-D1, user 2026-11-11).
         /// </summary>

@@ -26,6 +26,30 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (ev.Kind == EncounterEventKind.AlertStateChanged)
+            {
+                if (ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count)
+                {
+                    EncounterUnit dstAlert = _encounter.Units[ev.TargetId];
+                    _feedback.ShowAlertCue(dstAlert.Position, _rig.Config.ToDirection(dstAlert.Position),
+                        dstAlert.BodyRadiusM, (AlertState)ev.Amount);
+                }
+
+                return;
+            }
+
+            if (ev.Kind == EncounterEventKind.ElementConducted)
+            {
+                if (ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count)
+                {
+                    EncounterUnit dstCond = _encounter.Units[ev.TargetId];
+                    _feedback.ShowConduction(dstCond.Position, dstCond.Forward, _rig.Config.ToDirection(dstCond.Position),
+                        dstCond.BodyRadiusM, ev.Amount);
+                }
+
+                return;
+            }
+
             bool playerSource = ev.SourceId == Encounter.PlayerCharacterId;
             if (!playerSource && (ev.SourceId < 0 || ev.SourceId >= _encounter.Units.Count))
             {
@@ -41,6 +65,13 @@ namespace Cosmimera.Bootstrap.Demo
                 : src.Forward;
             MoveDef move = src != null && ev.Slot >= 0 && ev.Slot < src.Moves.Count ? src.MoveDefAt(ev.Slot) : null;
             Color elemColor = move != null ? PlaceholderCreatureViewFactory.ColorOf(move.Element) : Color.white;
+
+            if (ev.Kind == EncounterEventKind.PlusMoveUsed)
+            {
+                float srcRadius = src != null ? src.BodyRadiusM : _balance.Collision.CharacterMm * 0.001f;
+                _feedback.ShowPlusMove(srcPos, srcFwd, _rig.Config.ToDirection(srcPos), srcRadius);
+                return;
+            }
 
             if (ev.Kind == EncounterEventKind.Cast)
             {
@@ -137,6 +168,12 @@ namespace Cosmimera.Bootstrap.Demo
             else if (ev.Kind == EncounterEventKind.Staggered)
             {
                 _feedback.ShowStagger(targetPos, targetFwd, targetUp, targetRadius);
+            }
+            else if (ev.Kind == EncounterEventKind.Backstrike)
+            {
+                _feedback.ShowBackstrike(targetPos, targetFwd, targetUp, targetRadius);
+                bool dstBoss = ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count && _encounter.Units[ev.TargetId].IsBoss;
+                _hitFeel?.PlayCast(ev.SourceId, _feelTargets[0], 0, HitTier.Heavy, dstBoss, math.distance(targetPos, playerPos));
             }
         }
 

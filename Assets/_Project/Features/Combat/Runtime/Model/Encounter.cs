@@ -192,6 +192,22 @@ namespace Cosmimera.Combat
         /// TargetId (Slot = 1 if forced by follower death, 0 if voluntary; Amount = previous source unit id).
         /// </summary>
         MoveSetSwitched = 17,
+        /// <summary>
+        /// A wild unit's PLA alertness state changed (TargetId = unit id, Amount = (int)new AlertState; combat.md#野生領域).
+        /// </summary>
+        AlertStateChanged = 18,
+        /// <summary>
+        /// A stealth backstrike hit landed (SourceId = attacker, TargetId = victim, Slot = move slot, Amount = damage).
+        /// </summary>
+        Backstrike = 19,
+        /// <summary>
+        /// A Z-A Plus Move was cast (SourceId = caster, TargetId = target, Slot = move slot, Amount = 0).
+        /// </summary>
+        PlusMoveUsed = 20,
+        /// <summary>
+        /// BotW thunder conduction propagated to TargetId (SourceId = caster or NoSource, Slot = hop count, Amount = damage).
+        /// </summary>
+        ElementConducted = 21,
     }
 
     /// <summary>How the player's support creature fights (combat.md#支援模式, Q-C60).</summary>
@@ -296,6 +312,20 @@ namespace Cosmimera.Combat
         /// <summary>Whether this unit is a planet boss (HP ×3, body and melee volumes ×1.5 — D0-R2).</summary>
         /// <remarks>Pre: none. Post: fixed at creation; true only for wild units built by Encounter.AddBoss or AddTrialBoss. Side effects: none.</remarks>
         public bool IsBoss { get; internal set; }
+
+        /// <summary>Whether this unit is an Elite creature (body and collision ×1.25; PLA alpha-tier wild). REQ: docs/design/combat.md#野生領域.</summary>
+        /// <remarks>Pre: none. Post: fixed at creation; false for Boss/Player units. Side effects: none.</remarks>
+        public bool IsElite { get; internal set; }
+
+        /// <summary>Current PLA three-stage alert state (Unaware, Suspicious, Alerted).</summary>
+        /// <remarks>Pre: none. Post: defined AlertState. Side effects: none.</remarks>
+        public AlertState AlertState { get; internal set; } = AlertState.Unaware;
+
+        /// <summary>Current PLA alert gauge (0..alert_threshold).</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int AlertGauge { get; internal set; }
+
+        internal bool IsFleeingAlert { get; set; }
 
         /// <summary>True for a terrain trial's dungeon boss fighting for the trial master (trainer-battles.md#地形試煉).</summary>
         /// <remarks>Pre: none. Post: implies IsBoss and IsTrainerOwned; fixed at creation. Side effects: none.</remarks>
@@ -641,7 +671,12 @@ namespace Cosmimera.Combat
 
         private readonly List<ConfrontationRecord> _confrontations = new List<ConfrontationRecord>(4);
         private readonly List<TrainerBattleState> _trainers = new List<TrainerBattleState>(4);
+        private readonly List<int> _trainerAlertGauges = new List<int>(4);
+        private readonly List<AlertState> _trainerAlertStates = new List<AlertState>(4);
         private int _activeTrainer = -1;
+        private BattleRing _activeBattleRing;
+        private bool _playerCrouching;
+        private bool _wasInCombat;
         private Pcg32 _rng;
         // Dedicated deterministic RNG stream for AI defense decisions so combat hit/crit rolls stay invariant.
         private Pcg32 _aiRng;
@@ -734,7 +769,16 @@ namespace Cosmimera.Combat
         /// Post: returns true iff a cast was accepted (windup started or immediate resolve ran).
         /// Side effects: mutates unit cooldowns/windup, Events, and targets when windupMs == 0.
         /// </remarks>
-        public bool TryDirectCast(int unitId, int slot, int targetId, long nowMs)
+        public bool TryDirectCast(int unitId, int slot, int targetId, long nowMs) =>
+            TryDirectCast(unitId, slot, targetId, nowMs, requestPlusMove: false);
+
+        /// <summary>Attempts to cast <paramref name="slot"/> on <paramref name="unitId"/> under direct player control, optionally as a Z-A Plus Move.</summary>
+        /// <remarks>
+        /// Pre: unitId is a valid unit index; slot >= 0; nowMs >= LastTickMs.
+        /// Post: returns true iff a cast was accepted; consumes 1 gauge segment when Plus Move accepted (unless Overloaded).
+        /// Side effects: mutates gauge, unit cooldowns/windup, Events, and targets when windupMs == 0.
+        /// </remarks>
+        public bool TryDirectCast(int unitId, int slot, int targetId, long nowMs, bool requestPlusMove)
         {
             Contract.Requires(unitId >= 0 && unitId < _units.Count, "unknown unit");
             Contract.Requires(slot >= 0, "slot must be non-negative");
@@ -772,7 +816,7 @@ namespace Cosmimera.Combat
             }
 
             int beforeEvents = _events.Count;
-            TryCast(u, PartnerOf(u), slot, resolvedTarget, nowMs);
+            TryCast(u, PartnerOf(u), slot, resolvedTarget, nowMs, requestPlusMove);
             return _events.Count > beforeEvents;
         }
 
@@ -880,6 +924,7 @@ namespace Cosmimera.Combat
             _aiRng = new Pcg32(seed ^ 0x41495F5449455231UL, 0xA1E7UL);
             _objectRng = new Pcg32(seed, 'O');
             _rangeCapMm = balance.Horizon.CapMm(planet.Radius);
+            PlayerOverloadGauge = new OverloadGauge(balance.OverloadGauge.Max, balance.OverloadGauge.SegmentCost);
             BossEnrageTuning enrage = balance.Enrage;
             _enrageEffects = new EffectSpec[enrage.StageCount + 1][];
             _enrageEffects[0] = Array.Empty<EffectSpec>();
@@ -920,10 +965,29 @@ namespace Cosmimera.Combat
             Stagger(t, sourceId, nowMs);
         }
 
-        private void Stagger(EncounterUnit t, int sourceId, long nowMs)
+        /// <summary>Player-side Z-A overload gauge (0..Max, segmented for Plus Moves).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public OverloadGauge PlayerOverloadGauge { get; }
+
+        /// <summary>Active in-place trainer battle ring, or default(IsActive == false) outside trainer battles.</summary>
+        /// <remarks>Pre: none. Post: IsActive == HasActiveTrainerBattle. Side effects: none.</remarks>
+        public BattleRing ActiveBattleRing => _activeBattleRing;
+
+        /// <summary>Whether the player character is currently crouching for PLA stealth.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool IsPlayerCrouching => _playerCrouching;
+
+        /// <summary>Reports whether the player character is crouching for PLA 3-stage alert stealth.</summary>
+        /// <remarks>Pre: none. Post: IsPlayerCrouching == crouching. Side effects: stores crouch state.</remarks>
+        public void SetPlayerCrouching(bool crouching) => _playerCrouching = crouching;
+
+        private void Stagger(EncounterUnit t, int sourceId, long nowMs) =>
+            StaggerWithDuration(t, sourceId, _balance.Stagger.DurationMs, nowMs);
+
+        private void StaggerWithDuration(EncounterUnit t, int sourceId, int durationMs, long nowMs)
         {
             t.StaggerGaugeMilli = 0;
-            t.StaggeredUntilMs = nowMs + _balance.Stagger.DurationMs;
+            t.StaggeredUntilMs = nowMs + System.Math.Max(1, durationMs);
             _events.Add(new EncounterEvent(EncounterEventKind.Staggered, sourceId, t.Id, 0, 0));
             if (t.WindupSlot != EncounterUnit.NoWindup)
             {
@@ -1796,6 +1860,28 @@ namespace Cosmimera.Combat
             return u;
         }
 
+        /// <summary>
+        /// Adds a wild Elite creature (PLA alpha-tier encounter: body and collision ×<c>elite_size_permille</c>/1000,
+        /// visually distinct from BOSS, higher backstrike/live-capture resistance). REQ: docs/design/combat.md#野生領域.
+        /// </summary>
+        /// <remarks>
+        /// Pre: as AddWild.
+        /// Post: as AddWild with IsElite == true, IsBoss == false, BodyRadiusM and CollisionRadiusM scaled by 1.25x.
+        /// Side effects: allocates the unit.
+        /// </remarks>
+        public EncounterUnit AddElite(CreatureDef def, MoveDef partnerMove, float3 direction, int level,
+            WildIndividual individual)
+        {
+            Contract.Requires(individual != null, "wild units need an individual");
+            EncounterUnit u = AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, false, null, individual);
+            u.IsElite = true;
+            float scale = _balance.StealthEncounter.EliteSizePermille / 1000f;
+            u.BodyRadiusM *= scale;
+            u.CollisionRadiusM *= scale;
+            u.Position = GroundPoint(direction, u.BodyRadiusM);
+            return u;
+        }
+
         // REQ: planet-world.md#自然生物 — only plain wild units start injured. Bosses (AddBoss), trial bosses and trainer
         // creatures never reach here, and generation never marks an elite injured (RunEcology).
         private static void ApplyInjury(EncounterUnit u)
@@ -1912,7 +1998,63 @@ namespace Cosmimera.Combat
         public int RegisterTrainer()
         {
             _trainers.Add(TrainerBattleState.Idle);
+            _trainerAlertGauges.Add(0);
+            _trainerAlertStates.Add(AlertState.Unaware);
             return _trainers.Count - 1;
+        }
+
+        /// <summary>Current PLA alert state of trainer <paramref name="trainerId"/>.</summary>
+        /// <remarks>Pre: trainerId registered. Post: defined AlertState. Side effects: none.</remarks>
+        public AlertState TrainerAlertState(int trainerId)
+        {
+            Contract.Requires(trainerId >= 0 && trainerId < _trainers.Count, "invalid trainerId");
+            return _trainerAlertStates[trainerId];
+        }
+
+        /// <summary>Current PLA alert gauge of trainer <paramref name="trainerId"/>.</summary>
+        /// <remarks>Pre: trainerId registered. Post: >= 0. Side effects: none.</remarks>
+        public int TrainerAlertGauge(int trainerId)
+        {
+            Contract.Requires(trainerId >= 0 && trainerId < _trainers.Count, "invalid trainerId");
+            return _trainerAlertGauges[trainerId];
+        }
+
+        /// <summary>
+        /// Advances a field trainer's PLA 3-stage alert gauge against <paramref name="playerPosition"/>.
+        /// REQ: docs/design/trainer-battles.md#生成與遭遇.
+        /// </summary>
+        /// <remarks>
+        /// Pre: trainerId registered; positions/forward finite; territoryMm >= 0; dtMs in 0..1000.
+        /// Post: updates TrainerAlertGauge/State (respecting crouch, grass, and tree cover) and returns new AlertState.
+        /// Side effects: mutates trainer alert state.
+        /// </remarks>
+        public AlertState StepTrainerAlert(int trainerId, float3 trainerPosition, float3 trainerForward,
+            float3 playerPosition, int territoryMm, int dtMs)
+        {
+            Contract.Requires(trainerId >= 0 && trainerId < _trainers.Count, "invalid trainerId");
+            Contract.Requires(math.all(math.isfinite(trainerPosition)) && math.all(math.isfinite(trainerForward)) &&
+                math.all(math.isfinite(playerPosition)), "vectors must be finite");
+            Contract.Requires(territoryMm >= 0 && dtMs >= 0 && dtMs <= 1000, "invalid territoryMm or dtMs");
+            if (_trainers[trainerId] != TrainerBattleState.Idle)
+            {
+                return _trainerAlertStates[trainerId];
+            }
+
+            bool safe = IsInSafeSettlement(playerPosition, PlayerBodyRadiusM);
+            float dist = safe ? float.PositiveInfinity : math.distance(trainerPosition, playerPosition);
+            bool inOuter = !safe && territoryMm > 0 && dist <= territoryMm * 1.5f * 0.001f;
+            bool inFront = inOuter && AlertRules.IsInsideVisionCone(_planet, trainerPosition, trainerForward,
+                playerPosition, _balance.StealthEncounter.VisionHalfAngleDeg);
+            bool playerSlow = _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs;
+            bool grassCover = playerSlow && _grassCoverAt != null && _grassCoverAt(Up(playerPosition));
+            bool treeCover = playerSlow && _treeCoverBetween != null && _treeCoverBetween(trainerPosition, playerPosition);
+            bool stealthCover = _playerCrouching || grassCover || treeCover;
+
+            int next = AlertRules.StepGauge(_trainerAlertGauges[trainerId], inOuter, inFront, stealthCover,
+                dtMs, _balance.StealthEncounter, out AlertState nextState);
+            _trainerAlertGauges[trainerId] = next;
+            _trainerAlertStates[trainerId] = nextState;
+            return nextState;
         }
 
         /// <summary>Battle state of trainer <paramref name="trainerId"/>.</summary>
@@ -2047,6 +2189,23 @@ namespace Cosmimera.Combat
 
             _trainers[trainerId] = TrainerBattleState.Active;
             _activeTrainer = trainerId;
+            _trainerAlertStates[trainerId] = AlertState.Alerted;
+            _trainerAlertGauges[trainerId] = _balance.StealthEncounter.AlertThreshold;
+
+            float3 trainerDir = float3.zero;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].TrainerId == trainerId)
+                {
+                    trainerDir = Up(_units[i].Position);
+                    break;
+                }
+            }
+
+            float3 playerDir = math.lengthsq(_playerCenter - _planet.Center) > 1e-6f ? Up(_playerCenter) : trainerDir;
+            float3 sumDir = trainerDir + playerDir;
+            float3 ringCenter = math.lengthsq(sumDir) > 1e-6f ? math.normalize(sumDir) : trainerDir;
+            _activeBattleRing = new BattleRing(ringCenter, _balance.StealthEncounter.BattleRingRadiusM);
 
             EncounterUnit trainerMaster = null;
             for (int i = 0; i < _units.Count; i++)
@@ -2246,6 +2405,12 @@ namespace Cosmimera.Combat
         {
             _trainers[trainerId] = playerWon ? TrainerBattleState.Defeated : TrainerBattleState.Idle;
             _activeTrainer = -1;
+            _activeBattleRing = default;
+            if (!playerWon)
+            {
+                _trainerAlertGauges[trainerId] = 0;
+                _trainerAlertStates[trainerId] = AlertState.Unaware;
+            }
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
@@ -2475,6 +2640,7 @@ namespace Cosmimera.Combat
 
             EffectBook book = BookFor(def.Trait);
             var combatant = new Combatant(_balance.Stats, _balance.Effects, s, mastery, resist, book, slots);
+            combatant.ConfigureOverloadGauge(_balance.OverloadGauge);
             combatant.Level = level;
             float radius = BodyRadiusFor(def.SizeClass);
             int collisionMm = _balance.Collision.BodyMm(def.SizeClass);
@@ -3148,7 +3314,8 @@ namespace Cosmimera.Combat
             // its feet, so lift it the same way to keep MoveGeometry's height test consistent.
             _playerCenter = playerPosition + Up(playerPosition) * PlayerBodyRadiusM;
             _mainId = mainId;
-            UpdateEngagement(playerPosition, nowMs);
+            StepChemistryPrune(nowMs);
+            UpdateEngagement(playerPosition, nowMs, dtMs);
             if (_playerMasterMode)
             {
                 EnsureActivePlayerSourceValid(nowMs);
@@ -3232,6 +3399,17 @@ namespace Cosmimera.Combat
                     if (IsConfrontationStandoff(u.Id))
                     {
                         FaceConfrontationOpponent(u);
+                    }
+                    else if (u.IsFleeingAlert)
+                    {
+                        float3 away = u.Position - playerPosition;
+                        float3 upU = Up(u.Position);
+                        float3 awayTan = away - upU * math.dot(away, upU);
+                        if (math.lengthsq(awayTan) > 1e-6f)
+                        {
+                            float3 fleeDir = math.normalize(upU + math.normalize(awayTan) * 0.25f);
+                            Steer(u, fleeDir, nowMs, dtMs, 1000);
+                        }
                     }
                     else if (!u.IsFriendlyAfterConfrontation)
                     {
@@ -3364,6 +3542,13 @@ namespace Cosmimera.Combat
                 RefreshPlayerMasterState(nowMs, emitSwitchEvent: true);
             }
             Separate(playerPosition);
+            bool inCombat = AnyActiveEngaged() || _activeTrainer >= 0 || HasActiveConfrontation;
+            if (_wasInCombat && !inCombat)
+            {
+                PlayerOverloadGauge.Reset();
+            }
+
+            _wasInCombat = inCombat;
         }
 
         private void BurnObjects(long nowMs)
@@ -3574,7 +3759,8 @@ namespace Cosmimera.Combat
         // its share of the overlap stays unresolved and later ticks (or the other body's own share) settle it.
         private void PlaceIfAllowed(EncounterUnit u, float3 direction)
         {
-            if (u.Side == EncounterSide.Wild && _surface.IsSea(direction))
+            long nowMs = _lastTickMs >= 0 ? _lastTickMs : 0;
+            if (u.Side == EncounterSide.Wild && IsEffectiveSea(direction, nowMs))
             {
                 return;
             }
@@ -3653,7 +3839,8 @@ namespace Cosmimera.Combat
             return true;
         }
 
-        private void TryCast(EncounterUnit u, EncounterUnit partner, int slot, int targetId, long nowMs)
+        private void TryCast(EncounterUnit u, EncounterUnit partner, int slot, int targetId, long nowMs,
+            bool requestPlusMove = false)
         {
             EncounterUnit src = SourceUnitOf(u);
             MoveCooldowns cds = CooldownsOf(u);
@@ -3661,14 +3848,28 @@ namespace Cosmimera.Combat
             WeatherProfile weather = WeatherAt(Up(u.Position), nowMs);
             bool guardAttack = u.IsBlocking && u.Combatant.CanAttackWhileBlocking;
             int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
+            int windupMs = WindupMsFor(u, slot, nowMs);
+            bool freePlus = src.Combatant.IsOverloaded;
+            OverloadGauge gauge = u.Side == EncounterSide.Player ? PlayerOverloadGauge : u.Combatant.OverloadGauge;
+            bool isPlusMove = freePlus || (requestPlusMove && gauge.AvailableSegments > 0);
             if (u.Combatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
-                    damageScalePermille, guardAttack, _balance.WeaponTraits) != CastResult.Accepted)
+                    damageScalePermille, guardAttack, _balance.WeaponTraits,
+                    deferCooldown: windupMs > 0, isPlusMove: isPlusMove, plusTuning: _balance.PlusMove) != CastResult.Accepted)
             {
                 return;
             }
 
+            if (isPlusMove && !freePlus)
+            {
+                gauge.TryConsumeSegment();
+            }
+
             _events.Add(new EncounterEvent(EncounterEventKind.Cast, u.Id, targetId, slot, 0));
-            int windupMs = WindupMsFor(u, slot, nowMs);
+            if (isPlusMove)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.PlusMoveUsed, u.Id, targetId, slot, 0));
+            }
+
             if (windupMs > 0)
             {
                 u.WindupSlot = slot;
@@ -3710,6 +3911,7 @@ namespace Cosmimera.Combat
             CastContext ctx = u.WindupContext;
             u.WindupSlot = EncounterUnit.NoWindup;
             u.WindupIsGuardAttack = false;
+            CooldownsOf(u).Start(slot, nowMs, ctx.CooldownMs);
             bool targetAlive = targetId == ObjectTargetId ? ObjectFocusIntact() : IsValidEnemy(u, targetId);
             if (!targetAlive)
             {
@@ -3728,7 +3930,12 @@ namespace Cosmimera.Combat
             int slot = u.WindupSlot;
             u.WindupSlot = EncounterUnit.NoWindup;
             u.WindupIsGuardAttack = false;
-            CooldownsOf(u).Refund(slot, nowMs);
+            MoveCooldowns cds = CooldownsOf(u);
+            if (!cds.IsReady(slot, nowMs))
+            {
+                cds.Refund(slot, nowMs);
+            }
+
             _events.Add(new EncounterEvent(EncounterEventKind.Interrupted, u.Id, CombatAi.NoTarget, slot, 0));
         }
 
@@ -3737,8 +3944,14 @@ namespace Cosmimera.Combat
         {
             EncounterUnit src = SourceUnitOf(u);
             // u.Volumes stays unbounded so range modifiers scale the raw value; the planet cap comes last (Q-D1).
-            HitVolume volume = MoveGeometry.ApplyPlanetCap(EffectMath.ApplyRange(src.Volumes[slot], src.RangeClasses[slot],
-                ctx.RangePercentSum, _balance.Stats, _balance.Effects), src.RangeClasses[slot], _rangeCapMm);
+            HitVolume volume = EffectMath.ApplyRange(src.Volumes[slot], src.RangeClasses[slot],
+                ctx.RangePercentSum, _balance.Stats, _balance.Effects);
+            if (ctx.IsPlusMove && ctx.PlusRangeBonusPercent > 0)
+            {
+                volume = MoveGeometry.ScaleAoE(volume, ctx.PlusRangeBonusPercent);
+            }
+
+            volume = MoveGeometry.ApplyPlanetCap(volume, src.RangeClasses[slot], _rangeCapMm);
 
             if (volume.Kind == HitVolumeKind.Caster)
             {
@@ -3774,7 +3987,14 @@ namespace Cosmimera.Combat
 
             if (src.MoveDefs[slot].Shape == MoveShape.Field)
             {
-                var timeline = new FieldTimeline(nowMs, src.MoveDefs[slot].FieldDurationMs, _balance.Effects.FieldTickMs);
+                int fieldLifeMs = src.MoveDefs[slot].FieldDurationMs;
+                if (ctx.IsPlusMove && ctx.PlusDurationBonusPercent > 0)
+                {
+                    long scaled = ((long)fieldLifeMs * (100 + ctx.PlusDurationBonusPercent) + 50L) / 100L;
+                    fieldLifeMs = scaled > EffectBook.MaxDurationMs ? EffectBook.MaxDurationMs : (int)scaled;
+                }
+
+                var timeline = new FieldTimeline(nowMs, fieldLifeMs, _balance.Effects.FieldTickMs);
                 var field = new PlacedField(u.Id, u.Side, slot, ctx, volume, anchor, castForward, timeline);
                 _fields.Add(field);
                 // nowMs - 1 makes the placement instant itself the first resolution (FieldTimeline.TicksDue contract).
@@ -3796,7 +4016,7 @@ namespace Cosmimera.Combat
                 float3 endDirection = _planet.ToDirection(end);
                 // REQ: combat.md#只在陸地. A wild dash ending on the sea keeps the hits (already resolved) but not the
                 // displacement, matching the "a step onto the sea does not move" steering rule (SOL W-B2-SOL-02).
-                if (u.Side == EncounterSide.Wild && _surface.IsSea(endDirection))
+                if (u.Side == EncounterSide.Wild && IsEffectiveSea(endDirection, nowMs))
                 {
                     return;
                 }
@@ -3828,6 +4048,9 @@ namespace Cosmimera.Combat
                 MoveGeometry.Overlaps(volume, _planet, anchor, forward, _playerCenter, PlayerBodyRadiusM);
             int selectedPlayerId = !casterIsAlly ? SelectedPlayerUnitId() : CombatAi.NoTarget;
             bool selectedResolvedInLoop = false;
+            ClearChemistryDirectHits();
+            float3 casterPos = casterId == PlayerCharacterId ? _playerCenter
+                : (casterId >= 0 && casterId < _units.Count ? _units[casterId].Position : anchor);
 
             for (int i = 0; i < _units.Count; i++)
             {
@@ -3855,6 +4078,12 @@ namespace Cosmimera.Combat
                     selectedResolvedInLoop = true;
                 }
 
+                bool isBackstrike = casterIsAlly && t.Side == EncounterSide.Wild && !t.Engaged &&
+                    t.AlertState != AlertState.Alerted &&
+                    AlertRules.IsBackstrikeAngle(_planet, t.Position, t.Forward, casterPos,
+                        _balance.StealthEncounter.BackstrikeHalfAngleDeg);
+                CastContext effectiveCtx = isBackstrike ? ctx.WithGuaranteedCrit(true) : ctx;
+
                 int bonus = t.IsStaggered(nowMs) ? _balance.Stagger.DamageTakenBonusPercent : 0;
                 if (t.Combatant.Ailments.IsActive(Ailment.Eclipse, nowMs))
                 {
@@ -3871,19 +4100,63 @@ namespace Cosmimera.Combat
                 long sinceRoll = nowMs - t.RollStartedAtMs;
                 bool invulnerable = sinceRoll >= 0 && sinceRoll < _balance.CreatureRoll.InvulnerableMs;
                 int blockTotal = blocked
-                    ? PierceBlock(ctx.WeaponTrait, PlantedBlockPermille(t.Combatant.ShieldTrait, BlockTotalPermille(t, nowMs),
+                    ? PierceBlock(effectiveCtx.WeaponTrait, PlantedBlockPermille(t.Combatant.ShieldTrait, BlockTotalPermille(t, nowMs),
                         casterId, anchor, t.Position, t.Forward))
                     : 0;
-                HitReport r = t.Combatant.ReceiveHostile(ctx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal),
+                HitReport r = t.Combatant.ReceiveHostile(effectiveCtx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal),
                     invulnerable);
                 bool hit = r.Outcome == HitOutcome.Hit;
                 UpdateBossStage(t);
                 // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
                 _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss, casterId, t.Id, slot,
                     r.Damage));
+                if (hit)
+                {
+                    RecordChemistryDirectHit(t.Id);
+                    if (r.AilmentResult.Reaction == AilmentReactionKind.SteamExtinguish)
+                    {
+                        RegisterSteamCloud(t.Position, nowMs);
+                    }
+
+                    if (casterIsAlly)
+                    {
+                        PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnHit);
+                    }
+                    else if (casterId >= 0 && casterId < _units.Count)
+                    {
+                        _units[casterId].Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnHit);
+                    }
+
+                    if (r.Damage > 0)
+                    {
+                        if (targetIsAlly)
+                        {
+                            PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnDamageTaken);
+                        }
+                        else
+                        {
+                            t.Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnDamageTaken);
+                        }
+                    }
+
+                    if (isBackstrike)
+                    {
+                        _events.Add(new EncounterEvent(EncounterEventKind.Backstrike, casterId, t.Id, slot, r.Damage));
+                    }
+                }
+
                 if (invulnerable && sinceRoll < _balance.CreatureRoll.PerfectDodgeMs)
                 {
                     _events.Add(new EncounterEvent(EncounterEventKind.PerfectDodge, casterId, t.Id, slot, 0));
+                    if (targetIsAlly)
+                    {
+                        PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectDodge);
+                    }
+                    else
+                    {
+                        t.Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectDodge);
+                    }
+
                     StaggerAttacker(casterId, t.Id, nowMs);
                 }
 
@@ -3892,6 +4165,14 @@ namespace Cosmimera.Combat
                     if (perfectBlock)
                     {
                         _events.Add(new EncounterEvent(EncounterEventKind.PerfectBlock, casterId, t.Id, slot, 0));
+                        if (targetIsAlly)
+                        {
+                            PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectBlock);
+                        }
+                        else
+                        {
+                            t.Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectBlock);
+                        }
                     }
 
                     _events.Add(new EncounterEvent(EncounterEventKind.Blocked, casterId, t.Id, slot, r.Damage));
@@ -3900,7 +4181,7 @@ namespace Cosmimera.Combat
                         AddStance(t, casterId, r.PreBlockDamage, nowMs);
                     }
 
-                    Reflect(casterId, t.Id, slot, ctx,
+                    Reflect(casterId, t.Id, slot, effectiveCtx,
                         BlockReturnPercent(t.Combatant.ShieldTrait, perfectBlock, volume.IsProjectile, blockTotal), nowMs);
                 }
                 if (r.Fainted)
@@ -3913,6 +4194,12 @@ namespace Cosmimera.Combat
                 }
                 else if (hit && t.Side == EncounterSide.Wild)
                 {
+                    if (t.AlertState != AlertState.Alerted)
+                    {
+                        t.AlertGauge = _balance.StealthEncounter.AlertThreshold;
+                        SetAlertState(t, AlertState.Alerted);
+                    }
+
                     if (casterIsAlly && IsConfrontationStandoff(t.Id))
                     {
                         ActivateConfrontation(t.ConfrontationId, 1 - t.ConfrontationSide);
@@ -3933,15 +4220,20 @@ namespace Cosmimera.Combat
                     }
                 }
 
+                if (hit && !r.Fainted && isBackstrike)
+                {
+                    ApplyBackstrikeStagger(t, casterId, nowMs);
+                }
+
                 if (hit && r.Damage > 0 && !r.Fainted)
                 {
-                    AddStagger(t, casterId, WeaponStaggerDamage(ctx.WeaponTrait, r.Damage), nowMs);
+                    AddStagger(t, casterId, WeaponStaggerDamage(effectiveCtx.WeaponTrait, r.Damage), nowMs);
                     if (r.AilmentResult.StaggerDamage > 0)
                     {
                         AddStagger(t, casterId, r.AilmentResult.StaggerDamage, nowMs);
                     }
 
-                    if (ctx.WeaponTrait == WeaponTrait.Pull)
+                    if (effectiveCtx.WeaponTrait == WeaponTrait.Pull)
                     {
                         PullTowardCaster(t, casterId);
                     }
@@ -3950,13 +4242,13 @@ namespace Cosmimera.Combat
                         Knockback(t, anchor, forward, r.Damage, nowMs);
                     }
 
-                    if (ctx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
+                    if (effectiveCtx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
                     {
                         TryBleed(t, r.Damage, nowMs);
                     }
                     if (r.AilmentResult.SpreadTriggered)
                     {
-                        SpreadAilments(t, casterId, ctx, nowMs);
+                        SpreadAilments(t, casterId, effectiveCtx, nowMs);
                     }
                 }
             }
@@ -3968,6 +4260,46 @@ namespace Cosmimera.Combat
             }
 
             ResolveObjects(casterId, ctx, volume, anchor, forward, nowMs);
+            ResolveVolumeChemistry(casterId, slot, ctx, volume, anchor, forward, nowMs);
+        }
+
+        private void ApplyBackstrikeStagger(EncounterUnit t, int casterId, long nowMs)
+        {
+            if (t.IsBoss)
+            {
+                int gaugeAdd = (int)((long)StaggerCapacityHp(t, nowMs) *
+                    _balance.StealthEncounter.BossBackstrikeStaggerPermille / 1000L);
+                if (gaugeAdd > 0)
+                {
+                    AddStagger(t, casterId, gaugeAdd, nowMs);
+                }
+
+                return;
+            }
+
+            if (t.IsElite)
+            {
+                int durMs = (int)((long)_balance.Stagger.DurationMs *
+                    _balance.StealthEncounter.EliteBackstrikeStaggerPermille / 1000L);
+                StaggerWithDuration(t, casterId, durMs, nowMs);
+                return;
+            }
+
+            Stagger(t, casterId, nowMs);
+        }
+
+        private void SetAlertState(EncounterUnit w, AlertState nextState)
+        {
+            if (w.AlertState == nextState)
+            {
+                return;
+            }
+
+            w.AlertState = nextState;
+            if (_player != null || _engParty.Count > 0)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.AlertStateChanged, NoSource, w.Id, 0, (int)nextState));
+            }
         }
 
         // Player defence (Q-C35, Q-C75): evasion 0 and resist 0; the attack/defence ratio uses the level-based defence
@@ -4078,11 +4410,12 @@ namespace Cosmimera.Combat
             }
         }
 
-        private void UpdateEngagement(float3 playerPosition, long nowMs)
+        private void UpdateEngagement(float3 playerPosition, long nowMs, int dtMs)
         {
             // Cover belongs to the intruder, not the observer. Query each intruder once even when many wilds observe it.
             bool playerSafe = IsInSafeSettlement(playerPosition, PlayerBodyRadiusM);
-            bool playerInGrass = !playerSafe && _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs &&
+            bool playerSlowGlobal = _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs;
+            bool playerInGrass = !playerSafe && playerSlowGlobal &&
                 _grassCoverAt != null && _grassCoverAt(Up(playerPosition));
             _engParty.Clear();
             for (int i = 0; i < _units.Count; i++)
@@ -4122,10 +4455,15 @@ namespace Cosmimera.Combat
 
                 float playerDist = playerSafe ? float.PositiveInfinity : math.distance(w.Position, playerPosition);
                 float nearest = playerDist;
+                float3 nearestPos = playerPosition;
                 for (int j = 0; j < _engParty.Count; j++)
                 {
                     float d = math.distance(w.Position, _engParty[j].Position);
-                    nearest = math.min(nearest, d);
+                    if (d < nearest)
+                    {
+                        nearest = d;
+                        nearestPos = _engParty[j].Position;
+                    }
                 }
 
                 if (float.IsPositiveInfinity(nearest))
@@ -4135,21 +4473,36 @@ namespace Cosmimera.Combat
                     w.Engaged = false;
                     w.WantsEngage = false;
                     w.Provoked = false;
+                    w.IsFleeingAlert = false;
+                    w.AlertGauge = 0;
+                    SetAlertState(w, AlertState.Unaware);
                     continue;
                 }
 
                 // WeatherProfile.TerritoryRadiusPermille <= 1000 everywhere; skip expensive region weather lookup when far.
-                float maxTerritoryM = _balance.Territory.RadiusMm(w.Individual.Habit) * 0.001f * stealthScale;
-                if (_wildProactiveAggroSuppressed || nearest > maxTerritoryM + 1e-3f)
+                float maxOuterTerritoryM = _balance.Territory.RadiusMm(w.Individual.Habit) * 0.001f * stealthScale * 1.5f;
+                if (_wildProactiveAggroSuppressed || (nearest > maxOuterTerritoryM + 1e-3f && w.Individual.Habit != Habit.Avoidant))
                 {
                     w.EngageDistanceM = nearest;
                     if (w.Engaged)
                     {
                         w.Engaged = nearest <= disengageRadiusM;
+                        if (!w.Engaged)
+                        {
+                            w.AlertGauge = 0;
+                            SetAlertState(w, AlertState.Unaware);
+                        }
                     }
                     else
                     {
                         w.WantsEngage = (w.WantsEngage && nearest <= disengageRadiusM) || w.Provoked;
+                        if (!w.WantsEngage && w.AlertGauge > 0)
+                        {
+                            w.AlertGauge = AlertRules.StepGauge(w.AlertGauge, false, false, false, dtMs,
+                                _balance.StealthEncounter, out AlertState nextDecay);
+                            SetAlertState(w, nextDecay);
+                            if (nextDecay == AlertState.Unaware) w.IsFleeingAlert = false;
+                        }
                     }
 
                     w.Provoked = false;
@@ -4158,34 +4511,30 @@ namespace Cosmimera.Combat
 
                 WeatherProfile weather = WeatherAt(Up(w.Position), nowMs);
 
-                // Chord distance is fine at these ranges: chord/arc ≈ 1 − θ²/24, so ≤ 40 m on R ≥ 320 is short by < 0.07 % (26 mm;
-                // SOL Q-D1 B). A threshold crossing that close is not a gameplay distinction.
-                // REQ: combat.md#野生領域 (D0-E2) — a 0 m territory (avoidant) never starts a fight by proximity.
-                // REQ: planet-world.md#天氣影響 (Q-C37), field-utilities.md (party_stealth) — weather and party stealth scale territory radius.
                 int territoryMm = (int)((long)_balance.Territory.RadiusMm(w.Individual.Habit)
                     * weather.TerritoryRadiusPermille / 1000L
                     * _partyDetectionPermille / 1000L);
                 bool intruderInRange = false;
+                bool playerSlowStealth = (weather.StealthEnabled || playerInGrass) && playerSlowGlobal;
                 if (territoryMm > 0 && !playerSafe)
                 {
-                    bool playerSlow = _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs;
-                    int playerThresholdMm = (weather.StealthEnabled || playerInGrass) && playerSlow
-                        ? territoryMm / 2
-                        : territoryMm;
-                    // Tree cover depends on where the observer stands, so it is asked per pair, and only when it matters.
-                    if (playerThresholdMm == territoryMm && playerSlow && _treeCoverBetween != null &&
+                    int playerThresholdMm = (_playerCrouching || playerSlowStealth) ? territoryMm / 2 : territoryMm;
+                    if (playerThresholdMm == territoryMm && playerSlowGlobal && _treeCoverBetween != null &&
                         playerDist <= territoryMm * 0.001f && playerDist > territoryMm / 2 * 0.001f &&
                         _treeCoverBetween(w.Position, playerPosition))
                     {
                         playerThresholdMm = territoryMm / 2;
                     }
 
-                    if (playerDist <= playerThresholdMm * 0.001f)
+                    // Non-crouching intruders crossing the (possibly cover-halved) threshold trigger immediate aggro
+                    // to preserve P3-12 grass/fog/tree detection rules; crouching ramps through the 3-stage alert gauge.
+                    if (!_playerCrouching && playerDist <= playerThresholdMm * 0.001f)
                     {
                         intruderInRange = true;
                     }
                 }
 
+                bool anyStealthInOuter = false;
                 for (int j = 0; j < _engParty.Count; j++)
                 {
                     if (intruderInRange || territoryMm <= 0)
@@ -4196,9 +4545,8 @@ namespace Cosmimera.Combat
                     EncounterUnit p = _engParty[j];
                     float d = math.distance(w.Position, p.Position);
                     bool petSlow = p.LastMoveSpeedMs <= SlowStealthSpeedThresholdMs;
-                    int petThresholdMm = (weather.StealthEnabled || p.HasGrassCover) && petSlow
-                        ? territoryMm / 2
-                        : territoryMm;
+                    bool petSlowStealth = (weather.StealthEnabled || p.HasGrassCover) && petSlow;
+                    int petThresholdMm = (_playerCrouching || petSlowStealth) ? territoryMm / 2 : territoryMm;
                     if (petThresholdMm == territoryMm && petSlow && _treeCoverBetween != null &&
                         d <= territoryMm * 0.001f && d > territoryMm / 2 * 0.001f &&
                         _treeCoverBetween(w.Position, p.Position))
@@ -4206,9 +4554,13 @@ namespace Cosmimera.Combat
                         petThresholdMm = territoryMm / 2;
                     }
 
-                    if (d <= petThresholdMm * 0.001f)
+                    if (!_playerCrouching && d <= petThresholdMm * 0.001f)
                     {
                         intruderInRange = true;
+                    }
+                    else if (d <= territoryMm * 1.5f * 0.001f)
+                    {
+                        anyStealthInOuter = true;
                     }
                 }
 
@@ -4216,11 +4568,54 @@ namespace Cosmimera.Combat
                 if (w.Engaged)
                 {
                     w.Engaged = nearest <= disengageRadiusM;
+                    if (!w.Engaged)
+                    {
+                        w.AlertGauge = 0;
+                        w.IsFleeingAlert = false;
+                        SetAlertState(w, AlertState.Unaware);
+                    }
                 }
                 else
                 {
-                    // A waiting unit gives up once every intruder has left the disengage distance (combat.md#交戰上限).
-                    w.WantsEngage = (w.WantsEngage && nearest <= disengageRadiusM) || w.Provoked || intruderInRange;
+                    if (intruderInRange || w.Provoked)
+                    {
+                        w.AlertGauge = _balance.StealthEncounter.AlertThreshold;
+                        SetAlertState(w, AlertState.Alerted);
+                        w.WantsEngage = true;
+                    }
+                    else if (w.Individual.Habit == Habit.Avoidant)
+                    {
+                        // Avoidant wilds never proximity-aggro, but flee when an exposed player approaches closely.
+                        float fleeCheckM = _balance.Territory.RadiusMm(Habit.Vigilant) * 0.001f;
+                        bool exposed = !_playerCrouching && !playerSlowStealth;
+                        bool inFleeBand = !_wildProactiveAggroSuppressed && !playerSafe && exposed && playerDist <= fleeCheckM;
+                        bool inFront = inFleeBand && AlertRules.IsInsideVisionCone(_planet, w.Position, w.Forward,
+                            playerPosition, _balance.StealthEncounter.VisionHalfAngleDeg);
+                        w.AlertGauge = AlertRules.StepGauge(w.AlertGauge, inFleeBand, inFront, _playerCrouching || playerSlowStealth, dtMs,
+                            _balance.StealthEncounter, out AlertState nextAvoidState);
+                        SetAlertState(w, nextAvoidState);
+                        w.IsFleeingAlert = nextAvoidState == AlertState.Alerted;
+                        w.WantsEngage = w.WantsEngage && nearest <= disengageRadiusM;
+                    }
+                    else
+                    {
+                        float outerM = territoryMm * 1.5f * 0.001f;
+                        bool inOuter = !_wildProactiveAggroSuppressed && territoryMm > 0 && nearest <= outerM;
+                        bool stealthCover = _playerCrouching || (nearest == playerDist ? playerSlowStealth : anyStealthInOuter);
+                        bool inFront = inOuter && AlertRules.IsInsideVisionCone(_planet, w.Position, w.Forward,
+                            nearestPos, _balance.StealthEncounter.VisionHalfAngleDeg);
+                        w.AlertGauge = AlertRules.StepGauge(w.AlertGauge, inOuter, inFront, stealthCover, dtMs,
+                            _balance.StealthEncounter, out AlertState nextState);
+                        SetAlertState(w, nextState);
+                        if (nextState == AlertState.Alerted)
+                        {
+                            w.WantsEngage = true;
+                        }
+                        else
+                        {
+                            w.WantsEngage = w.WantsEngage && nearest <= disengageRadiusM;
+                        }
+                    }
                 }
 
                 w.Provoked = false;
@@ -4709,10 +5104,11 @@ namespace Cosmimera.Combat
         // destination inside a building is redrawn the same way (planet-world.md#道路與建築).
         private bool TryLandWanderPoint(EncounterUnit u, float3 center, float radiusM, out float3 target)
         {
+            long nowMs = _lastTickMs >= 0 ? _lastTickMs : 0;
             for (int i = 0; i < WanderSeaRetries; i++)
             {
                 target = WanderPoint(ref u.WanderRng, center, radiusM);
-                if (!_surface.IsSea(target) && !_surface.IsBlocked(target, u.CollisionRadiusM) &&
+                if (!IsEffectiveSea(target, nowMs) && !_surface.IsBlocked(target, u.CollisionRadiusM) &&
                     !IsInsideSettlement(u, target))
                 {
                     return true;
@@ -4920,14 +5316,14 @@ namespace Cosmimera.Combat
             float step = math.min(aimAngle, speedMs * dtMs * 0.001f / r);
             float3 heading = Tangent(up, aim - up);
             float3 next = math.normalize(up * math.cos(step) + heading * math.sin(step));
-            if (u.Side == EncounterSide.Wild && _surface.IsSea(next))
+            if (u.Side == EncounterSide.Wild && IsEffectiveSea(next, nowMs))
             {
                 return SteerResult.Blocked;
             }
 
             if (EntersRestrictedArea(u, up, next))
             {
-                if (!TrySlide(u, up, step, ref heading, ref next))
+                if (!TrySlide(u, up, step, nowMs, ref heading, ref next))
                 {
                     return SteerResult.Blocked;
                 }
@@ -4971,7 +5367,7 @@ namespace Cosmimera.Combat
         // REQ: planet-world.md#道路與建築. Sliding (rather than stopping) keeps a chasing creature from pinning itself on
         // the near wall of a house the character walked around. The unit's last slide side is tried first, then the other;
         // sea rules still apply to every turned step.
-        private bool TrySlide(EncounterUnit u, float3 up, float step, ref float3 heading, ref float3 next)
+        private bool TrySlide(EncounterUnit u, float3 up, float step, long nowMs, ref float3 heading, ref float3 next)
         {
             float3 left = math.cross(up, heading);
             for (int k = 0; k < 2; k++)
@@ -4981,7 +5377,7 @@ namespace Cosmimera.Combat
                 {
                     float3 h = heading * turn.x + left * (turn.y * sideSign);
                     float3 n = math.normalize(up * math.cos(step) + h * math.sin(step));
-                    if (u.Side == EncounterSide.Wild && _surface.IsSea(n))
+                    if (u.Side == EncounterSide.Wild && IsEffectiveSea(n, nowMs))
                     {
                         continue;
                     }

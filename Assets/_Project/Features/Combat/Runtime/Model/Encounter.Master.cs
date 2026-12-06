@@ -325,10 +325,26 @@ namespace Cosmimera.Combat
         /// <remarks>
         /// Pre: slot >= 0; playerPosition and playerForward finite; nowMs >= LastTickMs.
         /// Post: true iff PlayerMasterMode, player alive/not blocked/not rolling/not guard-broken/not winding up, active
-        ///       move-set creature valid, and slot off cooldown; then cooldown starts on that creature's frozen-capable table.
-        /// Side effects: mutates active move-set cooldowns, player windup or resolves cast immediately, appends events.
+        ///       move-set creature valid, and slot off cooldown; cooldown starts when windup finishes (or immediately when
+        ///       windup_ms == 0).
+        /// Side effects: mutates active move-set cooldowns (when instant), player windup or resolves cast immediately, appends events.
         /// </remarks>
-        public bool TryPlayerCast(int slot, int targetId, float3 playerPosition, float3 playerForward, long nowMs)
+        public bool TryPlayerCast(int slot, int targetId, float3 playerPosition, float3 playerForward, long nowMs) =>
+            TryPlayerCast(slot, targetId, playerPosition, playerForward, nowMs, requestPlusMove: false);
+
+        /// <summary>
+        /// Attempts to cast <paramref name="slot"/> of the player's currently active move-set creature, optionally
+        /// spending 1 <see cref="Encounter.PlayerOverloadGauge"/> segment to upgrade it into a Z-A Plus Move.
+        /// REQ: docs/design/combat.md#強化招式, docs/design/combat.md#CD.
+        /// </summary>
+        /// <remarks>
+        /// Pre: slot >= 0; playerPosition and playerForward finite; nowMs >= LastTickMs.
+        /// Post: true iff PlayerMasterMode, player alive/not blocked/not rolling/not guard-broken/not winding up, active
+        ///       move-set creature valid, and slot off cooldown; Overloaded sources upgrade automatically for free.
+        /// Side effects: consumes 1 gauge segment when Plus Move accepted (unless Overloaded), starts windup or resolves cast, appends events.
+        /// </remarks>
+        public bool TryPlayerCast(int slot, int targetId, float3 playerPosition, float3 playerForward, long nowMs,
+            bool requestPlusMove)
         {
             Contract.Requires(slot >= 0, "slot must be non-negative");
             Contract.Requires(math.all(math.isfinite(playerPosition)) && math.all(math.isfinite(playerForward)),
@@ -386,6 +402,15 @@ namespace Cosmimera.Combat
                 forward = TangentToward(_playerCenter, TargetPosition(resolvedTarget), forward);
             }
 
+            int windupMs = source.MoveDefs[slot].WindupMs;
+            if (_playerCombatant.Ailments.IsActive(Ailment.Shock, nowMs))
+            {
+                windupMs = (int)((long)windupMs * 125 / 100);
+            }
+
+            bool freePlus = source.Combatant.IsOverloaded;
+            bool isPlusMove = freePlus || (requestPlusMove && PlayerOverloadGauge.AvailableSegments > 0);
+
             EncounterUnit hpUnit = BeginPlayerHp();
             MoveCooldowns cds = _playerMaster.GetCooldowns(activeId);
             CastMove move = source.Moves[slot];
@@ -393,19 +418,24 @@ namespace Cosmimera.Combat
             WeaponAnimGroup castAnimGroup = _playerCombatant.NextCastAnimGroup;
             int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
             if (_playerCombatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
-                    damageScalePermille, guardAttack, _balance.WeaponTraits) != CastResult.Accepted)
+                    damageScalePermille, guardAttack, _balance.WeaponTraits,
+                    deferCooldown: windupMs > 0, isPlusMove: isPlusMove, plusTuning: _balance.PlusMove) != CastResult.Accepted)
             {
                 return false;
+            }
+
+            if (isPlusMove && !freePlus)
+            {
+                PlayerOverloadGauge.TryConsumeSegment();
             }
 
             CommitPlayerHp(hpUnit, nowMs);
             LastPlayerCastAnimGroup = castAnimGroup;
             LastPlayerCastWasGuardAttack = guardAttack;
             _events.Add(new EncounterEvent(EncounterEventKind.Cast, PlayerCharacterId, resolvedTarget, slot, 0));
-            int windupMs = source.MoveDefs[slot].WindupMs;
-            if (_playerCombatant.Ailments.IsActive(Ailment.Shock, nowMs))
+            if (isPlusMove)
             {
-                windupMs = (int)((long)windupMs * 125 / 100);
+                _events.Add(new EncounterEvent(EncounterEventKind.PlusMoveUsed, PlayerCharacterId, resolvedTarget, slot, 0));
             }
 
             if (windupMs > 0)
@@ -548,6 +578,7 @@ namespace Cosmimera.Combat
                 var core = new CreatureStats(100, 100, 100, 100, _balance.PlayerBaseDefence, _balance.PlayerBaseDefence);
                 _playerCombatant = new Combatant(_balance.Stats, _balance.Effects, core, new int[10], neutralResist,
                     new EffectBook(), MaxSlots);
+                _playerCombatant.ConfigureOverloadGauge(_balance.OverloadGauge);
             }
         }
 
@@ -801,7 +832,8 @@ namespace Cosmimera.Combat
             int srcId = _playerWindupSourceUnitId;
             _playerWindupSlot = EncounterUnit.NoWindup;
             _playerWindupIsGuardAttack = false;
-            if (_playerMaster != null && _playerMaster.TryGetCooldowns(srcId, out MoveCooldowns cds))
+            if (_playerMaster != null && _playerMaster.TryGetCooldowns(srcId, out MoveCooldowns cds) &&
+                !cds.IsReady(slot, nowMs))
             {
                 cds.Refund(slot, nowMs);
             }
@@ -866,6 +898,11 @@ namespace Cosmimera.Combat
             }
 
             EncounterUnit source = _units[sourceId];
+            if (_playerMaster != null && _playerMaster.TryGetCooldowns(sourceId, out MoveCooldowns cds))
+            {
+                cds.Start(slot, nowMs, ctx.CooldownMs);
+            }
+
             bool targetAlive = targetId == ObjectTargetId ? ObjectFocusIntact() : IsValidEnemy(EncounterSide.Player, targetId);
             float3 forward = _playerWindupForward;
             if (!targetAlive)
@@ -883,8 +920,14 @@ namespace Cosmimera.Combat
         private void ResolvePlayerCast(EncounterUnit source, int slot, int targetId, in CastContext ctx,
             in WeatherProfile weather, float3 position, float3 castForward, long nowMs)
         {
-            HitVolume volume = MoveGeometry.ApplyPlanetCap(EffectMath.ApplyRange(source.Volumes[slot], source.RangeClasses[slot],
-                ctx.RangePercentSum, _balance.Stats, _balance.Effects), source.RangeClasses[slot], _rangeCapMm);
+            HitVolume volume = EffectMath.ApplyRange(source.Volumes[slot], source.RangeClasses[slot],
+                ctx.RangePercentSum, _balance.Stats, _balance.Effects);
+            if (ctx.IsPlusMove && ctx.PlusRangeBonusPercent > 0)
+            {
+                volume = MoveGeometry.ScaleAoE(volume, ctx.PlusRangeBonusPercent);
+            }
+
+            volume = MoveGeometry.ApplyPlanetCap(volume, source.RangeClasses[slot], _rangeCapMm);
 
             if (volume.Kind == HitVolumeKind.Caster)
             {
@@ -932,7 +975,14 @@ namespace Cosmimera.Combat
 
             if (source.MoveDefs[slot].Shape == MoveShape.Field)
             {
-                var timeline = new FieldTimeline(nowMs, source.MoveDefs[slot].FieldDurationMs, _balance.Effects.FieldTickMs);
+                int fieldLifeMs = source.MoveDefs[slot].FieldDurationMs;
+                if (ctx.IsPlusMove && ctx.PlusDurationBonusPercent > 0)
+                {
+                    long scaled = ((long)fieldLifeMs * (100 + ctx.PlusDurationBonusPercent) + 50L) / 100L;
+                    fieldLifeMs = scaled > EffectBook.MaxDurationMs ? EffectBook.MaxDurationMs : (int)scaled;
+                }
+
+                var timeline = new FieldTimeline(nowMs, fieldLifeMs, _balance.Effects.FieldTickMs);
                 var field = new PlacedField(PlayerCharacterId, EncounterSide.Player, slot, ctx, volume, anchor, castForward, timeline);
                 _fields.Add(field);
                 int due = timeline.TicksDue(nowMs - 1, nowMs);
@@ -1034,6 +1084,7 @@ namespace Cosmimera.Combat
             if (perfectDodge)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.PerfectDodge, casterId, PlayerCharacterId, slot, 0));
+                PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectDodge);
                 StaggerAttacker(casterId, PlayerCharacterId, nowMs);
             }
 
@@ -1042,6 +1093,7 @@ namespace Cosmimera.Combat
                 if (perfectBlock)
                 {
                     _events.Add(new EncounterEvent(EncounterEventKind.PerfectBlock, casterId, PlayerCharacterId, slot, 0));
+                    PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectBlock);
                 }
 
                 _events.Add(new EncounterEvent(EncounterEventKind.Blocked, casterId, PlayerCharacterId, slot, r.Damage));
@@ -1072,6 +1124,7 @@ namespace Cosmimera.Combat
 
             if (hit && r.Damage > 0 && !r.Fainted)
             {
+                PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnDamageTaken);
                 if (ctx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
                 {
                     TryBleed(_playerCombatant, r.Damage, nowMs);

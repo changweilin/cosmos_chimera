@@ -552,6 +552,7 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _overloadRequested;
         private int _pendingCastSlot = -1;
         private int _pendingCastTargetId = CombatAi.NoTarget;
+        private bool _pendingCastPlusMove;
         private bool _pendingCaptureAfterStandUp;
         private RunSetup _setup;
         private Func<float3, TerrainProfile> _terrainAt;
@@ -721,6 +722,10 @@ namespace Cosmimera.Bootstrap.Demo
         private InputAction _supportModeAction;
         private InputAction _quickWheelAction;
         private InputAction _returnToPlayerAction;
+        private InputAction _plusMoveAction;
+        private InputAction _combatCaptureAction;
+        private ChemistryView _chemistryView;
+        private long _lastUpdraftLaunchMs = -1_000_000;
         private bool _returnedToPlayer;
         private bool _quickWheelOpen;
         private int _quickWheelIndex;
@@ -921,6 +926,8 @@ namespace Cosmimera.Bootstrap.Demo
             _supportModeAction = _combatInput.FindAction("SupportMode", true);
             _quickWheelAction = _combatInput.FindAction("QuickWheel", true);
             _returnToPlayerAction = _combatInput.FindAction("ReturnToPlayer", true);
+            _plusMoveAction = _combatInput.FindAction("PlusMove", throwIfNotFound: false);
+            _combatCaptureAction = _combatInput.FindAction("CombatCapture", throwIfNotFound: false);
             if (isActiveAndEnabled)
             {
                 _runInput.Enable();
@@ -1186,6 +1193,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (scenery != null) _lightning = new LightningView(transform, (int)(setup.Seed ^ (setup.Seed >> 32)));
             if (scenery != null) _fireView = new FireView(transform);
             if (scenery != null) _quakeView = new QuakeView(transform);
+            if (scenery != null) _chemistryView = new ChemistryView(transform);
             atmosphere.SetWeather(cloudCover, wind);
             if (scenery != null)
             {
@@ -1412,6 +1420,10 @@ namespace Cosmimera.Bootstrap.Demo
                     CreateView(u, spawn.Role);
                     continue;
                 }
+                else if (spawn.Role == SpawnRole.Elite && spawn.ConfrontationId < 0)
+                {
+                    u = _encounter.AddElite(def, null, spawn.Direction, level, spawn.Individual);
+                }
                 else
                 {
                     u = spawn.ConfrontationId >= 0
@@ -1500,7 +1512,7 @@ namespace Cosmimera.Bootstrap.Demo
                     // Keys after the plan's spawn indices, so a guard's draws never coincide with a spawn's stream.
                     WildIndividual guardEco = WildIndividual.Draw(guardDef, _habitatAt(guardDir),
                         WildIndividual.KeyFor(setup.Seed, (ulong)(_plan.Spawns.Count + r)));
-                    EncounterUnit guard = _encounter.AddWild(guardDef, null, guardDir, guardLevel, guardEco);
+                    EncounterUnit guard = _encounter.AddElite(guardDef, null, guardDir, guardLevel, guardEco);
                     _wild[guard.Id] = new WildInfo { Spawn = -1, TreasureRegion = r, Level = guardLevel };
                     CreateView(guard, SpawnRole.Elite);
                 }
@@ -1595,6 +1607,13 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _encounter.CopyActiveFields(_activeFieldsBuffer, _nowMs);
                 _feedback.Update(Time.deltaTime, _activeFieldsBuffer, _rig.Config);
+            }
+
+            if (_chemistryView != null && _encounter != null)
+            {
+                _groundAltitudeAt ??= BoltGround;
+                _chemistryView.Sync(_encounter.ActiveIceBridges, _encounter.ActiveUpdrafts, _encounter.ActiveBattleRing,
+                    _rig.Config, _groundAltitudeAt, _nowMs, Time.deltaTime);
             }
 
             SyncViews();
@@ -1739,6 +1758,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             _encounter.SetPlayerMoveSpeedMs(math.length(velocity - playerUp * math.dot(velocity, playerUp)));
+            _encounter.SetPlayerCrouching(_rig != null && _rig.Character != null && _rig.Character.IsCrouching);
             if (_rig != null && _rig.Character != null &&
                 _rig.Character.TickStandUpAction(_nowMs, out PostureActionKind readyAction))
             {
@@ -1746,14 +1766,27 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     int slot = _pendingCastSlot;
                     int targetId = _pendingCastTargetId;
+                    bool plusMove = _pendingCastPlusMove;
                     _pendingCastSlot = -1;
+                    _pendingCastPlusMove = false;
                     float3 fwd = (float3)_rig.Character.transform.forward;
-                    _encounter.TryPlayerCast(slot, targetId, player, fwd, _nowMs);
+                    _encounter.TryPlayerCast(slot, targetId, player, fwd, _nowMs, plusMove);
                 }
                 else if (readyAction == PostureActionKind.Capture && _pendingCaptureAfterStandUp)
                 {
                     _pendingCaptureAfterStandUp = false;
                     TryCapture();
+                }
+            }
+
+            int updraft = _encounter.SampleUpdraftPermille(player, _nowMs);
+            if (updraft > 0 && _rig != null && _rig.Character != null && _nowMs - _lastUpdraftLaunchMs >= 200L)
+            {
+                float groundAlt = _surface != null ? _surface.GroundAltitude(playerUp) : 0f;
+                if (_playerAltitudeM - groundAlt < 12f)
+                {
+                    _rig.Character.Launch(Vector3.zero, 7.5f);
+                    _lastUpdraftLaunchMs = _nowMs;
                 }
             }
 
@@ -2316,11 +2349,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _hud != null && _hud.IsPointerOverInteractiveButton;
                 if (!blockedByHud)
                 {
-                    if (_team != null && _team.InCombat)
-                    {
-                        Toast("戰鬥中無法投擲收服，請先結束戰鬥或脫戰");
-                    }
-                    else if (_dockTrack == QuickDockTrack.Vessel || FindCaptureTarget(CaptureReachM) >= 0)
+                    if ((_team != null && _team.InCombat) || _dockTrack == QuickDockTrack.Vessel || FindCaptureTarget(CaptureReachM) >= 0)
                     {
                         TryCapture();
                     }
@@ -2599,27 +2628,41 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private int EstimateCaptureChancePercent(int wildUnitId)
+        private int ComputeCaptureChancePercent(int wildUnitId, int craftBonus, CraftCaptureSpec captureSpec)
         {
-            if (!_wild.TryGetValue(wildUnitId, out WildInfo w)) return 0;
-            int craftBonus = 0;
-            CraftCaptureSpec captureSpec = null;
-            if (_craftedVessel != null && _craftCatalog != null &&
-                _craftCatalog.TryGetItem(_craftedVessel, out CraftItem craftedItem) &&
-                craftedItem.Category == "capture" &&
-                (craftedItem.Capture != null || _craftedVessel == CraftedVesselId(_vessel)))
-            {
-                craftBonus = craftedItem.CaptureBonusPercent;
-                captureSpec = craftedItem.Capture;
-            }
-
+            WildInfo w = _wild[wildUnitId];
+            EncounterUnit u = _encounter.Units[wildUnitId];
             SpawnRole role = RoleOf(w);
             int region = RegionOf(w);
             bool bounty = region >= 0 && region < _plan.Regions.Count && _plan.Regions[region].AffixId == "affix_bounty";
-            int friendlyBonus = _encounter.Units[wildUnitId].IsFriendlyAfterConfrontation
+            int friendlyBonus = u.IsFriendlyAfterConfrontation
                 ? _balance.CaptureFriendlyBonusPercent
                 : 0;
             int bonusTotal = _utilityModifiers.CatchRateBonusPercent + _foodBuffs.GetCatchRateBonusPercent(_nowMs) + craftBonus + friendlyBonus;
+            bool isKnockedOut = w.KnockedOutAtMs >= 0 || u.Combatant.IsFainted;
+
+            if (!isKnockedOut && !u.IsFriendlyAfterConfrontation)
+            {
+                CaptureTarget liveTarget = w.IsDungeonBoss
+                    ? CaptureTarget.DungeonBoss(w.DungeonBossStage, w.DungeonElement)
+                    : (role == SpawnRole.Boss ? CaptureTarget.PlanetBoss(w.BossTierSize) : CaptureTarget.Wild(u.Def.Stage));
+                CaptureVesselSpec liveVessel = captureSpec != null && captureSpec.Mode == "advanced"
+                    ? CaptureVesselSpec.Advanced(captureSpec.TerrainElement, captureSpec.BasePercent, captureSpec.AdvancedBonusPercent)
+                    : captureSpec != null
+                        ? CaptureVesselSpec.Basic(captureSpec.Tier, captureSpec.BasePercent)
+                        : CaptureVesselSpec.Basic(u.Def.Stage, role == SpawnRole.Boss ? _balance.CaptureBossPercent : _balance.CaptureBasePercent);
+                CaptureEnvironment env = new CaptureEnvironment(bounty, bonusTotal, w.IsDungeonBoss, w.IsDungeonBoss ? w.DungeonElement : Element.Metal);
+                CaptureSituation situation = u.Engaged
+                    ? CaptureSituation.InBattle
+                    : (u.AlertState == AlertState.Suspicious ? CaptureSituation.StealthSuspicious : CaptureSituation.StealthUnaware);
+                int hpPermille = (int)((long)u.Combatant.Hp * 1000L / math.max(1, u.Combatant.MaxHp));
+                bool isBackstrike = u.AlertState != AlertState.Alerted && _rig != null &&
+                    AlertRules.IsBackstrikeAngle(_rig.Config, u.Position, u.Forward, PlayerPosition(), _balance.StealthEncounter.BackstrikeHalfAngleDeg);
+                var ctx = new LiveCaptureContext(situation, hpPermille, isBackstrike, HasAnyActiveAilment(u.Combatant, _nowMs),
+                    u.IsStaggered(_nowMs), u.IsElite);
+                return CaptureRules.LiveChancePercent(liveVessel, liveTarget, env, ctx);
+            }
+
             if (w.IsDungeonBoss)
             {
                 CaptureVesselSpec vesselSpec = captureSpec != null && captureSpec.Mode == "advanced"
@@ -2632,8 +2675,39 @@ namespace Cosmimera.Bootstrap.Demo
                     CaptureTarget.DungeonBoss(w.DungeonBossStage, w.DungeonElement),
                     new CaptureEnvironment(bounty, bonusTotal, true, w.DungeonElement));
             }
+
             return CaptureRules.ChancePercent(role == SpawnRole.Boss, bounty, _balance.CaptureBasePercent,
                 _balance.CaptureBossPercent, bonusTotal);
+        }
+
+        private static bool HasAnyActiveAilment(Combatant combatant, long nowMs)
+        {
+            for (int a = 0; a < AilmentTuning.Count; a++)
+            {
+                if (combatant.Ailments.IsActive((Ailment)a, nowMs))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private int EstimateCaptureChancePercent(int wildUnitId)
+        {
+            if (!_wild.TryGetValue(wildUnitId, out WildInfo _)) return 0;
+            int craftBonus = 0;
+            CraftCaptureSpec captureSpec = null;
+            if (_craftedVessel != null && _craftCatalog != null &&
+                _craftCatalog.TryGetItem(_craftedVessel, out CraftItem craftedItem) &&
+                craftedItem.Category == "capture" &&
+                (craftedItem.Capture != null || _craftedVessel == CraftedVesselId(_vessel)))
+            {
+                craftBonus = craftedItem.CaptureBonusPercent;
+                captureSpec = craftedItem.Capture;
+            }
+
+            return ComputeCaptureChancePercent(wildUnitId, craftBonus, captureSpec);
         }
 
         internal static InputActionMap RequireRunMap(InputActionAsset actions)
@@ -2893,12 +2967,6 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void TryCapture()
         {
-            if (_team != null && _team.InCombat)
-            {
-                Toast("戰鬥中無法投擲收服，請先結束戰鬥或脫戰");
-                return;
-            }
-
             if (_rig != null && _rig.Character != null &&
                 _rig.Character.PrepareActionFromCrouch(PostureActionKind.Capture, _nowMs))
             {
@@ -2907,15 +2975,41 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (_lockedTarget >= 0 && _wild.TryGetValue(_lockedTarget, out WildInfo lockedWild) && !lockedWild.Gone)
+            {
+                EncounterUnit lockedUnit = _encounter.Units[_lockedTarget];
+                if (math.distance(lockedUnit.Position, PlayerPosition()) <= CaptureReachM &&
+                    (RoleOf(lockedWild) == SpawnRole.Boss || lockedUnit.Def.IsMythic) &&
+                    (lockedWild.KnockedOutAtMs < 0 || (_team != null && _team.InCombat)))
+                {
+                    Toast("BOSS 與神獸僅能在擊倒並脫戰後收服");
+                    return;
+                }
+            }
+
             int best = FindCaptureTarget(CaptureReachM);
             if (best < 0)
             {
+                if (HasNearbyBossOrMythic(CaptureReachM))
+                {
+                    Toast("BOSS 與神獸僅能在擊倒並脫戰後收服");
+                    return;
+                }
+
                 Toast(_copy.Ui("ui.hud.capture_no_target").Replace("{capture}", BindingLabel(_captureAction)));
                 return;
             }
 
             WildInfo w = _wild[best];
+            EncounterUnit u = _encounter.Units[best];
             SpawnRole role = RoleOf(w);
+            bool knockedOut = w.KnockedOutAtMs >= 0 || u.Combatant.IsFainted;
+            if ((role == SpawnRole.Boss || u.Def.IsMythic) && (!knockedOut || (_team != null && _team.InCombat)))
+            {
+                Toast("BOSS 與神獸僅能在擊倒並脫戰後收服");
+                return;
+            }
+
             bool doubleBoss = role == SpawnRole.Boss && IsDoubleBossGroup(w.BossGroupId);
             if (doubleBoss && _claimedBossGroups.Contains(w.BossGroupId))
             {
@@ -2929,38 +3023,30 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
             _characterAnimDriver?.TriggerThrowCapture();
-            int region = RegionOf(w);
-            CreatureDef capturedDef = _encounter.Units[best].Def;
+            CreatureDef capturedDef = u.Def;
             string creatureId = capturedDef.Id;
-            bool bounty = region >= 0 && region < _plan.Regions.Count && _plan.Regions[region].AffixId == "affix_bounty";
-            int friendlyBonus = _encounter.Units[best].IsFriendlyAfterConfrontation
-                ? _balance.CaptureFriendlyBonusPercent
-                : 0;
-            int bonusTotal = _utilityModifiers.CatchRateBonusPercent + _foodBuffs.GetCatchRateBonusPercent(_nowMs) + craftBonus + friendlyBonus;
-            int chance;
-            if (w.IsDungeonBoss)
+            int chance = ComputeCaptureChancePercent(best, craftBonus, captureSpec);
+            bool liveAttempt = !knockedOut && !u.IsFriendlyAfterConfrontation;
+            if (!liveAttempt)
             {
-                CaptureVesselSpec vesselSpec = captureSpec != null && captureSpec.Mode == "advanced"
-                    ? CaptureVesselSpec.Advanced(captureSpec.TerrainElement, captureSpec.BasePercent, captureSpec.AdvancedBonusPercent)
-                    : captureSpec != null
-                        ? CaptureVesselSpec.Basic(captureSpec.Tier, captureSpec.BasePercent)
-                        : CaptureVesselSpec.Basic(CreatureStage.Juvenile, _balance.CaptureBossPercent);
-                chance = CaptureRules.ChancePercent(
-                    vesselSpec,
-                    CaptureTarget.DungeonBoss(w.DungeonBossStage, w.DungeonElement),
-                    new CaptureEnvironment(bounty, bonusTotal, true, w.DungeonElement));
+                w.Gone = true; // one throw per knocked-out creature: a miss lets it escape (no re-roll farming)
+                _encounter.Remove(best);
             }
-            else
-            {
-                chance = CaptureRules.ChancePercent(role == SpawnRole.Boss, bounty, _balance.CaptureBasePercent,
-                    _balance.CaptureBossPercent, bonusTotal);
-            }
-            w.Gone = true; // one throw per knocked-out creature: a miss lets it escape (no re-roll farming)
-            _encounter.Remove(best);
+
             if (CaptureRules.Roll(chance, ref _captureRng))
             {
+                if (liveAttempt)
+                {
+                    w.Gone = true;
+                    _encounter.Remove(best);
+                    if (_lockedTarget == best)
+                    {
+                        _lockedTarget = -1;
+                    }
+                }
+
                 // A capture keeps its form, level and individual ecology (creature-ecology.md); it joins the reward roster only in the lobby.
-                WildIndividual ind = _encounter.Units[best].Individual;
+                WildIndividual ind = u.Individual;
                 CreatureAffix rolledAffix = null;
                 if (capturedDef.IsMythic || role == SpawnRole.Boss)
                 {
@@ -2975,8 +3061,8 @@ namespace Cosmimera.Bootstrap.Demo
                 int capturedIndex = _outcome.Captured.Count;
                 _outcome.Captured.Add((creatureId, _vessel, _progression.XpThreshold(w.Level),
                     ind != null ? ind.Niche.Id : null, ind != null ? ind.Habit : Habit.Tolerant, ind?.Diel, ind?.Look, rolledAffix));
-                EncyclopediaCatalog.RecordOwned(_outcome.Codex, _encounter.Units[best].Def);
-                HashSet<int> battle = w.AppearedAtKnockout ?? new HashSet<int>();
+                EncyclopediaCatalog.RecordOwned(_outcome.Codex, capturedDef);
+                HashSet<int> battle = w.AppearedAtKnockout ?? new HashSet<int>(_appeared);
                 Reward(XpSource.Capture, w.Level, false, battle);
                 _quest.OnCaptured();
                 PayQuest(battle);
@@ -3005,6 +3091,13 @@ namespace Cosmimera.Bootstrap.Demo
                     OpenHomesteadClaimPrompt(capturedIndex, capturedDef, w);
                 }
             }
+            else if (liveAttempt)
+            {
+                // PLA break-out: creature alerts and enters battle rather than vanishing.
+                _encounter.Provoke(best);
+                _feedback?.ShowAlertCue(u.Position, _rig.Config.ToDirection(u.Position), u.BodyRadiusM, AlertState.Alerted);
+                Toast(_copy.Name(creatureId) + " 掙脫了！");
+            }
             else
             {
                 StartFleeing(best);
@@ -3012,30 +3105,76 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private bool HasNearbyBossOrMythic(float reach)
+        {
+            float3 player = PlayerPosition();
+            foreach (KeyValuePair<int, WildInfo> kv in _wild)
+            {
+                if (kv.Value.Gone) continue;
+                EncounterUnit u = _encounter.Units[kv.Key];
+                if (!u.IsActive) continue;
+                if ((RoleOf(kv.Value) == SpawnRole.Boss || u.Def.IsMythic) && math.distance(u.Position, player) <= reach)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private int FindCaptureTarget(float reach)
         {
             float3 player = PlayerPosition();
-            int best = -1;
-            float bestDist = reach;
+            int bestKnocked = -1;
+            float bestKnockedDist = reach;
+            int bestLive = -1;
+            float bestLiveDist = reach;
+            bool inCombat = _team != null && _team.InCombat;
+
+            if (_lockedTarget >= 0 && _wild.TryGetValue(_lockedTarget, out WildInfo lw) && !lw.Gone)
+            {
+                EncounterUnit lu = _encounter.Units[_lockedTarget];
+                bool lBoss = RoleOf(lw) == SpawnRole.Boss || lu.Def.IsMythic;
+                bool lKnocked = lw.KnockedOutAtMs >= 0;
+                bool lFriendly = lu.IsFriendlyAfterConfrontation && lu.IsActive;
+                bool lLiveEligible = lu.IsActive && !lu.IsTrainerOwned && !lBoss;
+                bool lPostBattleEligible = (lKnocked || lFriendly) && (!lBoss || !inCombat);
+                if ((lPostBattleEligible || lLiveEligible) && math.distance(lu.Position, player) <= reach)
+                {
+                    return _lockedTarget;
+                }
+            }
+
             foreach (KeyValuePair<int, WildInfo> kv in _wild)
             {
-                bool friendly = _encounter.Units[kv.Key].IsFriendlyAfterConfrontation && _encounter.Units[kv.Key].IsActive;
-                // REQ: combat.md#收服時機 (Q-C55) — knocked-out wilds remain capturable until captured or region unload.
-                bool knocked = kv.Value.KnockedOutAtMs >= 0;
-                if (kv.Value.Gone || (!knocked && !friendly))
+                if (kv.Value.Gone)
                 {
                     continue;
                 }
 
-                float d = math.distance(_encounter.Units[kv.Key].Position, player);
-                if (d <= bestDist)
+                EncounterUnit u = _encounter.Units[kv.Key];
+                bool isBoss = RoleOf(kv.Value) == SpawnRole.Boss || u.Def.IsMythic;
+                bool friendly = u.IsFriendlyAfterConfrontation && u.IsActive;
+                // REQ: combat.md#收服時機 (Q-C55 / PLA) — knocked-out wilds remain capturable until captured or region unload;
+                // Wild and Elite also allow live stealth / mid-battle capture. BOSS/Mythic remain post-battle KO-only.
+                bool knocked = kv.Value.KnockedOutAtMs >= 0;
+                float d = math.distance(u.Position, player);
+                if (knocked || friendly)
                 {
-                    bestDist = d;
-                    best = kv.Key;
+                    if ((!isBoss || !inCombat) && d <= bestKnockedDist)
+                    {
+                        bestKnockedDist = d;
+                        bestKnocked = kv.Key;
+                    }
+                }
+                else if (u.IsActive && !u.IsTrainerOwned && !isBoss && d <= bestLiveDist)
+                {
+                    bestLiveDist = d;
+                    bestLive = kv.Key;
                 }
             }
 
-            return best;
+            return bestKnocked >= 0 ? bestKnocked : bestLive;
         }
 
         private void ApplyAffixes(float3 player)
@@ -3385,6 +3524,7 @@ namespace Cosmimera.Bootstrap.Demo
             _lightning?.Dispose();
             _fireView?.Dispose();
             _quakeView?.Dispose();
+            _chemistryView?.Dispose();
             _spray?.Dispose();
             _underwater?.Dispose();
             if (_sea != null) SeaWaves.Clear();

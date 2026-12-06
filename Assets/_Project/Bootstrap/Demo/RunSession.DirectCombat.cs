@@ -124,6 +124,11 @@ namespace Cosmimera.Bootstrap.Demo
                 (!(_blockAction.activeControl?.device is Gamepad) || !_commandModifierAction.IsPressed());
             _encounter.SetPlayerBlockHeld(blockHeld, _nowMs);
 
+            if (!_quickWheelOpen && _combatCaptureAction != null && PressedWithoutCommand(_combatCaptureAction))
+            {
+                TryCapture();
+            }
+
             if (!_quickWheelOpen && _castActions != null)
             {
                 int targetId = CurrentDirectTargetId();
@@ -131,18 +136,19 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 playerFwd = _rig != null && _rig.Character != null
                     ? (float3)_rig.Character.transform.forward
                     : new float3(0f, 0f, 1f);
+                bool plusHeld = _plusMoveAction != null && _plusMoveAction.IsPressed();
                 bool blockedByHud = _castActions[0].activeControl?.device is Mouse &&
                     _hud != null && _hud.IsPointerOverInteractiveButton;
                 if (!blockedByHud && PressedWithoutCommand(_castActions[0]))
                 {
-                    TriggerPlayerCast(0, targetId, playerPos, playerFwd);
+                    TriggerPlayerCast(0, targetId, playerPos, playerFwd, plusHeld);
                 }
 
                 for (int s = 1; s < _castActions.Length; s++)
                 {
                     if (_castActions[s].WasPressedThisFrame())
                     {
-                        TriggerPlayerCast(s, targetId, playerPos, playerFwd);
+                        TriggerPlayerCast(s, targetId, playerPos, playerFwd, plusHeld);
                     }
                 }
             }
@@ -198,7 +204,7 @@ namespace Cosmimera.Bootstrap.Demo
             Toast($"支援模式：{label}");
         }
 
-        private void TriggerPlayerCast(int slot, int targetId, float3 playerPos, float3 playerFwd)
+        private void TriggerPlayerCast(int slot, int targetId, float3 playerPos, float3 playerFwd, bool requestPlusMove = false)
         {
             if (_rig != null && _rig.Character != null &&
                 _rig.Character.PrepareActionFromCrouch(PostureActionKind.Attack, _nowMs))
@@ -206,16 +212,18 @@ namespace Cosmimera.Bootstrap.Demo
                 _characterAnimDriver?.TriggerStandUp();
                 _pendingCastSlot = slot;
                 _pendingCastTargetId = targetId;
+                _pendingCastPlusMove = requestPlusMove;
                 return;
             }
 
-            _encounter.TryPlayerCast(slot, targetId, playerPos, playerFwd, _nowMs);
+            _encounter.TryPlayerCast(slot, targetId, playerPos, playerFwd, _nowMs, requestPlusMove);
         }
 
         private void ReturnToPlayerInCombat()
         {
             _quickWheelOpen = false;
             _pendingCastSlot = -1;
+            _pendingCastPlusMove = false;
             _pendingCaptureAfterStandUp = false;
             for (int i = _team.Active.Count - 1; i >= 0; i--)
             {
@@ -226,7 +234,7 @@ namespace Cosmimera.Bootstrap.Demo
             _mainId = CombatAi.NoTarget;
             _returnedToPlayer = true;
             UpdateDirectControlState();
-            Toast("已收回追隨者（可自由行動，投擲收服需等脫戰）");
+            Toast("已收回追隨者（可自由行動或投擲收服一般／菁英宙獸）");
         }
 
         private void ReadQuickWheelInput()

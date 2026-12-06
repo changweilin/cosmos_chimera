@@ -184,16 +184,13 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.InCombatForTests, Is.True, "both provoked wilds put team in combat");
                 Assert.That(session.IsDirectControllingForTests, Is.True, "direct control activates in combat");
 
-                // Knock out w0 while w1 keeps combat open.
+                // Knock out w0 while w1 keeps combat open. Under PLA live-capture rules, non-BOSS wilds remain capturable,
+                // while BOSS capture MUST stay blocked while alive or while combat is active.
                 KnockOut(session, balance, w0.Id);
                 yield return WaitForTicks(session);
 
                 Assert.That(session.UnitForTests(w0.Id).IsFainted, Is.True, "w0 is fainted");
                 Assert.That(session.InCombatForTests, Is.True, "w1 is still engaged so combat continues");
-
-                session.TryCaptureForTests();
-                Assert.That(session.IsWildGoneForTests(w0.Id), Is.False,
-                    "cannot capture w0 while another wild keeps combat active (Q-C55)");
 
                 // Knock out w1 so combat ends, then advance clock past the legacy 20s window.
                 KnockOut(session, balance, w1.Id);
@@ -212,14 +209,18 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.IsWildGoneForTests(w0.Id), Is.True,
                     "capture attempt proceeds once out of combat");
 
-                // Boss knockout stays on the field until captured or the player leaves the boss region.
+                // Boss capture is blocked while alive & during combat; knockout stays on the field until captured or region leave.
                 int bossId = session.BossUnitForTests();
                 Assert.That(bossId, Is.GreaterThanOrEqualTo(0));
                 float3 bossDir = session.DirectionForTests(session.UnitForTests(bossId).Position);
                 int bossRegion = session.RegionAtForTests(bossDir);
                 session.PlaceOnCurrentGroundForTests(bossDir);
+                session.TryCaptureForTests();
+                Assert.That(session.IsWildGoneForTests(bossId), Is.False, "live boss cannot be captured before knockout");
                 session.ProvokeForTests(bossId);
                 yield return WaitForCombat(session);
+                session.TryCaptureForTests();
+                Assert.That(session.IsWildGoneForTests(bossId), Is.False, "engaged live boss cannot be captured during combat");
 
                 KnockOut(session, balance, bossId);
                 yield return WaitForTicks(session);
@@ -349,6 +350,72 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.PlayerHpForTests, Is.Zero, "the player's HP is the party pool's, now empty");
                 Assert.That(outcome, Is.Not.Null, "party wipeout settles the run");
                 Assert.That(outcome.Victory, Is.False, "party wipeout settles as defeat");
+            }
+            finally
+            {
+                if (session != null) Object.DestroyImmediate(session.gameObject);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Stealth_crouch_elite_flag_and_plus_move_gauge_wire_through_session()
+        {
+            RunSession session = SpawnTestRun(out _, out _);
+            try
+            {
+                yield return WaitForLanding(session);
+                session.WildPresenceEnabledForTests = false;
+
+                // 1. Stealth crouch posture syncs into Encounter.
+                session.SetCrouchingForTests(true);
+                yield return WaitForTicks(session);
+                Assert.That(session.IsPlayerCrouchingInEncounterForTests, Is.True, "crouch synced to Encounter");
+                session.SetCrouchingForTests(false);
+                yield return WaitForTicks(session);
+                Assert.That(session.IsPlayerCrouchingInEncounterForTests, Is.False);
+
+                // 2. Elite spawns carry rule-layer IsElite (not plain wild) and remain distinct from BOSS.
+                int bossId = session.BossUnitForTests();
+                IReadOnlyList<RunSpawn> spawns = session.SpawnsForTests;
+                int checkedElites = 0;
+                foreach (RunSession.UnitSnapshot u in session.UnitsForTests)
+                {
+                    if (u.Side == EncounterSide.Wild && u.Id != bossId && session.IsUnitEliteForTests(u.Id))
+                    {
+                        checkedElites++;
+                    }
+                }
+                bool anyElitePlanned = spawns.Any(s => s.Role == SpawnRole.Elite);
+                if (anyElitePlanned)
+                {
+                    Assert.That(checkedElites, Is.GreaterThan(0), "planned Elites must be registered via AddElite");
+                }
+
+                // 3. Plus Move cast through direct combat consumes 1 Overload Gauge segment (250).
+                int wildId = -1;
+                foreach (RunSession.UnitSnapshot u in session.UnitsForTests)
+                {
+                    if (u.Side == EncounterSide.Wild && u.Fielded && !u.IsFainted && u.Id != bossId)
+                    {
+                        wildId = u.Id;
+                        break;
+                    }
+                }
+                Assert.That(wildId, Is.GreaterThanOrEqualTo(0));
+                float3 wildDir = session.DirectionForTests(session.UnitForTests(wildId).Position);
+                session.SuspendCameraForTests();
+                session.PlaceOnCurrentGroundForTests(wildDir);
+                session.ProvokeForTests(wildId);
+                yield return WaitForCombat(session);
+                Assert.That(session.IsDirectControllingForTests, Is.True);
+
+                session.AddPlayerOverloadGaugeForTests(250);
+                int beforeGauge = session.PlayerOverloadGaugeValueForTests;
+                Assert.That(beforeGauge, Is.GreaterThanOrEqualTo(250));
+                bool castOk = session.TryPlayerCastPlusForTests(0, wildId);
+                Assert.That(castOk, Is.True, "Plus Move cast should succeed with >= 250 gauge");
+                Assert.That(session.PlayerOverloadGaugeValueForTests, Is.EqualTo(beforeGauge - 250),
+                    "Plus Move consumes 1 gauge segment");
             }
             finally
             {

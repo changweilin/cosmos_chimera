@@ -607,6 +607,53 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: unit id or -1. Side effects: none.</remarks>
         internal int BossUnitForTests() => BossUnit();
 
+        /// <summary>True when Encounter has received crouch stealth state from SphericalCharacter (P2-22).</summary>
+        /// <remarks>Pre: Configure ran. Post: matches Encounter.IsPlayerCrouching. Side effects: none.</remarks>
+        internal bool IsPlayerCrouchingInEncounterForTests => _encounter != null && _encounter.IsPlayerCrouching;
+
+        /// <summary>Current player overload gauge value (0..1000) in direct combat (P2-22).</summary>
+        /// <remarks>Pre: Configure ran. Post: &gt;= 0. Side effects: none.</remarks>
+        internal int PlayerOverloadGaugeValueForTests => _encounter?.PlayerOverloadGauge != null ? _encounter.PlayerOverloadGauge.Current : 0;
+
+        /// <summary>Sets character crouch posture directly in PlayMode tests.</summary>
+        /// <remarks>Pre: the run landed and character configured. Post: IsCrouching synced next StepCombat. Side effects: mutates character posture.</remarks>
+        internal void SetCrouchingForTests(bool crouching)
+        {
+            Contract.Requires(_started && _rig != null && _rig.Character != null, "landed character required");
+            _rig.Character.SetCrouching(crouching);
+        }
+
+        /// <summary>Adds <paramref name="amount"/> to the player's Z-A Overload Gauge for Plus Move testing (P2-22).</summary>
+        /// <remarks>Pre: Configure ran; amount &gt;= 0. Post: gauge increased. Side effects: mutates PlayerOverloadGauge.</remarks>
+        internal void AddPlayerOverloadGaugeForTests(int amount)
+        {
+            Contract.Requires(_encounter?.PlayerOverloadGauge != null && amount >= 0, "valid encounter gauge and amount >= 0 required");
+            _encounter.PlayerOverloadGauge.Add(amount);
+        }
+
+        /// <summary>Attempts a direct cast through Encounter using the current main slot with Plus Move flag (P2-22).</summary>
+        /// <remarks>Pre: Configure ran and IsDirectControllingForTests. Post: cast result. Side effects: encounter cast state &amp; gauge.</remarks>
+        internal bool TryPlayerCastPlusForTests(int slot, int targetId)
+        {
+            Contract.Requires(_encounter != null && IsDirectControlling, "direct combat active required");
+            float3 fwd = _rig != null && _rig.Character != null
+                ? (float3)_rig.Character.transform.forward
+                : new float3(0f, 0f, 1f);
+            return _encounter.TryPlayerCast(slot, targetId, PlayerPosition(), fwd, _nowMs, requestPlusMove: true);
+        }
+
+        /// <summary>Whether encounter unit <paramref name="unitId"/> carries the Elite flag (P2-22).</summary>
+        /// <remarks>Pre: Configure ran; unitId valid. Post: unit.IsElite. Side effects: none.</remarks>
+        internal bool IsUnitEliteForTests(int unitId)
+        {
+            Contract.Requires(_encounter != null && unitId >= 0 && unitId < _encounter.Units.Count, "valid unitId required");
+            return _encounter.Units[unitId].IsElite;
+        }
+
+        /// <summary>Active BotW ice bridge count in Encounter (P2-22).</summary>
+        /// <remarks>Pre: Configure ran. Post: &gt;= 0. Side effects: none.</remarks>
+        internal int ActiveIceBridgeCountForTests => _encounter != null ? _encounter.ActiveIceBridges.Count : 0;
+
         private void RenderCameraTo(string path)
         {
             var rt = new RenderTexture(1280, 720, 24);

@@ -137,5 +137,70 @@ namespace Cosmimera.Capture.Tests
             Assert.Throws<ContractException>(() => new CaptureEnvironment(false, -1));
             Assert.Throws<ContractException>(() => new CaptureStageCurve(-1, 10));
         }
+
+        [Test]
+        public void CanAttemptCapture_allows_wild_always_and_restricts_bosses_to_knocked_out()
+        {
+            CaptureTarget wild = CaptureTarget.Wild(CreatureStage.Adolescent);
+            CaptureTarget planetBoss = CaptureTarget.PlanetBoss(PlanetSize.Planet);
+            CaptureTarget dungeonBoss = CaptureTarget.DungeonBoss(CreatureStage.Adult, Element.Fire);
+
+            Assert.That(CaptureRules.CanAttemptCapture(wild, CaptureSituation.KnockedOut), Is.True);
+            Assert.That(CaptureRules.CanAttemptCapture(wild, CaptureSituation.StealthUnaware), Is.True);
+            Assert.That(CaptureRules.CanAttemptCapture(wild, CaptureSituation.StealthSuspicious), Is.True);
+            Assert.That(CaptureRules.CanAttemptCapture(wild, CaptureSituation.InBattle), Is.True);
+
+            Assert.That(CaptureRules.CanAttemptCapture(planetBoss, CaptureSituation.KnockedOut), Is.True);
+            Assert.That(CaptureRules.CanAttemptCapture(planetBoss, CaptureSituation.StealthUnaware), Is.False);
+            Assert.That(CaptureRules.CanAttemptCapture(planetBoss, CaptureSituation.StealthSuspicious), Is.False);
+            Assert.That(CaptureRules.CanAttemptCapture(planetBoss, CaptureSituation.InBattle), Is.False);
+
+            Assert.That(CaptureRules.CanAttemptCapture(dungeonBoss, CaptureSituation.KnockedOut), Is.True);
+            Assert.That(CaptureRules.CanAttemptCapture(dungeonBoss, CaptureSituation.StealthUnaware), Is.False);
+            Assert.That(CaptureRules.CanAttemptCapture(dungeonBoss, CaptureSituation.StealthSuspicious), Is.False);
+            Assert.That(CaptureRules.CanAttemptCapture(dungeonBoss, CaptureSituation.InBattle), Is.False);
+        }
+
+        [Test]
+        public void LiveChancePercent_rejects_invalid_context_and_returns_zero_for_live_boss()
+        {
+            Assert.Throws<ContractException>(() => new LiveCaptureContext(CaptureSituation.InBattle, -1));
+            Assert.Throws<ContractException>(() => new LiveCaptureContext(CaptureSituation.InBattle, 1001));
+            Assert.Throws<ContractException>(() => new LiveCaptureContext((CaptureSituation)99, 500));
+
+            CaptureVesselSpec vessel = CaptureVesselSpec.Basic(CreatureStage.Adult, 60);
+            CaptureTarget boss = CaptureTarget.PlanetBoss(PlanetSize.Planet);
+            var env = new CaptureEnvironment(false, 0);
+
+            Assert.That(CaptureRules.LiveChancePercent(vessel, boss, env,
+                new LiveCaptureContext(CaptureSituation.InBattle, 100)), Is.EqualTo(0));
+            Assert.That(CaptureRules.LiveChancePercent(vessel, boss, env,
+                new LiveCaptureContext(CaptureSituation.KnockedOut, 0)), Is.EqualTo(100));
+        }
+
+        [Test]
+        public void LiveChancePercent_scales_with_hp_stealth_backstrike_status_and_elite_resistance()
+        {
+            CaptureVesselSpec vessel = CaptureVesselSpec.Basic(CreatureStage.Juvenile, 50);
+            CaptureTarget wild = CaptureTarget.Wild(CreatureStage.Juvenile);
+            var env = new CaptureEnvironment(false, 0);
+
+            int fullHpInBattle = CaptureRules.LiveChancePercent(vessel, wild, env,
+                new LiveCaptureContext(CaptureSituation.InBattle, 1000));
+            int lowHpInBattle = CaptureRules.LiveChancePercent(vessel, wild, env,
+                new LiveCaptureContext(CaptureSituation.InBattle, 100));
+            int stealthBackstrike = CaptureRules.LiveChancePercent(vessel, wild, env,
+                new LiveCaptureContext(CaptureSituation.StealthUnaware, 1000, isBackstrike: true));
+            int staggeredAilment = CaptureRules.LiveChancePercent(vessel, wild, env,
+                new LiveCaptureContext(CaptureSituation.InBattle, 100, hasAilment: true, isStaggered: true));
+            int eliteInBattle = CaptureRules.LiveChancePercent(vessel, wild, env,
+                new LiveCaptureContext(CaptureSituation.InBattle, 100, isElite: true));
+
+            Assert.That(fullHpInBattle, Is.EqualTo(25));
+            Assert.That(lowHpInBattle, Is.EqualTo(48));
+            Assert.That(stealthBackstrike, Is.EqualTo(65));
+            Assert.That(staggeredAilment, Is.EqualTo(83));
+            Assert.That(eliteInBattle, Is.EqualTo(33));
+        }
     }
 }

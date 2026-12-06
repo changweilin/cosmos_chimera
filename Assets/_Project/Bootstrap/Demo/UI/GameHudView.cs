@@ -98,6 +98,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             internal readonly float CooldownRemainingSec;
             internal readonly float CooldownTotalSec;
             internal readonly bool Ready;
+            internal readonly bool PlusArmed;
 
             internal MoveSlotDisplay(
                 string key,
@@ -105,7 +106,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 Element element,
                 float cooldownRemainingSec,
                 float cooldownTotalSec,
-                bool ready)
+                bool ready,
+                bool plusArmed = false)
             {
                 Key = key ?? string.Empty;
                 Name = name ?? string.Empty;
@@ -113,6 +115,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 CooldownRemainingSec = cooldownRemainingSec;
                 CooldownTotalSec = cooldownTotalSec;
                 Ready = ready;
+                PlusArmed = plusArmed;
             }
         }
 
@@ -218,6 +221,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly VisualElement _overloadBadge;
         private readonly Label _overloadKey;
         private readonly Label _overloadLabel;
+        private readonly VisualElement _overloadGaugeRow;
+        private readonly VisualElement[] _overloadSegs = new VisualElement[4];
+        private readonly VisualElement[] _overloadSegFills = new VisualElement[4];
+        private readonly VisualElement _plusMoveBadge;
+        private readonly Label _plusMoveKey;
+        private readonly Label _plusMoveLabel;
         private readonly Label _switchLockLabel;
         private readonly VisualElement _activeMovesGroup;
         private readonly VisualElement _frozenPartnerCard;
@@ -352,6 +361,13 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private bool _combatOverloadReady;
         private bool _combatOverloadActive;
         private string _combatOverloadKey;
+        private bool _gaugeInitialized;
+        private int _gaugeValue = -1;
+        private int _gaugeSegCost = -1;
+        private int _gaugeMaxSegs = -1;
+        private bool _gaugePlusArmed;
+        private bool _gaugeOverloaded;
+        private string _gaugePlusKey;
         private FrozenPartnerDisplay _frozenPartnerState;
         private bool _quickWheelInitialized;
         private bool _quickWheelVisible;
@@ -433,6 +449,15 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _overloadBadge = root.Q<VisualElement>("overloadBadge");
             _overloadKey = root.Q<Label>("overloadKey");
             _overloadLabel = root.Q<Label>("overloadLabel");
+            _overloadGaugeRow = root.Q<VisualElement>("overloadGaugeRow");
+            for (int i = 0; i < 4; i++)
+            {
+                _overloadSegs[i] = root.Q<VisualElement>("overloadSeg" + i);
+                _overloadSegFills[i] = root.Q<VisualElement>("overloadSegFill" + i);
+            }
+            _plusMoveBadge = root.Q<VisualElement>("plusMoveBadge");
+            _plusMoveKey = root.Q<Label>("plusMoveKey");
+            _plusMoveLabel = root.Q<Label>("plusMoveLabel");
             _switchLockLabel = root.Q<Label>("switchLockLabel");
             _activeMovesGroup = root.Q<VisualElement>("activeMovesGroup");
             _frozenPartnerCard = root.Q<VisualElement>("frozenPartnerCard");
@@ -1025,6 +1050,60 @@ namespace Cosmimera.Bootstrap.Demo.UI
             SyncFrozenPartner(frozenPartner);
         }
 
+        /// <summary>Updates the Z-A segmented overload gauge and Plus Move modifier indicator inside the combat bar.</summary>
+        internal void SetOverloadGauge(int value, int segmentCost, int maxSegments, bool plusArmed, bool overloaded, string plusKey)
+        {
+            string safeKey = plusKey ?? string.Empty;
+            if (_gaugeInitialized &&
+                _gaugeValue == value &&
+                _gaugeSegCost == segmentCost &&
+                _gaugeMaxSegs == maxSegments &&
+                _gaugePlusArmed == plusArmed &&
+                _gaugeOverloaded == overloaded &&
+                string.Equals(_gaugePlusKey, safeKey, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _gaugeInitialized = true;
+            _gaugeValue = value;
+            _gaugeSegCost = segmentCost;
+            _gaugeMaxSegs = maxSegments;
+            _gaugePlusArmed = plusArmed;
+            _gaugeOverloaded = overloaded;
+            _gaugePlusKey = safeKey;
+
+            bool showSegs = segmentCost > 0 && maxSegments > 0;
+            SetShown(_overloadGaugeRow, showSegs);
+            if (showSegs)
+            {
+                for (int i = 0; i < _overloadSegs.Length; i++)
+                {
+                    bool vis = i < maxSegments;
+                    SetShown(_overloadSegs[i], vis);
+                    if (!vis || _overloadSegFills[i] == null) continue;
+                    int segFill = Math.Clamp(value - i * segmentCost, 0, segmentCost);
+                    float pct = (segFill / (float)segmentCost) * 100f;
+                    _overloadSegFills[i].style.width = Length.Percent(pct);
+                    bool full = segFill >= segmentCost;
+                    if (_overloadSegs[i] != null)
+                    {
+                        if (full) _overloadSegs[i].AddToClassList("hud-overload-seg-full");
+                        else _overloadSegs[i].RemoveFromClassList("hud-overload-seg-full");
+                    }
+                }
+            }
+
+            if (_plusMoveBadge != null)
+            {
+                SetText(_plusMoveKey, safeKey);
+                SetShown(_plusMoveKey, safeKey.Length > 0);
+                if (plusArmed || overloaded) _plusMoveBadge.AddToClassList("hud-plus-armed");
+                else _plusMoveBadge.RemoveFromClassList("hud-plus-armed");
+                SetText(_plusMoveLabel, overloaded ? "Plus+ ∞" : (plusArmed ? "Plus+ 就緒" : "Plus+"));
+            }
+        }
+
         private void SyncCombatMoves(IReadOnlyList<MoveSlotDisplay> moves, bool gamepadLayout)
         {
             if (_activeMovesGroup == null) return;
@@ -1074,6 +1153,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     string.Equals(prev.Name, next.Name, StringComparison.Ordinal) &&
                     prev.Element == next.Element &&
                     prev.Ready == next.Ready &&
+                    prev.PlusArmed == next.PlusArmed &&
                     prevTenths == nextTenths &&
                     Mathf.Approximately(prev.CooldownTotalSec, next.CooldownTotalSec) &&
                     _moveSlotItems[i].name.text.Length > 0)
@@ -1088,11 +1168,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 if (next.Ready)
                 {
                     _moveSlotItems[i].card.RemoveFromClassList("hud-move-slot-cooling");
+                    if (next.PlusArmed) _moveSlotItems[i].card.AddToClassList("hud-move-slot-plus");
+                    else _moveSlotItems[i].card.RemoveFromClassList("hud-move-slot-plus");
                     SetShown(_moveSlotItems[i].curtain, false);
                     SetText(_moveSlotItems[i].cd, string.Empty);
                 }
                 else
                 {
+                    _moveSlotItems[i].card.RemoveFromClassList("hud-move-slot-plus");
                     _moveSlotItems[i].card.AddToClassList("hud-move-slot-cooling");
                     float frac = next.CooldownTotalSec > 0.01f
                         ? Mathf.Clamp01(next.CooldownRemainingSec / next.CooldownTotalSec)

@@ -182,11 +182,13 @@ namespace Cosmimera.Combat
                 return;
             }
 
+            RefreshAllBurningGrassUpdrafts(nowMs);
             ResolveBlasts(nowMs);
             long first = previousMs < 0 ? 1 : previousMs / FireRules.StepMs + 1;
             for (long step = first; step <= nowMs / FireRules.StepMs; step++)
             {
                 SpreadStep(step, nowMs);
+                RefreshAllBurningGrassUpdrafts(nowMs);
                 ResolveBlasts(nowMs);
             }
         }
@@ -304,6 +306,7 @@ namespace Cosmimera.Combat
             for (int b = 0; b < _blasts.Count; b++)
             {
                 float3 center = _blasts[b];
+                _chemistry.MeltIceBridgesAt(_planet, _planet.ToDirection(center), FireRules.BlastRadiusM);
                 bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
                     math.distance(_playerCenter, center) <= FireRules.BlastRadiusM + PlayerBodyRadiusM;
                 int selectedId = SelectedPlayerUnitId();

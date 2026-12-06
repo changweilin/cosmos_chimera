@@ -214,8 +214,10 @@ namespace Cosmimera.Bootstrap.Demo
             _playerTerrain = _terrainAt(direction);
             _playerAltitudeM = _rig.Config.Altitude(player);
             float groundAltM = _surface != null ? _surface.GroundAltitude(direction) : _playerAltitudeM;
+            bool effectiveSea = _encounter != null ? _encounter.IsEffectiveSea(direction, _nowMs) : _rig.IsSea(direction);
             // Indoors there is no sea: the flat floor sits at altitude 0, below the planet's sea level.
-            _playerWaterDepthM = _hasOcean && !TrialInside && (_rig.IsSea(direction) || groundAltM < PlanetLook.SeaLevelM)
+            // On a frozen IceBridge, IsEffectiveSea is false so the player walks dry-shod without water slowdown.
+            _playerWaterDepthM = _hasOcean && !TrialInside && (effectiveSea || (groundAltM < PlanetLook.SeaLevelM && effectiveSea))
                 ? math.max(0f, PlanetLook.SeaLevelM - groundAltM)
                 : 0f;
             _playerWeather = WeatherAt(direction, _nowMs);

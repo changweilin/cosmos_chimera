@@ -173,12 +173,13 @@ namespace Cosmimera.Combat.Tests
             }
 
             Assert.That(mine.WindupSlot, Is.EqualTo(0), "mine must be winding up");
-            Assert.That(mine.Combatant.Cooldowns.IsReady(0, t), Is.False);
+            // Z-A post-cast cooldown starts when windup resolves, not when windup begins.
+            Assert.That(mine.Combatant.Cooldowns.IsReady(0, t), Is.True);
             e.Unfield(mine.Id);
             e.Tick(t, Dt, feet, Free, CombatAi.NoTarget);
             Assert.That(Has(e, EncounterEventKind.Interrupted, mine.Id), Is.True);
             Assert.That(mine.WindupSlot, Is.EqualTo(EncounterUnit.NoWindup));
-            Assert.That(mine.Combatant.Cooldowns.IsReady(0, t), Is.True, "Q-C52: an interrupted windup refunds its cooldown");
+            Assert.That(mine.Combatant.Cooldowns.IsReady(0, t), Is.True, "Z-A / Q-C52: an interrupted windup leaves cooldown ready");
         }
 
         [Test]

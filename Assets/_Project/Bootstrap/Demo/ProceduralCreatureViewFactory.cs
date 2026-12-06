@@ -40,7 +40,10 @@ namespace Cosmimera.Bootstrap.Demo
             var materials = new List<Material>(4);
             Material bodyMat = CreateMaterial(primary, 0.03f, materials);
             Material accentMat = CreateMaterial(accent, 0.02f, materials);
-            Material eyeMat = CreateMaterial(new Color(0.08f, 0.08f, 0.1f), 0.01f, materials);
+            Color eyeColor = request.Role == SpawnRole.Elite
+                ? new Color(1f, 0.14f, 0.14f)
+                : new Color(0.08f, 0.08f, 0.1f);
+            Material eyeMat = CreateMaterial(eyeColor, 0.01f, materials);
 
             // Center torso above ground (feet at y=0) so the creature stands on the planet surface.
             float legH = r * 0.45f;
@@ -65,8 +68,8 @@ namespace Cosmimera.Bootstrap.Demo
                 Quaternion.identity,
                 new Vector3(headScale, headScale * 0.92f, headScale * 0.95f));
 
-            // Eyes (+Z forward)
-            float eyeSize = headScale * 0.22f;
+            // Eyes (+Z forward) — Elites glow crimson for PLA Alpha distinction.
+            float eyeSize = headScale * (request.Role == SpawnRole.Elite ? 0.275f : 0.22f);
             float eyeZ = headZ + headScale * 0.4f;
             float eyeY = headY + headScale * 0.1f;
             float eyeX = headScale * 0.24f;
@@ -148,17 +151,22 @@ namespace Cosmimera.Bootstrap.Demo
                     new Vector3(headScale * 0.05f, headScale * 0.32f, headScale * 0.05f));
             }
 
-            // Role / Ally markers
-            if (request.Role == SpawnRole.Boss || request.Role == SpawnRole.Elite)
+            // Role / Ally markers — Boss wears crown; Elite emits glowing red eyes + dark crimson ground pressure aura.
+            if (request.Role == SpawnRole.Boss)
             {
-                Color crownColor = request.Role == SpawnRole.Boss
-                    ? new Color(1f, 0.25f, 0.2f)
-                    : new Color(1f, 0.82f, 0.2f);
-                Material crownMat = CreateMaterial(crownColor, 0.02f, materials);
+                Material crownMat = CreateMaterial(new Color(1f, 0.25f, 0.2f), 0.02f, materials);
                 AddPart(root.transform, "RoleCrown", PrimitiveType.Cube, crownMat,
                     new Vector3(0f, headY + headScale * 0.75f, headZ),
                     Quaternion.Euler(0f, 45f, 0f),
                     Vector3.one * (headScale * 0.35f));
+            }
+            else if (request.Role == SpawnRole.Elite)
+            {
+                Material auraMat = CreateMaterial(new Color(0.62f, 0.08f, 0.12f), 0.01f, materials);
+                AddPart(root.transform, "EliteAura", PrimitiveType.Cylinder, auraMat,
+                    new Vector3(0f, 0.04f, 0f),
+                    Quaternion.identity,
+                    new Vector3(diameter * 1.15f, 0.03f, diameter * 1.15f));
             }
 
             if (request.Ally)

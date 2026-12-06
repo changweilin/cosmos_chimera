@@ -107,11 +107,10 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Contract.Requires(request.BodyRadiusM > 0f, "body radius must be positive");
             Contract.Requires(request.Look.SizePermille > 0, "look must be constructed");
-            // A boss's BodyRadiusM already carries the rule-layer ×1.5 (Encounter.AddBoss, D0-R2), so the model matches
-            // its hitbox instead of adding a visual-only factor on top. Elite size is still presentation-only.
-            float roleScale = request.Role == SpawnRole.Elite ? 1.4f : 1f;
+            // Boss (x1.5) and Elite (x1.25) BodyRadiusM already carry rule-layer scaling (Encounter.AddBoss / AddElite),
+            // so the visual scale matches each unit's hitbox without stacking another multiplier on top.
             // REQ: planet-world.md#自然生物 — individual ±8 % size is presentation only; combat keeps the class radius.
-            return request.BodyRadiusM * 2f * roleScale * request.Look.SizePermille / 1000f;
+            return request.BodyRadiusM * 2f * request.Look.SizePermille / 1000f;
         }
 
         /// <summary>Body colour of the placeholder for <paramref name="request"/>: element colour shaded by the individual's coat.</summary>

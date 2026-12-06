@@ -400,7 +400,8 @@ namespace Cosmimera.Combat
             int powerDeltaPercent = 0, int weaponPowerPermille = 1000, int accuracyDelta = 0, int critRatePermille = 0,
             int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne,
             int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTrait weaponTrait = WeaponTrait.None,
-            int ailmentBuildupPermille = 1000, int buffBonusPercent = 0)
+            int ailmentBuildupPermille = 1000, int buffBonusPercent = 0,
+            bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false)
         {
             WeaponTrait = weaponTrait;
             AilmentBuildupOffsetPermille = ailmentBuildupPermille - 1000;
@@ -421,6 +422,26 @@ namespace Cosmimera.Combat
             CooldownMs = cooldownMs;
             CastAtMs = castAtMs;
             PowerDeltaPercent = powerDeltaPercent;
+            IsPlusMove = isPlusMove;
+            GuaranteedCrit = guaranteedCrit;
+            if (isPlusMove && plusTuning != null)
+            {
+                PlusDamageBonusPercent = plusTuning.DamageBonusPercent;
+                PlusWeaknessDamageBonusPercent = plusTuning.WeaknessDamageBonusPercent;
+                PlusBlockPierceMinPercent = plusTuning.BlockPierceMinPercent;
+                PlusDurationBonusPercent = plusTuning.DurationBonusPercent;
+                PlusHealBonusPercent = plusTuning.HealBonusPercent;
+                PlusRangeBonusPercent = plusTuning.RangeBonusPercent;
+            }
+            else
+            {
+                PlusDamageBonusPercent = 0;
+                PlusWeaknessDamageBonusPercent = 0;
+                PlusBlockPierceMinPercent = 0;
+                PlusDurationBonusPercent = 0;
+                PlusHealBonusPercent = 0;
+                PlusRangeBonusPercent = 0;
+            }
         }
 
         /// <summary>The move cast.</summary>
@@ -544,6 +565,55 @@ namespace Cosmimera.Combat
         /// <summary>Move power after the frozen weather delta and weapon multiplier.</summary>
         /// <remarks>Pre: obtained from an Accepted BeginCast. Post: as DamageModel.ScalePower(power, delta, weapon). Side effects: none.</remarks>
         public int EffectivePower => DamageModel.ScalePower(Move.Power, PowerDeltaPercent, WeaponPowerPermille);
+
+        /// <summary>Whether this cast was upgraded into a Z-A Plus Move.</summary>
+        /// <remarks>Pre: none. Post: false on default(CastContext). Side effects: none.</remarks>
+        public bool IsPlusMove { get; }
+
+        /// <summary>Plus Move damage bonus percent on non-weakness hits.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int PlusDamageBonusPercent { get; }
+
+        /// <summary>Plus Move damage bonus percent when hitting a weakness (resist &lt; 100).</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int PlusWeaknessDamageBonusPercent { get; }
+
+        /// <summary>Minimum percent of pre-block damage retained when piercing a normal block.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int PlusBlockPierceMinPercent { get; }
+
+        /// <summary>Plus Move duration bonus percent for timed effects and fields.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int PlusDurationBonusPercent { get; }
+
+        /// <summary>Plus Move instant heal bonus percent.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int PlusHealBonusPercent { get; }
+
+        /// <summary>Plus Move AoE and range bonus percent.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int PlusRangeBonusPercent { get; }
+
+        /// <summary>Whether the cast is guaranteed to critically hit (e.g. PLA stealth backstrike).</summary>
+        /// <remarks>Pre: none. Post: false on default(CastContext). Side effects: none.</remarks>
+        public bool GuaranteedCrit { get; }
+
+        internal CastContext WithGuaranteedCrit(bool guaranteedCrit)
+        {
+            if (GuaranteedCrit == guaranteedCrit)
+            {
+                return this;
+            }
+
+            PlusMoveTuning plus = IsPlusMove
+                ? new PlusMoveTuning(PlusDamageBonusPercent, PlusWeaknessDamageBonusPercent, PlusBlockPierceMinPercent,
+                    PlusDurationBonusPercent, PlusHealBonusPercent, 0, PlusRangeBonusPercent)
+                : null;
+            return new CastContext(Move, MasteryPercent, RangePercentSum, CooldownMs, CastAtMs,
+                PowerDeltaPercent, WeaponPowerPermille, AccuracyDelta, CritRatePermille, CritDamagePercent,
+                Attack, AttackerLevelPpm, DamageScalePermille, IsGuardAttack, WeaponTrait,
+                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, guaranteedCrit);
+        }
     }
 
     /// <summary>What one move did to one combatant.</summary>
@@ -693,6 +763,17 @@ namespace Cosmimera.Combat
             MaxHp = stats.MaxHpFromPoints(core.Hp);
             Hp = MaxHp;
             Cooldowns = new MoveCooldowns(moveSlots);
+            OverloadGauge = new OverloadGauge(OverloadGaugeTuning.Default.Max, OverloadGaugeTuning.Default.SegmentCost);
+        }
+
+        /// <summary>Z-A overload gauge used to empower moves into Plus Moves.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public OverloadGauge OverloadGauge { get; private set; }
+
+        internal void ConfigureOverloadGauge(OverloadGaugeTuning tuning)
+        {
+            Contract.Requires(tuning != null, "tuning must be non-null");
+            OverloadGauge = new OverloadGauge(tuning.Max, tuning.SegmentCost);
         }
 
         /// <summary>This combatant's elemental status ailment gauges and active windows (follows the bound creature when synced).</summary>
@@ -1022,7 +1103,8 @@ namespace Cosmimera.Combat
         /// </remarks>
         internal CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather,
             MoveCooldowns cooldownsOverride, out CastContext context,
-            int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTraitTuning weaponTraits = null)
+            int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTraitTuning weaponTraits = null,
+            bool deferCooldown = false, bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false)
         {
             Contract.Requires(move.Id != null, "move must come from the CastMove constructor");
             Contract.Requires(cooldownsOverride != null, "cooldownsOverride must not be null");
@@ -1105,7 +1187,11 @@ namespace Cosmimera.Combat
                 cd = sped < floor ? floor : sped > int.MaxValue ? int.MaxValue : (int)sped;
             }
 
-            cooldownsOverride.Start(slot, nowMs, cd);
+            if (!deferCooldown)
+            {
+                cooldownsOverride.Start(slot, nowMs, cd);
+            }
+
             int critRatePermille = (int)ClampLong(_rules.CritBaseRatePermille + (_totals.CritRateDelta + weaponCritRate) * 10,
                 0, DerivedStats.Permille);
             int critDamagePercent = (int)ClampLong(_rules.CritBaseDamagePercent + _totals.CritDamageDelta + weaponCritDmg,
@@ -1122,13 +1208,25 @@ namespace Cosmimera.Combat
                 attack = System.Math.Max(0, attack - 10);
             }
 
-            context = new CastContext(move, mastery, _totals.RangePercent, cd, nowMs,
+            PlusMoveTuning resolvedPlus = isPlusMove ? (plusTuning ?? PlusMoveTuning.Default) : null;
+            int buildupPermille = trait == WeaponTrait.AilmentBoost
+                ? 1000 + weaponTraits.AilmentBuildupBonusPercent * 10
+                : 1000;
+            long rangePercentSum = _totals.RangePercent;
+            if (resolvedPlus != null)
+            {
+                buildupPermille += resolvedPlus.AilmentBuildupBonusPercent * 10;
+                rangePercentSum += resolvedPlus.RangeBonusPercent;
+            }
+
+            context = new CastContext(move, mastery, rangePercentSum, cd, nowMs,
                 weather.PowerDeltaPercent(move.Element), weaponPower,
                 ClampInt(accDelta, -1000, 1000),
                 critRatePermille, critDamagePercent, attack, LevelCurve.Ppm(Level),
                 damageScalePermille, isGuardAttack, trait,
-                trait == WeaponTrait.AilmentBoost ? 1000 + weaponTraits.AilmentBuildupBonusPercent * 10 : 1000,
-                trait == WeaponTrait.BuffBoost ? weaponTraits.BuffBonusPercent : 0);
+                buildupPermille,
+                trait == WeaponTrait.BuffBoost ? weaponTraits.BuffBonusPercent : 0,
+                isPlusMove, resolvedPlus, guaranteedCrit);
 
             if (move.SelfEffects != null && move.SelfEffects.Count > 0)
             {
@@ -1138,7 +1236,7 @@ namespace Cosmimera.Combat
                     EffectSpec se = move.SelfEffects[i];
                     if (se.Type == EffectType.HealPercentMaxHp)
                     {
-                        selfHeal += se.Percent;
+                        selfHeal += ScalePlusPercent(se.Percent, context.PlusHealBonusPercent, 100);
                     }
                     else if (se.Type == EffectType.ApplyAilment)
                     {
@@ -1152,8 +1250,10 @@ namespace Cosmimera.Combat
                     }
                     else
                     {
-                        Book.Apply(move.Id, i + 1, CastContext.BoostBuff(se, context.BuffBonusPercent), move.SelfEffectDurationMs,
-                            nowMs);
+                        int selfDur = se.Delta >= 0
+                            ? ScalePlusDuration(move.SelfEffectDurationMs, context.PlusDurationBonusPercent)
+                            : move.SelfEffectDurationMs;
+                        Book.Apply(move.Id, i + 1, CastContext.BoostBuff(se, context.BuffBonusPercent), selfDur, nowMs);
                     }
                 }
 
@@ -1164,6 +1264,28 @@ namespace Cosmimera.Combat
             }
 
             return CastResult.Accepted;
+        }
+
+        private static int ScalePlusPercent(int value, int bonusPercent, int maxClamp)
+        {
+            if (value <= 0 || bonusPercent <= 0)
+            {
+                return value;
+            }
+
+            long scaled = ((long)value * (100 + bonusPercent) + 50L) / 100L;
+            return scaled > maxClamp ? maxClamp : (int)scaled;
+        }
+
+        private static int ScalePlusDuration(int durationMs, int bonusPercent)
+        {
+            if (durationMs <= 0 || bonusPercent <= 0)
+            {
+                return durationMs;
+            }
+
+            long scaled = ((long)durationMs * (100 + bonusPercent) + 50L) / 100L;
+            return scaled > EffectBook.MaxDurationMs ? EffectBook.MaxDurationMs : (int)scaled;
         }
 
         /// <summary>Sets or clears the post-bonus 100% element effectiveness floor for <paramref name="element"/>.</summary>
@@ -1431,6 +1553,17 @@ namespace Cosmimera.Combat
                 int resist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
                 int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
                     cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+                if (cast.IsPlusMove && raw > 0)
+                {
+                    int plusBonus = resist < DamageModel.NeutralStat
+                        ? cast.PlusWeaknessDamageBonusPercent
+                        : cast.PlusDamageBonusPercent;
+                    if (plusBonus > 0)
+                    {
+                        raw = (int)System.Math.Min(int.MaxValue, ((long)raw * (100 + plusBonus) + 50) / 100);
+                    }
+                }
+
                 raw = CastContext.ScaleDamage(raw, cast.DamageScalePermille);
                 int effCritRate = cast.CritRatePermille;
                 int effCritDamage = cast.CritDamagePercent;
@@ -1440,7 +1573,7 @@ namespace Cosmimera.Combat
                     effCritDamage = System.Math.Min(DamageModel.MaxCritDamagePercent, effCritDamage + 20);
                 }
 
-                critical = HitResolver.RollCrit(effCritRate, ref rng);
+                critical = cast.GuaranteedCrit || HitResolver.RollCrit(effCritRate, ref rng);
                 if (critical)
                 {
                     raw = DamageModel.ApplyCrit(raw, effCritDamage);
@@ -1453,8 +1586,15 @@ namespace Cosmimera.Combat
                 preBlock = raw;
                 if (blockPermille > 0)
                 {
-                    long kept = ((long)raw * (1000 - blockPermille) + 500) / 1000;
-                    raw = (int)(raw > 0 && kept == 0 && blockPermille < 1000 ? 1 : kept);
+                    int effBlock = blockPermille;
+                    if (cast.IsPlusMove && cast.PlusBlockPierceMinPercent > 0)
+                    {
+                        int maxBlock = System.Math.Max(0, 1000 - cast.PlusBlockPierceMinPercent * 10);
+                        effBlock = System.Math.Min(effBlock, maxBlock);
+                    }
+
+                    long kept = ((long)raw * (1000 - effBlock) + 500) / 1000;
+                    raw = (int)(raw > 0 && kept == 0 && effBlock < 1000 ? 1 : kept);
                 }
 
                 damage = raw > Hp ? Hp : raw;
@@ -1478,7 +1618,7 @@ namespace Cosmimera.Combat
             if (rollEffect && move.Effect.Type == EffectType.HealPercentMaxHp)
             {
                 // combat.md#主動技效果: the target is whoever the shape hits, so a heal on an enemy shape heals that enemy.
-                moveHeal = move.Effect.Percent;
+                moveHeal = ScalePlusPercent(move.Effect.Percent, cast.PlusHealBonusPercent, 100);
             }
             else if (rollEffect && move.Effect.Type == EffectType.ApplyAilment)
             {
@@ -1494,7 +1634,8 @@ namespace Cosmimera.Combat
             }
             else if (rollEffect)
             {
-                Book.Apply(move.Id, 0, move.Effect, move.EffectDurationMs, nowMs);
+                int durMs = ScalePlusDuration(move.EffectDurationMs, cast.PlusDurationBonusPercent);
+                Book.Apply(move.Id, 0, move.Effect, durMs, nowMs);
                 applied = true;
             }
 
@@ -1577,11 +1718,12 @@ namespace Cosmimera.Combat
             int moveHeal = 0;
             if (move.HasEffect && move.Effect.IsInstant)
             {
-                moveHeal = move.Effect.Percent;
+                moveHeal = ScalePlusPercent(move.Effect.Percent, cast.PlusHealBonusPercent, 100);
             }
             else if (move.HasEffect)
             {
-                Book.Apply(move.Id, 0, CastContext.BoostBuff(move.Effect, cast.BuffBonusPercent), move.EffectDurationMs, nowMs);
+                int durMs = ScalePlusDuration(move.EffectDurationMs, cast.PlusDurationBonusPercent);
+                Book.Apply(move.Id, 0, CastContext.BoostBuff(move.Effect, cast.BuffBonusPercent), durMs, nowMs);
                 applied = true;
             }
 

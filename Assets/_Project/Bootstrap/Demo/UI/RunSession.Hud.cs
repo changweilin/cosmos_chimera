@@ -810,6 +810,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             bool usesGamepad = _inputHints.UsesGamepad;
             EncounterUnit activeUnit = _encounter.Units[_mainId];
+            bool overloadActive = activeUnit.Combatant.IsOverloaded;
+            OverloadGauge overloadGauge = _encounter.PlayerOverloadGauge;
+            bool plusHeld = _plusMoveAction != null && _plusMoveAction.IsPressed();
+            bool plusArmed = overloadActive || (plusHeld && overloadGauge != null && overloadGauge.AvailableSegments > 0);
             _hudMoveSlotBuffer.Clear();
             int moveCount = math.min(5, activeUnit.Moves.Count);
             for (int s = 0; s < moveCount; s++)
@@ -825,7 +829,8 @@ namespace Cosmimera.Bootstrap.Demo
                     move.Element,
                     remMs / 1000f,
                     move.BaseCooldownMs / 1000f,
-                    remMs <= 0));
+                    remMs <= 0,
+                    plusArmed && remMs <= 0));
             }
 
             GameHudView.FrozenPartnerDisplay frozen = default;
@@ -869,7 +874,6 @@ namespace Cosmimera.Bootstrap.Demo
                 SupportMode.FocusAllOut => "支援:集火猛攻",
                 _ => _encounter.SupportMode.ToString(),
             };
-            bool overloadActive = activeUnit.Combatant.IsOverloaded;
             bool overloadUnlocked = _overloadUnlocked.Contains(_mainId);
             bool overloadVisible = overloadActive || overloadUnlocked;
             bool overloadReady = overloadUnlocked && !overloadActive;
@@ -885,6 +889,16 @@ namespace Cosmimera.Bootstrap.Demo
                 BindingLabel(_overloadAction),
                 _hudMoveSlotBuffer,
                 in frozen);
+            int gaugeVal = overloadGauge != null ? overloadGauge.Current : 0;
+            int segCost = overloadGauge != null ? overloadGauge.SegmentCost : 250;
+            int maxSegs = overloadGauge != null && segCost > 0 ? overloadGauge.Max / segCost : 4;
+            _hud.SetOverloadGauge(
+                gaugeVal,
+                segCost,
+                maxSegs,
+                plusArmed,
+                overloadActive,
+                BindingLabel(_plusMoveAction));
 
             if (_quickWheelOpen)
             {
@@ -959,7 +973,7 @@ namespace Cosmimera.Bootstrap.Demo
                 GameHudView.MinimapMarkerKind kind = u.Combatant.IsFainted
                     ? GameHudView.MinimapMarkerKind.KnockedOut
                     : (isBoss ? GameHudView.MinimapMarkerKind.Boss
-                        : (u.Engaged ? GameHudView.MinimapMarkerKind.WildAlert : GameHudView.MinimapMarkerKind.Wild));
+                        : (u.Engaged || u.AlertState == AlertState.Alerted ? GameHudView.MinimapMarkerKind.WildAlert : GameHudView.MinimapMarkerKind.Wild));
                 _hudMinimapMarkers.Add(new GameHudView.MinimapMarkerDisplay(nx, ny, kind));
             }
 
@@ -1313,6 +1327,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (directControl)
                 {
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_plusMoveAction), "強化招"));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_combatCaptureAction), "戰鬥收服"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_blockAction), "格擋"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_rollAction), "翻滾"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定"));
@@ -1397,25 +1413,36 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (hasCapture)
             {
-                float seconds = (KnockedOutWindowMs - (_nowMs - _wild[capture].KnockedOutAtMs)) / 1000f;
-                int tenths = (int)Math.Round(seconds * 10f, MidpointRounding.AwayFromZero);
-                if (_hudPromptCaptureId != capture || _hudPromptCaptureTenths != tenths || _hudPromptGamepad != usesGamepad)
+                EncounterUnit capUnit = _encounter.Units[capture];
+                WildInfo capWild = _wild[capture];
+                bool knocked = capWild.KnockedOutAtMs >= 0;
+                bool showLivePrompt = knocked || capUnit.IsFriendlyAfterConfrontation || capture == _lockedTarget ||
+                    (_rig.Character != null && _rig.Character.IsCrouching);
+                if (showLivePrompt)
                 {
-                    _hudPromptCaptureId = capture;
-                    _hudPromptCaptureTenths = tenths;
-                    _hudPromptInteractableId = int.MinValue;
-                    _hudPromptGamepad = usesGamepad;
-                    string captureKey = BindingLabel(_captureAction);
-                    string prompt = _copy.Ui("ui.hud.capture_available")
-                        .Replace("[{capture}] ", string.Empty)
-                        .Replace("[{capture}]", string.Empty)
-                        .Replace("{capture}", captureKey)
-                        .Replace("{cycle}", BindingLabel(_cycleVesselAction))
-                        .Replace("{name}", _copy.Name(_encounter.Units[capture].Def.Id))
-                        .Replace("{seconds}", (tenths / 10f).ToString("0.0"));
-                    _hud.SetInteractPrompt(captureKey, prompt);
+                    int tenths = knocked
+                        ? (int)Math.Round(((KnockedOutWindowMs - (_nowMs - capWild.KnockedOutAtMs)) / 1000f) * 10f, MidpointRounding.AwayFromZero)
+                        : EstimateCaptureChancePercent(capture);
+                    if (_hudPromptCaptureId != capture || _hudPromptCaptureTenths != tenths || _hudPromptGamepad != usesGamepad)
+                    {
+                        _hudPromptCaptureId = capture;
+                        _hudPromptCaptureTenths = tenths;
+                        _hudPromptInteractableId = int.MinValue;
+                        _hudPromptGamepad = usesGamepad;
+                        string captureKey = directControl ? BindingLabel(_combatCaptureAction) : BindingLabel(_captureAction);
+                        string prompt = knocked
+                            ? _copy.Ui("ui.hud.capture_available")
+                                .Replace("[{capture}] ", string.Empty)
+                                .Replace("[{capture}]", string.Empty)
+                                .Replace("{capture}", captureKey)
+                                .Replace("{cycle}", BindingLabel(_cycleVesselAction))
+                                .Replace("{name}", _copy.Name(capUnit.Def.Id))
+                                .Replace("{seconds}", (tenths / 10f).ToString("0.0"))
+                            : $"{_copy.Name(capUnit.Def.Id)} · 投擲收服 ({tenths}%)";
+                        _hud.SetInteractPrompt(captureKey, prompt);
+                    }
+                    return;
                 }
-                return;
             }
 
             _hudPromptCaptureId = int.MinValue;

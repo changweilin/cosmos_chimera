@@ -228,6 +228,8 @@ namespace Cosmimera.Combat
 
             if (strike.ObjectId < 0 || _objects == null || _objects.IsDestroyed(strike.ObjectId))
             {
+                float3 openStrikePos = _planet.ToWorld(strike.Direction, _surface.GroundAltitude(strike.Direction));
+                TriggerEnvironmentLightningConduction(openStrikePos, -1, nowMs);
                 return;
             }
 
@@ -250,6 +252,8 @@ namespace Cosmimera.Combat
             {
                 QueueBlast(c.Center);
             }
+
+            TriggerEnvironmentLightningConduction(c.Center, c.Id, nowMs);
         }
 
         private float SurfaceDistanceM(float3 position, float3 direction) =>

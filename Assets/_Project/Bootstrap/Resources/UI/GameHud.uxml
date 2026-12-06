@@ -87,6 +87,24 @@
                         <ui:Label name="overloadKey" text="" picking-mode="Ignore" class="key-glyph hud-combat-key" />
                         <ui:Label name="overloadLabel" text="超載" picking-mode="Ignore" class="hud-combat-pill-text" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="overloadGaugeRow" picking-mode="Ignore" class="hud-overload-gauge-row">
+                        <ui:VisualElement name="overloadSeg0" picking-mode="Ignore" class="hud-overload-seg">
+                            <ui:VisualElement name="overloadSegFill0" picking-mode="Ignore" class="hud-overload-seg-fill" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="overloadSeg1" picking-mode="Ignore" class="hud-overload-seg">
+                            <ui:VisualElement name="overloadSegFill1" picking-mode="Ignore" class="hud-overload-seg-fill" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="overloadSeg2" picking-mode="Ignore" class="hud-overload-seg">
+                            <ui:VisualElement name="overloadSegFill2" picking-mode="Ignore" class="hud-overload-seg-fill" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="overloadSeg3" picking-mode="Ignore" class="hud-overload-seg">
+                            <ui:VisualElement name="overloadSegFill3" picking-mode="Ignore" class="hud-overload-seg-fill" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="plusMoveBadge" picking-mode="Ignore" class="hud-combat-pill hud-plus-pill">
+                        <ui:Label name="plusMoveKey" text="" picking-mode="Ignore" class="key-glyph hud-combat-key" />
+                        <ui:Label name="plusMoveLabel" text="Plus+" picking-mode="Ignore" class="hud-combat-pill-text" />
+                    </ui:VisualElement>
                     <ui:Label name="switchLockLabel" text="" picking-mode="Ignore" class="hud-switch-lock hidden" />
                 </ui:VisualElement>
 

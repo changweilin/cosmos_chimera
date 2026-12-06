@@ -78,7 +78,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(hasKeyboardC, Is.True, "Player/Crouch must bind C for Keyboard&Mouse");
             Assert.That(hasGamepadRightStick, Is.True, "Player/Crouch must bind R3 for Gamepad");
 
-            string[] conflictingActions = { "DemoRun/Capture", "DemoRun/Interact", "DemoCombat/Cast1", "DemoCombat/Block", "DemoCombat/QuickWheel" };
+            string[] conflictingActions = { "DemoRun/Capture", "DemoRun/Interact", "DemoCombat/Cast1", "DemoCombat/Block", "DemoCombat/QuickWheel", "DemoCombat/PlusMove", "DemoCombat/CombatCapture" };
             foreach (string actionPath in conflictingActions)
             {
                 InputAction other = asset.FindAction(actionPath, throwIfNotFound: true);
@@ -100,6 +100,14 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(HasBinding(asset.FindAction("DemoCombat/Cast3", true), "<Keyboard>/2", "Keyboard&Mouse"), Is.True);
             Assert.That(HasBinding(asset.FindAction("DemoCombat/Cast4", true), "<Keyboard>/3", "Keyboard&Mouse"), Is.True);
             Assert.That(HasBinding(asset.FindAction("DemoCombat/Cast5", true), "<Keyboard>/4", "Keyboard&Mouse"), Is.True);
+            InputAction plusMove = asset.FindAction("DemoCombat/PlusMove", throwIfNotFound: false);
+            Assert.That(plusMove, Is.Not.Null);
+            Assert.That(HasBinding(plusMove, "<Keyboard>/leftAlt", "Keyboard&Mouse"), Is.True);
+            Assert.That(HasBinding(plusMove, "<Gamepad>/rightShoulder", "Gamepad"), Is.True);
+            InputAction combatCapture = asset.FindAction("DemoCombat/CombatCapture", throwIfNotFound: false);
+            Assert.That(combatCapture, Is.Not.Null);
+            Assert.That(HasBinding(combatCapture, "<Keyboard>/g", "Keyboard&Mouse"), Is.True);
+            Assert.That(HasBinding(combatCapture, "<Gamepad>/rightTrigger", "Gamepad"), Is.True);
             InputAction mapAction = asset.FindAction("DemoGlobal/Map", throwIfNotFound: false);
             Assert.That(mapAction, Is.Not.Null);
             Assert.That(HasBinding(mapAction, "<Keyboard>/m", "Keyboard&Mouse"), Is.True);

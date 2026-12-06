@@ -135,8 +135,10 @@ namespace Cosmimera.Bootstrap.Demo
                 string affixPlate = null;
                 bool plated = wild && !u.Combatant.IsFainted && _trial != null &&
                     _trial.EliteAffixPlates.TryGetValue(u.Id, out affixPlate);
-                // An affixed elite shows its plate before the fight too, so "推門 → 遇敵" reads what is waiting.
-                if (wild && !u.Engaged && !u.Combatant.IsFainted && !plated)
+                bool hasAlertCue = wild && !u.Combatant.IsFainted && !u.Engaged &&
+                    (u.AlertState != AlertState.Unaware || u.AlertGauge > 0);
+                // An affixed elite shows its plate before the fight too, and alerted/suspicious wilds show ? / ! cues.
+                if (wild && !u.Engaged && !u.Combatant.IsFainted && !plated && !hasAlertCue)
                 {
                     continue;
                 }
@@ -146,6 +148,39 @@ namespace Cosmimera.Bootstrap.Demo
                 if (sp.z <= 0f || sp.z > 60f)
                 {
                     continue;
+                }
+
+                if (hasAlertCue)
+                {
+                    _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
+                    {
+                        normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
+                    };
+                    string glyph = u.AlertState == AlertState.Alerted ? "!" : "?";
+                    Color oldCue = GUI.color;
+                    GUI.color = u.AlertState == AlertState.Alerted ? new Color(1f, 0.32f, 0.28f) : new Color(1f, 0.84f, 0.24f);
+                    var cueRect = new Rect(sp.x - 20, Screen.height - sp.y - 44, 40, 22);
+                    GUI.Label(new Rect(cueRect.x + 1f, cueRect.y + 1f, cueRect.width, cueRect.height), glyph, _worldBarShadowStyle);
+                    GUI.Label(cueRect, glyph, _worldBarLabelStyle);
+                    GUI.color = oldCue;
+                    if (_balance != null && _balance.StealthEncounter.AlertThreshold > 0)
+                    {
+                        float alertFrac = Mathf.Clamp01(u.AlertGauge / (float)_balance.StealthEncounter.AlertThreshold);
+                        var alertTrack = new Rect(sp.x - 24, Screen.height - sp.y - 22, 48, 4);
+                        GUI.DrawTexture(alertTrack, UiProceduralArt.WorldBarTrackTexture());
+                        if (alertFrac > 0.02f)
+                        {
+                            Color prevBar = GUI.color;
+                            GUI.color = u.AlertState == AlertState.Alerted ? new Color(1f, 0.32f, 0.28f) : new Color(1f, 0.84f, 0.24f);
+                            GUI.DrawTexture(new Rect(alertTrack.x + 1, alertTrack.y + 1, (alertTrack.width - 2) * alertFrac, 2), Texture2D.whiteTexture);
+                            GUI.color = prevBar;
+                        }
+                    }
+
+                    if (!plated)
+                    {
+                        continue;
+                    }
                 }
 
                 if (plated)
@@ -185,6 +220,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
                 };
+                float captureRateY = rect.y + rect.height + 3f;
                 if (wild && u.Engaged && !u.Combatant.IsFainted)
                 {
                     float staggerFrac = _encounter.UnitStaggerFraction(u.Id, _nowMs);
@@ -200,22 +236,38 @@ namespace Cosmimera.Bootstrap.Demo
                             GUI.DrawTexture(new Rect(staggerRect.x + 1f, staggerRect.y + 1f, fillW, staggerRect.height - 2f), Texture2D.whiteTexture);
                             GUI.color = old;
                         }
+                        captureRateY = staggerRect.y + 6f;
                         if (isStaggered)
                         {
                             var stagRect = new Rect(sp.x - 80, staggerRect.y + 5f, 160, 18);
                             GUI.Label(new Rect(stagRect.x + 1f, stagRect.y + 1f, stagRect.width, stagRect.height), "失衡 +25%", _worldBarShadowStyle);
                             GUI.Label(stagRect, "失衡 +25%", _worldBarLabelStyle);
+                            captureRateY = stagRect.y + 18f;
                         }
                     }
                 }
-                else if (wild && u.Combatant.IsFainted && math.distance(u.Position, PlayerPosition()) <= CaptureReachM)
+
+                if (wild && !u.IsTrainerOwned && math.distance(u.Position, PlayerPosition()) <= CaptureReachM &&
+                    (u.Combatant.IsFainted || u.Id == _lockedTarget || u.Engaged || (_rig.Character != null && _rig.Character.IsCrouching)))
                 {
-                    int chance = EstimateCaptureChancePercent(u.Id);
-                    string rateText = $"{chance}% · {_copy.Ui("ui.vessel." + VesselKey(_vessel))}";
-                    var rateRect = new Rect(sp.x - 90, rect.y + rect.height + 3f, 180, 20);
+                    bool bossOrMythic = (_wild.TryGetValue(u.Id, out WildInfo wildEntry) && RoleOf(wildEntry) == SpawnRole.Boss) || u.Def.IsMythic;
+                    string rateText;
+                    Color rateColor;
+                    if (bossOrMythic && !u.Combatant.IsFainted)
+                    {
+                        rateText = "需擊倒後收服";
+                        rateColor = new Color(0.94f, 0.36f, 0.32f);
+                    }
+                    else
+                    {
+                        int chance = EstimateCaptureChancePercent(u.Id);
+                        rateText = $"{chance}% · {_copy.Ui("ui.vessel." + VesselKey(_vessel))}";
+                        rateColor = chance >= 70 ? new Color(0.36f, 0.86f, 0.56f)
+                            : (chance >= 40 ? new Color(0.96f, 0.78f, 0.28f) : new Color(0.94f, 0.36f, 0.32f));
+                    }
+
+                    var rateRect = new Rect(sp.x - 90, captureRateY, 180, 20);
                     GUI.Label(new Rect(rateRect.x + 1f, rateRect.y + 1f, rateRect.width, rateRect.height), rateText, _worldBarShadowStyle);
-                    Color rateColor = chance >= 70 ? new Color(0.36f, 0.86f, 0.56f)
-                        : (chance >= 40 ? new Color(0.96f, 0.78f, 0.28f) : new Color(0.94f, 0.36f, 0.32f));
                     _affixPlateStyle ??= new GUIStyle(_worldBarLabelStyle)
                     {
                         fontSize = 13,
@@ -227,9 +279,13 @@ namespace Cosmimera.Bootstrap.Demo
                     _affixPlateStyle.normal.textColor = prevPlateCol;
                 }
                 string name = _copy.Name(u.Def.Id);
-                if (wild && RoleOf(_wild[u.Id]) == SpawnRole.Boss)
+                if (wild && !u.IsTrainerOwned && _wild.TryGetValue(u.Id, out WildInfo nameWild) && RoleOf(nameWild) == SpawnRole.Boss)
                 {
                     name = _copy.Epithet(_plan.PlanetTypeId, (int)(_plan.Seed % 3)) + name;
+                }
+                else if (wild && u.IsElite && !u.IsBoss)
+                {
+                    name = "◈ 菁英 " + name;
                 }
 
                 if (u.Combatant.IsFainted)

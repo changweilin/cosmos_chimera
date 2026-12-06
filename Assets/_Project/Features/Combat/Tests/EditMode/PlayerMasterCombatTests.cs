@@ -380,13 +380,15 @@ namespace Cosmimera.Combat.Tests
             EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.002f, 1f, 0f)), 10);
 
             Assert.That(enc.TryPlayerCast(0, foe.Id, pos, new float3(1f, 0f, 0f), 1000), Is.True);
-            Assert.That(enc.PlayerMoveCooldownRemainingMs(u.Id, 0, 1000), Is.GreaterThan(0));
+            // Z-A post-cast cooldown starts on windup resolution; a second cast during windup is still rejected.
+            Assert.That(enc.PlayerMoveCooldownRemainingMs(u.Id, 0, 1000), Is.EqualTo(0));
+            Assert.That(enc.TryPlayerCast(0, foe.Id, pos, new float3(1f, 0f, 0f), 1000), Is.False);
 
             Assert.That(vitals.TryRoll(1100), Is.EqualTo(RollResult.Ok));
             enc.Tick(1150, 50, pos, Free, u.Id);
 
             Assert.That(enc.PlayerMoveCooldownRemainingMs(u.Id, 0, 1150), Is.EqualTo(0),
-                "rolling during windup must cancel windup and refund cooldown");
+                "rolling during windup must cancel windup without starting cooldown");
             bool sawInterrupted = false;
             for (int i = 0; i < enc.Events.Count; i++)
             {

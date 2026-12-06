@@ -237,6 +237,72 @@ namespace Cosmimera.Capture
         public int LowerTierPenaltyPerStage { get; }
     }
 
+    /// <summary>When a capture throw is made (PLA stealth/mid-battle live capture or post-KO).</summary>
+    /// <remarks>Pre: none. Post: stable values. Side effects: none.</remarks>
+    public enum CaptureSituation
+    {
+        /// <summary>Target reached 0 HP and lies knocked out on the ground.</summary>
+        KnockedOut = 0,
+        /// <summary>Target is alive, out of battle, and Unaware of the player.</summary>
+        StealthUnaware = 1,
+        /// <summary>Target is alive, out of battle, and Suspicious (?).</summary>
+        StealthSuspicious = 2,
+        /// <summary>Target is alive and actively engaged in combat.</summary>
+        InBattle = 3,
+    }
+
+    /// <summary>Live capture modifiers for stealth and mid-battle throws on Wild and Elite creatures.</summary>
+    /// <remarks>
+    /// Pre: hpPermille in 0..1000; situation defined.
+    /// Post: immutable.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct LiveCaptureContext
+    {
+        /// <summary>Creates a live capture context.</summary>
+        /// <remarks>
+        /// Pre: situation defined; 0 &lt;= hpPermille &lt;= 1000.
+        /// Post: properties echo the arguments.
+        /// Side effects: none.
+        /// </remarks>
+        public LiveCaptureContext(CaptureSituation situation, int hpPermille, bool isBackstrike = false,
+            bool hasAilment = false, bool isStaggered = false, bool isElite = false)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(CaptureSituation), situation), "situation must be defined");
+            Contract.Requires(hpPermille >= 0 && hpPermille <= 1000, "hpPermille must be 0..1000");
+            Situation = situation;
+            HpPermille = hpPermille;
+            IsBackstrike = isBackstrike;
+            HasAilment = hasAilment;
+            IsStaggered = isStaggered;
+            IsElite = isElite;
+        }
+
+        /// <summary>Capture situation (KnockedOut, stealth, or InBattle).</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public CaptureSituation Situation { get; }
+
+        /// <summary>Target current HP permille (0..1000).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int HpPermille { get; }
+
+        /// <summary>Whether the capture throw struck an unaware/suspicious target from behind.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool IsBackstrike { get; }
+
+        /// <summary>Whether the target currently suffers from an elemental status ailment.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool HasAilment { get; }
+
+        /// <summary>Whether the target is currently staggered.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool IsStaggered { get; }
+
+        /// <summary>Whether the target is a field Elite (applies live-capture resistance).</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public bool IsElite { get; }
+    }
+
     /// <summary>Capture roll for a knocked-out wild creature. REQ: lobby-meta.md#收服與蛋 (Q-M2: wild capture after knock-out).</summary>
     /// <remarks>
     /// Percentages come from Data/balance.json#capture (placeholder until P5-07, tech-debt D0-B1) and the region affix
@@ -334,6 +400,97 @@ namespace Cosmimera.Capture
             }
 
             chance += (environment.BountyAffix ? BountyBonusPercent : 0) + environment.BonusPercent;
+            return chance < 0 ? 0 : chance > 100 ? 100 : (int)chance;
+        }
+
+        /// <summary>
+        /// Whether a capture vessel may be thrown at <paramref name="target"/> in <paramref name="situation"/>.
+        /// REQ: docs/design/combat.md#收服時機, docs/design/lobby-meta.md#收服與蛋.
+        /// </summary>
+        /// <remarks>
+        /// Pre: target.Kind defined; situation defined.
+        /// Post: true for Wild (including Elite) in any situation; true for PlanetBoss/DungeonBoss ONLY when KnockedOut.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static bool CanAttemptCapture(CaptureTarget target, CaptureSituation situation)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(CaptureTargetKind), target.Kind), "target.Kind must be defined");
+            Contract.Requires(Enum.IsDefined(typeof(CaptureSituation), situation), "situation must be defined");
+            return target.Kind == CaptureTargetKind.Wild || situation == CaptureSituation.KnockedOut;
+        }
+
+        /// <summary>
+        /// Capture chance in percent supporting stealth overworld and mid-battle throws using <see cref="DefaultStageCurve"/>.
+        /// REQ: docs/design/combat.md#收服時機.
+        /// </summary>
+        /// <remarks>
+        /// Pre: vessel, target, environment, and context satisfy their invariants.
+        /// Post: 0 when !CanAttemptCapture; equals ChancePercent when KnockedOut; otherwise 0..100 incorporating HP,
+        ///       stealth, backstrike, ailment, stagger, and Elite resistance.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static int LiveChancePercent(CaptureVesselSpec vessel, CaptureTarget target,
+            CaptureEnvironment environment, LiveCaptureContext context) =>
+            LiveChancePercent(vessel, target, environment, context, DefaultStageCurve);
+
+        /// <summary>
+        /// Capture chance in percent supporting stealth overworld and mid-battle throws.
+        /// REQ: docs/design/combat.md#收服時機.
+        /// </summary>
+        /// <remarks>
+        /// Pre: vessel, target, environment, context, and stageCurve satisfy their invariants.
+        /// Post: 0 when !CanAttemptCapture; equals ChancePercent when KnockedOut; otherwise 0..100 incorporating HP,
+        ///       stealth, backstrike, ailment, stagger, and Elite resistance.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static int LiveChancePercent(CaptureVesselSpec vessel, CaptureTarget target,
+            CaptureEnvironment environment, LiveCaptureContext context, CaptureStageCurve stageCurve)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(CaptureSituation), context.Situation), "context.Situation must be defined");
+            Contract.Requires(context.HpPermille >= 0 && context.HpPermille <= 1000, "context.HpPermille must be 0..1000");
+            if (!CanAttemptCapture(target, context.Situation))
+            {
+                return 0;
+            }
+
+            if (context.Situation == CaptureSituation.KnockedOut)
+            {
+                return ChancePercent(vessel, target, environment, stageCurve);
+            }
+
+            long chance = ChancePercent(vessel, target, environment, stageCurve);
+            // Full HP reduces live capture rate; depleting HP brings it back up to the KO baseline plus status/stealth bonuses.
+            chance -= (long)context.HpPermille * 25 / 1000;
+            if (context.Situation == CaptureSituation.StealthUnaware)
+            {
+                chance += 15;
+            }
+            else if (context.Situation == CaptureSituation.StealthSuspicious)
+            {
+                chance += 5;
+            }
+
+            if (context.IsBackstrike &&
+                (context.Situation == CaptureSituation.StealthUnaware || context.Situation == CaptureSituation.StealthSuspicious))
+            {
+                chance += 25;
+            }
+
+            if (context.HasAilment)
+            {
+                chance += 15;
+            }
+
+            if (context.IsStaggered)
+            {
+                chance += 20;
+            }
+
+            if (context.IsElite)
+            {
+                chance -= 15;
+            }
+
             return chance < 0 ? 0 : chance > 100 ? 100 : (int)chance;
         }
 

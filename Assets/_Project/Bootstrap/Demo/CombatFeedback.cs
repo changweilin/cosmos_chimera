@@ -301,6 +301,68 @@ namespace Cosmimera.Bootstrap.Demo
                 new Vector3(radiusM * 2.8f, 0.08f, radiusM * 2.8f), new Color(1f, 0.68f, 0.2f, 0.55f), 0.3f, expand: true);
         }
 
+        /// <summary>Records a PLA stealth backstrike label, impact ring, and heavy impact SFX.</summary>
+        /// <remarks>Pre: not disposed. Post: backstrike feedback queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowBackstrike(float3 worldPos, float3 forward, float3 localUp, float radiusM)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            AddText(worldPos + localUp * (radiusM + 1.0f), localUp, "偷襲會心!", new Color(1f, 0.78f, 0.2f, 1f), 1.15f, true);
+            SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.15f, forward, localUp,
+                new Vector3(radiusM * 3.4f, 0.1f, radiusM * 3.4f), new Color(1f, 0.62f, 0.18f, 0.65f), 0.36f, expand: true);
+            Play(_hitClip, 0.9f);
+        }
+
+        /// <summary>Records a Z-A Plus Move empowerment flare and power chime SFX.</summary>
+        /// <remarks>Pre: not disposed. Post: Plus Move VFX queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowPlusMove(float3 casterPos, float3 forward, float3 localUp, float radiusM)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            AddText(casterPos + localUp * (radiusM + 0.9f), localUp, "PLUS+", new Color(0.84f, 0.62f, 1f, 1f), 0.9f, true);
+            SpawnPulse(PrimitiveType.Sphere, casterPos + localUp * (radiusM * 0.6f), forward, localUp,
+                Vector3.one * math.max(1.2f, radiusM * 2.4f), new Color(0.76f, 0.48f, 1f, 0.55f), 0.35f, expand: true);
+            Play(_overloadClip, 0.55f);
+        }
+
+        /// <summary>Records a PLA 3-stage alert state cue (? or !) above a wild creature or trainer.</summary>
+        /// <remarks>Pre: not disposed. Post: alert cue queued. Side effects: plays subtle alert cue SFX.</remarks>
+        public void ShowAlertCue(float3 worldPos, float3 localUp, float radiusM, AlertState state)
+        {
+            if (_disposed || state == AlertState.Unaware)
+            {
+                return;
+            }
+
+            bool alerted = state == AlertState.Alerted;
+            Color col = alerted ? new Color(1f, 0.32f, 0.28f, 1f) : new Color(1f, 0.82f, 0.28f, 1f);
+            AddText(worldPos + localUp * (radiusM + 0.9f), localUp, alerted ? "!" : "?", col, alerted ? 0.95f : 0.7f, alerted);
+            Play(_castClip, alerted ? 0.45f : 0.25f);
+        }
+
+        /// <summary>Records an elemental conduction spark and chain damage popup.</summary>
+        /// <remarks>Pre: not disposed. Post: conduction feedback queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowConduction(float3 worldPos, float3 forward, float3 localUp, float radiusM, int damage)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            string text = damage > 0 ? $"-{damage} ⚡" : "⚡";
+            Color col = new Color(0.95f, 0.92f, 0.32f, 1f);
+            AddText(worldPos + localUp * (radiusM + 0.65f), localUp, text, col, 0.85f, damage > 0);
+            SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
+                Vector3.one * math.max(0.9f, radiusM * 1.9f), new Color(col.r, col.g, col.b, 0.55f), 0.24f, expand: true);
+            Play(_hitClip, 0.55f);
+        }
+
         /// <summary>Advances floating text and pulse VFX timers, and updates active ground field rings.</summary>
         /// <remarks>
         /// Pre: not disposed; dt >= 0; activeFields non-null.

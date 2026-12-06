@@ -662,6 +662,322 @@ namespace Cosmimera.Combat
         public int PerfectDodgeMs { get; }
     }
 
+    /// <summary>
+    /// Overload gauge tuning (<c>Data/balance.json#overload_gauge</c>). REQ: docs/design/combat.md#強化招式.
+    /// </summary>
+    /// <remarks>Pre: build through the constructor or <see cref="Default"/>. Post: immutable. Side effects: none.</remarks>
+    public sealed class OverloadGaugeTuning
+    {
+        /// <summary>Default tuning matching <c>Data/balance.json#overload_gauge</c>.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public static readonly OverloadGaugeTuning Default = new OverloadGaugeTuning(1000, 250, 80, 50, 160, 160);
+
+        /// <summary>Creates validated overload gauge tuning.</summary>
+        /// <remarks>
+        /// Pre: max 1..10000; segmentCost 1..max; gains 0..max.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public OverloadGaugeTuning(int max, int segmentCost, int gainOnHit, int gainOnDamageTaken,
+            int gainOnPerfectBlock, int gainOnPerfectDodge)
+        {
+            Contract.Requires(max >= 1 && max <= 10000, "overload_gauge.max must be 1..10000");
+            Contract.Requires(segmentCost >= 1 && segmentCost <= max, "overload_gauge.segment_cost must be 1..max");
+            Contract.Requires(gainOnHit >= 0 && gainOnHit <= max, "overload_gauge.gain_on_hit must be 0..max");
+            Contract.Requires(gainOnDamageTaken >= 0 && gainOnDamageTaken <= max, "overload_gauge.gain_on_damage_taken must be 0..max");
+            Contract.Requires(gainOnPerfectBlock >= 0 && gainOnPerfectBlock <= max, "overload_gauge.gain_on_perfect_block must be 0..max");
+            Contract.Requires(gainOnPerfectDodge >= 0 && gainOnPerfectDodge <= max, "overload_gauge.gain_on_perfect_dodge must be 0..max");
+            Max = max;
+            SegmentCost = segmentCost;
+            GainOnHit = gainOnHit;
+            GainOnDamageTaken = gainOnDamageTaken;
+            GainOnPerfectBlock = gainOnPerfectBlock;
+            GainOnPerfectDodge = gainOnPerfectDodge;
+        }
+
+        /// <summary>Maximum gauge capacity.</summary>
+        /// <remarks>Pre: none. Post: 1..10000. Side effects: none.</remarks>
+        public int Max { get; }
+
+        /// <summary>Cost of one Plus Move segment.</summary>
+        /// <remarks>Pre: none. Post: 1..Max. Side effects: none.</remarks>
+        public int SegmentCost { get; }
+
+        /// <summary>Gauge gained when a hostile cast hits.</summary>
+        /// <remarks>Pre: none. Post: 0..Max. Side effects: none.</remarks>
+        public int GainOnHit { get; }
+
+        /// <summary>Gauge gained when taking hostile damage.</summary>
+        /// <remarks>Pre: none. Post: 0..Max. Side effects: none.</remarks>
+        public int GainOnDamageTaken { get; }
+
+        /// <summary>Gauge gained on a perfect block.</summary>
+        /// <remarks>Pre: none. Post: 0..Max. Side effects: none.</remarks>
+        public int GainOnPerfectBlock { get; }
+
+        /// <summary>Gauge gained on a perfect dodge.</summary>
+        /// <remarks>Pre: none. Post: 0..Max. Side effects: none.</remarks>
+        public int GainOnPerfectDodge { get; }
+    }
+
+    /// <summary>
+    /// Plus Move upgrade multipliers (<c>Data/balance.json#plus_move</c>). REQ: docs/design/combat.md#強化招式.
+    /// </summary>
+    /// <remarks>Pre: build through the constructor or <see cref="Default"/>. Post: immutable. Side effects: none.</remarks>
+    public sealed class PlusMoveTuning
+    {
+        /// <summary>Default tuning matching <c>Data/balance.json#plus_move</c>.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public static readonly PlusMoveTuning Default = new PlusMoveTuning(20, 30, 25, 35, 30, 30, 20);
+
+        /// <summary>Creates validated Plus Move tuning.</summary>
+        /// <remarks>
+        /// Pre: damageBonusPercent 0..200; weaknessDamageBonusPercent 0..300; blockPierceMinPercent 0..100;
+        ///      durationBonusPercent 0..200; healBonusPercent 0..200; ailmentBuildupBonusPercent 0..200; rangeBonusPercent 0..200.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public PlusMoveTuning(int damageBonusPercent, int weaknessDamageBonusPercent, int blockPierceMinPercent,
+            int durationBonusPercent, int healBonusPercent, int ailmentBuildupBonusPercent, int rangeBonusPercent)
+        {
+            Contract.Requires(damageBonusPercent >= 0 && damageBonusPercent <= 200, "plus_move.damage_bonus_percent must be 0..200");
+            Contract.Requires(weaknessDamageBonusPercent >= 0 && weaknessDamageBonusPercent <= 300,
+                "plus_move.weakness_damage_bonus_percent must be 0..300");
+            Contract.Requires(blockPierceMinPercent >= 0 && blockPierceMinPercent <= 100,
+                "plus_move.block_pierce_min_percent must be 0..100");
+            Contract.Requires(durationBonusPercent >= 0 && durationBonusPercent <= 200,
+                "plus_move.duration_bonus_percent must be 0..200");
+            Contract.Requires(healBonusPercent >= 0 && healBonusPercent <= 200, "plus_move.heal_bonus_percent must be 0..200");
+            Contract.Requires(ailmentBuildupBonusPercent >= 0 && ailmentBuildupBonusPercent <= 200,
+                "plus_move.ailment_buildup_bonus_percent must be 0..200");
+            Contract.Requires(rangeBonusPercent >= 0 && rangeBonusPercent <= 200, "plus_move.range_bonus_percent must be 0..200");
+            DamageBonusPercent = damageBonusPercent;
+            WeaknessDamageBonusPercent = weaknessDamageBonusPercent;
+            BlockPierceMinPercent = blockPierceMinPercent;
+            DurationBonusPercent = durationBonusPercent;
+            HealBonusPercent = healBonusPercent;
+            AilmentBuildupBonusPercent = ailmentBuildupBonusPercent;
+            RangeBonusPercent = rangeBonusPercent;
+        }
+
+        /// <summary>Bonus percent to normal Plus Move damage.</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int DamageBonusPercent { get; }
+
+        /// <summary>Bonus percent when hitting an elemental weakness (resist &lt; 100).</summary>
+        /// <remarks>Pre: none. Post: 0..300. Side effects: none.</remarks>
+        public int WeaknessDamageBonusPercent { get; }
+
+        /// <summary>Minimum percent of pre-block damage preserved through a normal block.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int BlockPierceMinPercent { get; }
+
+        /// <summary>Bonus percent to timed effects and field lifetime.</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int DurationBonusPercent { get; }
+
+        /// <summary>Bonus percent to instant healing.</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int HealBonusPercent { get; }
+
+        /// <summary>Bonus percent to ailment buildup.</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int AilmentBuildupBonusPercent { get; }
+
+        /// <summary>Bonus percent to AoE radius/width and cast range.</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int RangeBonusPercent { get; }
+    }
+
+    /// <summary>
+    /// Three-stage alert, backstrike, elite scaling, and trainer battle ring tuning (<c>Data/balance.json#encounter_stealth</c>).
+    /// REQ: docs/design/combat.md#野生領域, docs/design/trainer-battles.md#生成與遭遇.
+    /// </summary>
+    /// <remarks>Pre: build through the constructor or <see cref="Default"/>. Post: immutable. Side effects: none.</remarks>
+    public sealed class StealthEncounterTuning
+    {
+        /// <summary>Default tuning matching <c>Data/balance.json#encounter_stealth</c>.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public static readonly StealthEncounterTuning Default =
+            new StealthEncounterTuning(400, 1000, 65, 60, 900, 450, 300, 1250, 500, 500, 28000);
+
+        /// <summary>Creates validated stealth encounter tuning.</summary>
+        /// <remarks>
+        /// Pre: 1 &lt;= suspiciousThreshold &lt; alertThreshold &lt;= 10000; angles in 1..180; rates &gt;= 0;
+        ///      eliteSizePermille 1000..3000; stagger permilles 0..1000; battleRingRadiusMm 1000..100000.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public StealthEncounterTuning(int suspiciousThreshold, int alertThreshold, int visionHalfAngleDeg,
+            int backstrikeHalfAngleDeg, int fillPerSecFront, int fillPerSecSide, int decayPerSec,
+            int eliteSizePermille, int eliteBackstrikeStaggerPermille, int bossBackstrikeStaggerPermille,
+            int battleRingRadiusMm)
+        {
+            Contract.Requires(suspiciousThreshold >= 1 && suspiciousThreshold < alertThreshold && alertThreshold <= 10000,
+                "encounter_stealth thresholds must satisfy 1 <= suspicious < alert <= 10000");
+            Contract.Requires(visionHalfAngleDeg >= 1 && visionHalfAngleDeg <= 180, "vision_half_angle_deg must be 1..180");
+            Contract.Requires(backstrikeHalfAngleDeg >= 1 && backstrikeHalfAngleDeg <= 180,
+                "backstrike_half_angle_deg must be 1..180");
+            Contract.Requires(fillPerSecFront >= 0 && fillPerSecSide >= 0 && decayPerSec >= 0,
+                "alert gauge rates must be >= 0");
+            Contract.Requires(eliteSizePermille >= 1000 && eliteSizePermille <= 3000,
+                "elite_size_permille must be 1000..3000");
+            Contract.Requires(eliteBackstrikeStaggerPermille >= 0 && eliteBackstrikeStaggerPermille <= 1000 &&
+                bossBackstrikeStaggerPermille >= 0 && bossBackstrikeStaggerPermille <= 1000,
+                "backstrike stagger permilles must be 0..1000");
+            Contract.Requires(battleRingRadiusMm >= 1000 && battleRingRadiusMm <= 100000,
+                "battle_ring_radius_mm must be 1000..100000");
+            SuspiciousThreshold = suspiciousThreshold;
+            AlertThreshold = alertThreshold;
+            VisionHalfAngleDeg = visionHalfAngleDeg;
+            BackstrikeHalfAngleDeg = backstrikeHalfAngleDeg;
+            FillPerSecFront = fillPerSecFront;
+            FillPerSecSide = fillPerSecSide;
+            DecayPerSec = decayPerSec;
+            EliteSizePermille = eliteSizePermille;
+            EliteBackstrikeStaggerPermille = eliteBackstrikeStaggerPermille;
+            BossBackstrikeStaggerPermille = bossBackstrikeStaggerPermille;
+            BattleRingRadiusMm = battleRingRadiusMm;
+        }
+
+        /// <summary>Alert gauge value where Unaware transitions to Suspicious (?).</summary>
+        /// <remarks>Pre: none. Post: 1..AlertThreshold-1. Side effects: none.</remarks>
+        public int SuspiciousThreshold { get; }
+
+        /// <summary>Alert gauge value where Suspicious transitions to Alerted (!).</summary>
+        /// <remarks>Pre: none. Post: &gt; SuspiciousThreshold. Side effects: none.</remarks>
+        public int AlertThreshold { get; }
+
+        /// <summary>Vision cone half-angle in degrees.</summary>
+        /// <remarks>Pre: none. Post: 1..180. Side effects: none.</remarks>
+        public int VisionHalfAngleDeg { get; }
+
+        /// <summary>Backstrike rear cone half-angle in degrees.</summary>
+        /// <remarks>Pre: none. Post: 1..180. Side effects: none.</remarks>
+        public int BackstrikeHalfAngleDeg { get; }
+
+        /// <summary>Alert gauge fill rate per second when inside front vision cone.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int FillPerSecFront { get; }
+
+        /// <summary>Alert gauge fill rate per second when outside front vision cone.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int FillPerSecSide { get; }
+
+        /// <summary>Alert gauge decay rate per second when out of detection range.</summary>
+        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
+        public int DecayPerSec { get; }
+
+        /// <summary>Body and collision scale factor for Elite creatures, in permille (1250 = 1.25x).</summary>
+        /// <remarks>Pre: none. Post: 1000..3000. Side effects: none.</remarks>
+        public int EliteSizePermille { get; }
+
+        /// <summary>Stagger duration permille applied on an Elite backstrike (500 = 50%).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int EliteBackstrikeStaggerPermille { get; }
+
+        /// <summary>Stagger gauge buildup permille applied on a BOSS backstrike (500 = 50%).</summary>
+        /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
+        public int BossBackstrikeStaggerPermille { get; }
+
+        /// <summary>Trainer battle ring radius in mm.</summary>
+        /// <remarks>Pre: none. Post: 1000..100000. Side effects: none.</remarks>
+        public int BattleRingRadiusMm { get; }
+
+        /// <summary>Trainer battle ring radius in metres.</summary>
+        /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
+        public float BattleRingRadiusM => BattleRingRadiusMm * 0.001f;
+    }
+
+    /// <summary>
+    /// BotW advanced chemistry engine constants (<c>Data/balance.json#chemistry</c>).
+    /// REQ: docs/design/destructibles.md#進階元素環境互動.
+    /// </summary>
+    /// <remarks>Pre: build through the constructor or <see cref="Default"/>. Post: immutable. Side effects: none.</remarks>
+    public sealed class ChemistryTuning
+    {
+        /// <summary>Default tuning matching <c>Data/balance.json#chemistry</c>.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public static readonly ChemistryTuning Default =
+            new ChemistryTuning(6000, 4, 20, 45, 2500, 20000, 4000, 2000, 6000, 600);
+
+        /// <summary>Creates validated chemistry tuning.</summary>
+        /// <remarks>
+        /// Pre: radii 500..36000 mm; conductMaxHops 1..16; falloffPercent 0..90; conductShockBuildup 0..200;
+        ///      iceBridgeDurationMs 1000..600000; updraftLingerMs 0..60000; windSpreadHeat 0..2000.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public ChemistryTuning(int conductRadiusMm, int conductMaxHops, int conductFalloffPercent, int conductShockBuildup,
+            int iceBridgeRadiusMm, int iceBridgeDurationMs, int updraftRadiusMm, int updraftLingerMs,
+            int windSpreadRadiusMm, int windSpreadHeat)
+        {
+            Contract.Requires(conductRadiusMm >= 500 && conductRadiusMm <= 36000, "chemistry.conduct_radius_mm must be 500..36000");
+            Contract.Requires(conductMaxHops >= 1 && conductMaxHops <= 16, "chemistry.conduct_max_hops must be 1..16");
+            Contract.Requires(conductFalloffPercent >= 0 && conductFalloffPercent <= 90,
+                "chemistry.conduct_falloff_percent must be 0..90");
+            Contract.Requires(conductShockBuildup >= 0 && conductShockBuildup <= 200,
+                "chemistry.conduct_shock_buildup must be 0..200");
+            Contract.Requires(iceBridgeRadiusMm >= 500 && iceBridgeRadiusMm <= 36000,
+                "chemistry.ice_bridge_radius_mm must be 500..36000");
+            Contract.Requires(iceBridgeDurationMs >= 1000 && iceBridgeDurationMs <= 600000,
+                "chemistry.ice_bridge_duration_ms must be 1000..600000");
+            Contract.Requires(updraftRadiusMm >= 500 && updraftRadiusMm <= 36000,
+                "chemistry.updraft_radius_mm must be 500..36000");
+            Contract.Requires(updraftLingerMs >= 0 && updraftLingerMs <= 60000,
+                "chemistry.updraft_linger_ms must be 0..60000");
+            Contract.Requires(windSpreadRadiusMm >= 500 && windSpreadRadiusMm <= 36000,
+                "chemistry.wind_spread_radius_mm must be 500..36000");
+            Contract.Requires(windSpreadHeat >= 0 && windSpreadHeat <= 2000, "chemistry.wind_spread_heat must be 0..2000");
+            ConductRadiusMm = conductRadiusMm;
+            ConductMaxHops = conductMaxHops;
+            ConductFalloffPercent = conductFalloffPercent;
+            ConductShockBuildup = conductShockBuildup;
+            IceBridgeRadiusMm = iceBridgeRadiusMm;
+            IceBridgeDurationMs = iceBridgeDurationMs;
+            UpdraftRadiusMm = updraftRadiusMm;
+            UpdraftLingerMs = updraftLingerMs;
+            WindSpreadRadiusMm = windSpreadRadiusMm;
+            WindSpreadHeat = windSpreadHeat;
+        }
+
+        /// <summary>Maximum distance (mm) per lightning conduction hop.</summary>
+        /// <remarks>Pre: none. Post: 500..36000. Side effects: none.</remarks>
+        public int ConductRadiusMm { get; }
+
+        /// <summary>Maximum BFS conduction hops.</summary>
+        /// <remarks>Pre: none. Post: 1..16. Side effects: none.</remarks>
+        public int ConductMaxHops { get; }
+
+        /// <summary>Damage reduction percent per hop.</summary>
+        /// <remarks>Pre: none. Post: 0..90. Side effects: none.</remarks>
+        public int ConductFalloffPercent { get; }
+
+        /// <summary>Shock ailment buildup applied to conducted soaked/wet targets.</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int ConductShockBuildup { get; }
+
+        /// <summary>Radius (mm) of a temporary ice bridge formed on sea water.</summary>
+        /// <remarks>Pre: none. Post: 500..36000. Side effects: none.</remarks>
+        public int IceBridgeRadiusMm { get; }
+
+        /// <summary>Duration (ms) of a temporary ice bridge.</summary>
+        /// <remarks>Pre: none. Post: 1000..600000. Side effects: none.</remarks>
+        public int IceBridgeDurationMs { get; }
+
+        /// <summary>Radius (mm) of grass-fire thermal updrafts.</summary>
+        /// <remarks>Pre: none. Post: 500..36000. Side effects: none.</remarks>
+        public int UpdraftRadiusMm { get; }
+
+        /// <summary>Linger duration (ms) of an updraft after its fire goes out.</summary>
+        /// <remarks>Pre: none. Post: 0..60000. Side effects: none.</remarks>
+        public int UpdraftLingerMs { get; }
+
+        /// <summary>Radius (mm) of downwind wind-dispersion effects.</summary>
+        /// <remarks>Pre: none. Post: 500..36000. Side effects: none.</remarks>
+        public int WindSpreadRadiusMm { get; }
+
+        /// <summary>Heat permille pushed downwind to flammables on wind contact.</summary>
+        /// <remarks>Pre: none. Post: 0..2000. Side effects: none.</remarks>
+        public int WindSpreadHeat { get; }
+    }
+
     /// <summary>All combat tunables parsed from <c>Data/balance.json</c> (the single source; the importer copies the text).</summary>
     /// <remarks>
     /// Pre: build through <see cref="FromJson"/>. Post: every member non-null and validated by its own constructor.
@@ -676,8 +992,13 @@ namespace Cosmimera.Combat
             TerritoryTuning territory, CollisionTuning collision, HorizonRangeTuning horizon,
             BossEnrageTuning enrage, int bossWindupPermille, StaggerTuning stagger, BlockTuning block,
             CreatureRollTuning creatureRoll, GripTuning grips, int playerBaseDefence, int harvestDamagePermille,
-            WeaponTraitTuning weaponTraits)
+            WeaponTraitTuning weaponTraits, OverloadGaugeTuning overloadGauge, PlusMoveTuning plusMove,
+            StealthEncounterTuning stealthEncounter, ChemistryTuning chemistry)
         {
+            OverloadGauge = overloadGauge;
+            PlusMove = plusMove;
+            StealthEncounter = stealthEncounter;
+            Chemistry = chemistry;
             WeaponTraits = weaponTraits;
             PlayerBaseDefence = playerBaseDefence;
             HarvestDamagePermille = harvestDamagePermille;
@@ -795,6 +1116,22 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
         public int CaptureFriendlyBonusPercent { get; }
 
+        /// <summary>Overload gauge capacity and gain rules (Z-A mode).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public OverloadGaugeTuning OverloadGauge { get; }
+
+        /// <summary>Plus Move damage, block-pierce, duration, heal, ailment, and range bonuses (Z-A mode).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public PlusMoveTuning PlusMove { get; }
+
+        /// <summary>Three-stage alert, backstrike, Elite scale, and trainer battle ring tuning (PLA mode).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public StealthEncounterTuning StealthEncounter { get; }
+
+        /// <summary>BotW elemental chemistry engine tuning.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public ChemistryTuning Chemistry { get; }
+
         /// <summary>Parses balance.json text.</summary>
         /// <remarks>
         /// Pre: json is the content of Data/balance.json (all sections present; values within each config's Pre).
@@ -885,12 +1222,34 @@ namespace Cosmimera.Combat
             var creatureRoll = new CreatureRollTuning(cr.duration_ms, cr.invulnerable_ms, cr.cooldown_ms, cr.perfect_dodge_ms,
                 cr.distance_height_permille);
             ComputerAiTuning computerAi = RequireComputerAi(d.ai.computer_profiles);
+            OverloadGaugeTuning overloadGauge = d.overload_gauge != null
+                ? new OverloadGaugeTuning(d.overload_gauge.max, d.overload_gauge.segment_cost, d.overload_gauge.gain_on_hit,
+                    d.overload_gauge.gain_on_damage_taken, d.overload_gauge.gain_on_perfect_block, d.overload_gauge.gain_on_perfect_dodge)
+                : OverloadGaugeTuning.Default;
+            PlusMoveTuning plusMove = d.plus_move != null
+                ? new PlusMoveTuning(d.plus_move.damage_bonus_percent, d.plus_move.weakness_damage_bonus_percent,
+                    d.plus_move.block_pierce_min_percent, d.plus_move.duration_bonus_percent, d.plus_move.heal_bonus_percent,
+                    d.plus_move.ailment_buildup_bonus_percent, d.plus_move.range_bonus_percent)
+                : PlusMoveTuning.Default;
+            StealthEncounterTuning stealthEncounter = d.encounter_stealth != null
+                ? new StealthEncounterTuning(d.encounter_stealth.suspicious_threshold, d.encounter_stealth.alert_threshold,
+                    d.encounter_stealth.vision_half_angle_deg, d.encounter_stealth.backstrike_half_angle_deg,
+                    d.encounter_stealth.fill_per_sec_front, d.encounter_stealth.fill_per_sec_side, d.encounter_stealth.decay_per_sec,
+                    d.encounter_stealth.elite_size_permille, d.encounter_stealth.elite_backstrike_stagger_permille,
+                    d.encounter_stealth.boss_backstrike_stagger_permille, d.encounter_stealth.battle_ring_radius_mm)
+                : StealthEncounterTuning.Default;
+            ChemistryTuning chemistry = d.chemistry != null
+                ? new ChemistryTuning(d.chemistry.conduct_radius_mm, d.chemistry.conduct_max_hops,
+                    d.chemistry.conduct_falloff_percent, d.chemistry.conduct_shock_buildup, d.chemistry.ice_bridge_radius_mm,
+                    d.chemistry.ice_bridge_duration_ms, d.chemistry.updraft_radius_mm, d.chemistry.updraft_linger_ms,
+                    d.chemistry.wind_spread_radius_mm, d.chemistry.wind_spread_heat)
+                : ChemistryTuning.Default;
             return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, computerAi, d.team.switch_cooldown_ms,
                 d.team.moveset_switch_cooldown_ms, player,
                 d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
                 RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille,
-                RequireWeaponTraits(d.weapon_traits));
+                RequireWeaponTraits(d.weapon_traits), overloadGauge, plusMove, stealthEncounter, chemistry);
         }
 
         private static ComputerAiTuning RequireComputerAi(ComputerProfilesDto c)
@@ -957,6 +1316,60 @@ namespace Cosmimera.Combat
             public WeaponTraitsDto weapon_traits;
             public CreatureRollDto creature_roll;
             public EquipmentDto equipment;
+            public OverloadGaugeDto overload_gauge;
+            public PlusMoveDto plus_move;
+            public StealthEncounterDto encounter_stealth;
+            public ChemistryDto chemistry;
+        }
+
+        [Serializable] private sealed class OverloadGaugeDto
+        {
+            public int max;
+            public int segment_cost;
+            public int gain_on_hit;
+            public int gain_on_damage_taken;
+            public int gain_on_perfect_block;
+            public int gain_on_perfect_dodge;
+        }
+
+        [Serializable] private sealed class PlusMoveDto
+        {
+            public int damage_bonus_percent;
+            public int weakness_damage_bonus_percent;
+            public int block_pierce_min_percent;
+            public int duration_bonus_percent;
+            public int heal_bonus_percent;
+            public int ailment_buildup_bonus_percent;
+            public int range_bonus_percent;
+        }
+
+        [Serializable] private sealed class StealthEncounterDto
+        {
+            public int suspicious_threshold;
+            public int alert_threshold;
+            public int vision_half_angle_deg;
+            public int backstrike_half_angle_deg;
+            public int fill_per_sec_front;
+            public int fill_per_sec_side;
+            public int decay_per_sec;
+            public int elite_size_permille;
+            public int elite_backstrike_stagger_permille;
+            public int boss_backstrike_stagger_permille;
+            public int battle_ring_radius_mm;
+        }
+
+        [Serializable] private sealed class ChemistryDto
+        {
+            public int conduct_radius_mm;
+            public int conduct_max_hops;
+            public int conduct_falloff_percent;
+            public int conduct_shock_buildup;
+            public int ice_bridge_radius_mm;
+            public int ice_bridge_duration_ms;
+            public int updraft_radius_mm;
+            public int updraft_linger_ms;
+            public int wind_spread_radius_mm;
+            public int wind_spread_heat;
         }
 
         [Serializable] private sealed class HpDto { public int @base; public int gain; public int half_stat; public int per_point; }
