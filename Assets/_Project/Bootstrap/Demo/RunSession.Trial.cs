@@ -426,7 +426,7 @@ namespace Cosmimera.Bootstrap.Demo
             Bounds bounds = mesh.bounds;
             bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
             renderer.localBounds = bounds;
-            Material body = PlanetLook.NpcMaterial(toonShader, new Color(0.78f, 0.7f, 0.62f));
+            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
             Material glow = PlanetLook.CreatureMaterial(toonShader, new Color(1f, 0.9f, 0.6f), 0f);
             renderer.sharedMaterials = new[] { body, glow };
 

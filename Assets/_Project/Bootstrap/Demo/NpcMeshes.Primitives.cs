@@ -206,11 +206,12 @@ namespace Cosmimera.Bootstrap.Demo
             public void Shell(float3[] points, Color[] rowTones, int rows, int sides, float3 bottom, float3 top, Color bottomTone, Color topTone)
             {
                 int first = Part.P.Count;
+                bool perVertex = rowTones.Length == rows * sides;
                 for (int i = 0; i < rows; i++)
                 {
                     for (int k = 0; k < sides; k++)
                     {
-                        V(points[i * sides + k], rowTones[i]);
+                        V(points[i * sides + k], perVertex ? rowTones[i * sides + k] : rowTones[i]);
                     }
                 }
 

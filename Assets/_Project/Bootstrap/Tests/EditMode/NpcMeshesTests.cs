@@ -298,6 +298,7 @@ namespace Cosmimera.Bootstrap.Tests
             Material vc = PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor, NpcMeshes.OutlineWidthM,
                 NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre, fromVertexColor: true);
             Material npc = PlanetLook.NpcMaterial(toon, Color.white);
+            Material body = PlanetLook.NpcBodyMaterial(toon);
             try
             {
                 Assert.That(m.GetShaderPassEnabled("UniversalForward"), Is.False);
@@ -314,22 +315,31 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(vc.GetFloat("_VertexColor"), Is.EqualTo(1f));
                 Assert.That(vc.GetFloat("_OutlineFromBase"), Is.EqualTo(1f));
 
+                Assert.That(npc.GetFloat("_VertexColor"), Is.EqualTo(1f));
                 Assert.That(npc.GetFloat("_OutlineWidth"), Is.EqualTo(NpcMeshes.OutlineWidthM));
                 Assert.That(npc.GetFloat("_OutlineDepthBias"), Is.EqualTo(NpcMeshes.OutlineDepthBiasM));
                 Assert.That(npc.GetFloat("_OutlinePerMetre"), Is.EqualTo(NpcMeshes.OutlinePerMetre));
                 Assert.That(npc.GetFloat("_OutlineFromBase"), Is.EqualTo(1f));
+
+                Assert.That(body.GetShaderPassEnabled("UniversalForward"), Is.True);
+                Assert.That(body.GetShaderPassEnabled("ShadowCaster"), Is.True);
+                Assert.That(body.GetShaderPassEnabled("SRPDefaultUnlit"), Is.False);
+                Assert.That(body.GetFloat("_VertexColor"), Is.EqualTo(1f));
+                Assert.That(body.GetFloat("_OutlineWidth"), Is.Zero);
 
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0.02f, 0f, -1f));
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(toon, Color.black, 0f, 0f));
                 Shader scenery = Shader.Find("Cosmimera/ToonScenery");
                 Assert.Throws<ContractException>(() => PlanetLook.OutlineHullMaterial(scenery, Color.black, 0.02f, 0f));
                 Assert.Throws<ContractException>(() => PlanetLook.NpcMaterial(null, Color.white));
+                Assert.Throws<ContractException>(() => PlanetLook.NpcBodyMaterial(scenery));
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(m);
                 UnityEngine.Object.DestroyImmediate(vc);
                 UnityEngine.Object.DestroyImmediate(npc);
+                UnityEngine.Object.DestroyImmediate(body);
             }
         }
 
@@ -808,6 +818,58 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(irisHi, Is.GreaterThan(float.MinValue), "iris found");
                 Assert.That(irisHi - whiteHi, Is.InRange(-0.001f, 0.0025f), "the iris is painted on the eye, not a bead in front of it");
                 Assert.That(whiteHi - whiteLo, Is.LessThan(0.014f * h), "whites are shallow lenses, not marbles");
+            }
+        }
+
+        [Test]
+        public void Plain_faces_include_layered_eye_pupils_and_catchlights_without_glow()
+        {
+            static bool MatchRgb(Color c, int rgb)
+            {
+                float r = ((rgb >> 16) & 0xFF) / 255f;
+                float g = ((rgb >> 8) & 0xFF) / 255f;
+                float b = (rgb & 0xFF) / 255f;
+                return math.abs(c.r - r) < 0.02f && math.abs(c.g - g) < 0.02f && math.abs(c.b - b) < 0.02f;
+            }
+
+            NpcSpec futureHuman = Spec(NpcRace.Human, NpcRole.None, ArchEra.Future);
+            Assert.That(Build(futureHuman).GetTriangles(NpcMeshes.GlowSubMesh).Length, Is.Zero);
+            foreach (NpcSpec spec in new[]
+            {
+                futureHuman,
+                Spec(NpcRace.Human, NpcRole.None, ArchEra.Agrarian, sex: NpcSex.Female, seed: 21),
+                Spec(NpcRace.Elf, NpcRole.None, ArchEra.Agrarian, sex: NpcSex.Female, seed: 21),
+                Spec(NpcRace.Dwarf, NpcRole.None, ArchEra.Agrarian, sex: NpcSex.Female, seed: 21),
+                Spec(NpcRace.Angel, NpcRole.None, ArchEra.Agrarian, sex: NpcSex.Female, seed: 21),
+            })
+            {
+                Mesh mesh = Build(spec);
+                AssertContracts(mesh, spec);
+                if (spec.Race == NpcRace.Human && spec.Seed == 11)
+                {
+                    Assert.That(mesh.GetTriangles(NpcMeshes.GlowSubMesh).Length, Is.Zero);
+                }
+
+                float h = NpcMeshes.HeightM(spec);
+                Vector3[] verts = mesh.vertices;
+                Color[] cols = mesh.colors;
+                float whiteHi = float.MinValue, pupilHi = float.MinValue, catchHi = float.MinValue;
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    if (verts[i].y < h * 0.80f || verts[i].y > h || verts[i].z <= 0f || math.abs(verts[i].x) > 0.1f * h)
+                    {
+                        continue;
+                    }
+
+                    if (MatchRgb(cols[i], 0xEEE2CF)) whiteHi = math.max(whiteHi, verts[i].z);
+                    if (MatchRgb(cols[i], 0x161218)) pupilHi = math.max(pupilHi, verts[i].z);
+                    if (MatchRgb(cols[i], 0xFFFFFF)) catchHi = math.max(catchHi, verts[i].z);
+                }
+
+                Assert.That(pupilHi, Is.GreaterThan(float.MinValue), $"{spec.Race} eye pupil missing");
+                Assert.That(catchHi, Is.GreaterThan(float.MinValue), $"{spec.Race} eye catchlight missing");
+                Assert.That(math.abs(pupilHi - whiteHi), Is.LessThan(0.004f), $"{spec.Race} pupil floats");
+                Assert.That(math.abs(catchHi - whiteHi), Is.LessThan(0.004f), $"{spec.Race} catchlight floats");
             }
         }
 

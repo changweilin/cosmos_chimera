@@ -587,7 +587,7 @@ namespace Cosmimera.Bootstrap.Demo
             Color primary = gate.Role == LobbyGatekeeper.Friend
                 ? new Color(0.28f, 0.72f, 0.92f)
                 : new Color(0.86f, 0.25f, 0.32f);
-            Material body = PlanetLook.NpcMaterial(toonShader, primary);
+            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
             Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
             renderer.sharedMaterials = new[] { body, accent };
 
@@ -1059,8 +1059,7 @@ namespace Cosmimera.Bootstrap.Demo
             Bounds bounds = mesh.bounds;
             bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
             renderer.localBounds = bounds;
-            Color primary = new Color(0.28f, 0.72f, 0.92f);
-            Material body = PlanetLook.NpcMaterial(toonShader, primary);
+            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
             Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
             renderer.sharedMaterials = new[] { body, accent };
 

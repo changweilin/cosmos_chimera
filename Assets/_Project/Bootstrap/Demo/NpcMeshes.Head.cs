@@ -71,7 +71,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else
             {
-                HeadShell(b, c, hr, hs, skin);
+                HeadShell(b, c, hr, hs, skin, spec, look, f.EyeSpread);
             }
 
 
@@ -100,15 +100,28 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 case NpcRace.Dwarf:
                 {
-                    float bulb = math.lerp(0.17f, 0.3f, hv.NextFloat()) * f.NoseW;
-                    Color ruddy = Color.Lerp(Shade(skin, 0.94f), Hex(0xC86A5A), 0.3f * hv.NextFloat());
-                    b.Ball(c + new float3(0f, -0.15f, hs.Front(0f, -0.15f) - 0.04f) * hr, new float3(bulb, bulb * 0.9f, bulb) * hr, ruddy, 6, 4);
-                    // A shelf of brow: a dwarf's face is framed by hair above and below.
-                    float brow = math.lerp(0.08f, 0.15f, hv.NextFloat()) * f.BrowThick, tilt = f.BrowSlant;
+                    float bulb = math.lerp(0.16f, 0.27f, hv.NextFloat()) * f.NoseW;
+                    Color ruddy = Color.Lerp(Shade(skin, 0.96f), Hex(0xC86A5A), 0.28f * hv.NextFloat());
+                    float3 tip = c + new float3(0f, -0.15f, hs.Front(0f, -0.15f) + 0.04f) * hr;
+                    float3 bridgeRoot = c + new float3(0f, eyeY + 0.04f, hs.Front(0f, eyeY + 0.04f) - 0.05f) * hr;
+                    b.Lock(bridgeRoot, math.lerp(bridgeRoot, tip, 0.55f) + new float3(0f, -0.01f, 0.02f) * hr, tip,
+                        c + new float3(0f, 0f, -2f) * hr, 0.06f * f.NoseW * hr, 0.04f * hr, Shade(skin, 1.02f), ruddy, 4, 6, 0.6f);
+                    b.Ball(tip - new float3(0f, 0f, 0.02f) * hr, new float3(bulb, bulb * 0.85f, bulb * 0.8f) * hr, ruddy, 8, 5);
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        b.Slab(c + new float3(s * 0.12f, eyeY + 0.25f, 0.88f) * hr, c + new float3(s * 0.62f, eyeY + 0.22f + tilt, 0.7f) * hr,
-                            brow * hr, 0.09f * hr, Shade(look.Hair, 0.9f));
+                        b.Ball(tip + new float3(s * bulb * 0.72f, -0.03f, -0.04f) * hr, new float3(bulb * 0.45f, bulb * 0.38f, bulb * 0.4f) * hr,
+                            Shade(ruddy, 0.9f), 6, 4);
+                    }
+
+                    // Lush curved brow arches framing a dwarf's upper face without blocky slabs.
+                    float brow = math.lerp(0.08f, 0.14f, hv.NextFloat()) * f.BrowThick, tilt = math.clamp(f.BrowSlant, -0.05f, 0.05f);
+                    Color dwarfBrow = Shade(look.Hair, 0.86f);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float3 inner = c + new float3(s * 0.11f, eyeY + 0.23f + tilt * 0.5f, hs.Front(0.11f, eyeY + 0.23f) + 0.02f) * hr;
+                        float3 outer = c + new float3(s * 0.62f, eyeY + 0.20f - tilt * 0.5f, hs.Front(0.62f, eyeY + 0.20f) + 0.015f) * hr;
+                        float3 peak = math.lerp(inner, outer, 0.55f) + new float3(0f, 0.035f * hr, 0.02f * hr);
+                        b.Lock(inner, peak, outer, c, brow * 0.55f * hr, 0.028f * hr, dwarfBrow, Shade(dwarfBrow, 0.88f), 4, 6, 0.22f);
                     }
 
                     Ears(b, c, hr, earSide, skin, 0.2f * ear, 0.2f, 0.05f * ear);
@@ -166,7 +179,12 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (hv.NextUInt(5) < 3)
                     {
-                        b.Slab(c + new float3(-0.5f, 0.32f, 0.8f) * hr, c + new float3(0.5f, 0.32f, 0.8f) * hr, 0.12f * hr, 0.1f * hr, Shade(skin, 0.9f));
+                        Color ridgeTone = Shade(skin, 0.92f);
+                        float ry = 0.30f;
+                        b.Lock(c + new float3(-0.5f, ry - 0.02f, hs.Front(0.5f, ry) + 0.015f) * hr,
+                            c + new float3(0f, ry + 0.02f, hs.Front(0f, ry) + 0.03f) * hr,
+                            c + new float3(0.5f, ry - 0.02f, hs.Front(0.5f, ry) + 0.015f) * hr,
+                            c, 0.055f * hr, 0.03f * hr, ridgeTone, ridgeTone, 4, 6, 0.35f);
                     }
 
                     if (hv.NextUInt(10) < 3)
@@ -465,29 +483,22 @@ namespace Cosmimera.Bootstrap.Demo
             Blood(b, spec, c, hr, hs, earSide, skin, ear, ref eye, out Color odd, ref hv);
             if (plainFace)
             {
-                float fl = f.FaceLen;
-                Color shade = Shade(skin, 0.93f);
-                // Cheekbones, jaw, chin and soft cheeks are the head's own surface (HeadShape); what is added below is
-                // only what stands off it: nose, lips, brows, eyes.
-
-                // Nose: a bridge from between the eyes to a tip, plus the wings of the nostrils. Length, width,
-                // projection and the tip's tilt are drawn apart, so a long nose can be narrow or broad, hooked or snub.
+                Color noseShade = Shade(skin, 0.93f);
                 float tipY = -0.1f - 0.1f * f.NoseLen + f.Tip;
-                float3 tip = c + new float3(0f, tipY, hs.Front(0f, tipY) + 0.08f + 0.1f * (f.NoseLen - 1f) + 0.08f * f.Bridge) * hr;
-                b.Tube(c + new float3(0f, eyeY - 0.02f, hs.Front(0f, eyeY) - 0.1f) * hr, tip, 0.055f * f.NoseW * hr, 0.08f * f.NoseW * hr, shade, shade, 5);
-                b.Ball(tip, new float3(0.1f * f.NoseW, 0.09f, 0.1f) * hr, shade, 6, 3);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    b.Ball(tip + new float3(s * 0.09f * f.NoseW, -0.03f, -0.05f) * hr, new float3(0.06f * f.NoseW, 0.05f, 0.06f) * hr, Shade(skin, 0.9f), 5, 3);
-                }
+                float3 tip = c + new float3(0f, tipY, hs.Front(0f, tipY) + 0.075f + 0.095f * (f.NoseLen - 1f) + 0.075f * f.Bridge) * hr;
+                DrawPlainNose(b, c, hr, in hs, in f, eyeY, skin, noseShade, tip);
 
                 if (spec.Health01 < 0.5f || spec.Age01 > 0.75f)
                 {
-                    // Hollows under the eyes: tiredness or age, read before any bandage.
-                    Color hollow = Color.Lerp(skin, Hex(0x5A4048), 0.35f);
+                    // Sleek crescent under-eye hollows hugging the face surface.
+                    Color hollow = Color.Lerp(skin, Hex(0x6E4850), 0.32f);
+                    float hy = eyeY - 0.145f;
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        b.Ball(c + new float3(s * eyeX, eyeY - 0.17f, hs.Front(eyeX, eyeY - 0.17f) - 0.07f) * hr, new float3(0.2f, 0.07f, 0.1f) * hr, hollow, 6, 3);
+                        float3 hIn = c + new float3(s * math.max(0.08f, eyeX - 0.14f), hy - 0.01f, hs.Front(math.max(0.08f, eyeX - 0.14f), hy) + 0.008f) * hr;
+                        float3 hMid = c + new float3(s * eyeX, hy - 0.025f, hs.Front(eyeX, hy) + 0.010f) * hr;
+                        float3 hOut = c + new float3(s * (eyeX + 0.14f), hy, hs.Front(eyeX + 0.14f, hy) + 0.008f) * hr;
+                        b.Lock(hIn, hMid, hOut, c, 0.022f * hr, 0.010f * hr, hollow, Shade(hollow, 0.94f), 4, 5, 0.25f);
                     }
                 }
 
@@ -498,41 +509,19 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         float s = (i & 1) == 0 ? -1f : 1f;
                         float fx = s * (0.22f + 0.07f * (i % 3)), fy = -0.12f - 0.05f * ((i >> 1) % 2);
-                        float3 at = c + new float3(fx, fy, hs.Front(fx, fy) + 0.005f) * hr;
-                        b.Ball(at, new float3(0.025f * hr), freckle, 4, 2);
+                        float3 at = c + new float3(fx, fy, hs.Front(fx, fy) + 0.003f) * hr;
+                        b.Ball(at, new float3(0.018f, 0.018f, 0.007f) * hr, freckle, 5, 3);
                     }
                 }
 
-                // Lips: upper and lower drawn apart (thin over full, or the reverse); the corners carry the mood.
-                // The mouth never rises into the nose however short the face.
-                float mouthY = math.min(-0.42f * math.lerp(1f, fl, 0.5f) + f.MouthY, (tip.y - c.y) / hr - 0.16f);
-                Color lip = Color.Lerp(skin, Hex(0x653F46), 0.56f), upperLip = Shade(lip, 0.9f);
-                float3 mouth = c + new float3(0f, mouthY, hs.Front(0f, mouthY)) * hr;
-                float w = 0.19f * f.LipW;
-                // The corners follow the face round: a wide jaw keeps the mouth flat, a narrow one wraps it back.
-                float cornerZ = hs.Front(w, mouthY) - 0.01f;
-                float3 cornerL = c + new float3(-w, mouthY + f.Curve, cornerZ) * hr, cornerR = c + new float3(w, mouthY + f.Curve, cornerZ) * hr;
-                float3 top = mouth + new float3(0f, 0.022f, 0.012f) * hr, bottom = mouth + new float3(0f, -0.03f, 0.012f) * hr;
-                float up = 0.035f * f.LipUp * hr, low = 0.045f * f.LipLow * hr, corner = 0.018f * hr;
-                b.Tube(cornerL, top, corner, up, upperLip, upperLip, 5);
-                b.Tube(top, cornerR, up, corner, upperLip, upperLip, 5);
-                b.Tube(cornerL, bottom, corner, low, lip, lip, 5);
-                b.Tube(bottom, cornerR, low, corner, lip, lip, 5);
-
-                // Brows: two strokes meeting at the arch. Weight, arch, slant, length and the gap between them give a
-                // face its mood before anything else does.
-                Color browTone = Shade(look.Hair, 0.8f);
-                float thick = 0.06f * f.BrowThick * hr;
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    float ix = eyeX - 0.18f + f.BrowGap, iy = eyeY + 0.25f + f.BrowSlant;
-                    float ox = eyeX + 0.18f * f.BrowLen, oy = eyeY + 0.21f - f.BrowSlant;
-                    float3 inner = c + new float3(s * ix, iy, hs.Front(ix, iy) + 0.03f) * hr;
-                    float3 outer = c + new float3(s * ox, oy, hs.Front(ox, oy) + 0.02f) * hr;
-                    float3 peak = math.lerp(inner, outer, 0.55f) + new float3(0f, 0.02f + f.BrowArch, 0.01f) * hr;
-                    b.Slab(inner, peak, 0.07f * hr, thick, browTone);
-                    b.Slab(peak, outer, 0.07f * hr, thick * 0.8f, browTone);
-                }
+                float mouthY = math.min(-0.42f * math.lerp(1f, f.FaceLen, 0.5f) + f.MouthY, (tip.y - c.y) / hr - 0.16f);
+                DrawPlainMouth(b, c, hr, in hs, in f, in spec, skin, mouthY);
+                DrawPlainBrows(b, c, hr, in hs, in f, eyeX, eyeY, look.Hair);
+            }
+            else if (spec.Race == NpcRace.Dwarf)
+            {
+                float mouthY = math.min(-0.42f * math.lerp(1f, f.FaceLen, 0.5f) + f.MouthY, -0.31f);
+                DrawPlainMouth(b, c, hr, in hs, in f, in spec, skin, mouthY);
             }
 
             if (look.Child)
@@ -540,54 +529,177 @@ namespace Cosmimera.Bootstrap.Demo
                 eyeSize *= 1.25f;
             }
 
+            bool layeredEyes = (plainFace || spec.Race == NpcRace.Dwarf) && !lit;
             for (int s = -1; s <= 1 && eyes; s += 2)
             {
-                // The front of the skull at this eye; whites, iris and lid are all set against it, so a wide or narrow
-                // skull keeps the same shallow eye instead of one that floats in front of the face.
                 float3 surface = c + new float3(s * eyeX, eyeY, eyeZ) * hr;
-                float open = 1f;
-                float depth = 0.32f * eyeSize;
-                float3 iris;
-                if (plainFace && !lit)
-                {
-                    // Two overlapping halves, the outer one raised or lowered: almond, upturned, downturned or round
-                    // eyes from ellipsoids alone. Whites are flattened lenses that clear the skin by 0.015 head radii;
-                    // the upper lid overhangs them and thickens as the eye narrows (hooded, sleepy, old).
-                    open = f.EyeOpen;
-                    float tilt = f.EyeTilt;
-                    const float WhiteDepth = 0.06f, Clear = 0.015f;
-                    Color white = Hex(0xEEE2CF);
-                    float3 whites = surface + new float3(0f, 0f, Clear - WhiteDepth) * hr;
-                    b.Ball(whites + new float3(-s * 0.06f, -tilt * 0.35f, 0f) * hr, new float3(0.15f, 0.13f * open, WhiteDepth) * hr, white, 8, 4);
-                    b.Ball(whites + new float3(s * 0.07f, tilt * 0.35f, 0f) * hr, new float3(0.15f, 0.12f * open, WhiteDepth) * hr, white, 8, 4);
-                    b.Slab(surface + new float3(-s * 0.2f, 0.12f * open - tilt * 0.35f, Clear) * hr, surface + new float3(s * 0.21f, 0.11f * open + tilt * 0.35f, Clear) * hr,
-                        0.045f * hr, 0.03f * hr * (2.2f - open), Shade(skin, 0.82f));
-                    // The iris clears the whites by a hair, never a hemisphere: a painted iris, as the toon look wants.
-                    iris = surface + new float3(0f, 0f, Clear + 0.006f) * hr - new float3(0f, 0f, depth * hr);
-                }
-                else
-                {
-                    iris = surface + new float3(0f, 0f, 0.025f) * hr - new float3(0f, 0f, depth * hr);
-                }
-
-                if (spec.Race == NpcRace.Skeleton)
-                {
-                    iris = surface;
-                    depth = 0.6f * eyeSize;
-                }
-
                 Color tone = s > 0 && odd.a > 0f ? odd : eye;
-                (lit ? glow : b).Ball(iris, new float3(eyeSize, eyeSize * 1.15f * math.min(1f, open), depth) * hr, tone, 6, 4);
+                DrawEye(b, glow, in spec, in hs, in f, in look, c, hr, s, surface, eyeX, eyeY, eyeSize, skin, tone, lit, layeredEyes);
             }
 
             if (!t.Furred)
             {
-                Hair(b, spec, r, look, ref rng);
+                Hair(b, spec, r, look, hs, f, ref rng);
             }
 
             if (look.Beard)
             {
-                Beard(b, c, hr, look, spec.Seed);
+                Beard(b, c, hr, look, hs, spec.Seed);
+            }
+        }
+
+        private static void DrawPlainNose(Fig b, float3 c, float hr, in HeadShape hs, in Face f, float eyeY, Color skin, Color noseShade, float3 tip)
+        {
+            float3 bridgeRoot = c + new float3(0f, eyeY + 0.02f, hs.Front(0f, eyeY + 0.02f) - 0.04f) * hr;
+            float3 bridgeMid = math.lerp(bridgeRoot, tip, 0.52f) + new float3(0f, 0.015f * f.Bridge * hr, 0.015f * hr);
+            Color bridgeTop = Shade(skin, 1.02f);
+            Color under = Color.Lerp(Shade(skin, 0.86f), Hex(0x8A4E42), 0.14f);
+            Color nostril = Color.Lerp(Shade(skin, 0.62f), Hex(0x4A2A24), 0.25f);
+            b.Lock(bridgeRoot, bridgeMid, tip, c + new float3(0f, 0f, -2f) * hr, 0.042f * f.NoseW * hr, 0.026f * hr, bridgeTop, skin, 4, 6, 0.65f);
+            b.Ball(tip, new float3(0.068f * f.NoseW, 0.056f, 0.066f) * hr, noseShade, 7, 4);
+            b.Ball(tip + new float3(0f, -0.028f, -0.016f) * hr, new float3(0.052f * f.NoseW, 0.032f, 0.044f) * hr, under, 6, 3);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                b.Ball(tip + new float3(s * 0.068f * f.NoseW, -0.022f, -0.036f) * hr, new float3(0.044f * f.NoseW, 0.036f, 0.042f) * hr, under, 6, 3);
+                b.Ball(tip + new float3(s * 0.044f * f.NoseW, -0.034f, -0.028f) * hr, new float3(0.018f * f.NoseW, 0.012f, 0.014f) * hr, nostril, 5, 3);
+            }
+        }
+
+        private static void DrawPlainMouth(Fig b, float3 c, float hr, in HeadShape hs, in Face f, in NpcSpec spec, Color skin, float mouthY)
+        {
+            Color lip = spec.Race == NpcRace.Zombie
+                ? Color.Lerp(skin, Hex(0x5E4E52), 0.45f)
+                : spec.Race == NpcRace.Vampire
+                    ? Color.Lerp(skin, Hex(0x8C3A48), 0.48f)
+                    : spec.Race == NpcRace.Orc || spec.Race == NpcRace.Goblin
+                        ? Shade(skin, 0.78f)
+                        : Color.Lerp(skin, Hex(0xB85E56), (spec.Sex == NpcSex.Female ? 0.42f : 0.24f) * math.lerp(0.6f, 1f, spec.Health01));
+            Color upperLip = Shade(lip, 0.90f);
+            Color lowerLip = Shade(lip, 1.04f);
+            Color seam = Shade(lip, 0.52f);
+
+            float w = 0.175f * f.LipW;
+            float cornerZ = hs.Front(w, mouthY) + 0.008f;
+            float centerZ = hs.Front(0f, mouthY) + 0.011f;
+            float3 cornerL = c + new float3(-w, mouthY + f.Curve, cornerZ) * hr;
+            float3 cornerR = c + new float3(w, mouthY + f.Curve, cornerZ) * hr;
+            float3 center = c + new float3(0f, mouthY, centerZ) * hr;
+
+            b.Lock(cornerL, center + new float3(0f, -0.004f * hr, 0.002f * hr), cornerR, c, 0.010f * hr, 0.008f * hr, seam, seam, 4, 5, 0.45f);
+            float upW = 0.024f * f.LipUp * hr;
+            float lowW = 0.028f * f.LipLow * hr;
+            b.Lock(cornerL + new float3(0.01f * hr, 0.005f * hr, 0f), center + new float3(0f, 0.018f * hr, 0.004f * hr),
+                cornerR + new float3(-0.01f * hr, 0.005f * hr, 0f), c, upW, 0.015f * hr, upperLip, upperLip, 5, 5, 0.30f);
+            b.Lock(cornerL + new float3(0.015f * hr, -0.005f * hr, 0f), center + new float3(0f, -0.022f * hr, 0.005f * hr),
+                cornerR + new float3(-0.015f * hr, -0.005f * hr, 0f), c, lowW, 0.018f * hr, lowerLip, lowerLip, 5, 5, 0.25f);
+
+            // Soft chin-hollow shadow under the lower lip.
+            b.Ball(c + new float3(0f, mouthY - 0.075f, hs.Front(0f, mouthY - 0.075f) + 0.002f) * hr,
+                new float3(0.065f * f.LipW, 0.018f, 0.010f) * hr, Shade(skin, 0.89f), 6, 3);
+        }
+
+        private static void DrawPlainBrows(Fig b, float3 c, float hr, in HeadShape hs, in Face f, float eyeX, float eyeY, Color hair)
+        {
+            Color browRoot = Shade(hair, 0.78f);
+            Color browTip = Shade(hair, 0.88f);
+            float slant = math.clamp(f.BrowSlant, -0.055f, 0.055f);
+            float thick = 0.030f * f.BrowThick * hr;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float ix = eyeX - 0.16f + f.BrowGap, iy = eyeY + 0.23f + slant;
+                float ox = eyeX + 0.19f * f.BrowLen, oy = eyeY + 0.20f - slant;
+                float mx = math.lerp(ix, ox, 0.55f);
+                float my = math.lerp(iy, oy, 0.55f) + 0.025f + f.BrowArch;
+                float3 inner = c + new float3(s * ix, iy, hs.Front(ix, iy) + 0.014f) * hr;
+                float3 peak = c + new float3(s * mx, my, hs.Front(mx, my) + 0.016f) * hr;
+                float3 outer = c + new float3(s * ox, oy, hs.Front(ox, oy) + 0.012f) * hr;
+                b.Lock(inner, peak, outer, c, thick, 0.015f * hr, browRoot, browTip, 5, 5, 0.15f);
+            }
+        }
+
+        private static void DrawEye(Fig b, Fig glow, in NpcSpec spec, in HeadShape hs, in Face f, in Look look,
+            float3 c, float hr, int s, float3 surface, float eyeX, float eyeY, float eyeSize, Color skin, Color tone, bool lit, bool layeredEyes)
+        {
+            float zIn = hs.Front(math.max(0f, eyeX - 0.14f), eyeY);
+            float zOut = hs.Front(eyeX + 0.14f, eyeY);
+            float ang = math.clamp(math.atan2(zIn - zOut, 0.28f) * 0.45f, 0f, 0.16f);
+            float3 eyeFwd = new float3(s * math.sin(ang), 0f, math.cos(ang));
+            float3 eyeOut = new float3(s * math.cos(ang), 0f, -math.sin(ang));
+            float3 eyeUp = new float3(0f, 1f, 0f);
+            float3 lightRight = s * eyeOut;
+
+            if (layeredEyes)
+            {
+                float open = f.EyeOpen;
+                float tilt = f.EyeTilt;
+                float irisOpen = math.min(1f, open);
+                const float WhiteDepth = 0.032f, Clear = 0.015f;
+                Color white = Hex(0xEEE2CF);
+                float3 whites = surface + eyeFwd * ((Clear - WhiteDepth) * hr);
+                b.Ellipsoid(whites - eyeOut * (0.055f * hr) - eyeUp * (tilt * 0.35f * hr) - eyeFwd * (0.006f * hr),
+                    eyeOut * (0.145f * hr), eyeUp * (0.125f * open * hr), eyeFwd * (WhiteDepth * hr), white, 8, 4);
+                b.Ellipsoid(whites + eyeOut * (0.065f * hr) + eyeUp * (tilt * 0.35f * hr),
+                    eyeOut * (0.145f * hr), eyeUp * (0.115f * open * hr), eyeFwd * (WhiteDepth * hr), white, 8, 4);
+
+                Color lash = Color.Lerp(Shade(look.Hair, 0.28f), Hex(0x1E1618), 0.65f);
+                float lashW = (spec.Sex == NpcSex.Female ? 0.024f : 0.018f) * math.lerp(1.1f, 0.9f, irisOpen);
+                float3 lashIn = surface - eyeOut * (0.18f * hr) + eyeUp * ((0.065f * open - tilt * 0.45f) * hr) + eyeFwd * ((Clear + 0.005f) * hr);
+                float3 lashMid = surface + eyeUp * ((0.135f * open + 0.01f) * hr) + eyeFwd * ((Clear + 0.008f) * hr);
+                float3 lashOut = surface + eyeOut * (0.20f * hr) + eyeUp * ((0.085f * open + tilt * 0.55f) * hr) + eyeFwd * ((Clear + 0.004f) * hr);
+                b.Lock(lashIn, lashMid, lashOut, c, lashW * hr, 0.013f * hr, lash, lash, 5, 5, 0.22f);
+                Color crease = Shade(skin, 0.85f);
+                b.Lock(lashIn + eyeUp * (0.035f * hr) - eyeFwd * (0.003f * hr),
+                    lashMid + eyeUp * (0.045f * hr) - eyeFwd * (0.003f * hr),
+                    lashOut + eyeUp * (0.035f * hr) - eyeFwd * (0.003f * hr),
+                    c, 0.010f * hr, 0.008f * hr, crease, crease, 4, 4, 0.15f);
+
+                float depth = 0.16f * eyeSize;
+                float rx = eyeSize * 1.02f;
+                float ry = eyeSize * 1.15f * irisOpen;
+                float3 irisC = surface + eyeFwd * ((Clear + 0.007f - depth) * hr);
+                b.Ellipsoid(irisC - eyeFwd * (0.001f * hr), eyeOut * (rx * 1.08f * hr), eyeUp * (ry * 1.08f * hr),
+                    eyeFwd * (depth * 0.9f * hr), Shade(tone, 0.58f), 8, 4);
+                b.Ellipsoid(irisC, eyeOut * (rx * hr), eyeUp * (ry * hr), eyeFwd * (depth * hr), tone, 8, 4);
+                b.Ellipsoid(irisC - eyeUp * (ry * 0.30f * hr) + eyeFwd * (0.002f * hr), eyeOut * (rx * 0.62f * hr),
+                    eyeUp * (ry * 0.34f * hr), eyeFwd * (depth * 0.92f * hr), Color.Lerp(tone, Color.white, 0.35f), 6, 3);
+                b.Ellipsoid(irisC + eyeFwd * (depth * 0.42f * hr), eyeOut * (rx * 0.46f * hr),
+                    eyeUp * (ry * 0.48f * hr), eyeFwd * (depth * 0.65f * hr), Hex(0x161218), 6, 3);
+                b.Ellipsoid(irisC + lightRight * (rx * 0.32f * hr) + eyeUp * (ry * 0.32f * hr) + eyeFwd * (depth * 0.55f * hr),
+                    eyeOut * (rx * 0.22f * hr), eyeUp * (ry * 0.22f * hr), eyeFwd * (depth * 0.56f * hr), Hex(0xFFFFFF), 6, 3);
+                return;
+            }
+
+            float gDepth = spec.Race == NpcRace.Skeleton ? 0.6f * eyeSize : 0.32f * eyeSize;
+            float3 gIris = spec.Race == NpcRace.Skeleton ? surface : surface + eyeFwd * ((0.025f - gDepth) * hr);
+            (lit ? glow : b).Ellipsoid(gIris, eyeOut * (eyeSize * hr), eyeUp * (eyeSize * 1.15f * hr), eyeFwd * (gDepth * hr), tone, 7, 4);
+
+            if (spec.Race == NpcRace.Skeleton || spec.Race == NpcRace.Automaton || spec.Race == NpcRace.Mantid)
+            {
+                return;
+            }
+
+            // Sleek upper socket arch and crisp pupil/catchlight for beasts, glowing eyes, and world races.
+            Color rim = lit ? Hex(0x221820) : Shade(skin, 0.55f);
+            float3 archC = gIris + eyeFwd * (gDepth * 0.72f * hr);
+            b.Lock(archC - eyeOut * (eyeSize * 1.2f * hr) + eyeUp * (eyeSize * 0.55f * hr),
+                archC + eyeUp * (eyeSize * 1.15f * hr),
+                archC + eyeOut * (eyeSize * 1.2f * hr) + eyeUp * (eyeSize * 0.55f * hr),
+                c, 0.016f * hr, 0.012f * hr, rim, rim, 4, 4, 0.25f);
+
+            if (lit)
+            {
+                bool slit = spec.Race == NpcRace.Dragonkin || spec.Race == NpcRace.Lizardfolk ||
+                            spec.Race == NpcRace.Demon || spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Werewolf;
+                float px = slit ? 0.22f : 0.42f;
+                b.Ellipsoid(gIris + eyeFwd * (gDepth * 0.50f * hr), eyeOut * (eyeSize * px * hr),
+                    eyeUp * (eyeSize * 0.72f * hr), eyeFwd * (gDepth * 0.55f * hr), Hex(0x161218), 6, 3);
+                glow.Ellipsoid(gIris + lightRight * (eyeSize * 0.34f * hr) + eyeUp * (eyeSize * 0.34f * hr) + eyeFwd * (gDepth * 0.52f * hr),
+                    eyeOut * (eyeSize * 0.20f * hr), eyeUp * (eyeSize * 0.20f * hr), eyeFwd * (gDepth * 0.56f * hr), Hex(0xFFFFFF), 5, 3);
+            }
+            else
+            {
+                b.Ellipsoid(gIris + lightRight * (eyeSize * 0.32f * hr) + eyeUp * (eyeSize * 0.32f * hr) + eyeFwd * (gDepth * 0.52f * hr),
+                    eyeOut * (eyeSize * 0.22f * hr), eyeUp * (eyeSize * 0.22f * hr), eyeFwd * (gDepth * 0.56f * hr), Hex(0xFFFDF8), 5, 3);
             }
         }
 
@@ -619,7 +731,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _w = new[] { 0.45f * chin, chin, 0.74f * f.JawW * (1f + 0.25f * fat), 0.9f * f.CheekW * (1f + 0.3f * fat), 0.9f * f.SkullW };
                 _d = new[] { 0.12f + 0.08f * jowl, 0.36f + 0.1f * jowl, 0.6f + 0.1f * fat, 0.9f * cranium, cranium };
                 _z = new[] { 0.5f + f.ChinJut, 0.5f + f.ChinJut, 0.2f, 0.05f + 0.04f * fat, 0f };
-                _n = new[] { 2f, 2f + 1.2f * sq, 2f + 2.6f * sq, 2f + 0.6f * sq, 2f };
+                _n = new[] { 2f, 2f + 1.1f * sq, 2f + 2.0f * sq, 2f + 0.5f * sq, 2f };
             }
 
             // Half width of the section at height y.
@@ -691,25 +803,69 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // 18 sections × 16 around, spaced by a cosine so the chin and crown, where the outline turns fastest, get the
-        // most rows. Shading darkens toward the chin like a Ball's.
-        private static void HeadShell(Fig b, float3 c, float hr, in HeadShape hs, Color tone)
+        // 22 sections × 24 around, spaced by a cosine so the chin and crown, where the outline turns fastest, get the
+        // most rows. Vertex colours carry warm chin grounding, subtle orbital depth, and healthy cheekbone blush.
+        private static void HeadShell(Fig b, float3 c, float hr, in HeadShape hs, Color tone, in NpcSpec spec, in Look look, float eyeSpread)
         {
-            const int Rows = 18, Sides = 16;
+            const int Rows = 22, Sides = 24;
             var points = new float3[Rows * Sides];
-            var tones = new Color[Rows];
-            Color low = Shade(tone, 0.88f);
+            var tones = new Color[Rows * Sides];
+            bool livingWarm = spec.Race == NpcRace.Human || spec.Race == NpcRace.Elf || spec.Race == NpcRace.Dwarf ||
+                              spec.Race == NpcRace.Angel || spec.Race == NpcRace.Android || spec.Race == NpcRace.Orc ||
+                              spec.Race == NpcRace.Goblin || spec.Race == NpcRace.Demon;
+            bool rosyCheeks = spec.Race == NpcRace.Human || spec.Race == NpcRace.Elf || spec.Race == NpcRace.Dwarf ||
+                              spec.Race == NpcRace.Angel || spec.Race == NpcRace.Android;
+            Color low = livingWarm ? Color.Lerp(Shade(tone, 0.91f), Hex(0x8A5248), 0.12f) : Shade(tone, 0.89f);
+            Color blushTone = Color.Lerp(tone, Hex(0xE88278), 0.55f);
+            float healthScale = math.smoothstep(0.25f, 0.7f, spec.Health01);
+            float blushAmp = rosyCheeks
+                ? (look.Child ? 0.22f : spec.Sex == NpcSex.Female ? 0.19f : 0.09f) * healthScale
+                : spec.Race == NpcRace.Orc || spec.Race == NpcRace.Goblin || spec.Race == NpcRace.Demon
+                    ? 0.06f * healthScale
+                    : 0f;
+            float eyeX = 0.4f * eyeSpread;
+
             for (int i = 0; i < Rows; i++)
             {
                 float u = (i + 1f) / (Rows + 1f);
                 float y = math.lerp(hs.Bottom, hs.Top, 0.5f - 0.5f * math.cos(math.PI * u));
                 float w = hs.Width(y), d = hs.Depth(y), z = hs.Shift(y), e = 2f / hs.Exponent(y);
-                tones[i] = Color.Lerp(low, tone, math.saturate((y - hs.Bottom) / (hs.Top - hs.Bottom)));
+                Color rowTone = Color.Lerp(low, tone, math.saturate((y - hs.Bottom) / (hs.Top - hs.Bottom)));
                 for (int k = 0; k < Sides; k++)
                 {
                     float a = k * math.PI * 2f / Sides, ca = math.cos(a), sa = math.sin(a);
                     float x = w * math.sign(ca) * math.pow(math.abs(ca), e), zz = z + d * math.sign(sa) * math.pow(math.abs(sa), e);
                     points[i * Sides + k] = c + new float3(x, y, zz) * hr;
+
+                    Color vTone = rowTone;
+                    if (sa > 0.25f)
+                    {
+                        float front = math.saturate((sa - 0.3f) / 0.4f);
+                        float ux = w > 1e-4f ? math.abs(x) / w : 0f;
+                        if (livingWarm)
+                        {
+                            float dxEye = math.abs(x) - eyeX * 0.95f;
+                            float dyEye = y - 0.10f;
+                            float orb = math.exp(-(dxEye * dxEye / 0.032f + dyEye * dyEye / 0.018f));
+                            vTone = Shade(vTone, 1f - 0.065f * orb * front);
+
+                            float lift = math.saturate(1f - math.abs(y - 0.16f) * 2.2f) * math.saturate(sa - 0.55f) * 0.035f;
+                            if (lift > 0f)
+                            {
+                                vTone = Color.Lerp(vTone, Color.white, lift);
+                            }
+                        }
+
+                        if (blushAmp > 0f)
+                        {
+                            float dxCheek = ux - 0.46f;
+                            float dyCheek = y + 0.14f;
+                            float blush = math.exp(-(dxCheek * dxCheek / 0.055f + dyCheek * dyCheek / 0.025f));
+                            vTone = Color.Lerp(vTone, blushTone, blushAmp * blush * front);
+                        }
+                    }
+
+                    tones[i * Sides + k] = vTone;
                 }
             }
 
@@ -1080,8 +1236,8 @@ namespace Cosmimera.Bootstrap.Demo
             FaceShape.Round => new Face { FaceLen = -0.14f, SkullW = 0.07f, CheekW = 0.06f, JawW = 0.12f, ChinW = 0.2f, ChinH = -0.15f, Cheek = 0.15f },
             FaceShape.Long => new Face { FaceLen = 0.2f, SkullW = -0.06f, SkullH = 0.07f, CheekW = -0.04f, JawW = -0.06f, ChinH = 0.22f },
             FaceShape.Square => new Face { FaceLen = -0.03f, JawW = 0.18f, ChinW = 0.36f, ChinH = -0.1f, JawAngle = 0.9f },
-            FaceShape.Triangle => new Face { SkullW = -0.08f, CheekW = -0.04f, JawW = 0.2f, ChinW = 0.25f, JawAngle = 0.6f },
-            FaceShape.InvertedTriangle => new Face { SkullW = 0.06f, CheekW = 0.1f, JawW = -0.18f, ChinW = -0.4f, ChinH = 0.12f, ChinJut = 0.025f },
+            FaceShape.Triangle => new Face { SkullW = -0.06f, CheekW = 0.02f, JawW = 0.17f, ChinW = 0.18f, JawAngle = 0.32f },
+            FaceShape.InvertedTriangle => new Face { SkullW = 0.06f, CheekW = 0.1f, JawW = -0.18f, ChinW = -0.34f, ChinH = 0.12f, ChinJut = 0.025f },
             _ => new Face { JawW = -0.03f, ChinW = -0.06f, JawAngle = 0.1f },
         };
 

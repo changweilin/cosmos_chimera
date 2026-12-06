@@ -404,11 +404,15 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
+        // Warm rosy-plum cel shadow tint for skin and garments so shadows stay vibrant rather than muddy blue-grey.
+        private static readonly Color NpcShadowTint = new Color(0.70f, 0.58f, 0.66f, 1f);
+
         /// <summary>Outlined toon material for a solid-tinted NPC figure using the standard thin NPC outline settings.</summary>
         /// <remarks>
         /// Pre: shader non-null.
-        /// Post: new Cosmimera/ToonOutlined material tinted by <paramref name="color"/> with NpcMeshes outline width,
-        ///       per-metre rate, depth bias, outline colour and base-coloured distance-thinned outline enabled.
+        /// Post: new Cosmimera/ToonOutlined material tinted by <paramref name="color"/> with vertex colours enabled, warm
+        ///       2-band cel shadow tint, and NpcMeshes outline width, per-metre rate, depth bias, outline colour and
+        ///       base-coloured distance-thinned outline enabled.
         /// Side effects: allocates a Material.
         /// </remarks>
         public static Material NpcMaterial(Shader shader, Color color)
@@ -416,10 +420,33 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(shader != null, "shader required");
             var m = new Material(shader);
             m.SetColor("_BaseColor", color);
+            m.SetFloat("_VertexColor", 1f);
+            m.SetColor("_Shadow", NpcShadowTint);
+            m.SetFloat("_Bands", 2f);
             m.SetColor("_OutlineColor", NpcMeshes.OutlineColor);
             m.SetFloat("_OutlineWidth", NpcMeshes.OutlineWidthM);
             m.SetFloat("_OutlineDepthBias", NpcMeshes.OutlineDepthBiasM);
             m.SetFloat("_OutlinePerMetre", NpcMeshes.OutlinePerMetre);
+            return m;
+        }
+
+        /// <summary>Clean vertex-coloured cel-shaded body material for multi-submesh NPCs outlined by <see cref="OutlineHullMaterial"/>.</summary>
+        /// <remarks>
+        /// Pre: shader is Cosmimera/ToonOutlined.
+        /// Post: new material with sRGB-to-linear vertex colours, warm 2-band cel shadow tint, and its own outline pass
+        ///       disabled so <see cref="OutlineHullMaterial"/> draws the single thin silhouette hull.
+        /// Side effects: allocates a Material.
+        /// </remarks>
+        public static Material NpcBodyMaterial(Shader shader)
+        {
+            Contract.Requires(shader != null && shader.name == "Cosmimera/ToonOutlined", "Cosmimera/ToonOutlined required");
+            var m = new Material(shader);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_VertexColor", 1f);
+            m.SetColor("_Shadow", NpcShadowTint);
+            m.SetFloat("_Bands", 2f);
+            m.SetFloat("_OutlineWidth", 0f);
+            m.SetShaderPassEnabled("SRPDefaultUnlit", false);
             return m;
         }
 

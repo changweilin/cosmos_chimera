@@ -137,7 +137,7 @@ namespace Cosmimera.Bootstrap.Demo
         // A smooth loft read as a bib strapped to the chin. The mass stays, and on it hang clumps of three tones at
         // uneven lengths (a ragged hem), sideburns tie it to the temples, and the moustache sweeps out from the
         // philtrum in two locks, a quarter of them curled up at the ends.
-        private static void Beard(Fig b, float3 c, float hr, in Look look, ulong seed)
+        private static void Beard(Fig b, float3 c, float hr, in Look look, in HeadShape hs, ulong seed)
         {
             Color hair = look.Hair, deep = Shade(look.Hair, 0.86f), lit = Retint(look.Hair, 0f, 0.92f, 0.07f);
             Color[] tones = { hair, deep, lit };
@@ -149,22 +149,28 @@ namespace Cosmimera.Bootstrap.Demo
             // over the mouth without hiding it.
             {
                 bool curl = bv.NextUInt(4) == 0;
+                float y0 = -0.30f, y1 = -0.36f, y2 = curl ? -0.30f : -0.52f;
+                float x2 = curl ? 0.42f : 0.34f;
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    float3 from = c + new float3(s * 0.03f, -0.3f, 0.97f) * hr;
-                    float3 mid = c + new float3(s * 0.22f, -0.36f, 0.93f) * hr;
-                    float3 end = curl ? c + new float3(s * 0.42f, -0.3f, 0.78f) * hr : c + new float3(s * 0.34f, -0.52f, 0.82f) * hr;
+                    float3 from = c + new float3(s * 0.03f, y0, hs.Front(0.03f, y0) + 0.045f) * hr;
+                    float3 mid = c + new float3(s * 0.22f, y1, hs.Front(0.22f, y1) + 0.050f) * hr;
+                    float3 end = c + new float3(s * x2, y2, hs.Front(x2, y2) + 0.030f) * hr;
                     b.Lock(from, mid, end, c, 0.1f * hr, 0.05f * hr, hair, deep, 5, 6, 0.3f);
                 }
             }
 
             if (style == 0 || style == 1 || style == 3 || style == 4)
             {
-                // Sideburns from in front of the ear down the jaw, where the beard's mass begins.
+                // Sideburns follow the temple and jaw width so they stay flush on both narrow and broad faces.
+                float wTop = math.max(0.76f, hs.Width(0.05f) * 0.94f);
+                float wJaw = math.max(0.64f, hs.Width(-0.35f) * 0.94f);
+                float zTop = math.min(0.22f, hs.Shift(0.05f) + 0.14f);
+                float zJaw = math.min(0.46f, hs.Shift(-0.35f) + 0.24f);
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    float3 top = c + new float3(s * 0.8f, 0.05f, 0.18f) * hr;
-                    float3 jaw = c + new float3(s * 0.66f, -0.35f, 0.42f) * hr;
+                    float3 top = c + new float3(s * wTop, 0.05f, zTop) * hr;
+                    float3 jaw = c + new float3(s * wJaw, -0.35f, zJaw) * hr;
                     b.Lock(top, (top + jaw) * 0.5f + new float3(s * 0.04f, 0f, 0f) * hr, jaw, c, 0.16f * hr, 0.06f * hr, deep, hair, 4, 6, 0.8f);
                 }
             }
@@ -307,6 +313,7 @@ namespace Cosmimera.Bootstrap.Demo
         // ear scaled below 1 is torn; at 0 it is gone.
         private static void Ears(Fig b, float3 c, float hr, float side, Color skin, float up, float back, float outward, float rightScale = 1f)
         {
+            bool rounded = outward <= 0.08f && up <= 0.28f && back <= 0.22f;
             for (int s = -1; s <= 1; s += 2)
             {
                 float k = s > 0 ? rightScale : 1f;
@@ -315,9 +322,29 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                float3 root = c + new float3(s * side * hr, 0f, -0.05f * hr);
-                b.Panel(root + new float3(0f, 0.18f * hr, 0.1f * hr), root + new float3(0f, -0.2f * hr, 0.05f * hr),
-                    root + new float3(s * (0.15f + outward * k) * hr, up * k * hr, -back * k * hr), Shade(skin, 0.93f));
+                if (rounded)
+                {
+                    float3 earC = c + new float3(s * (side + 0.03f * k), -0.02f, -0.05f) * hr;
+                    float3 ex = math.normalize(new float3(s * 0.94f, 0f, -0.34f));
+                    float3 ey = new float3(0f, 1f, 0f);
+                    float3 ez = math.normalize(new float3(s * 0.34f, 0f, 0.94f));
+                    b.Ellipsoid(earC, ex * (0.062f * k * hr), ey * (0.18f * k * hr), ez * (0.12f * k * hr), Shade(skin, 0.95f), 8, 5);
+                    b.Ellipsoid(earC + ez * (0.028f * k * hr) + ex * (0.015f * k * hr),
+                        ex * (0.038f * k * hr), ey * (0.11f * k * hr), ez * (0.08f * k * hr), Shade(skin, 0.80f), 6, 4);
+                    b.Ball(earC - ey * (0.14f * k * hr) + ez * (0.018f * k * hr),
+                        new float3(0.054f, 0.058f, 0.068f) * k * hr, Shade(skin, 0.96f), 6, 4);
+                    continue;
+                }
+
+                float bladeK = math.min(k, 1.25f);
+                float3 root = c + new float3(s * side * hr, -0.02f * hr, -0.05f * hr);
+                float3 tip = root + new float3(s * (0.14f + outward * k) * hr, up * k * hr, -back * k * hr);
+                float3 mid = math.lerp(root, tip, 0.45f) + new float3(s * 0.05f * hr, 0.06f * bladeK * hr, 0.02f * hr);
+                b.Lock(root, mid, tip, c, 0.14f * bladeK * hr, 0.055f * bladeK * hr, skin, Shade(skin, 0.88f), 5, 6, 0.12f);
+                b.Lock(root + new float3(s * 0.03f, 0.02f, 0.03f) * hr,
+                    math.lerp(root, tip, 0.55f) + new float3(s * 0.02f, 0.02f, 0.035f) * hr,
+                    math.lerp(root, tip, 0.78f) + new float3(0f, 0f, 0.02f) * hr,
+                    c, 0.055f * bladeK * hr, 0.022f * bladeK * hr, Shade(skin, 0.76f), Shade(skin, 0.78f), 4, 5, 0.1f);
             }
         }
 
@@ -328,7 +355,7 @@ namespace Cosmimera.Bootstrap.Demo
         // Whether something covers the scalp: a role's hat, or era headwear that is more than a band or goggles.
         private static bool Hatted(in NpcSpec spec, in Look look) => RoleHat(spec.Role) || HeadwearCoversScalp(spec, look);
 
-        private static void Hair(Fig b, in NpcSpec spec, in Rig r, in Look look, ref Pcg32 rng)
+        private static void Hair(Fig b, in NpcSpec spec, in Rig r, in Look look, in HeadShape hs, in Face f, ref Pcg32 rng)
         {
             if (look.HairStyle == 4)
             {
@@ -369,34 +396,40 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            // The base cap, cut at the brow and pushed back so the face stays open; volume puffs it out all round. Locks
-            // are laid on top of it, so it only has to hold the outline between them.
+            // Size the base cap against the skull dimensions so wide, tall, or deep heads never clip through the scalp.
             float puff = style == 8 ? 1.2f : 1f;
             float3 capC = c + new float3(0f, 0.1f * hr + (puff - 1f) * 0.4f * hr, -0.12f * hr);
-            float3 capR = new float3(1f, 1.02f, 1.03f) * hr * puff;
+            float3 capR = new float3(math.max(0.99f, f.SkullW * 1.01f), math.max(1.00f, f.SkullH * 1.01f), math.max(1.01f, f.SkullD * 1.03f)) * hr * puff;
             b.Ball(capC, capR, hair, 12, 7, 0.05f);
 
-            // Fringe: clumps from the crown that arc forward over the forehead and stop above the brows, swept to the
-            // side of the parting. Long-haired and volume styles cut it heavier.
+            // Fringe anchored to the forehead surface (HeadShape.Front) so bangs frame any head depth without poking eyes or floating.
             int fringe = style == 7 || style == 2 ? 4 : 5;
             float heavy = style == 1 || style == 8 ? 1.15f : 1f;
             for (int i = 0; i < fringe; i++)
             {
                 float x = math.lerp(-0.62f, 0.62f, i / (float)(fringe - 1));
                 float sweep = (part - x) * 0.35f;
+                float tx = x * 0.92f + sweep;
+                float ty = 0.30f + 0.06f * math.abs(x) + 0.05f * hv.NextFloat();
+                float tz = hs.Front(tx, ty) + 0.048f;
+                float mx = x * 0.9f + sweep * 0.5f;
+                float my = 0.56f;
+                float mz = hs.Front(mx, my) + 0.11f;
                 float3 root = OnCap(capC, capR, x * 0.6f, 0.95f, 0.35f, 1f);
-                float3 mid = OnCap(capC, capR, x * 0.9f + sweep * 0.5f, 0.55f, 1f, 1.1f);
-                float3 tip = c + new float3((x * 0.92f + sweep) * hr, (0.3f + 0.06f * math.abs(x) + 0.05f * hv.NextFloat()) * hr, 0.96f * hr);
+                float3 mid = c + new float3(mx * hr, my * hr, mz * hr);
+                float3 tip = c + new float3(tx * hr, ty * hr, tz * hr);
                 b.Lock(root, mid, tip, capC, 0.34f * hr * heavy, 0.11f * hr, hair, (i & 1) == 0 ? lit : hair, 4, 6);
             }
 
-            // Side locks frame the face and fall in front of the ears; long hair lets them reach the collarbones.
+            // Side locks clear the cheekbones and jaw width so long or bobbed hair frames broad faces cleanly.
             float sideFall = style == 1 ? 1.5f : style == 8 ? 0.75f : style == 0 ? 0.25f : 0.45f;
+            float sideMidX = math.max(1.05f, hs.Width(0.05f) + 0.09f);
+            float sideTipX = math.max(0.96f + 0.1f * sideFall, hs.Width(math.max(-0.6f, 0.1f - sideFall)) + 0.08f);
             for (int s = -1; s <= 1; s += 2)
             {
                 float3 root = OnCap(capC, capR, s * 0.85f, 0.55f, 0.35f, 1f);
-                float3 tip = c + new float3(s * (0.96f + 0.1f * sideFall) * hr, (0.1f - sideFall) * hr, 0.42f * hr);
-                b.Lock(root, c + new float3(s * 1.08f * hr, 0.05f * hr, 0.55f * hr), tip, capC, 0.3f * hr, 0.11f * hr, hair, deep, 4, 6);
+                float3 tip = c + new float3(s * sideTipX * hr, (0.1f - sideFall) * hr, 0.42f * hr);
+                b.Lock(root, c + new float3(s * sideMidX * hr, 0.05f * hr, 0.55f * hr), tip, capC, 0.3f * hr, 0.11f * hr, hair, deep, 4, 6);
             }
 
             // Back locks around the nape: short for cropped and tied styles, a curtain to the shoulder blades for long hair.

@@ -164,12 +164,13 @@ namespace Cosmimera.Bootstrap.Tests
             sun.color = new Color(1f, 0.96f, 0.88f);
             sun.transform.rotation = Quaternion.Euler(38f, 28f, 0f);
             RenderSettings.ambientLight = new Color(0.55f, 0.78f, 0.94f) * 0.6f;
+            Shader toon = Shader.Find("Cosmimera/ToonOutlined");
             Material[] materials =
             {
-                PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 0f),
+                PlanetLook.NpcBodyMaterial(toon),
                 PlanetLook.SceneryMaterial(scenery, Color.white, Color.white, 0f, 0f, 0f, 1.2f),
                 // The same hull PopulaceView adds, so the lineup shows the outline residents wear in a run.
-                PlanetLook.OutlineHullMaterial(Shader.Find("Cosmimera/ToonOutlined"), NpcMeshes.OutlineColor,
+                PlanetLook.OutlineHullMaterial(toon, NpcMeshes.OutlineColor,
                     NpcMeshes.OutlineWidthM, NpcMeshes.OutlineDepthBiasM, NpcMeshes.OutlinePerMetre, fromVertexColor: true),
             };
 

@@ -90,7 +90,7 @@ namespace Cosmimera.Bootstrap.Demo
             bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
             renderer.localBounds = bounds;
             Color primary = NpcRoleColor(p.Role);
-            Material body = PlanetLook.NpcMaterial(toonShader, primary);
+            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
             Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
             renderer.sharedMaterials = new[] { body, accent };
 
