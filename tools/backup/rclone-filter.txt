@@ -1,0 +1,33 @@
+# Exclude OS and transient lock/temp files anywhere in the tree
+- **/.DS_Store
+- **/Thumbs.db
+- **/*.tmp
+- **/*.lock
+- **/*.bak
+
+# Character, creature, and move VFX models + Unity metadata
++ /Assets/_Project/Art/Characters/**
++ /Assets/_Project/Art/Creatures/**
++ /Assets/_Project/Art/VFX/**
+
+# Lookup tables wired into Demo / RunSession
++ /Assets/_Project/Bootstrap/Demo/CreatureModelTable.asset
++ /Assets/_Project/Bootstrap/Demo/CreatureModelTable.asset.meta
++ /Assets/_Project/Bootstrap/Demo/MoveVfxTable.asset
++ /Assets/_Project/Bootstrap/Demo/MoveVfxTable.asset.meta
++ /Assets/_Project/Bootstrap/Demo/ConceptPortraitTable.asset
++ /Assets/_Project/Bootstrap/Demo/ConceptPortraitTable.asset.meta
+
+# Imported Unity ScriptableObjects and source JSON data
++ /Assets/_Project/Data/**
++ /Data/**
+
+# Model / handoff / design contracts
++ /docs/forge-handoff.md
++ /docs/provisional-assets.md
++ /docs/design/characters.md
++ /docs/design/creatures.md
++ /docs/design/art-asset-pipeline.md
+
+# Exclude everything else (Library/, Temp/, Logs/, Features/, .git/, secrets)
+- *
