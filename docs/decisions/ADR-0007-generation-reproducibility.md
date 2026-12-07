@@ -5,7 +5,7 @@
 
 ## 背景
 - 連線時各客戶端自行生成星球（CLAUDE.md 硬性規則），必須對「同 seed + 同 `GeneratorVersion`」得到相同內容。
-- `PlanetHeight` 使用 float、sqrt 與 simplex 噪聲。不同後端（Mono／IL2CPP／Burst、x64／ARM64）的末位可能不同；Sol 的 CLR 探針與 Unity 快照雜湊已出現差異（P1 審查 r2 B1 起）。
+- `PlanetHeight` 使用 float、sqrt 與 simplex 噪聲。不同後端（Mono／IL2CPP／Burst、x64／ARM64）的末位可能不同；CLR 探針與 Unity 快照雜湊已出現差異。
 - P3-10 探針實測（2026-11-09，同一台 i7-14700，6 星球類型 × 5 seed）：
   - Editor 與 Mono 玩家逐位元相同。
   - IL2CPP 對 Mono 的高度有 95% 樣本位元不同，最大差 2.2 mm；61,440 個樣本中有 116 個超過 1 mm。

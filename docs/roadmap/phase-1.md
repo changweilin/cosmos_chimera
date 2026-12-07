@@ -25,6 +25,3 @@
 | P1-18 | 程序化地形與場景物件打磨：岩石造型擴充、樹種擴充、懸崖岩面、河床（卵石、沙洲、濕岸）。已做：樹種（樺、柳、松、棕櫚）、岩石造型（岩堆、板岩片、砂岩層、卵石堆、溶溝），河床（`../design/planet-world.md#河床`）、懸崖岩面（`#懸崖`） | 同 seed 同結果；測試台截圖由使用者挑選 | 🟨 |
 | P1-19 | 程序化生活器物（`design/everyday-objects.md`、ADR-0016）：a 規則層 `ObjectLooks.Sample`＋105 個功能槽目錄（已完成）；b forge 部件產生器先導：鋤、鎚、十字鎬、通訊器、遊戲機、時計、桶、罐、木箱 × 8 時代（已交付，待挑截圖）；第二批家具 7、燈具 6、柄具 8、容器 8，第三批文件 7、軟件 7、工坊機械 7、3C 8，第四批載具 8、塑像 4、其餘機械 7、樂器與學術殼體器 8、柄具 6、容器 5（已交付，105 個功能槽全部到齊；待挑截圖）；c 執行期組裝與共用卡通材質（`ObjectKitTable`＋`ObjectMeshes`，已接線，待挑截圖 `Logs/objects-runtime-*.png`）；d NPC 職業道具取代 `NpcMeshes` 道具（已接線：先導 9 件已交付者，其餘職業仍用舊道具；待挑截圖 `Logs/npc-roles-*.png`）；e 聚落擺設點佈點（已接線：規則層 `PropPlanner`＋`WorldObjects` 落地容器擋路可破壞、`SettlementPropView`，只擺已交付的容器與靠牆柄具；待重現性審查與挑截圖 `Logs/settlement-props-*.png`）；f `DungeonDressing.Props` 併入（已接線：牆腳物件改為 `StockFor(Dungeon)` 已交付容器、外觀取牆面年代並照擲時代錯置（Q-A19），舊圖騰／鍋爐等網格移除；待挑截圖 `Logs/dungeon-*.png`）；g P3-17 載具與野外機械改用本系統外觀；h 變體依圓潤度／裝飾量排序與毀損版底型（Q-A43／Q-A44，已接線，待 Unity 匯入與測試） | a 同 seed 同結果、範圍與時代錯置不變式的 EditMode 測試＋快照；b 起截圖驗收 | 🟦 |
 | P1-20 | 同資源畫質提升（`design/vision.md#美術投資` 第 7 項）：A HDR 調色依星球×時段×天氣、B 賽璐璐著色（陰影帶色、交界暖帶、兩色環境光）、C Deck FXAA、D 描邊配色與距離 | 三畫風同場景截圖＋賽璐璐前／後截圖由使用者挑；Deck 幀時間除 C 外不增加 | 🟦 |
-
-## 未收尾紀錄
-[log/phase-1.md](log/phase-1.md)（partial／blocked 才寫；舊紀錄為封存）。

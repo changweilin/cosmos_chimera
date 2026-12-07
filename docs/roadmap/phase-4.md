@@ -17,6 +17,3 @@
 | P4-09 | 角色／宙獸／技能圖鑑內容與分階解鎖 | 與 Forge 共用結構、Drive 來源可追溯，遭遇／對話／目擊與捕獲／任務／取得分階解鎖 | 🟨 |
 | P4-10 | 旅人職業圖鑑與試煉進度存檔（[trainer-battles.md](../design/trainer-battles.md)#旅人圖鑑）：`LobbySave` v15 每職業對戰計數（首戰 basic、累積 10 次 complete）、`completed_trials` 試煉章；結算寫回（放棄 run 不計）、v1–v14 舊存檔遷移與 `Clone()` 修復 | 計數跨 run 累積；放棄 run 不計；遷移測試 | 🟨 |
 | P4-11 | 生活技任務解鎖（[creatures.md#嚴格1主1被](../design/creatures.md#嚴格1主1被)、[field-utility-side-quests.md](../design/field-utility-side-quests.md)）：80 項生活技各綁一條主線或支線任務，完成才開放場外效果；未解鎖前生活主動技／被動技只作一般戰鬥招式。存檔記錄已解鎖生活技 | 未解鎖時手冊「生活技能」、副手生活效果與被動場外效果皆不生效、戰鬥效果照常；完成任務後立即生效並重開存檔保留；舊存檔遷移（必審：存檔格式） | ⬜ |
-
-## 未收尾紀錄
-[log/phase-4.md](log/phase-4.md)（partial／blocked 才寫；舊紀錄為封存）。

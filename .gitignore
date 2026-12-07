@@ -93,9 +93,6 @@ ehthumbs.db
 # ==============================================================================
 # Project-Specific Pipelines & Staging
 # ==============================================================================
-# Offline-baked geodata intermediates (P3-02); only the final template packs are committed
-/tools/geodata/_cache/
-
 # AI batch staging is reviewed before promotion; raw batches can be large
 /Data/_incoming/**/raw/
 
@@ -105,7 +102,7 @@ ehthumbs.db
 # Consolidated character / creature / move / relation catalog (synced via Google Drive, not GitHub)
 /Data/_catalog/
 
-# Unreviewed AI art deliveries (tools/prompt-forge); only promoted assets under Assets/ are committed
+# Unreviewed AI art deliveries (cosmos_chimera_forge); only promoted assets under Assets/ are committed
 /Art/_incoming/*
 !/Art/_incoming/README.md
 

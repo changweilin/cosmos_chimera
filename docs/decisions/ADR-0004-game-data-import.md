@@ -1,7 +1,7 @@
 # ADR-0004 · 遊戲資料匯入：GameData 組件與 Newtonsoft.Json
 
 ## 狀態
-提議（2026-11-06，Claude Opus 於 P0-06 實作；待使用者確認）
+提議（2026-11-06，P0-06 實作；待使用者確認）
 
 ## 背景
 P0-06 要求「改 JSON 後重新匯入，registry 可依 id 查詢」。資料流（`overview.md#資料流`）是 `Data/*.json → importer(Editor) → Assets/_Project/Data/*.asset → registry`。有兩個問題原本沒有定案：

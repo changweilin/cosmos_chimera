@@ -1,7 +1,7 @@
 # 宙獸紀 · COSMIMERA
 
 開放世界宙獸收集動作 RPG。每場遊戲隨機生成一顆**球形星球**（地貌、植被、道路、建築全部程序化隨機生成，暗黑破壞神式），玩家召喚宙獸輔助戰鬥。單機為主，可 LAN / 玩家自建伺服器 1–4 人合作或對抗。
-引擎：Unity 6 LTS · URP（卡通渲染）· C#。非 Claude 的 AI agent 入口見 `AGENTS.md`。
+引擎：Unity 6 LTS · URP（卡通渲染）· C#。工作協定與完成定義見 `AGENTS.md`。
 
 > 進度與下一步只在 `docs/roadmap/README.md`（本檔不記進度）。
 
@@ -25,8 +25,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 # 文件索引（需要時才讀）
 | 何時 | 讀 |
 |---|---|
-| 不確定現在該做什麼 / 要更新進度、交接 | `docs/roadmap/README.md` → `phase-N.md` → `log/`（分層見該檔） |
-| 任務分工（使用者指派）、必審類別 | `docs/ai-agents.md` |
+| 不確定現在該做什麼 / 要更新進度、交接 | `docs/roadmap/README.md` → `demo.md` / `phase-N.md`（分層見該檔） |
 | 跑 demo、人工試玩 | `docs/demo-runbook.md` |
 | 動到球形星球、重力、地形、區塊 LOD、地平線 | `docs/architecture/planet-tech.md` + `docs/decisions/ADR-0001-cube-sphere.md` |
 | 動到星球內容生成（地貌、道路建築、程序化、BOSS、任務） | `docs/design/planet-world.md` |
@@ -49,7 +48,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | 連線、同步、存檔 | `docs/design/multiplayer.md` + `docs/architecture/netcode.md` |
 | AI 批次設計宙獸概念 | `docs/design/creature-concept-pipeline.md` |
 | 角色設計概念、角色動作 | `docs/design/characters.md` |
-| 美術外包 prompt、驗收 `Art/_incoming/<task_id>` | `docs/design/art-asset-pipeline.md` + `tools/prompt-forge/README.md` |
+| 美術外包 prompt、驗收 `Art/_incoming/<task_id>` | `docs/design/art-asset-pipeline.md` |
 | Google Drive `cosmos_chimera_forge` 角色／宙獸／招式模型對接與雙方更新 | `docs/forge-handoff.md` |
 | 畫風、渲染、沉浸感 | `docs/design/vision.md` |
 | 主畫面 HUD、手冊選單、任務提示、教學與對話 UI | `docs/design/ui.md` |

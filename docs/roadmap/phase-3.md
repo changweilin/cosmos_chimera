@@ -2,11 +2,10 @@
 
 **出口條件**：選定 seed 與星球類型 → 生成含程序化地貌、道路與聚落、生物群系、區域圖、地城、BOSS 的星球；可從降落玩到 BOSS 結束。
 讀：`../design/planet-world.md`、`../architecture/planet-tech.md`
-**開工前需定案**：Q-M2（Q-W1 已因 ADR-0008 不再需要）
+**開工前需定案**：無
 
 | ID | 項目 | 驗收條件 | 狀態 |
 |---|---|---|---|
-| P3-01 | ~~真實地圖資料授權調查與署名方案（Q-W1）~~ 退役：地貌改程序化（ADR-0008） | — | ⛔ |
 | P3-02 | 程序化地貌合成 `LandformSynth`（12 種地貌標籤 → 高程/水系格網，整數運算；取代 DEM 烘焙，ADR-0008） | 每種標籤可辨識；同輸入跨後端逐位元相同 | 🟨 |
 | P3-03 | 地貌印章 gnomonic 投影拼貼 + 外緣混合 | 印章內地貌可辨識；接縫無斷崖 | 🟨 |
 | P3-11 | 道路與建築：規則層 `SettlementPlanner`（生成樹道路、聚落地塊）＋表現層 | 每區域道路可達；建築不落海、不互相重疊；快照測試 | 🟨 |
@@ -27,7 +26,7 @@
 | P3-18 | 路人 NPC：依地區×時代＋主／副風格程序化生成外觀，星球人口與職業基準、區域→聚落→個人織物有界常態抽樣（規格 `design/characters.md#路人-npc`；全面程序化） | 同 seed 各客戶端路人一致；同聚落內個體差異可見且不離開風格 | 🟦 |
 | P3-19 | 自然生物：依環境生成，個體造型／年齡／健康有界常態抽樣（規格 `design/planet-world.md#自然生物`：植物年齡／健康、氛圍動物可被打壞掉素材、野生宙獸個體差異） | 同 seed 一致；每種地貌有可辨識的生物組合 | 🟦 |
 | P3-20 | 植被下層（`design/planet-world.md#散佈`）：`ScatterPlanner` 第二層（灌木／箭竹／芒草，依星球類型×海拔帶，`GeneratorVersion` 2，冠層逐位元不變）＋ `SceneryMeshes` 三種程序化網格 | 冠層快照不變；每種下層植被在其海拔帶出現；芒草不擋、灌木與箭竹擋；同 seed 一致 | 🟨 |
-| P3-21 | 作物田（稻／麥／甘蔗／玉米／煙草／可可／咖啡／茶／樟／葡萄／蘋果／橄欖；規格 `design/planet-world.md#作物田`：規則層地塊、每聚落隨機、草原型可隱匿／樹林型給樹果） | 田地不落海、不與建築重疊；快照測試（升 `GeneratorVersion`）；作物分型與尺寸未定；田的外觀、收成與隱蔽未經目視（審查 `reviews/P3-21-P3-27-opus.md`） | ✅ |
+| P3-21 | 作物田（稻／麥／甘蔗／玉米／煙草／可可／咖啡／茶／樟／葡萄／蘋果／橄欖；規格 `design/planet-world.md#作物田`：規則層地塊、每聚落隨機、草原型可隱匿／樹林型給樹果） | 田地不落海、不與建築重疊；快照測試（升 `GeneratorVersion`）；作物分型與尺寸未定；田的外觀、收成與隱蔽未經目視 | ✅ |
 | P3-22 | 火山地熱地物（熔岩流／火山灰／泥火山／間歇噴泉／硫磺；規格 `#火山地熱`：規則層危險地形，熔岩可走但持續傷害）＋地震噴發事件（`#地震噴發`：前震→裂縫→噴發→熔岩流冷卻，地形不變形）。**地震噴發已接線**（`QuakeSchedule`、`Encounter.Quake`、`QuakeView`；`QuakeScheduleTests`、`EncounterQuakeTests`、截圖 `Logs/quake-*.png`）；火山地熱地物未做 | 每種地物各有規則測試；同 seed 各客戶端位置與週期一致；數值未定 | 🟨 |
 | P3-23 | 海底地物（珊瑚礁／深海火山／鯨落／沉船；規格 `#海底`：一般海域可潛水，需先立水下系統設計文件）。**潛水視覺（純表現）已完成**（`UnderwaterView`、`UnderwaterViewTests`、截圖 `Logs/dive-*.png`／`DiveCaptureTests`） | 待水下系統設計文件 | ⛔ |
 | P3-24 | 地質變體（洞穴／山谷／山脈的岩性；規格 `#地質變體`）：**(a)** 每塊印章抽基岩（`ScatterGeology`：喀斯特／玄武岩／花崗岩／板岩），只換一般岩石與地表岩色，`ScatterPlanner.GeneratorVersion` 5、新物種 `granite_tor`；**(b)** `LandformSynth` v2 四種基岩地貌 `karst`／`basalt_terrace`／`granite_domes`／`slate_cliffs`（基岩固定、各有地形設定與物種表），並補上 `grassland`／`desert`／`swamp`／`mountain` 的生成器；親和標籤（`TemplatePlanner.Kinds`） | (a) 每種地質可辨識（規則測試；實景未經目視）；(b) v1 十二種地貌逐位元不變、快照依版本重訂；形狀只看過離線 hillshade，實景未經目視 | 🟨 |
@@ -48,6 +47,3 @@
 | P3-39 | 道路依坡度繞行與文化鋪面（`design/planet-world.md#道路與建築`）：`SettlementPlanner` v5 側向梯度下降＋蜿蜒（聚落段固定）；`ToonRoad` 程序鋪面依時代／地區，沼澤木棧道、沙雪落葉覆蓋、陡坡台階、不規則路肩 | 無高度時 v4 快照不變；有高度時端點與地塊不變、平均坡度下降；未經目視 | 🟨 |
 | P3-40 | 緯度×海拔動植物（`design/planet-world.md#散佈`、`#自然生物`）：5 種氣候樹＋4 種下層（`ScatterPlanner` v7）；針葉林樹冠改為實心鋸齒針葉層（修正只剩枝條的錯誤）；路邊野生動物依地貌／緯度／海拔（`FieldSpecimen` v4，新增鹿、山羊、狐狸、蜥蜴、青蛙、螃蟹） | `ClimateFloraTests`、`SceneryMeshesTests`；快照依版本重訂；未經目視 | 🟨 |
 | P3-10 | 生成可重現性測試（跨機器雜湊一致） | Windows 兩台機器 `tools/repro/compare.py --policy b` PASS（離散內容相同、高度差 ≤ 3 mm，ADR-0007） | 🟦 |
-
-## 未收尾紀錄
-[log/phase-3.md](log/phase-3.md)（partial／blocked 才寫；舊紀錄為封存）。

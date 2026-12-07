@@ -1,7 +1,7 @@
 # ADR-0005 · 星球幾何使用 Unity.Mathematics
 
 ## 狀態
-提議（2026-11-06，Claude Opus 於 P1-01/P1-02 實作；待使用者確認）
+提議（2026-11-06，P1-01/P1-02 實作；待使用者確認）
 
 ## 背景
 P1-01/P1-02 是純 C# 的球面數學（`PlanetFrame`、cube-sphere 映射、四叉樹 LOD）。P1-03 要把同一套映射放進 Jobs + Burst 產生網格。若現在用 `UnityEngine.Vector3`，P1-03 必須重寫一份 Burst 版本，兩份實作的浮點結果只要差 1 ulp，面與面的接縫就會出現細縫（見 `CubeSphere` 的接縫精確性契約）。

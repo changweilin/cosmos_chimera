@@ -65,7 +65,7 @@ N      = 2·r·H + H²                                              // H = range
 cap_R  = min(ranged_distance.cap_mm, isqrt(K²·N) / 1000)         // K = ranged_distance.horizon_factor_permille
 ```
 - 全整數（Int64 checked、二分 isqrt），各端同半徑得同值；**不可先把地平線取整**（R=320 會差 1 mm）。實作：`HorizonRangeTuning.CapMm`。
-- K=775‰、H=1700 mm。H 是設計基準眼高，刻意不跟攝影機 pivot（1.6 m）連動，避免視角或體型切換改變射程。R≥640 維持 36 m 的條件為 K≥772。依據：`docs/reviews/Q-D1-R320-sol.md` §A。
+- K=775‰、H=1700 mm。H 是設計基準眼高，刻意不跟攝影機 pivot（1.6 m）連動，避免視角或體型切換改變射程。R≥640 維持 36 m 的條件為 K≥772。
 
 | R（m） | 320 | 640 | 960 | 1280 |
 |---|---|---|---|---|

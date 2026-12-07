@@ -1,40 +1,34 @@
-# 美術資產外包管線（ChatGPT / Gemini 對話版）
+# 美術資產交付與技術規格
 
-用 `tools/prompt-forge/index.html` 產生「一鍵交付」的任務 prompt，貼到 ChatGPT 對話版或 Gemini Argon 任務模式執行，取回 zip 後解壓到固定位置，由 Claude/SONNET 驗證並搬入 Unity。
+所有 2D/3D 美術資產製作、prompt 模板、審查台與打包工具皆在外部專案 `../cosmos_chimera_forge` 維護；雙向同步流程與命名契約見 [`docs/forge-handoff.md`](../forge-handoff.md)。
 
-> **現行 Google Drive `cosmos_chimera_forge` 持續建模／單一管線交付與雙向更新對接窗口**：見 [`docs/forge-handoff.md`](../forge-handoff.md)（驅動最新目錄／命名契約與雙方交接狀態，取代下方舊式 ZIP 打包流程）。
-
-## 流程
-```
-prompt-forge（選/隨機概念 → 修改 → 複製 prompt）
-   │  任務標頭帶 task_id、seed、各版本號
+## 交付與驗收流程
+```text
+../cosmos_chimera_forge / Google Drive（產圖、模型、動畫與 QA）
    ▼
-ChatGPT / Gemini Argon（產圖、規格、腳本 → 打包 <task_id>.zip）
+解壓或交付至 Art/_incoming/<task_id>/（manifest.json、images/、models/ 等）
    ▼
-下載 → 解壓到 Art/_incoming/  →  得到 Art/_incoming/<task_id>/manifest.json …
+在 ../cosmos_chimera_forge 執行驗收搬移：python tools/validate_art.py Art/_incoming/<task_id> --apply
    ▼
-Claude Code：「驗收 Art/_incoming/<task_id>」→ tools/validate-art 檢查 manifest、命名、尺寸
-   ▼
-人工定稿 → 搬入 Assets/_Project/Art/…（概念 JSON 進 Data/_incoming/<task_id>/）
+人工定稿 → 進入 Assets/_Project/Art/…（概念 JSON 進 Data/_incoming/<task_id>/）
 ```
 
-驗收工具（P5-09）：`tools/validate-art Art/_incoming/<task_id>` 輸出報告（`--json` 給機器讀）；人工定稿後 `--apply` 一鍵搬移（先 `--dry-run` 看計畫）。只有完全合規才搬，任何目的地已存在就整包不動。圖片尺寸只報告，僅 `kind: texture` 強制正方 1024/2048。`model-rig`、`animation-set`、`move-vfx`、`passive-vfx` 與無階段的宙獸總覽圖（lineup/scale）在〈放置位置〉沒有足以決定資料夾的規則，工具拒絕自動搬移、需手動放置。
+> **現行 Google Drive `cosmos_chimera_forge` 持續建模／單一管線交付與雙向更新對接窗口**：見 [`docs/forge-handoff.md`](../forge-handoff.md)（取代舊式 ZIP 手動打包流程）。
+
+- `Art/_incoming/<task_id>/` 由 `../cosmos_chimera_forge` 的 `python tools/validate_art.py Art/_incoming/<task_id>` 檢查 manifest、命名、尺寸；人工定稿後加 `--apply` 一鍵搬移（先 `--dry-run` 看計畫）。只有完全合規才搬，任何目的地已存在就整包不動。圖片尺寸只報告，僅 `kind: texture` 強制正方 1024/2048。`model-rig`、`animation-set`、`move-vfx`、`passive-vfx` 與無階段的宙獸總覽圖（lineup/scale）在〈放置位置〉沒有足以決定資料夾的規則，工具拒絕自動搬移、需手動放置。
+- **交付層級**：`L1` 基礎產出（圖、JSON、腳本）；`L2` 3D 網格／FBX／GLB 與動畫，缺漏項目列入 `manifest.missing`，不得以假檔充數。
 
 ## 任務類型
-| 任務 ID | 內容 | 建議平台 | 依賴 |
-|---|---|---|---|
-| `character-concept` | 角色概念、立繪、T-pose 三視圖、表情集、道具 | ChatGPT | — |
-| `creature-concept` | 宙獸四型態（幼/少/成/超載）立繪、三視圖、進化排列、體型對照 | ChatGPT | — |
-| `model-rig` | 單一管線：image-to-3D → Blender 清理 → 綁骨 → 骨架動作（建模參考圖、骨架/動作規格、Blender 腳本；L2：GLB/FBX 模型與動畫）。輸入/輸出走雲端硬碟，可批次（見下） | Gemini Argon | 雲端硬碟上的立繪包 |
-| ~~`animation-set`~~ | 已併入 `model-rig@2`，forge 不再產生；驗收工具仍接受舊包 | — | — |
-| `move-vfx` | 主動技特效分鏡、flipbook 序列圖、Unity 參數表；主動技是獨立圖鑑條目（`move_id`），宙獸只作示範施放者 | ChatGPT | 可選示範宙獸 |
-| `passive-vfx` | 被動技效果提示動畫分鏡、圖層拆解、flipbook 序列圖與 Unity 參數表；僅於被動效果發揮影響力時短暫提示，不影響戰鬥系統、不連續重疊（`combat-feel.md#被動技效果視覺提示`） | ChatGPT | 可選示範宙獸 |
-| `capture-vessel` | 三類收服道具外觀、圖示、投擲/收服分鏡與特效 | ChatGPT | — |
-| `culture-research` | 文化原型考據（意象、敏感度、來源） | Gemini Argon | — |
-
-**3D 管線（`model-rig@2`）**：角色/宙獸立繪包（`chr-*.zip` / `cr-*.zip`）放在 Google 雲端硬碟 `project/cosmos_chimera/image_in/`；Gemini Argon 任務模式讀取後在同一個 prompt 內做完 image-to-3D、Blender、綁骨與動作，每包打包成一個 zip 上傳到 `project/cosmos_chimera/3D_out/`。批次模式處理 `image_in` 內所有包（跳過 `3D_out` 已有相同 `source_pack` 者），每包 `task_id = <批次 task_id>-<subject-id>`、manifest 帶 `batch_id`（= 標頭 task_id）與 `source_pack`。主動技不在此管線：宙獸只做依形狀的通用主動技動作槽（`atk_*`／`sup_*`／`field_deploy`）。
-
-**交付層級**：`L1` 對話式 AI 必定做得到（圖、JSON、腳本），未交付即任務失敗；`L2` 視平台能力（3D 網格、FBX 動畫），做不到時列入 `manifest.missing`，不得以假檔充數。3D 工具選型已移交其他專案，本專案不做。
+| 任務 ID | 內容 | 依賴 |
+|---|---|---|
+| `character-concept` | 角色概念、立繪、T-pose 三視圖、表情集、道具 | — |
+| `creature-concept` | 宙獸四型態（幼/少/成/超載）立繪、三視圖、進化排列、體型對照 | — |
+| `model-rig` | 單一管線：image-to-3D → Blender 清理 → 綁骨 → 骨架動作（建模參考圖、骨架/動作規格、Blender 腳本；L2：GLB/FBX 模型與動畫）。輸入/輸出走雲端硬碟，可批次 | 雲端硬碟上的立繪包 |
+| ~~`animation-set`~~ | 已併入 `model-rig@2`，forge 不再產生；驗收工具仍接受舊包 | — |
+| `move-vfx` | 主動技特效分鏡、flipbook 序列圖、Unity 參數表；主動技是獨立圖鑑條目（`move_id`），宙獸只作示範施放者 | 可選示範宙獸 |
+| `passive-vfx` | 被動技效果提示動畫分鏡、圖層拆解、flipbook 序列圖與 Unity 參數表；僅於被動效果發揮影響力時短暫提示，不影響戰鬥系統、不連續重疊（`combat-feel.md#被動技效果視覺提示`） | 可選示範宙獸 |
+| `capture-vessel` | 三類收服道具外觀、圖示、投擲/收服分鏡與特效 | — |
+| `culture-research` | 文化原型考據（意象、敏感度、來源） | — |
 
 ## 放置位置
 | 階段 | 路徑 | Git |
@@ -74,7 +68,7 @@ zip 內頂層必須是 `<task_id>/` 資料夾；若 AI 打包時少了這層，�
   "task_id": "cr-20261106-7f3a",
   "task_type": "creature-concept",
   "subject_id": "line_7f3a",
-  "produced_by": "ChatGPT | Gemini Argon",
+  "produced_by": "<tool_or_source>",
   "files": [{"path": "images/cr_line_7f3a_adult_front.png", "kind": "turnaround", "level": "L1"}],
   "missing": [{"item": "models/*.glb", "level": "L2", "reason": "平台無 3D 生成"}],
   "notes": ""
@@ -107,7 +101,7 @@ Steam Deck 是效能下限（`vision.md`），面數上限以 4 人 × 2 隻宙�
 - 宙獸：`Socket_Mouth`、`Socket_Head`、`Socket_Core_FX`、`Socket_Front`（射擊出口）、`Socket_PetTouch`（被撫摸點）、`Socket_Ground_FX`、`Socket_EggCore`（破蛋孵化對位核心點）、`Socket_Weapon_R`／`Socket_Weapon_L`（預留空掛點，不繪製武器或虛擬大手網格）
 
 ## 動作
-clip ID、幀數、迴圈與事件的唯一來源是 `../cosmos_chimera_forge/catalog.js`（v2.19.0）的 `ACTIONS`（含擴充後的角色 158 支動作：四向跳躍與四向翻滾／立體移動潛水／飛行／攀爬／主控戰鬥／格擋／劍盾格擋中攻擊／10 類共用武器動作組／招式組切換／蹲下動作，與宙獸 69 支動作，其中 51 支實裝使用、18 支已製作但遊戲未採用（蹲下、跳躍、舊版 `hatch`、雙持 `_r`/`_l` 交替）僅標記 `unused: true` 保留相容）；改動時同步 bump catalog 版本（見 `tools/prompt-forge/README.md`）。
+clip ID、幀數、迴圈與事件的唯一來源是 `../cosmos_chimera_forge/catalog.js`（v2.19.0）的 `ACTIONS`（含擴充後的角色 158 支動作：四向跳躍與四向翻滾／立體移動潛水／飛行／攀爬／主控戰鬥／格擋／劍盾格擋中攻擊／10 類共用武器動作組／招式組切換／蹲下動作，與宙獸 69 支動作，其中 51 支實裝使用、18 支已製作但遊戲未採用（蹲下、跳躍、舊版 `hatch`、雙持 `_r`/`_l` 交替）僅標記 `unused: true` 保留相容）；改動時同步 bump catalog 版本（見 `../cosmos_chimera_forge/README.md`）。
 - 事件名：`ev_hit`（傷害判定幀）、`ev_spawn_fx`、`ev_release`（投擲離手）、`ev_footstep`、`ev_end_lock`（可接下一動作）。
 - 撫摸：角色依宙獸 `size_class` 播 `chr_pet_xs|s|m|l|xl`（XS：托在掌心輕撫）；宙獸播對應的 `cr_<stage>_petted`，兩者以 `Socket_PetTouch` 對位。
 - 攻擊動作依 `combat.md#主動技形狀` 分類命名；相似武器共用 `weapon_anim_groups`（10 組，空手與拳套／拳劍 `fist_katar` 共用 `unarmed_fist`；Q-A40 的 8 種非常規武器併入既有組；動作讀不出武器特徵的另做 9 支帶 `weapon_type` 的專屬 clip，由 Animator 參數 `WeaponType` 選用，見 `crafting.md#武器數值模型`）。
@@ -119,7 +113,7 @@ clip ID、幀數、迴圈與事件的唯一來源是 `../cosmos_chimera_forge/ca
 
 ## 版本
 - prompt 第一行為任務標頭：`[COSMIMERA-TASK spec=… tool=… catalog=… template=<id>@<ver> task_id=… seed=…]`，manifest 必須原樣抄回，日後可追溯是哪一版規格產出的。
-- 規則與變更紀錄：`tools/prompt-forge/README.md`、`CHANGELOG.md`。
+- 規則與變更紀錄：`../cosmos_chimera_forge/README.md`、`../cosmos_chimera_forge/CHANGELOG.md`。
 
 ## 佔位模型（D0）
 3D 模型交付前，宙獸/角色以卡通著色幾何體 + 主屬性色 + 體型尺寸（`creatures.md` 體型表）佔位；表現層透過模型替換介面載入，真模型到位後只換資源不改程式。

@@ -57,6 +57,7 @@ fork PR／Dependabot 仍跑資料驗證，但缺 Unity 測試就不能直接通�
 - 本機 EditMode 與 `validate-data`／`pytest` 皆可驗證，但調整後的 `ci-scope` 純文件略過邏輯與 `unityci/editor:ubuntu-6000.3.28f1-base-3` 映像切換仍需在第一次 GitHub Actions run 上實測確認。CI 的 EditMode 不替代 Windows／IL2CPP／Burst／PlayMode 測試。
 - Unity batchmode 已知可能將 `PC_RPAsset.asset` 的 `k_AssetPreviousVersion` 由 12 改成 13；runner 工作目錄為暫時性，CI 不應 commit／push 資產遷移回 repository。本 workflow 沒有 commit 或 push 步驟。
 - 尚未支援 merge queue 的 `merge_group` 事件；啟用 merge queue 前需補該觸發器，否則 required check 不會出現。[GitHub merge queue 限制](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+- `test_cli_exit_codes` 目前僅直接覆蓋 CLI 退出碼 0／2（invalid fixture 僅走 Python API），日後可於該測試補上 CLI invalid 退出碼 1 斷言。
 
 可用環境的本機驗證指令（repository 根目錄）：
 
@@ -68,7 +69,3 @@ actionlint .github/workflows/ci.yml
 # 無 actionlint 時：pip install pyyaml，再執行
 python -c "import yaml; yaml.load(open('.github/workflows/ci.yml', encoding='utf-8'), Loader=yaml.BaseLoader)"
 ```
-
-## 建議修改
-
-目前不需要修改 `tools/` 才能在 CI 執行。後續若要直接守住 CLI invalid 退出碼 1，可由工具主責於 `test_cli_exit_codes` 加入 valid 副本疊加 invalid fixture 後呼叫 `main()` 的斷言；現有 fixture API 測試與 CLI error 計數分支已可供本 workflow 使用。本次未修改 `tools/`。
