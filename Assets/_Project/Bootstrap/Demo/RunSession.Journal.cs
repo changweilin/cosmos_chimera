@@ -55,6 +55,12 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Dictionary<int, int> _carriedHpBySaveId = new Dictionary<int, int>();
         private readonly Dictionary<int, int> _carriedMaxHpBySaveId = new Dictionary<int, int>();
         private readonly Dictionary<int, int> _carriedExpBySaveId = new Dictionary<int, int>();
+        private bool _campfireReviveUsed;
+        private readonly HashSet<int> _stolenWildUnits = new HashSet<int>();
+        private readonly List<DestructibleCandidate> _obstacleScratch = new List<DestructibleCandidate>(16);
+        private bool _hasCampBeacon;
+        private float3 _campBeaconDir;
+        private float _campBeaconAltM;
 
         private EncounterUnit AddEquippedPartyCreature(int slot)
         {
@@ -212,9 +218,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _utilities.UnionWith(FieldUtilityRules.CollectTeamUtilities(mains, subs,
                     new GameDatabaseSpeciesLookup(_setup.Database)));
             }
-            foreach (FieldUtility utility in _utilities)
-                if (utility != FieldUtility.Mount && utility != FieldUtility.Fly && utility != FieldUtility.Levitate &&
-                    utility != FieldUtility.PartyStealth) _enabledUtilities.Add(utility);
+            SyncEnabledUtilitiesWithRoster();
             ApplyUtilities();
             InitializeCarriedRoster();
             if (_setup.Database != null) _codex = new CodexPanel(_setup.Database, _copy, OwnsSpecies, _setup.Portraits, _outcome.Codex,
@@ -832,7 +836,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 ui.Label(_copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
                 bool toggle = utility == FieldUtility.Mount || utility == FieldUtility.Fly || utility == FieldUtility.Levitate ||
-                              utility == FieldUtility.Swim || utility == FieldUtility.Dive || utility == FieldUtility.PartyStealth;
+                              utility == FieldUtility.Swim || utility == FieldUtility.Dive || utility == FieldUtility.PartyStealth ||
+                              utility == FieldUtility.CliffClimb || utility == FieldUtility.IceStride;
                 if (toggle && ui.Button(_copy.Ui(_enabledUtilities.Contains(utility) ? "ui.skills.stop" : "ui.skills.use")))
                 {
                     if (!_enabledUtilities.Remove(utility)) _enabledUtilities.Add(utility);
@@ -889,13 +894,73 @@ namespace Cosmimera.Bootstrap.Demo
                     QuickEscape();
                     GUIUtility.ExitGUI();
                 }
-                else if (utility < FieldUtility.GatherEssence && FieldUtilityRules.GetKind(utility) == FieldUtilityKind.Move && !toggle && !IsGatheringOrCooking(utility)
-                    && utility != FieldUtility.QuickEscape && utility != FieldUtility.WeatherControl && utility != FieldUtility.ReturnVillage) ui.Label(_copy.Ui("ui.skills.unavailable"));
-                else if (utility < FieldUtility.GatherEssence && FieldUtilityRules.GetKind(utility) == FieldUtilityKind.Trait &&
-                    utility != FieldUtility.CatchRateUp && utility != FieldUtility.DropRateUp &&
-                    utility != FieldUtility.PreventEscape && utility != FieldUtility.MagnetPickupDouble &&
-                    utility != FieldUtility.ForageBerries && utility != FieldUtility.ProduceMilk &&
-                    utility != FieldUtility.CulinaryPrep) ui.Label(_copy.Ui("ui.skills.unavailable"));
+                else if (utility == FieldUtility.CampfireRevive)
+                {
+                    int faintedId = FindFirstFaintedPartyUnit();
+                    bool canRevive = !_campfireReviveUsed && (_team == null || !_team.InCombat) && faintedId >= 0;
+                    if (ui.Button(_copy.Ui("ui.skills.use"), canRevive))
+                    {
+                        EncounterUnit fu = _encounter.Units[faintedId];
+                        fu.Combatant.ReviveByPercent(50, _nowMs);
+                        _team?.TryClearRetired(faintedId);
+                        CaptureLivePartyHpSnapshot();
+                        _campfireReviveUsed = true;
+                        ui.Message = $"營火復甦：{_copy.Name(fu.Def.Id)} 已回復 50% HP！";
+                        GUIUtility.ExitGUI();
+                    }
+                }
+                else if (utility == FieldUtility.OpenObstacle)
+                {
+                    bool hasObstacle = TryFindNearestObstacle(out DestructibleCandidate obstacle);
+                    bool canBreak = hasObstacle && (_team == null || !_team.InCombat);
+                    if (ui.Button(_copy.Ui("ui.skills.use"), canBreak))
+                    {
+                        int sourceId = _mainId >= 0 ? _mainId : Encounter.NoSource;
+                        if (_encounter.TryBreakObstacle(obstacle, sourceId, _nowMs))
+                        {
+                            ApplyObjectEvents();
+                            ui.Message = "已破除前方障礙物！";
+                        }
+                        else
+                        {
+                            ui.Message = _copy.Ui("ui.skills.unavailable");
+                        }
+                        GUIUtility.ExitGUI();
+                    }
+                }
+                else if (utility == FieldUtility.StealItem)
+                {
+                    int targetId = FindNearestStealableWild();
+                    if (ui.Button(_copy.Ui("ui.skills.use"), targetId >= 0))
+                    {
+                        _stolenWildUnits.Add(targetId);
+                        EncounterUnit wu = _encounter.Units[targetId];
+                        Element el = wu.Def.Mastery.Count > 0 ? wu.Def.Mastery[0].Element : Element.Shadow;
+                        var drop = new MaterialStack(new MaterialKey(el, 1), 1);
+                        _outcome.Materials.Add(drop);
+                        ui.Message = $"竊取成功：獲得 {_copy.Material(drop.Key)} ×1！";
+                        GUIUtility.ExitGUI();
+                    }
+                }
+                else if (utility == FieldUtility.CampBeacon)
+                {
+                    float3 hereDir = _rig != null ? _rig.Config.ToDirection(PlayerPosition()) : float3.zero;
+                    bool canSet = (_team == null || !_team.InCombat) && !TrialInside && _rig != null && !_rig.IsSea(hereDir);
+                    if (ui.Button("設置臨時信標", canSet))
+                    {
+                        _campBeaconDir = hereDir;
+                        _campBeaconAltM = _surface != null ? _surface.GroundAltitude(hereDir) : _rig.Config.Altitude(PlayerPosition());
+                        _hasCampBeacon = true;
+                        ui.Message = "已設置野外臨時返回信標！";
+                        GUIUtility.ExitGUI();
+                    }
+                    if (_hasCampBeacon && ui.Button("返回臨時信標", _team == null || !_team.InCombat))
+                    {
+                        RelocatePlayerAndParty(_campBeaconDir, _campBeaconAltM + 1f);
+                        ui.Message = "已返回臨時信標！";
+                        GUIUtility.ExitGUI();
+                    }
+                }
             }
             CookingStationKind station = CookingStation();
             var cooking = new CookingContext(station, _utilityModifiers, _partyElements);
@@ -1155,12 +1220,96 @@ namespace Cosmimera.Bootstrap.Demo
             return message;
         }
 
+        private static bool IsManualToggleUtility(FieldUtility utility) =>
+            utility == FieldUtility.Mount || utility == FieldUtility.Fly ||
+            utility == FieldUtility.Levitate || utility == FieldUtility.PartyStealth;
+
+        private void SyncEnabledUtilitiesWithRoster()
+        {
+            _enabledUtilities.IntersectWith(_utilities);
+            foreach (FieldUtility u in _utilities)
+            {
+                if (!IsManualToggleUtility(u))
+                {
+                    _enabledUtilities.Add(u);
+                }
+            }
+        }
+
+        private int FindFirstFaintedPartyUnit()
+        {
+            if (_encounter == null || _partyUnits == null) return -1;
+            for (int i = 0; i < _partyUnits.Count; i++)
+            {
+                int uid = _partyUnits[i];
+                if (uid >= 0 && uid < _encounter.Units.Count && _encounter.Units[uid].Combatant.IsFainted)
+                {
+                    return uid;
+                }
+            }
+
+            return -1;
+        }
+
+        private bool TryFindNearestObstacle(out DestructibleCandidate nearest)
+        {
+            nearest = default;
+            if (_worldObjects == null || _rig == null) return false;
+            float3 player = PlayerPosition();
+            _obstacleScratch.Clear();
+            _worldObjects.Query(player, Encounter.InteractRadiusM * 1.5f, _obstacleScratch);
+            float bestDistSq = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < _obstacleScratch.Count; i++)
+            {
+                DestructibleCandidate c = _obstacleScratch[i];
+                if (WorldObjects.IsBuilding(c.Id) || (_objectTable != null && _objectTable.IsDestroyed(c.Id))) continue;
+                float dSq = math.distancesq(player, c.Center);
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    nearest = c;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        private int FindNearestStealableWild()
+        {
+            if (_encounter == null || _rig == null) return -1;
+            float3 player = PlayerPosition();
+            float bestDistSq = CaptureReachM * CaptureReachM;
+            int bestId = -1;
+            foreach (EncounterUnit u in _encounter.Units)
+            {
+                if (u.Side != EncounterSide.Wild || !u.IsActive || _stolenWildUnits.Contains(u.Id)) continue;
+                float dSq = math.distancesq(player, u.Position);
+                if (dSq <= bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    bestId = u.Id;
+                }
+            }
+
+            return bestId;
+        }
+
         private void ApplyUtilities()
         {
             _utilityModifiers = FieldUtilityRules.ComputeTeamModifiers(_enabledUtilities);
             _encounter.SetExplorationUtilityModifiers(_utilityModifiers.WildDetectionPermille, _utilityModifiers.PreventsWildEscape);
             SyncGliderCarrier();
+            if (_rig != null && _rig.Config.IsValid)
+            {
+                RefreshAdvancedTerrainHazard(_rig.Config.ToDirection(PlayerPosition()));
+            }
             ApplyPlayerEnvironment();
+            if (_trial != null)
+            {
+                SyncTrialSeals();
+            }
         }
 
         private void SyncGliderCarrier() => _gliderView?.SetCarrier(ResolveFlyProviderCreature(), _viewFactory);
@@ -1185,11 +1334,6 @@ namespace Cosmimera.Bootstrap.Demo
                     foreach (int subId in _setup.Partners.SubsOf(main))
                     {
                         OwnedCreature sub = OwnedAtDeparture(subId);
-                        if (sub.Vessel != VesselKind.TalismanCard)
-                        {
-                            continue;
-                        }
-
                         CreatureDef def = RequireCreature(sub.SpeciesId);
                         if (def != null && def.FieldUtility == FieldUtility.Fly)
                         {
@@ -1428,13 +1572,7 @@ namespace Cosmimera.Bootstrap.Demo
                         new GameDatabaseSpeciesLookup(_setup.Database)));
                 }
             }
-            foreach (FieldUtility u in _utilities)
-            {
-                if (u != FieldUtility.Mount && u != FieldUtility.Fly && u != FieldUtility.Levitate && u != FieldUtility.PartyStealth)
-                {
-                    _enabledUtilities.Add(u);
-                }
-            }
+            SyncEnabledUtilitiesWithRoster();
             ApplyUtilities();
             SummonOpening();
             if (_setup.IsHomesteadPlanet)

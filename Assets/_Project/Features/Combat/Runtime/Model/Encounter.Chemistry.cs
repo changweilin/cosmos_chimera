@@ -85,6 +85,26 @@ namespace Cosmimera.Combat
             return _surface.IsSea(direction) && !_chemistry.IsOnIceBridge(_planet, direction, nowMs);
         }
 
+        /// <summary>Freezes a temporary walkable ice patch on sea water for <c>IceStride</c> traversal.</summary>
+        /// <remarks>
+        /// REQ: docs/design/field-utilities.md#5-被動生活被動技.
+        /// Pre: <paramref name="direction"/> unit length; <paramref name="nowMs"/> &gt;= 0.
+        /// Post: returns true and creates/refreshes a temporary IceBridge iff <paramref name="direction"/> is sea.
+        /// Side effects: mutates active ice bridges.
+        /// </remarks>
+        public bool TryPlaceIceStridePatch(float3 direction, long nowMs)
+        {
+            Contract.Requires(math.abs(math.lengthsq(direction) - 1f) <= 2e-3f, "direction must be unit length");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            if (!_surface.IsSea(direction))
+            {
+                return false;
+            }
+
+            _chemistry.TryFreezeWater(_planet, direction, 2.5f, nowMs + 6000);
+            return true;
+        }
+
         private void StepChemistryPrune(long nowMs) => _chemistry.PruneExpired(nowMs);
 
         private void RefreshGrassUpdraft(int index, long nowMs)

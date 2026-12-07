@@ -173,6 +173,9 @@ namespace Cosmimera.Player
         /// <summary>True while gliding with wind carry / updraft lift.</summary>
         /// <remarks>Pre: none. Post: false while Grounded. Side effects: none.</remarks>
         public bool Gliding;
+        /// <summary>True while climbing a steep slope or cliff wall with <c>CliffClimb</c>.</summary>
+        /// <remarks>Pre: none. Post: false while Grounded or Gliding. Side effects: none.</remarks>
+        public bool Climbing;
     }
 
     /// <summary>Gliding and wind-riding constants for <see cref="SphericalMotor"/>.</summary>
@@ -197,6 +200,28 @@ namespace Cosmimera.Player
         public bool Gliding;
         public float3 WindVelocity;
         public float UpdraftLiftSpeed;
+    }
+
+    /// <summary>Cliff climbing constants for <see cref="SphericalMotor"/>.</summary>
+    /// <remarks>Pre: none. Post: constant values. Side effects: none.</remarks>
+    internal static class ClimbSettings
+    {
+        public const float ClimbUpSpeed = 3.2f;
+        public const float ClimbLateralSpeed = 2.4f;
+        public const float ClimbWallStickSpeed = 1.0f;
+        public const float WallProbeDistanceM = 0.65f;
+        public const float MinWallDotUp = -0.15f;
+        public const float ClimbHopJumpScale = 0.85f;
+        public const float ClimbTurnRateDegrees = 360f;
+    }
+
+    /// <summary>Per-step cliff climbing input passed to <see cref="SphericalMotor"/>.</summary>
+    /// <remarks>Pre: when WallHit is true, WallNormal is unit length. Post: plain data. Side effects: none.</remarks>
+    internal struct ClimbInput
+    {
+        public bool CanClimb;
+        public bool WallHit;
+        public float3 WallNormal;
     }
 
     /// <summary>Pure character kinematics on a sphere: walk, sprint, jump, slope limit and heading transport.</summary>
@@ -288,7 +313,17 @@ namespace Cosmimera.Player
         /// Side effects: none (pure).
         /// </remarks>
         public static MotorState Step(in MotorSettings settings, in MotorState prev, in MotorInput input,
-            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity, in GlideInput glide)
+            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity, in GlideInput glide) =>
+            Step(settings, prev, input, ground, up, dt, isRolling, rollVelocity, glide, default);
+
+        /// <summary>Advances <paramref name="prev"/> by <paramref name="dt"/> seconds at <paramref name="up"/>, supporting dodge roll, gliding, and cliff climbing.</summary>
+        /// <remarks>
+        /// Pre: same as the 9-argument <see cref="Step"/>; when climb.WallHit is true, climb.WallNormal is unit length.
+        /// Post: MotorState invariant holds; when climb.CanClimb is true and a steep wall is engaged, the character climbs along the wall plane or hops off on Jump.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static MotorState Step(in MotorSettings settings, in MotorState prev, in MotorInput input,
+            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity, in GlideInput glide, in ClimbInput climb)
         {
             Contract.Requires(settings.IsValid, "invalid MotorSettings");
             Contract.Requires(dt > 0f && dt <= 0.1f, "dt must be in (0, 0.1]");
@@ -321,6 +356,9 @@ namespace Cosmimera.Player
             Contract.Requires(math.all(math.isfinite(glide.WindVelocity)) &&
                 math.isfinite(glide.UpdraftLiftSpeed) && glide.UpdraftLiftSpeed >= 0f,
                 "glide airflow inputs must be finite and UpdraftLiftSpeed >= 0");
+            Contract.Requires(!climb.WallHit || (math.all(math.isfinite(climb.WallNormal)) &&
+                math.abs(math.lengthsq(climb.WallNormal) - 1f) < 2e-3f),
+                "climb.WallNormal must be unit when WallHit is true");
 
             up = math.normalize(up);
 
@@ -351,10 +389,80 @@ namespace Cosmimera.Player
             float wishSpeed = input.Sprint ? settings.SprintSpeed : settings.WalkSpeed;
             float3 wishVelocity = wishDir * wishSpeed;
 
-            bool slopeOk = ground.Hit && math.dot(ground.Normal, up) >= math.cos(math.radians(settings.MaxSlopeDegrees));
+            float maxSlopeCos = math.cos(math.radians(settings.MaxSlopeDegrees));
+            bool slopeOk = ground.Hit && math.dot(ground.Normal, up) >= maxSlopeCos;
             // Still rising means a jump is in progress, even if the probe still sees ground.
             bool grounded = slopeOk && ground.Distance <= settings.SnapDistance && vUp <= 0.5f;
             bool gliding = glide.Gliding && !grounded && !isRolling;
+
+            bool hasClimbWall = false;
+            float3 climbWallNormal = float3.zero;
+            if (climb.CanClimb && !isRolling && !gliding)
+            {
+                if (climb.WallHit)
+                {
+                    float wallDot = math.dot(climb.WallNormal, up);
+                    if (wallDot < maxSlopeCos && wallDot > ClimbSettings.MinWallDotUp)
+                    {
+                        hasClimbWall = true;
+                        climbWallNormal = climb.WallNormal;
+                    }
+                }
+
+                if (!hasClimbWall && ground.Hit && !slopeOk && ground.Distance <= settings.SnapDistance)
+                {
+                    float wallDot = math.dot(ground.Normal, up);
+                    if (wallDot > ClimbSettings.MinWallDotUp)
+                    {
+                        hasClimbWall = true;
+                        climbWallNormal = ground.Normal;
+                    }
+                }
+            }
+
+            bool climbing = false;
+            float3 wallOut = float3.zero;
+            if (hasClimbWall)
+            {
+                wallOut = TangentOr(climbWallNormal, up, -facing);
+                bool pushingIntoWall = math.lengthsq(wishDir) > 1e-6f && math.dot(math.normalize(wishDir), -wallOut) > 0.1f;
+                bool backingOffGround = grounded && input.Move.y < -0.5f;
+                if ((pushingIntoWall || prev.Climbing) && !backingOffGround)
+                {
+                    climbing = true;
+                    grounded = false;
+                }
+            }
+
+            if (climbing)
+            {
+                bool jumpStartedFromClimb = false;
+                float3 climbVelocity;
+                if (input.Jump)
+                {
+                    jumpStartedFromClimb = true;
+                    climbing = false;
+                    vTan = wallOut * (settings.WalkSpeed * 0.5f);
+                    vUp = math.sqrt(2f * settings.Gravity * settings.JumpHeight * ClimbSettings.ClimbHopJumpScale);
+                    climbVelocity = vTan + up * vUp;
+                }
+                else
+                {
+                    float3 intoWall = -wallOut;
+                    float3 wallRight = math.cross(up, intoWall);
+                    vTan = wallRight * (move.x * ClimbSettings.ClimbLateralSpeed) + intoWall * ClimbSettings.ClimbWallStickSpeed;
+                    vTan -= up * math.dot(vTan, up);
+                    vUp = math.clamp(move.y * ClimbSettings.ClimbUpSpeed, -MaxStateSpeed, MaxStateSpeed);
+                    climbVelocity = vTan + up * vUp;
+                    facing = RotateTowards(facing, intoWall, up, math.radians(ClimbSettings.ClimbTurnRateDegrees) * dt);
+                }
+
+                return new MotorState
+                {
+                    Velocity = climbVelocity, PlanarVelocity = vTan, VerticalSpeed = vUp, Facing = facing, Up = up,
+                    Grounded = false, JumpStarted = jumpStartedFromClimb, Gliding = false, Climbing = climbing,
+                };
+            }
 
             float accel = grounded ? settings.GroundAcceleration
                 : gliding ? GlideSettings.GlideAcceleration
@@ -383,11 +491,11 @@ namespace Cosmimera.Player
             if (ground.Hit && !slopeOk && ground.Distance <= settings.SnapDistance)
             {
                 // Too steep: drop any push into the wall so input cannot climb it; gravity below slides the body down.
-                float3 wallOut = TangentOr(ground.Normal, up, float3.zero);
-                float into = math.dot(vTan, wallOut);
+                float3 steepOut = TangentOr(ground.Normal, up, float3.zero);
+                float into = math.dot(vTan, steepOut);
                 if (into < 0f)
                 {
-                    vTan -= wallOut * into;
+                    vTan -= steepOut * into;
                     // When nearly all of a large vTan pushes into the wall, the subtraction cancels to a residue made of
                     // rounding (~|vTan|·ε, 1e-3 m/s at 1e4 m/s) that is not tangent; re-project so the tangent Post and
                     // the next Step's Pre still hold (sol P1 r11 N21).
@@ -477,7 +585,7 @@ namespace Cosmimera.Player
             return new MotorState
             {
                 Velocity = velocity, PlanarVelocity = vTan, VerticalSpeed = vUp, Facing = facing, Up = up, Grounded = grounded,
-                JumpStarted = jumpStarted, Gliding = gliding,
+                JumpStarted = jumpStarted, Gliding = gliding, Climbing = false,
             };
         }
 

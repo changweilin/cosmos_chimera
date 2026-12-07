@@ -3,6 +3,7 @@ using Cosmimera.Bootstrap.Demo;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Tests
@@ -129,6 +130,59 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(table.Find("bgm_temple"), Is.Null);
             Assert.That(table.Find("non_existent"), Is.Null);
             Assert.That(table.Find(null), Is.Null);
+        }
+
+        [Test]
+        public void CanPartyEnterAdvancedTerrain_checks_immune_life_skill_and_not_move_element()
+        {
+            var utilities = new HashSet<FieldUtility> { FieldUtility.ImmuneVolcano };
+            Assert.That(BgmResolver.CanPartyEnterAdvancedTerrain("volcano", utilities, out Element reqVol), Is.True);
+            Assert.That(reqVol, Is.EqualTo(Element.Fire));
+
+            Assert.That(BgmResolver.CanPartyEnterAdvancedTerrain("ice_cap", utilities, out Element reqIce), Is.False);
+            Assert.That(reqIce, Is.EqualTo(Element.Ice));
+
+            Assert.That(BgmResolver.CanPartyEnterAdvancedTerrain("grassland", utilities, out _), Is.True);
+            Assert.That(BgmResolver.CanPartyEnterAdvancedTerrain("volcano", (IReadOnlyCollection<FieldUtility>)null, out _), Is.False);
+
+            var fireMove = ScriptableObject.CreateInstance<MoveDef>();
+            var fireMoveOnly = ScriptableObject.CreateInstance<CreatureDef>();
+            var fireImmunity = ScriptableObject.CreateInstance<CreatureDef>();
+            try
+            {
+                using (var moveSo = new SerializedObject(fireMove))
+                {
+                    moveSo.FindProperty("element").intValue = (int)Element.Fire;
+                    moveSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                using (var noImmuneSo = new SerializedObject(fireMoveOnly))
+                {
+                    noImmuneSo.FindProperty("signatureMove").objectReferenceValue = fireMove;
+                    noImmuneSo.FindProperty("fieldUtility").intValue = (int)FieldUtility.CookFire;
+                    noImmuneSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                using (var immuneSo = new SerializedObject(fireImmunity))
+                {
+                    immuneSo.FindProperty("signatureMove").objectReferenceValue = fireMove;
+                    immuneSo.FindProperty("fieldUtility").intValue = (int)FieldUtility.ImmuneVolcano;
+                    immuneSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                Assert.That(fireMove.Element, Is.EqualTo(Element.Fire));
+                Assert.That(fireMoveOnly.FieldUtility, Is.EqualTo(FieldUtility.CookFire));
+                Assert.That(fireImmunity.FieldUtility, Is.EqualTo(FieldUtility.ImmuneVolcano));
+
+                Assert.That(BgmResolver.CanPartyEnterAdvancedTerrain("volcano", new[] { fireMoveOnly }, out _), Is.False);
+                Assert.That(BgmResolver.CanPartyEnterAdvancedTerrain("volcano", new[] { fireImmunity }, out _), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fireImmunity);
+                Object.DestroyImmediate(fireMoveOnly);
+                Object.DestroyImmediate(fireMove);
+            }
         }
     }
 }

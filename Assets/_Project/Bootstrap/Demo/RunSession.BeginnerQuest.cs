@@ -1356,6 +1356,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (chosen.FieldUtility != FieldUtility.None) _utilities.Add(chosen.FieldUtility);
             foreach (ElementValue mastery in chosen.Mastery) _partyElements.Add(mastery.Element);
+            SyncEnabledUtilitiesWithRoster();
             ApplyUtilities();
 
             DisposeBeginnerVillage();

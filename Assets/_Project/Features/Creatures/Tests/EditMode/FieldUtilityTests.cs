@@ -35,17 +35,17 @@ namespace Cosmimera.Creatures.Tests
         }
 
         [Test]
-        public void CollectTeamUtilities_MainsContributeAnyKind_SubsRequireMatchingVessel()
+        public void CollectTeamUtilities_MainsAndAllSubVesselsContributeOutOfCombatUtilities()
         {
             var lookup = new FakeSpeciesLookup()
                 .AddUtility("main_fire", FieldUtility.CookFire)             // Move
                 .AddUtility("main_ice", FieldUtility.ImmuneIceCap)          // Trait
                 .AddUtility("main_none", FieldUtility.None)
                 .AddUtility("sub_card_move", FieldUtility.Dive)             // Move
-                .AddUtility("sub_card_trait", FieldUtility.CatchRateUp)     // Trait (ignored by TalismanCard)
+                .AddUtility("sub_card_trait", FieldUtility.CatchRateUp)     // Trait
                 .AddUtility("sub_bead_trait", FieldUtility.ImmuneVolcano)   // Trait
-                .AddUtility("sub_bead_move", FieldUtility.Fly)              // Move (ignored by GlassBead)
-                .AddUtility("sub_cube_move", FieldUtility.Mount);           // Move (ignored by MagicCube)
+                .AddUtility("sub_bead_move", FieldUtility.Fly)              // Move
+                .AddUtility("sub_cube_move", FieldUtility.Mount);           // Move
 
             var mains = new[]
             {
@@ -70,10 +70,9 @@ namespace Cosmimera.Creatures.Tests
             Assert.IsTrue(active.Contains(FieldUtility.ImmuneIceCap));
             Assert.IsTrue(active.Contains(FieldUtility.Dive));
             Assert.IsTrue(active.Contains(FieldUtility.ImmuneVolcano));
-
-            Assert.IsFalse(active.Contains(FieldUtility.CatchRateUp));
-            Assert.IsFalse(active.Contains(FieldUtility.Fly));
-            Assert.IsFalse(active.Contains(FieldUtility.Mount));
+            Assert.IsTrue(active.Contains(FieldUtility.CatchRateUp));
+            Assert.IsTrue(active.Contains(FieldUtility.Fly));
+            Assert.IsTrue(active.Contains(FieldUtility.Mount));
         }
 
         [Test]
@@ -386,7 +385,7 @@ namespace Cosmimera.Creatures.Tests
         }
 
         [Test]
-        public void CanGlide_And_TryFindGlideProvider_Require_Fly_Life_Skill_And_Matching_Vessel()
+        public void CanGlide_And_TryFindGlideProvider_Allow_Any_Sub_Vessel_With_Fly()
         {
             Assert.Throws<ContractException>(() => FieldUtilityRules.CanGlide(null));
             Assert.IsFalse(FieldUtilityRules.CanGlide(Array.Empty<FieldUtility>()));
@@ -398,20 +397,19 @@ namespace Cosmimera.Creatures.Tests
                 .AddUtility("main_fly", FieldUtility.Fly)
                 .AddUtility("sub_fly", FieldUtility.Fly);
 
-            // GlassBead / MagicCube sub with Fly cannot provide Fly move, nor unlock glide provider.
+            // Any sub vessel (GlassBead / MagicCube / TalismanCard) with Fly provides out-of-combat glide.
             var mainsNoFly = new[] { Make.Creature(1, "main_mount", VesselKind.MagicCube) };
             var subsBeadFly = new[] { Make.Creature(2, "sub_fly", VesselKind.GlassBead) };
-            Assert.IsFalse(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, subsBeadFly, lookup, out string none));
-            Assert.IsNull(none);
+            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, subsBeadFly, lookup, out string fromBead));
+            Assert.AreEqual("sub_fly", fromBead);
 
-            // TalismanCard sub with Fly provides glide when mains lack Fly.
-            var subsCardFly = new[]
-            {
-                Make.Creature(2, "sub_fly", VesselKind.GlassBead),
-                Make.Creature(3, "sub_fly", VesselKind.TalismanCard),
-            };
-            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, subsCardFly, lookup, out string fromSub));
-            Assert.AreEqual("sub_fly", fromSub);
+            var subsCubeFly = new[] { Make.Creature(3, "sub_fly", VesselKind.MagicCube) };
+            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, subsCubeFly, lookup, out string fromCube));
+            Assert.AreEqual("sub_fly", fromCube);
+
+            // Without Fly anywhere, no glide provider exists.
+            Assert.IsFalse(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, Array.Empty<OwnedCreature>(), lookup, out string none));
+            Assert.IsNull(none);
 
             // Main with Fly takes priority over sub with Fly.
             var mainsWithFly = new[]
@@ -419,8 +417,30 @@ namespace Cosmimera.Creatures.Tests
                 Make.Creature(1, "main_mount", VesselKind.MagicCube),
                 Make.Creature(4, "main_fly", VesselKind.MagicCube),
             };
-            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsWithFly, subsCardFly, lookup, out string fromMain));
+            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsWithFly, subsBeadFly, lookup, out string fromMain));
             Assert.AreEqual("main_fly", fromMain);
+        }
+
+        [Test]
+        public void WeatherWard_And_Illuminate_Adjust_Visibility_And_Roll_Penalties()
+        {
+            Assert.AreEqual(60f, FieldUtilityRules.AdjustWeatherVisibilityM(60f, 120f, hasWeatherWard: false), 1e-4f);
+            Assert.AreEqual(90f, FieldUtilityRules.AdjustWeatherVisibilityM(60f, 120f, hasWeatherWard: true), 1e-4f);
+            Assert.AreEqual(140f, FieldUtilityRules.AdjustWeatherVisibilityM(140f, 120f, hasWeatherWard: true), 1e-4f);
+
+            Assert.AreEqual(1.4f, FieldUtilityRules.AdjustWeatherRollCooldownMultiplier(1.4f, hasWeatherWard: false), 1e-4f);
+            Assert.AreEqual(1.2f, FieldUtilityRules.AdjustWeatherRollCooldownMultiplier(1.4f, hasWeatherWard: true), 1e-4f);
+            Assert.AreEqual(0.9f, FieldUtilityRules.AdjustWeatherRollCooldownMultiplier(0.9f, hasWeatherWard: true), 1e-4f);
+
+            Assert.AreEqual(20f, FieldUtilityRules.AdjustIlluminationVisibilityM(20f, isDarkEnvironment: true, hasIlluminate: false), 1e-4f);
+            Assert.AreEqual(40f, FieldUtilityRules.AdjustIlluminationVisibilityM(20f, isDarkEnvironment: true, hasIlluminate: true), 1e-4f);
+            Assert.AreEqual(90f, FieldUtilityRules.AdjustIlluminationVisibilityM(60f, isDarkEnvironment: true, hasIlluminate: true), 1e-4f);
+            Assert.AreEqual(60f, FieldUtilityRules.AdjustIlluminationVisibilityM(60f, isDarkEnvironment: false, hasIlluminate: true), 1e-4f);
+
+            Assert.Throws<ContractException>(() => FieldUtilityRules.AdjustWeatherVisibilityM(0f, 100f, true));
+            Assert.Throws<ContractException>(() => FieldUtilityRules.AdjustWeatherVisibilityM(50f, -1f, true));
+            Assert.Throws<ContractException>(() => FieldUtilityRules.AdjustWeatherRollCooldownMultiplier(0f, true));
+            Assert.Throws<ContractException>(() => FieldUtilityRules.AdjustIlluminationVisibilityM(0f, true, true));
         }
     }
 }

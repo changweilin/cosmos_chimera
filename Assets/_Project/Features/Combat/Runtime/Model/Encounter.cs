@@ -3698,6 +3698,44 @@ namespace Cosmimera.Combat
                 ObjectReaction.None, _objects.CauseOf(index), drop, power, harvested, mined));
         }
 
+        /// <summary>Breaks an intact destructible obstacle immediately via the <c>OpenObstacle</c> life skill.</summary>
+        /// <remarks>
+        /// REQ: docs/design/field-utilities.md#4-主動生活主動技.
+        /// Pre: <paramref name="nowMs"/> &gt;= 0.
+        /// Post: returns true and appends a Destroyed <see cref="ObjectEvent"/> if the object existed and broke.
+        /// Side effects: mutates destructible state and <see cref="ObjectEvents"/>.
+        /// </remarks>
+        public bool TryBreakObstacle(in DestructibleCandidate candidate, int sourceId, long nowMs)
+        {
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            if (_objects == null || _objects.IsDestroyed(candidate.Id))
+            {
+                return false;
+            }
+
+            int index = _objects.IndexOf(candidate.Id);
+            if (index < 0)
+            {
+                index = _objects.Register(candidate.Id, candidate.Composition, candidate.VolumeL, candidate.Center);
+            }
+
+            ObjectHitResult r = _objects.ApplyHit(index, Element.Earth, 10_000, 200, nowMs, _balance.HarvestDamagePermille);
+            if (!r.Destroyed)
+            {
+                r = _objects.ApplyHit(index, Element.Earth, 100_000, 200, nowMs, _balance.HarvestDamagePermille);
+            }
+
+            if (!r.Destroyed)
+            {
+                return false;
+            }
+
+            bool mined = candidate.Mineral;
+            EmitDestroyed(index, sourceId, 200, true, mined,
+                mined ? MiningHit.EarthMetalMove : MiningHit.None, candidate.GemElement);
+            return true;
+        }
+
         /// <summary>
         /// Reach (m) for close interaction with an idle wild (observe / provoke / pet), measured between body edges.
         /// REQ: combat.md#近身互動 (D0-W3); 3 m is the value decided in Q-D2 (2026-11-10).

@@ -20,10 +20,24 @@ namespace Cosmimera.Combat
         private long _lastPlayerTornadoLaunchMs = -10_000;
         private float3 _pendingTornadoTangentVel;
         private float _pendingTornadoUpSpeed;
+        private AdvancedTerrainHazardSpec? _activeTerrainHazard;
 
         /// <summary>True while a SolarFlare exotic flash pulse (0.5 s every 20 s) is active for presentation glare.</summary>
         /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
         public bool IsSolarFlareFlashing { get; private set; }
+
+        /// <summary>Sets or clears the active soft environmental hazard for an un-immunized advanced terrain.</summary>
+        /// <remarks>
+        /// REQ: docs/design/planet-world.md#進階地形軟性環境危害.
+        /// Pre: when non-null, hazard.TickIntervalSec &gt;= 1.
+        /// Post: subsequent 1-second weather ticks apply or omit the terrain hazard accordingly.
+        /// Side effects: updates internal terrain hazard state.
+        /// </remarks>
+        public void SetActiveAdvancedTerrainHazard(AdvancedTerrainHazardSpec? hazard)
+        {
+            Contract.Requires(!hazard.HasValue || hazard.Value.TickIntervalSec >= 1, "hazard TickIntervalSec must be >= 1");
+            _activeTerrainHazard = hazard;
+        }
 
         /// <summary>
         /// Attaches optional rich weather-state, solar direction, vortex list, and night-phase providers for
@@ -392,6 +406,65 @@ namespace Cosmimera.Combat
                     {
                         _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, NoSource, PlayerCharacterId, 0, 0));
                     }
+                }
+            }
+
+            StepAdvancedTerrainHazardSecond(step, playerPosition, nowMs);
+        }
+
+        private void StepAdvancedTerrainHazardSecond(long step, float3 playerPosition, long nowMs)
+        {
+            if (!_activeTerrainHazard.HasValue)
+            {
+                return;
+            }
+
+            AdvancedTerrainHazardSpec h = _activeTerrainHazard.Value;
+            if (step % h.TickIntervalSec != 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (!u.IsActive || u.Side != EncounterSide.Player || IsInSafeSettlement(u.Position, u.CollisionRadiusM))
+                {
+                    continue;
+                }
+
+                int resist = u.Combatant.EffectiveResistPercent(h.Element, nowMs);
+                if (h.AilmentBuildupPerTick > 0)
+                {
+                    AilmentActionResult ar = u.Combatant.Ailments.ApplyBuildup(h.PrimaryAilment, h.AilmentBuildupPerTick, resist, 0,
+                        false, false, 1000, 1000, 100, DamageModel.NeutralStat, LevelCurve.PpmOne,
+                        u.Combatant.MaxHp, nowMs);
+                    EmitAilmentEvents(NoSource, u, ar, nowMs);
+                }
+
+                if (h.HpDamagePermillePerTick > 0)
+                {
+                    int dealt = u.Combatant.ReceiveEnvironmentDamage(h.Element, h.HpDamagePermillePerTick, nowMs);
+                    _events.Add(new EncounterEvent(EncounterEventKind.WeatherHazard, NoSource, u.Id,
+                        (int)WeatherKind.Clear, dealt));
+                    if (u.Combatant.IsFainted)
+                    {
+                        _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                        OnPlayerSideUnitFainted(nowMs);
+                    }
+                }
+            }
+
+            if (!_playerMasterMode && _player != null && !_player.IsDowned &&
+                h.HpDamagePermillePerTick > 0 && !IsInSafeSettlement(playerPosition, PlayerBodyRadiusM))
+            {
+                int amount = (int)(((long)PlayerDamageBasisMaxHp() * h.HpDamagePermillePerTick + 500) / 1000);
+                int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
+                _events.Add(new EncounterEvent(EncounterEventKind.WeatherHazard, NoSource, PlayerCharacterId,
+                    (int)WeatherKind.Clear, dealt));
+                if (_player.IsDowned)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, NoSource, PlayerCharacterId, 0, 0));
                 }
             }
         }

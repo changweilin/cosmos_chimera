@@ -363,22 +363,31 @@ namespace Cosmimera.Bootstrap.Demo
             return seal;
         }
 
+        private bool CanEnterTrialDungeon(TrialRun trial)
+        {
+            if (trial == null) return false;
+            if (trial.Progress.WaivesImmunity) return true;
+            return _utilities != null && FieldUtilityRules.CanEnterAdvancedTerrain(_utilities, trial.Spec.Element);
+        }
+
         private void SyncTrialSeals()
         {
             bool arena = _trial.Progress.ArenaSealed;
+            bool outerBlocked = _trial.Progress.Step == TrialStep.NotStarted || !CanEnterTrialDungeon(_trial);
             if (_trial.Maze && _trial.Geometry.Dungeon.IsCrater)
             {
                 // REQ: planet-world.md#進階地形地城 (Q-W53 ④A) — the rim's opening stays sealed until the master leads the
-                // player in; the guard waits just inside it, so nothing else is sealed.
-                arena = _trial.Progress.Step == TrialStep.NotStarted;
+                // player in (or the party holds the terrain immunity in regular dungeon mode); the guard waits just inside it.
+                arena = outerBlocked;
                 _surface.MazeSealed = arena;
                 _surface.MazeOuterSealed = false;
             }
             else if (_trial.Maze)
             {
                 _surface.MazeSealed = arena;
-                // REQ: planet-world.md#進階地形地城 — the outer door stays sealed until the master leads the player in.
-                _surface.MazeOuterSealed = _trial.Progress.Step == TrialStep.NotStarted;
+                // REQ: planet-world.md#進階地形地城 — the outer door stays sealed until the master leads the player in
+                // (or the party holds the terrain immunity in regular dungeon mode).
+                _surface.MazeOuterSealed = outerBlocked;
             }
             else
             {
@@ -620,6 +629,12 @@ namespace Cosmimera.Bootstrap.Demo
 
                 if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss)
                 {
+                    if (!CanEnterTrialDungeon(_trial))
+                    {
+                        Toast($"需隊伍（含副手）持有【{_copy.Ui("utility." + _trial.Spec.Immunity)}】才能進入 {TrialTerrainName}！");
+                        return true;
+                    }
+
                     Toast($"{TrialTerrainName} 入口已開啟，可進入挑戰一般地城 BOSS。");
                 }
                 else if (_trial.Progress.Step == TrialStep.Won)
@@ -665,6 +680,12 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (_setup.IsLobbyPlanet && _trial.BadgeHeld)
                 {
+                    if (_utilities == null || !FieldUtilityRules.CanEnterAdvancedTerrain(_utilities, _trial.Spec.Element))
+                    {
+                        Toast($"需隊伍（含副手）持有【{_copy.Ui("utility." + _trial.Spec.Immunity)}】才能進入 {TrialTerrainName}！");
+                        return true;
+                    }
+
                     ResetTrialForRegularReentry();
                 }
                 else
@@ -672,6 +693,12 @@ namespace Cosmimera.Bootstrap.Demo
                     Toast(TrialLine("ui.trial.done"));
                     return true;
                 }
+            }
+
+            if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss && !CanEnterTrialDungeon(_trial))
+            {
+                Toast($"需隊伍（含副手）持有【{_copy.Ui("utility." + _trial.Spec.Immunity)}】才能進入 {TrialTerrainName}！");
+                return true;
             }
 
             if (_trial.Progress.Mode == DungeonBossMode.StoryTrial && _trial.Progress.Step == TrialStep.NotStarted &&

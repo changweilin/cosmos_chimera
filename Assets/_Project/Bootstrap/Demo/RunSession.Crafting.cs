@@ -77,7 +77,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private string SeasonId() => (_setup.Season ?? Seasons.For(_setup.Seed)).ToString().ToLowerInvariant();
 
-        // REQ: destructibles.md#傷害 (Q-C77) — the main's own skill plus its vessel-matched partners'; not the rest of the team.
+        // REQ: destructibles.md#傷害 (Q-C77) — the main's own skill plus its sub-partners' (out-of-combat harvest utilities are not vessel-restricted); not the rest of the team.
         private HashSet<FieldUtility> HarvestUtilitiesOf(int slot)
         {
             var subs = new List<OwnedCreature>();

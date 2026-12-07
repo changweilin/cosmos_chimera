@@ -310,10 +310,13 @@ namespace Cosmimera.Creatures
     /// </remarks>
     public static class FieldUtilityRules
     {
-        /// <summary>Whether this sub-partner vessel can provide a crafting skill.</summary>
-        /// <remarks>Pre: defined vessel. Post: true for a glass bead or talisman card. Side effects: none.</remarks>
-        public static bool VesselSupportsCraftingSkill(VesselKind vessel) =>
-            vessel == VesselKind.GlassBead || vessel == VesselKind.TalismanCard;
+        /// <summary>Whether a sub-partner vessel supports out-of-combat crafting life skills.</summary>
+        /// <remarks>Pre: defined vessel. Post: true for all defined vessels (out-of-combat life skills are not restricted by vessel). Side effects: none.</remarks>
+        public static bool VesselSupportsCraftingSkill(VesselKind vessel)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(VesselKind), vessel), "vessel must be a defined VesselKind");
+            return true;
+        }
 
         /// <summary>Flat capture chance bonus (percentage points) granted by <see cref="FieldUtility.CatchRateUp"/>.</summary>
         /// <remarks>Pre: none. Post: constant 15. Side effects: none.</remarks>
@@ -475,13 +478,12 @@ namespace Cosmimera.Creatures
         }
 
         /// <summary>
-        /// Evaluates which field utilities are active for a party of <paramref name="mains"/> and optional <paramref name="subs"/>.
+        /// Evaluates which out-of-combat field utilities are active for a party of <paramref name="mains"/> and optional <paramref name="subs"/>.
         /// </summary>
         /// <remarks>
         /// Pre: <paramref name="mains"/> != null; <paramref name="species"/> != null; every creature has a valid SpeciesId in <paramref name="species"/>.
         /// Post: returns a deduplicated set of active utilities (never contains <see cref="FieldUtility.None"/>).
-        ///       Each main contributes its single utility; each sub contributes its utility only when its vessel matches
-        ///       the utility's kind (TalismanCard → Move, GlassBead → Trait; MagicCube provides overload only).
+        ///       Each main and sub contributes its single out-of-combat field utility regardless of vessel; vessel matching applies to combat provisions only.
         /// Side effects: allocates and returns a new HashSet.
         /// </remarks>
         public static HashSet<FieldUtility> CollectTeamUtilities(
@@ -512,17 +514,7 @@ namespace Cosmimera.Creatures
             {
                 OwnedCreature sub = subs[i];
                 SpeciesInfo info = RequireSpecies(sub.SpeciesId, species);
-                if (info.FieldUtility == FieldUtility.None)
-                {
-                    continue;
-                }
-
-                FieldUtilityKind kind = GetKind(info.FieldUtility);
-                bool vesselMatches =
-                    (sub.Vessel == VesselKind.TalismanCard && kind == FieldUtilityKind.Move) ||
-                    (sub.Vessel == VesselKind.GlassBead && kind == FieldUtilityKind.Trait);
-
-                if (vesselMatches)
+                if (info.FieldUtility != FieldUtility.None)
                 {
                     active.Add(info.FieldUtility);
                 }
@@ -552,10 +544,10 @@ namespace Cosmimera.Creatures
             return false;
         }
 
-        /// <summary>Finds the first party main or valid <see cref="VesselKind.TalismanCard"/> sub-partner species providing <see cref="FieldUtility.Fly"/>.</summary>
+        /// <summary>Finds the first party main or sub-partner species providing <see cref="FieldUtility.Fly"/>.</summary>
         /// <remarks>
         /// Pre: <paramref name="mains"/> != null; <paramref name="species"/> != null; <paramref name="subs"/> may be null.
-        /// Post: returns true with non-null <paramref name="speciesId"/> iff an eligible carrier with Fly exists (mains checked before subs).
+        /// Post: returns true with non-null <paramref name="speciesId"/> iff an eligible carrier with Fly exists (mains checked before subs; any sub vessel counts for out-of-combat life skills).
         /// Side effects: none.
         /// </remarks>
         public static bool TryFindGlideProviderSpeciesId(
@@ -582,11 +574,6 @@ namespace Cosmimera.Creatures
                 for (int i = 0; i < subs.Count; i++)
                 {
                     OwnedCreature sub = subs[i];
-                    if (sub.Vessel != VesselKind.TalismanCard)
-                    {
-                        continue;
-                    }
-
                     SpeciesInfo info = RequireSpecies(sub.SpeciesId, species);
                     if (info.FieldUtility == FieldUtility.Fly)
                     {
@@ -1032,6 +1019,68 @@ namespace Cosmimera.Creatures
                     healPercent = 0;
                     return false;
             }
+        }
+
+        /// <summary>Halves weather visibility reduction when <paramref name="hasWeatherWard"/> is active.</summary>
+        /// <remarks>
+        /// REQ: docs/design/field-utilities.md#5-被動生活被動技.
+        /// Pre: <paramref name="currentVisibilityM"/> and <paramref name="clearVisibilityM"/> finite and &gt; 0.
+        /// Post: returns (currentVisibilityM + clearVisibilityM) * 0.5f when warded and reduced below clear; else currentVisibilityM.
+        /// Side effects: none.
+        /// </remarks>
+        public static float AdjustWeatherVisibilityM(float currentVisibilityM, float clearVisibilityM, bool hasWeatherWard)
+        {
+            Contract.Requires(!float.IsNaN(currentVisibilityM) && !float.IsInfinity(currentVisibilityM) && currentVisibilityM > 0f,
+                "currentVisibilityM must be finite and > 0");
+            Contract.Requires(!float.IsNaN(clearVisibilityM) && !float.IsInfinity(clearVisibilityM) && clearVisibilityM > 0f,
+                "clearVisibilityM must be finite and > 0");
+
+            if (hasWeatherWard && currentVisibilityM < clearVisibilityM)
+            {
+                return (currentVisibilityM + clearVisibilityM) * 0.5f;
+            }
+
+            return currentVisibilityM;
+        }
+
+        /// <summary>Halves weather dodge-roll cooldown penalty when <paramref name="hasWeatherWard"/> is active.</summary>
+        /// <remarks>
+        /// REQ: docs/design/field-utilities.md#5-被動生活被動技.
+        /// Pre: <paramref name="weatherRollMultiplier"/> finite and &gt; 0.
+        /// Post: returns 1f + (weatherRollMultiplier - 1f) * 0.5f when warded and &gt; 1f; else weatherRollMultiplier.
+        /// Side effects: none.
+        /// </remarks>
+        public static float AdjustWeatherRollCooldownMultiplier(float weatherRollMultiplier, bool hasWeatherWard)
+        {
+            Contract.Requires(!float.IsNaN(weatherRollMultiplier) && !float.IsInfinity(weatherRollMultiplier) && weatherRollMultiplier > 0f,
+                "weatherRollMultiplier must be finite and > 0");
+
+            if (hasWeatherWard && weatherRollMultiplier > 1f)
+            {
+                return 1f + (weatherRollMultiplier - 1f) * 0.5f;
+            }
+
+            return weatherRollMultiplier;
+        }
+
+        /// <summary>Expands visibility range in dark environments (night, cave, dungeon, deep sea) when <paramref name="hasIlluminate"/> is active.</summary>
+        /// <remarks>
+        /// REQ: docs/design/field-utilities.md#4-主動生活主動技.
+        /// Pre: <paramref name="visibilityM"/> finite and &gt; 0.
+        /// Post: returns max(visibilityM * 1.5f, visibilityM + 20f) when dark and illuminated; else visibilityM.
+        /// Side effects: none.
+        /// </remarks>
+        public static float AdjustIlluminationVisibilityM(float visibilityM, bool isDarkEnvironment, bool hasIlluminate)
+        {
+            Contract.Requires(!float.IsNaN(visibilityM) && !float.IsInfinity(visibilityM) && visibilityM > 0f,
+                "visibilityM must be finite and > 0");
+
+            if (hasIlluminate && isDarkEnvironment)
+            {
+                return Math.Max(visibilityM * 1.5f, visibilityM + 20f);
+            }
+
+            return visibilityM;
         }
 
         private static SpeciesInfo RequireSpecies(string speciesId, ISpeciesLookup species)

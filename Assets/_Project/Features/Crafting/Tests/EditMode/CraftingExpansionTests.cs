@@ -88,14 +88,14 @@ namespace Cosmimera.Crafting.Tests
             var subs = new[]
             {
                 new OwnedCreature(1, "sp_smelt_bead", VesselKind.GlassBead, 0),
-                new OwnedCreature(2, "sp_smelt_talisman", VesselKind.GlassBead, 0), // mismatched vessel (needs talisman)
-                new OwnedCreature(3, "sp_enchant_bead", VesselKind.MagicCube, 0),    // magic cube grants no utility
+                new OwnedCreature(2, "sp_smelt_talisman", VesselKind.GlassBead, 0),
+                new OwnedCreature(3, "sp_enchant_bead", VesselKind.MagicCube, 0),
                 new OwnedCreature(4, "sp_essence", VesselKind.GlassBead, 0),
             };
             HashSet<FieldUtility> team = FieldUtilityRules.CollectTeamUtilities(System.Array.Empty<OwnedCreature>(), subs, lookup);
             Assert.That(team.Contains(FieldUtility.CraftSmeltFire), Is.True);
-            Assert.That(team.Contains(FieldUtility.CraftSmeltMetal), Is.False);
-            Assert.That(team.Contains(FieldUtility.CraftEnchantLight), Is.False);
+            Assert.That(team.Contains(FieldUtility.CraftSmeltMetal), Is.True);
+            Assert.That(team.Contains(FieldUtility.CraftEnchantLight), Is.True);
             Assert.That(team.Contains(FieldUtility.GatherEssence), Is.True);
 
             TeamUtilityModifiers mods = FieldUtilityRules.ComputeTeamModifiers(team);
@@ -108,7 +108,7 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(CraftingExpansionRules.FallbackUtility(CraftSkillCategory.Enchant), Is.EqualTo(FieldUtility.ScoutPotential));
             Assert.That(FieldUtilityRules.VesselSupportsCraftingSkill(VesselKind.GlassBead), Is.True);
             Assert.That(FieldUtilityRules.VesselSupportsCraftingSkill(VesselKind.TalismanCard), Is.True);
-            Assert.That(FieldUtilityRules.VesselSupportsCraftingSkill(VesselKind.MagicCube), Is.False);
+            Assert.That(FieldUtilityRules.VesselSupportsCraftingSkill(VesselKind.MagicCube), Is.True);
         }
 
         [Test]

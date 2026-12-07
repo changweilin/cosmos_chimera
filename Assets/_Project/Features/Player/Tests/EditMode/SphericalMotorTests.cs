@@ -334,5 +334,41 @@ namespace Cosmimera.Player.Tests
             Assert.Throws<ContractException>(() => r.Step(up, 0f, out _));
             Assert.Throws<ContractException>(() => r.Step(-up, Dt, out _));
         }
+
+        [Test]
+        public void CliffClimb_allows_climbing_steep_wall_when_enabled_and_cancels_when_revoked_or_jumped()
+        {
+            float3 up = new float3(0f, 1f, 0f);
+            float3 viewForward = new float3(0f, 0f, 1f);
+            float3 wallNormal = math.normalize(new float3(0f, 0.1f, -1f)); // nearly vertical wall facing -Z
+            MotorSettings settings = MotorSettings.Default;
+            MotorState s = SphericalMotor.Initial(up, viewForward);
+            s = SphericalMotor.Step(settings, s, new MotorInput { ViewForward = viewForward }, FlatGround(up), up, Dt);
+
+            var wallClimbDisabled = new ClimbInput { CanClimb = false, WallHit = true, WallNormal = wallNormal };
+            MotorState blocked = SphericalMotor.Step(settings, s, Forward(viewForward), FlatGround(up), up, Dt,
+                false, float3.zero, default, wallClimbDisabled);
+            Assert.IsFalse(blocked.Climbing);
+            Assert.LessOrEqual(blocked.VerticalSpeed, 0f);
+
+            var wallClimbEnabled = new ClimbInput { CanClimb = true, WallHit = true, WallNormal = wallNormal };
+            MotorState climbing = SphericalMotor.Step(settings, s, Forward(viewForward), FlatGround(up), up, Dt,
+                false, float3.zero, default, wallClimbEnabled);
+            Assert.IsTrue(climbing.Climbing);
+            Assert.IsFalse(climbing.Grounded);
+            Assert.Greater(climbing.VerticalSpeed, 2f);
+
+            // Jump hops off the wall.
+            MotorState hopped = SphericalMotor.Step(settings, climbing, new MotorInput { ViewForward = viewForward, Jump = true },
+                default, up, Dt, false, float3.zero, default, wallClimbEnabled);
+            Assert.IsFalse(hopped.Climbing);
+            Assert.IsTrue(hopped.JumpStarted);
+            Assert.Greater(hopped.VerticalSpeed, 0f);
+
+            // Revoking CanClimb cancels climbing.
+            MotorState revoked = SphericalMotor.Step(settings, climbing, Forward(viewForward), default, up, Dt,
+                false, float3.zero, default, wallClimbDisabled);
+            Assert.IsFalse(revoked.Climbing);
+        }
     }
 }

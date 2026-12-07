@@ -1731,7 +1731,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _rollRequested = false;
                 bool playerFrozen = _encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsFrozen(_nowMs);
-                if (!playerFrozen && _vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs)) == RollResult.Ok)
+                if (!playerFrozen && _vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs), _utilityModifiers.CanWeatherWard) == RollResult.Ok)
                 {
                     _lastRollAtMs = _nowMs;
                     _encounter.NotifyPlayerRolled(_nowMs);
@@ -3073,6 +3073,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            string usedCraftedVessel = _craftedVessel;
             if (!TryConsumeCraftedVessel(out int craftBonus, out CraftCaptureSpec captureSpec))
             {
                 Toast(_copy.Ui("craft.result.MissingMaterials"));
@@ -3153,11 +3154,27 @@ namespace Cosmimera.Bootstrap.Demo
                 _encounter.Provoke(best);
                 _feedback?.ShowAlertCue(u.Position, _rig.Config.ToDirection(u.Position), u.BodyRadiusM, AlertState.Alerted);
                 Toast(_copy.Name(creatureId) + " 掙脫了！");
+                TrySalvageCraftedVessel(usedCraftedVessel);
             }
             else
             {
                 StartFleeing(best);
                 Toast(_copy.Ui("ui.hud.capture_fail"));
+                TrySalvageCraftedVessel(usedCraftedVessel);
+            }
+        }
+
+        private void TrySalvageCraftedVessel(string usedCraftedVessel)
+        {
+            if (string.IsNullOrEmpty(usedCraftedVessel) || !_utilityModifiers.HasVesselSalvage)
+            {
+                return;
+            }
+
+            if (_captureRng.NextInt(0, 100) < FieldUtilityRules.VesselSalvageChancePercent &&
+                _craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(usedCraftedVessel, 1) }))
+            {
+                Toast($"【器皿餘韻】回收了 1 個 {_copy.Ui(usedCraftedVessel)}！");
             }
         }
 
@@ -3318,9 +3335,10 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_plan != null && region >= 0 && region < _plan.Regions.Count)
                 {
                     RunRegion nextRegion = _plan.Regions[region];
-                    if (!BgmResolver.CanPartyEnterAdvancedTerrain(nextRegion.ThemeId, _setup?.Party, out Element req))
+                    if (!BgmResolver.CanPartyEnterAdvancedTerrain(nextRegion.ThemeId, _utilities, out Element req))
                     {
-                        Toast($"需攜帶擁有【{req}】屬性主動技的宙獸");
+                        FieldUtility reqImmunity = FieldUtilityRules.ImmunityForTerrain(req);
+                        Toast($"需隊伍（含副手）持有【{_copy.Ui("utility." + reqImmunity)}】才能免疫此區域環境危害");
                     }
                 }
                 UpdateBgm();

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
+using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.Player;
 using Cosmimera.WorldGen;
@@ -223,18 +225,82 @@ namespace Cosmimera.Bootstrap.Demo
             return cover;
         }
 
+        private AdvancedTerrainHazardSpec? _activeTerrainHazard;
+        private string _lastHazardToastTerrainId;
+
+        private string ResolveAdvancedTerrainIdAt(float3 direction)
+        {
+            if (_setup.IsBeginnerQuest)
+            {
+                return null;
+            }
+
+            if (_trial != null && (_trial.Inside || (_trial.Maze && _trial.Geometry.Contains(direction))))
+            {
+                return _trial.Spec.Id;
+            }
+
+            if (_plan != null)
+            {
+                int region = RunPlanner.RegionAt(_plan, direction);
+                if (region >= 0 && region < _plan.Regions.Count &&
+                    AdvancedTerrains.TryGet(_plan.Regions[region].ThemeId, out AdvancedTerrainSpec regionSpec))
+                {
+                    return regionSpec.Id;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(_playerTerrain.Id) &&
+                AdvancedTerrains.TryGet(_playerTerrain.Id, out AdvancedTerrainSpec terrainSpec))
+            {
+                return terrainSpec.Id;
+            }
+
+            return null;
+        }
+
+        private void RefreshAdvancedTerrainHazard(float3 direction)
+        {
+            string advTerrainId = ResolveAdvancedTerrainIdAt(direction);
+            bool waived = _trial != null && _trial.Progress.WaivesImmunity &&
+                string.Equals(advTerrainId, _trial.Spec.Id, StringComparison.Ordinal);
+            IReadOnlyCollection<FieldUtility> active = (IReadOnlyCollection<FieldUtility>)_utilities ?? Array.Empty<FieldUtility>();
+
+            if (AdvancedTerrainHazardRules.TryResolveActiveHazard(advTerrainId, active, waived, out AdvancedTerrainHazardSpec hazard))
+            {
+                _activeTerrainHazard = hazard;
+                _encounter?.SetActiveAdvancedTerrainHazard(hazard);
+                if (!string.Equals(_lastHazardToastTerrainId, hazard.TerrainId, StringComparison.Ordinal))
+                {
+                    _lastHazardToastTerrainId = hazard.TerrainId;
+                    Toast($"進入極端環境【{_copy.Ui("ui.trial.terrain." + hazard.TerrainId)}】！需持有【{_copy.Ui("utility." + hazard.ImmunityUtility)}】免疫危害");
+                }
+            }
+            else
+            {
+                _activeTerrainHazard = null;
+                _encounter?.SetActiveAdvancedTerrainHazard(null);
+                _lastHazardToastTerrainId = null;
+            }
+        }
+
         private void UpdateEnvironment(float3 player)
         {
             float3 direction = _rig.Config.ToDirection(player);
             _playerTerrain = _terrainAt(direction);
             _playerAltitudeM = _rig.Config.Altitude(player);
             float groundAltM = _surface != null ? _surface.GroundAltitude(direction) : _playerAltitudeM;
+            if (_utilityModifiers.CanIceStride && _hasOcean && !TrialInside && _rig.IsSea(direction))
+            {
+                _encounter?.TryPlaceIceStridePatch(direction, _nowMs);
+            }
             bool effectiveSea = _encounter != null ? _encounter.IsEffectiveSea(direction, _nowMs) : _rig.IsSea(direction);
             // Indoors there is no sea: the flat floor sits at altitude 0, below the planet's sea level.
-            // On a frozen IceBridge, IsEffectiveSea is false so the player walks dry-shod without water slowdown.
+            // On a frozen IceBridge (or IceStride patch), IsEffectiveSea is false so the player walks dry-shod without water slowdown.
             _playerWaterDepthM = _hasOcean && !TrialInside && (effectiveSea || (groundAltM < PlanetLook.SeaLevelM && effectiveSea))
                 ? math.max(0f, PlanetLook.SeaLevelM - groundAltM)
                 : 0f;
+            RefreshAdvancedTerrainHazard(direction);
             _playerWeather = WeatherAt(direction, _nowMs);
             WeatherState state = _weather.StateAt(direction, _nowMs);
             _playerWeatherState = state;
@@ -278,7 +344,20 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: vision.md#美術投資 第 4 項 — indoors the dungeon keeps its own air (DungeonAtmosphere): no height fog, no shafts.
             _atmosphere.SetFogMedium(_fogMediumForTests ?? (TrialInside ? FogMedium.None : FogMedium.FromWeather(state)));
             ApplyPlayerEnvironment();
-            _atmosphere.SetVisibilityRadius(_playerWeather.PlayerVisibilityRadiusM);
+            float vis = FieldUtilityRules.AdjustWeatherVisibilityM(
+                _playerWeather.PlayerVisibilityRadiusM,
+                WeatherProfiles.Clear.PlayerVisibilityRadiusM,
+                _utilityModifiers.CanWeatherWard);
+            if (_activeTerrainHazard.HasValue && math.isfinite(_activeTerrainHazard.Value.MaxVisibilityM))
+            {
+                vis = math.min(vis, _activeTerrainHazard.Value.MaxVisibilityM);
+            }
+            bool isDark = IsNightAt(direction, _nowMs) || TrialInside ||
+                _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM ||
+                (_activeTerrainHazard.HasValue &&
+                 (_activeTerrainHazard.Value.TerrainId is "cave" or "labyrinth" or "deep_sea"));
+            vis = FieldUtilityRules.AdjustIlluminationVisibilityM(vis, isDark, _utilityModifiers.CanIlluminate);
+            _atmosphere.SetVisibilityRadius(vis);
         }
 
         private bool _playerRootedByShield;
@@ -289,6 +368,21 @@ namespace Cosmimera.Bootstrap.Demo
             float terrain = _utilityModifiers.IgnoresTerrainSlow ? math.max(1f, _playerTerrain.MoveSpeedMultiplier) : _playerTerrain.MoveSpeedMultiplier;
             float sprint = _utilityModifiers.IgnoresTerrainSlow ? math.max(1f, _playerTerrain.SprintSpeedMultiplier) : _playerTerrain.SprintSpeedMultiplier;
             float acceleration = _utilityModifiers.IgnoresTerrainSlow ? math.max(1f, _playerTerrain.GroundAccelerationMultiplier) : _playerTerrain.GroundAccelerationMultiplier;
+            if (_utilityModifiers.CanIceStride && acceleration < 1f)
+            {
+                acceleration = 1f;
+            }
+            if (_activeTerrainHazard.HasValue)
+            {
+                AdvancedTerrainHazardSpec h = _activeTerrainHazard.Value;
+                float hazardSpeed = h.MoveSpeedPermille / 1000f;
+                terrain *= hazardSpeed;
+                sprint *= hazardSpeed;
+                if (h.SlipperyGround && !_utilityModifiers.CanIceStride)
+                {
+                    acceleration *= 0.25f;
+                }
+            }
             // REQ: weather.md#地表累積 — water, snow, sand or ash on the ground slows walking, sprinting and jumping alike.
             float ground = _playerWeather.PlayerGroundMultiplier;
             WaterAccessResult water = SpatialTraversalRules.EvaluateWaterAccess(_utilityModifiers, math.max(0f, _playerWaterDepthM));
@@ -314,7 +408,8 @@ namespace Cosmimera.Bootstrap.Demo
                 water.SurfaceSpeedPermille / 1000f,
                 water.UnderwaterSpeedPermille / 1000f,
                 enforceWater,
-                canGlide));
+                canGlide,
+                _utilityModifiers.CanCliffClimb));
         }
     }
 }

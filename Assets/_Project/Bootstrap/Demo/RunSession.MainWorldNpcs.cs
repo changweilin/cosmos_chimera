@@ -318,9 +318,13 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            bool haggle = _utilityModifiers.HasMerchantHaggle;
+            string haggleNote = haggle
+                ? $" · 【商路議價：購買 -{ShopAndRepairRules.MerchantBuyDiscountPercent}% / 出售 +{ShopAndRepairRules.MerchantSellBonusPercent}%】"
+                : string.Empty;
             string subtitle = string.IsNullOrEmpty(_npcFeedback)
-                ? $"持有金幣：{save.Gold} G"
-                : $"{_npcFeedback}\n持有金幣：{save.Gold} G";
+                ? $"持有金幣：{save.Gold} G{haggleNote}"
+                : $"{_npcFeedback}\n持有金幣：{save.Gold} G{haggleNote}";
             _serviceOverlay.Show(title, subtitle);
 
             bool moonUnlocked = ShopAndRepairRules.CanAccessTier1EquipmentShop(
@@ -337,7 +341,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     if (item.Equipment == null) continue;
                     bool isTwoHanded = item.Equipment.Kind == EquipmentKind.TwoHanded;
-                    int price = ShopAndRepairRules.Tier1EquipmentGoldPrice(isTwoHanded);
+                    int price = ShopAndRepairRules.ApplyMerchantBuyDiscount(
+                        ShopAndRepairRules.Tier1EquipmentGoldPrice(isTwoHanded), haggle);
                     string itemId = item.Id;
                     _serviceOverlay.AddActionCard(
                         _copy.Ui(itemId),
@@ -367,7 +372,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (!_craftCatalog.TryGetItem(stack.Id, out CraftItem item) || item.Equipment != null) continue;
                 anySellable = true;
-                int unitPrice = ShopAndRepairRules.MaterialSellPrice(CraftMaterialTier.Tier1, item.Category == "processed");
+                int unitPrice = ShopAndRepairRules.ApplyMerchantSellBonus(
+                    ShopAndRepairRules.MaterialSellPrice(CraftMaterialTier.Tier1, item.Category == "processed"), haggle);
                 string stackId = stack.Id;
                 _serviceOverlay.AddActionCard(
                     $"{_copy.Ui(stackId)} ×{stack.Quantity}",
@@ -454,6 +460,49 @@ namespace Cosmimera.Bootstrap.Demo
             if (!any)
             {
                 _serviceOverlay.AddCard("製作配方", "目前隊伍生活技能尚未解鎖任何可用配方。");
+            }
+
+            if (_utilityModifiers.CanSalvageGear)
+            {
+                foreach (CraftStack stack in _craftInventory.Snapshot())
+                {
+                    if (!_craftCatalog.TryGetItem(stack.Id, out CraftItem gear) || gear.Equipment == null || stack.Quantity <= 0)
+                    {
+                        continue;
+                    }
+
+                    CraftRecipe matchingRecipe = null;
+                    foreach (CraftRecipe r in _craftCatalog.Recipes)
+                    {
+                        if (r.Gains.Count > 0 && string.Equals(r.Gains[0].Id, gear.Id, StringComparison.Ordinal))
+                        {
+                            matchingRecipe = r;
+                            break;
+                        }
+                    }
+
+                    if (matchingRecipe == null) continue;
+                    string salvageId = gear.Id;
+                    IReadOnlyList<CraftStack> costs = matchingRecipe.Costs;
+                    _serviceOverlay.AddActionCard(
+                        $"【拆解】{_copy.Ui(salvageId)} ×{stack.Quantity}",
+                        "餘料再生：拆解閒置裝備回收 25% 製作材料",
+                        ("拆解回收", () =>
+                        {
+                            LobbySave candidate = _setup.Services.Save.Clone();
+                            SyncBagIntoCandidate(candidate);
+                            if (ShopAndRepairRules.TrySalvageEquipment(candidate.CraftStock, salvageId, costs, true) &&
+                                CommitNpcSave(candidate, out _))
+                            {
+                                _npcFeedback = $"已拆解 {_copy.Ui(salvageId)}，回收部分製作素材！";
+                            }
+                            else
+                            {
+                                _npcFeedback = "拆解失敗（背包空間不足）";
+                            }
+                            OpenMainWorldNpcOverlay(placement);
+                        }, true, false));
+                }
             }
 
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);

@@ -8,12 +8,12 @@
 
 ## 1. 隊伍與副手生效規則
 - **主力（6 隻）**：直接貢獻各自的 `field_utility`（不論 Move 或 Trait）。
-- **副手**：僅在**收服道具類別與能力類型匹配**時才對隊伍生效（`FieldUtilityRules.CollectTeamUtilities`）：
-  - **符籙卡片**（`talisman_card`）→ 生效 **Move**（同時提供戰鬥 `signature_move`）
-  - **琉璃珠**（`glass_bead`）→ 生效 **Trait**（同時提供戰鬥 `trait`）
-  - **魔術方塊**（`magic_cube`）→ 僅解鎖主力超載，**不**提供 `field_utility`
-  - **製造類**（D0-U4）→ 依技能資料標記的器皿（符籙或琉璃珠）生效，見 [crafting.md#製造擴充](crafting.md#製造擴充)
-- **設計意圖**：玩家挑選副手時，必須同時權衡「關係表連線 × 跨屬性戰鬥主動技／被動技互補 × 生活能力／地形免疫補齊」。
+- **副手**：**生活／探險功能（`field_utility`）不限制副手器皿**，無論裝備**符籙卡片**（`talisman_card`）、**琉璃珠**（`glass_bead`）或**魔術方塊**（`magic_cube`），皆可對隊伍生效各自的 `field_utility`（`FieldUtilityRules.CollectTeamUtilities`）。
+- **器皿限制僅限戰鬥功能**：副手的器皿僅規範其**戰鬥提供項目**——
+  - **符籙卡片**（`talisman_card`）→ 生效戰鬥 `signature_move`（及生活技對應戰鬥 Move）
+  - **琉璃珠**（`glass_bead`）→ 生效戰鬥 `trait`（及生活技對應戰鬥 Trait）
+  - **魔術方塊**（`magic_cube`）→ 僅解鎖主力超載與魔術方塊固定元素／抗性加成，不提供戰鬥主動技／被動技
+- **設計意圖**：玩家挑選副手時，生活與探險功能可自由搭配任一器皿副手；戰鬥層則仍須權衡「關係表連線 × 跨屬性戰鬥主動技／被動技／超載器皿分工」。
 
 ## 2. 十大屬性「生活—戰鬥—環境」定位
 | 屬性 | 生活與生態核心 | 戰鬥／環境聯動契合點 |
@@ -30,7 +30,7 @@
 | **影** `shadow` | 隊伍隱身、暗影偷竊、迷宮適應 | 迷霧天氣隱蔽疊加；繞過雜魚或偷襲繞背（`flank`）先手掠奪素材 |
 
 ## 3. 進階地形免疫（Trait × 10）
-對應 [planet-world.md#進階地形與通行限制](planet-world.md#進階地形與通行限制) 的 10 種屬性進階地形地城，皆屬 **Trait（琉璃珠副手可提供）**，必須嚴格匹配對應屬性物種：
+對應 [planet-world.md#進階地形與通行限制](planet-world.md#進階地形與通行限制) 的 10 種屬性進階地形地城，皆屬 **Trait（主力或任意器皿副手皆可提供場外免疫；戰鬥 Trait 則須琉璃珠副手）**，必須嚴格匹配對應屬性物種：
 
 | `field_utility` ID | 屬性 | 解除進入限制之進階地形 | 建議階級 | D0 持有物種 |
 |---|---|---|---|---|
@@ -45,9 +45,9 @@
 | `immune_labyrinth` | 影 | 迷宮 | 超巨星（超載） | `moon_longnight_wolf` |
 | `immune_temple` | 光 | 神廟 | 超巨星（超載） | `sun_array_skyheron` |
 
-> **與空間通行生活技之分工**：本節 10 項進階地形免疫（Trait，琉璃珠副手可提供）負責解除進階地形地城的極端環境限制；水域深度與垂直高度的可達性（`swim`／`dive`／`fly`／`levitate`）則屬生活主動技（Move，符籙卡片副手可提供），見〈[水域與垂直空間通行](#水域與垂直空間通行)〉。
+> **與空間通行生活技之分工**：本節 10 項進階地形免疫（Trait）負責解除進階地形地城的極端環境限制與軟性危害；水域深度與垂直高度的可達性（`swim`／`dive`／`fly`／`levitate`）與攀崖（`cliff_climb`）則屬生活主動技（Move），見〈[水域與垂直空間通行](#水域與垂直空間通行)〉。場外探索機能由主力與任一器皿副手共同提供。
 
-## 4. 主動生活主動技（Move × 14，符籙卡片副手可提供）
+## 4. 主動生活主動技（Move × 14，場外不限副手器皿；戰鬥 Move 須符籙卡片）
 數值與冷卻為設計暫定值，實作時收斂至 `Data/balance.json`。
 
 | ID | 契合屬性 | 場外生活效果 | 與戰鬥／環境／屬性之契合聯動 | D0 持有物種 |
@@ -108,7 +108,7 @@
 - **起始城鎮與非大陸聚落**：起始城鎮必在陸地（`SettlementDomain.Land`）；空島部落（`SkyTribe`）、深海城市（`DeepSeaCity`）與隔水海島聚落（`IslandSettlement`）僅於**行星以上（`R ≥ 960`）**生成且規模較大陸聚落小（見 [planet-world.md#道路與建築](planet-world.md#道路與建築)）。`return_village`（候鳥歸途）僅限傳送至**已抵達登錄**的城鎮／聚落或**搖籃星**；傳送至深海城市時仍須隊伍具備 `dive`（防卡死），空島部落與搖籃星不限。
 - **實作現況**：`swim` 已補入 `common.schema.json`、`GameDataEnums.cs`、`FieldUtilityRules.cs`、`SpatialTraversalRules.cs` 與三語文案；`SettlementPlanner` v4 與 `LandmarkPlanner` v2 已實作 `1.25 R` 太空電梯／太空站與行星以上非大陸聚落；`SphericalCharacter`（`TraversalEnvelope`）與 `RunSession` 已接線水深 `1 m` 門檻、`swim`／`dive` 水面與水下移動、`fly` `1.0 R` 平流層上限、`levitate` `1.6 R` 浮空與 `ReturnVillage` 已發現聚落傳送。P5 正式物種分配待後續內容批次補齊。
 
-## 5. 被動生活被動技（Trait × 8，琉璃珠副手可提供）
+## 5. 被動生活被動技（Trait × 8，場外不限副手器皿；戰鬥 Trait 須琉璃珠）
 | ID | 契合屬性 | 場外生活效果 | 與戰鬥／環境／屬性之契合聯動 | D0 持有物種 |
 |---|---|---|---|---|
 | `scout_potential` | 光（／金／雷） | 接近未開戰野生時顯示詳細弱點抗性、個體潛力與掉落預覽 | **戰前情報決策**：針對目標負抗性切換主力／副手屬性，並判斷該「擊倒刷素材」或「留手收服」 | `sun_mirror_chick` |

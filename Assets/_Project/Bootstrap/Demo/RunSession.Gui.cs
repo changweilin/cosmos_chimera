@@ -92,7 +92,7 @@ namespace Cosmimera.Bootstrap.Demo
                     int minResist = 0;
                     Element weakElem = Element.Metal;
                     bool hasWeak = false;
-                    for (int e = 0; e <= (int)Element.Light; e++)
+                    for (int e = 0; e <= (int)Element.Shadow; e++)
                     {
                         int res = lu.Combatant.EffectiveResistPercent((Element)e, _nowMs);
                         if (res < minResist)

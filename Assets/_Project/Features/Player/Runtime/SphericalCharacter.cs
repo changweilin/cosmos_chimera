@@ -35,7 +35,8 @@ namespace Cosmimera.Player
             float waterSurfaceSpeedScale,
             float underwaterSpeedScale,
             bool enforceWaterBoundary,
-            bool canGlide = false)
+            bool canGlide = false,
+            bool canCliffClimb = false)
         {
             Cosmimera.Core.Contracts.Contract.Requires(
                 math.isfinite(maxAltitudeM) && maxAltitudeM >= 0f,
@@ -67,6 +68,7 @@ namespace Cosmimera.Player
             UnderwaterSpeedScale = underwaterSpeedScale;
             EnforceWaterBoundary = enforceWaterBoundary;
             CanGlide = canGlide;
+            CanCliffClimb = canCliffClimb;
         }
 
         /// <summary>True when Fly or Levitate aerial motion is enabled.</summary>
@@ -112,6 +114,10 @@ namespace Cosmimera.Player
         /// <summary>True when a party creature with <see cref="FieldUtility.Fly"/> enables wind-riding gliding.</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool CanGlide { get; }
+
+        /// <summary>True when a party creature with <c>FieldUtility.CliffClimb</c> enables climbing steep slopes and cliffs.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanCliffClimb { get; }
     }
 
     /// <summary>Rigidbody glue that walks a capsule over the planet using <see cref="SphericalMotor"/>.</summary>
@@ -161,6 +167,10 @@ namespace Cosmimera.Player
         /// <summary>True while gliding with wind carry or thermal updraft lift.</summary>
         /// <remarks>Pre: none. Post: false when grounded, rolling, swimming, or flying. Side effects: none.</remarks>
         public bool IsGliding => _state.Gliding;
+
+        /// <summary>True while climbing a steep slope or cliff wall with <c>CliffClimb</c>.</summary>
+        /// <remarks>Pre: none. Post: false when grounded, gliding, swimming, or flying. Side effects: none.</remarks>
+        public bool IsClimbing => _state.Climbing;
 
         /// <summary>Current visual bank roll angle (degrees, in [-28, 28]) while gliding.</summary>
         /// <remarks>Pre: none. Post: 0 when not gliding. Side effects: none.</remarks>
@@ -229,8 +239,12 @@ namespace Cosmimera.Player
         /// <remarks>Pre: none. Post: mirrors <see cref="TraversalEnvelope.CanGlide"/>. Side effects: none.</remarks>
         public bool CanGlide => _traversal.CanGlide;
 
-        /// <summary>Updates active spatial traversal rules (Swim, Dive, Fly, Levitate, Glide, water boundaries).</summary>
-        /// <remarks>Pre: none. Post: following FixedUpdate steps enforce <paramref name="envelope"/>; revoking CanGlide cancels active gliding. Side effects: mutates traversal state.</remarks>
+        /// <summary>True when the current traversal envelope permits steep-cliff climbing (granted by a creature with CliffClimb).</summary>
+        /// <remarks>Pre: none. Post: mirrors <see cref="TraversalEnvelope.CanCliffClimb"/>. Side effects: none.</remarks>
+        public bool CanCliffClimb => _traversal.CanCliffClimb;
+
+        /// <summary>Updates active spatial traversal rules (Swim, Dive, Fly, Levitate, Glide, CliffClimb, water boundaries).</summary>
+        /// <remarks>Pre: none. Post: following FixedUpdate steps enforce <paramref name="envelope"/>; revoking CanGlide/CanCliffClimb cancels active states. Side effects: mutates traversal state.</remarks>
         public void SetTraversalEnvelope(in TraversalEnvelope envelope)
         {
             _traversal = envelope;
@@ -238,6 +252,11 @@ namespace Cosmimera.Player
             {
                 _glideRequested = false;
                 _state.Gliding = false;
+            }
+
+            if (!envelope.CanCliffClimb)
+            {
+                _state.Climbing = false;
             }
         }
 
@@ -699,7 +718,33 @@ namespace Cosmimera.Player
                 WindVelocity = _windVelocity,
                 UpdraftLiftSpeed = _updraftLiftSpeed,
             };
-            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity, glideInput);
+            ClimbInput climbInput = default;
+            if (_traversal.CanCliffClimb && !_traversal.AerialActive && !_inWaterTraversal && !isRolling && !glideInput.Gliding)
+            {
+                float3 probeDir = TangentMoveDirection(up);
+                if (math.lengthsq(probeDir) <= 1e-6f)
+                {
+                    probeDir = _state.Facing;
+                }
+
+                float3 probeOrigin = (float3)_body.position + up * _capsule.center.y;
+                if (Physics.SphereCast(probeOrigin, _capsule.radius * 0.85f, probeDir, out RaycastHit wallHit,
+                    ClimbSettings.WallProbeDistanceM, _groundMask, QueryTriggerInteraction.Ignore))
+                {
+                    climbInput = new ClimbInput
+                    {
+                        CanClimb = true,
+                        WallHit = true,
+                        WallNormal = math.normalize((float3)wallHit.normal),
+                    };
+                }
+                else
+                {
+                    climbInput = new ClimbInput { CanClimb = true };
+                }
+            }
+
+            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity, glideInput, climbInput);
             if (_state.Grounded || isRolling)
             {
                 _glideRequested = false;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
 
@@ -106,8 +107,27 @@ namespace Cosmimera.Bootstrap.Demo
             return AdvancedTerrains.TryGetValue(terrainOrTheme, out rule);
         }
 
-        /// <summary>Checks whether a player party can enter the given terrain based on required elemental moves.</summary>
-        /// <remarks>Pre: none. Post: true if open or if party carries a creature with the required move element. Side effects: none.</remarks>
+        /// <summary>Checks whether a player party's active team utilities permit entering the given terrain.</summary>
+        /// <remarks>Pre: none. Post: true if open or if teamUtilities contains the matching terrain immunity. Side effects: none.</remarks>
+        public static bool CanPartyEnterAdvancedTerrain(string terrainOrTheme, IReadOnlyCollection<FieldUtility> teamUtilities, out Element requiredElement)
+        {
+            if (!TryGetAdvancedTerrainRule(terrainOrTheme, out AdvancedTerrainRule rule))
+            {
+                requiredElement = default;
+                return true;
+            }
+
+            requiredElement = rule.RequiredElement;
+            if (teamUtilities == null || teamUtilities.Count == 0)
+            {
+                return false;
+            }
+
+            return FieldUtilityRules.CanEnterAdvancedTerrain(teamUtilities, rule.RequiredElement);
+        }
+
+        /// <summary>Checks whether a player party can enter the given terrain based on required terrain-immunity life skills.</summary>
+        /// <remarks>Pre: none. Post: true if open or if party carries a creature with the required terrain immunity. Side effects: none.</remarks>
         public static bool CanPartyEnterAdvancedTerrain(string terrainOrTheme, IReadOnlyList<CreatureDef> party, out Element requiredElement)
         {
             if (!TryGetAdvancedTerrainRule(terrainOrTheme, out AdvancedTerrainRule rule))
@@ -122,11 +142,11 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
+            FieldUtility requiredImmunity = FieldUtilityRules.ImmunityForTerrain(rule.RequiredElement);
             for (int i = 0; i < party.Count; i++)
             {
                 CreatureDef c = party[i];
-                if (c == null) continue;
-                if (c.SignatureMove != null && c.SignatureMove.Element == rule.RequiredElement)
+                if (c != null && c.FieldUtility == requiredImmunity)
                 {
                     return true;
                 }
