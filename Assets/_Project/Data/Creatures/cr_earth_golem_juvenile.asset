@@ -62,3 +62,5 @@ MonoBehaviour:
     \u65B9\u5411\uFF09\u8996\u91CE 100% \u6DE8\u7A7A\u7121\u906E\u64CB\uFF0C\u984D\u982D\u4E0A\u65B9\u9EDE\u7DB4\u8457\u5169\u5C0F\u584A\u9D5D\u5375\u77F3\u7709\u6BDB\uFF0C\u4E0B\u65B9\u9472\u5D4C\u8457\u4E00\u5C0D\u6563\u767C\u6EAB\u6F64\u6DF1\u9EC3\u5149\u8292\u7684\u5713\u65B9\u7425\u73C0\u5927\u773C\u8207\u5FAE\u7B11\u6CE5\u7E2B\u5634\uFF0C\u80F8\u53E3\u5247\u900F\u51FA\u521D\u751F\u5C0F\u7425\u73C0\u6838\u7684\u67D4\u548C\u5FAE\u5149\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_earth_golem/cr_earth_golem_juvenile_05_wiki.md\",\"sha256\":\"a40827c1edeed8a08e39bb67493ceeee8c9bde8f1d71a94d96083a0df86bd03e\",\"drive_file_id\":\"19nOTLUm1JLiTzzB6IlBkECMjyEG68chu\"},\"status\":\"review_required\",\"gameplay_archetype\":\"earth_pebble_pawn\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

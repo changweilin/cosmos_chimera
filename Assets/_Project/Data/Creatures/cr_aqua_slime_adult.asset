@@ -62,3 +62,5 @@ MonoBehaviour:
     0.35 \u7C73\u7684\u7480\u74A8\u661F\u8292\u5149\u6838\uFF0C\u5982\u6DF1\u6D77\u660E\u71C8\u822C\u7167\u4EAE\u900F\u5C04\u51DD\u81A0\u9AD4\uFF0C\u5916\u819C\u6CDB\u767D\u9AD8\u5149\u5F62\u6210\u7E41\u8907\u7684\u6C34\u6D41\u857E\u7D72\u7D0B\u7406\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_aqua_slime/cr_aqua_slime_adult_05_wiki.md\",\"sha256\":\"7a9797fcdfa05733c40a33d0459d538292a943087cdf6c90ee4cc3de798f1fe1\",\"drive_file_id\":\"1AxsrGerR06355rCbsM7r9mulVZ7uBUwV\"},\"status\":\"review_required\",\"gameplay_archetype\":\"water_catamaran_serpent\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

@@ -58,3 +58,5 @@ MonoBehaviour:
     (Crystal_Orbit_01..03)\uFF1A\u80CC\u5F8C\u4E0A\u65B9\u5448\u4E09\u89D2\u9663\u5217\u61F8\u6D6E\u8457\u4E09\u679A\u9AD8\u7D14\u5EA6\u51B0\u83F1\u6676\u9AD4\uFF0C\u96A8\u547C\u5438\u7BC0\u5F8B\u81EA\u4E3B\u81EA\u8F49\uFF0C\u53EF\u6295\u5C04\u534A\u900F\u660E\u6D6E\u7A7A\u51B0\u6676\u8B77\u7532\u652F\u63F4\u53CB\u8ECD\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_ice_snowman/cr_ice_snowman_adult_05_wiki.md\",\"sha256\":\"4e7f422164990ddd2c915bc06d70bc420dfdcecfa3eaa9917dd5c092a379773a\",\"drive_file_id\":\"1M3f1tDaxL48BUnmGq1GPs2WqIN3lc2Ml\"},\"status\":\"review_required\",\"gameplay_archetype\":\"ice_tundra_dreadnought\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

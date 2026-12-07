@@ -1,0 +1,54 @@
+{
+  "subject_id": "shadow_boa_devour",
+  "physical_folder": "shadow_boa_devour",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "spec_revision": "v2.3.1",
+  "status": "qa_passed",
+  "created_date": "2026-12-07",
+  "deliverables": {
+    "fbx": "shadow_boa_devour_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_boa_devour_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_boa_devour_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_boa_devour_storyboard_01b_vfx_v3.png",
+    "bright_qa_peak": "_01b_vfx/shadow_boa_devour_bright_qa_peak_v3.png",
+    "spec": "_01b_vfx/shadow_boa_devour_spec_01b_vfx_v3.json",
+    "prompt": "shadow_boa_devour_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 265344,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 6,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 18,
+      "Geometry": 17,
+      "AnimationCurveNode": 51,
+      "AnimationCurve": 153,
+      "Connections": 308
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 33.48,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "file_sizes_bytes": {
+    "fbx": 265344,
+    "gif": 778725,
+    "storyboard": 541383,
+    "bright_qa_peak": 113876
+  }
+}

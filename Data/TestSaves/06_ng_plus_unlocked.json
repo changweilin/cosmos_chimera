@@ -11,7 +11,7 @@
     "owned": [
         {
             "instance_id": 1,
-            "species_id": "sun_array_skyheron",
+            "species_id": "sun_hexarose_fox",
             "vessel": 0,
             "visual_vessel": 0,
             "exp": 65000,
@@ -126,7 +126,7 @@
         },
         {
             "kind": 0,
-            "id": "sun_array_skyheron",
+            "id": "sun_hexarose_fox",
             "level": 2
         },
         {
@@ -148,8 +148,8 @@
     "character_id": "ye_chengxi",
     "friend_id": "luo_en",
     "rival_id": "yumori_sumiha",
-    "rival_starter_id": "moon_night_pup",
-    "friend_starter_id": "star_blaze_foal",
+    "rival_starter_id": "moon_umbraboa_serpent",
+    "friend_starter_id": "star_hatcalf_elephant",
     "tutorial_done": true,
     "trainer_battles": [],
     "completed_trials": [

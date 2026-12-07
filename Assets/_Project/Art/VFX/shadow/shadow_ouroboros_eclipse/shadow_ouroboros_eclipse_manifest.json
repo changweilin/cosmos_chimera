@@ -1,0 +1,46 @@
+{
+  "subject_id": "shadow_ouroboros_eclipse",
+  "physical_folder": "shadow_ouroboros_eclipse",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "created_date": "2026-12-03",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_ouroboros_eclipse_vfx_01b_vfx_v1.fbx",
+    "script": "shadow_ouroboros_eclipse_vfx_01b_vfx_v1.py",
+    "gif_preview": "shadow_ouroboros_eclipse_preview_01b_vfx_v1.gif",
+    "storyboard": "_01b_vfx/shadow_ouroboros_eclipse_storyboard_01b_vfx_v1.png",
+    "spec": "_01b_vfx/shadow_ouroboros_eclipse_spec_01b_vfx_v1.json",
+    "prompt": "shadow_ouroboros_eclipse.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 209440,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 19,
+      "Geometry": 18,
+      "AnimationCurveNode": 54,
+      "AnimationCurve": 162,
+      "Connections": 326
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 209440,
+    "gif": 788625,
+    "storyboard": 717823
+  }
+}

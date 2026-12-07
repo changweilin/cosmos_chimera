@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: sun_solakitsune_overload
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: sun_solakitsune_overload
+  lineId: starter_sun_line
+  stage: 3
+  sizeClass: 3
+  aiStyle: 0
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: cf1a664a5cea0c145bc8befdafcd4219, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000007d0000004b00000064000000640000006400000064000000640000009100000037000000
+  mastery:
+  - element: 1
+    value: 120
+  - element: 3
+    value: 55
+  - element: 8
+    value: 125
+  stats:
+    hp: 76
+    speed: 98
+    yinAtk: 140
+    yangAtk: 44
+    yinDef: 82
+    yangDef: 64
+  signatureMove: {fileID: 11400000, guid: 87e118c79dce0ca448aa660b56c9eedf, type: 2}
+  trait: {fileID: 11400000, guid: 4709571ea7717f1468c9a73c0071f0e9, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u4E5D\u5C3E\u5929\u967D\u72D0 \xD7 \u4E09\u5C64\u592A\u967D\u73AB\u7470\u82B1\u74E3\u8056\u8033
+    \xD7 \u4E94\u5C64\u4E5D\u5C3E\u6247\u9663\",\"stage_look\":\"\u4E09\u5C64\u76DB\u958B\u592A\u967D\u73AB\u7470\u8056\u8033\u914D\u4E09\u8449\u7FE0\u7DA0\u82B1\u843C\uFF0C\u8EAB\u5F8C\u4E5D\u5C3E\u63A1\u4E94\u5C64\u7ACB\u9AD4\u6247\u5F62\u8212\u5C55\uFF0C\u5149\u6728\u96D9\u8EF8\u5DD4\u5CF0\u3002\",\"archetype\":\"arch_kitsune_little_prince\",\"region\":\"\u5317\u975E\uFF0F\u6771\u4E9E\",\"motifs_used\":[\"\u4E5D\u5C3E\u5929\u72D0\u6247\u9663\",\"\u592A\u967D\u73AB\u7470\u8056\u8033\",\"\u4E09\u8449\u82B1\u843C\"],\"role\":\"\u8D85\u8F09\u8056\u7378\uFF1A\u4E5D\u5C3E\u5929\u967D\u73AB\u7470\u9818\u57DF\u7206\u767C\",\"palette\":\"\u83EF\u91D1\u3001\u5996\u72D0\u5976\u767D\u3001\u73AB\u7470\u7DCB\u7D05\u3001\u5C3E\u5C16\u7C89\u91D1\u3001\u6DF1\u8449\u7FE0\u7DA0\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

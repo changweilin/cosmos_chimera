@@ -1,0 +1,53 @@
+{
+  "subject_id": "light_nine_rose_helios",
+  "physical_folder": "light_nine_rose_helios",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "created_date": "2026-12-03",
+  "deliverables": {
+    "fbx": "light_nine_rose_helios_vfx_01b_vfx_v1.fbx",
+    "script": "light_nine_rose_helios_vfx_01b_vfx_v1.py",
+    "gif_preview": "light_nine_rose_helios_preview_01b_vfx_v1.gif",
+    "storyboard": "_01b_vfx/light_nine_rose_helios_storyboard_01b_vfx_v1.png",
+    "spec": "_01b_vfx/light_nine_rose_helios_spec_01b_vfx_v1.json",
+    "prompt": "light_nine_rose_helios.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 264944,
+    "total_vertices": 4448,
+    "total_faces": 8280,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 19,
+      "Geometry": 18,
+      "AnimationCurveNode": 54,
+      "AnimationCurve": 162,
+      "Connections": 326
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 48.65,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "file_sizes_bytes": {
+    "fbx": 264944,
+    "gif": 832084,
+    "storyboard": 670559
+  }
+}

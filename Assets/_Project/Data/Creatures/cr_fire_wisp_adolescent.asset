@@ -60,3 +60,5 @@ MonoBehaviour:
     \u4E09\u8ECC\u6D6E\u6E38\u9B3C\u706B (Orbit_Wisp_01..03)\uFF1A\u80CC\u5F8C\u7684\u706B\u661F\u6210\u9577\u70BA\u4E09\u9846\u62F3\u982D\u5927\u5C0F\u7684\u534A\u900F\u660E\u566A\u6CE2\u8DF3\u52D5\u9B3C\u706B\uFF0C\u96A8\u547C\u5438\u7BC0\u594F\u5728\u8EAB\u5F8C\u5448\u4E09\u89D2\u8ECC\u8DE1\u9AD8\u901F\u6E38\u8D70\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_fire_wisp/cr_fire_wisp_adolescent_05_wiki.md\",\"sha256\":\"0e6cc20c0e2b6439891753c84f745f01ec373987710a461d17f7f26e1fa8e08a\",\"drive_file_id\":\"147OzvQ87We65V-ktWn453sV6FhFMSYve\"},\"status\":\"review_required\",\"gameplay_archetype\":\"fire_mane_stalker\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

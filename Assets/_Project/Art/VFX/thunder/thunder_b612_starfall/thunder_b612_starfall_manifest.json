@@ -1,0 +1,54 @@
+{
+  "subject_id": "thunder_b612_starfall",
+  "physical_folder": "thunder_b612_starfall",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "spec_revision": "v2.3.1",
+  "status": "qa_passed",
+  "created_date": "2026-12-07",
+  "deliverables": {
+    "fbx": "thunder_b612_starfall_vfx_01b_vfx_v3.fbx",
+    "script": "thunder_b612_starfall_vfx_01b_vfx_v3.py",
+    "gif_preview": "thunder_b612_starfall_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/thunder_b612_starfall_storyboard_01b_vfx_v3.png",
+    "bright_qa_peak": "_01b_vfx/thunder_b612_starfall_bright_qa_peak_v3.png",
+    "spec": "_01b_vfx/thunder_b612_starfall_spec_01b_vfx_v3.json",
+    "prompt": "thunder_b612_starfall_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 210128,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 23,
+      "Geometry": 22,
+      "AnimationCurveNode": 66,
+      "AnimationCurve": 198,
+      "Connections": 398
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 41.94,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "file_sizes_bytes": {
+    "fbx": 210128,
+    "gif": 567608,
+    "storyboard": 584788,
+    "bright_qa_peak": 147091
+  }
+}

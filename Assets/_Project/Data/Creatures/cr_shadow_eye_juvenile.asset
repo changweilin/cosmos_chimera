@@ -58,3 +58,5 @@ MonoBehaviour:
     Susuwatari\uFF09\u3001\u982D\u9802\u7D2B\u9752\u6F38\u8B8A\u9B3C\u706B\u7D68\u89D2\u3001\u4E2D\u592E\u7329\u7D05\u8840\u74B0\u8207\u6BD2\u7D2B\u5E7D\u9752\u5927\u7368\u773C\u3001\u6697\u7D05\u722A\u5C16\u5C0F\u5F71\u722A\\n\\tadolescent\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_shadow_eye/cr_shadow_eye_juvenile_05_wiki.md\",\"sha256\":\"2868365724716cdaefbc6ab85e7be920197e97f13cfe09998eeeb8421dbee438\",\"drive_file_id\":\"1wvMNsVwg-DxskfK3DyIMO4cgRiEFvw0A\"},\"status\":\"review_required\",\"gameplay_archetype\":\"moon_night_pup\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

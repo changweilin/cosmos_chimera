@@ -17,7 +17,19 @@
 - 由 `Cosmimera.Bootstrap.Demo.CharacterModelTableBuilder.Build`（選單 `COSMIMERA/Build Provisional Character Assets`）產生，並在 `Demo.unity` 大廳提供切換（含退回佔位膠囊選項）。
 - `PlanetRig.Build` 支援選用 `characterModelPrefab`，透過 `CharacterAnimatorDriver` 依 `SphericalCharacter` 切向速度與落地狀態驅動 `Idle` / `Walk` / `Run` / `Jump`。
 
-## 2. 宙獸（尚無 3D 模型）
+## 2. 宙獸（3D GLB 已置入 `Assets/_Project/Art/Creatures/`，實機載入工廠待接線）
 
-- `cosmos_chimera_forge` 目前僅有 `starter_sun_line`（`cr-20261107-4a9a-2022`）之 2D 概念立繪（已置於 `Assets/_Project/Art/Creatures/starter_sun_line/`），尚無任何宙獸 3D 模型交付包。
-- 遊戲內宙獸持續由 `PlaceholderCreatureViewFactory`（`ICreatureViewFactory` 替換介面）以卡通著色幾何體佔位。
+- 舊日線「鏡環天鷺」2D 概念立繪（`cr-20261107-4a9a-2022`）已自 `starter_sun_line/` 搬移至 `Assets/_Project/Art/Creatures/line_light_mirraheron/`。
+- 自 Drive `cosmos_chimera_forge/creatures/` 匯入 4 條演化線 × 4 型態（共 16 個 `.glb`，`form1..4` 對應 `juvenile`/`adolescent`/`adult`/`overload`）：
+  - `Assets/_Project/Art/Creatures/starter_sun_line/<stage>/Model/ch_starter_sun_line_model_form<1..4>.glb`
+  - `Assets/_Project/Art/Creatures/starter_moon_line/<stage>/Model/ch_starter_moon_line_model_form<1..4>.glb`
+  - `Assets/_Project/Art/Creatures/starter_star_line/<stage>/Model/ch_starter_star_line_model_form<1..4>.glb`
+  - `Assets/_Project/Art/Creatures/line_fire_runepanda/<stage>/Model/ch_line_fire_runepanda_model_form<1..4>.glb`
+- 遊戲內執行期目前仍由 `ProceduralCreatureViewFactory`／`PlaceholderCreatureViewFactory`（`ICreatureViewFactory` 替換介面）顯示；GLB 實機載入工廠另立項接線。
+
+## 3. 招式 VFX（FBX 已置入 `Assets/_Project/Art/VFX/`，實機掛載待接線）
+
+- 自 Drive `cosmos_chimera_forge/moves/` 匯入新御三家 6 招專屬招式資產（各含 `*_vfx.fbx`、`*_spec.json`、`*_manifest.json`）：
+  - `Assets/_Project/Art/VFX/light/light_wheatfield_foxfire/`、`light/light_nine_rose_helios/`
+  - `Assets/_Project/Art/VFX/shadow/shadow_boa_devour/`、`shadow/shadow_ouroboros_eclipse/`
+  - `Assets/_Project/Art/VFX/thunder/thunder_b612_starfall/`、`thunder/thunder_airavata_astral_storm/`

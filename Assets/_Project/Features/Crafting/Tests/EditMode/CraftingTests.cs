@@ -312,11 +312,11 @@ namespace Cosmimera.Crafting.Tests
         public void Shipped_grips_cover_every_staged_species_with_one_grip_and_distinct_starter_grips()
         {
             var catalog = new CraftCatalog(Data("craft-items"), Data("craft-recipes"), Data("craft-grips"));
-            foreach (string sun in new[] { "sun_mirror_chick", "sun_heliostat_heron", "sun_array_skyheron" })
+            foreach (string sun in new[] { "sun_mirror_chick", "sun_heliostat_heron", "sun_array_skyheron", "sun_solpip_fox", "sun_trisol_fox", "sun_hexarose_fox", "sun_solakitsune_overload" })
                 Assert.That(catalog.GripsOf(sun), Is.EqualTo(new[] { GripMode.OneHandShield }));
-            foreach (string moon in new[] { "moon_night_pup", "moon_shade_wolf", "moon_longnight_wolf" })
+            foreach (string moon in new[] { "moon_night_pup", "moon_shade_wolf", "moon_longnight_wolf", "moon_umbraboa_serpent", "moon_lunaveil_serpent", "moon_ouroshade_serpent", "moon_noctoboros_overload" })
                 Assert.That(catalog.GripsOf(moon), Is.EqualTo(new[] { GripMode.DualWield }));
-            foreach (string star in new[] { "star_blaze_foal", "star_storm_colt", "star_skyhoof_steed" })
+            foreach (string star in new[] { "star_blaze_foal", "star_storm_colt", "star_skyhoof_steed", "star_hatcalf_elephant", "star_volttusk_elephant", "star_tetracloud_elephant", "star_astrodra_overload" })
                 Assert.That(catalog.GripsOf(star), Is.EqualTo(new[] { GripMode.TwoHanded }));
         }
 

@@ -1,0 +1,144 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_b612_starfall",
+  "version": "v3",
+  "spec_revision": "v2.3.1",
+  "starter_line": "ch_starter_star_line",
+  "name_zh": "B-612 雷隕星墜",
+  "name_en": "B-612 Thunder Starfall",
+  "rarity_tier": "star_2_signature",
+  "archetype": "ranged_strike",
+  "element": "thunder",
+  "sub_element": "earth",
+  "polarity": "yin",
+  "shape": "ranged_strike",
+  "gameplay": {
+    "power": 82,
+    "accuracy": 95,
+    "base_range_m": 15.0,
+    "windup_ms": 280,
+    "cooldown_ms": 3400,
+    "status_fx": "shock_paralyze_plus_50"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cast",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx@12",
+      "ev_hit@16"
+    ],
+    "sockets": [
+      "Socket_Head_FX",
+      "Socket_Core_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.25,
+      "tint_hex": "#0B0E1E"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -4.5,
+      "shake_frame": 16,
+      "shake_amplitude": 0.22,
+      "shake_duration_ms": 130
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 70,
+      "impact_boom_frame": 18,
+      "afterglow_frame": 30
+    }
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 67.0,
+    "has_formation": true,
+    "anti_reskin_verified": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "has_formation": true,
+    "formation_category": "scientific",
+    "formation_type": "克卜勒橢圓軌道＋拉格朗日五點星隕陣（融合 15m 導引落雷＋裂地感電）",
+    "scientific_principle": "天體力學：克卜勒雙傾角橢圓軌道（Keplerian Elliptical Orbits）＋限制性三體問題拉格朗日五點（Lagrange Points L1–L5）",
+    "symbolic_motif_type": null,
+    "layer_counts": [
+      1,
+      3,
+      2,
+      5,
+      3,
+      2
+    ],
+    "avoids_monotonous_uniform_array": true
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "cylinder",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (v2.3.1 Fusion: 22 sculpted parts, 15m Guiding Arc + B-612 3-Volcano Core + Dual Keplerian Elliptical Orbits + Lagrange L1-L5 Stars + 3 Jagged Lightning Columns + EM Rings + 3 Ground Fissures + Shock+50 Sigil, 2-frame hit-stop, 0% whiteout)",
+    "palette_preset": "plasma_volt_yellow_ionized_violet_storm_indigo",
+    "palette_hex": {
+      "plasma_volt": "#FACC15",
+      "ionized_violet": "#7C3AED",
+      "storm_indigo": "#1E293B",
+      "white_gold": "#FEF9C3",
+      "ink": "#120C2A"
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "CasterConduit_GuidingArc",
+      "B612_Asteroid_ThunderCloud",
+      "B612_VolcanoCrater_1",
+      "B612_VolcanoCrater_2",
+      "B612_VolcanoCrater_3",
+      "Kepler_EllipticalOrbit_1",
+      "Kepler_EllipticalOrbit_2",
+      "Lagrange_L1_Star",
+      "Lagrange_L2_Star",
+      "Lagrange_L3_Star",
+      "Lagrange_L4_Star",
+      "Lagrange_L5_Star",
+      "IndraThunder_BoltColumn_1",
+      "IndraThunder_BoltColumn_2",
+      "IndraThunder_BoltColumn_3",
+      "EMShockwave_Ring_1",
+      "EMShockwave_Ring_2",
+      "GroundLightning_Fissure_1",
+      "GroundLightning_Fissure_2",
+      "GroundLightning_Fissure_3",
+      "StarfallImpact_PlasmaBurst",
+      "ShockParalyze_FiveStarSigil"
+    ]
+  }
+}

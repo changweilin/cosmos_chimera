@@ -151,25 +151,26 @@ P2-01 封閉詞彙：觸發 `always` / `on_hp_below{percent}` / `on_hp_above{per
 上表界線是唯一來源（P5-08 A9）；forge `catalog.js` 的 `SIZE_CLASSES` 身長範圍跟隨本表（catalog@2.2.0），改界線時兩邊同步。
 御三家月／星線的少年固定為 M、1.4 m，成年固定為 L、2.5 m（Q-C24 方案 1）；forge `gen_designed.py` 的 `adult_dims` 與 `stage_dims` 採相同尺寸。
 
-`size_class` 必填，JSON 使用大寫 XS／S／M／L／XL（XS：上限 0.3 m、面數與撫摸動作取自 forge `catalog.js`）；狐狸樣本三階段分別 S／M／L。體型由內容指定，不由階段自動推算；超載欄位留給 P2-05（Q-C12 已定案）。
+`size_class` 必填，JSON 使用大寫 XS／S／M／L／XL（XS：上限 0.3 m、面數與撫摸動作取自 forge `catalog.js`）；御三家三線三階段（幼／少／成）分別為 S／M／L、超載 XL（日線狐狸・月線黃金蟒・星線雷象一致）。體型由內容指定，不由階段自動推算；超載欄位留給 P2-05（Q-C12 已定案）。
 
 ## 關係表（`Data/relations/edges.json`）
 無向圖：`{a, b, kind, note}`；`kind` 為封閉 enum：`evolution_family` 同進化線、`myth_kin` 神話同源、`rival_symbiosis` 天敵共生、`tool_kin` 同工具系、`mentor` 師徒；新增種類需改 `relation.schema.json`。用途：副手資格、圖鑑關係網、劇情台詞。
 `note` 是**開發考據備註**（P5-08 N1）：不顯示給玩家，可寫原型真名、地球族名／地名與設計術語；理由必須與兩端宙獸的現行設定相符，引用未採用的母題要明講。玩家端關係描述與劇情台詞另寫在文案檔，不從 `note` 生成。
 
-## 御三家「日月星」（Q-C6 定案）
-| 代號 | 專精 | 武器持有模式 | 特長 | 戰鬥定位 |
-|---|---|---|---|---|
-| 日 | 光 | `one_hand_shield`（單手＋盾） | 遠距離瞬發直線光束；幼年削弱閃避、成年削弱光抗 | 後排輸出、控距 |
-| 月 | 影 | `dual_wield`（雙持單手） | 近距離繞背傷害（繞背、直線突進、削弱影抗） | 刺客、貼身纏鬥（P5-08 A6：戰鬥無潛行／自動後撤機制） |
-| 星 | 雷 | `two_handed`（雙手武器） | 幼年／成年直線突進；少年以自身為中心範圍放電 | 衝鋒；少年群體壓制 |
+## 御三家「日月星」（Q-C6 定案；2026-12-03 Drive 重構遷移）
+| 代號 | 專精（成年副軸） | 形體 `body_plan` | 武器持有模式 | 特長 | 戰鬥定位 |
+|---|---|---|---|---|---|
+| 日 `starter_sun_line` | 光（木） | `beast`（九尾耳廓狐） | `one_hand_shield`（單手＋盾） | 幼／少：中距扇形金麥狐火＋炫盲（`light_wheatfield_foxfire`）；成／超載：周身九尾天陽玫瑰爆發（`light_nine_rose_helios`） | 後排輸出、控距；成年轉爆發 |
+| 月 `starter_moon_line` | 影（水） | `serpent`（黃金銜尾蟒） | `dual_wield`（雙持單手） | 幼／少：直線突進噬咬並削弱影抗（`shadow_boa_devour`）；成／超載：周身永夜銜尾月蝕坍縮＋蝕影（`shadow_ouroboros_eclipse`） | 刺客、貼身纏鬥（P5-08 A6：戰鬥無潛行／自動後撤機制） |
+| 星 `starter_star_line` | 雷（土） | `beast`（四牙雷雲白象） | `two_handed`（雙手武器） | 幼／少：指定區域 B-612 雷隕星墜＋感電（`thunder_b612_starfall`）；成／超載：周身四牙雷象星舟怒雷暴（`thunder_airavata_astral_storm`） | 遠距落雷控場；成年近身雷暴 |
 
-三隻各有完整三段進化線；概念由 `creature-concept-pipeline.md` 流程產出，人工定稿。
-（P5-08 A8）定位按各階段現行精通主動技描述；日線不採引導施法，星線幼年／成年不承諾範圍放電。
+三隻各有完整四型態（幼／少／成／超載），`S / M / L / XL`；概念由 Drive `cosmos_chimera_forge` 產出定案，遊戲端 `p2-08b-starters-v2-redesign` 批次載入。
+舊御三家（鏡環天鷺 `sun_mirror_chick`～`sun_array_skyheron`、夜痕霜狼 `moon_night_pup`～`moon_longnight_wolf`、星蹄天驥 `star_blaze_foal`～`star_skyhoof_steed`）降轉為一般單屬性線（`line_light_mirraheron`／`line_ice_frostwolf`／`line_wind_skyhoof`），保留原有物種 ID 以維持存檔相容。
 
 ## 英文命名
 
-（P5-08 A3／A4、Q-C25）水線成年 `water_catamaran_serpent` 英文名採 `Brinamar`，冰線成年 `ice_tundra_dreadnought` 採 `Rimbragard`，星線少年 `star_storm_colt` 採 `Voltrmane`，區分跨線重複字尾。星線英文保留 `Volt-` 雷電詞根（`Voltfoal → Voltrmane → Voltrazent`），繁中保留星蹄意象；其餘名稱與 ID 沿用，允許不同 ID 共用 `_strider` 字尾。
+- **新御三家（2026-12-03 定案）**：日線 `Solpip → Trisol → Hexarose → Solakitsune`；月線 `Umbraboa → Lunaveil → Ouroshade → Noctoboros`；星線 `Hatcalf → Volttusk → Tetracloud → Astrodra`。火系補位紅熊貓 `line_fire_runepanda`：`Emberkit → Blazepanda → Pyropanda → Solapanda`（取代退役之 `line_fire_runefox`）。
+- （P5-08 A3／A4、Q-C25）水線成年 `water_catamaran_serpent` 英文名採 `Brinamar`，冰線成年 `ice_tundra_dreadnought` 採 `Rimbragard`，星蹄線（原星線，現 `line_wind_skyhoof`）少年 `star_storm_colt` 採 `Voltrmane`（`Voltfoal → Voltrmane → Voltrazent`），鏡環天鷺線（現 `line_light_mirraheron`）採 `Mirrill → Mirravel → Mirravault`，夜痕霜狼線（現 `line_ice_frostwolf`）採 `Nivetch → Niverren → Nivervast`；其餘名稱與 ID 沿用，允許不同 ID 共用 `_strider` 字尾。
 
 ## 各種表（遊戲內 UI，P4）
 圖鑑、主動技表、被動技表、宙獸關係表 — 全部由 `Data/` 生成，不另外維護內容。宙獸、主動技、被動技是**各自獨立的圖鑑**：主動技/被動技不屬於任何宙獸，多隻宙獸可引用同一個 `signature_move` / `trait` ID。

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 BATCHES = [
-    "p2-08-starters-draft-01", "p5-03-creatures-draft-01", "p3-planet-types-draft-01",
+    "p2-08-starters-draft-01", "p2-08b-starters-v2-redesign", "p5-03-creatures-draft-01", "p3-planet-types-draft-01",
     "p5-05-moves-draft-01", "p5-05-moves-draft-02", "p5-05-moves-draft-03", "p5-05-moves-draft-04",
     "p5-05-moves-draft-05", "p5-05-moves-draft-06",
     "p5-05-traits-draft-01", "p5-05-traits-draft-02", "p5-05-traits-draft-03",
@@ -26,7 +26,7 @@ KINDS = ["creatures", "moves", "traits", "relations", "planet-types", "env-mater
 COPY_OUT = Path("Assets/_Project/Data/Copy")
 CRAFT_OUT = Path("Assets/_Project/Features/Crafting/Resources/Crafting")
 D0_COPY = ["affixes", "region-themes", "quest-templates", "boss-epithets", "strings"]
-NAME_SOURCES = ["p2-08-starters-draft-01", "p5-03-creatures-draft-01", "p5-03-creatures-draft-02"]
+NAME_SOURCES = ["p2-08-starters-draft-01", "p2-08b-starters-v2-redesign", "p5-03-creatures-draft-01", "p5-03-creatures-draft-02"]
 ENV_MATERIALS_BATCH = "p3-12-env-materials-draft-01"
 
 

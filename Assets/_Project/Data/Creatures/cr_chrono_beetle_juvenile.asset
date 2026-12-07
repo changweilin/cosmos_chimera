@@ -59,3 +59,5 @@ MonoBehaviour:
     \u2192 \u8DD7\u7BC0\u8207\u96D9\u9264\u722A\u300D\u5206\u7BC0\u69CB\u9020\uFF0C\u5C55\u73FE\u771F\u5BE6\u7532\u87F2\u7A69\u5065\u7684\u6293\u5730\u7AD9\u59FF\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_chrono_beetle/cr_chrono_beetle_juvenile_05_wiki.md\",\"sha256\":\"527d086417aeee7ec2db666e345e3909eb1d37f3656e8941672518435214de47\",\"drive_file_id\":\"198rPhm1lrV58tHbkeiNn-B8ZMr7k3vjq\"},\"status\":\"review_required\",\"gameplay_archetype\":\"metal_clock_chick\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

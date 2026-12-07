@@ -54,3 +54,5 @@ MonoBehaviour:
     \xD7 1.84m \xD7 1.94m\\n\\t64.0 kg\\n\\t\u865B\u7A7A\u5E7D\u5F71\u9B54\u5BA2\u3001\u9ED1\u66DC\u9472\u5D4C\u7329\u7D05\u8207\u5E7D\u9752\u5492\u7D0B\u7684\u7834\u88C2\u591A\u9762\u9AD4\u9762\u5177\u3001\u9577\u5E7E\u4F55\u92F8\u9F52\u5F71\u5B50\u62AB\u98A8\u3001\u8EAB\u5074\u6F02\u6D6E\u300C\u7329\u7D05\u2027\u5E7D\u9752\u2027\u6BD2\u7D2B\u300D\u4E09\u8272\u7570\u77B3\u7D2B\u706B\u5F71\u73E0\\n\\toverload\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_shadow_eye/cr_shadow_eye_adult_05_wiki.md\",\"sha256\":\"c8a4a234b253097f8a3c9b8c8843ff6263695db98520c199fd1deb81a9507908\",\"drive_file_id\":\"1g6fw-9-JN7_rsvYpv077oVKffk48nih6\"},\"status\":\"review_required\",\"gameplay_archetype\":\"moon_longnight_wolf\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

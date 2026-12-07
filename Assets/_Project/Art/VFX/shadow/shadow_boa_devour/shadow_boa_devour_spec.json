@@ -1,0 +1,138 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_boa_devour",
+  "version": "v3",
+  "spec_revision": "v2.3.1",
+  "starter_line": "ch_starter_moon_line",
+  "name_zh": "巨蟒吞象",
+  "name_en": "Boa's Devouring Maw",
+  "rarity_tier": "star_2_signature",
+  "archetype": "melee_lunge",
+  "element": "shadow",
+  "sub_element": "water",
+  "polarity": "yang",
+  "shape": "melee_lunge",
+  "gameplay": {
+    "power": 85,
+    "accuracy": 95,
+    "base_range_m": 4.2,
+    "windup_ms": 280,
+    "cooldown_ms": 3400,
+    "status_fx": "def_down_25pct_and_shadow_bind"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_lunge",
+    "frames": 32,
+    "events": [
+      "ev_spawn_fx@10",
+      "ev_hit@16"
+    ],
+    "sockets": [
+      "Socket_Head_FX",
+      "Socket_Mouth_FX",
+      "Socket_Core_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.26,
+      "tint_hex": "#0B0716"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -4.5,
+      "shake_frame": 16,
+      "shake_amplitude": 0.2,
+      "shake_duration_ms": 120
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 65,
+      "impact_boom_frame": 22,
+      "afterglow_frame": 30
+    }
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 67.0,
+    "has_formation": true,
+    "anti_reskin_verified": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "has_formation": true,
+    "formation_category": "symbolic_glyph",
+    "formation_type": "吞象巨蟒盤繞雙顎圖騰陣（1+2+4+2 融合 4.2m 直線突襲吞噬）",
+    "scientific_principle": null,
+    "symbolic_motif_type": "totem:coiled_boa_hat_elephant",
+    "layer_counts": [
+      1,
+      2,
+      4,
+      2
+    ],
+    "avoids_monotonous_uniform_array": true
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "single_target",
+    "aoe_shape_checked": false,
+    "aoe_shape": null,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (v2.3.1 Fusion: 17 sculpted parts, Coiled Boa Ground Totem + 4.2m Lunge Jaws & 4 Fangs + Little Prince Hat Dome & Gold Elephant + Abyssal Waves + Defense-Break Bind Ring, 2-frame bite hit-stop, 0% whiteout)",
+    "palette_preset": "abyss_black_purple_indigo_quicksand_gold",
+    "palette_hex": {
+      "abyss_black_purple": "#1E1038",
+      "shadow_indigo": "#5B21B6",
+      "phantom_violet": "#A855F7",
+      "antique_gold": "#EAB308",
+      "ink": "#0F0720"
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "CoiledBoa_GroundTotem_1",
+      "AbyssBoa_UpperJaw",
+      "AbyssBoa_LowerJaw",
+      "StarShadow_Fang_UL",
+      "StarShadow_Fang_UR",
+      "StarShadow_Fang_LL",
+      "StarShadow_Fang_LR",
+      "AbyssBoa_NeckTrail_A",
+      "AbyssBoa_NeckTrail_B",
+      "LittlePrince_ElephantSilhouette",
+      "GentlemanHat_StarMistDome",
+      "ShadowDevour_MawRing_1",
+      "ShadowDevour_MawRing_2",
+      "AbyssWave_SurgeLeft",
+      "AbyssWave_SurgeRight",
+      "ShadowBind_RuneShackle",
+      "DevourCrush_Starburst"
+    ]
+  }
+}

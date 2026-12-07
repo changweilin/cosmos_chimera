@@ -1,0 +1,69 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_ouroboros_eclipse",
+  "version": "v1",
+  "owner_lineage": "ch_starter_moon_line",
+  "rarity_tier": "3_star_epic_ultimate",
+  "name_zh": "永夜銜尾月蝕",
+  "name_en": "Ouroboros Eternal Eclipse",
+  "archetype": "burst_domain_collapse",
+  "element": "shadow",
+  "sub_element": "water",
+  "polarity": "yin",
+  "shape": "melee_burst",
+  "gameplay": {
+    "power": 115,
+    "accuracy": 95,
+    "base_range_m": 3.8,
+    "windup_ms": 380,
+    "cooldown_ms": 5200,
+    "status_fx": "shadow_corrosion_and_slow"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Head_FX",
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v1 (2x-SSAA, 18 sculpted parts, Giant 3D Ouroboros World Serpent, Eclipse Moon Core & Dual-Cone Gold Hourglass, 3.8m Astrolabe, 3 Crescent Slash Waves, Gold Scale Shards)",
+    "palette_preset": "eternal_night_ouroboros_eclipse_gold",
+    "palette_hex": [
+      "#1E1038",
+      "#5B21B6",
+      "#A855F7",
+      "#EAB308"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ouroboros_SerpentBody",
+      "Ouroboros_SerpentHead",
+      "Ouroboros_TailSpire",
+      "Ouroboros_DorsalRidge",
+      "Eclipse_DarkMoonCore",
+      "Eclipse_CoronaRing",
+      "Hourglass_UpperCone",
+      "Hourglass_LowerCone",
+      "Astrolabe_OuterRing",
+      "Astrolabe_InnerHexRing",
+      "AbyssShockwave_Wave1",
+      "AbyssShockwave_Wave2",
+      "CrescentSlashWave_1",
+      "CrescentSlashWave_2",
+      "CrescentSlashWave_3",
+      "GoldScale_ShardRing",
+      "EclipseImpact_Starburst",
+      "ShadowCorrosion_Sigil"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_airavata_astral_storm",
+  "version": "v1",
+  "name_zh": "四牙雷象星舟怒",
+  "name_en": "Airavata Astral Tempest",
+  "starter_line": "ch_starter_star_line",
+  "tier": "star_3_epic_ultimate",
+  "archetype": "burst_aoe_tempest",
+  "element": "thunder",
+  "sub_element": "earth",
+  "polarity": "yang",
+  "shape": "melee_burst",
+  "gameplay": {
+    "power": 114,
+    "accuracy": 95,
+    "base_range_m": 3.6,
+    "windup_ms": 380,
+    "cooldown_ms": 5200,
+    "status_fx": "shock_100pct_knockback"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Head_FX",
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v1 (2x-SSAA, 18 sculpted parts, 4 Airavata plasma tusk halberds, starry gentleman hat thundercloud crown, 3 volcano plumes, 360-deg tempest arcs, dual EM rings, 5-pt star cluster)",
+    "palette_preset": "high_contrast_thunder_plasma_airavata",
+    "colors": [
+      "#FACC15",
+      "#7C3AED",
+      "#1E293B",
+      "#FEF9C3"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "AstralOrbit_ThunderRuneRing",
+      "Airavata_ThunderTusk_1",
+      "Airavata_ThunderTusk_2",
+      "Airavata_ThunderTusk_3",
+      "Airavata_ThunderTusk_4",
+      "StarryGentlemanHat_CloudCrown",
+      "GentlemanHat_GoldStarBand",
+      "HatVolcano_PlasmaPlume_1",
+      "HatVolcano_PlasmaPlume_2",
+      "HatVolcano_PlasmaPlume_3",
+      "Tempest360_JaggedArc_1",
+      "Tempest360_JaggedArc_2",
+      "Tempest360_JaggedArc_3",
+      "Tempest360_JaggedArc_4",
+      "OverloadEM_ShockRing_1",
+      "OverloadEM_ShockRing_2",
+      "AiravataOverload_PlasmaBurst",
+      "AstralTempest_FiveStarCluster"
+    ]
+  }
+}

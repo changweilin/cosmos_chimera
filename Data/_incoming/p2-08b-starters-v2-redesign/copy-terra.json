@@ -1,0 +1,184 @@
+{
+  "creatures": [
+    {
+      "id": "sun_solpip_fox",
+      "name_zh": "曜尾幼狐",
+      "name_en": "Solpip",
+      "naming_note": "初綻日暉單尾幼狐。",
+      "dex_zh": "在乾燥金麥丘聆聽微風的奶金小耳廓狐。大耳內襯初綻粉金花蕾與嫩綠雙芽，遇見信任的旅人時會輕晃單條火紅尾尖示好。",
+      "dex_en": "A warm-gold fennec pup listening to breezes over sunlit dunes. Rose-bud petals line its tall ears with twin green shoots at the base, and its single flame-tipped tail sways warmly toward trusted travelers."
+    },
+    {
+      "id": "sun_trisol_fox",
+      "name_zh": "三尾晨狐",
+      "name_en": "Trisol",
+      "naming_note": "三尾如晨風麥浪。",
+      "dex_zh": "踏著雪白足襪在沙丘間輕盈躍動的靈狐。捲邊玫瑰花瓣耳迎風後掠減阻，身後三條修長暖金狐尾翻湧如麥浪，指引迷途者走向綠洲。",
+      "dex_en": "An agile sand-dune fox stepping gracefully on snow-white paws. Its curled rose-petal ears sweep back in the wind while three flowing golden tails ripple like wheatfields to guide travelers toward distant oases."
+    },
+    {
+      "id": "sun_hexarose_fox",
+      "name_zh": "六尾玫靈狐",
+      "name_en": "Hexarose",
+      "naming_note": "雙層花瓣耳與六尾之靈。",
+      "dex_zh": "覺醒木屬性生機的六尾靈狐，雙耳層疊盛放玫瑰花瓣並由胸前雙翠葉共鳴日光。六條長尾拂過荒沙時，翌晨常催生出金色旱麥與野玫瑰。",
+      "dex_en": "Awakening wood-element vitality, this six-tailed fox blooms with layered rose-petal ears and twin chest leaves. Where its six luminous tails brush barren sand, golden wheat and wild roses sprout with the morning dew."
+    },
+    {
+      "id": "sun_solakitsune_overload",
+      "name_zh": "九尾天陽狐",
+      "name_en": "Solakitsune",
+      "naming_note": "九尾扇陣的光木聖獸。",
+      "dex_zh": "僅在守護聖域時解放全貌的超載天狐。三層盛開太陽玫瑰聖耳與五層九尾扇陣無聲舒展，以光木調和之力平息沙暴、庇護整片綠洲。",
+      "dex_en": "Revealing its full glory only when guarding sacred ground, three-tiered solar rose ears and nine cascading tails unfurl in serene balance, calming sandstorms with harmonized light and living wood."
+    },
+    {
+      "id": "moon_umbraboa_serpent",
+      "name_zh": "影砂幼蟒",
+      "name_en": "Umbraboa",
+      "naming_note": "暗影砂原中的吞象幼蟒。",
+      "dex_zh": "盤成平滑螺旋的暗紫金紋幼蟒。遇敵時會張口展示白牙威嚇，側身半透明的紳士帽腹窗內隱約閃耀著一隻立體發光的小象剪影。",
+      "dex_en": "Coiled in a smooth dark-violet spiral traced with gold, this young python bares tiny fangs when startled—revealing a glowing little elephant silhouette floating inside its translucent hat-shaped belly window."
+    },
+    {
+      "id": "moon_lunaveil_serpent",
+      "name_zh": "透月幻蟒",
+      "name_en": "Lunaveil",
+      "naming_note": "游動如月霧面紗的幻蟒。",
+      "dex_zh": "以流暢 S 型波浪貼地疾滑的沙漠幻蟒。雙頰生出半透明水霧月鰭，拉長的腹窗內由斜向星軌環抱著發光小象剪影，讓人分不清是帽還是蟒。",
+      "dex_en": "Gliding in seamless sinusoidal waves across midnight sands, crescent mist-fins sprout from its cheeks while tilted starlight orbits the glowing elephant silhouette within its lengthened translucent belly."
+    },
+    {
+      "id": "moon_ouroshade_serpent",
+      "name_zh": "銜尾幽宙蟒",
+      "name_en": "Ouroshade",
+      "naming_note": "水影雙軸與沙漏尾鉤。",
+      "dex_zh": "覺醒水系副軸的暗夜巨蟒，頸側五層水霧褶領可凝結夜露感知重力漣漪。三環星象儀環繞腹中小象，尾端的雙錐黃金沙漏儲存著暗影星砂。",
+      "dex_en": "Awakening water affinity, five layered mist-frills condense night dew to sense gravitational ripples. Three rotating astrolabe rings orbit the glowing elephant inside while a twin-cone golden hourglass anchors its tail."
+    },
+    {
+      "id": "moon_noctoboros_overload",
+      "name_zh": "超載永夜銜尾皇",
+      "name_en": "Noctoboros",
+      "naming_note": "首尾成陣的永夜銜尾皇。",
+      "dex_zh": "凌空盤旋的深空巨蟒，雙股奔騰的月夜星河貫穿整條半透明腹腔。當巨尾高舉成無縫銜尾星幕與咽喉遙相呼應時，周遭星沙皆為之倒流。",
+      "dex_en": "Hovering coiled in deep-night majesty, twin astral rivers surge through its translucent body. When its colossal tail loops overhead into a seamless ouroboros curtain, surrounding star-sand begins to drift backward."
+    },
+    {
+      "id": "star_hatcalf_elephant",
+      "name_zh": "帽耳電象",
+      "name_en": "Hatcalf",
+      "naming_note": "禮帽垂耳與小紳士帽幼象。",
+      "dex_zh": "圓潤可愛的雲白非洲小象，頭戴微歪的星夜小紳士帽並別著金星與迷你金玫瑰。背部迷你火山口常冒出靜電雲團，預兆即將降下的細雷。",
+      "dex_en": "A plump ivory elephant calf wearing a tilted starry gentleman hat pinned with a tiny star and golden rose. Static clouds puff gently from the miniature volcano nestled upon its back."
+    },
+    {
+      "id": "star_volttusk_elephant",
+      "name_zh": "雙牙雲象",
+      "name_en": "Volttusk",
+      "naming_note": "雙電牙與金黃長圍巾。",
+      "dex_zh": "雙耳覆上星軌古銅簷甲的雲象，頭頂寬簷帽向後延伸出飄逸金黃長圍巾。當上升熱氣流將圍巾筆直揚起，便是牠引動星隕落雷的前兆。",
+      "dex_en": "Armored with bronze celestial brims along its ears, a flowing golden scarf trails from its wide-brimmed hat. Whenever thermal updrafts lift the scarf straight skyward, starfall lightning is moments away."
+    },
+    {
+      "id": "star_tetracloud_elephant",
+      "name_zh": "四牙星穹象",
+      "name_en": "Tetracloud",
+      "naming_note": "四牙白象與 B-612 背鞍。",
+      "dex_zh": "覺醒土系副軸的四牙雷雲巨象，四根雙層星牙間持續跳躍金色電弧。背上載著三座放電火山口與觀星羅盤構成的 B-612 小行星背鞍。",
+      "dex_en": "Awakening earth affinity, arcs of gold lightning crackle across four layered tusks. Its saddle forms a miniature B-612 asteroid complete with three crackling volcano craters and a bronze astrolabe."
+    },
+    {
+      "id": "star_astrodra_overload",
+      "name_zh": "超載天雷星舟象",
+      "name_en": "Astrodra",
+      "naming_note": "雷達穹傘與要塞白象。",
+      "dex_zh": "踏雲而行的星際雷暴要塞，雙耳展開為遮蔽天際的星雲雷達穹傘。四根電漿星牙與三座火山口同步噴湧金青雙色雷柱，震盪整片戰場。",
+      "dex_en": "Striding atop thunderheads as a living tempest fortress, its ears unfurl into vast nebula radar canopies while four plasma tusks and three volcanic vents erupt in twin gold-and-cyan lightning pillars."
+    },
+    {
+      "id": "fire_emberkit_panda",
+      "name_zh": "火尾小熊貓",
+      "name_en": "Emberkit",
+      "naming_note": "短厚環紋尾的幼年紅熊貓。",
+      "dex_zh": "棲息於霧林赤楓間的圓滾小紅熊貓，寬頰雪白吻部配琥珀圓眼十分討喜。休憩時總把短厚環紋尾捲抱在身側，以尾端暖焰簇驅散山嵐寒氣。",
+      "dex_en": "A round, wide-cheeked red panda cub dwelling among misty volcano maples. When resting, it curls its stout ringed tail beside itself so the tiny amber ember tuft at the tip wards off mountain chill."
+    },
+    {
+      "id": "fire_blazepanda",
+      "name_zh": "赤焰紅熊貓",
+      "name_en": "Blazepanda",
+      "naming_note": "奶油熾金圍脖的紅熊貓。",
+      "dex_zh": "敦實卻敏捷的赤焰紅熊貓，頸間圍繞奶油白與熾金交織的蓬鬆毛領，額心浮現水滴火紋。面對威脅時會壓低重心，靈活翻滾並以掌焰反制。",
+      "dex_en": "Stout yet nimble, this fiery red panda wears a fluffy cream-and-gold collar ruff and a droplet flame crest. Against threats, it drops its center of gravity, rolls swiftly, and counters with heated palm strikes."
+    },
+    {
+      "id": "fire_pyropanda",
+      "name_zh": "烈焰紅熊武者",
+      "name_en": "Pyropanda",
+      "naming_note": "三層火焰鬃披肩武者。",
+      "dex_zh": "歷經岩壁攀躍磨練的紅熊貓武者，肩背展開三層雕塑感火焰鬃披肩，四肢環繞熾焰護腕。常協助附魔師以純淨朱印火靈淬鍊兵器。",
+      "dex_en": "Tempered by cliffside leaps, this martial red panda bears a three-layered flame mane mantle and ember wrist-tufts. It often aids enchanters in tempering armaments with crisp vermilion fire."
+    },
+    {
+      "id": "fire_solapanda_overload",
+      "name_zh": "熾天聖炎紅熊",
+      "name_en": "Solapanda",
+      "naming_note": "三叉焰冠與烈焰羽翼。",
+      "dex_zh": "火靈能達到臨界共鳴的超載紅熊，額頂盛放立體三叉熾金焰冠，雙肩展開流體烈焰羽翼鬃毛，短厚尾端綻放出十六瓣熾金聖炎簇。",
+      "dex_en": "At peak thermal resonance, a three-pronged golden flame crown blooms on its brow while twin fluid fire-wing manes unfurl from its shoulders and a sixteen-petal solar tuft crowns its ringed tail."
+    }
+  ],
+  "moves": [
+    {
+      "id": "light_wheatfield_foxfire",
+      "name_zh": "金麥狐火",
+      "name_en": "Golden Wheat Foxfire",
+      "naming_note": "狐面圖騰與三尾麥穗扇射。",
+      "desc_zh": "展放狐面與三尾麥穗圖騰陣，向中距扇形齊射多顆金麥狐火，造成光屬性傷害並累積炫盲。",
+      "desc_en": "Manifest a kitsune mask and three wheat-tail ribbons to launch a wide fan of golden foxfires at mid range, dealing light damage and building Dazzle."
+    },
+    {
+      "id": "light_nine_rose_helios",
+      "name_zh": "九尾天陽玫瑰",
+      "name_en": "Nine-Tail Solar Rose",
+      "naming_note": "九尾螺旋與太陽玫瑰綻放。",
+      "desc_zh": "展開九條螺旋白金狐尾與三層太陽玫瑰聖輪，於周圍近距爆發出熾烈光木共鳴波，重創敵人並強效累積炫盲。",
+      "desc_en": "Unfurl nine spiraling platinum-gold fox tails and a three-layered solar rose bloom, detonating a radiant burst around the caster that deals heavy light damage and high Dazzle."
+    },
+    {
+      "id": "shadow_boa_devour",
+      "name_zh": "巨蟒吞象",
+      "name_en": "Boa's Devouring Maw",
+      "naming_note": "開顎吞噬突襲。",
+      "desc_zh": "大張開顎雙牙向前直線突襲噬咬，造成影屬性物理傷害並暫時削弱目標的影屬性抗性。",
+      "desc_en": "Lunge straight forward with wide-open fangs to clamp onto foes, dealing shadow physical damage and temporarily lowering their shadow resistance."
+    },
+    {
+      "id": "shadow_ouroboros_eclipse",
+      "name_zh": "永夜銜尾月蝕",
+      "name_en": "Ouroboros Eternal Eclipse",
+      "naming_note": "銜尾循環月蝕坍縮。",
+      "desc_zh": "以首尾相銜的永夜星幕環抱戰場並引發重力月蝕坍縮，對周圍敵人造成巨額影屬性傷害並強效累積蝕影。",
+      "desc_en": "Enclose the battlefield in an ouroboros night curtain and trigger an eclipse collapse around the caster, dealing massive shadow damage and high Eclipse buildup."
+    },
+    {
+      "id": "thunder_b612_starfall",
+      "name_zh": "B-612 雷隕星墜",
+      "name_en": "B-612 Thunder Starfall",
+      "naming_note": "雙橢圓軌道與星隕落雷。",
+      "desc_zh": "於目標上空構築克卜勒雙軌與小行星雷雲，導引多道雷隕落雷轟擊指定區域，造成雷屬性傷害並累積感電。",
+      "desc_en": "Conjure twin Keplerian orbits and a miniature volcanic thundercloud above the target area, calling down jagged starfall lightning that deals thunder damage and builds Shock."
+    },
+    {
+      "id": "thunder_airavata_astral_storm",
+      "name_zh": "四牙雷象星舟怒",
+      "name_en": "Airavata Astral Tempest",
+      "naming_note": "四牙雷戟與火山星舟雷暴。",
+      "desc_zh": "喚起四支電漿星牙與星夜冠冕火山噴發，在周圍釋放 360 度全域雷暴，重創鄰近敵人並強效累積感電。",
+      "desc_en": "Summon four plasma tusks and volcanic storm plumes around the caster, unleashing a 360-degree astral tempest that deals heavy thunder damage and high Shock buildup."
+    }
+  ],
+  "traits": [],
+  "source": "cosmos_chimera_forge Drive 定案遷移（2026-12-03 wiki + move_spec.json）"
+}

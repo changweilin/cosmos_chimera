@@ -58,3 +58,5 @@ MonoBehaviour:
     * \u5E95\u76E4\u88D9\u908A\uFF1A\u7DCA\u8CBC\u5730\u8868\u8655\u74B0\u7E5E\u8457\u4E00\u5C64\u8584\u5982\u87EC\u7FFC\u7684\u83F2\u6D85\u723E\uFF08Fresnel\uFF09\u9AD8\u5149\u6CE1\u6CAB\u5916\u819C\uFF08Gel_Rim\uFF09\uFF0C\u6ED1\u884C\u6642\u5728\u5730\u9762\u7559\u4E0B\u8FC5\u901F\u84B8\u767C\u7684\u5FAE\u578B\u9732\u6C34\u8ECC\u8DE1\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_aqua_slime/cr_aqua_slime_juvenile_05_wiki.md\",\"sha256\":\"9df91a854109384253a63b4d2b56f477688059c6e610a7f63bbbe0634386b626\",\"drive_file_id\":\"1lk3QBffpmUE8qiYqUqKUMlPTUjKHtkqF\"},\"status\":\"review_required\",\"gameplay_archetype\":\"water_wave_elver\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

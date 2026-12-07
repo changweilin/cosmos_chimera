@@ -59,3 +59,5 @@ MonoBehaviour:
     1.25 \u7C73\u4EE5\u4E0A\uFF0C\u528D\u810A\u5169\u5074\u7206\u88C2\u51FA\u4E09\u5C0D\u92F8\u9F52\u72C0\u7B49\u96E2\u5B50\u526F\u5203\uFF0C\u4E00\u64CA\u5373\u53EF\u5C07\u6230\u5834\u5316\u70BA\u7FFB\u6EFE\u7684\u7194\u5CA9\u7126\u571F\u9818\u57DF\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_fire_wisp/cr_fire_wisp_overload_05_wiki.md\",\"sha256\":\"5d0d32e388968e886aaa745e2c0e297b15728217b705b2cd1cf00a922f3e7509\",\"drive_file_id\":\"1n3cW1KBbAUuogB75C7VLn-2yiVTRR34b\"},\"status\":\"review_required\",\"gameplay_archetype\":\"fire_pyre_monarch\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

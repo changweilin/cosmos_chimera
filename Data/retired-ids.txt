@@ -8,3 +8,6 @@ water_aqua_cutter
 wind_air_slash
 # P5-08 A5 (2026-11-08): renamed to avoid redundant synonyms.
 light_aureole_halo
+
+# 2026-12-07 (Drive starter redesign): replaced by line_fire_runepanda to avoid fox archetype duplication with starter_sun_line.
+line_fire_runefox

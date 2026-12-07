@@ -19,13 +19,4 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: bc2eaafd49b186145abd524f7f703bd5, type: 3}
   - id: chr_yeh_chengxi
     texture: {fileID: 2800000, guid: bff85bb241730404db92c515b9817566, type: 3}
-  creatureEntries:
-  - lineId: starter_sun_line
-    stage: 1
-    texture: {fileID: 2800000, guid: 56da347c977ddea428247100cb3ef348, type: 3}
-  - lineId: starter_sun_line
-    stage: 2
-    texture: {fileID: 2800000, guid: 4b65c21ca9e63db4c9b9b17ae0978707, type: 3}
-  - lineId: starter_sun_line
-    stage: 0
-    texture: {fileID: 2800000, guid: a55f4361de68ab04ab28a2e7816232cf, type: 3}
+  creatureEntries: []

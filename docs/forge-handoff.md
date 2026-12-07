@@ -1,0 +1,74 @@
+# Drive `cosmos_chimera_forge` 雙向對接窗口
+
+- **最後同步日期**：2026-12-07（遊戲端基準 commit `62386ca1`）
+- **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（File ID：`1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX`，[開啟檔案](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view)）
+- **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
+
+## 一、Drive 核心資源與規範索引
+
+| 名稱 | File / Folder ID | 用途 | 連結 |
+|---|---|---|---|
+| `cosmos_chimera_forge/` | `1AQR7UfEk7lL85rHHiZTK9PBOHc4GcEC0` | Drive 專案根目錄 | [開啟](https://drive.google.com/drive/folders/1AQR7UfEk7lL85rHHiZTK9PBOHc4GcEC0) |
+| `cosmos_chimera_forge backup/` | `166t1Srpn8VzNK8ocIR3VvEvTErQE2fit` | 舊版資產與歷史備份區 | [開啟](https://drive.google.com/drive/folders/166t1Srpn8VzNK8ocIR3VvEvTErQE2fit) |
+| `GAME_SYNC_HANDOFF.md` | `1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` | Drive 端雙向交接窗口（`gdrive mutate update` 原地更新） | [開啟](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view) |
+| `DIRECTORY.md` | `1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ` | 單一管線扁平化目錄結構規範 | [開啟](https://docs.google.com/document/d/1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ/edit) |
+| `FILE_NAMING_CONTRACT.md` | `14szX8nNm5v8HFiSKKt1KgaMu6AZur22bk9aM9UHlJn8` | 個別 ID 目錄檔案命名契約（無版本／管線詞綴，保留 `form1..4`） | [開啟](https://docs.google.com/document/d/14szX8nNm5v8HFiSKKt1KgaMu6AZur22bk9aM9UHlJn8/edit) |
+| `AGENT_QUICKSTART.md` | `15GI1fYOd_cgHp2T7OQFfv33-NpAfoOdmBXEehWgLMKc` | Drive 端 AI Agent 快速執行指南 | [開啟](https://docs.google.com/document/d/15GI1fYOd_cgHp2T7OQFfv33-NpAfoOdmBXEehWgLMKc/edit) |
+| 御三家歷史交接文件（2026-12-03） | `1oCVs5J3hxELQNd1LAGTALr_W1UI0_nEjN9XikWDg2HA` | 新御三家重構、火系補位與 6 招專屬招式定案 | [開啟](https://docs.google.com/document/d/1oCVs5J3hxELQNd1LAGTALr_W1UI0_nEjN9XikWDg2HA/edit) |
+| 宙獸 3D 模型六維評分總表 | `1bsCUkSemeMyiY4BPQGvSxJuU-mU9pec-CLoV96p03Ro` | 全目錄 110 隻宙獸 / 440 模型評分主表 | [開啟](https://docs.google.com/spreadsheets/d/1bsCUkSemeMyiY4BPQGvSxJuU-mU9pec-CLoV96p03Ro/edit) |
+| 招式 3D 動畫六維評分總表 | `1MgA96_w0V0r4JOybL8u8Tz3x9qoiaFsSDJ4yx6RnZGo` | 全目錄 347 招式評分主表 | [開啟](https://docs.google.com/spreadsheets/d/1MgA96_w0V0r4JOybL8u8Tz3x9qoiaFsSDJ4yx6RnZGo/edit) |
+| `moves/README_AGENT_INDEX.md` | `1g_UuntOnBEf9KX-u2fGexay19T_8jp_6HRwqqG5-B0c` | `moves/` v2.4.0 SSOT 與 361 目錄索引 | [開啟](https://docs.google.com/document/d/1g_UuntOnBEf9KX-u2fGexay19T_8jp_6HRwqqG5-B0c/edit) |
+| `characters/.../全角色接手索引.md` | `1qbqYZBkfchdd741J4Oh-nuCV2oIsDicP` | 2026-12-07 角色修模與驗收狀態索引 | [開啟](https://drive.google.com/file/d/1qbqYZBkfchdd741J4Oh-nuCV2oIsDicP/view) |
+
+## 二、雙向更新與拉取 SOP
+
+1. **Drive → Game（拉取新資產）**：
+   - 先檢查 Drive `GAME_SYNC_HANDOFF.md` 與對應索引，確認資產符合單一管線命名契約（無中間子目錄、無 `_vN` 詞綴，宙獸分型態保留 `_form1..4`）且通過 QA（Grade A · P3）。
+   - 下載落位至 `Assets/_Project/Art/Characters/<char_id>/`、`Assets/_Project/Art/Creatures/<line_id>/<stage>/` 或 `Assets/_Project/Art/VFX/<element>/<move_id>/`。
+   - 若改動設計概念、`body_plan`、招式或關係表，同步更新 `Data/` 與 `docs/design/`，執行 `tools/validate-data` 與對應 Unity EditMode／PlayMode 測試，並以 `gdrive mutate update 1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` 同步雙方窗口。
+2. **Game → Drive（推送規格更新）**：
+   - 凡改動 `Data/character-anims/`、`Data/creature-grip-anims/`、Socket 掛點、Animator 參數、體型級距或元素／戰鬥演出需求，須於本檔更新摘要，並以 `gdrive mutate update` 原地同步 Drive `GAME_SYNC_HANDOFF.md`。
+
+## 三、最新批次（2026-12-07）雙方更新摘要
+
+### A. Drive → Game（本次重點：新御三家重構＋單一管線精簡）
+
+1. **新御三家定案（2026-12-03，《小王子》× 世界神話，方案 B｜日・光／月・影／星・雷，0% 主物種重複）**：
+   - **日 `ch_starter_sun_line`（v7，光／成年副木）**：沙漠耳廓狐 × 東亞九尾妖狐（1→3→6→9 尾）× 金色麥田與玫瑰花瓣耳（84.3 分 A·P3，4 GLB + 4 GIF）。
+   - **月 `ch_starter_moon_line`（v6，影／成年副水）**：沙漠黃金蟒 × 北歐塵世巨蟒／古埃及銜尾蛇 × 蛇吞象透視腹與開顎大嘴（84.3 分 A·P3，4 GLB + 4 GIF）。
+   - **星 `ch_starter_star_line`（v5，雷／成年副土）**：非洲草原象 × 印度四牙雷雲白象艾拉瓦塔（2→2→4→4 牙）× 星夜紳士帽、金黃圍巾、金玫瑰與 B-612 火山（84.3 分 A·P3，4 GLB + 4 GIF）。
+2. **舊線轉一般＆火系補位（2026-12-07 已依命名契約更名）**：
+   - 舊御三家轉一般單屬性線：鏡環天鷺 → `ch_line_light_mirraheron`（光）、夜痕霜狼 → `ch_line_ice_frostwolf`（冰）、星蹄天驥 → `ch_line_wind_skyhoof`（風）。
+   - 舊火狐 `ch_line_fire_runefox` 封存至 `creatures/_archive/` → 原位新建紅熊貓 `ch_line_fire_runepanda`（v8，85.8 分 A·P3，4 GLB + 4 GIF）。
+3. **新御三家 6 招專屬招式（全 7 檔齊備，Grade A·P3，招式總表 Rows 343–348）**：
+   - 日：`light_wheatfield_foxfire`（★2 陰攻 80 / 14.0 m 扇形）、`light_nine_rose_helios`（★3 陰攻 112 / 3.6 m 爆發）。
+   - 月：`shadow_boa_devour`（★2 陽攻 85 / 4.2 m 突襲）、`shadow_ouroboros_eclipse`（★3 陰攻 115 / 3.8 m 坍縮）。
+   - 星：`thunder_b612_starfall`（★2 陰攻 82 / 15.0 m 落雷）、`thunder_airavata_astral_storm`（★3 陽攻 114 / 3.6 m 雷暴）。
+4. **單一管線扁平化＆角色修模現況（2026-12-07）**：
+   - `creatures/`（110 隻 / 440 模型）與 `moves/`（361 目錄）已完成扁平化與無版本詞綴命名。
+   - 角色（雨森澄羽、洛恩、葉澄汐、十名關主）仍在修模驗收迭代中（見 `全角色接手索引.md`），本專案暫維持 `provisional` 模型。
+5. **✅ 本專案資料與資產遷移現況（2026-12-07 已完成規則資料／GLB／FBX 落位）**：
+   - `Data/_catalog/`、`Data/_demo/` 與 `Assets/_Project/Data/` 已完成 `p2-08b-starters-v2-redesign` 批次遷移（6 招專屬招式＋16 隻新宙獸＋12 條演化邊＋三語名稱＋握持表），舊御三家 9 物種保留 ID 降轉一般線，`line_fire_runefox` 列入 `Data/retired-ids.txt` 並由 `line_fire_runepanda` 取代；`DevTestSaves` 與 `Data/TestSaves/*.json` 同步更新。
+   - 16 個宙獸 `.glb` 已置入 `Assets/_Project/Art/Creatures/{starter_sun_line,starter_moon_line,starter_star_line,line_fire_runepanda}/<stage>/Model/`，6 招 VFX `.fbx`＋`spec`＋`manifest` 已置入 `Assets/_Project/Art/VFX/{light,shadow,thunder}/<move_id>/`（舊天鷺立繪搬移至 `line_light_mirraheron/`）。
+   - 驗證：`tools/validate_data.py --root Data/_demo` 0 error／0 warning、`pytest tools/tests` 154 passed（151 subtests）、Unity `DataImporter` created 22 / updated 554、EditMode 相關套件 198/198 passed。**待另立項**：表現層實機 GLB 宙獸替換工廠與 VFX FBX 掛載接線（目前仍由 `ProceduralCreatureViewFactory` 佔位）。
+
+### B. Game → Drive（2026-11-29 ～ 2026-12-07）
+
+1. **角色 158 動作＋36 Animator 參數＋實機骨架接線**（`c099fe95`、`4ffd72d4`、`62386ca1`）：
+   - `Data/character-anims/character-anims.json`（catalog `v2.19.0`）擴至 158 支動作（含 7 支四向跳躍／翻滾）；`CharacterAnimatorDriver` 擴至 36 參數／38 狀態；`CharacterModelTableBuilder` 優先讀 `Model/<char_id>.glb`；`SpringBones.UsePlanet` 取球面重力；聚落 NPC／一般訓練家維持程序化 13 骨 `NpcMeshes`（不需 Drive 建模）。
+   - **待 Drive 同步**：`characters/_prompts/skeleton_actions.md`（停在 2026-11-28）與 `AGENT_QUICKSTART.md`（仍寫 142 動作 / 16 參數）。
+2. **宙獸本體無武器規範＋實機演出需求**（`c099fe95`、`5978dab8`、`f84589ee`、`406c1422`、`52e2c948`）：
+   - `Data/creature-grip-anims/creature-grip-anims.json` 共 69 支動作（51 實裝、18 `unused: true`），嚴禁繪製武器／盾牌／虛擬大手（`Socket_Weapon_R/L` 僅留空掛點）。
+   - 新增實機演出需求：`FieldUtility.Fly` 展翼抓舉滑翔（`GliderView`）、PLA 菁英 1.25×／BOSS 1.5×、Z-A 超載切換 `form4`、七神獸主線探索 `form3`／進戰 `form4`／孵化 `form1`。
+   - **待 Drive 同步**：`creatures/_prompts/skeleton_actions.md`（停在 2026-11-28）。
+3. **招式十元素化學＋Plus Move 視覺需求**（`40161eae`、`5978dab8`）：
+   - 實機已上線十元素化學反應與 10 種異常粒子；招式需具清楚前搖辨識度（Z-A `windup_ms` 起算冷卻）、屬性主色明確及 Plus Move 強化放大空間。
+
+## 四、交接追蹤表
+
+| 日期 | 方向 | 項目 | 狀態 | 下一步 |
+|---|---|---|---|---|
+| 2026-12-03 | Drive → Game | 新御三家重構＋舊線轉一般＋火熊貓補位＋6 專屬招式＋16 GLB / 6 FBX | ✅ 已完成資料與資產遷移 | `Data/`、`docs/design/creatures.md`、16 GLB／6 FBX 匯入與 198 EditMode 全綠；實機 GLB/VFX 表現層工廠另立項接線 |
+| 2026-12-07 | Drive → Game | 單一管線目錄扁平化與命名契約 | 已收悉對齊 | 後續匯入依 `FILE_NAMING_CONTRACT.md` 執行 |
+| 2026-12-07 | Drive → Game | 主角與關主修模（`20261207_全角色接手備份`） | Drive 修模中 | 維持 `provisional` 模型，待驗收通過後替換 |
+| 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學需求 | 已推送至 Drive | Drive 更新兩份 `skeleton_actions.md` 與 `AGENT_QUICKSTART.md` |

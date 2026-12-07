@@ -55,3 +55,5 @@ MonoBehaviour:
     Dark Beholder\uFF09\u3001\u516B\u9053\u906E\u5929\u9ED1\u9727\u5E7E\u4F55\u89F8\u624B\u5E37\u5E55\u3001\u7329\u7D05\u8207\u5E7D\u9752\u96D9\u74B0\u6DF1\u6DF5\u9ED1\u6D1E\u8996\u754C\u3001\u5341\u8292\u8840\u73C0\u8207\u9B3C\u706B\u7687\u51A0\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_shadow_eye/cr_shadow_eye_overload_05_wiki.md\",\"sha256\":\"b08a50451e953d792f122868b7b65b9be0f809f4d15cdc35bfe55ae83a32aeb6\",\"drive_file_id\":\"1EXwt6tp-lBIElWIEGjhwpfJZY1JxQP48\"},\"status\":\"review_required\",\"gameplay_archetype\":\"moon_longnight_wolf\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

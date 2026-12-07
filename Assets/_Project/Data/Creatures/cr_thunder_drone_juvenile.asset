@@ -53,3 +53,5 @@ MonoBehaviour:
     [Int-Ball](https://en.wikipedia.org/wiki/Int-Ball)\uFF09\u3001\u6B63\u9762\u7121\u906E\u64CB\u55AE\u9846\u5927\u5149\u5708\u6383\u63CF\u93E1\u982D\u3001\u5E95\u90E8\u93E4\u7A7A\u652F\u67B6\u540C\u8EF8\u96D9\u65CB\u7FFC\u6DB5\u9053\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_thunder_drone/cr_thunder_drone_juvenile_05_wiki.md\",\"sha256\":\"181e5df244faf6b8dfcbd3d0e3c1a285950875169a09769e6e6911dcca02badd\",\"drive_file_id\":\"1xNig-d5CRA6ifan3z8gDTETDyoRLsViX\"},\"status\":\"review_required\",\"gameplay_archetype\":\"star_blaze_foal\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

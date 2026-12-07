@@ -178,5 +178,101 @@
     "grips": [
       "one_hand_shield"
     ]
+  },
+  {
+    "species": "sun_solpip_fox",
+    "grips": [
+      "one_hand_shield"
+    ]
+  },
+  {
+    "species": "sun_trisol_fox",
+    "grips": [
+      "one_hand_shield"
+    ]
+  },
+  {
+    "species": "sun_hexarose_fox",
+    "grips": [
+      "one_hand_shield"
+    ]
+  },
+  {
+    "species": "sun_solakitsune_overload",
+    "grips": [
+      "one_hand_shield"
+    ]
+  },
+  {
+    "species": "moon_umbraboa_serpent",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "moon_lunaveil_serpent",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "moon_ouroshade_serpent",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "moon_noctoboros_overload",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "star_hatcalf_elephant",
+    "grips": [
+      "two_handed"
+    ]
+  },
+  {
+    "species": "star_volttusk_elephant",
+    "grips": [
+      "two_handed"
+    ]
+  },
+  {
+    "species": "star_tetracloud_elephant",
+    "grips": [
+      "two_handed"
+    ]
+  },
+  {
+    "species": "star_astrodra_overload",
+    "grips": [
+      "two_handed"
+    ]
+  },
+  {
+    "species": "fire_emberkit_panda",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "fire_blazepanda",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "fire_pyropanda",
+    "grips": [
+      "dual_wield"
+    ]
+  },
+  {
+    "species": "fire_solapanda_overload",
+    "grips": [
+      "dual_wield"
+    ]
   }
 ]

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: fire_solapanda_overload
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: fire_solapanda_overload
+  lineId: line_fire_runepanda
+  stage: 3
+  sizeClass: 3
+  aiStyle: 1
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 874d11c0092756d438b15f4af69cc211, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: b976fa1f782923747ac238089d5fd3b7, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000007d00000037000000910000004b0000006400000064000000640000006400000064000000
+  mastery:
+  - element: 1
+    value: 60
+  - element: 3
+    value: 125
+  - element: 4
+    value: 115
+  stats:
+    hp: 118
+    speed: 120
+    yinAtk: 142
+    yangAtk: 76
+    yinDef: 96
+    yangDef: 96
+  signatureMove: {fileID: 11400000, guid: 6c32c00115f632745a0afcc344b7b959, type: 2}
+  trait: {fileID: 11400000, guid: f735ffdf2062f93469199688adba577e, type: 2}
+  fieldUtility: 61
+  conceptJson: "{\"base\":\"\u8D85\u8F09\u71BE\u5929\u8056\u708E\u7D05\u718A \xD7
+    \u71BE\u91D1\u4E09\u53C9\u7130\u51A0 \xD7 \u96D9\u5C64\u70C8\u7130\u7FBD\u7FFC\u9B03\",\"stage_look\":\"\u984D\u9802\u7DBB\u653E\u7ACB\u9AD4\u4E09\u53C9\u71BE\u91D1\u7130\u51A0\u3001\u96D9\u80A9\u5C55\u958B\u6D41\u9AD4\u70C8\u7130\u7FBD\u7FFC\u9B03\u6BDB\uFF0C\u77ED\u539A\u74B0\u7D0B\u5C3E\u7AEF\u76DB\u653E\u5341\u74E3\u5916\u5C64\u8207\u516D\u74E3\u5167\u6838\u8056\u708E\u7C07\u3002\",\"archetype\":\"arch_red_panda\",\"region\":\"\u6771\u4E9E\uFF0F\u559C\u99AC\u62C9\u96C5\u9727\u6797\",\"motifs_used\":[\"\u4E09\u53C9\u71BE\u91D1\u7130\u51A0\",\"\u6D41\u9AD4\u70C8\u7130\u7FBD\u7FFC\",\"\u5341\u516D\u74E3\u8056\u708E\u5C3E\u7C07\"],\"role\":\"\u8D85\u8F09\u8056\u7378\uFF1A\u70C8\u7130\u96D9\u638C\u731B\u64CA\u8207\u8056\u708E\u5E87\u8B77\",\"palette\":\"\u71BE\u967D\u4EAE\u91D1\u3001\u70C8\u7130\u6A58\u7D05\u3001\u7126\u7D05\u6DF1\u6817\u3001\u8C61\u7259\u767D\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

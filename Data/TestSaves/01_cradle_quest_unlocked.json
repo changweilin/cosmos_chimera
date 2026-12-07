@@ -9,7 +9,7 @@
     "owned": [
         {
             "instance_id": 1,
-            "species_id": "sun_mirror_chick",
+            "species_id": "sun_solpip_fox",
             "vessel": 0,
             "visual_vessel": 0,
             "exp": 1000,
@@ -60,7 +60,7 @@
         },
         {
             "kind": 0,
-            "id": "sun_mirror_chick",
+            "id": "sun_solpip_fox",
             "level": 2
         }
     ],

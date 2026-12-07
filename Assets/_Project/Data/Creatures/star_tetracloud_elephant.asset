@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: star_tetracloud_elephant
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: star_tetracloud_elephant
+  lineId: starter_star_line
+  stage: 2
+  sizeClass: 2
+  aiStyle: 2
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: b6470fee191b6244f93ded5470edc763, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000006400000064000000640000007800000050000000640000008c0000003c00000064000000
+  mastery:
+  - element: 4
+    value: 115
+  - element: 6
+    value: 60
+  - element: 7
+    value: 125
+  stats:
+    hp: 86
+    speed: 64
+    yinAtk: 56
+    yangAtk: 96
+    yinDef: 58
+    yangDef: 60
+  signatureMove: {fileID: 11400000, guid: d385cf832188c794f840809a8c75d1a8, type: 2}
+  trait: {fileID: 11400000, guid: f735ffdf2062f93469199688adba577e, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u56DB\u7259\u767D\u8C61\u827E\u62C9\u74E6\u5854 \xD7
+    \u661F\u8C61\u65C5\u8005\u5927\u79AE\u5E3D \xD7 B-612 \u706B\u5C71\u5C0F\u884C\u661F\u80CC\u978D\",\"stage_look\":\"\u984E\u5074\u89BA\u9192
+    4 \u6839\u96D9\u5C64\u96F7\u9706\u661F\u7259\u4E26\u8DF3\u8E8D\u91D1\u8272\u96FB\u5F27\uFF0C\u80CC\u978D\u70BA\u4E09\u5EA7\u653E\u96FB\u706B\u5C71\u53E3\u8207\u89C0\u661F\u7F85\u76E4\uFF0C\u6B63\u5F0F\u89BA\u9192\u571F\u7CFB\u526F\u8EF8\u3002\",\"archetype\":\"arch_airavata_b612\",\"region\":\"\u975E\u6D32\uFF0F\u5357\u4E9E\",\"motifs_used\":[\"\u56DB\u7259\u827E\u62C9\u74E6\u5854\",\"B-612
+    \u706B\u5C71\u5C0F\u884C\u661F\u80CC\u978D\",\"\u96D9\u5C64\u91D1\u9EC3\u570D\u5DFE\",\"\u91D1\u73AB\u7470\u5FBD\u7AE0\"],\"role\":\"\u96F7\u571F\u96D9\u8EF8\u8FD1\u6230\u9738\u4E3B\uFF1A\u56DB\u7259\u96F7\u8C61\u661F\u821F\u6012\u7FA4\u9AD4\u96F7\u66B4\",\"palette\":\"\u96F2\u7A79\u8C61\u7259\u767D\u3001\u661F\u8ECC\u53E4\u9285\u91D1\u3001B-612
+    \u7802\u5CA9\u8910\u3001\u96FB\u6F3F\u4EAE\u91D1\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

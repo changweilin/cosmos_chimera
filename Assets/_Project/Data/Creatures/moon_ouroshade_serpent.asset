@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: moon_ouroshade_serpent
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: moon_ouroshade_serpent
+  lineId: starter_moon_line
+  stage: 2
+  sizeClass: 2
+  aiStyle: 1
+  bodyPlan: 4
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 2f26c9a233fefa746a5537074c1c60c8, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000006400000078000000640000006400000064000000640000003c000000500000008c000000
+  mastery:
+  - element: 2
+    value: 115
+  - element: 4
+    value: 60
+  - element: 9
+    value: 125
+  stats:
+    hp: 62
+    speed: 104
+    yinAtk: 96
+    yangAtk: 62
+    yinDef: 50
+    yangDef: 46
+  signatureMove: {fileID: 11400000, guid: 36a2cb923c74926459905a8d3e6d73f8, type: 2}
+  trait: {fileID: 11400000, guid: a5f3773c4a186344f8e325a833c53923, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u6602\u9996\u6697\u591C\u5DE8\u87D2 \xD7 \u4E94\u5C64\u6D41\u91D1\u6C34\u9727\u8936\u9818
+    \xD7 \u96D9\u9310\u9EC3\u91D1\u6C99\u6F0F\u5C3E\",\"stage_look\":\"\u9838\u5074\u5C55\u958B\u4E94\u5C64\u6C34\u9727\u8936\u9818\u6A19\u8A8C\u6C34\u526F\u8EF8\u89BA\u9192\uFF0C\u56DB\u6BD2\u7259\u958B\u984E\u5DE8\u53E3\u3001\u4E09\u74B0\u661F\u8C61\u5100\u6620\u7167\u8179\u4E2D\u5C0F\u8C61\u8207\u6C99\u6F0F\u5C3E\u9264\u3002\",\"archetype\":\"arch_ouroboros_boa_elephant\",\"region\":\"\u6C99\u6F20\uFF0F\u5317\u6B50\uFF0F\u53E4\u57C3\u53CA\",\"motifs_used\":[\"\u6F6E\u6C50\u6C34\u9727\u8936\u9818\",\"\u4E09\u74B0\u661F\u8C61\u5100\u541E\u8C61\u8179\",\"\u96D9\u9310\u9EC3\u91D1\u6C99\u6F0F\"],\"role\":\"\u5F71\u6C34\u96D9\u8EF8\uFF1A\u6C38\u591C\u929C\u5C3E\u6708\u8755\u574D\u7E2E\u8207\u8755\u5F71\u7D2F\u7A4D\",\"palette\":\"\u6DF1\u5BB5\u7D2B\u9ED1\u3001\u6D41\u6C99\u53E4\u91D1\u3001\u6F6E\u6C50\u6C34\u9727\u9752\u3001\u7DCB\u7D05\u5206\u5C94\u820C\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

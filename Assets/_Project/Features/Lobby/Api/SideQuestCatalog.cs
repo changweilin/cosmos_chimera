@@ -340,7 +340,7 @@ namespace Cosmimera.Lobby
                 "光", "chr_quest_craft_enchant_light", "賽義德·光銘", "晶礦星神廟書庫／遠古遺跡", "line_light_runecat",
                 7, PlanetSize.Planet, "解鎖光屬性裝備符文銘刻附魔資格。"),
             Q("craft_enchant_fire", FieldUtility.CraftEnchantFire, SideQuestCategory.EnchantingAndArcana, "熾焰附魔", 1, true,
-                "火", "chr_quest_craft_enchant_fire", "緋村·朱印", "熔岩星神社遺址／商貿", "line_fire_runefox",
+                "火", "chr_quest_craft_enchant_fire", "緋村·朱印", "熔岩星神社遺址／商貿", "line_fire_runepanda",
                 4, PlanetSize.Moon, "解鎖火屬性武器裝備朱印附魔工藝。"),
             Q("craft_enchant_shadow", FieldUtility.CraftEnchantShadow, SideQuestCategory.EnchantingAndArcana, "幽影密契", 1, true,
                 "影", "chr_quest_craft_enchant_shadow", "莫甘娜·墨契", "晨昏星秘儀塔／遠古遺跡", "ch_1st_batch_shadow_eye",

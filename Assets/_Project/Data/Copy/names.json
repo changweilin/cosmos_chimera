@@ -79,6 +79,12 @@
    "ja": "焔鬣突"
   },
   {
+   "id": "fire_blazepanda",
+   "zh": "赤焰紅熊貓",
+   "en": "Blazepanda",
+   "ja": "ブレイズパンダ"
+  },
+  {
    "id": "fire_caldera_burst",
    "zh": "爐口爆",
    "en": "Hearthmouth Burst",
@@ -109,6 +115,12 @@
    "ja": "燼尾払い"
   },
   {
+   "id": "fire_emberkit_panda",
+   "zh": "火尾小熊貓",
+   "en": "Emberkit",
+   "ja": "エンバーキット"
+  },
+  {
    "id": "fire_hearth_monolith",
    "zh": "爐鱷巨岩",
    "en": "Embaolith",
@@ -131,6 +143,18 @@
    "zh": "燼鬃焰獅",
    "en": "Cindraval",
    "ja": "シンドラバル"
+  },
+  {
+   "id": "fire_pyropanda",
+   "zh": "烈焰紅熊武者",
+   "en": "Pyropanda",
+   "ja": "パイロパンダ"
+  },
+  {
+   "id": "fire_solapanda_overload",
+   "zh": "熾天聖炎紅熊",
+   "en": "Solapanda",
+   "ja": "ソラパンダ"
   },
   {
    "id": "fire_spark_barkling",
@@ -247,6 +271,12 @@
    "ja": "鏡閃"
   },
   {
+   "id": "light_nine_rose_helios",
+   "zh": "九尾天陽玫瑰",
+   "en": "Nine-Tail Solar Rose",
+   "ja": "九尾天陽薔薇"
+  },
+  {
    "id": "light_optic_lance",
    "zh": "聚光槍",
    "en": "Focal Lance",
@@ -269,6 +299,12 @@
    "zh": "日環光槍",
    "en": "Solar Array Lance",
    "ja": "日環光槍"
+  },
+  {
+   "id": "light_wheatfield_foxfire",
+   "zh": "金麥狐火",
+   "en": "Golden Wheat Foxfire",
+   "ja": "金麦狐火"
   },
   {
    "id": "metal_anvil_drop",
@@ -349,16 +385,46 @@
    "ja": "ニヴェルバスト"
   },
   {
+   "id": "moon_lunaveil_serpent",
+   "zh": "透月幻蟒",
+   "en": "Lunaveil",
+   "ja": "ルナヴェイル"
+  },
+  {
    "id": "moon_night_pup",
    "zh": "夜痕仔",
    "en": "Nivetch",
    "ja": "ニヴェッチ"
   },
   {
+   "id": "moon_noctoboros_overload",
+   "zh": "超載永夜銜尾皇",
+   "en": "Noctoboros",
+   "ja": "ノクトボロス"
+  },
+  {
+   "id": "moon_ouroshade_serpent",
+   "zh": "銜尾幽宙蟒",
+   "en": "Ouroshade",
+   "ja": "ウロシェイド"
+  },
+  {
    "id": "moon_shade_wolf",
    "zh": "夜痕狼",
    "en": "Niverren",
    "ja": "ニヴェレン"
+  },
+  {
+   "id": "moon_umbraboa_serpent",
+   "zh": "影砂幼蟒",
+   "en": "Umbraboa",
+   "ja": "アンブラボア"
+  },
+  {
+   "id": "shadow_boa_devour",
+   "zh": "巨蟒吞象",
+   "en": "Boa's Devouring Maw",
+   "ja": "巨蟒呑象"
   },
   {
    "id": "shadow_dusk_fang",
@@ -391,6 +457,12 @@
    "ja": "夜爪撃"
   },
   {
+   "id": "shadow_ouroboros_eclipse",
+   "zh": "永夜銜尾月蝕",
+   "en": "Ouroboros Eternal Eclipse",
+   "ja": "永夜ウロボロス蝕"
+  },
+  {
    "id": "shadow_reverb_charger",
    "zh": "鐵弦馬",
    "en": "Thrumare",
@@ -415,10 +487,22 @@
    "ja": "幽騎駆"
   },
   {
+   "id": "star_astrodra_overload",
+   "zh": "超載天雷星舟象",
+   "en": "Astrodra",
+   "ja": "アストロドラ"
+  },
+  {
    "id": "star_blaze_foal",
    "zh": "星蹄駒",
    "en": "Voltfoal",
    "ja": "ボルトフォル"
+  },
+  {
+   "id": "star_hatcalf_elephant",
+   "zh": "帽耳電象",
+   "en": "Hatcalf",
+   "ja": "ハットカーフ"
   },
   {
    "id": "star_skyhoof_steed",
@@ -433,6 +517,18 @@
    "ja": "ボルトルメイン"
   },
   {
+   "id": "star_tetracloud_elephant",
+   "zh": "四牙星穹象",
+   "en": "Tetracloud",
+   "ja": "テトラクラウド"
+  },
+  {
+   "id": "star_volttusk_elephant",
+   "zh": "雙牙雲象",
+   "en": "Volttusk",
+   "ja": "ボルトタスク"
+  },
+  {
    "id": "sun_array_skyheron",
    "zh": "鏡環天鷺",
    "en": "Mirravault",
@@ -445,16 +541,52 @@
    "ja": "ミラヴェル"
   },
   {
+   "id": "sun_hexarose_fox",
+   "zh": "六尾玫靈狐",
+   "en": "Hexarose",
+   "ja": "ヘキサローズ"
+  },
+  {
    "id": "sun_mirror_chick",
    "zh": "鏡芽雀",
    "en": "Mirrill",
    "ja": "ミラリル"
   },
   {
+   "id": "sun_solakitsune_overload",
+   "zh": "九尾天陽狐",
+   "en": "Solakitsune",
+   "ja": "ソラキツネ"
+  },
+  {
+   "id": "sun_solpip_fox",
+   "zh": "曜尾幼狐",
+   "en": "Solpip",
+   "ja": "ソルピップ"
+  },
+  {
+   "id": "sun_trisol_fox",
+   "zh": "三尾晨狐",
+   "en": "Trisol",
+   "ja": "トリソル"
+  },
+  {
+   "id": "thunder_airavata_astral_storm",
+   "zh": "四牙雷象星舟怒",
+   "en": "Airavata Astral Tempest",
+   "ja": "四牙雷象星舟怒"
+  },
+  {
    "id": "thunder_arc_discharge",
    "zh": "弧電噴",
    "en": "Arcspray Discharge",
    "ja": "弧電噴"
+  },
+  {
+   "id": "thunder_b612_starfall",
+   "zh": "B-612 雷隕星墜",
+   "en": "B-612 Thunder Starfall",
+   "ja": "B-612雷隕星墜"
   },
   {
    "id": "thunder_crimson_crawler",

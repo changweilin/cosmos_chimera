@@ -65,8 +65,8 @@ namespace Cosmimera.Save
         private const string FriendCharId = "luo_en";
         private const string RivalCharId = "yumori_sumiha";
         private const string StarterLineId = "starter_sun_line";
-        private const string FriendStarterId = "star_blaze_foal";
-        private const string RivalStarterId = "moon_night_pup";
+        private const string FriendStarterId = "star_hatcalf_elephant";
+        private const string RivalStarterId = "moon_umbraboa_serpent";
         private const ulong CradleSeed = 0x435241444C453031UL;
         private const ulong LobbySeed = 0x4C4F424259303031UL;
 
@@ -126,7 +126,7 @@ namespace Cosmimera.Save
         {
             var save = new LobbySave();
             save.SetCharacters(PlayerCharId, FriendCharId, RivalCharId);
-            save.ChooseStarter(StarterLineId, "sun_mirror_chick", 1000);
+            save.ChooseStarter(StarterLineId, "sun_solpip_fox", 1000);
             save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 1000);
             save.SetCheckpoint(new RunCheckpointSave(
                 SaveWorldKind.CradlePlanet,
@@ -144,7 +144,7 @@ namespace Cosmimera.Save
         private static LobbySave BuildCradleTutorialDone()
         {
             var save = new LobbySave();
-            save.ChooseStarter(StarterLineId, "sun_mirror_chick", 1200);
+            save.ChooseStarter(StarterLineId, "sun_solpip_fox", 1200);
             save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 1100);
             save.SetRawPlayerExp(1200);
             save.CompleteTutorial(PlayerCharId, FriendCharId, RivalCharId, RivalStarterId, FriendStarterId);
@@ -166,7 +166,7 @@ namespace Cosmimera.Save
         private static LobbySave BuildAfterFoodQuest()
         {
             var save = new LobbySave();
-            save.ChooseStarter(StarterLineId, "sun_heliostat_heron", 5000);
+            save.ChooseStarter(StarterLineId, "sun_trisol_fox", 5000);
             save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 4200);
             save.Add("cr_earth_golem_juvenile", VesselKind.GlassBead, 3800);
             save.SetRawPlayerExp(6000);
@@ -191,7 +191,7 @@ namespace Cosmimera.Save
         private static LobbySave BuildBeforeMigratoryReturn()
         {
             var save = new LobbySave();
-            save.ChooseStarter(StarterLineId, "sun_heliostat_heron", 18000);
+            save.ChooseStarter(StarterLineId, "sun_trisol_fox", 18000);
             save.Add("cr_fire_wisp_adolescent", VesselKind.GlassBead, 16000);
             save.Add("cr_aqua_slime_adolescent", VesselKind.GlassBead, 15000);
             save.Add("cr_earth_golem_adolescent", VesselKind.TalismanCard, 14500);
@@ -221,7 +221,7 @@ namespace Cosmimera.Save
         private static LobbySave BuildBeforeFinalBattle()
         {
             var save = new LobbySave();
-            save.ChooseStarter(StarterLineId, "sun_array_skyheron", 65000);
+            save.ChooseStarter(StarterLineId, "sun_hexarose_fox", 65000);
             save.Add("cr_frostblade_penguin_adult", VesselKind.GlassBead, 62000);
             save.Add("cr_chrono_beetle_adult", VesselKind.TalismanCard, 60000);
             save.Add("cr_fire_wisp_adult", VesselKind.MagicCube, 58000);
@@ -276,11 +276,11 @@ namespace Cosmimera.Save
             });
             save.SetEggs(new[]
             {
-                new Capture.IncubatingEgg("egg_mixed", "sun_mirror_chick", (int)VesselKind.GlassBead, 250_000, 2),
+                new Capture.IncubatingEgg("egg_mixed", "sun_solpip_fox", (int)VesselKind.GlassBead, 250_000, 2),
             });
 
             OwnedCreature boss = save.Add("cr_fire_wisp_adult", VesselKind.MagicCube, 64000);
-            OwnedCreature hatcher = save.Add("sun_mirror_chick", VesselKind.GlassBead, 18000);
+            OwnedCreature hatcher = save.Add("sun_solpip_fox", VesselKind.GlassBead, 18000);
             OwnedCreature producer = save.Add("cr_earth_golem_juvenile", VesselKind.TalismanCard, 22000);
             OwnedCreature builder = save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 20000);
 

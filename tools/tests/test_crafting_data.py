@@ -119,9 +119,18 @@ def test_grip_rows_hold_exactly_one_known_grip(crafting, grips):
 def test_starters_belong_to_distinct_grip_modes(crafting):
     rows = json.loads((crafting / "craft-grips" / "craft-grips.json").read_text(encoding="utf-8"))
     by_species = {r["species"]: r["grips"] for r in rows}
-    sun = {tuple(by_species[s]) for s in ("sun_mirror_chick", "sun_heliostat_heron", "sun_array_skyheron")}
-    moon = {tuple(by_species[s]) for s in ("moon_night_pup", "moon_shade_wolf", "moon_longnight_wolf")}
-    star = {tuple(by_species[s]) for s in ("star_blaze_foal", "star_storm_colt", "star_skyhoof_steed")}
+    sun = {tuple(by_species[s]) for s in (
+        "sun_mirror_chick", "sun_heliostat_heron", "sun_array_skyheron",
+        "sun_solpip_fox", "sun_trisol_fox", "sun_hexarose_fox", "sun_solakitsune_overload",
+    )}
+    moon = {tuple(by_species[s]) for s in (
+        "moon_night_pup", "moon_shade_wolf", "moon_longnight_wolf",
+        "moon_umbraboa_serpent", "moon_lunaveil_serpent", "moon_ouroshade_serpent", "moon_noctoboros_overload",
+    )}
+    star = {tuple(by_species[s]) for s in (
+        "star_blaze_foal", "star_storm_colt", "star_skyhoof_steed",
+        "star_hatcalf_elephant", "star_volttusk_elephant", "star_tetracloud_elephant", "star_astrodra_overload",
+    )}
     assert sun == {("one_hand_shield",)}
     assert moon == {("dual_wield",)}
     assert star == {("two_handed",)}

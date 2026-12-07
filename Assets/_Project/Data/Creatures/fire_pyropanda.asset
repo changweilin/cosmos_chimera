@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: fire_pyropanda
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: fire_pyropanda
+  lineId: line_fire_runepanda
+  stage: 2
+  sizeClass: 2
+  aiStyle: 1
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 874d11c0092756d438b15f4af69cc211, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: e32568eb25fe6364c9d7fba3fa930c1a, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 64000000780000003c0000008c000000500000006400000064000000640000006400000064000000
+  mastery:
+  - element: 1
+    value: 65
+  - element: 3
+    value: 125
+  - element: 4
+    value: 110
+  stats:
+    hp: 98
+    speed: 100
+    yinAtk: 118
+    yangAtk: 64
+    yinDef: 80
+    yangDef: 80
+  signatureMove: {fileID: 11400000, guid: 6c32c00115f632745a0afcc344b7b959, type: 2}
+  trait: {fileID: 11400000, guid: f735ffdf2062f93469199688adba577e, type: 2}
+  fieldUtility: 61
+  conceptJson: "{\"base\":\"\u6210\u5E74\u70C8\u7130\u7D05\u718A\u6B66\u8005 \xD7
+    \u4E09\u5C64\u706B\u7130\u9B03\u62AB\u80A9 \xD7 \u96D9\u7FFC\u984D\u5FC3\u706B\u5FBD\",\"stage_look\":\"\u80A9\u80CC\u5C55\u958B\u7126\u7D05\u81F3\u71BE\u91D1\u4E09\u5C64\u706B\u7130\u9B03\u62AB\u80A9\u3001\u8155\u8E1D\u74B0\u7E5E\u7130\u6BDB\u8B77\u8155\u7684\u7D05\u718A\u6B66\u8005\uFF0C\u77ED\u539A\u74B0\u7D0B\u5C3E\u5A01\u56B4\u4E0A\u63DA\u3002\",\"archetype\":\"arch_red_panda\",\"region\":\"\u6771\u4E9E\uFF0F\u559C\u99AC\u62C9\u96C5\u9727\u6797\",\"motifs_used\":[\"\u4E09\u5C64\u706B\u7130\u9B03\u62AB\u80A9\",\"\u96D9\u7FFC\u706B\u5FBD\",\"\u7130\u6BDB\u8B77\u8155\u8B77\u8E1D\"],\"role\":\"\u9AD8\u968E\u71BE\u7130\u9644\u9B54\u5B88\u8B77\u8005\uFF1A\u6731\u5370\u9644\u9B54\u8207\u5805\u5BE6\u53CD\u64CA\",\"palette\":\"\u7126\u7D05\u6DF1\u6817\u3001\u70C8\u7130\u6A58\u7D05\u3001\u71BE\u967D\u4EAE\u91D1\u3001\u70AD\u7D68\u9ED1\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

@@ -2,6 +2,8 @@
 
 用 `tools/prompt-forge/index.html` 產生「一鍵交付」的任務 prompt，貼到 ChatGPT 對話版或 Gemini Argon 任務模式執行，取回 zip 後解壓到固定位置，由 Claude/SONNET 驗證並搬入 Unity。
 
+> **現行 Google Drive `cosmos_chimera_forge` 持續建模／單一管線交付與雙向更新對接窗口**：見 [`docs/forge-handoff.md`](../forge-handoff.md)（驅動最新目錄／命名契約與雙方交接狀態，取代下方舊式 ZIP 打包流程）。
+
 ## 流程
 ```
 prompt-forge（選/隨機概念 → 修改 → 複製 prompt）

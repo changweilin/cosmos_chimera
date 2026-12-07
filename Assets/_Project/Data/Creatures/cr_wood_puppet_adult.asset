@@ -54,3 +54,5 @@ MonoBehaviour:
     \u5927\u5730\u6839\u7CFB\u9023\u7D50 (Socket_Ground_FX)\uFF1A\u7C97\u58EF\u7684\u67F1\u72C0\u6728\u8DB3\u5E95\u90E8\u8A2D\u6709\u53EF\u958B\u5408\u7684\u6839\u9B1A\u5C0E\u5B54\uFF0C\u5F85\u6A5F\u6216\u9632\u79A6\u6642\u53EF\u77AC\u9593\u5C07\u6C23\u6839\u624E\u5165\u5730\u5E95\u6C72\u53D6\u5730\u8108\u990A\u5206\uFF0C\u6216\u5F15\u767C\u5927\u7BC4\u570D\u834A\u68D8\u85E4\u8513\u9818\u57DF\u8207\u5C16\u92B3\u5730\u523A\u6728\u6A01\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_wood_puppet/cr_wood_puppet_adult_05_wiki.md\",\"sha256\":\"8b46e80bf0829cbe717f156cb2ec30a7197139f43b313bb8ccb8fc7ff6695c64\",\"drive_file_id\":\"1hpDUitGnpQgLzfV2MxxHl3MmVZahh4ZW\"},\"status\":\"review_required\",\"gameplay_archetype\":\"wood_canopy_regent\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

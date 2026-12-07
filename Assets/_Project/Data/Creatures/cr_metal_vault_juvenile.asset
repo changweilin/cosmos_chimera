@@ -67,3 +67,5 @@ MonoBehaviour:
     MiniHyQ Hydraulic Quadruped\uFF09\uFF0C\u672B\u7AEF\u5305\u88F9\u9AD8\u963B\u5C3C\u9ED1\u8272\u6E1B\u9707\u6A61\u81A0\u8173\u588A\u8207\u6A58\u9EC3\u8B77\u8DBE\uFF0C\u9081\u6B65\u6642\u5982\u540C\u9748\u5DE7\u6C89\u7A69\u7684\u5C0F\u722C\u7BB1\uFF1B\u7BB1\u9AD4\u5DE6\u53F3\u5169\u5074\u5247\u914D\u6709\u4E00\u5C0D\u7DCA\u6E4A\u7684\u4E09\u7BC0\u6DB2\u58D3\u6298\u758A\u56FA\u5B9A\u593E\u722A\u3002\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_metal_vault/cr_metal_vault_juvenile_05_wiki.md\",\"sha256\":\"97ef0b8706ba74724df65cfcf7393669b14df7b80861c7ef034757f7db115a5f\",\"drive_file_id\":\"1ksgafN07FojHHIgGSa0k8FodbYLEbSB-\"},\"status\":\"review_required\",\"gameplay_archetype\":\"metal_clock_chick\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"
   needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0
