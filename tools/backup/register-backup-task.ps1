@@ -1,6 +1,6 @@
 param(
     [string]$TaskName = "CosmimeraModelCloudBackup",
-    [string]$Time = "22:00",
+    [string]$Time = "04:00",
     [string]$Remote = "gdrive_backup:cosmos_chimera_backups/models_and_data",
     [switch]$Unregister
 )

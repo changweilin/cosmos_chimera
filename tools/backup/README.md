@@ -42,7 +42,7 @@ powershell -ExecutionPolicy Bypass -File tools\backup\backup-models-rclone.ps1
 
 ## 3. Windows 工作排程器管理
 
-- 註冊／重設每日 `22:00` 自動備份（任務名稱 `CosmimeraModelCloudBackup`）：
+- 註冊／重設每日 `04:00` 自動備份（任務名稱 `CosmimeraModelCloudBackup`）：
   ```powershell
   powershell -ExecutionPolicy Bypass -File tools\backup\register-backup-task.ps1
   ```
