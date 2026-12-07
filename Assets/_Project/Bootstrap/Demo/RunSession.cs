@@ -259,6 +259,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public ConceptPortraitTable Portraits;
 
+        /// <summary>Optional imported creature GLB lookup table; null falls back to procedural creature views.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public CreatureModelTable CreatureModels;
+
+        /// <summary>Optional imported move VFX FBX lookup table; null falls back to procedural cast pulses.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public MoveVfxTable MoveVfx;
+
         /// <summary>Optional URP VolumeProfile for post-processing during the run; null skips Volume setup.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public VolumeProfile VolumeProfile;
@@ -914,7 +922,7 @@ namespace Cosmimera.Bootstrap.Demo
             _quickSummonAction = _runInput.FindAction("QuickSummon", throwIfNotFound: false);
             _quickUseAction = _runInput.FindAction("QuickUse", throwIfNotFound: false);
             _cycleItemPrevAction = _runInput.FindAction("CycleItemPrev", throwIfNotFound: false);
-            _feedback = new CombatFeedback(gameObject);
+            _feedback = new CombatFeedback(gameObject, setup.MoveVfx);
             _menuInput = actions.FindActionMap("DemoMenu", true).Clone();
             _menuUp = _menuInput.FindAction("Up", true);
             _menuDown = _menuInput.FindAction("Down", true);
@@ -1137,7 +1145,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
             _quest = new QuestTracker(_plan);
             _questPaid = new bool[_plan.Quest.Count];
-            _viewFactory ??= new ProceduralCreatureViewFactory(toonShader);
+            _viewFactory ??= setup.CreatureModels != null
+                ? (ICreatureViewFactory)new GlbCreatureViewFactory(
+                    setup.CreatureModels,
+                    new ProceduralCreatureViewFactory(toonShader),
+                    toonShader)
+                : new ProceduralCreatureViewFactory(toonShader);
             _gearMaterial ??= CreatureGearAttachments.CreateGearMaterial(scenery?.Props ?? Shader.Find("Cosmimera/ToonScenery"), toonShader);
             _handMaterial ??= CreatureGearAttachments.CreateHandMaterial(toonShader);
             float relief = height.MaxAbsHeight + config.Radius * PlanetTemplates.AmplitudeFractionOfRadius * 0.5f;

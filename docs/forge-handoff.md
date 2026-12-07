@@ -50,7 +50,7 @@
 5. **✅ 本專案資料與資產遷移現況（2026-12-07 已完成規則資料／GLB／FBX 落位）**：
    - `Data/_catalog/`、`Data/_demo/` 與 `Assets/_Project/Data/` 已完成 `p2-08b-starters-v2-redesign` 批次遷移（6 招專屬招式＋16 隻新宙獸＋12 條演化邊＋三語名稱＋握持表），舊御三家 9 物種保留 ID 降轉一般線，`line_fire_runefox` 列入 `Data/retired-ids.txt` 並由 `line_fire_runepanda` 取代；`DevTestSaves` 與 `Data/TestSaves/*.json` 同步更新。
    - 16 個宙獸 `.glb` 已置入 `Assets/_Project/Art/Creatures/{starter_sun_line,starter_moon_line,starter_star_line,line_fire_runepanda}/<stage>/Model/`，6 招 VFX `.fbx`＋`spec`＋`manifest` 已置入 `Assets/_Project/Art/VFX/{light,shadow,thunder}/<move_id>/`（舊天鷺立繪搬移至 `line_light_mirraheron/`）。
-   - 驗證：`tools/validate_data.py --root Data/_demo` 0 error／0 warning、`pytest tools/tests` 154 passed（151 subtests）、Unity `DataImporter` created 22 / updated 554、EditMode 相關套件 198/198 passed。**待另立項**：表現層實機 GLB 宙獸替換工廠與 VFX FBX 掛載接線（目前仍由 `ProceduralCreatureViewFactory` 佔位）。
+   - 驗證：`tools/validate_data.py --root Data/_demo` 0 error／0 warning、`pytest tools/tests` 154 passed（151 subtests）、Unity `DataImporter` created 22 / updated 554、EditMode 相關套件 198/198 passed。**✅ P2-23 已完成接線（2026-12-07）**：`CreatureModelTable`（16 GLB）＋`GlbCreatureViewFactory` 與 `MoveVfxTable`（6 FBX）＋`MoveVfxPlayer` 已接入 `RunSession`／`CombatFeedback`／`PaperdollPreview`／`DemoGame`。
 
 ### B. Game → Drive（2026-11-29 ～ 2026-12-07）
 
@@ -63,12 +63,14 @@
    - **待 Drive 同步**：`creatures/_prompts/skeleton_actions.md`（停在 2026-11-28）。
 3. **招式十元素化學＋Plus Move 視覺需求**（`40161eae`、`5978dab8`）：
    - 實機已上線十元素化學反應與 10 種異常粒子；招式需具清楚前搖辨識度（Z-A `windup_ms` 起算冷卻）、屬性主色明確及 Plus Move 強化放大空間。
+4. **VFX FBX 7.4 檔尾與前向軸回報（`P2-23` 實機匯入發現）**：
+   - 6 招 `*_vfx.fbx` 原檔由自製 Python FBX writer 輸出時缺少標準 163-byte FBX 7.4 檔尾（僅寫入 24 bytes 零值），導致 Unity `FBXImporter` 報 `File is corrupted`；遊戲端已透過 Blender 5.2 以 `apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y"` 重新匯出補齊（`MoveVfxPlayer` 並補 +90° 朝向對齊 Blender `+X` 彈道至 Unity `+Z`）。建議 Drive 端後續 `01b_vfx` 腳本改經 Blender 匯出或補齊標準 FBX 7.4 檔尾。
 
 ## 四、交接追蹤表
 
 | 日期 | 方向 | 項目 | 狀態 | 下一步 |
 |---|---|---|---|---|
-| 2026-12-03 | Drive → Game | 新御三家重構＋舊線轉一般＋火熊貓補位＋6 專屬招式＋16 GLB / 6 FBX | ✅ 已完成資料與資產遷移 | `Data/`、`docs/design/creatures.md`、16 GLB／6 FBX 匯入與 198 EditMode 全綠；實機 GLB/VFX 表現層工廠另立項接線 |
+| 2026-12-03 | Drive → Game | 新御三家重構＋舊線轉一般＋火熊貓補位＋6 專屬招式＋16 GLB / 6 FBX | ✅ 已完成資料、匯入與 P2-23 實機接線 | EditMode 10/10 與 PlayMode 19/19 全綠；待 `Demo.unity` 人工實機目視驗收 |
 | 2026-12-07 | Drive → Game | 單一管線目錄扁平化與命名契約 | 已收悉對齊 | 後續匯入依 `FILE_NAMING_CONTRACT.md` 執行 |
 | 2026-12-07 | Drive → Game | 主角與關主修模（`20261207_全角色接手備份`） | Drive 修模中 | 維持 `provisional` 模型，待驗收通過後替換 |
 | 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學需求 | 已推送至 Drive | Drive 更新兩份 `skeleton_actions.md` 與 `AGENT_QUICKSTART.md` |

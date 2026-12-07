@@ -28,6 +28,7 @@
 | P2-20 | PLA 遭遇與全時收服規則層（[combat.md](../design/combat.md#野生領域)、[CaptureRules](../../Assets/_Project/Features/Capture/Api/CaptureRules.cs)）：三段警戒（`Unaware`→`Suspicious ?`→`Alerted !`）、背刺必暴擊＋失衡、菁英 `×1.25` 升級、訓練家無縫 `BattleRing`、野生／菁英潛行＆戰鬥中活捉（BOSS 嚴禁活捉） | EditMode 測試涵蓋三段警戒、背刺角度、菁英體型、戰鬥圈與活捉例外 | 🟨 |
 | P2-21 | BotW 進階化學引擎規則層（[destructibles.md](../design/destructibles.md#進階元素環境互動)）：雷電傳導（BFS ≤4 跳／6 m／-20% 衰減）、冰結水面（`IceBridge` 可步行＋火融化）、草火上升氣流（`UpdraftZone`＋2 s 殘留）、風力擴散（助燃／吹散蒸氣／異常擴散） | EditMode 測試涵蓋傳導拓撲、冰橋步行、上升氣流與風擴散 | 🟨 |
 | P2-22 | 三合一戰鬥融合表現層與 Demo 接線：Z-A 量表／Plus Move 按鍵與特效、PLA `?`/`!` 警戒圖示／紅眼菁英外觀／戰鬥中投擲收服與 BOSS 禁捉提示、訓練家戰鬥圈、BotW 浮冰／氣流／導電視覺 | EditMode 3866/3866、`DirectCombatPlayModeTests`／`CreatureViewsTests`／`RunSessionSmokeTests` 12/12 通過；待人工實機手感試玩 | ✅ |
+| P2-23 | GLB 宙獸載入工廠與 VFX FBX 實機掛載接線：`CreatureModelTable`（16 隻 GLB）、`GlbCreatureViewFactory`（`PlayableGraph` 骨架動畫、材質轉換/自發光/透明保留、fallback）、`MoveVfxTable`（6 招 VFX FBX）、`MoveVfxPlayer` 物件池接線至 `CombatFeedback`／`RunSession`／`PaperdollPreview`／`DemoGame` | EditMode `CreatureModelAndMoveVfxTableTests`｜`ConceptPortraitTableTests`｜`ArchitectureTests` 10/10、PlayMode `GlbCreatureAndMoveVfxTests` 等 19/19 通過 | ✅ |
 
 ## 未收尾紀錄
 [log/phase-2.md](log/phase-2.md)（partial／blocked 才寫；舊紀錄為封存）。

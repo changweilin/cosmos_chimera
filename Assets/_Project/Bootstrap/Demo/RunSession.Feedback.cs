@@ -117,7 +117,19 @@ namespace Cosmimera.Bootstrap.Demo
             if (ev.Kind == EncounterEventKind.Cast)
             {
                 float3 up = _rig.Config.ToDirection(srcPos);
-                _feedback.ShowCast(srcPos, srcFwd, up, move, elemColor);
+                bool isPlusMove = IsPlusMoveInCurrentTick(ev.SourceId, ev.Slot);
+                CreatureSizeClass? casterSize = playerSource ? (CreatureSizeClass?)null : src?.Def?.SizeClass;
+                _feedback.ShowCast(srcPos, srcFwd, up, move, elemColor, casterSize, isPlusMove);
+                if (!playerSource && src != null && _views.TryGetValue(src.Id, out ICreatureView castView) &&
+                    castView is IAnimatedCreatureView castAnim)
+                {
+                    bool isRangedOrCast = move != null &&
+                        (move.Shape == MoveShape.Line || move.Shape == MoveShape.Cone ||
+                         move.Shape == MoveShape.Arc || move.Shape == MoveShape.Field ||
+                         move.Shape == MoveShape.Burst);
+                    castAnim.TriggerAttack(isRangedOrCast);
+                }
+
                 _feelBatches[FeelBatchIndex(ev.SourceId, ev.Slot)].HadCast = true;
                 return;
             }
@@ -201,6 +213,11 @@ namespace Cosmimera.Bootstrap.Demo
             else if (ev.Kind == EncounterEventKind.PerfectDodge)
             {
                 _feedback.ShowPerfectDodge(targetPos, targetFwd, targetUp, targetRadius);
+                if (ev.TargetId >= 0 && _views.TryGetValue(ev.TargetId, out ICreatureView dodgeView) &&
+                    dodgeView is IAnimatedCreatureView dodgeAnim)
+                {
+                    dodgeAnim.TriggerRoll();
+                }
             }
             else if (ev.Kind == EncounterEventKind.Reflected)
             {
@@ -361,6 +378,21 @@ namespace Cosmimera.Bootstrap.Demo
             fwd = float3.zero;
             up = float3.zero;
             radius = 0f;
+            return false;
+        }
+
+        private bool IsPlusMoveInCurrentTick(int sourceId, int slot)
+        {
+            var events = _encounter.Events;
+            for (int i = 0; i < events.Count; i++)
+            {
+                EncounterEvent other = events[i];
+                if (other.Kind == EncounterEventKind.PlusMoveUsed && other.SourceId == sourceId && other.Slot == slot)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 

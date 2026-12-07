@@ -127,6 +127,9 @@ namespace Cosmimera.Bootstrap.Demo
 
                 float3 viewPos = u.Position;
                 bool overloaded = u.Combatant.IsOverloaded && u.Def == u.BaseDef;
+                float speedMps = _viewSynced[u.Id] && Time.deltaTime > 1e-5f
+                    ? math.distance(_viewLastPos[u.Id], viewPos) / Time.deltaTime
+                    : 0f;
                 if (!_viewSynced[u.Id] ||
                     math.distancesq(_viewLastPos[u.Id], viewPos) > 1e-10f ||
                     math.distancesq(_viewLastFwd[u.Id], u.Forward) > 1e-10f)
@@ -143,6 +146,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _viewSynced[u.Id] = true;
+                if (view is IAnimatedCreatureView animView)
+                {
+                    animView.SyncMotion(speedMps, u.IsBlocking, u.Combatant.IsFainted, Time.deltaTime);
+                }
+
                 if (u.Combatant.IsFainted)
                 {
                     view.ShowFainted();

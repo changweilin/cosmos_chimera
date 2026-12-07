@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab2578454eec0545ab108667d0366cc, type: 3}
+  m_Name: MoveVfxTable
+  m_EditorClassIdentifier: Cosmimera.Bootstrap::Cosmimera.Bootstrap.Demo.MoveVfxTable
+  entries:
+  - moveId: light_nine_rose_helios
+    prefab: {fileID: 919132149155446097, guid: 05393e515d39f2544b25f4dd3eade233, type: 3}
+    clip: {fileID: -623603649343465320, guid: 05393e515d39f2544b25f4dd3eade233, type: 3}
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: burst_aoe
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: light_wheatfield_foxfire
+    prefab: {fileID: 919132149155446097, guid: 3074f7e1d33ef2941b0207a549e448fb, type: 3}
+    clip: {fileID: -623603649343465320, guid: 3074f7e1d33ef2941b0207a549e448fb, type: 3}
+    durationSec: 1.8
+    baseRangeM: 14
+    archetype: ranged_fan
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: shadow_boa_devour
+    prefab: {fileID: 919132149155446097, guid: 8c828fe444912ad48a09b2875a56c173, type: 3}
+    clip: {fileID: -623603649343465320, guid: 8c828fe444912ad48a09b2875a56c173, type: 3}
+    durationSec: 1.8
+    baseRangeM: 4.2
+    archetype: melee_lunge
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: shadow_ouroboros_eclipse
+    prefab: {fileID: 919132149155446097, guid: 09c9e5bcc4009fc4aa9af6f8129a2b2a, type: 3}
+    clip: {fileID: -623603649343465320, guid: 09c9e5bcc4009fc4aa9af6f8129a2b2a, type: 3}
+    durationSec: 1.8
+    baseRangeM: 3.8
+    archetype: burst_domain_collapse
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: thunder_airavata_astral_storm
+    prefab: {fileID: 919132149155446097, guid: a819062796462984085f1336226e5a03, type: 3}
+    clip: {fileID: -623603649343465320, guid: a819062796462984085f1336226e5a03, type: 3}
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: burst_aoe_tempest
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: thunder_b612_starfall
+    prefab: {fileID: 919132149155446097, guid: 503c93407eace674288f1237eb7f55ea, type: 3}
+    clip: {fileID: -623603649343465320, guid: 503c93407eace674288f1237eb7f55ea, type: 3}
+    durationSec: 1.8
+    baseRangeM: 15
+    archetype: ranged_strike
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65

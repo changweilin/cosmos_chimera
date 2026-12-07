@@ -59,6 +59,27 @@ namespace Cosmimera.Bootstrap.Demo
         void Dispose();
     }
 
+    /// <summary>Optional animation control interface implemented by rigged creature views (such as GLB models).</summary>
+    /// <remarks>Pre: main thread; not disposed. Side effects: updates playable animation state on the creature view.</remarks>
+    internal interface IAnimatedCreatureView
+    {
+        /// <summary>Updates locomotion/guard/fainted blend weights from current movement speed and combat state.</summary>
+        /// <remarks>Pre: dt &gt;= 0. Post: target clip weights updated. Side effects: mutates PlayableGraph weights/timers.</remarks>
+        void SyncMotion(float speedMps, bool isBlocking, bool isFainted, float dt);
+
+        /// <summary>Triggers a one-shot attack or cast animation clip.</summary>
+        /// <remarks>Pre: none. Post: one-shot clip begins from t=0 when available and not fainted. Side effects: updates PlayableGraph state.</remarks>
+        void TriggerAttack(bool isRangedOrCast);
+
+        /// <summary>Triggers a one-shot dodge roll animation clip.</summary>
+        /// <remarks>Pre: none. Post: roll clip begins from t=0 when available and not fainted. Side effects: updates PlayableGraph state.</remarks>
+        void TriggerRoll();
+
+        /// <summary>Switches the animation graph between game time and unscaled time (for UI paperdoll previews).</summary>
+        /// <remarks>Pre: none. Post: time update mode matches <paramref name="unscaled"/>. Side effects: updates PlayableGraph time mode.</remarks>
+        void SetUnscaledTime(bool unscaled);
+    }
+
     /// <summary>
     /// Builds creature views. The model-replacement seam required by art-asset-pipeline.md#佔位模型: real models land by
     /// adding a factory, not by editing <see cref="RunSession"/>.

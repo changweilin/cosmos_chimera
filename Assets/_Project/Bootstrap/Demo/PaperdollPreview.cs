@@ -47,6 +47,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly Shader _toonShader;
         private readonly Shader _sceneryShader;
+        private readonly CreatureModelTable _creatureModels;
         private readonly List<Mesh> _gearMeshes = new List<Mesh>();
         private readonly List<Material> _gearMaterials = new List<Material>();
         private readonly StringBuilder _keyBuilder = new StringBuilder();
@@ -67,10 +68,11 @@ namespace Cosmimera.Bootstrap.Demo
         internal Texture Texture => _rt;
         internal float Yaw => _yaw;
 
-        internal PaperdollPreview(Shader toonShader, Shader sceneryShader)
+        internal PaperdollPreview(Shader toonShader, Shader sceneryShader, CreatureModelTable creatureModels = null)
         {
             _toonShader = toonShader;
             _sceneryShader = sceneryShader;
+            _creatureModels = creatureModels;
             _stageRoot = new GameObject("PaperdollStage");
             _stageRoot.hideFlags = HideFlags.DontSave;
             _stageRoot.transform.position = StageOrigin;
@@ -167,8 +169,16 @@ namespace Cosmimera.Bootstrap.Demo
                 ClearModel();
                 if (def != null)
                 {
-                    var factory = new ProceduralCreatureViewFactory(_toonShader);
+                    ICreatureViewFactory procedural = new ProceduralCreatureViewFactory(_toonShader);
+                    ICreatureViewFactory factory = _creatureModels != null
+                        ? (ICreatureViewFactory)new GlbCreatureViewFactory(_creatureModels, procedural, _toonShader)
+                        : procedural;
                     _creatureView = factory.Create(new CreatureViewRequest(def, ally: true, SpawnRole.Normal, 0.5f));
+                    if (_creatureView is IAnimatedCreatureView animView)
+                    {
+                        animView.SetUnscaledTime(true);
+                    }
+
                     _model = _creatureView.Root.gameObject;
                     _model.transform.SetParent(_pivot, false);
                     StripColliders(_model);

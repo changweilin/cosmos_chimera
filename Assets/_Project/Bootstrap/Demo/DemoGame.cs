@@ -64,6 +64,8 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private BgmTable _bgmTable;
         [SerializeField] private CharacterModelTable _characterModels;
         [SerializeField] private ConceptPortraitTable _portraits;
+        [SerializeField] private CreatureModelTable _creatureModels;
+        [SerializeField] private MoveVfxTable _moveVfx;
         [SerializeField] private VolumeProfile _volumeProfile;
 
         private int _selectedCharacterIndex;
@@ -790,6 +792,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void StartRunSession(RunSetup setup)
         {
+            setup.CreatureModels ??= _creatureModels;
+            setup.MoveVfx ??= _moveVfx;
             if (_run != null)
             {
                 _run.CheckpointTriggered -= OnCheckpointTriggered;
@@ -1224,6 +1228,8 @@ namespace Cosmimera.Bootstrap.Demo
             game._characterModels = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterModelTable>(
                 CharacterModelTableBuilder.TableAssetPath);
             game._portraits = ConceptPortraitTableBuilder.Build();
+            game._creatureModels = CreatureModelTableBuilder.Build();
+            game._moveVfx = MoveVfxTableBuilder.Build();
             game._volumeProfile = UnityEditor.AssetDatabase.LoadAssetAtPath<VolumeProfile>(
                 "Assets/_Project/Settings/Rendering/BootstrapVolumeProfile.asset")
                 ?? UnityEditor.AssetDatabase.LoadAssetAtPath<VolumeProfile>(

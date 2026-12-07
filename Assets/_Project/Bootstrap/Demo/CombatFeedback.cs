@@ -63,6 +63,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly AudioClip _electricClip;
         private readonly AudioClip _steamClip;
         private readonly Shader _vfxShader;
+        private readonly MoveVfxPlayer _moveVfx;
 
         private readonly List<FloatingText> _texts = new List<FloatingText>(MaxFloatingTexts);
         private readonly List<PulseVfx> _pulses = new List<PulseVfx>(MaxPulsePool);
@@ -72,13 +73,17 @@ namespace Cosmimera.Bootstrap.Demo
         private GUIStyle _largeStyle;
         private bool _disposed;
 
-        /// <summary>Initializes audio clips, audio source and VFX shader lookup.</summary>
+        /// <summary>Number of currently playing FBX move VFX instances.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        internal int ActiveMoveVfxCount => _moveVfx?.ActiveCount ?? 0;
+
+        /// <summary>Initializes audio clips, audio source, VFX shader lookup, and optional FBX move VFX player.</summary>
         /// <remarks>
         /// Pre: host != null on the main thread.
         /// Post: ready to emit feedback and draw floating texts.
-        /// Side effects: adds an AudioSource component to <paramref name="host"/> and allocates 5 AudioClips.
+        /// Side effects: adds an AudioSource component to <paramref name="host"/> and allocates AudioClips and optional VFX pool.
         /// </remarks>
-        public CombatFeedback(GameObject host)
+        public CombatFeedback(GameObject host, MoveVfxTable moveVfx = null)
         {
             Contract.Requires(host != null, "host GameObject required");
             _parent = host.transform;
@@ -99,6 +104,7 @@ namespace Cosmimera.Bootstrap.Demo
             _vfxShader = Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Sprites/Default")
                 ?? Shader.Find("Standard");
+            _moveVfx = moveVfx != null ? new MoveVfxPlayer(_parent, moveVfx) : null;
         }
 
         /// <summary>Records a MISS popup, dodge afterimage and miss SFX.</summary>
@@ -195,39 +201,46 @@ namespace Cosmimera.Bootstrap.Demo
             Play(_healClip, 0.45f);
         }
 
-        /// <summary>Records a cast shape pulse and subtle cast SFX.</summary>
+        /// <summary>Plays a move's authored FBX VFX when registered (else falls back to a cast shape pulse) and subtle cast SFX.</summary>
         /// <remarks>Pre: not disposed; move != null. Post: cast VFX queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
-        public void ShowCast(float3 casterPos, float3 forward, float3 localUp, MoveDef move, Color elementColor)
+        public void ShowCast(float3 casterPos, float3 forward, float3 localUp, MoveDef move, Color elementColor,
+            CreatureSizeClass? casterSize = null, bool isPlusMove = false)
         {
             if (_disposed || move == null)
             {
                 return;
             }
 
-            float rangeM = math.clamp(move.BaseRangeMm * 0.001f, 1.2f, 18f);
-            Vector3 scale;
-            float3 center;
-            if (move.Shape == MoveShape.Line || move.Shape == MoveShape.Front)
+            bool playedFbx = _moveVfx != null &&
+                _moveVfx.TryPlay(move.Id, casterPos, forward, localUp, casterSize, isPlusMove);
+            if (!playedFbx)
             {
-                float len = math.min(rangeM, 10f);
-                scale = new Vector3(1.1f, 0.15f, len);
-                center = casterPos + forward * (len * 0.5f) + localUp * 0.35f;
-            }
-            else if (move.Shape == MoveShape.Burst || move.Shape == MoveShape.Field)
-            {
-                float d = math.min(rangeM * 2f, 12f);
-                scale = new Vector3(d, 0.12f, d);
-                center = casterPos + localUp * 0.15f;
-            }
-            else
-            {
-                float d = math.min(rangeM * 0.9f, 7f);
-                scale = new Vector3(d, 0.15f, d);
-                center = casterPos + forward * (d * 0.35f) + localUp * 0.3f;
+                float rangeM = math.clamp(move.BaseRangeMm * 0.001f, 1.2f, 18f);
+                Vector3 scale;
+                float3 center;
+                if (move.Shape == MoveShape.Line || move.Shape == MoveShape.Front)
+                {
+                    float len = math.min(rangeM, 10f);
+                    scale = new Vector3(1.1f, 0.15f, len);
+                    center = casterPos + forward * (len * 0.5f) + localUp * 0.35f;
+                }
+                else if (move.Shape == MoveShape.Burst || move.Shape == MoveShape.Field)
+                {
+                    float d = math.min(rangeM * 2f, 12f);
+                    scale = new Vector3(d, 0.12f, d);
+                    center = casterPos + localUp * 0.15f;
+                }
+                else
+                {
+                    float d = math.min(rangeM * 0.9f, 7f);
+                    scale = new Vector3(d, 0.15f, d);
+                    center = casterPos + forward * (d * 0.35f) + localUp * 0.3f;
+                }
+
+                SpawnPulse(PrimitiveType.Cube, center, forward, localUp, scale,
+                    new Color(elementColor.r, elementColor.g, elementColor.b, 0.42f), 0.24f, expand: false);
             }
 
-            SpawnPulse(PrimitiveType.Cube, center, forward, localUp, scale,
-                new Color(elementColor.r, elementColor.g, elementColor.b, 0.42f), 0.24f, expand: false);
             Play(_castClip, 0.28f);
         }
 
@@ -468,6 +481,7 @@ namespace Cosmimera.Bootstrap.Demo
                 SetMaterialColor(p.Material, c);
             }
 
+            _moveVfx?.Update(dt);
             UpdateShards(dt);
             SyncFields(activeFields, planet);
         }
@@ -545,6 +559,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _fieldRings.Clear();
             _texts.Clear();
+            _moveVfx?.Dispose();
             DisposeShards();
 
             DestroyClip(_missClip);

@@ -17,7 +17,7 @@
 - 由 `Cosmimera.Bootstrap.Demo.CharacterModelTableBuilder.Build`（選單 `COSMIMERA/Build Provisional Character Assets`）產生，並在 `Demo.unity` 大廳提供切換（含退回佔位膠囊選項）。
 - `PlanetRig.Build` 支援選用 `characterModelPrefab`，透過 `CharacterAnimatorDriver` 依 `SphericalCharacter` 切向速度與落地狀態驅動 `Idle` / `Walk` / `Run` / `Jump`。
 
-## 2. 宙獸（3D GLB 已置入 `Assets/_Project/Art/Creatures/`，實機載入工廠待接線）
+## 2. 宙獸（已接入 `CreatureModelTable` 與 `GlbCreatureViewFactory`）
 
 - 舊日線「鏡環天鷺」2D 概念立繪（`cr-20261107-4a9a-2022`）已自 `starter_sun_line/` 搬移至 `Assets/_Project/Art/Creatures/line_light_mirraheron/`。
 - 自 Drive `cosmos_chimera_forge/creatures/` 匯入 4 條演化線 × 4 型態（共 16 個 `.glb`，`form1..4` 對應 `juvenile`/`adolescent`/`adult`/`overload`）：
@@ -25,11 +25,12 @@
   - `Assets/_Project/Art/Creatures/starter_moon_line/<stage>/Model/ch_starter_moon_line_model_form<1..4>.glb`
   - `Assets/_Project/Art/Creatures/starter_star_line/<stage>/Model/ch_starter_star_line_model_form<1..4>.glb`
   - `Assets/_Project/Art/Creatures/line_fire_runepanda/<stage>/Model/ch_line_fire_runepanda_model_form<1..4>.glb`
-- 遊戲內執行期目前仍由 `ProceduralCreatureViewFactory`／`PlaceholderCreatureViewFactory`（`ICreatureViewFactory` 替換介面）顯示；GLB 實機載入工廠另立項接線。
+- 由 `Cosmimera.Bootstrap.Demo.CreatureModelTableBuilder.Build`（選單 `COSMIMERA/Build Creature Model Table`）產生 `Assets/_Project/Bootstrap/Demo/CreatureModelTable.asset`，並透過 `GlbCreatureViewFactory`（`RunSession` 與大廳 `PaperdollPreview` 共用，`PlayableGraph` 驅動骨架動畫，缺漏物種自動回退 `ProceduralCreatureViewFactory`）於實機顯示。
 
-## 3. 招式 VFX（FBX 已置入 `Assets/_Project/Art/VFX/`，實機掛載待接線）
+## 3. 招式 VFX（已接入 `MoveVfxTable` 與 `MoveVfxPlayer`）
 
-- 自 Drive `cosmos_chimera_forge/moves/` 匯入新御三家 6 招專屬招式資產（各含 `*_vfx.fbx`、`*_spec.json`、`*_manifest.json`）：
+- 自 Drive `cosmos_chimera_forge/moves/` 匯入新御三家 6 招專屬招式資產（各含 `*_vfx.fbx`、`*_spec.json`、`*_manifest.json`，原檔經 Blender 5.2 以 `FBX_SCALE_UNITS` 重新匯出以補齊 Unity `FBXImporter` 所需標準 FBX 7.4 檔尾）：
   - `Assets/_Project/Art/VFX/light/light_wheatfield_foxfire/`、`light/light_nine_rose_helios/`
   - `Assets/_Project/Art/VFX/shadow/shadow_boa_devour/`、`shadow/shadow_ouroboros_eclipse/`
   - `Assets/_Project/Art/VFX/thunder/thunder_b612_starfall/`、`thunder/thunder_airavata_astral_storm/`
+- 由 `Cosmimera.Bootstrap.Demo.MoveVfxTableBuilder.Build`（選單 `COSMIMERA/Build Move VFX Table`）產生 `Assets/_Project/Bootstrap/Demo/MoveVfxTable.asset`，並透過 `MoveVfxPlayer` 物件池掛載於 `CombatFeedback.ShowCast`（依施放者體型與 Plus Move 縮放，對齊星球切線座標，其餘招式回退 `SpawnPulse`）。
