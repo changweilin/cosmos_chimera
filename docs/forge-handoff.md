@@ -12,6 +12,8 @@
 | `cosmos_chimera_forge backup/` | `166t1Srpn8VzNK8ocIR3VvEvTErQE2fit` | 舊版資產與歷史備份區 | [開啟](https://drive.google.com/drive/folders/166t1Srpn8VzNK8ocIR3VvEvTErQE2fit) |
 | `GAME_SYNC_HANDOFF.md` | `1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` | Drive 端雙向交接窗口（`gdrive mutate update` 原地更新） | [開啟](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view) |
 | `_game_specs/` | `1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h` | 遊戲端唯讀規格 SSOT 快照（19 schemas + 2 anim JSON + 9 design docs，基準 `2e171b52`） | [開啟](https://drive.google.com/drive/folders/1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h) |
+| `CLOUD_AGENT_PLAN.md` | `16e5UPrfd3v2ttGRUKOmt6MjxDplgN7Nt` | 雲端 Agent 漸進式揭露 L0 總入口計畫（路由表＋全域契約） | [開啟](https://drive.google.com/file/d/16e5UPrfd3v2ttGRUKOmt6MjxDplgN7Nt/view) |
+| `_cloud_plan/` | `1J4ZRlI9wk_Fd0WloJD7ovocs0PZrhDiL` | 雲端 Agent L1 五軌子計畫目錄（`00_sync_prereqs`～`04_lore_l10n_data`） | [開啟](https://drive.google.com/drive/folders/1J4ZRlI9wk_Fd0WloJD7ovocs0PZrhDiL) |
 | `DIRECTORY.md` | `1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ` | 單一管線扁平化目錄結構規範 | [開啟](https://docs.google.com/document/d/1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ/edit) |
 | `FILE_NAMING_CONTRACT.md` | `14szX8nNm5v8HFiSKKt1KgaMu6AZur22bk9aM9UHlJn8` | 個別 ID 目錄檔案命名契約（無版本／管線詞綴，保留 `form1..4`） | [開啟](https://docs.google.com/document/d/14szX8nNm5v8HFiSKKt1KgaMu6AZur22bk9aM9UHlJn8/edit) |
 | `AGENT_QUICKSTART.md` | `15GI1fYOd_cgHp2T7OQFfv33-NpAfoOdmBXEehWgLMKc` | Drive 端 AI Agent 快速執行指南 | [開啟](https://docs.google.com/document/d/15GI1fYOd_cgHp2T7OQFfv33-NpAfoOdmBXEehWgLMKc/edit) |
