@@ -1,6 +1,6 @@
 # Drive `cosmos_chimera_forge` 雙向對接窗口
 
-- **最後同步日期**：2026-12-07（遊戲端基準 commit `d9638b1a`）
+- **最後同步日期**：2026-12-07（遊戲端基準 commit `2e171b52`）
 - **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（File ID：`1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX`，[開啟檔案](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view)）
 - **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
 
@@ -11,6 +11,7 @@
 | `cosmos_chimera_forge/` | `1AQR7UfEk7lL85rHHiZTK9PBOHc4GcEC0` | Drive 專案根目錄 | [開啟](https://drive.google.com/drive/folders/1AQR7UfEk7lL85rHHiZTK9PBOHc4GcEC0) |
 | `cosmos_chimera_forge backup/` | `166t1Srpn8VzNK8ocIR3VvEvTErQE2fit` | 舊版資產與歷史備份區 | [開啟](https://drive.google.com/drive/folders/166t1Srpn8VzNK8ocIR3VvEvTErQE2fit) |
 | `GAME_SYNC_HANDOFF.md` | `1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` | Drive 端雙向交接窗口（`gdrive mutate update` 原地更新） | [開啟](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view) |
+| `_game_specs/` | `1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h` | 遊戲端唯讀規格 SSOT 快照（19 schemas + 2 anim JSON + 9 design docs，基準 `2e171b52`） | [開啟](https://drive.google.com/drive/folders/1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h) |
 | `DIRECTORY.md` | `1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ` | 單一管線扁平化目錄結構規範 | [開啟](https://docs.google.com/document/d/1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ/edit) |
 | `FILE_NAMING_CONTRACT.md` | `14szX8nNm5v8HFiSKKt1KgaMu6AZur22bk9aM9UHlJn8` | 個別 ID 目錄檔案命名契約（無版本／管線詞綴，保留 `form1..4`） | [開啟](https://docs.google.com/document/d/14szX8nNm5v8HFiSKKt1KgaMu6AZur22bk9aM9UHlJn8/edit) |
 | `AGENT_QUICKSTART.md` | `15GI1fYOd_cgHp2T7OQFfv33-NpAfoOdmBXEehWgLMKc` | Drive 端 AI Agent 快速執行指南 | [開啟](https://docs.google.com/document/d/15GI1fYOd_cgHp2T7OQFfv33-NpAfoOdmBXEehWgLMKc/edit) |
@@ -73,4 +74,4 @@
 | 2026-12-03 | Drive → Game | 新御三家重構＋舊線轉一般＋火熊貓補位＋6 專屬招式＋16 GLB / 6 FBX | ✅ 已完成資料、匯入、P2-23 實機接線與 GPU 截圖驗收 | EditMode 10/10 與 PlayMode 19/19 全綠，`Logs/glb-lineup-*.png`／`Logs/vfx-peak-*.png` 目視確認貼地、材質與 +Z 前向無誤；後續為 `Demo.unity` 遊玩手感試玩 |
 | 2026-12-07 | Drive → Game | 單一管線目錄扁平化與命名契約 | 已收悉對齊 | 後續匯入依 `FILE_NAMING_CONTRACT.md` 執行 |
 | 2026-12-07 | Drive → Game | 主角與關主修模（`20261207_全角色接手備份`） | Drive 修模中 | 維持 `provisional` 模型，待驗收通過後替換 |
-| 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學＋VFX FBX 7.4 檔尾規格 | 待補推至 Drive（403 RATE_LIMIT_EXCEEDED） | 本地交接稿已備妥；待 Drive API 配額恢復後執行 `gdrive mutate update 1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` 同步 `skeleton_actions.md`、`AGENT_QUICKSTART.md` 與 `01b_vfx` FBX 檔尾 |
+| 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學＋VFX FBX 7.4 檔尾規格 | ✅ 已補推至 Drive（`GAME_SYNC_HANDOFF.md`＋`_game_specs/`） | `GAME_SYNC_HANDOFF.md` 已原地更新並上架 `_game_specs/` SSOT 規格包；待 Drive 端依此同步 `characters/_prompts/skeleton_actions.md`、`creatures/_prompts/skeleton_actions.md`、`AGENT_QUICKSTART.md` 與 `01b_vfx` FBX 7.4 檔尾 |
