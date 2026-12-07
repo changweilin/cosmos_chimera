@@ -1,6 +1,6 @@
 # Drive `cosmos_chimera_forge` 雙向對接窗口
 
-- **最後同步日期**：2026-12-07（遊戲端基準 commit `62386ca1`）
+- **最後同步日期**：2026-12-07（遊戲端基準 commit `d9638b1a`）
 - **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（File ID：`1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX`，[開啟檔案](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view)）
 - **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
 
@@ -70,7 +70,7 @@
 
 | 日期 | 方向 | 項目 | 狀態 | 下一步 |
 |---|---|---|---|---|
-| 2026-12-03 | Drive → Game | 新御三家重構＋舊線轉一般＋火熊貓補位＋6 專屬招式＋16 GLB / 6 FBX | ✅ 已完成資料、匯入與 P2-23 實機接線 | EditMode 10/10 與 PlayMode 19/19 全綠；待 `Demo.unity` 人工實機目視驗收 |
+| 2026-12-03 | Drive → Game | 新御三家重構＋舊線轉一般＋火熊貓補位＋6 專屬招式＋16 GLB / 6 FBX | ✅ 已完成資料、匯入、P2-23 實機接線與 GPU 截圖驗收 | EditMode 10/10 與 PlayMode 19/19 全綠，`Logs/glb-lineup-*.png`／`Logs/vfx-peak-*.png` 目視確認貼地、材質與 +Z 前向無誤；後續為 `Demo.unity` 遊玩手感試玩 |
 | 2026-12-07 | Drive → Game | 單一管線目錄扁平化與命名契約 | 已收悉對齊 | 後續匯入依 `FILE_NAMING_CONTRACT.md` 執行 |
 | 2026-12-07 | Drive → Game | 主角與關主修模（`20261207_全角色接手備份`） | Drive 修模中 | 維持 `provisional` 模型，待驗收通過後替換 |
-| 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學需求 | 已推送至 Drive | Drive 更新兩份 `skeleton_actions.md` 與 `AGENT_QUICKSTART.md` |
+| 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學＋VFX FBX 7.4 檔尾規格 | 待補推至 Drive（403 RATE_LIMIT_EXCEEDED） | 本地交接稿已備妥；待 Drive API 配額恢復後執行 `gdrive mutate update 1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` 同步 `skeleton_actions.md`、`AGENT_QUICKSTART.md` 與 `01b_vfx` FBX 檔尾 |
