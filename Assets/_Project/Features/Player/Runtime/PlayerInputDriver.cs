@@ -172,7 +172,13 @@ namespace Cosmimera.Player
                 }
 
                 bool effectiveSprint = sprintFromGamepad || _shiftRollSprint.IsSprinting;
-                _character.SetInput(_move.ReadValue<Vector2>(), _rig.Heading, effectiveSprint, _jump.WasPressedThisFrame());
+                bool jumpPressed = _jump.WasPressedThisFrame();
+                if (jumpPressed && !_character.IsGrounded)
+                {
+                    _character.TryToggleGlide();
+                }
+
+                _character.SetInput(_move.ReadValue<Vector2>(), _rig.Heading, effectiveSprint, jumpPressed);
                 bool crouchHeld = _crouch != null && _crouch.IsPressed() &&
                     (!(_crouch.activeControl?.device is Gamepad) || !padCommand);
                 float vertical = (_jump.IsPressed() ? 1f : 0f) - (crouchHeld ? 1f : 0f);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.Planet;
@@ -12,6 +13,20 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
             _setup.IsBeginnerQuest || TrialInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
+
+        private WeatherState WeatherStateAt(float3 direction, long nowMs) =>
+            _setup.IsBeginnerQuest || TrialInside ? default : _weather.StateAt(direction, nowMs);
+
+        private float3 SunDirectionAt(float3 _, long nowMs) => SolarClock.SunDirection(nowMs);
+
+        private void VorticesAt(float3 direction, long nowMs, List<WindVortex> dst)
+        {
+            if (TrialInside || _weather == null) return;
+            _weather.VorticesAround(direction, nowMs, 32f, dst);
+        }
+
+        private bool IsNightAt(float3 direction, long nowMs) =>
+            _weather != null && _weather.PhaseAt(direction, nowMs) == DayPhase.Night;
 
         private WeatherControlResult TryControlWeather(WeatherKind kind)
         {
@@ -235,11 +250,15 @@ namespace Cosmimera.Bootstrap.Demo
             _vortexView?.Sync(_vortexScratch, _rig.Config, player, _groundAltitudeAt ??= BoltGround);
             float gust = TrialInside ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);
             _playerGust = gust;
+            float3 windTangent = WindField.Tangent(direction, heading);
+            _playerDownwind = TrialInside ? float3.zero : windTangent;
+            _playerWindSpeed01 = TrialInside ? 0f : math.saturate(math.max(state.WindPermille / 1000f, math.max(gust * 0.85f, vortex)));
+            _playerWindWorld = TrialInside ? Vector3.zero : (Vector3)(windTangent * (_playerWindSpeed01 * 10.5f));
             if (_weatherView != null)
             {
                 bool foliage = _worldObjects != null && _worldObjects.HasFoliage(direction, DebrisFoliageReachM);
                 bool settlement = _nearSettlement != null && _nearSettlement(direction);
-                _weatherView.Apply(player, PlanetFrame.FromUp(direction), state, volcanic, WindField.Tangent(direction, heading),
+                _weatherView.Apply(player, PlanetFrame.FromUp(direction), state, volcanic, windTangent,
                     gust, foliage, settlement);
             }
 

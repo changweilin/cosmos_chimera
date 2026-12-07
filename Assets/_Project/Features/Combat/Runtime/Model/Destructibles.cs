@@ -22,6 +22,14 @@ namespace Cosmimera.Combat
         /// <summary>Wind hit: presentation doubles the impulse (<see cref="EnvMaterials.GustImpulsePercent"/>).</summary>
         Gust = 1 << 6,
         Extinguished = 1 << 7,
+        /// <summary>Water hit: wets the object so Ice freezes longer and Thunder conducts.</summary>
+        Wetted = 1 << 8,
+        /// <summary>Light hit on crystal, glass or ice: refracts a secondary beam.</summary>
+        Refracted = 1 << 9,
+        /// <summary>Wood hit on a wet object: triggers verdant overgrowth surge.</summary>
+        Overgrown = 1 << 10,
+        /// <summary>Shadow hit on bulb or fiber: dims/implodes illumination.</summary>
+        ShadowDimmed = 1 << 11,
     }
 
     /// <summary>Why an object was destroyed; decides the material element conversion.</summary>
@@ -136,6 +144,7 @@ namespace Cosmimera.Combat
             public bool Burning;
             public long NextBurnTickMs;
             public long FrozenUntilMs;
+            public long WetUntilMs;
             public bool Destroyed;
             public DestroyCause Cause;
             public bool Registered;
@@ -251,8 +260,46 @@ namespace Cosmimera.Combat
         public bool IsBurning(int index) => Get(index).Burning;
 
         /// <summary>Whether slot <paramref name="index"/> is frozen at <paramref name="nowMs"/>.</summary>
-        /// <remarks>Pre: 0 &lt;= index &lt; Count. Post: true iff an ice hit's window covers nowMs. Side effects: none.</remarks>
-        public bool IsFrozen(int index, long nowMs) => Get(index).FrozenUntilMs > nowMs;
+        /// <remarks>Pre: 0 &lt;= index &lt; Count; nowMs &gt;= 0. Post: true iff an ice hit's window covers nowMs. Side effects: none.</remarks>
+        public bool IsFrozen(int index, long nowMs)
+        {
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            return Get(index).FrozenUntilMs > nowMs;
+        }
+
+        /// <summary>Whether slot <paramref name="index"/> is wet at <paramref name="nowMs"/>.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Count; nowMs &gt;= 0. Post: true iff a water hit's wet window covers nowMs. Side effects: none.</remarks>
+        public bool IsWet(int index, long nowMs)
+        {
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            return Get(index).WetUntilMs > nowMs;
+        }
+
+        /// <summary>Wets a non-ice live object until <paramref name="untilMs"/> and extinguishes any fire on it.</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= index &lt; Count; untilMs &gt;= 0.
+        /// Post: returns true iff slot is live and non-ice and its wet window extends to at least untilMs.
+        /// Side effects: mutates the slot's WetUntilMs and Burning state.
+        /// </remarks>
+        public bool Wet(int index, long untilMs)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            Contract.Requires(untilMs >= 0, "untilMs must be >= 0");
+            Slot s = _slots[index];
+            if (s.Destroyed || s.Composition.Dominant.Element == Element.Ice)
+            {
+                return false;
+            }
+
+            if (untilMs > s.WetUntilMs)
+            {
+                s.WetUntilMs = untilMs;
+            }
+
+            s.Burning = false;
+            _slots[index] = s;
+            return true;
+        }
 
         /// <summary>Mass for the presentation rigidbody: dominant density × volume.</summary>
         /// <remarks>Pre: 0 &lt;= index &lt; Count. Post: &gt;= 1. Side effects: none.</remarks>
@@ -310,9 +357,20 @@ namespace Cosmimera.Combat
                         reactions |= ObjectReaction.Extinguished;
                     }
 
-                    if (element == Element.Ice && sub.Element != Element.Ice)
+                    if (element == Element.Water && sub.Element != Element.Ice)
                     {
-                        s.FrozenUntilMs = nowMs + _env.FreezeMs;
+                        long until = nowMs + 8000;
+                        if (until > s.WetUntilMs)
+                        {
+                            s.WetUntilMs = until;
+                        }
+
+                        reactions |= ObjectReaction.Wetted;
+                    }
+                    else if (element == Element.Ice && sub.Element != Element.Ice)
+                    {
+                        int freezeMs = s.WetUntilMs > nowMs ? _env.FreezeMs * 3 / 2 : _env.FreezeMs;
+                        s.FrozenUntilMs = nowMs + freezeMs;
                         reactions |= ObjectReaction.Froze;
                     }
 
@@ -327,7 +385,7 @@ namespace Cosmimera.Combat
 
                     break;
                 case Element.Thunder:
-                    if (sub.Conductive)
+                    if (sub.Conductive || s.WetUntilMs > nowMs)
                     {
                         percent = _env.ConductPercent;
                         reactions |= ObjectReaction.Conducted;
@@ -341,6 +399,28 @@ namespace Cosmimera.Combat
                     break;
                 case Element.Wind:
                     reactions |= ObjectReaction.Gust;
+                    break;
+                case Element.Wood:
+                    if (s.WetUntilMs > nowMs)
+                    {
+                        reactions |= ObjectReaction.Overgrown;
+                    }
+
+                    break;
+                case Element.Light:
+                    if (sub.Id == "crystal" || sub.Id == "glass" || ReferenceEquals(sub, _env.Ice))
+                    {
+                        reactions |= ObjectReaction.Refracted;
+                    }
+
+                    break;
+                case Element.Shadow:
+                    if (sub.Id == "bulb" || sub.Id == "fiber")
+                    {
+                        percent = 150;
+                        reactions |= ObjectReaction.ShadowDimmed;
+                    }
+
                     break;
             }
 

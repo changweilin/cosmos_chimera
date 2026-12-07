@@ -10,12 +10,16 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Material _material;
         private readonly Transform _root;
         private readonly ParticleSystem _rain, _snow, _dust, _ash, _embers;
+        private readonly ParticleSystem _radDust, _sporeHaze, _saltSpray, _crystalDust, _diamondDust, _diamondPillar, _miasma, _ionStorm;
         private readonly ParticleSystem _leaves, _twigs, _wreckage;
         private readonly Mesh _quad;
 
         internal LocalWeatherView(Transform parent)
         {
-            _material = new Material(Resources.Load<Shader>("WeatherMote"));
+            Shader shader = Resources.Load<Shader>("WeatherMote")
+                ?? Shader.Find("Universal Render Pipeline/Unlit")
+                ?? Shader.Find("Sprites/Default");
+            _material = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
             _root = new GameObject("Local weather").transform;
             _root.SetParent(parent, false);
             _rain = Layer("Rain", new Color(0.70f, 0.85f, 1f, 0.54f), 0.035f, 14f, 1.1f, true);
@@ -23,6 +27,15 @@ namespace Cosmimera.Bootstrap.Demo
             _dust = Layer("Windblown dust", new Color(0.77f, 0.64f, 0.43f, 0.48f), 0.13f, 5f, 3f);
             _ash = Layer("Volcanic ash", new Color(0.49f, 0.46f, 0.44f, 0.85f), 0.07f, 1.8f, 5f);
             _embers = Layer("Rising embers", new Color(1f, 0.42f, 0.08f), 0.055f, 1.7f, 2.8f);
+            // Exotic weather particle layers (REQ: docs/design/elemental-interactions.md#2).
+            _radDust = Layer("RadDust", new Color(0.84f, 0.82f, 0.24f, 0.72f), 0.08f, 2.4f, 4.2f);
+            _sporeHaze = Layer("SporeHaze", new Color(0.66f, 0.42f, 0.88f, 0.65f), 0.11f, 1.6f, 4.5f);
+            _saltSpray = Layer("SaltSpray", new Color(0.82f, 0.96f, 1f, 0.62f), 0.08f, 6.2f, 1.6f);
+            _crystalDust = Layer("CrystalDust", new Color(0.95f, 0.98f, 1f, 0.88f), 0.07f, 2.2f, 3.4f);
+            _diamondDust = Layer("DiamondDust", new Color(0.78f, 0.96f, 1f, 0.92f), 0.085f, 1.4f, 4.0f);
+            _diamondPillar = Layer("DiamondLightPillars", new Color(0.90f, 0.98f, 1f, 0.58f), 0.18f, 3.0f, 2.6f, true);
+            _miasma = Layer("Miasma", new Color(0.36f, 0.16f, 0.48f, 0.62f), 0.34f, 0.9f, 5.2f);
+            _ionStorm = Layer("IonStorm", new Color(0.34f, 0.90f, 1f, 0.92f), 0.09f, 7.5f, 1.1f, true);
             _quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
             // REQ: weather.md#風向 暴風碎片 — leaves, snapped twigs and, near settlements, bits of broken buildings.
             _leaves = Debris("Storm leaves", new Vector3(0.16f, 0.09f, 1f), 0.4f,
@@ -66,7 +79,11 @@ namespace Cosmimera.Bootstrap.Demo
             return ps;
         }
 
-        internal void Dispose() => Object.Destroy(_material);
+        internal void Dispose()
+        {
+            if (_root != null) Object.Destroy(_root.gameObject);
+            if (_material != null) Object.Destroy(_material);
+        }
 
         private ParticleSystem Layer(string name, Color color, float size, float speed, float life, bool streak = false)
         {
@@ -124,12 +141,27 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: weather.md#生效 — particle density follows effective strength, not a single dominant label.
             float rain = weather.RainPermille / 1000f, snow = weather.SnowPermille / 1000f, sand = weather.SandPermille / 1000f;
             float thunder = weather.ThunderPermille / 1000f, wind = weather.WindPermille / 1000f, ash = weather.AshPermille / 1000f;
+            bool mudRain = weather.RainPermille > 150 && weather.AshPermille > 150;
+            var rainMain = _rain.main;
+            rainMain.startColor = mudRain
+                ? new Color(0.50f, 0.44f, 0.38f, 0.62f)
+                : new Color(0.70f, 0.85f, 1f, 0.54f);
             Set(_rain, rain * (250f + 260f * thunder), 8f, 0.16f + 0.26f * math.max(thunder, wind), -1f);
             Set(_snow, snow * 84f, 5f, 0.62f, -1f);
             Set(_dust, sand * 80f, 3f, 1f, -0.24f);
             // Volcanic ground keeps its light ash fall in any weather; an ash-fall phenomenon thickens it.
             Set(_ash, (volcanic ? 34f : 0f) + ash * 120f, 5f, 0.36f, -1f);
             Set(_embers, volcanic ? 13f : 0f, 0.6f, 0.24f, 1f);
+
+            float exotic = weather.ExoticStrengthPermille / 1000f;
+            Set(_radDust, weather.Exotic == WeatherKind.RadDust ? exotic * 90f : 0f, 3.5f, 0.5f, -0.3f);
+            Set(_sporeHaze, weather.Exotic == WeatherKind.SporeHaze ? exotic * 75f : 0f, 2.8f, 0.25f, 0.1f);
+            Set(_saltSpray, weather.Exotic == WeatherKind.SaltSpray ? exotic * 110f : 0f, 3.2f, 0.9f, -0.15f);
+            Set(_crystalDust, weather.Exotic == WeatherKind.CrystalDust ? exotic * 85f : 0f, 3.5f, 0.35f, -0.2f);
+            Set(_diamondDust, weather.Exotic == WeatherKind.DiamondDust ? exotic * 95f : 0f, 4.2f, 0.25f, -0.4f);
+            Set(_diamondPillar, weather.Exotic == WeatherKind.DiamondDust ? exotic * 28f : 0f, 5.5f, 0.02f, -1f);
+            Set(_miasma, weather.Exotic == WeatherKind.Miasma ? exotic * 55f : 0f, 1.4f, 0.15f, 0.08f);
+            Set(_ionStorm, weather.Exotic == WeatherKind.IonStorm ? exotic * 140f : 0f, 6.5f, 0.45f, -0.7f);
             // Debris starts once the wind can tear things loose (> 0.5) and surges with each gust, in step with the
             // grass and trees, which bend on the same rule-layer gust (weather.md#風向).
             float tear = math.saturate((wind - 0.5f) * 2f) * (0.35f + 0.65f * gust);

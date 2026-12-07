@@ -152,6 +152,14 @@ namespace Cosmimera.Player
         /// <remarks>Pre: none. Post: false before the first FixedUpdate. Side effects: none.</remarks>
         public bool IsGrounded => _state.Grounded;
 
+        /// <summary>True while gliding with wind carry or thermal updraft lift.</summary>
+        /// <remarks>Pre: none. Post: false when grounded, rolling, swimming, or flying. Side effects: none.</remarks>
+        public bool IsGliding => _state.Gliding;
+
+        /// <summary>Current visual bank roll angle (degrees, in [-28, 28]) while gliding.</summary>
+        /// <remarks>Pre: none. Post: 0 when not gliding. Side effects: none.</remarks>
+        public float GlideBankAngleDeg { get; private set; }
+
         /// <summary>Current velocity in world space (m/s).</summary>
         /// <remarks>Pre: none. Post: finite. Side effects: none.</remarks>
         public Vector3 Velocity => _state.Velocity;
@@ -190,6 +198,10 @@ namespace Cosmimera.Player
         private bool _wasUnderCeiling;
         private float3 _lastUnboundedDir;
         private bool _hasUnboundedDir;
+        private bool _glideRequested;
+        private float3 _windVelocity;
+        private float _updraftLiftSpeed;
+        private GroundContact _lastGround;
 
         /// <summary>True while the character is crouched on the ground.</summary>
         /// <remarks>Pre: none. Post: false when airborne/waterborne or standing up for an action. Side effects: none.</remarks>
@@ -233,6 +245,80 @@ namespace Cosmimera.Player
             _verticalInput = math.clamp(vertical, -1f, 1f);
         }
 
+        /// <summary>Sets local world-space wind velocity and thermal updraft climb speed for wind-riding gliding.</summary>
+        /// <remarks>
+        /// Pre: windVelocity finite; updraftLiftSpeed finite and in [0, 30].
+        /// Post: subsequent motor steps apply wind carry and updraft lift while gliding.
+        /// Side effects: stores airflow fields.
+        /// </remarks>
+        public void SetAirflow(Vector3 windVelocity, float updraftLiftSpeed)
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(
+                math.all(math.isfinite((float3)windVelocity)) &&
+                math.isfinite(updraftLiftSpeed) && updraftLiftSpeed >= 0f && updraftLiftSpeed <= 30f,
+                "windVelocity finite; updraftLiftSpeed in [0, 30]");
+            _windVelocity = windVelocity;
+            _updraftLiftSpeed = updraftLiftSpeed;
+        }
+
+        /// <summary>Toggles gliding when airborne with sufficient ground clearance (or inside an updraft).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: returns updated IsGliding intent; false when grounded, aerial-override active, waterborne, or rolling.
+        /// Side effects: mutates glide request state.
+        /// </remarks>
+        public bool TryToggleGlide()
+        {
+            if (_glideRequested || _state.Gliding)
+            {
+                _glideRequested = false;
+                _state.Gliding = false;
+                return false;
+            }
+
+            if (!CanGlideNow())
+            {
+                return false;
+            }
+
+            _glideRequested = true;
+            _state.Gliding = true;
+            return true;
+        }
+
+        /// <summary>Explicitly sets gliding state when allowed, or cancels gliding when false.</summary>
+        /// <remarks>Pre: none. Post: glide intent updated. Side effects: mutates glide request state.</remarks>
+        public void SetGliding(bool gliding)
+        {
+            if (!gliding)
+            {
+                _glideRequested = false;
+                _state.Gliding = false;
+                return;
+            }
+
+            if (CanGlideNow())
+            {
+                _glideRequested = true;
+                _state.Gliding = true;
+            }
+        }
+
+        private bool CanGlideNow()
+        {
+            if (!_configured || _state.Grounded || _traversal.AerialActive || _inWaterTraversal || _roll.IsActive || _crouch.IsCrouching)
+            {
+                return false;
+            }
+
+            if (_updraftLiftSpeed > 0f)
+            {
+                return true;
+            }
+
+            return !_lastGround.Hit || _lastGround.Distance >= GlideSettings.MinGlideClearanceM;
+        }
+
         /// <summary>Teleports the character to <paramref name="worldPosition"/> at rest and resyncs motor orientation state.</summary>
         /// <remarks>
         /// Pre: <see cref="Configure"/> called; <paramref name="worldPosition"/> is finite and not at planet center.
@@ -254,6 +340,8 @@ namespace Cosmimera.Player
             transform.position = worldPosition;
             _state = SphericalMotor.Initial(up, facing);
             _roll = default;
+            _glideRequested = false;
+            GlideBankAngleDeg = 0f;
             _hasSafeSurfaceDir = false;
             _wasUnderCeiling = false;
             _hasUnboundedDir = false;
@@ -504,11 +592,14 @@ namespace Cosmimera.Player
             }
 
             GroundContact ground = ProbeGround(position, up);
+            _lastGround = ground;
 
             if (_traversal.AerialActive)
             {
                 _inWaterTraversal = false;
                 _roll = default;
+                _glideRequested = false;
+                GlideBankAngleDeg = 0f;
                 if (_crouch.IsCrouching) SetCrouching(false);
                 StepAerial(position, up, ground, ceiling, blockedInward);
                 return;
@@ -554,6 +645,8 @@ namespace Cosmimera.Player
                 }
 
                 _inWaterTraversal = true;
+                _glideRequested = false;
+                GlideBankAngleDeg = 0f;
                 if (_crouch.IsCrouching) SetCrouching(false);
                 ClampDeepWaterEntry(up);
                 return;
@@ -577,7 +670,36 @@ namespace Cosmimera.Player
             // Expiry is decided before the step, so a stale press can never reach the motor (sol P1-05 F1).
             _input.Jump = _jump.IsPending(Time.time);
             bool isRolling = _roll.Step(up, Time.fixedDeltaTime, out float3 rollVelocity);
-            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity);
+            if (_updraftLiftSpeed > 0f && !_state.Grounded && !isRolling && _verticalInput > 0.5f && !_traversal.AerialActive && !_inWaterTraversal)
+            {
+                _glideRequested = true;
+            }
+
+            var glideInput = new GlideInput
+            {
+                Gliding = _glideRequested && !isRolling,
+                WindVelocity = _windVelocity,
+                UpdraftLiftSpeed = _updraftLiftSpeed,
+            };
+            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity, glideInput);
+            if (_state.Grounded || isRolling)
+            {
+                _glideRequested = false;
+            }
+
+            if (_state.Gliding)
+            {
+                float3 desiredDir = TangentMoveDirection(up);
+                float signedTurn = math.lengthsq(desiredDir) > 1e-6f
+                    ? math.dot(math.cross(_state.Facing, desiredDir), up)
+                    : 0f;
+                float targetBank = math.clamp(signedTurn * 28f, -28f, 28f);
+                GlideBankAngleDeg = math.lerp(GlideBankAngleDeg, targetBank, math.saturate(Time.fixedDeltaTime * 8f));
+            }
+            else
+            {
+                GlideBankAngleDeg = math.lerp(GlideBankAngleDeg, 0f, math.saturate(Time.fixedDeltaTime * 10f));
+            }
             if (_state.JumpStarted)
             {
                 _jump.Consume();

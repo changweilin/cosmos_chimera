@@ -387,6 +387,61 @@ namespace Cosmimera.Combat
         Fainted = 2,
     }
 
+    /// <summary>
+    /// Pure weather-to-ailment buildup and duration modifiers. REQ: docs/design/status-ailments.md#4, docs/design/weather.md.
+    /// </summary>
+    /// <remarks>Pre: none. Post: pure deterministic permille scales (1000 = 1.0x). Side effects: none.</remarks>
+    public static class WeatherAilmentModifiers
+    {
+        /// <summary>Computes (buildupPermille, durationPermille) for <paramref name="ailment"/> under <paramref name="weather"/> and <paramref name="isNight"/>.</summary>
+        /// <remarks>Pre: ailment defined. Post: both values in [500, 2000]. Side effects: none.</remarks>
+        public static (int buildupPermille, int durationPermille) Resolve(Ailment ailment, in WeatherProfile weather, bool isNight = false)
+        {
+            Contract.Requires(ailment >= Ailment.Sunder && ailment <= Ailment.Eclipse, "undefined Ailment");
+            int buildup = 1000;
+            int duration = 1000;
+
+            WeatherKind baseKind = weather.Kind;
+            WeatherKind exotic = weather.Exotic;
+
+            if (ailment == Ailment.Soaked && (baseKind == WeatherKind.Rain || baseKind == WeatherKind.Thunderstorm))
+            {
+                buildup = 1250;
+            }
+            else if (ailment == Ailment.Burn)
+            {
+                if (baseKind == WeatherKind.Rain || baseKind == WeatherKind.Thunderstorm)
+                {
+                    duration = 750;
+                }
+                else if (baseKind == WeatherKind.Heatwave || baseKind == WeatherKind.VolcanicAsh || exotic == WeatherKind.VolcanicAsh)
+                {
+                    duration = 1250;
+                }
+            }
+            else if (ailment == Ailment.Frostbite)
+            {
+                if (baseKind == WeatherKind.Blizzard || baseKind == WeatherKind.DiamondDust || exotic == WeatherKind.DiamondDust)
+                {
+                    buildup = 1300;
+                }
+                else if (baseKind == WeatherKind.Heatwave || baseKind == WeatherKind.VolcanicAsh || exotic == WeatherKind.VolcanicAsh)
+                {
+                    buildup = 750;
+                }
+            }
+            else if (ailment == Ailment.Eclipse)
+            {
+                if (isNight || baseKind == WeatherKind.Fog || baseKind == WeatherKind.Miasma || exotic == WeatherKind.Miasma)
+                {
+                    duration = 1250;
+                }
+            }
+
+            return (buildup, duration);
+        }
+    }
+
     /// <summary>A cast frozen at the moment it went out: what every target resolves against.</summary>
     /// <remarks>
     /// The caster's modifiers are sampled once, after on_move_used fired (user decision 2026-11-07: the triggering
@@ -401,10 +456,12 @@ namespace Cosmimera.Combat
             int critDamagePercent = 100, int attack = 0, int attackerLevelPpm = LevelCurve.PpmOne,
             int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTrait weaponTrait = WeaponTrait.None,
             int ailmentBuildupPermille = 1000, int buffBonusPercent = 0,
-            bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false)
+            bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false,
+            int ailmentDurationPermille = 1000)
         {
             WeaponTrait = weaponTrait;
             AilmentBuildupOffsetPermille = ailmentBuildupPermille - 1000;
+            AilmentDurationOffsetPermille = ailmentDurationPermille - 1000;
             BuffBonusPercent = buffBonusPercent;
             Attack = attack;
             // Offset keeps default(CastContext) at the neutral 1.0 scale.
@@ -489,10 +546,15 @@ namespace Cosmimera.Combat
 
         // Offset keeps default(CastContext) at the neutral 1000 (x1) buildup.
         private int AilmentBuildupOffsetPermille { get; }
+        private int AilmentDurationOffsetPermille { get; }
 
-        /// <summary>Scale on the ailment buildup this cast applies, permille (blowgun, Q-A42).</summary>
-        /// <remarks>Pre: none. Post: >= 1000. Side effects: none.</remarks>
+        /// <summary>Scale on the ailment buildup this cast applies, permille (blowgun, Plus Move, weather).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 500. Side effects: none.</remarks>
         public int AilmentBuildupPermille => 1000 + AilmentBuildupOffsetPermille;
+
+        /// <summary>Scale on the ailment duration this cast applies, permille (weather/night).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 500. Side effects: none.</remarks>
+        public int AilmentDurationPermille => 1000 + AilmentDurationOffsetPermille;
 
         /// <summary>Extra magnitude of the timed effects this cast gives the caster or allies, percent (war banner, Q-A42).</summary>
         /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
@@ -612,7 +674,24 @@ namespace Cosmimera.Combat
             return new CastContext(Move, MasteryPercent, RangePercentSum, CooldownMs, CastAtMs,
                 PowerDeltaPercent, WeaponPowerPermille, AccuracyDelta, CritRatePermille, CritDamagePercent,
                 Attack, AttackerLevelPpm, DamageScalePermille, IsGuardAttack, WeaponTrait,
-                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, guaranteedCrit);
+                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, guaranteedCrit, AilmentDurationPermille);
+        }
+
+        internal CastContext WithAccuracyDeltaOffset(int delta)
+        {
+            if (delta == 0)
+            {
+                return this;
+            }
+
+            PlusMoveTuning plus = IsPlusMove
+                ? new PlusMoveTuning(PlusDamageBonusPercent, PlusWeaknessDamageBonusPercent, PlusBlockPierceMinPercent,
+                    PlusDurationBonusPercent, PlusHealBonusPercent, 0, PlusRangeBonusPercent)
+                : null;
+            return new CastContext(Move, MasteryPercent, RangePercentSum, CooldownMs, CastAtMs,
+                PowerDeltaPercent, WeaponPowerPermille, AccuracyDelta + delta, CritRatePermille, CritDamagePercent,
+                Attack, AttackerLevelPpm, DamageScalePermille, IsGuardAttack, WeaponTrait,
+                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, GuaranteedCrit, AilmentDurationPermille);
         }
     }
 
@@ -1104,7 +1183,8 @@ namespace Cosmimera.Combat
         internal CastResult BeginCast(int slot, in CastMove move, long nowMs, in WeatherProfile weather,
             MoveCooldowns cooldownsOverride, out CastContext context,
             int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTraitTuning weaponTraits = null,
-            bool deferCooldown = false, bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false)
+            bool deferCooldown = false, bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false,
+            bool isNight = false)
         {
             Contract.Requires(move.Id != null, "move must come from the CastMove constructor");
             Contract.Requires(cooldownsOverride != null, "cooldownsOverride must not be null");
@@ -1213,10 +1293,24 @@ namespace Cosmimera.Combat
                 ? 1000 + weaponTraits.AilmentBuildupBonusPercent * 10
                 : 1000;
             long rangePercentSum = _totals.RangePercent;
+            if (move.Element == Element.Light && (weather.Kind == WeatherKind.CrystalDust || weather.Exotic == WeatherKind.CrystalDust))
+            {
+                // REQ: weather.md#晶塵 — Light moves refract through suspended crystal dust (+15% range).
+                rangePercentSum += 15;
+            }
+
             if (resolvedPlus != null)
             {
                 buildupPermille += resolvedPlus.AilmentBuildupBonusPercent * 10;
                 rangePercentSum += resolvedPlus.RangeBonusPercent;
+            }
+
+            int ailmentDurationPermille = 1000;
+            if (move.HasEffect && move.Effect.Type == EffectType.ApplyAilment)
+            {
+                (int wBuildup, int wDur) = WeatherAilmentModifiers.Resolve(move.Effect.Ailment, weather, isNight);
+                buildupPermille = (int)(((long)buildupPermille * wBuildup + 500) / 1000);
+                ailmentDurationPermille = wDur;
             }
 
             context = new CastContext(move, mastery, rangePercentSum, cd, nowMs,
@@ -1226,7 +1320,7 @@ namespace Cosmimera.Combat
                 damageScalePermille, isGuardAttack, trait,
                 buildupPermille,
                 trait == WeaponTrait.BuffBoost ? weaponTraits.BuffBonusPercent : 0,
-                isPlusMove, resolvedPlus, guaranteedCrit);
+                isPlusMove, resolvedPlus, guaranteedCrit, ailmentDurationPermille);
 
             if (move.SelfEffects != null && move.SelfEffects.Count > 0)
             {
@@ -1628,7 +1722,7 @@ namespace Cosmimera.Combat
                 int ailmentResistDelta = (int)ClampLong(_totals.AilmentResistDelta(ailment), -100, 100);
                 ailmentResult = Ailments.ApplyBuildup(
                     ailment, move.Effect.Buildup, elemResist, ailmentResistDelta,
-                    blockPermille > 0, false, cast.AilmentBuildupPermille, 1000,
+                    blockPermille > 0, false, cast.AilmentBuildupPermille, cast.AilmentDurationPermille,
                     cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
                 applied = ailmentResult.Triggered;
             }

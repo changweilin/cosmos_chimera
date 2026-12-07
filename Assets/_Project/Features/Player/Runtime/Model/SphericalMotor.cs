@@ -170,6 +170,33 @@ namespace Cosmimera.Player
         /// which also fires when walking off a ledge and misses a jump on the landing step (sol P1-05 F1).</summary>
         /// <remarks>Pre: none. Post: see the declaring type's Pre/Post (validated where it is consumed). Side effects: none.</remarks>
         public bool JumpStarted;
+        /// <summary>True while gliding with wind carry / updraft lift.</summary>
+        /// <remarks>Pre: none. Post: false while Grounded. Side effects: none.</remarks>
+        public bool Gliding;
+    }
+
+    /// <summary>Gliding and wind-riding constants for <see cref="SphericalMotor"/>.</summary>
+    /// <remarks>Pre: none. Post: constant values. Side effects: none.</remarks>
+    internal static class GlideSettings
+    {
+        public const float GlideSinkSpeed = 1.8f;
+        public const float GlideAirSpeed = 7.5f;
+        public const float GlideAcceleration = 12f;
+        public const float GlideTurnRateDegrees = 240f;
+        public const float GlideGravityScale = 0.28f;
+        public const float WindCarryFactor = 0.65f;
+        public const float MinGlideClearanceM = 0.6f;
+        public const float MaxUpdraftClimbSpeed = 7.2f;
+        public const float UpdraftAcceleration = 18f;
+    }
+
+    /// <summary>Per-step gliding and wind input passed to <see cref="SphericalMotor"/>.</summary>
+    /// <remarks>Pre: WindVelocity finite; UpdraftLiftSpeed &gt;= 0 and finite. Post: plain data. Side effects: none.</remarks>
+    internal struct GlideInput
+    {
+        public bool Gliding;
+        public float3 WindVelocity;
+        public float UpdraftLiftSpeed;
     }
 
     /// <summary>Pure character kinematics on a sphere: walk, sprint, jump, slope limit and heading transport.</summary>
@@ -250,7 +277,18 @@ namespace Cosmimera.Player
         /// Side effects: none (pure).
         /// </remarks>
         public static MotorState Step(in MotorSettings settings, in MotorState prev, in MotorInput input,
-            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity)
+            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity) =>
+            Step(settings, prev, input, ground, up, dt, isRolling, rollVelocity, default);
+
+        /// <summary>Advances <paramref name="prev"/> by <paramref name="dt"/> seconds at <paramref name="up"/>, supporting dodge roll and wind-riding gliding.</summary>
+        /// <remarks>
+        /// Pre: same as the 8-argument <see cref="Step"/>; glide.WindVelocity finite; glide.UpdraftLiftSpeed finite and &gt;= 0.
+        /// Post: MotorState invariant holds; when gliding airborne (not rolling/grounded), gravity softens, horizontal velocity
+        ///       steers toward wishDir * GlideAirSpeed + tangentWind * WindCarryFactor, and updrafts smoothly lift vUp.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static MotorState Step(in MotorSettings settings, in MotorState prev, in MotorInput input,
+            in GroundContact ground, float3 up, float dt, bool isRolling, float3 rollVelocity, in GlideInput glide)
         {
             Contract.Requires(settings.IsValid, "invalid MotorSettings");
             Contract.Requires(dt > 0f && dt <= 0.1f, "dt must be in (0, 0.1]");
@@ -280,6 +318,9 @@ namespace Cosmimera.Player
             Contract.Requires(!isRolling || (math.all(math.isfinite(rollVelocity)) &&
                 math.lengthsq(rollVelocity) <= MaxStateSpeed * MaxStateSpeed),
                 "rollVelocity must be finite and within MaxStateSpeed");
+            Contract.Requires(math.all(math.isfinite(glide.WindVelocity)) &&
+                math.isfinite(glide.UpdraftLiftSpeed) && glide.UpdraftLiftSpeed >= 0f,
+                "glide airflow inputs must be finite and UpdraftLiftSpeed >= 0");
 
             up = math.normalize(up);
 
@@ -313,11 +354,26 @@ namespace Cosmimera.Player
             bool slopeOk = ground.Hit && math.dot(ground.Normal, up) >= math.cos(math.radians(settings.MaxSlopeDegrees));
             // Still rising means a jump is in progress, even if the probe still sees ground.
             bool grounded = slopeOk && ground.Distance <= settings.SnapDistance && vUp <= 0.5f;
+            bool gliding = glide.Gliding && !grounded && !isRolling;
 
-            float accel = grounded ? settings.GroundAcceleration : settings.AirAcceleration;
+            float accel = grounded ? settings.GroundAcceleration
+                : gliding ? GlideSettings.GlideAcceleration
+                : settings.AirAcceleration;
             if (isRolling)
             {
                 vTan = rollVelocity - up * math.dot(rollVelocity, up);
+            }
+            else if (gliding)
+            {
+                float3 tangentWind = glide.WindVelocity - up * math.dot(glide.WindVelocity, up);
+                float3 glideWish = wishDir * GlideSettings.GlideAirSpeed + tangentWind * GlideSettings.WindCarryFactor;
+                float safeCap = MaxStateSpeed * (1f - 1e-6f);
+                if (math.lengthsq(glideWish) > safeCap * safeCap)
+                {
+                    glideWish = math.normalize(glideWish) * safeCap;
+                }
+
+                vTan = MoveTowards(vTan, glideWish, accel * dt);
             }
             else
             {
@@ -352,6 +408,7 @@ namespace Cosmimera.Player
             if (!isRolling && grounded && input.Jump)
             {
                 jumpStarted = true;
+                gliding = false;
                 if (math.lengthsq(wishDir) > 1e-6f)
                 {
                     // Directional jump: launch horizontally along the input direction immediately, even from rest.
@@ -364,6 +421,7 @@ namespace Cosmimera.Player
             }
             else if (grounded)
             {
+                gliding = false;
                 // Follow the ground plane at the same speed so slopes neither slow the body nor launch it.
                 // An absolute 1e-12 cutoff on the projection skipped the speed restore for micro speeds and for legal
                 // near-vertical slopes, whose projection is only cos(slope)·|vTan| long (sol P1 r14 N28). Scaling by the
@@ -388,6 +446,22 @@ namespace Cosmimera.Player
                 velocity = along - ground.Normal * settings.StickSpeed;
                 vUp = 0f;
             }
+            else if (gliding)
+            {
+                if (glide.UpdraftLiftSpeed > 0f)
+                {
+                    float targetClimb = math.min(glide.UpdraftLiftSpeed, GlideSettings.MaxUpdraftClimbSpeed);
+                    float diff = targetClimb - vUp;
+                    float maxStep = GlideSettings.UpdraftAcceleration * dt;
+                    vUp = math.abs(diff) <= maxStep ? targetClimb : vUp + math.sign(diff) * maxStep;
+                }
+                else
+                {
+                    vUp = math.max(vUp - settings.Gravity * GlideSettings.GlideGravityScale * dt, -GlideSettings.GlideSinkSpeed);
+                }
+
+                velocity = vTan + up * vUp;
+            }
             else
             {
                 vUp = math.max(vUp - settings.Gravity * dt, -MaxStateSpeed);
@@ -396,13 +470,14 @@ namespace Cosmimera.Player
 
             if (!isRolling && math.lengthsq(wishDir) > 1e-6f)
             {
-                facing = RotateTowards(facing, math.normalize(wishDir), up, math.radians(settings.TurnRateDegrees) * dt);
+                float turnRate = gliding ? GlideSettings.GlideTurnRateDegrees : settings.TurnRateDegrees;
+                facing = RotateTowards(facing, math.normalize(wishDir), up, math.radians(turnRate) * dt);
             }
 
             return new MotorState
             {
                 Velocity = velocity, PlanarVelocity = vTan, VerticalSpeed = vUp, Facing = facing, Up = up, Grounded = grounded,
-                JumpStarted = jumpStarted,
+                JumpStarted = jumpStarted, Gliding = gliding,
             };
         }
 

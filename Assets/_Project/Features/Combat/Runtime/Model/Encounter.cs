@@ -208,6 +208,18 @@ namespace Cosmimera.Combat
         /// BotW thunder conduction propagated to TargetId (SourceId = caster or NoSource, Slot = hop count, Amount = damage).
         /// </summary>
         ElementConducted = 21,
+        /// <summary>
+        /// An elemental status ailment triggered on TargetId (Slot = (int)Ailment, Amount = 1 if full Freeze else 0).
+        /// </summary>
+        AilmentTriggered = 22,
+        /// <summary>
+        /// A cross-element ailment reaction fired on TargetId (Slot = (int)AilmentReactionKind, Amount = bonus damage).
+        /// </summary>
+        AilmentReaction = 23,
+        /// <summary>
+        /// A weather or exotic anomaly hazard affected TargetId (Slot = (int)WeatherKind, Amount = damage or 0).
+        /// </summary>
+        WeatherHazard = 24,
     }
 
     /// <summary>How the player's support creature fights (combat.md#支援模式, Q-C60).</summary>
@@ -1428,11 +1440,18 @@ namespace Cosmimera.Combat
                     CancelPlayerWindup(nowMs);
                 }
 
-                // Chain lightning to nearby same-side units that are Soaked or Shocked.
-                float chainRadius = step.ShockChainExpanded
+                // Chain lightning to nearby same-side units that are Soaked or Shocked (expanded to 7 m in storms).
+                float3 uDir = Up(u.Position);
+                bool stormExpanded = step.ShockChainExpanded || IsStormWeatherAt(uDir, nowMs);
+                float chainRadius = stormExpanded
                     ? AilmentTuning.ExpandedShockChainRadiusM
                     : AilmentTuning.DefaultAilmentRadiusM;
-                float3 uDir = Up(u.Position);
+                if (step.ShockChainExpanded)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.AilmentReaction, u.Id, u.Id,
+                        (int)AilmentReactionKind.HighVoltageConduction, 0));
+                }
+
                 for (int i = 0; i < _units.Count; i++)
                 {
                     EncounterUnit other = _units[i];
@@ -1442,13 +1461,15 @@ namespace Cosmimera.Combat
                     }
 
                     if (!other.Combatant.Ailments.IsActive(Ailment.Soaked, nowMs)
-                        && !other.Combatant.Ailments.IsActive(Ailment.Shock, nowMs))
+                        && !other.Combatant.Ailments.IsActive(Ailment.Shock, nowMs)
+                        && !stormExpanded)
                     {
                         continue;
                     }
 
                     if (ArcM(uDir, Up(other.Position), _planet.Radius) <= chainRadius)
                     {
+                        _chemistry.RecordConductionArc(u.Position, other.Position, 1, nowMs);
                         int chainDmg = other.Combatant.ApplyDirectDamage(Math.Max(1, step.ShockDamage), nowMs);
                         UpdateBossStage(other);
                         _events.Add(new EncounterEvent(EncounterEventKind.Hit, u.Id, other.Id, 0, chainDmg));
@@ -1461,6 +1482,50 @@ namespace Cosmimera.Combat
                             }
                         }
                     }
+                }
+            }
+        }
+
+        private void EmitAilmentEvents(int sourceId, EncounterUnit target, in AilmentActionResult ar, long nowMs)
+        {
+            if (ar.Triggered)
+            {
+                int freezeFlag = ar.TriggeredAilment == Ailment.Frostbite && target.Combatant.Ailments.IsFrozen(nowMs) ? 1 : 0;
+                _events.Add(new EncounterEvent(EncounterEventKind.AilmentTriggered, sourceId, target.Id,
+                    (int)ar.TriggeredAilment, freezeFlag));
+            }
+
+            if (ar.Reaction != AilmentReactionKind.None)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.AilmentReaction, sourceId, target.Id,
+                    (int)ar.Reaction, ar.BonusDamage));
+                if (ar.Reaction == AilmentReactionKind.Shatter || ar.Reaction == AilmentReactionKind.MeltBurst ||
+                    ar.Reaction == AilmentReactionKind.ToxicIgnition || ar.Reaction == AilmentReactionKind.LightShadowClash ||
+                    ar.Reaction == AilmentReactionKind.HeavySlam)
+                {
+                    _chemistry.RecordBurst(target.Position, ar.BonusElement, ar.Reaction, 2.5f, nowMs);
+                }
+            }
+        }
+
+        private void EmitPlayerAilmentEvents(int sourceId, in AilmentActionResult ar, long nowMs)
+        {
+            if (ar.Triggered)
+            {
+                int freezeFlag = ar.TriggeredAilment == Ailment.Frostbite && _playerCombatant.Ailments.IsFrozen(nowMs) ? 1 : 0;
+                _events.Add(new EncounterEvent(EncounterEventKind.AilmentTriggered, sourceId, PlayerCharacterId,
+                    (int)ar.TriggeredAilment, freezeFlag));
+            }
+
+            if (ar.Reaction != AilmentReactionKind.None)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.AilmentReaction, sourceId, PlayerCharacterId,
+                    (int)ar.Reaction, ar.BonusDamage));
+                if (ar.Reaction == AilmentReactionKind.Shatter || ar.Reaction == AilmentReactionKind.MeltBurst ||
+                    ar.Reaction == AilmentReactionKind.ToxicIgnition || ar.Reaction == AilmentReactionKind.LightShadowClash ||
+                    ar.Reaction == AilmentReactionKind.HeavySlam)
+                {
+                    _chemistry.RecordBurst(_playerCenter, ar.BonusElement, ar.Reaction, 2.5f, nowMs);
                 }
             }
         }
@@ -3533,6 +3598,7 @@ namespace Cosmimera.Combat
             StepLightning(previousMs, nowMs, playerPosition);
             StepQuakes(previousMs, nowMs, playerPosition);
             StepFire(previousMs, nowMs);
+            StepWeatherInteractions(previousMs, nowMs, playerPosition);
             BurnObjects(nowMs);
             AdvanceConfrontations();
             AdvanceTrainerBattle(nowMs);
@@ -3568,8 +3634,8 @@ namespace Cosmimera.Combat
 
         // REQ: destructibles.md#誰能打 — every damaging volume resolves against every object it touches; objects never roll
         // and never draw from the combat stream (destructibles.md#傷害), so attaching them leaves combat replays unchanged.
-        private void ResolveObjects(int casterId, in CastContext ctx, in HitVolume volume, float3 anchor, float3 forward,
-            long nowMs)
+        private void ResolveObjects(int casterId, EncounterSide casterSide, in CastContext ctx, in HitVolume volume,
+            float3 anchor, float3 forward, long nowMs)
         {
             if (_objects == null || !ctx.Move.DealsDamage)
             {
@@ -3608,6 +3674,7 @@ namespace Cosmimera.Combat
                     ctx.EffectivePower, ctx.MasteryPercent, nowMs, scalePermille);
                 _objectEvents.Add(new ObjectEvent(ObjectEventKind.Hit, c.Id, casterId, r.Damage, r.Reactions, r.Cause,
                     default, ctx.Move.Power));
+                OnObjectHitChemistry(casterId, casterSide, c, r, ctx, nowMs);
                 if (r.Destroyed)
                 {
                     MiningHit mining = !c.Mineral ? MiningHit.None : mined ? MiningHit.EarthMetalMove : MiningHit.OtherMove;
@@ -3854,7 +3921,8 @@ namespace Cosmimera.Combat
             bool isPlusMove = freePlus || (requestPlusMove && gauge.AvailableSegments > 0);
             if (u.Combatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
                     damageScalePermille, guardAttack, _balance.WeaponTraits,
-                    deferCooldown: windupMs > 0, isPlusMove: isPlusMove, plusTuning: _balance.PlusMove) != CastResult.Accepted)
+                    deferCooldown: windupMs > 0, isPlusMove: isPlusMove, plusTuning: _balance.PlusMove,
+                    isNight: IsNightAtDirection(Up(u.Position), nowMs)) != CastResult.Accepted)
             {
                 return;
             }
@@ -4051,6 +4119,7 @@ namespace Cosmimera.Combat
             ClearChemistryDirectHits();
             float3 casterPos = casterId == PlayerCharacterId ? _playerCenter
                 : (casterId >= 0 && casterId < _units.Count ? _units[casterId].Position : anchor);
+            bool casterInSteam = IsPositionInSteam(casterPos, nowMs);
 
             for (int i = 0; i < _units.Count; i++)
             {
@@ -4083,8 +4152,17 @@ namespace Cosmimera.Combat
                     AlertRules.IsBackstrikeAngle(_planet, t.Position, t.Forward, casterPos,
                         _balance.StealthEncounter.BackstrikeHalfAngleDeg);
                 CastContext effectiveCtx = isBackstrike ? ctx.WithGuaranteedCrit(true) : ctx;
+                if (casterInSteam || IsPositionInSteam(t.Position, nowMs))
+                {
+                    effectiveCtx = effectiveCtx.WithAccuracyDeltaOffset(-15);
+                }
 
                 int bonus = t.IsStaggered(nowMs) ? _balance.Stagger.DamageTakenBonusPercent : 0;
+                if (IsUnitElement(t, Element.Metal) && IsSaltSprayAt(Up(t.Position), nowMs))
+                {
+                    // REQ: docs/design/weather.md#屬性 鹽霧 — Metal-element creatures suffer -10% effective defense (corrosion).
+                    bonus += 10;
+                }
                 if (t.Combatant.Ailments.IsActive(Ailment.Eclipse, nowMs))
                 {
                     // Flank / back hit (+15% damage) when the attack arrives from beside or behind the target's facing.
@@ -4116,6 +4194,19 @@ namespace Cosmimera.Combat
                     if (r.AilmentResult.Reaction == AilmentReactionKind.SteamExtinguish)
                     {
                         RegisterSteamCloud(t.Position, nowMs);
+                    }
+
+                    EmitAilmentEvents(casterId, t, r.AilmentResult, nowMs);
+
+                    if (!r.Fainted && effectiveCtx.Move.Element == Element.Wood &&
+                        (IsUnitWetOrInWater(t, nowMs) || IsRainAt(Up(t.Position), nowMs)))
+                    {
+                        int woodResist = t.Combatant.EffectiveResistPercent(Element.Wood, nowMs);
+                        AilmentActionResult woodAr = t.Combatant.Ailments.ApplyBuildup(Ailment.Toxin, 35, woodResist, 0,
+                            false, false, 1000, 1000, effectiveCtx.MasteryPercent, effectiveCtx.Attack,
+                            effectiveCtx.AttackerLevelPpm, t.Combatant.MaxHp, nowMs);
+                        _chemistry.RecordBurst(t.Position, Element.Wood, AilmentReactionKind.None, 2.0f, nowMs);
+                        EmitAilmentEvents(casterId, t, woodAr, nowMs);
                     }
 
                     if (casterIsAlly)
@@ -4259,8 +4350,8 @@ namespace Cosmimera.Combat
                 HitPlayer(casterId, slot, ctx, volume, anchor, nowMs);
             }
 
-            ResolveObjects(casterId, ctx, volume, anchor, forward, nowMs);
-            ResolveVolumeChemistry(casterId, slot, ctx, volume, anchor, forward, nowMs);
+            ResolveObjects(casterId, side, ctx, volume, anchor, forward, nowMs);
+            ResolveVolumeChemistry(casterId, side, slot, ctx, volume, anchor, forward, nowMs);
         }
 
         private void ApplyBackstrikeStagger(EncounterUnit t, int casterId, long nowMs)
@@ -4515,7 +4606,9 @@ namespace Cosmimera.Combat
                     * weather.TerritoryRadiusPermille / 1000L
                     * _partyDetectionPermille / 1000L);
                 bool intruderInRange = false;
-                bool playerSlowStealth = (weather.StealthEnabled || playerInGrass) && playerSlowGlobal;
+                bool miasmaWeather = IsMiasmaWeather(weather);
+                bool playerSlowStealth = (weather.StealthEnabled || playerInGrass ||
+                    (miasmaWeather && IsSelectedPlayerElement(Element.Shadow))) && playerSlowGlobal;
                 if (territoryMm > 0 && !playerSafe)
                 {
                     int playerThresholdMm = (_playerCrouching || playerSlowStealth) ? territoryMm / 2 : territoryMm;
@@ -4545,7 +4638,8 @@ namespace Cosmimera.Combat
                     EncounterUnit p = _engParty[j];
                     float d = math.distance(w.Position, p.Position);
                     bool petSlow = p.LastMoveSpeedMs <= SlowStealthSpeedThresholdMs;
-                    bool petSlowStealth = (weather.StealthEnabled || p.HasGrassCover) && petSlow;
+                    bool petSlowStealth = (weather.StealthEnabled || p.HasGrassCover ||
+                        (miasmaWeather && IsUnitElement(p, Element.Shadow))) && petSlow;
                     int petThresholdMm = (_playerCrouching || petSlowStealth) ? territoryMm / 2 : territoryMm;
                     if (petThresholdMm == territoryMm && petSlow && _treeCoverBetween != null &&
                         d <= territoryMm * 0.001f && d > territoryMm / 2 * 0.001f &&

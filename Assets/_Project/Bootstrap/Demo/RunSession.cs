@@ -725,7 +725,14 @@ namespace Cosmimera.Bootstrap.Demo
         private InputAction _plusMoveAction;
         private InputAction _combatCaptureAction;
         private ChemistryView _chemistryView;
+        private AilmentVfxView _ailmentVfxView;
+        private ObjectReactionView _objectReactionView;
+        private GliderView _gliderView;
         private long _lastUpdraftLaunchMs = -1_000_000;
+        private Vector3 _playerWindWorld;
+        private float3 _playerDownwind;
+        private float _playerWindSpeed01;
+        private bool _playerInUpdraft;
         private bool _returnedToPlayer;
         private bool _quickWheelOpen;
         private int _quickWheelIndex;
@@ -1193,7 +1200,16 @@ namespace Cosmimera.Bootstrap.Demo
             if (scenery != null) _lightning = new LightningView(transform, (int)(setup.Seed ^ (setup.Seed >> 32)));
             if (scenery != null) _fireView = new FireView(transform);
             if (scenery != null) _quakeView = new QuakeView(transform);
-            if (scenery != null) _chemistryView = new ChemistryView(transform);
+            if (scenery != null)
+            {
+                _chemistryView = new ChemistryView(transform);
+                _ailmentVfxView = new AilmentVfxView(transform);
+                _objectReactionView = new ObjectReactionView(transform);
+                if (_rig != null && _rig.Character != null)
+                {
+                    _gliderView = new GliderView(_rig.Character.transform);
+                }
+            }
             atmosphere.SetWeather(cloudCover, wind);
             if (scenery != null)
             {
@@ -1336,6 +1352,8 @@ namespace Cosmimera.Bootstrap.Demo
                 2f * config.Radius / math.sqrt(math.max(1, weatherPlan.Regions.Count)), StormAt);
             // REQ: destructibles.md#延燒 — spreading fire follows the rule-layer wind and is held back by rain and snow.
             _encounter.SetFireEnvironment(setup.Seed, FireWindAt, FireWetAt);
+            // REQ: elemental-interactions.md#2 — rich weather-state, solar flare glare, vortex suction, and night stealth context.
+            _encounter.SetWeatherInteractionContext(WeatherStateAt, SunDirectionAt, VorticesAt, IsNightAt);
             // REQ: planet-world.md#地震噴發 — same regions as the weather; cracks only open on volcanic ground.
             _encounter.AttachQuakes(setup.Seed, _weather.RegionAt, r => weatherPlan.Regions[r].Center,
                 2f * config.Radius / math.sqrt(math.max(1, weatherPlan.Regions.Count)), setup.PlanetType.Id == "lava_planet", VolcanicAt);
@@ -1612,8 +1630,28 @@ namespace Cosmimera.Bootstrap.Demo
             if (_chemistryView != null && _encounter != null)
             {
                 _groundAltitudeAt ??= BoltGround;
-                _chemistryView.Sync(_encounter.ActiveIceBridges, _encounter.ActiveUpdrafts, _encounter.ActiveBattleRing,
-                    _rig.Config, _groundAltitudeAt, _nowMs, Time.deltaTime);
+                _chemistryView.Sync(_encounter.ActiveIceBridges, _encounter.ActiveUpdrafts,
+                    _encounter.ActiveWaterPuddles, _encounter.ActiveSteamClouds,
+                    _encounter.ActiveConductionArcs, _encounter.ActiveRefractionBeams,
+                    _encounter.ActiveReactionBursts, _encounter.ActiveBattleRing,
+                    _rig.Config, _groundAltitudeAt, _playerDownwind, _encounter.IsSolarFlareFlashing,
+                    _nowMs, Time.deltaTime);
+            }
+
+            if (_ailmentVfxView != null && _encounter != null)
+            {
+                _ailmentVfxView.Sync(_encounter.Units, _rig.Config, _nowMs, Time.deltaTime);
+            }
+
+            if (_objectReactionView != null)
+            {
+                _objectReactionView.Update(_rig.Config, _nowMs, Time.deltaTime);
+            }
+
+            if (_gliderView != null && _rig != null && _rig.Character != null)
+            {
+                _gliderView.Sync(_rig.Character.IsGliding, _rig.Character.GlideBankAngleDeg,
+                    _playerInUpdraft, _playerWindSpeed01, Time.deltaTime);
             }
 
             SyncViews();
@@ -1780,13 +1818,30 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             int updraft = _encounter.SampleUpdraftPermille(player, _nowMs);
-            if (updraft > 0 && _rig != null && _rig.Character != null && _nowMs - _lastUpdraftLaunchMs >= 200L)
+            _playerInUpdraft = updraft > 0;
+            if (_rig != null && _rig.Character != null)
             {
-                float groundAlt = _surface != null ? _surface.GroundAltitude(playerUp) : 0f;
-                if (_playerAltitudeM - groundAlt < 12f)
+                float liftSpeed = 0f;
+                if (updraft > 0)
                 {
-                    _rig.Character.Launch(Vector3.zero, 7.5f);
-                    _lastUpdraftLaunchMs = _nowMs;
+                    float groundAlt = _surface != null ? _surface.GroundAltitude(playerUp) : 0f;
+                    if (_playerAltitudeM - groundAlt < 14f)
+                    {
+                        liftSpeed = 4.5f + 4.0f * (updraft / 1000f);
+                    }
+
+                    // Keep initial launch boost for ground-level entry into strong fire/tornado updrafts.
+                    if (_rig.Character.IsGrounded && _nowMs - _lastUpdraftLaunchMs >= 350L)
+                    {
+                        _rig.Character.Launch(Vector3.zero, 6.2f);
+                        _lastUpdraftLaunchMs = _nowMs;
+                    }
+                }
+
+                _rig.Character.SetAirflow(_playerWindWorld, liftSpeed);
+                if (_encounter.ConsumePlayerTornadoLaunch(out float3 tornadoVel, out float tornadoUp))
+                {
+                    _rig.Character.Launch((Vector3)tornadoVel, tornadoUp);
                 }
             }
 
@@ -3525,6 +3580,9 @@ namespace Cosmimera.Bootstrap.Demo
             _fireView?.Dispose();
             _quakeView?.Dispose();
             _chemistryView?.Dispose();
+            _ailmentVfxView?.Dispose();
+            _objectReactionView?.Dispose();
+            _gliderView?.Dispose();
             _spray?.Dispose();
             _underwater?.Dispose();
             if (_sea != null) SeaWaves.Clear();

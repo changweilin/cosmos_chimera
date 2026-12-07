@@ -419,7 +419,8 @@ namespace Cosmimera.Combat
             int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
             if (_playerCombatant.BeginCast(slot, move, nowMs, weather, cds, out CastContext ctx,
                     damageScalePermille, guardAttack, _balance.WeaponTraits,
-                    deferCooldown: windupMs > 0, isPlusMove: isPlusMove, plusTuning: _balance.PlusMove) != CastResult.Accepted)
+                    deferCooldown: windupMs > 0, isPlusMove: isPlusMove, plusTuning: _balance.PlusMove,
+                    isNight: IsNightAtDirection(up, nowMs)) != CastResult.Accepted)
             {
                 return false;
             }
@@ -1066,6 +1067,11 @@ namespace Cosmimera.Combat
             }
 
             int bonus = 0;
+            if (IsSelectedPlayerElement(Element.Metal) && IsSaltSprayAt(Up(_playerCenter), nowMs))
+            {
+                bonus += 10;
+            }
+
             if (_playerCombatant.Ailments.IsActive(Ailment.Eclipse, nowMs))
             {
                 float3 toAttacker = anchor - _playerCenter;
@@ -1076,11 +1082,27 @@ namespace Cosmimera.Combat
                 }
             }
 
-            HitReport r = _playerCombatant.ReceiveHostile(ctx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal), invulnerable);
+            CastContext effectiveCtx = ctx;
+            if (IsPositionInSteam(_playerCenter, nowMs) ||
+                (casterId >= 0 && casterId < _units.Count && IsPositionInSteam(_units[casterId].Position, nowMs)))
+            {
+                effectiveCtx = effectiveCtx.WithAccuracyDeltaOffset(-15);
+            }
+
+            HitReport r = _playerCombatant.ReceiveHostile(effectiveCtx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal), invulnerable);
             CommitPlayerHp(hpUnit, nowMs);
             bool hit = r.Outcome == HitOutcome.Hit;
             _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
                 casterId, PlayerCharacterId, slot, r.Damage));
+            if (hit)
+            {
+                if (r.AilmentResult.Reaction == AilmentReactionKind.SteamExtinguish)
+                {
+                    RegisterSteamCloud(_playerCenter, nowMs);
+                }
+
+                EmitPlayerAilmentEvents(casterId, r.AilmentResult, nowMs);
+            }
             if (perfectDodge)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.PerfectDodge, casterId, PlayerCharacterId, slot, 0));

@@ -12,15 +12,6 @@ namespace Cosmimera.Combat
     {
         private readonly ChemistryEngine _chemistry = new ChemistryEngine();
 
-        private struct SteamCloud
-        {
-            public float3 CenterDirection;
-            public float RadiusM;
-            public long ExpiresAtMs;
-        }
-
-        private readonly List<SteamCloud> _steamClouds = new List<SteamCloud>(8);
-
         private struct ConductNode
         {
             public float3 Position;
@@ -34,25 +25,45 @@ namespace Cosmimera.Combat
         private readonly List<DestructibleCandidate> _conductObjectScratch = new List<DestructibleCandidate>(32);
         private readonly List<int> _conductUnitScratch = new List<int>(16);
 
-        /// <summary>Currently active temporary ice bridges formed on sea water (BotW chemistry).</summary>
+        /// <summary>Currently active temporary ice bridges formed on sea water or puddles (BotW chemistry).</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<IceBridge> ActiveIceBridges => _chemistry.ActiveIceBridges;
 
-        /// <summary>Currently active grass-fire thermal updraft zones (BotW chemistry).</summary>
+        /// <summary>Currently active thermal/wind updraft zones (BotW chemistry).</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<UpdraftZone> ActiveUpdrafts => _chemistry.ActiveUpdrafts;
 
+        /// <summary>Currently active conductive water puddles on land.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<WaterPuddle> ActiveWaterPuddles => _chemistry.ActiveWaterPuddles;
+
+        /// <summary>Currently active steam clouds from Fire+Water reactions.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<SteamCloud> ActiveSteamClouds => _chemistry.ActiveSteamClouds;
+
+        /// <summary>Transient thunder conduction arcs emitted during the current simulation timestamp.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<ConductionArc> ActiveConductionArcs => _chemistry.ActiveConductionArcs;
+
+        /// <summary>Transient light refraction beams emitted during the current simulation timestamp.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<RefractionBeam> ActiveRefractionBeams => _chemistry.ActiveRefractionBeams;
+
+        /// <summary>Transient elemental reaction bursts emitted during the current simulation timestamp.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public IReadOnlyList<ReactionBurstPoint> ActiveReactionBursts => _chemistry.ActiveReactionBursts;
+
         /// <summary>Number of active steam clouds currently lingering from Fire+Water reactions.</summary>
-        /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
-        public int ActiveSteamCloudCount => _steamClouds.Count;
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int ActiveSteamCloudCount => _chemistry.ActiveSteamClouds.Count;
 
         /// <summary>
         /// Samples thermal updraft lift strength (0..1000) at <paramref name="position"/> and <paramref name="nowMs"/>.
         /// REQ: docs/design/destructibles.md#進階元素環境互動.
         /// </summary>
         /// <remarks>
-        /// Pre: position finite; nowMs >= 0.
-        /// Post: 1000 inside any active grass-fire updraft (including linger), else 0.
+        /// Pre: position finite; nowMs &gt;= 0.
+        /// Post: 1000 inside any active updraft (including linger), else 0.
         /// Side effects: none (pure query).
         /// </remarks>
         public int SampleUpdraftPermille(float3 position, long nowMs) =>
@@ -63,7 +74,7 @@ namespace Cosmimera.Combat
         /// REQ: docs/design/destructibles.md#進階元素環境互動.
         /// </summary>
         /// <remarks>
-        /// Pre: direction unit length; nowMs >= 0.
+        /// Pre: direction unit length; nowMs &gt;= 0.
         /// Post: false when terrain is land or covered by a live IceBridge; true otherwise.
         /// Side effects: none.
         /// </remarks>
@@ -74,17 +85,7 @@ namespace Cosmimera.Combat
             return _surface.IsSea(direction) && !_chemistry.IsOnIceBridge(_planet, direction, nowMs);
         }
 
-        private void StepChemistryPrune(long nowMs)
-        {
-            _chemistry.PruneExpired(nowMs);
-            for (int i = _steamClouds.Count - 1; i >= 0; i--)
-            {
-                if (nowMs >= _steamClouds[i].ExpiresAtMs)
-                {
-                    _steamClouds.RemoveAt(i);
-                }
-            }
-        }
+        private void StepChemistryPrune(long nowMs) => _chemistry.PruneExpired(nowMs);
 
         private void RefreshGrassUpdraft(int index, long nowMs)
         {
@@ -120,29 +121,96 @@ namespace Cosmimera.Combat
 
         private void RegisterSteamCloud(float3 worldPos, long nowMs)
         {
-            _steamClouds.Add(new SteamCloud
-            {
-                CenterDirection = Up(worldPos),
-                RadiusM = AilmentTuning.SteamRadiusM,
-                ExpiresAtMs = nowMs + AilmentTuning.SteamDurationMs,
-            });
+            _chemistry.AddSteamCloud(Up(worldPos), AilmentTuning.SteamRadiusM, nowMs + AilmentTuning.SteamDurationMs);
         }
+
+        private bool IsPositionInSteam(float3 worldPos, long nowMs) =>
+            _chemistry.ActiveSteamClouds.Count > 0 &&
+            math.lengthsq(worldPos - _planet.Center) >= 1e-4f &&
+            _chemistry.IsInSteam(_planet, Up(worldPos), nowMs);
 
         private void ClearChemistryDirectHits() => _conductDirectHits.Clear();
 
         private void RecordChemistryDirectHit(int unitId) => _conductDirectHits.Add(unitId);
 
-        private void ResolveVolumeChemistry(int casterId, int slot, in CastContext ctx, in HitVolume volume,
-            float3 anchor, float3 forward, long nowMs)
+        private void OnObjectHitChemistry(int casterId, EncounterSide casterSide, in DestructibleCandidate candidate,
+            in ObjectHitResult hit, in CastContext ctx, long nowMs)
+        {
+            if ((hit.Reactions & ObjectReaction.Extinguished) != 0)
+            {
+                RegisterSteamCloud(candidate.Center, nowMs);
+            }
+
+            if ((hit.Reactions & ObjectReaction.Shattered) != 0)
+            {
+                _chemistry.RecordBurst(candidate.Center, ctx.Move.Element, AilmentReactionKind.Shatter, 2.5f, nowMs);
+                // Frozen stone/object shattering sends out crystal splinters to nearby opposing units.
+                if (candidate.Composition.Dominant.Brittle != Brittleness.Always)
+                {
+                    SplashShatterDamage(casterId, casterSide, candidate.Center, ctx, nowMs);
+                }
+            }
+
+            if ((hit.Reactions & ObjectReaction.Overgrown) != 0)
+            {
+                _chemistry.RecordBurst(candidate.Center, Element.Wood, AilmentReactionKind.None, 2.2f, nowMs);
+            }
+        }
+
+        private void SplashShatterDamage(int casterId, EncounterSide casterSide, float3 center, in CastContext ctx, long nowMs)
+        {
+            float3 centerUp = Up(center);
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (!u.IsActive || u.Side == casterSide ||
+                    (_activeTrainer < 0 && u.Side == EncounterSide.Player && IsInSafeSettlement(u.Position, u.CollisionRadiusM)))
+                {
+                    continue;
+                }
+
+                if (ArcM(centerUp, Up(u.Position), _planet.Radius) <= 2.5f + u.BodyRadiusM)
+                {
+                    int resist = u.Combatant.EffectiveResistPercent(ctx.Move.Element, nowMs);
+                    int dmg = DamageModel.Compute(25, ctx.MasteryPercent, resist, ctx.Attack,
+                        u.Combatant.Core.Defence(ctx.Move.Polarity), 0, ctx.AttackerLevelPpm);
+                    int dealt = u.Combatant.ApplyDirectDamage(dmg, nowMs);
+                    UpdateBossStage(u);
+                    _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, u.Id, 0, dealt));
+                    if (u.Combatant.IsFainted)
+                    {
+                        _events.Add(new EncounterEvent(EncounterEventKind.Faint, casterId, u.Id, 0, 0));
+                        if (u.Side == EncounterSide.Player)
+                        {
+                            OnPlayerSideUnitFainted(nowMs);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void ResolveVolumeChemistry(int casterId, EncounterSide casterSide, int slot, in CastContext ctx,
+            in HitVolume volume, float3 anchor, float3 forward, long nowMs)
         {
             ChemistryTuning chem = _balance.Chemistry;
             Element elem = ctx.Move.Element;
+            float3 anchorDir = _planet.ToDirection(anchor);
+
+            if (elem == Element.Water)
+            {
+                if (!_surface.IsSea(anchorDir))
+                {
+                    float puddleRadius = math.clamp(volume.WidthMm * 0.0005f, 2.0f, 4.0f);
+                    _chemistry.TrySpawnPuddle(_planet, anchorDir, puddleRadius, nowMs + 15000);
+                }
+
+                return;
+            }
 
             if (elem == Element.Ice)
             {
                 float radiusM = chem.IceBridgeRadiusMm * 0.001f;
                 long expiresAt = nowMs + chem.IceBridgeDurationMs;
-                float3 anchorDir = _planet.ToDirection(anchor);
                 if (_surface.IsSea(anchorDir))
                 {
                     _chemistry.TryFreezeWater(_planet, anchorDir, radiusM, expiresAt);
@@ -160,13 +228,26 @@ namespace Cosmimera.Combat
                     }
                 }
 
+                _chemistry.FreezePuddlesAt(_planet, anchorDir, math.max(radiusM, volume.ReachMm * 0.001f), expiresAt);
                 return;
             }
 
             if (elem == Element.Fire)
             {
                 float meltRadiusM = math.max(1f, volume.ReachMm * 0.001f);
-                _chemistry.MeltIceBridgesAt(_planet, _planet.ToDirection(anchor), meltRadiusM);
+                int melted = _chemistry.MeltIceBridgesAt(_planet, anchorDir, meltRadiusM);
+                int evaporated = _chemistry.EvaporatePuddlesAt(_planet, anchorDir, meltRadiusM);
+                if (melted > 0 || evaporated > 0)
+                {
+                    RegisterSteamCloud(anchor, nowMs);
+                }
+
+                WeatherProfile wp = WeatherAt(anchorDir, nowMs);
+                if (wp.Kind == WeatherKind.SporeHaze || wp.Exotic == WeatherKind.SporeHaze)
+                {
+                    TriggerSporeIgnition(anchor, nowMs);
+                }
+
                 return;
             }
 
@@ -179,6 +260,215 @@ namespace Cosmimera.Combat
             if (elem == Element.Wind)
             {
                 ResolveWindChemistry(casterId, ctx, volume, anchor, forward, nowMs);
+                return;
+            }
+
+            if (elem == Element.Light)
+            {
+                ResolveLightRefraction(casterId, casterSide, ctx, volume, anchor, forward, nowMs);
+                return;
+            }
+
+            if (elem == Element.Shadow)
+            {
+                ResolveShadowBulbPulse(casterSide, ctx, volume, anchor, forward, nowMs);
+            }
+        }
+
+        private void TriggerSporeIgnition(float3 anchor, long nowMs)
+        {
+            // REQ: docs/design/weather.md#屬性 孢子霧 — Fire moves ignite spores in a 3 m explosion hurting everyone & igniting flammables.
+            const float sporeRadiusM = 3.0f;
+            const int sporePermille = 80;
+            float3 anchorDir = Up(anchor);
+            _chemistry.RecordBurst(anchor, Element.Wood, AilmentReactionKind.ToxicIgnition, sporeRadiusM, nowMs);
+
+            bool playerInHazard = _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+                SurfaceDistanceM(_playerCenter, anchorDir) <= sporeRadiusM + PlayerBodyRadiusM;
+            int selectedId = SelectedPlayerUnitId();
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (!u.IsActive || IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
+                    SurfaceDistanceM(u.Position, anchorDir) > sporeRadiusM + u.BodyRadiusM)
+                {
+                    continue;
+                }
+
+                if (playerInHazard && u.Id == selectedId)
+                {
+                    continue;
+                }
+
+                int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Fire, sporePermille, nowMs);
+                _events.Add(new EncounterEvent(EncounterEventKind.WeatherHazard, NoSource, u.Id, (int)WeatherKind.SporeHaze, dealt));
+                if (u.Combatant.IsFainted)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                    if (u.Side == EncounterSide.Player)
+                    {
+                        OnPlayerSideUnitFainted(nowMs);
+                    }
+                }
+            }
+
+            if (playerInHazard)
+            {
+                int amount = (int)(((long)PlayerDamageBasisMaxHp() * sporePermille + 500) / 1000);
+                int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
+                _events.Add(new EncounterEvent(EncounterEventKind.WeatherHazard, NoSource, PlayerCharacterId,
+                    (int)WeatherKind.SporeHaze, dealt));
+                if (_player.IsDowned)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, NoSource, PlayerCharacterId, 0, 0));
+                }
+            }
+
+            if (_objectIndex != null && _objects != null)
+            {
+                _fireBuffer.Clear();
+                _objectIndex.Query(anchor, sporeRadiusM, _fireBuffer);
+                for (int i = 0; i < _fireBuffer.Count; i++)
+                {
+                    DestructibleCandidate c = _fireBuffer[i];
+                    if (_objects.IsDestroyed(c.Id) || c.Composition.Dominant.Flammable == Flammability.None)
+                    {
+                        continue;
+                    }
+
+                    int idx = _objects.IndexOf(c.Id);
+                    if (idx < 0)
+                    {
+                        idx = _objects.Register(c.Id, c.Composition, c.VolumeL, c.Center);
+                    }
+
+                    IgniteSlot(idx, nowMs);
+                }
+            }
+        }
+
+        private void ResolveLightRefraction(int casterId, EncounterSide casterSide, in CastContext ctx,
+            in HitVolume volume, float3 anchor, float3 forward, long nowMs)
+        {
+            if (_objectIndex == null || _objects == null)
+            {
+                return;
+            }
+
+            float reachM = ((long)volume.ReachMm + volume.WidthMm + volume.HalfHeightMm) * 0.001f + _objectIndex.MaxHitRadiusM;
+            _conductObjectScratch.Clear();
+            _objectIndex.Query(anchor, reachM, _conductObjectScratch);
+            _conductObjectScratch.Sort((a, b) => a.Id.CompareTo(b.Id));
+
+            for (int i = 0; i < _conductObjectScratch.Count; i++)
+            {
+                DestructibleCandidate c = _conductObjectScratch[i];
+                if (_objects.IsDestroyed(c.Id))
+                {
+                    continue;
+                }
+
+                Substance dom = c.Composition.Dominant;
+                bool refractive = dom.Id == "crystal" || dom.Id == "glass" || dom.Element == Element.Ice;
+                if (!refractive || !MoveGeometry.Overlaps(volume, _planet, anchor, forward, c.Center, c.HitRadiusM))
+                {
+                    continue;
+                }
+
+                EncounterUnit best = null;
+                float bestDist = 8.0f;
+                float3 cUp = Up(c.Center);
+                for (int uIdx = 0; uIdx < _units.Count; uIdx++)
+                {
+                    EncounterUnit u = _units[uIdx];
+                    if (!u.IsActive || u.Side == casterSide ||
+                        (_activeTrainer < 0 && u.Side == EncounterSide.Player && IsInSafeSettlement(u.Position, u.CollisionRadiusM)))
+                    {
+                        continue;
+                    }
+
+                    float d = ArcM(cUp, Up(u.Position), _planet.Radius);
+                    if (d <= 8.0f + u.BodyRadiusM && (best == null || d < bestDist - 1e-4f || (math.abs(d - bestDist) <= 1e-4f && u.Id < best.Id)))
+                    {
+                        best = u;
+                        bestDist = d;
+                    }
+                }
+
+                if (best == null)
+                {
+                    continue;
+                }
+
+                _chemistry.RecordRefractionBeam(c.Center, best.Position, Element.Light, nowMs);
+                int resist = best.Combatant.EffectiveResistPercent(Element.Light, nowMs);
+                int power = math.max(1, ctx.EffectivePower / 2);
+                int dmg = DamageModel.Compute(power, ctx.MasteryPercent, resist, ctx.Attack,
+                    best.Combatant.Core.Defence(ctx.Move.Polarity), 0, ctx.AttackerLevelPpm);
+                int dealt = best.Combatant.ApplyDirectDamage(dmg, nowMs);
+                UpdateBossStage(best);
+                _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, best.Id, 0, dealt));
+                if (!best.Combatant.IsFainted)
+                {
+                    AilmentActionResult ar = best.Combatant.Ailments.ApplyBuildup(Ailment.Dazzle, 35, resist, 0,
+                        false, false, 1000, 1000, ctx.MasteryPercent, ctx.Attack, ctx.AttackerLevelPpm,
+                        best.Combatant.MaxHp, nowMs);
+                    EmitAilmentEvents(casterId, best, ar, nowMs);
+                }
+                else
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.Faint, casterId, best.Id, 0, 0));
+                    if (best.Side == EncounterSide.Player)
+                    {
+                        OnPlayerSideUnitFainted(nowMs);
+                    }
+                }
+            }
+        }
+
+        private void ResolveShadowBulbPulse(EncounterSide casterSide, in CastContext ctx,
+            in HitVolume volume, float3 anchor, float3 forward, long nowMs)
+        {
+            if (_objectIndex == null || _objects == null)
+            {
+                return;
+            }
+
+            float reachM = ((long)volume.ReachMm + volume.WidthMm + volume.HalfHeightMm) * 0.001f + _objectIndex.MaxHitRadiusM;
+            _conductObjectScratch.Clear();
+            _objectIndex.Query(anchor, reachM, _conductObjectScratch);
+            for (int i = 0; i < _conductObjectScratch.Count; i++)
+            {
+                DestructibleCandidate c = _conductObjectScratch[i];
+                string domId = c.Composition.Dominant.Id;
+                if ((domId != "bulb" && domId != "fiber") ||
+                    !MoveGeometry.Overlaps(volume, _planet, anchor, forward, c.Center, c.HitRadiusM))
+                {
+                    continue;
+                }
+
+                const float pulseRadiusM = 4.0f;
+                _chemistry.RecordBurst(c.Center, Element.Shadow, AilmentReactionKind.None, pulseRadiusM, nowMs);
+                float3 cUp = Up(c.Center);
+                for (int uIdx = 0; uIdx < _units.Count; uIdx++)
+                {
+                    EncounterUnit u = _units[uIdx];
+                    if (!u.IsActive || u.Side == casterSide ||
+                        (_activeTrainer < 0 && u.Side == EncounterSide.Player && IsInSafeSettlement(u.Position, u.CollisionRadiusM)))
+                    {
+                        continue;
+                    }
+
+                    if (ArcM(cUp, Up(u.Position), _planet.Radius) <= pulseRadiusM + u.BodyRadiusM)
+                    {
+                        int resist = u.Combatant.EffectiveResistPercent(Element.Shadow, nowMs);
+                        AilmentActionResult ar = u.Combatant.Ailments.ApplyBuildup(Ailment.Eclipse, 40, resist, 0,
+                            false, false, 1000, 1000, ctx.MasteryPercent, ctx.Attack, ctx.AttackerLevelPpm,
+                            u.Combatant.MaxHp, nowMs);
+                        EmitAilmentEvents(NoSource, u, ar, nowMs);
+                    }
+                }
             }
         }
 
@@ -186,13 +476,13 @@ namespace Cosmimera.Combat
             float3 anchor, float3 forward, long nowMs)
         {
             ChemistryTuning chem = _balance.Chemistry;
-            float hopRadiusM = chem.ConductRadiusMm * 0.001f;
+            float3 anchorDir = _planet.ToDirection(anchor);
+            float hopRadiusM = chem.ConductRadiusMm * 0.001f + (IsStormWeatherAt(anchorDir, nowMs) ? 2.0f : 0f);
             _conductQueue.Clear();
             _conductVisitedObjects.Clear();
             _conductVisitedUnits.Clear();
 
-            float3 anchorDir = _planet.ToDirection(anchor);
-            if (_surface.IsSea(anchorDir))
+            if (_surface.IsSea(anchorDir) || _chemistry.IsOnPuddle(_planet, anchorDir, nowMs))
             {
                 _conductQueue.Enqueue(new ConductNode { Position = anchor, Hop = 1 });
             }
@@ -206,7 +496,7 @@ namespace Cosmimera.Combat
                 for (int i = 0; i < _conductObjectScratch.Count; i++)
                 {
                     DestructibleCandidate c = _conductObjectScratch[i];
-                    if (_objects.IsDestroyed(c.Id) || !c.Composition.Dominant.Conductive)
+                    if (_objects.IsDestroyed(c.Id) || !IsConductiveCandidate(c, nowMs))
                     {
                         continue;
                     }
@@ -232,7 +522,7 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
-                if (u.Combatant.Ailments.IsActive(Ailment.Soaked, nowMs) || _surface.IsSea(Up(u.Position)))
+                if (IsUnitWetOrInWater(u, nowMs))
                 {
                     _conductVisitedUnits.Add(u.Id);
                     _conductQueue.Enqueue(new ConductNode { Position = u.Position, Hop = 1 });
@@ -251,18 +541,18 @@ namespace Cosmimera.Combat
         private void TriggerEnvironmentLightningConduction(float3 strikePos, long struckObjectId, long nowMs)
         {
             ChemistryTuning chem = _balance.Chemistry;
-            float hopRadiusM = chem.ConductRadiusMm * 0.001f;
+            float3 strikeDir = _planet.ToDirection(strikePos);
+            float hopRadiusM = chem.ConductRadiusMm * 0.001f + (IsStormWeatherAt(strikeDir, nowMs) ? 2.0f : 0f);
             _conductQueue.Clear();
             _conductVisitedObjects.Clear();
             _conductVisitedUnits.Clear();
             _conductDirectHits.Clear();
 
-            float3 strikeDir = _planet.ToDirection(strikePos);
-            bool conductiveTrigger = _surface.IsSea(strikeDir);
+            bool conductiveTrigger = _surface.IsSea(strikeDir) || _chemistry.IsOnPuddle(_planet, strikeDir, nowMs);
             if (struckObjectId >= 0 && _objects != null)
             {
                 int slotIdx = _objects.IndexOf(struckObjectId);
-                if (slotIdx >= 0 && _objects.CompositionOf(slotIdx).Dominant.Conductive)
+                if (slotIdx >= 0 && (_objects.CompositionOf(slotIdx).Dominant.Conductive || _objects.IsWet(slotIdx, nowMs)))
                 {
                     conductiveTrigger = true;
                     _conductVisitedObjects.Add(struckObjectId);
@@ -278,6 +568,25 @@ namespace Cosmimera.Combat
             RunConductionBfs(NoSource, 0, LightningSchedule.ObjectPower, 100, DamageModel.NeutralStat,
                 GameData.LevelCurve.PpmOne, hopRadiusM, chem.ConductMaxHops, chem.ConductFalloffPercent,
                 chem.ConductShockBuildup, nowMs);
+        }
+
+        private bool IsConductiveCandidate(in DestructibleCandidate c, long nowMs)
+        {
+            if (c.Composition.Dominant.Conductive)
+            {
+                return true;
+            }
+
+            int idx = _objects.IndexOf(c.Id);
+            return idx >= 0 && _objects.IsWet(idx, nowMs);
+        }
+
+        private bool IsUnitWetOrInWater(EncounterUnit u, long nowMs)
+        {
+            float3 uDir = Up(u.Position);
+            return u.Combatant.Ailments.IsActive(Ailment.Soaked, nowMs) ||
+                _surface.IsSea(uDir) ||
+                _chemistry.IsOnPuddle(_planet, uDir, nowMs);
         }
 
         private void RunConductionBfs(int casterId, int slot, int basePower, int mastery, int attack, int levelPpm,
@@ -304,7 +613,7 @@ namespace Cosmimera.Combat
                         continue;
                     }
 
-                    bool isWet = u.Combatant.Ailments.IsActive(Ailment.Soaked, nowMs) || _surface.IsSea(Up(u.Position));
+                    bool isWet = IsUnitWetOrInWater(u, nowMs);
                     if (!isWet && node.Hop > 1)
                     {
                         continue;
@@ -320,6 +629,7 @@ namespace Cosmimera.Combat
                 {
                     EncounterUnit u = _units[_conductUnitScratch[k]];
                     _conductVisitedUnits.Add(u.Id);
+                    _chemistry.RecordConductionArc(node.Position, u.Position, node.Hop, nowMs);
                     if (!_conductDirectHits.Contains(u.Id) &&
                         !(_activeTrainer < 0 && u.Side == EncounterSide.Player && IsInSafeSettlement(u.Position, u.CollisionRadiusM)))
                     {
@@ -335,8 +645,9 @@ namespace Cosmimera.Combat
 
                         if (!u.Combatant.IsFainted && shockBuildup > 0)
                         {
-                            u.Combatant.Ailments.ApplyBuildup(Ailment.Shock, shockBuildup, resist, 0,
+                            AilmentActionResult ar = u.Combatant.Ailments.ApplyBuildup(Ailment.Shock, shockBuildup, resist, 0,
                                 false, false, 1000, 1000, mastery, attack, levelPpm, u.Combatant.MaxHp, nowMs);
+                            EmitAilmentEvents(casterId, u, ar, nowMs);
                         }
 
                         _events.Add(new EncounterEvent(EncounterEventKind.ElementConducted, casterId, u.Id, node.Hop, dealt));
@@ -361,14 +672,14 @@ namespace Cosmimera.Combat
                         }
                     }
 
-                    bool unitWet = u.Combatant.Ailments.IsActive(Ailment.Soaked, nowMs) || _surface.IsSea(Up(u.Position));
+                    bool unitWet = IsUnitWetOrInWater(u, nowMs);
                     if (unitWet && node.Hop < maxHops)
                     {
                         _conductQueue.Enqueue(new ConductNode { Position = u.Position, Hop = node.Hop + 1 });
                     }
                 }
 
-                // Propagate to nearby conductive destructibles (deterministic ID order).
+                // Propagate to nearby conductive or wet destructibles (deterministic ID order).
                 if (_objectIndex != null && _objects != null && node.Hop < maxHops)
                 {
                     _conductObjectScratch.Clear();
@@ -378,7 +689,7 @@ namespace Cosmimera.Combat
                     {
                         DestructibleCandidate c = _conductObjectScratch[i];
                         if (_objects.IsDestroyed(c.Id) || _conductVisitedObjects.Contains(c.Id) ||
-                            !c.Composition.Dominant.Conductive)
+                            !IsConductiveCandidate(c, nowMs))
                         {
                             continue;
                         }
@@ -386,6 +697,7 @@ namespace Cosmimera.Combat
                         if (ArcM(Up(node.Position), Up(c.Center), _planet.Radius) <= hopRadiusM + c.HitRadiusM)
                         {
                             _conductVisitedObjects.Add(c.Id);
+                            _chemistry.RecordConductionArc(node.Position, c.Center, node.Hop, nowMs);
                             _conductQueue.Enqueue(new ConductNode { Position = c.Center, Hop = node.Hop + 1 });
                         }
                     }
@@ -403,16 +715,9 @@ namespace Cosmimera.Combat
 
             // 1. Disperse overlapping steam clouds.
             float clearRadiusM = math.max(1f, volume.ReachMm * 0.001f);
-            for (int i = _steamClouds.Count - 1; i >= 0; i--)
-            {
-                if (ArcM(anchorDir, _steamClouds[i].CenterDirection, _planet.Radius) <=
-                    _steamClouds[i].RadiusM + clearRadiusM)
-                {
-                    _steamClouds.RemoveAt(i);
-                }
-            }
+            _chemistry.DisperseSteamAt(_planet, anchorDir, clearRadiusM);
 
-            // 2. Fan burning objects downwind into nearby flammables.
+            // 2. Fan burning objects downwind into nearby flammables & generate/extend updrafts.
             if (_objectIndex != null && _objects != null && chem.WindSpreadHeat > 0)
             {
                 float reachM = ((long)volume.ReachMm + volume.WidthMm + volume.HalfHeightMm) * 0.001f + _objectIndex.MaxHitRadiusM;
@@ -434,6 +739,8 @@ namespace Cosmimera.Combat
                     }
 
                     float3 bUp = _planet.ToDirection(burning.Center);
+                    _chemistry.RefreshUpdraft(-burning.Id - 1_000_000L, bUp,
+                        chem.UpdraftRadiusMm * 0.001f, nowMs + 4000);
                     float3 bFwd = Tangent(bUp, windDir);
                     _fireBuffer.Clear();
                     _objectIndex.Query(burning.Center, spreadRadiusM, _fireBuffer);

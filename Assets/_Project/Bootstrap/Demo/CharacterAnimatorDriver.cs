@@ -28,9 +28,13 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int CrouchJumpTriggerHash = Animator.StringToHash("CrouchJump");
         private static readonly int UseItemTriggerHash = Animator.StringToHash("UseItem");
         private static readonly int ThrowCaptureTriggerHash = Animator.StringToHash("ThrowCapture");
+        private static readonly int GlidingHash = Animator.StringToHash("IsGliding");
 
         private SphericalCharacter _character;
         private Animator _animator;
+        private Quaternion _baseVisualLocalRot;
+        private bool _hasVisualChild;
+        private bool _hasGliding;
         private bool _hasCrouching;
         private bool _hasInCombat;
         private bool _hasBlocking;
@@ -75,6 +79,13 @@ namespace Cosmimera.Bootstrap.Demo
             _hasCrouchJumpTrigger = false;
             _hasUseItemTrigger = false;
             _hasThrowCaptureTrigger = false;
+            _hasGliding = false;
+            _hasVisualChild = animator.transform != character.transform;
+            if (_hasVisualChild)
+            {
+                _baseVisualLocalRot = animator.transform.localRotation;
+            }
+
             _wasGrounded = character.IsGrounded;
             AnimatorControllerParameter[] parameters = animator.parameters;
             for (int i = 0; i < parameters.Length; i++)
@@ -95,6 +106,7 @@ namespace Cosmimera.Bootstrap.Demo
                 else if (hash == CrouchJumpTriggerHash) _hasCrouchJumpTrigger = true;
                 else if (hash == UseItemTriggerHash) _hasUseItemTrigger = true;
                 else if (hash == ThrowCaptureTriggerHash) _hasThrowCaptureTrigger = true;
+                else if (hash == GlidingHash) _hasGliding = true;
             }
         }
 
@@ -180,6 +192,22 @@ namespace Cosmimera.Bootstrap.Demo
             bool grounded = _character.IsGrounded;
             _animator.SetBool(GroundedHash, grounded);
             if (_hasCrouching) _animator.SetBool(CrouchingHash, _character.IsCrouching);
+            if (_hasGliding) _animator.SetBool(GlidingHash, _character.IsGliding);
+            if (_hasVisualChild)
+            {
+                if (_character.IsGliding)
+                {
+                    Quaternion tilt = Quaternion.Euler(14f, 0f, -_character.GlideBankAngleDeg * 0.65f);
+                    _animator.transform.localRotation = Quaternion.Slerp(_animator.transform.localRotation,
+                        _baseVisualLocalRot * tilt, Mathf.Clamp01(Time.deltaTime * 10f));
+                }
+                else
+                {
+                    _animator.transform.localRotation = Quaternion.Slerp(_animator.transform.localRotation,
+                        _baseVisualLocalRot, Mathf.Clamp01(Time.deltaTime * 12f));
+                }
+            }
+
             if (_wasGrounded && !grounded && _character.IsCrouching && _hasCrouchJumpTrigger)
             {
                 _animator.SetTrigger(CrouchJumpTriggerHash);

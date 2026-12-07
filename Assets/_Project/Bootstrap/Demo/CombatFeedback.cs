@@ -59,6 +59,9 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly AudioClip _healClip;
         private readonly AudioClip _overloadClip;
         private readonly AudioClip _castClip;
+        private readonly AudioClip _shatterClip;
+        private readonly AudioClip _electricClip;
+        private readonly AudioClip _steamClip;
         private readonly Shader _vfxShader;
 
         private readonly List<FloatingText> _texts = new List<FloatingText>(MaxFloatingTexts);
@@ -89,8 +92,13 @@ namespace Cosmimera.Bootstrap.Demo
             _healClip = BuildChimeClip("SfxHeal", 0.24f, 523.25f, 659.25f);
             _overloadClip = BuildChimeClip("SfxOverload", 0.36f, 392.0f, 587.33f);
             _castClip = BuildToneClip("SfxCast", 0.10f, 340f, 220f, 0.25f);
+            _shatterClip = BuildNoiseWhooshClip("SfxShatter", 0.22f, 1800f, 420f);
+            _electricClip = BuildChimeClip("SfxElectric", 0.22f, 920f, 1380f);
+            _steamClip = BuildNoiseWhooshClip("SfxSteam", 0.28f, 1200f, 650f);
 
-            _vfxShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            _vfxShader = Shader.Find("Universal Render Pipeline/Unlit")
+                ?? Shader.Find("Sprites/Default")
+                ?? Shader.Find("Standard");
         }
 
         /// <summary>Records a MISS popup, dodge afterimage and miss SFX.</summary>
@@ -360,7 +368,53 @@ namespace Cosmimera.Bootstrap.Demo
             AddText(worldPos + localUp * (radiusM + 0.65f), localUp, text, col, 0.85f, damage > 0);
             SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
                 Vector3.one * math.max(0.9f, radiusM * 1.9f), new Color(col.r, col.g, col.b, 0.55f), 0.24f, expand: true);
-            Play(_hitClip, 0.55f);
+            Play(_electricClip, 0.55f);
+        }
+
+        /// <summary>Records an elemental status ailment trigger popup, pulse ring, and SFX.</summary>
+        /// <remarks>Pre: not disposed. Post: floating text and pulse queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowAilmentTriggered(float3 worldPos, float3 localUp, float radiusM, Ailment ailment, bool isFrozen)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            string label = AilmentLabel(ailment, isFrozen);
+            Color col = AilmentColor(ailment, isFrozen);
+            float3 fwd = PlanetFrame.FromUp(math.lengthsq(localUp) > 1e-6f ? math.normalize(localUp) : new float3(0f, 1f, 0f)).North;
+            AddText(worldPos + localUp * (radiusM + 0.8f), localUp, label, col, 0.95f, isFrozen);
+            SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.12f, fwd, localUp,
+                new Vector3(math.max(1.2f, radiusM * 2.4f), 0.05f, math.max(1.2f, radiusM * 2.4f)),
+                new Color(col.r, col.g, col.b, 0.55f), 0.32f, expand: true);
+            Play(isFrozen ? _shatterClip : ailment == Ailment.Shock ? _electricClip : _overloadClip, 0.45f);
+        }
+
+        /// <summary>Records a cross-element ailment reaction burst label, dual pulse rings, and synthesized SFX.</summary>
+        /// <remarks>Pre: not disposed. Post: bold popup and dual pulse queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowAilmentReaction(float3 worldPos, float3 forward, float3 localUp, float radiusM,
+            AilmentReactionKind reaction, int amount)
+        {
+            if (_disposed || reaction == AilmentReactionKind.None)
+            {
+                return;
+            }
+
+            string name = ReactionLabel(reaction);
+            string text = amount > 0 ? $"{name}! -{amount}" : $"{name}!";
+            Color col = ReactionColor(reaction);
+            AddText(worldPos + localUp * (radiusM + 1.05f), localUp, text, col, 1.15f, large: true);
+            float ringScale = math.max(1.6f, radiusM * 2.8f);
+            SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.14f, forward, localUp,
+                new Vector3(ringScale, 0.06f, ringScale), new Color(col.r, col.g, col.b, 0.65f), 0.38f, expand: true);
+            SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.55f), forward, localUp,
+                Vector3.one * math.max(1.1f, radiusM * 2.1f), new Color(col.r, col.g, col.b, 0.42f), 0.28f, expand: true);
+            AudioClip clip = reaction == AilmentReactionKind.Shatter || reaction == AilmentReactionKind.HeavySlam
+                ? _shatterClip
+                : reaction == AilmentReactionKind.HighVoltageConduction ? _electricClip
+                : reaction == AilmentReactionKind.MeltBurst || reaction == AilmentReactionKind.SteamExtinguish ? _steamClip
+                : _overloadClip;
+            Play(clip, 0.6f);
         }
 
         /// <summary>Advances floating text and pulse VFX timers, and updates active ground field rings.</summary>
@@ -498,6 +552,81 @@ namespace Cosmimera.Bootstrap.Demo
             DestroyClip(_healClip);
             DestroyClip(_overloadClip);
             DestroyClip(_castClip);
+            DestroyClip(_shatterClip);
+            DestroyClip(_electricClip);
+            DestroyClip(_steamClip);
+        }
+
+        private static string AilmentLabel(Ailment ailment, bool isFrozen)
+        {
+            if (isFrozen) return "凍結!";
+            switch (ailment)
+            {
+                case Ailment.Burn: return "燃燒!";
+                case Ailment.Frostbite: return "寒霜!";
+                case Ailment.Shock: return "感電!";
+                case Ailment.Soaked: return "潮濕!";
+                case Ailment.Toxin: return "中毒!";
+                case Ailment.Sunder: return "破甲!";
+                case Ailment.Weighted: return "沉重!";
+                case Ailment.Turbulent: return "亂流!";
+                case Ailment.Dazzle: return "炫目!";
+                case Ailment.Eclipse: return "蝕暗!";
+                default: return ailment.ToString();
+            }
+        }
+
+        private static Color AilmentColor(Ailment ailment, bool isFrozen)
+        {
+            if (isFrozen) return new Color(0.68f, 0.96f, 1f, 1f);
+            switch (ailment)
+            {
+                case Ailment.Burn: return new Color(1f, 0.45f, 0.16f, 1f);
+                case Ailment.Frostbite: return new Color(0.55f, 0.88f, 1f, 1f);
+                case Ailment.Shock: return new Color(0.98f, 0.92f, 0.28f, 1f);
+                case Ailment.Soaked: return new Color(0.26f, 0.72f, 1f, 1f);
+                case Ailment.Toxin: return new Color(0.45f, 0.88f, 0.34f, 1f);
+                case Ailment.Sunder: return new Color(0.84f, 0.86f, 0.92f, 1f);
+                case Ailment.Weighted: return new Color(0.76f, 0.56f, 0.32f, 1f);
+                case Ailment.Turbulent: return new Color(0.66f, 0.96f, 0.82f, 1f);
+                case Ailment.Dazzle: return new Color(1f, 0.95f, 0.58f, 1f);
+                case Ailment.Eclipse: return new Color(0.62f, 0.38f, 0.94f, 1f);
+                default: return Color.white;
+            }
+        }
+
+        private static string ReactionLabel(AilmentReactionKind reaction)
+        {
+            switch (reaction)
+            {
+                case AilmentReactionKind.SteamExtinguish: return "水火蒸發";
+                case AilmentReactionKind.ToxicIgnition: return "毒爆";
+                case AilmentReactionKind.HighVoltageConduction: return "高壓感電";
+                case AilmentReactionKind.FlashFreeze: return "瞬凍";
+                case AilmentReactionKind.Shatter: return "碎冰";
+                case AilmentReactionKind.MeltBurst: return "融解爆發";
+                case AilmentReactionKind.HeavySlam: return "風土重擊";
+                case AilmentReactionKind.AirflowSpread: return "風助火勢";
+                case AilmentReactionKind.LightShadowClash: return "光暗湮滅";
+                default: return reaction.ToString();
+            }
+        }
+
+        private static Color ReactionColor(AilmentReactionKind reaction)
+        {
+            switch (reaction)
+            {
+                case AilmentReactionKind.SteamExtinguish: return new Color(0.86f, 0.94f, 1f, 1f);
+                case AilmentReactionKind.ToxicIgnition: return new Color(0.78f, 0.42f, 0.96f, 1f);
+                case AilmentReactionKind.HighVoltageConduction: return new Color(0.98f, 0.92f, 0.25f, 1f);
+                case AilmentReactionKind.FlashFreeze: return new Color(0.55f, 0.92f, 1f, 1f);
+                case AilmentReactionKind.Shatter: return new Color(0.72f, 0.96f, 1f, 1f);
+                case AilmentReactionKind.MeltBurst: return new Color(1f, 0.74f, 0.42f, 1f);
+                case AilmentReactionKind.HeavySlam: return new Color(0.88f, 0.64f, 0.34f, 1f);
+                case AilmentReactionKind.AirflowSpread: return new Color(1f, 0.56f, 0.2f, 1f);
+                case AilmentReactionKind.LightShadowClash: return new Color(1f, 0.96f, 0.72f, 1f);
+                default: return Color.white;
+            }
         }
 
         private void AddText(float3 worldPos, float3 localUp, string text, Color color, float duration, bool large)

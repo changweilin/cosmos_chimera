@@ -15,8 +15,16 @@ namespace Cosmimera.Bootstrap.Demo
         // (Q-M6) exists.
         private void ApplyObjectEvents()
         {
+            int freezeMs = _envMaterials != null ? _envMaterials.FreezeMs : 4000;
             foreach (ObjectEvent ev in _encounter.ObjectEvents)
             {
+                if (ev.Reactions != ObjectReaction.None && _objectReactionView != null &&
+                    _worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate candidate))
+                {
+                    _objectReactionView.Emit(ev.ObjectId, ev.Reactions, candidate.Center, candidate.HitRadiusM,
+                        _rig.Config, freezeMs, _nowMs);
+                }
+
                 FireAftermath(ev);
                 if (ev.Kind != ObjectEventKind.Destroyed)
                 {

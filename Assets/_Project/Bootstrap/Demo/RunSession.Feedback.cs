@@ -50,6 +50,46 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (ev.Kind == EncounterEventKind.AilmentTriggered)
+            {
+                if (TryResolveFeedbackTarget(ev.TargetId, playerPos, out float3 tPos, out _, out float3 tUp, out float tRad))
+                {
+                    _feedback.ShowAilmentTriggered(tPos, tUp, tRad, (Ailment)ev.Slot, ev.Amount != 0);
+                }
+
+                return;
+            }
+
+            if (ev.Kind == EncounterEventKind.AilmentReaction)
+            {
+                if (TryResolveFeedbackTarget(ev.TargetId, playerPos, out float3 tPos, out float3 tFwd, out float3 tUp, out float tRad))
+                {
+                    var reaction = (AilmentReactionKind)ev.Slot;
+                    _feedback.ShowAilmentReaction(tPos, tFwd, tUp, tRad, reaction, ev.Amount);
+                    if (reaction == AilmentReactionKind.Shatter || reaction == AilmentReactionKind.ToxicIgnition ||
+                        reaction == AilmentReactionKind.LightShadowClash || reaction == AilmentReactionKind.HeavySlam)
+                    {
+                        _hitFeel?.PlayEnvironmentShake(0.055f);
+                    }
+                }
+
+                return;
+            }
+
+            if (ev.Kind == EncounterEventKind.WeatherHazard)
+            {
+                if (ev.Amount > 0 && TryResolveFeedbackTarget(ev.TargetId, playerPos, out float3 tPos, out float3 tFwd, out float3 tUp, out float tRad))
+                {
+                    _feedback.ShowHit(tPos, tFwd, tUp, tRad, ev.Amount, new Color(0.75f, 0.85f, 0.35f, 1f), HitTier.Light, false);
+                    if (ev.TargetId == Encounter.PlayerCharacterId)
+                    {
+                        _hitFeel?.PlayPlayerHit();
+                    }
+                }
+
+                return;
+            }
+
             bool playerSource = ev.SourceId == Encounter.PlayerCharacterId;
             if (!playerSource && (ev.SourceId < 0 || ev.SourceId >= _encounter.Units.Count))
             {
@@ -291,6 +331,35 @@ namespace Cosmimera.Bootstrap.Demo
             _hitFeel?.PlayCast(boss.Id, _feelTargets[0], 0, HitTier.Knockout, true, 0f);
             // Scales with the body so a giant boss and its 9× shockwave ring both fit in frame (暫定).
             _hitFeel?.PlayPhasePullBack(math.clamp(boss.BodyRadiusM * 1.5f, 2f, 6f));
+        }
+
+        private bool TryResolveFeedbackTarget(int targetId, float3 playerPos,
+            out float3 pos, out float3 fwd, out float3 up, out float radius)
+        {
+            if (targetId == Encounter.PlayerCharacterId)
+            {
+                pos = playerPos;
+                fwd = _rig.Character != null ? (float3)_rig.Character.transform.forward : new float3(0f, 0f, 1f);
+                up = _rig.Config.ToDirection(pos);
+                radius = _balance.Collision.CharacterMm * 0.001f;
+                return true;
+            }
+
+            if (targetId >= 0 && targetId < _encounter.Units.Count)
+            {
+                EncounterUnit dst = _encounter.Units[targetId];
+                pos = dst.Position;
+                fwd = dst.Forward;
+                up = _rig.Config.ToDirection(pos);
+                radius = dst.BodyRadiusM;
+                return true;
+            }
+
+            pos = float3.zero;
+            fwd = float3.zero;
+            up = float3.zero;
+            radius = 0f;
+            return false;
         }
 
         private void Toast(string text)
