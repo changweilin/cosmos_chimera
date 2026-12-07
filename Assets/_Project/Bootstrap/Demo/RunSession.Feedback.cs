@@ -84,6 +84,7 @@ namespace Cosmimera.Bootstrap.Demo
                     if (ev.TargetId == Encounter.PlayerCharacterId)
                     {
                         _hitFeel?.PlayPlayerHit();
+                        _characterAnimDriver?.TriggerHitReact();
                     }
                 }
 
@@ -232,6 +233,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _feedback.ShowHit(playerPos, fwd, _rig.Config.ToDirection(playerPos), _balance.Collision.CharacterMm * 0.001f,
                     ev.Amount, thunder, tier, false);
                 _hitFeel?.PlayPlayerHit();
+                _characterAnimDriver?.TriggerHitReact();
                 return;
             }
 

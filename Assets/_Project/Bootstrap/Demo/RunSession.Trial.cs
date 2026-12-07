@@ -516,6 +516,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 dir = _rig.Config.ToDirection(player);
             float radius = _rig.Config.Radius;
+            _characterAnimDriver?.TriggerDefeated();
+            _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
+            _trial.MasterStride?.TriggerAction(NpcAction.Victory);
             if (_trial.Maze)
             {
                 _dungeonMood?.SetInside(_trial.Geometry.Contains(dir));
@@ -620,6 +623,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 dir = _rig.Config.ToDirection(PlayerPosition());
             float radius = _rig.Config.Radius;
+            _characterAnimDriver?.TriggerDefeated();
+            _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
+            _trial.MasterStride?.TriggerAction(NpcAction.Victory);
             if (_trial.Maze)
             {
                 if (math.distance(dir, _trial.MasterDir) * radius > TrialMasterReachM)
@@ -650,6 +656,8 @@ namespace Cosmimera.Bootstrap.Demo
 
                     _trial.Progress.Talk();
                     SyncTrialSeals();
+                    _characterAnimDriver?.TriggerTalkGesture();
+                    _trial.MasterStride?.TriggerAction(NpcAction.TalkGesture);
                     Toast(TrialLine("ui.trial.talk"));
                     TryEmitCheckpoint(CurrentWorldKind == SaveWorldKind.RandomPlanet
                         ? SaveCheckpointKind.RandomWonderPreDungeon
@@ -709,6 +717,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_trial.Progress.Mode == DungeonBossMode.StoryTrial && _trial.Progress.Talk())
             {
+                _characterAnimDriver?.TriggerTalkGesture();
+                _trial.MasterStride?.TriggerAction(NpcAction.TalkGesture);
                 Toast(TrialLine("ui.trial.talk"));
             }
 
@@ -1242,6 +1252,7 @@ namespace Cosmimera.Bootstrap.Demo
             string profName = _copy.Ui("ui.trainer.prof." + dt.ProfessionId);
             if (won)
             {
+                _characterAnimDriver?.TriggerVictory();
                 dt.Defeated = true;
                 _outcome.GoldEarned += ShopAndRepairRules.TrainerVictoryGoldReward(trainerUnitCount);
                 RestoreTrialParty();
@@ -1251,6 +1262,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Toast(_copy.Ui("ui.trainer.defeat").Replace("{trainer}", profName));
+            _characterAnimDriver?.TriggerDefeated();
+            _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
+            _trial.MasterStride?.TriggerAction(NpcAction.Victory);
             if (_trial.Maze) MoveThroughTrialGate(_trial.ReturnDir);
             else ExitInterior();
             return true;
@@ -1408,6 +1422,9 @@ namespace Cosmimera.Bootstrap.Demo
             RestoreTrialParty();
             if (victory.HasValue)
             {
+                _characterAnimDriver?.TriggerVictory();
+                _trial.MasterStride?.SetPoseMode(NpcPoseMode.Defeated);
+                _trial.MasterStride?.TriggerAction(NpcAction.Defeat);
                 TrialVictory v = victory.Value;
                 if (v.FirstWin)
                 {
@@ -1422,6 +1439,9 @@ namespace Cosmimera.Bootstrap.Demo
                 return true;
             }
 
+            _characterAnimDriver?.TriggerDefeated();
+            _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
+            _trial.MasterStride?.TriggerAction(NpcAction.Victory);
             if (_trial.Maze)
             {
                 MoveThroughTrialGate(_trial.ReturnDir);
@@ -1486,6 +1506,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (!_vitals.IsDowned)
             {
                 _vitals.Heal(_vitals.MaxHp, _nowMs);
+                _characterAnimDriver?.SetDowned(false);
+                _characterAnimDriver?.TriggerGetUp();
             }
         }
 
@@ -1557,7 +1579,23 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.HasLastMasterPos = true;
             _trial.MasterRoot.transform.SetPositionAndRotation(newPos,
                 Quaternion.LookRotation((Vector3)tangent, (Vector3)dir));
-            _trial.MasterStride?.Tick(moved, Time.deltaTime, _trial.MasterRoot.activeInHierarchy);
+            if (_trial.MasterStride != null)
+            {
+                if (_trial.TrainerId >= 0)
+                {
+                    _trial.MasterStride.SetPoseMode(NpcPoseMode.Combat);
+                }
+                else if (_serviceOverlayOpen)
+                {
+                    _trial.MasterStride.SetPoseMode(NpcPoseMode.Talk);
+                }
+                else if (_trial.MasterStride.PoseMode != NpcPoseMode.Defeated)
+                {
+                    _trial.MasterStride.SetPoseMode(NpcPoseMode.Idle);
+                }
+                float masterDt = _serviceOverlayOpen ? Time.unscaledDeltaTime : Time.deltaTime;
+                _trial.MasterStride.Tick(moved, masterDt, _trial.MasterRoot.activeInHierarchy);
+            }
         }
 
         private float3 FindClearTrialGround(float3 preferredDir, float3 gateDir, float minRadiusM)

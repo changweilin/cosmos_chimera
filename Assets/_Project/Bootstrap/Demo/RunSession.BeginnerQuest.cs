@@ -366,6 +366,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             _carriedHpBySaveId.Clear();
             _vitals.Revive(_nowMs);
+            _characterAnimDriver?.SetDowned(false);
+            _characterAnimDriver?.TriggerGetUp();
         }
 
         private bool AnyPartyPoolAlive()
@@ -466,6 +468,9 @@ namespace Cosmimera.Bootstrap.Demo
             _dialogueSpeaker = speaker ?? string.Empty;
             _dialogueBody = body ?? string.Empty;
             _dialogueUntilMs = _nowMs + durationMs;
+            _characterAnimDriver?.SetTalking(true);
+            _characterAnimDriver?.TriggerTalkGesture();
+            _bqFriendNpcStride?.TriggerAction(NpcAction.TalkGesture);
         }
 
         private void ShowBeginnerStepToast(BeginnerFieldStep step)
@@ -814,7 +819,16 @@ namespace Cosmimera.Bootstrap.Demo
             RestoreBeginnerParty();
             if (won)
             {
+                _characterAnimDriver?.TriggerVictory();
                 _discoveredSettlements.Add(settlementIndex);
+                for (int i = 0; i < _lobbyGatekeepers.Count; i++)
+                {
+                    if (_lobbyGatekeepers[i].SettlementIndex == settlementIndex)
+                    {
+                        _lobbyGatekeepers[i].Stride?.SetPoseMode(NpcPoseMode.Defeated);
+                        _lobbyGatekeepers[i].Stride?.TriggerAction(NpcAction.Defeat);
+                    }
+                }
                 LobbySave save = _setup.Services?.Save;
                 if (save != null && settlementIndex >= 1 && settlementIndex <= 8)
                 {
@@ -838,6 +852,15 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else
             {
+                _characterAnimDriver?.TriggerDefeated();
+                for (int i = 0; i < _lobbyGatekeepers.Count; i++)
+                {
+                    if (_lobbyGatekeepers[i].SettlementIndex == settlementIndex)
+                    {
+                        _lobbyGatekeepers[i].Stride?.SetPoseMode(NpcPoseMode.Idle);
+                        _lobbyGatekeepers[i].Stride?.TriggerAction(NpcAction.Victory);
+                    }
+                }
                 _gatekeeperCooldownUntilMs = _nowMs + 3000;
                 if (role == LobbyGatekeeper.Rival)
                 {
@@ -1083,6 +1106,12 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_bqFriendNpcStride != null && _bqFriendNpcRoot != null && _bqFriendNpcRoot.activeInHierarchy)
             {
+                bool friendTalking = _nowMs < _dialogueUntilMs;
+                _bqFriendNpcStride.SetPoseMode(friendTalking ? NpcPoseMode.Talk : NpcPoseMode.Idle);
+                if (friendTalking)
+                {
+                    FaceWorldTarget(_bqFriendNpcRoot.transform, _bqFriendNpcDir, focusPos);
+                }
                 _bqFriendNpcStride.Tick(0f, dt, true);
             }
 
@@ -1095,8 +1124,33 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+                if (_activeGatekeeperSettlementIndex == gate.SettlementIndex)
+                {
+                    gate.Stride.SetPoseMode(NpcPoseMode.Combat);
+                    FaceWorldTarget(gate.Root.transform, gate.Dir, focusPos);
+                }
+                else if (_serviceOverlayOpen && _nearestGatekeeperIndex == i)
+                {
+                    gate.Stride.SetPoseMode(NpcPoseMode.Talk);
+                    FaceWorldTarget(gate.Root.transform, gate.Dir, focusPos);
+                }
+                else if (gate.Stride.PoseMode != NpcPoseMode.Defeated)
+                {
+                    gate.Stride.SetPoseMode(NpcPoseMode.Idle);
+                }
+
                 bool near = (gate.Root.transform.position - focusPos).sqrMagnitude < MaxDistSq;
                 gate.Stride.Tick(0f, dt, near);
+            }
+        }
+
+        private static void FaceWorldTarget(Transform root, float3 up, Vector3 targetWorld)
+        {
+            float3 toTarget = (float3)targetWorld - (float3)root.position;
+            float3 tangent = toTarget - up * math.dot(toTarget, up);
+            if (math.lengthsq(tangent) > 1e-6f)
+            {
+                root.rotation = Quaternion.LookRotation((Vector3)math.normalize(tangent), (Vector3)up);
             }
         }
 

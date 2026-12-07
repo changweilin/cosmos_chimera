@@ -28,6 +28,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly List<MainWorldNpcInstance> _mainWorldNpcs = new List<MainWorldNpcInstance>();
         private int _nearestMainWorldNpcIndex = -1;
+        private int _activeMainWorldNpcIndex = -1;
         private GameOverlayView _serviceOverlay;
         private bool _serviceOverlayOpen;
         private bool _craftShowLocked;
@@ -174,6 +175,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             _mainWorldNpcs.Clear();
             _nearestMainWorldNpcIndex = -1;
+            _activeMainWorldNpcIndex = -1;
         }
 
         private void StepMainWorldNpcs(float3 player)
@@ -213,8 +215,36 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _npcFeedback = string.Empty;
+            SetActiveMainWorldNpc(_nearestMainWorldNpcIndex);
             OpenMainWorldNpcOverlay(_mainWorldNpcs[_nearestMainWorldNpcIndex].Placement);
             return true;
+        }
+
+        private void SetActiveMainWorldNpc(int index)
+        {
+            if (_activeMainWorldNpcIndex >= 0 && _activeMainWorldNpcIndex < _mainWorldNpcs.Count &&
+                _activeMainWorldNpcIndex != index)
+            {
+                _mainWorldNpcs[_activeMainWorldNpcIndex].Stride?.SetPoseMode(NpcPoseMode.Idle);
+            }
+
+            _activeMainWorldNpcIndex = index;
+            if (index >= 0 && index < _mainWorldNpcs.Count)
+            {
+                MainWorldNpcInstance inst = _mainWorldNpcs[index];
+                inst.Stride?.SetPoseMode(NpcPoseMode.Talk);
+                inst.Stride?.TriggerAction(NpcAction.TalkGesture);
+                if (inst.Root != null && _rig != null && _rig.Character != null)
+                {
+                    float3 up = inst.Placement.Direction;
+                    float3 toPlayer = (float3)PlayerPosition() - (float3)inst.Root.transform.position;
+                    float3 tangent = toPlayer - up * math.dot(toPlayer, up);
+                    if (math.lengthsq(tangent) > 1e-6f)
+                    {
+                        inst.Root.transform.rotation = Quaternion.LookRotation((Vector3)math.normalize(tangent), (Vector3)up);
+                    }
+                }
+            }
         }
 
         private string NpcRoleTitle(SettlementNpcRole role) =>
@@ -239,7 +269,10 @@ namespace Cosmimera.Bootstrap.Demo
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
                 _serviceOverlayOpen = true;
+                _characterAnimDriver?.SetUnscaledAnimation(true);
+                _characterAnimDriver?.SetTalking(true);
             }
+            _characterAnimDriver?.TriggerTalkGesture();
         }
 
         private void CloseServiceOverlay()
@@ -251,6 +284,13 @@ namespace Cosmimera.Bootstrap.Demo
 
             _serviceOverlayOpen = false;
             _serviceOverlay?.Hide();
+            if (_activeMainWorldNpcIndex >= 0 && _activeMainWorldNpcIndex < _mainWorldNpcs.Count)
+            {
+                _mainWorldNpcs[_activeMainWorldNpcIndex].Stride?.SetPoseMode(NpcPoseMode.Idle);
+            }
+            _activeMainWorldNpcIndex = -1;
+            _characterAnimDriver?.SetTalking(false);
+            _characterAnimDriver?.SetUnscaledAnimation(false);
             Time.timeScale = _previousTimeScale > 0f ? _previousTimeScale : 1f;
             Cursor.lockState = _previousCursorLock;
             Cursor.visible = _previousCursorVisible;

@@ -4,6 +4,28 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
+    internal enum NpcPoseMode
+    {
+        Idle = 0,
+        Crouch = 1,
+        Talk = 2,
+        Combat = 3,
+        Defeated = 4,
+    }
+
+    internal enum NpcAction
+    {
+        None = 0,
+        Jump = 1,
+        Roll = 2,
+        Attack = 3,
+        Block = 4,
+        HitReact = 5,
+        TalkGesture = 6,
+        Victory = 7,
+        Defeat = 8,
+    }
+
     // The mesh moves on a 13-bone visual skeleton beneath the simulation root that owns the collision capsule.
     internal sealed class ResidentStride
     {
@@ -20,6 +42,15 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly NpcRace _race;
 
         private NpcRole _role;
+        private NpcPoseMode _poseMode = NpcPoseMode.Idle;
+        private NpcAction _action = NpcAction.None;
+        private float _actionElapsed;
+        private float _actionDuration;
+        private float _crouchW;
+        private float _talkW;
+        private float _combatW;
+        private float _defeatedW;
+        private float _fastRun01;
         private float _phase;
         private float _amplitude;
         private float _workBlend;
@@ -92,7 +123,38 @@ namespace Cosmimera.Bootstrap.Demo
             };
         }
 
+        internal NpcPoseMode PoseMode => _poseMode;
+        internal NpcAction ActiveAction => _action;
+
         internal void SetRole(NpcRole role) => _role = role;
+
+        internal void SetPoseMode(NpcPoseMode mode) => _poseMode = mode;
+
+        internal void TriggerAction(NpcAction action, float durationSec = 0f)
+        {
+            if (action == NpcAction.None)
+            {
+                _action = NpcAction.None;
+                _actionElapsed = 0f;
+                _actionDuration = 0f;
+                return;
+            }
+
+            _action = action;
+            _actionElapsed = 0f;
+            _actionDuration = durationSec > 0f ? durationSec : action switch
+            {
+                NpcAction.Jump => 0.65f,
+                NpcAction.Roll => 0.55f,
+                NpcAction.Attack => 0.55f,
+                NpcAction.Block => 0.6f,
+                NpcAction.HitReact => 0.4f,
+                NpcAction.TalkGesture => 1.1f,
+                NpcAction.Victory => 1.4f,
+                NpcAction.Defeat => 1.2f,
+                _ => 0.5f,
+            };
+        }
 
         // Legacy step-based interface used by unit tests; zero idle motion keeps rest pose exact.
         internal void Advance(float distance, bool visible)
@@ -100,6 +162,12 @@ namespace Cosmimera.Bootstrap.Demo
             _phase = (_phase + distance * (2f * math.PI / _strideLength)) % (2f * math.PI);
             _amplitude = distance > 0f ? math.min(1f, _amplitude + distance * 8f / _strideLength) : math.max(0f, _amplitude - 0.25f);
             _workBlend = 0f;
+            _fastRun01 = 0f;
+            _crouchW = 0f;
+            _talkW = 0f;
+            _combatW = 0f;
+            _defeatedW = 0f;
+            _action = NpcAction.None;
             _visualLagLocal = Vector3.zero;
             if (!visible || (_amplitude == 0f && _resting))
             {
@@ -110,7 +178,7 @@ namespace Cosmimera.Bootstrap.Demo
             _resting = _amplitude == 0f;
         }
 
-        // Frame-rate-independent update for live views: blends smooth walking gait with profession idle/work motion.
+        // Frame-rate-independent update for live views: blends smooth walking gait with profession idle/work motion and actions.
         internal void Tick(float distance, float dt, bool visible, Vector3 visualLagLocal = default)
         {
             if (dt > 0f)
@@ -133,9 +201,34 @@ namespace Cosmimera.Bootstrap.Demo
                 _amplitude = 0f;
             }
 
-            float targetWork = 1f - _amplitude;
+            float targetFast = distance > 1e-4f ? math.saturate((speed - 2.6f) / 3.0f) : 0f;
+            _fastRun01 = math.lerp(_fastRun01, targetFast, ampRate);
+            if (_fastRun01 < 1e-3f && targetFast == 0f)
+            {
+                _fastRun01 = 0f;
+            }
+
+            float targetWork = _poseMode == NpcPoseMode.Idle ? (1f - _amplitude) : 0f;
             float workRate = 1f - math.exp(-safeDt * 5f);
             _workBlend = math.lerp(_workBlend, targetWork, workRate);
+
+            float modeRate = 1f - math.exp(-safeDt * 10f);
+            _crouchW = BlendMode(_crouchW, _poseMode == NpcPoseMode.Crouch ? 1f : 0f, modeRate);
+            _talkW = BlendMode(_talkW, _poseMode == NpcPoseMode.Talk ? 1f : 0f, modeRate);
+            _combatW = BlendMode(_combatW, _poseMode == NpcPoseMode.Combat ? 1f : 0f, modeRate);
+            _defeatedW = BlendMode(_defeatedW, _poseMode == NpcPoseMode.Defeated ? 1f : 0f, modeRate);
+
+            if (_action != NpcAction.None && dt > 0f)
+            {
+                _actionElapsed += dt;
+                if (_actionElapsed >= _actionDuration)
+                {
+                    _action = NpcAction.None;
+                    _actionElapsed = 0f;
+                    _actionDuration = 0f;
+                }
+            }
+
             _visualLagLocal = visualLagLocal;
 
             if (!visible)
@@ -144,7 +237,14 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Pose(_phase, _amplitude, _workBlend);
-            _resting = _amplitude == 0f && _workBlend == 0f && _visualLagLocal == Vector3.zero;
+            _resting = _amplitude == 0f && _workBlend == 0f && _visualLagLocal == Vector3.zero &&
+                _crouchW == 0f && _talkW == 0f && _combatW == 0f && _defeatedW == 0f && _action == NpcAction.None;
+        }
+
+        private static float BlendMode(float current, float target, float rate)
+        {
+            float next = math.lerp(current, target, rate);
+            return next < 1e-3f && target == 0f ? 0f : next;
         }
 
         internal void Pose(float phase, float amplitude) => Pose(phase, amplitude, 0f);
@@ -152,15 +252,56 @@ namespace Cosmimera.Bootstrap.Demo
         private void Pose(float phase, float amplitude, float workBlend)
         {
             math.sincos(phase, out float reach, out float passing);
+            float actionU = _action != NpcAction.None && _actionDuration > 1e-5f
+                ? math.saturate(_actionElapsed / _actionDuration)
+                : 0f;
+            float actionEnv = _action != NpcAction.None ? math.sin(math.PI * actionU) : 0f;
+
+            float crouchFlex = _crouchW;
+            if (_combatW > 0f) crouchFlex = math.max(crouchFlex, _combatW * 0.28f);
+            if (_defeatedW > 0f) crouchFlex = math.max(crouchFlex, _defeatedW * 0.42f);
+
+            float jumpLift = 0f;
+            float legTuck = 0f;
+            if (_action == NpcAction.Jump)
+            {
+                if (actionU >= 0.15f && actionU <= 0.85f)
+                {
+                    float airU = (actionU - 0.15f) / 0.7f;
+                    float airSin = math.sin(math.PI * airU);
+                    jumpLift = airSin * (0.45f * LegLength);
+                    legTuck = airSin * 0.65f;
+                }
+                else
+                {
+                    crouchFlex = math.max(crouchFlex, 0.35f * actionEnv);
+                }
+            }
+            else if (_action == NpcAction.Roll)
+            {
+                legTuck = actionEnv;
+            }
+            else if (_action == NpcAction.Block)
+            {
+                crouchFlex = math.max(crouchFlex, 0.4f * actionEnv);
+            }
+            else if (_action == NpcAction.Defeat)
+            {
+                crouchFlex = math.max(crouchFlex, 0.45f * actionU);
+            }
+
+            float swingGain = _swing * (1f + 0.25f * _fastRun01) * (1f - 0.55f * _defeatedW);
             float lowestRise = float.MaxValue;
             for (int leg = 0; leg < 2; leg++)
             {
                 float side = leg == 0 ? 1f : -1f;
                 float lift = math.max(0f, side * passing);
                 // Mild non-linear knee bend gives a crisp toe-off and softer foot plant.
-                float bend = (lift > 0f ? math.pow(lift, 0.85f) * 1.18f : 0f) * _swing * amplitude;
+                float bend = (lift > 0f ? math.pow(lift, 0.85f) * 1.18f : 0f) * swingGain * amplitude;
+                bend += crouchFlex * 68f + legTuck * 85f;
                 int thigh = 1 + 2 * leg;
-                Quaternion hip = Quaternion.Euler(-side * reach * _swing * amplitude - bend * 0.5f, 0f, 0f);
+                float hipPitch = -side * reach * swingGain * amplitude - bend * 0.5f;
+                Quaternion hip = Quaternion.Euler(hipPitch, 0f, 0f);
                 Bones[thigh].localRotation = hip;
                 Bones[thigh + 1].localRotation = Quaternion.Euler(bend, 0f, 0f);
                 Quaternion shin = hip * Bones[thigh + 1].localRotation;
@@ -171,10 +312,22 @@ namespace Cosmimera.Bootstrap.Demo
                 lowestRise = math.min(lowestRise, rise);
             }
 
-            // Only the visible skeleton dips and absorbs sub-tick lag; the simulation capsule stays locked to rule truth.
-            Bones[0].localPosition = new Vector3(_visualLagLocal.x, -lowestRise + _visualLagLocal.y, _visualLagLocal.z);
+            Quaternion bodyRot = Quaternion.identity;
+            Vector3 bodyPos = new Vector3(_visualLagLocal.x, -lowestRise + jumpLift + _visualLagLocal.y, _visualLagLocal.z);
+            if (_action == NpcAction.Roll)
+            {
+                bodyRot = Quaternion.Euler(360f * actionU, 0f, 0f);
+                Vector3 hipPivot = new Vector3(0f, math.max(0.2f, LegLength * 0.72f), 0f);
+                bodyPos += hipPivot - bodyRot * hipPivot - new Vector3(0f, 0.12f * LegLength * actionEnv, 0f);
+            }
 
-            if (amplitude <= 0f && workBlend <= 0f)
+            // Only the visible skeleton dips and absorbs sub-tick lag; the simulation capsule stays locked to rule truth.
+            Bones[0].localPosition = bodyPos;
+            Bones[0].localRotation = bodyRot;
+
+            bool hasCustomPose = _crouchW > 1e-4f || _talkW > 1e-4f || _combatW > 1e-4f ||
+                _defeatedW > 1e-4f || _action != NpcAction.None;
+            if (amplitude <= 0f && workBlend <= 0f && !hasCustomPose)
             {
                 for (int b = 7; b < BoneCount; b++)
                 {
@@ -184,15 +337,15 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            PoseUpperBody(reach, phase, amplitude, workBlend);
+            PoseUpperBody(reach, phase, amplitude, workBlend, actionU, actionEnv);
         }
 
-        private void PoseUpperBody(float reach, float phase, float amplitude, float workBlend)
+        private void PoseUpperBody(float reach, float phase, float amplitude, float workBlend, float actionU, float actionEnv)
         {
             // Walk biomechanics: counter-rotating spine, gaze-stabilizing head, opposite-arm swing.
             float walkYaw = _role == NpcRole.Guard ? 4f : _role == NpcRole.Scholar || _role == NpcRole.Cleric ? 4.5f : 6.5f;
             float walkRoll = _isChild ? 3.5f : 2.2f;
-            float walkLean = _role == NpcRole.Guard ? 1.5f : _role == NpcRole.Laborer ? 5f : 3f;
+            float walkLean = (_role == NpcRole.Guard ? 1.5f : _role == NpcRole.Laborer ? 5f : 3f) + 6f * _fastRun01;
 
             float spPitch = (walkLean + math.cos(phase * 2f) * 1.4f) * amplitude;
             float spYaw = -reach * walkYaw * amplitude;
@@ -202,8 +355,9 @@ namespace Cosmimera.Bootstrap.Demo
             float hdYaw = -0.65f * spYaw;
             float hdRoll = -0.5f * spRoll;
 
-            float swingL = ArmWalkScale(_leftPose, true);
-            float swingR = ArmWalkScale(_rightPose, false);
+            float runArmScale = 1f + 0.35f * _fastRun01;
+            float swingL = ArmWalkScale(_leftPose, true) * runArmScale;
+            float swingR = ArmWalkScale(_rightPose, false) * runArmScale;
             // Left arm swings forward (-X) with right leg (reach < 0 -> +reach); right arm with left leg (-reach).
             float shPitchL = reach * 21f * swingL * amplitude;
             float elPitchL = -math.max(0f, -reach) * 14f * swingL * amplitude - 3f * swingL * amplitude;
@@ -235,12 +389,151 @@ namespace Cosmimera.Bootstrap.Demo
                 elPitchR += wElPitchR * w;
             }
 
-            Bones[7].localRotation = Quaternion.Euler(math.clamp(spPitch, -14f, 14f), math.clamp(spYaw, -14f, 14f), math.clamp(spRoll, -10f, 10f));
-            Bones[8].localRotation = Quaternion.Euler(math.clamp(hdPitch, -18f, 18f), math.clamp(hdYaw, -28f, 28f), math.clamp(hdRoll, -14f, 14f));
-            Bones[9].localRotation = Quaternion.Euler(math.clamp(shPitchL, -34f, 34f), 0f, math.clamp(shRollL, -24f, 16f));
-            Bones[10].localRotation = Quaternion.Euler(math.clamp(elPitchL, -45f, 20f), 0f, 0f);
-            Bones[11].localRotation = Quaternion.Euler(math.clamp(shPitchR, -34f, 34f), 0f, math.clamp(shRollR, -16f, 24f));
-            Bones[12].localRotation = Quaternion.Euler(math.clamp(elPitchR, -45f, 20f), 0f, 0f);
+            if (_crouchW > 1e-4f)
+            {
+                float c = _crouchW;
+                spPitch += 14f * c;
+                hdPitch -= 8f * c;
+                shPitchL -= 12f * c;
+                elPitchL -= 22f * c;
+                shPitchR -= 12f * c;
+                elPitchR -= 22f * c;
+            }
+
+            if (_talkW > 1e-4f)
+            {
+                float t = _idleTime;
+                float g = math.sin(t * 2.2f);
+                float nod = math.sin(t * 2.8f) * 4f;
+                float k = _talkW * (1f - amplitude * 0.7f);
+                spPitch += (1.5f + math.sin(t * 1.4f) * 1.8f) * k;
+                spYaw += math.sin(t * 0.9f) * 4.5f * k;
+                hdPitch += nod * k;
+                hdYaw += math.sin(t * 1.1f) * 7f * k;
+                shPitchL += (-10f + g * 8f) * k;
+                shRollL += (-5f - math.max(0f, g) * 6f) * k;
+                elPitchL += (-22f - math.max(0f, g) * 10f) * k;
+                shPitchR += (-12f - g * 8f) * k;
+                shRollR += (5f + math.max(0f, -g) * 6f) * k;
+                elPitchR += (-24f - math.max(0f, -g) * 10f) * k;
+            }
+
+            if (_combatW > 1e-4f)
+            {
+                float t = _idleTime;
+                float bob = math.sin(t * 3.6f) * 1.8f;
+                float k = _combatW;
+                spPitch += (6f + bob) * k;
+                spYaw -= 8f * k;
+                hdPitch -= 4f * k;
+                hdYaw += 8f * k;
+                shPitchL += (-20f + bob * 1.5f) * k;
+                shRollL -= 6f * k;
+                elPitchL += (-35f - bob * 2f) * k;
+                shPitchR += (-16f - bob * 1.5f) * k;
+                shRollR += 6f * k;
+                elPitchR += (-30f + bob * 2f) * k;
+            }
+
+            if (_defeatedW > 1e-4f)
+            {
+                float d = _defeatedW;
+                spPitch += 16f * d;
+                hdPitch += 14f * d;
+                shPitchL += 8f * d;
+                elPitchL -= 8f * d;
+                shPitchR += 8f * d;
+                elPitchR -= 8f * d;
+            }
+
+            switch (_action)
+            {
+                case NpcAction.TalkGesture:
+                {
+                    float wave = math.sin(actionU * math.PI * 2f);
+                    spPitch += 4f * actionEnv;
+                    spYaw += wave * 6f * actionEnv;
+                    hdPitch += wave * 5f * actionEnv;
+                    shPitchL -= (18f + wave * 10f) * actionEnv;
+                    elPitchL -= (28f + wave * 12f) * actionEnv;
+                    shPitchR -= (22f - wave * 10f) * actionEnv;
+                    elPitchR -= (32f - wave * 12f) * actionEnv;
+                    break;
+                }
+                case NpcAction.Attack:
+                    spPitch += 10f * actionEnv;
+                    spYaw -= 16f * actionEnv;
+                    hdYaw += 12f * actionEnv;
+                    shPitchR -= 42f * actionEnv;
+                    elPitchR += 16f * actionEnv;
+                    shPitchL += 14f * actionEnv;
+                    elPitchL -= 18f * actionEnv;
+                    break;
+                case NpcAction.Block:
+                    spPitch += 5f * actionEnv;
+                    shPitchL -= 30f * actionEnv;
+                    shRollL += 14f * actionEnv;
+                    elPitchL -= 46f * actionEnv;
+                    shPitchR -= 30f * actionEnv;
+                    shRollR -= 14f * actionEnv;
+                    elPitchR -= 46f * actionEnv;
+                    break;
+                case NpcAction.HitReact:
+                    spPitch -= 18f * actionEnv;
+                    hdPitch -= 14f * actionEnv;
+                    shRollL -= 12f * actionEnv;
+                    shRollR += 12f * actionEnv;
+                    shPitchL -= 10f * actionEnv;
+                    shPitchR -= 10f * actionEnv;
+                    break;
+                case NpcAction.Jump:
+                    spPitch -= 4f * actionEnv;
+                    shPitchL -= 18f * actionEnv;
+                    shPitchR -= 18f * actionEnv;
+                    elPitchL -= 16f * actionEnv;
+                    elPitchR -= 16f * actionEnv;
+                    break;
+                case NpcAction.Roll:
+                    spPitch += 20f * actionEnv;
+                    hdPitch += 14f * actionEnv;
+                    shPitchL -= 26f * actionEnv;
+                    elPitchL -= 45f * actionEnv;
+                    shPitchR -= 26f * actionEnv;
+                    elPitchR -= 45f * actionEnv;
+                    break;
+                case NpcAction.Victory:
+                {
+                    float pump = math.sin(actionU * math.PI * 3f);
+                    spPitch -= 6f * actionEnv;
+                    hdPitch -= 6f * actionEnv;
+                    shPitchL -= (38f + pump * 8f) * actionEnv;
+                    shRollL -= 16f * actionEnv;
+                    elPitchL -= 18f * actionEnv;
+                    shPitchR -= (38f - pump * 8f) * actionEnv;
+                    shRollR += 16f * actionEnv;
+                    elPitchR -= 18f * actionEnv;
+                    break;
+                }
+                case NpcAction.Defeat:
+                    spPitch += 18f * actionU;
+                    hdPitch += 16f * actionU;
+                    shPitchL += 10f * actionU;
+                    shPitchR += 10f * actionU;
+                    break;
+            }
+
+            bool widerClamps = _crouchW > 1e-4f || _combatW > 1e-4f || _defeatedW > 1e-4f || _action != NpcAction.None;
+            float maxSpPitch = widerClamps ? 28f : 14f;
+            float maxSpYaw = widerClamps ? 22f : 14f;
+            float maxShPitch = widerClamps ? 55f : 34f;
+            float minElPitch = widerClamps ? -65f : -45f;
+
+            Bones[7].localRotation = Quaternion.Euler(math.clamp(spPitch, -maxSpPitch, maxSpPitch), math.clamp(spYaw, -maxSpYaw, maxSpYaw), math.clamp(spRoll, -12f, 12f));
+            Bones[8].localRotation = Quaternion.Euler(math.clamp(hdPitch, -24f, 24f), math.clamp(hdYaw, -30f, 30f), math.clamp(hdRoll, -16f, 16f));
+            Bones[9].localRotation = Quaternion.Euler(math.clamp(shPitchL, -maxShPitch, maxShPitch), 0f, math.clamp(shRollL, -28f, 20f));
+            Bones[10].localRotation = Quaternion.Euler(math.clamp(elPitchL, minElPitch, 25f), 0f, 0f);
+            Bones[11].localRotation = Quaternion.Euler(math.clamp(shPitchR, -maxShPitch, maxShPitch), 0f, math.clamp(shRollR, -20f, 28f));
+            Bones[12].localRotation = Quaternion.Euler(math.clamp(elPitchR, minElPitch, 25f), 0f, 0f);
         }
 
         private float ArmWalkScale(NpcMeshes.ArmPose pose, bool isLeft)

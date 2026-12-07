@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Player;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Tests.EditMode
@@ -55,7 +57,27 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
                 Assert.Throws<ContractException>(() => driver.Configure(character, null));
                 Assert.DoesNotThrow(() => driver.Configure(character, animator));
                 Assert.DoesNotThrow(() => driver.SetWeaponAnimGroup(1));
+                Assert.DoesNotThrow(() => driver.SetWeaponType(2));
                 Assert.DoesNotThrow(() => driver.TriggerBlockAttack());
+                Assert.DoesNotThrow(() => driver.SetTalking(true));
+                Assert.DoesNotThrow(() => driver.TriggerTalkGesture());
+                Assert.DoesNotThrow(() => driver.SetBackpackOpen(true));
+                Assert.DoesNotThrow(() => driver.SetDowned(false));
+                Assert.DoesNotThrow(() => driver.SetUnscaledAnimation(true));
+                Assert.DoesNotThrow(() => driver.SetUnscaledAnimation(false));
+                Assert.DoesNotThrow(() => driver.SetVesselKind(1));
+                Assert.DoesNotThrow(() => driver.TriggerUseItemOther());
+                Assert.DoesNotThrow(() => driver.TriggerHitReact());
+                Assert.DoesNotThrow(() => driver.TriggerSummon());
+                Assert.DoesNotThrow(() => driver.TriggerRecall());
+                Assert.DoesNotThrow(() => driver.TriggerCommandPoint());
+                Assert.DoesNotThrow(() => driver.TriggerCommandAttack());
+                Assert.DoesNotThrow(() => driver.TriggerCommandRecall());
+                Assert.DoesNotThrow(() => driver.TriggerFieldDeploy());
+                Assert.DoesNotThrow(() => driver.TriggerPet(2));
+                Assert.DoesNotThrow(() => driver.TriggerVictory());
+                Assert.DoesNotThrow(() => driver.TriggerDefeated());
+                Assert.DoesNotThrow(() => driver.TriggerGetUp());
                 // Keep unused locals referenced cleanly.
                 Assert.That(body != null && col != null, Is.True);
             }
@@ -82,6 +104,69 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
                 Assert.That(animator, Is.Not.Null, $"No Animator found on {entry.id} prefab");
                 Assert.That(animator.runtimeAnimatorController, Is.Not.Null,
                     $"No RuntimeAnimatorController assigned on {entry.id} prefab");
+            }
+        }
+
+        [Test]
+        public void Registered_character_controllers_wire_all_humanoid_action_states_and_parameters()
+        {
+            var table = AssetDatabase.LoadAssetAtPath<CharacterModelTable>(
+                CharacterModelTableBuilder.TableAssetPath);
+            Assert.That(table, Is.Not.Null);
+            Assert.That(table.Entries.Count, Is.EqualTo(3));
+
+            string[] requiredParameters =
+            {
+                "Speed", "IsGrounded", "IsCrouching", "InCombat", "IsBlocking", "IsRolling",
+                "IsStaggered", "IsGuardBroken", "IsGliding", "IsTalking", "IsBackpackOpen", "IsDowned",
+                "WeaponAnimGroup", "WeaponType", "VesselKind", "PetSize",
+                "Attack", "BlockAttack", "MoveSetSwitch", "StandUp", "CrouchJump",
+                "UseItem", "UseItemOther", "ThrowCapture", "TalkGesture", "HitReact",
+                "Summon", "Recall", "CommandPoint", "CommandAttack", "CommandRecall",
+                "FieldDeploy", "Pet", "Victory", "Defeated", "GetUp",
+            };
+
+            string[] requiredStates =
+            {
+                "Idle", "Walk", "Run", "CrouchIdle", "CrouchMove", "Jump", "CrouchJump",
+                "RollDodge", "Block", "GuardBroken", "Knockdown", "GetUp",
+                "TalkIdle", "TalkGesture", "BackpackOpen",
+                "Attack", "BlockAttack", "MoveSetSwitch", "StandUp", "HitReact",
+                "Summon", "Recall", "CommandPoint", "CommandAttack", "CommandRecall",
+                "FieldDeploy", "UseItemSelf", "UseItemOther",
+                "ThrowCard", "ThrowBead", "ThrowCube",
+                "PetXS", "PetS", "PetM", "PetL", "PetXL",
+                "Victory", "Defeated",
+            };
+
+            foreach (CharacterModelEntry entry in table.Entries)
+            {
+                var controller = entry.animatorController as AnimatorController;
+                Assert.That(controller, Is.Not.Null, $"Expected AnimatorController for {entry.id}");
+
+                var paramNames = new HashSet<string>(controller.parameters.Select(p => p.name));
+                foreach (string p in requiredParameters)
+                {
+                    Assert.That(paramNames.Contains(p), Is.True, $"{entry.id} missing parameter {p}");
+                }
+
+                AnimatorStateMachine sm = controller.layers[0].stateMachine;
+                var statesByName = new Dictionary<string, AnimatorState>();
+                foreach (ChildAnimatorState child in sm.states)
+                {
+                    statesByName[child.state.name] = child.state;
+                }
+
+                foreach (string stateName in requiredStates)
+                {
+                    Assert.That(statesByName.TryGetValue(stateName, out AnimatorState state), Is.True,
+                        $"{entry.id} missing state {stateName}");
+                    var clip = state.motion as AnimationClip;
+                    Assert.That(clip, Is.Not.Null, $"{entry.id} state {stateName} has null clip");
+                    Assert.That(clip.legacy, Is.False, $"{entry.id} state {stateName} clip '{clip.name}' must not be legacy");
+                    Assert.That(clip.isHumanMotion, Is.True,
+                        $"{entry.id} state {stateName} clip '{clip.name}' must be Humanoid motion");
+                }
             }
         }
     }

@@ -42,6 +42,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<float> _pendingDist = new List<float>();
         private readonly List<float> _moveSpeed = new List<float>();
         private readonly List<Vector3> _visualLagWorld = new List<Vector3>();
+        private readonly List<Vector3?> _lookTargets = new List<Vector3?>();
         private PlanetConfig _config;
         private RunTrainers _trainers;
         private Func<float3, float> _groundAltitude;
@@ -128,6 +129,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _pendingDist.Add(0f);
                 _moveSpeed.Add(0f);
                 _visualLagWorld.Add(Vector3.zero);
+                _lookTargets.Add(null);
 
                 float height = NpcMeshes.HeightM(spec);
                 var capsule = root.AddComponent<CapsuleCollider>();
@@ -135,6 +137,30 @@ namespace Cosmimera.Bootstrap.Demo
                 capsule.height = math.max(height, PopulacePlanner.BodyRadiusM * 2f);
                 capsule.center = new Vector3(0f, capsule.height * 0.5f, 0f);
                 _roots.Add(root);
+            }
+        }
+
+        internal void SetTrainerPose(int index, NpcPoseMode mode)
+        {
+            if (index >= 0 && index < _strides.Count)
+            {
+                _strides[index].SetPoseMode(mode);
+            }
+        }
+
+        internal void TriggerTrainerAction(int index, NpcAction action, float durationSec = 0f)
+        {
+            if (index >= 0 && index < _strides.Count)
+            {
+                _strides[index].TriggerAction(action, durationSec);
+            }
+        }
+
+        internal void SetTrainerLookTarget(int index, Vector3? worldTarget)
+        {
+            if (index >= 0 && index < _lookTargets.Count)
+            {
+                _lookTargets[index] = worldTarget;
             }
         }
 
@@ -225,7 +251,17 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 float3 dir = _trainers.CurrentDirection(i);
-                float3 visFacing = SlerpTangent(dir, _visualFacing[i], _targetFacing[i], maxTurn);
+                float3 desiredFacing = _targetFacing[i];
+                if (_lookTargets[i].HasValue)
+                {
+                    float3 toTarget = (float3)_lookTargets[i].Value - (float3)_roots[i].transform.position;
+                    float3 tangent = toTarget - dir * math.dot(toTarget, dir);
+                    if (math.lengthsq(tangent) > 1e-6f)
+                    {
+                        desiredFacing = math.normalize(tangent);
+                    }
+                }
+                float3 visFacing = SlerpTangent(dir, _visualFacing[i], desiredFacing, maxTurn);
                 _visualFacing[i] = visFacing;
                 _roots[i].transform.rotation = Quaternion.LookRotation((Vector3)visFacing, (Vector3)dir);
 

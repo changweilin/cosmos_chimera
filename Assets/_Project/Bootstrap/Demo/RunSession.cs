@@ -1664,8 +1664,9 @@ namespace Cosmimera.Bootstrap.Demo
                 SyncTrialMaster();
             }
 
-            TickMainWorldNpcAnimations(Time.deltaTime, playerWorld);
-            TickBeginnerNpcAnimations(Time.deltaTime, playerWorld);
+            TickMainWorldNpcAnimations(_serviceOverlayOpen ? Time.unscaledDeltaTime : Time.deltaTime, playerWorld);
+            TickBeginnerNpcAnimations(_serviceOverlayOpen ? Time.unscaledDeltaTime : Time.deltaTime, playerWorld);
+            _characterAnimDriver?.SetTalking(_serviceOverlayOpen || _nowMs < _dialogueUntilMs);
         }
 
         private void SummonOpening()
@@ -1691,6 +1692,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _mainId = _team.Active.Count > 0 ? _team.Active[0] : CombatAi.NoTarget;
+            if (_mainId != CombatAi.NoTarget)
+            {
+                _characterAnimDriver?.TriggerSummon();
+            }
             if (_setup.IsBeginnerQuest && _bqTracker != null && _bqTracker.Stage == BeginnerQuestStage.FriendBattleTutorial)
             {
                 StartBeginnerFriendBattle(player);
@@ -1778,11 +1783,16 @@ namespace Cosmimera.Bootstrap.Demo
                     TrainerPursuitResult pursuit = _trainers.StepPursuit(playerUp, _rig.Config.Radius, TickMs, out int trainerIdx);
                     if (pursuit == TrainerPursuitResult.Spotted && trainerIdx >= 0)
                     {
+                        _trainerView?.SetTrainerPose(trainerIdx, NpcPoseMode.Combat);
+                        _trainerView?.TriggerTrainerAction(trainerIdx, NpcAction.Attack);
+                        _trainerView?.SetTrainerLookTarget(trainerIdx, player);
                         string profName = _copy.Ui("ui.trainer.prof." + _trainers.Trainers[trainerIdx].ProfessionId);
                         Toast(_copy.Ui("ui.trainer.spotted").Replace("{trainer}", profName));
                     }
                     else if (pursuit == TrainerPursuitResult.Evaded && trainerIdx >= 0)
                     {
+                        _trainerView?.SetTrainerPose(trainerIdx, NpcPoseMode.Idle);
+                        _trainerView?.SetTrainerLookTarget(trainerIdx, null);
                         string profName = _copy.Ui("ui.trainer.prof." + _trainers.Trainers[trainerIdx].ProfessionId);
                         Toast(_copy.Ui("ui.trainer.evaded").Replace("{trainer}", profName));
                     }
@@ -1790,10 +1800,25 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         StartWanderingTrainerBattle(trainerIdx);
                     }
+                    else if (_trainers.PursuingTrainer >= 0)
+                    {
+                        _trainerView?.SetTrainerLookTarget(_trainers.PursuingTrainer, player);
+                    }
                 }
                 else if (_trainers.PursuingTrainer >= 0)
                 {
+                    int cancelled = _trainers.PursuingTrainer;
                     _trainers.CancelPursuit();
+                    if (_activeWanderingTrainerIndex != cancelled)
+                    {
+                        _trainerView?.SetTrainerPose(cancelled, NpcPoseMode.Idle);
+                        _trainerView?.SetTrainerLookTarget(cancelled, null);
+                    }
+                }
+
+                if (_activeWanderingTrainerIndex >= 0)
+                {
+                    _trainerView?.SetTrainerLookTarget(_activeWanderingTrainerIndex, player);
                 }
             }
             _encounter.SetPlayerMoveSpeedMs(math.length(velocity - playerUp * math.dot(velocity, playerUp)));
@@ -1905,10 +1930,25 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     if (ev.SourceId == Encounter.PlayerCharacterId)
                     {
+                        bool isFieldDeploy = false;
+                        if (_mainId >= 0 && _mainId < _encounter.Units.Count)
+                        {
+                            EncounterUnit activeSrc = _encounter.Units[_mainId];
+                            if (ev.Slot >= 0 && ev.Slot < activeSrc.Moves.Count)
+                            {
+                                MoveDef castMove = activeSrc.MoveDefAt(ev.Slot);
+                                isFieldDeploy = castMove.Shape == MoveShape.Field;
+                                _outcome.Codex.Record(CodexEvent.SkillSeen, castMove.Id);
+                            }
+                        }
                         if (_characterAnimDriver != null)
                         {
                             _characterAnimDriver.SetWeaponAnimGroup((int)_encounter.LastPlayerCastAnimGroup);
-                            if (_encounter.LastPlayerCastWasGuardAttack)
+                            if (isFieldDeploy)
+                            {
+                                _characterAnimDriver.TriggerFieldDeploy();
+                            }
+                            else if (_encounter.LastPlayerCastWasGuardAttack)
                             {
                                 _characterAnimDriver.TriggerBlockAttack();
                             }
@@ -1917,19 +1957,33 @@ namespace Cosmimera.Bootstrap.Demo
                                 _characterAnimDriver.TriggerAttack();
                             }
                         }
-                        if (_mainId >= 0 && _mainId < _encounter.Units.Count)
-                        {
-                            EncounterUnit activeSrc = _encounter.Units[_mainId];
-                            if (ev.Slot >= 0 && ev.Slot < activeSrc.Moves.Count)
-                                _outcome.Codex.Record(CodexEvent.SkillSeen, activeSrc.Moves[ev.Slot].Id);
-                        }
                     }
                     else if (ev.SourceId >= 0 && ev.SourceId < _encounter.Units.Count)
                     {
                         EncounterUnit caster = _encounter.Units[ev.SourceId];
                         if (math.distancesq(caster.Position, player) <= Encounter.DisengageRadiusM * Encounter.DisengageRadiusM)
                             _outcome.Codex.Record(CodexEvent.SkillSeen, caster.Moves[ev.Slot].Id);
+                        TriggerEnemyTrainerCastPose(ev.SourceId);
                     }
+                }
+                else if (ev.Kind == EncounterEventKind.Hit)
+                {
+                    if (ev.TargetId == Encounter.PlayerCharacterId && ev.Amount > 0)
+                    {
+                        _characterAnimDriver?.TriggerHitReact();
+                    }
+                    else if (ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count && _populaceView != null)
+                    {
+                        int nearRes = _populaceView.NearestResidentIndex(_encounter.Units[ev.TargetId].Position, 4f);
+                        if (nearRes >= 0)
+                        {
+                            _populaceView.TriggerResidentAction(nearRes, NpcAction.HitReact);
+                        }
+                    }
+                }
+                else if (ev.Kind == EncounterEventKind.GuardBroken && ev.TargetId == Encounter.PlayerCharacterId)
+                {
+                    _characterAnimDriver?.TriggerHitReact();
                 }
                 else if (ev.Kind == EncounterEventKind.MoveSetSwitched)
                 {
@@ -1941,11 +1995,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 if (ev.Kind == EncounterEventKind.Faint)
                 {
+                    TriggerEnemyTrainerHitPose(ev.TargetId);
                     OnFaint(ev.TargetId);
                 }
                 else if (ev.Kind == EncounterEventKind.PlayerDowned)
                 {
                     playerDowned = true;
+                    _characterAnimDriver?.SetDowned(true);
+                    _characterAnimDriver?.TriggerDefeated();
                 }
             }
 
@@ -2214,8 +2271,12 @@ namespace Cosmimera.Bootstrap.Demo
                         string profId = _trainers.Trainers[wIdx].ProfessionId;
                         _outcome.RecordTrainerBattle(profId);
                         string profName = _copy.Ui("ui.trainer.prof." + profId);
+                        _trainerView?.SetTrainerLookTarget(wIdx, null);
                         if (won)
                         {
+                            _characterAnimDriver?.TriggerVictory();
+                            _trainerView?.SetTrainerPose(wIdx, NpcPoseMode.Defeated);
+                            _trainerView?.TriggerTrainerAction(wIdx, NpcAction.Defeat);
                             _trainers.MarkDefeated(wIdx);
                             _outcome.GoldEarned += ShopAndRepairRules.TrainerVictoryGoldReward(trainerUnitCount);
                             RestoreTrialParty();
@@ -2224,6 +2285,9 @@ namespace Cosmimera.Bootstrap.Demo
                             return;
                         }
 
+                        _characterAnimDriver?.TriggerDefeated();
+                        _trainerView?.SetTrainerPose(wIdx, NpcPoseMode.Idle);
+                        _trainerView?.TriggerTrainerAction(wIdx, NpcAction.Victory);
                         Toast(_copy.Ui("ui.trainer.defeat").Replace("{trainer}", profName));
                         if (_setup.IsLobbyPlanet || IsOverworldCradle)
                         {
@@ -2358,16 +2422,19 @@ namespace Cosmimera.Bootstrap.Demo
             if (_freeAction.WasPressedThisFrame())
             {
                 _command = new AiCommand(AiCommandKind.Free, CombatAi.NoTarget);
+                _characterAnimDriver?.TriggerCommandAttack();
             }
 
             if (_followAction.WasPressedThisFrame())
             {
                 _command = new AiCommand(AiCommandKind.Follow, CombatAi.NoTarget);
+                _characterAnimDriver?.TriggerCommandPoint();
             }
 
             if (_retreatAction.WasPressedThisFrame())
             {
                 _command = new AiCommand(AiCommandKind.Retreat, CombatAi.NoTarget);
+                _characterAnimDriver?.TriggerCommandRecall();
             }
 
             if (PressedWithoutCommand(_cycleVesselAction))
@@ -2455,6 +2522,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                 _team.RecallAll(_nowMs);
                 _mainId = CombatAi.NoTarget;
+                _characterAnimDriver?.TriggerRecall();
                 Toast("已收回隨行宙獸");
                 return;
             }
@@ -2477,6 +2545,7 @@ namespace Cosmimera.Bootstrap.Demo
             _mainId = _team.Active.Count > 0 ? _team.Active[0] : CombatAi.NoTarget;
             if (_mainId != CombatAi.NoTarget)
             {
+                _characterAnimDriver?.TriggerSummon();
                 Toast("已召喚隨行宙獸");
             }
         }
@@ -2551,6 +2620,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _encounter.Field(unitId, BesidePlayer(PlayerPosition(), _team.Active.Count), false, _nowMs);
                     _mainId = unitId;
                     UpdateDirectControlState();
+                    _characterAnimDriver?.TriggerSummon();
                     Toast("已召喚：" + _copy.Name(_encounter.Units[unitId].Def.Id));
                 }
                 else
@@ -2865,6 +2935,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             _activeWanderingTrainerIndex = trainerIndex;
             _activeEncounterTrainerId = encTrainerId;
+            _trainerView?.SetTrainerPose(trainerIndex, NpcPoseMode.Combat);
+            _trainerView?.TriggerTrainerAction(trainerIndex, NpcAction.Attack);
+            _trainerView?.SetTrainerLookTarget(trainerIndex, player);
             if (!_team.InCombat)
             {
                 BeginCombat();
@@ -3079,6 +3152,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Toast(_copy.Ui("craft.result.MissingMaterials"));
                 return;
             }
+            _characterAnimDriver?.SetVesselKind((int)_vessel);
             _characterAnimDriver?.TriggerThrowCapture();
             CreatureDef capturedDef = u.Def;
             string creatureId = capturedDef.Id;
@@ -3420,6 +3494,14 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _ended = true;
+            if (victory)
+            {
+                _characterAnimDriver?.TriggerVictory();
+            }
+            else if (!abandoned)
+            {
+                _characterAnimDriver?.TriggerDefeated();
+            }
             CloseCreatureBox();
             _outcome.PartyExp.AddRange(_partyExp);
             _outcome.PlayerExp = _playerExp;
@@ -3429,6 +3511,52 @@ namespace Cosmimera.Bootstrap.Demo
             _outcome.CraftStock = _craftInventory.Snapshot();
             _outcome.CraftLooks = _craftInventory.LookSnapshot();
             _onEnd(_outcome);
+        }
+
+        private void TriggerEnemyTrainerCastPose(int unitId)
+        {
+            if (_activeWanderingTrainerIndex >= 0 && _activeTrainerUnitIds.Contains(unitId))
+            {
+                _trainerView?.TriggerTrainerAction(_activeWanderingTrainerIndex, NpcAction.Attack);
+            }
+            if (_activeGatekeeperSettlementIndex >= 0 && _activeTrainerUnitIds.Contains(unitId))
+            {
+                for (int i = 0; i < _lobbyGatekeepers.Count; i++)
+                {
+                    if (_lobbyGatekeepers[i].SettlementIndex == _activeGatekeeperSettlementIndex)
+                    {
+                        _lobbyGatekeepers[i].Stride?.TriggerAction(NpcAction.Attack);
+                        break;
+                    }
+                }
+            }
+            if (_trial != null && _trial.TrainerId >= 0 && _trial.FinalUnits.Contains(unitId))
+            {
+                _trial.MasterStride?.TriggerAction(NpcAction.Attack);
+            }
+        }
+
+        private void TriggerEnemyTrainerHitPose(int unitId)
+        {
+            if (_activeWanderingTrainerIndex >= 0 && _activeTrainerUnitIds.Contains(unitId))
+            {
+                _trainerView?.TriggerTrainerAction(_activeWanderingTrainerIndex, NpcAction.HitReact);
+            }
+            if (_activeGatekeeperSettlementIndex >= 0 && _activeTrainerUnitIds.Contains(unitId))
+            {
+                for (int i = 0; i < _lobbyGatekeepers.Count; i++)
+                {
+                    if (_lobbyGatekeepers[i].SettlementIndex == _activeGatekeeperSettlementIndex)
+                    {
+                        _lobbyGatekeepers[i].Stride?.TriggerAction(NpcAction.HitReact);
+                        break;
+                    }
+                }
+            }
+            if (_trial != null && _trial.TrainerId >= 0 && _trial.FinalUnits.Contains(unitId))
+            {
+                _trial.MasterStride?.TriggerAction(NpcAction.HitReact);
+            }
         }
 
         private bool TryCasterPosition(int sourceId, out float3 position)

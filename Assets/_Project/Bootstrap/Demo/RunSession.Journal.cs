@@ -317,6 +317,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_serviceOverlayOpen || _journal != null || !_started || _ended || _interactTarget >= 0) return;
             _journal = new AdventurePanel(_copy, page);
+            _characterAnimDriver?.SetUnscaledAnimation(true);
+            _characterAnimDriver?.SetBackpackOpen(true);
             _previousTimeScale = Time.timeScale;
             _previousPlayerInput = _rig.Input.enabled;
             _previousCursorLock = Cursor.lockState;
@@ -338,6 +340,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (_journal == null) return;
             _journal.Dispose();
             _journal = null;
+            _characterAnimDriver?.SetBackpackOpen(false);
+            _characterAnimDriver?.SetUnscaledAnimation(false);
             Time.timeScale = _previousTimeScale;
             Cursor.lockState = _previousCursorLock;
             Cursor.visible = _previousCursorVisible;
@@ -632,7 +636,14 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _characterAnimDriver?.TriggerStandUp();
             }
-            _characterAnimDriver?.TriggerUseItem();
+            if (food.Target == FoodTarget.Player)
+            {
+                _characterAnimDriver?.TriggerUseItem();
+            }
+            else
+            {
+                _characterAnimDriver?.TriggerUseItemOther();
+            }
             CaptureLivePartyHpSnapshot();
             NotifyBeginnerHealUsed();
             return true;
@@ -813,6 +824,10 @@ namespace Cosmimera.Bootstrap.Demo
                     if (method == FoodAcquisitionMethod.SetTrap)
                     {
                         refusal = _traps.TryPlaceTrap(environment, _nowMs, out TrapState _);
+                        if (refusal == GatheringRefusalReason.None)
+                        {
+                            _characterAnimDriver?.TriggerFieldDeploy();
+                        }
                         ui.Message = _copy.Ui(refusal == GatheringRefusalReason.None ? "ui.skills.trap_placed" : "gather.reason." + refusal);
                     }
                     else
@@ -905,6 +920,7 @@ namespace Cosmimera.Bootstrap.Demo
                         _team?.TryClearRetired(faintedId);
                         CaptureLivePartyHpSnapshot();
                         _campfireReviveUsed = true;
+                        _characterAnimDriver?.TriggerFieldDeploy();
                         ui.Message = $"營火復甦：{_copy.Name(fu.Def.Id)} 已回復 50% HP！";
                         GUIUtility.ExitGUI();
                     }

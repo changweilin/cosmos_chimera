@@ -56,6 +56,44 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: ≥ 0. Side effects: none.</remarks>
         public IReadOnlyList<GameObject> Residents => _roots;
 
+        internal void SetResidentPose(int index, NpcPoseMode mode)
+        {
+            if (index >= 0 && index < _strides.Count)
+            {
+                _strides[index].SetPoseMode(mode);
+            }
+        }
+
+        internal void TriggerResidentAction(int index, NpcAction action, float durationSec = 0f)
+        {
+            if (index >= 0 && index < _strides.Count)
+            {
+                _strides[index].TriggerAction(action, durationSec);
+            }
+        }
+
+        internal int NearestResidentIndex(Vector3 worldPos, float maxRadiusM)
+        {
+            float bestSq = maxRadiusM * maxRadiusM;
+            int best = -1;
+            for (int i = 0; i < _roots.Count; i++)
+            {
+                if (_roots[i] == null || !_renderers[i].enabled)
+                {
+                    continue;
+                }
+
+                float dSq = (_roots[i].transform.position - worldPos).sqrMagnitude;
+                if (dSq <= bestSq)
+                {
+                    bestSq = dSq;
+                    best = i;
+                }
+            }
+
+            return best;
+        }
+
         /// <summary>Builds every resident of <paramref name="populace"/>.</summary>
         /// <remarks>
         /// Pre: config valid and the one the populace was generated for; populace, layout (the one the populace was

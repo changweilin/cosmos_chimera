@@ -131,9 +131,13 @@ namespace Cosmimera.Bootstrap.Demo
                     _model = UnityEngine.Object.Instantiate(prefab, _pivot, false);
                     StripColliders(_model);
                     Animator anim = _model.GetComponentInChildren<Animator>();
-                    if (anim != null && controller != null)
+                    if (anim != null)
                     {
-                        anim.runtimeAnimatorController = controller;
+                        if (controller != null)
+                        {
+                            anim.runtimeAnimatorController = controller;
+                        }
+                        anim.updateMode = AnimatorUpdateMode.UnscaledTime;
                     }
                 }
                 else

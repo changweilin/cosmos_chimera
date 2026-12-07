@@ -223,6 +223,18 @@ namespace Cosmimera.Player
         /// <remarks>Pre: none. Post: false when airborne/waterborne or standing up for an action. Side effects: none.</remarks>
         public bool IsCrouching => _crouch.IsCrouching;
 
+        /// <summary>True while an active dodge roll is running.</summary>
+        /// <remarks>Pre: none. Post: false when idle, aerial, or waterborne. Side effects: none.</remarks>
+        public bool IsRolling => _roll.IsActive;
+
+        /// <summary>True while swimming on the water surface or diving underwater.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool IsInWater => _inWaterTraversal;
+
+        /// <summary>True while aerial traversal (Fly or Levitate) is active.</summary>
+        /// <remarks>Pre: none. Post: mirrors <see cref="TraversalEnvelope.AerialActive"/>. Side effects: none.</remarks>
+        public bool IsAerial => _traversal.AerialActive;
+
         /// <summary>True while the character is transitioning from crouch to standing to execute a queued action.</summary>
         /// <remarks>Pre: none. Post: cleared once <see cref="TickStandUpAction"/> completes. Side effects: none.</remarks>
         public bool IsStandingUpForAction => _crouch.IsStandingUpForAction;

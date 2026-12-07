@@ -58,11 +58,13 @@ namespace Cosmimera.Bootstrap.Demo
 
             _encounter.ClearObjectFocus();
             _command = new AiCommand(AiCommandKind.Focus, target);
+            _characterAnimDriver?.TriggerCommandPoint();
         }
 
         // REQ: destructibles.md#誰能打 — hitting an object provokes nobody.
         private void FocusOnObject()
         {
+            _characterAnimDriver?.TriggerCommandPoint();
             _encounter.FocusObject(_lockedObject);
             _command = new AiCommand(AiCommandKind.Focus, Encounter.ObjectTargetId);
         }

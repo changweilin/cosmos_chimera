@@ -193,6 +193,14 @@ namespace Cosmimera.Bootstrap.Demo
         {
             SupportMode next = (SupportMode)(((int)_encounter.SupportMode + 1) % 4);
             _encounter.SetSupportMode(next);
+            if (next == SupportMode.FocusAllOut || next == SupportMode.FreeAllOut)
+            {
+                _characterAnimDriver?.TriggerCommandAttack();
+            }
+            else
+            {
+                _characterAnimDriver?.TriggerCommandPoint();
+            }
             string label = next switch
             {
                 SupportMode.Free => "自由",
@@ -234,6 +242,7 @@ namespace Cosmimera.Bootstrap.Demo
             _mainId = CombatAi.NoTarget;
             _returnedToPlayer = true;
             UpdateDirectControlState();
+            _characterAnimDriver?.TriggerRecall();
             Toast("已收回追隨者（可自由行動或投擲收服一般／菁英宙獸）");
         }
 

@@ -91,6 +91,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _encounter.Provoke(id);
                     _lockedTarget = id;
                     _lockedObjectId = -1;
+                    _characterAnimDriver?.TriggerCommandPoint();
                     return;
                 case InteractChoice.Pet:
                     if (_encounter.IsConfrontationStandoff(id))
@@ -101,6 +102,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     // Q-D2 (decided 2026-11-10): petting has no rule effect.
                     CloseInteract();
+                    _characterAnimDriver?.TriggerPet(PetSizeIndex(u.Def.SizeClass));
                     Toast(_copy.Ui("ui.interact.pet_reaction").Replace("{target}", _copy.Name(u.Def.Id)));
                     return;
                 default:
@@ -125,6 +127,16 @@ namespace Cosmimera.Bootstrap.Demo
                 .Replace("{niche}", _copy.Ui("ui.niche." + u.Individual.Niche.Id))
                 .Replace("{level}", u.Level.ToString());
         }
+
+        private static int PetSizeIndex(CreatureSizeClass size) => size switch
+        {
+            CreatureSizeClass.XS => 0,
+            CreatureSizeClass.S => 1,
+            CreatureSizeClass.M => 2,
+            CreatureSizeClass.L => 3,
+            CreatureSizeClass.XL => 4,
+            _ => 2,
+        };
 
         private string BindingLabel(InputAction action) => _inputHints.BindingLabel(action);
 

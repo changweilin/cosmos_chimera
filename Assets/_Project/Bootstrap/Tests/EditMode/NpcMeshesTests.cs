@@ -1024,6 +1024,100 @@ namespace Cosmimera.Bootstrap.Tests
                 NpcMeshes.SpecForTrainer(null, ArchRegion.Verdant, ArchEra.Agrarian, 1));
         }
 
+        [Test]
+        public void ResidentStride_supports_crouch_talk_combat_jump_roll_and_action_poses()
+        {
+            var root = new GameObject("StrideActions");
+            try
+            {
+                NpcSpec spec = Spec(NpcRace.Human, NpcRole.Guard, ArchEra.Future, age: 0.35f, health: 0.95f);
+                Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
+                _meshes.Add(mesh);
+
+                for (int i = 0; i < 30; i++) stride.Tick(0f, 1f / 60f, true);
+                float idleBodyY = stride.Bones[0].localPosition.y;
+
+                stride.SetPoseMode(NpcPoseMode.Crouch);
+                for (int i = 0; i < 30; i++) stride.Tick(0f, 1f / 60f, true);
+                Assert.That(stride.Bones[0].localPosition.y, Is.LessThan(idleBodyY - 0.05f), "Crouch lowers hip");
+                Assert.That(Quaternion.Angle(Quaternion.identity, stride.Bones[2].localRotation), Is.GreaterThan(20f),
+                    "Crouch bends knees");
+
+                stride.SetPoseMode(NpcPoseMode.Talk);
+                stride.TriggerAction(NpcAction.TalkGesture, 0.8f);
+                float talkArmDelta = 0f;
+                for (int i = 0; i < 20; i++)
+                {
+                    stride.Tick(0f, 1f / 60f, true);
+                    talkArmDelta = math.max(talkArmDelta, Quaternion.Angle(Quaternion.identity, stride.Bones[11].localRotation));
+                }
+                Assert.That(talkArmDelta, Is.GreaterThan(8f), "TalkGesture articulates arms");
+
+                stride.SetPoseMode(NpcPoseMode.Combat);
+                stride.TriggerAction(NpcAction.Attack, 0.6f);
+                float attackArmDelta = 0f;
+                for (int i = 0; i < 18; i++)
+                {
+                    stride.Tick(0f, 1f / 60f, true);
+                    attackArmDelta = math.max(attackArmDelta, Quaternion.Angle(Quaternion.identity, stride.Bones[11].localRotation));
+                }
+                Assert.That(attackArmDelta, Is.GreaterThan(25f), "Attack thrusts right arm");
+
+                stride.TriggerAction(NpcAction.Block, 0.6f);
+                for (int i = 0; i < 15; i++) stride.Tick(0f, 1f / 60f, true);
+                Assert.That(Quaternion.Angle(Quaternion.identity, stride.Bones[10].localRotation), Is.GreaterThan(25f),
+                    "Block bends guard elbows");
+
+                stride.TriggerAction(NpcAction.HitReact, 0.4f);
+                for (int i = 0; i < 12; i++) stride.Tick(0f, 1f / 60f, true);
+                Assert.That(Quaternion.Angle(Quaternion.identity, stride.Bones[7].localRotation), Is.GreaterThan(5f),
+                    "HitReact recoils spine");
+
+                stride.TriggerAction(NpcAction.Jump, 0.65f);
+                float peakY = float.MinValue;
+                for (int i = 0; i < 40; i++)
+                {
+                    stride.Tick(0f, 1f / 60f, true);
+                    peakY = math.max(peakY, stride.Bones[0].localPosition.y);
+                }
+                Assert.That(peakY, Is.GreaterThan(idleBodyY + 0.1f), "Jump lifts body above ground");
+
+                stride.TriggerAction(NpcAction.Roll, 0.55f);
+                float maxRollAngle = 0f;
+                for (int i = 0; i < 25; i++)
+                {
+                    stride.Tick(0f, 1f / 60f, true);
+                    maxRollAngle = math.max(maxRollAngle, Quaternion.Angle(Quaternion.identity, stride.Bones[0].localRotation));
+                }
+                Assert.That(maxRollAngle, Is.GreaterThan(45f), "Roll tumbles Body skeleton");
+
+                stride.TriggerAction(NpcAction.Victory, 0.8f);
+                for (int i = 0; i < 20; i++) stride.Tick(0f, 1f / 60f, true);
+                Assert.That(Quaternion.Angle(Quaternion.identity, stride.Bones[9].localRotation), Is.GreaterThan(20f),
+                    "Victory raises arms");
+
+                stride.SetPoseMode(NpcPoseMode.Defeated);
+                stride.TriggerAction(NpcAction.Defeat, 0.8f);
+                for (int i = 0; i < 30; i++) stride.Tick(0f, 1f / 60f, true);
+                Assert.That(Quaternion.Angle(Quaternion.identity, stride.Bones[7].localRotation), Is.GreaterThan(10f),
+                    "Defeat slumps spine");
+
+                stride.SetPoseMode(NpcPoseMode.Idle);
+                for (int i = 0; i < 60; i++) stride.Tick(0f, 1f / 60f, true);
+                Assert.That(Quaternion.Angle(Quaternion.identity, stride.Bones[0].localRotation), Is.LessThan(0.01f),
+                    "Idle clears Body roll rotation");
+                for (int b = 0; b < ResidentStride.BoneCount; b++)
+                {
+                    Vector3 p = stride.Bones[b].localPosition;
+                    Assert.That(float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z), Is.False);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static (PlanetConfig planet, RunPlan plan, RunLayout layout, List<CreatureDef> pool) MakeTrainerPlanet(ulong seed)
         {
             var db = UnityEditor.AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");

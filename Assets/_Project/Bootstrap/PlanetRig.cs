@@ -121,6 +121,12 @@ namespace Cosmimera.Bootstrap
                 {
                     body.AddComponent<Demo.CharacterAnimatorDriver>().Configure(character, animator);
                 }
+
+                SpringBones springs = visual.GetComponentInChildren<SpringBones>(true);
+                if (springs != null)
+                {
+                    springs.UsePlanet(config);
+                }
             }
             else
             {
