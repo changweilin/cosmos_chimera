@@ -34,7 +34,8 @@ namespace Cosmimera.Player
             float maxShallowDepthM,
             float waterSurfaceSpeedScale,
             float underwaterSpeedScale,
-            bool enforceWaterBoundary)
+            bool enforceWaterBoundary,
+            bool canGlide = false)
         {
             Cosmimera.Core.Contracts.Contract.Requires(
                 math.isfinite(maxAltitudeM) && maxAltitudeM >= 0f,
@@ -65,6 +66,7 @@ namespace Cosmimera.Player
             WaterSurfaceSpeedScale = waterSurfaceSpeedScale;
             UnderwaterSpeedScale = underwaterSpeedScale;
             EnforceWaterBoundary = enforceWaterBoundary;
+            CanGlide = canGlide;
         }
 
         /// <summary>True when Fly or Levitate aerial motion is enabled.</summary>
@@ -106,6 +108,10 @@ namespace Cosmimera.Player
         /// <summary>True when ocean surface/depth boundaries are enforced in FixedUpdate.</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool EnforceWaterBoundary { get; }
+
+        /// <summary>True when a party creature with <see cref="FieldUtility.Fly"/> enables wind-riding gliding.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool CanGlide { get; }
     }
 
     /// <summary>Rigidbody glue that walks a capsule over the planet using <see cref="SphericalMotor"/>.</summary>
@@ -219,9 +225,21 @@ namespace Cosmimera.Player
         /// <remarks>Pre: none. Post: finite altitude after Configure; 0 before Configure. Side effects: none.</remarks>
         public float AltitudeM => _configured ? _planet.Altitude(_body.position) : 0f;
 
-        /// <summary>Updates active spatial traversal rules (Swim, Dive, Fly, Levitate, water boundaries).</summary>
-        /// <remarks>Pre: none. Post: following FixedUpdate steps enforce <paramref name="envelope"/>. Side effects: mutates traversal state.</remarks>
-        public void SetTraversalEnvelope(in TraversalEnvelope envelope) => _traversal = envelope;
+        /// <summary>True when the current traversal envelope permits wind-riding gliding (granted by a creature with Fly).</summary>
+        /// <remarks>Pre: none. Post: mirrors <see cref="TraversalEnvelope.CanGlide"/>. Side effects: none.</remarks>
+        public bool CanGlide => _traversal.CanGlide;
+
+        /// <summary>Updates active spatial traversal rules (Swim, Dive, Fly, Levitate, Glide, water boundaries).</summary>
+        /// <remarks>Pre: none. Post: following FixedUpdate steps enforce <paramref name="envelope"/>; revoking CanGlide cancels active gliding. Side effects: mutates traversal state.</remarks>
+        public void SetTraversalEnvelope(in TraversalEnvelope envelope)
+        {
+            _traversal = envelope;
+            if (!envelope.CanGlide)
+            {
+                _glideRequested = false;
+                _state.Gliding = false;
+            }
+        }
 
         /// <summary>Sets an optional per-direction altitude ceiling (m above planet radius), or null for none.</summary>
         /// <remarks>
@@ -306,7 +324,7 @@ namespace Cosmimera.Player
 
         private bool CanGlideNow()
         {
-            if (!_configured || _state.Grounded || _traversal.AerialActive || _inWaterTraversal || _roll.IsActive || _crouch.IsCrouching)
+            if (!_configured || !_traversal.CanGlide || _state.Grounded || _traversal.AerialActive || _inWaterTraversal || _roll.IsActive || _crouch.IsCrouching)
             {
                 return false;
             }
@@ -670,14 +688,14 @@ namespace Cosmimera.Player
             // Expiry is decided before the step, so a stale press can never reach the motor (sol P1-05 F1).
             _input.Jump = _jump.IsPending(Time.time);
             bool isRolling = _roll.Step(up, Time.fixedDeltaTime, out float3 rollVelocity);
-            if (_updraftLiftSpeed > 0f && !_state.Grounded && !isRolling && _verticalInput > 0.5f && !_traversal.AerialActive && !_inWaterTraversal)
+            if (_traversal.CanGlide && _updraftLiftSpeed > 0f && !_state.Grounded && !isRolling && _verticalInput > 0.5f && !_traversal.AerialActive && !_inWaterTraversal)
             {
                 _glideRequested = true;
             }
 
             var glideInput = new GlideInput
             {
-                Gliding = _glideRequested && !isRolling,
+                Gliding = _traversal.CanGlide && _glideRequested && !isRolling,
                 WindVelocity = _windVelocity,
                 UpdraftLiftSpeed = _updraftLiftSpeed,
             };

@@ -531,6 +531,75 @@ namespace Cosmimera.Creatures
             return active;
         }
 
+        /// <summary>True when active/team utilities include <see cref="FieldUtility.Fly"/> to grant wind-riding gliding.</summary>
+        /// <remarks>Pre: <paramref name="teamUtilities"/> != null. Post: true iff Fly is present. Side effects: none.</remarks>
+        public static bool CanGlide(IReadOnlyCollection<FieldUtility> teamUtilities)
+        {
+            Contract.Requires(teamUtilities != null, "teamUtilities is null");
+            if (teamUtilities is HashSet<FieldUtility> set)
+            {
+                return set.Contains(FieldUtility.Fly);
+            }
+
+            foreach (FieldUtility u in teamUtilities)
+            {
+                if (u == FieldUtility.Fly)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Finds the first party main or valid <see cref="VesselKind.TalismanCard"/> sub-partner species providing <see cref="FieldUtility.Fly"/>.</summary>
+        /// <remarks>
+        /// Pre: <paramref name="mains"/> != null; <paramref name="species"/> != null; <paramref name="subs"/> may be null.
+        /// Post: returns true with non-null <paramref name="speciesId"/> iff an eligible carrier with Fly exists (mains checked before subs).
+        /// Side effects: none.
+        /// </remarks>
+        public static bool TryFindGlideProviderSpeciesId(
+            IReadOnlyList<OwnedCreature> mains,
+            IReadOnlyList<OwnedCreature> subs,
+            ISpeciesLookup species,
+            out string speciesId)
+        {
+            Contract.Requires(mains != null, "mains is null");
+            Contract.Requires(species != null, "species is null");
+
+            for (int i = 0; i < mains.Count; i++)
+            {
+                SpeciesInfo info = RequireSpecies(mains[i].SpeciesId, species);
+                if (info.FieldUtility == FieldUtility.Fly)
+                {
+                    speciesId = mains[i].SpeciesId;
+                    return true;
+                }
+            }
+
+            if (subs != null)
+            {
+                for (int i = 0; i < subs.Count; i++)
+                {
+                    OwnedCreature sub = subs[i];
+                    if (sub.Vessel != VesselKind.TalismanCard)
+                    {
+                        continue;
+                    }
+
+                    SpeciesInfo info = RequireSpecies(sub.SpeciesId, species);
+                    if (info.FieldUtility == FieldUtility.Fly)
+                    {
+                        speciesId = sub.SpeciesId;
+                        return true;
+                    }
+                }
+            }
+
+            speciesId = null;
+            return false;
+        }
+
         /// <summary>Checks whether <paramref name="activeUtilities"/> grants safe entry to the advanced terrain of <paramref name="terrainElement"/>.</summary>
         /// <remarks>
         /// Pre: <paramref name="activeUtilities"/> != null; <paramref name="terrainElement"/> is a defined <see cref="Element"/>.

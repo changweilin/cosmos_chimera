@@ -384,5 +384,43 @@ namespace Cosmimera.Creatures.Tests
             Assert.IsFalse(cradleNoUtility.Allowed);
             Assert.IsTrue(cradleNoUtility.RequiresUtility);
         }
+
+        [Test]
+        public void CanGlide_And_TryFindGlideProvider_Require_Fly_Life_Skill_And_Matching_Vessel()
+        {
+            Assert.Throws<ContractException>(() => FieldUtilityRules.CanGlide(null));
+            Assert.IsFalse(FieldUtilityRules.CanGlide(Array.Empty<FieldUtility>()));
+            Assert.IsFalse(FieldUtilityRules.CanGlide(new[] { FieldUtility.Mount, FieldUtility.Levitate }));
+            Assert.IsTrue(FieldUtilityRules.CanGlide(new[] { FieldUtility.Mount, FieldUtility.Fly }));
+
+            var lookup = new FakeSpeciesLookup()
+                .AddUtility("main_mount", FieldUtility.Mount)
+                .AddUtility("main_fly", FieldUtility.Fly)
+                .AddUtility("sub_fly", FieldUtility.Fly);
+
+            // GlassBead / MagicCube sub with Fly cannot provide Fly move, nor unlock glide provider.
+            var mainsNoFly = new[] { Make.Creature(1, "main_mount", VesselKind.MagicCube) };
+            var subsBeadFly = new[] { Make.Creature(2, "sub_fly", VesselKind.GlassBead) };
+            Assert.IsFalse(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, subsBeadFly, lookup, out string none));
+            Assert.IsNull(none);
+
+            // TalismanCard sub with Fly provides glide when mains lack Fly.
+            var subsCardFly = new[]
+            {
+                Make.Creature(2, "sub_fly", VesselKind.GlassBead),
+                Make.Creature(3, "sub_fly", VesselKind.TalismanCard),
+            };
+            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsNoFly, subsCardFly, lookup, out string fromSub));
+            Assert.AreEqual("sub_fly", fromSub);
+
+            // Main with Fly takes priority over sub with Fly.
+            var mainsWithFly = new[]
+            {
+                Make.Creature(1, "main_mount", VesselKind.MagicCube),
+                Make.Creature(4, "main_fly", VesselKind.MagicCube),
+            };
+            Assert.IsTrue(FieldUtilityRules.TryFindGlideProviderSpeciesId(mainsWithFly, subsCardFly, lookup, out string fromMain));
+            Assert.AreEqual("main_fly", fromMain);
+        }
     }
 }

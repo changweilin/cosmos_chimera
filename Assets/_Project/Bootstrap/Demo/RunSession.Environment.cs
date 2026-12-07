@@ -302,6 +302,7 @@ namespace Cosmimera.Bootstrap.Demo
                 sprint * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
             _rig.Character.SetJumpHeightMultiplier(ground);
             bool enforceWater = _hasOcean && (_playerWaterDepthM > 0f || _playerAltitudeM <= PlanetLook.SeaLevelM + 0.5f);
+            bool canGlide = _utilities != null && FieldUtilityRules.CanGlide(_utilities);
             _rig.Character.SetTraversalEnvelope(new TraversalEnvelope(
                 altitude.CanLiftOff,
                 altitude.MaxAltitudeM,
@@ -312,7 +313,8 @@ namespace Cosmimera.Bootstrap.Demo
                 FieldUtilityRules.DiveDepthThresholdM,
                 water.SurfaceSpeedPermille / 1000f,
                 water.UnderwaterSpeedPermille / 1000f,
-                enforceWater));
+                enforceWater,
+                canGlide));
         }
     }
 }

@@ -1208,6 +1208,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_rig != null && _rig.Character != null)
                 {
                     _gliderView = new GliderView(_rig.Character.transform);
+                    SyncGliderCarrier();
                 }
             }
             atmosphere.SetWeather(cloudCover, wind);

@@ -1159,7 +1159,47 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _utilityModifiers = FieldUtilityRules.ComputeTeamModifiers(_enabledUtilities);
             _encounter.SetExplorationUtilityModifiers(_utilityModifiers.WildDetectionPermille, _utilityModifiers.PreventsWildEscape);
+            SyncGliderCarrier();
             ApplyPlayerEnvironment();
+        }
+
+        private void SyncGliderCarrier() => _gliderView?.SetCarrier(ResolveFlyProviderCreature(), _viewFactory);
+
+        private CreatureDef ResolveFlyProviderCreature()
+        {
+            if (_setup?.Party != null)
+            {
+                foreach (CreatureDef creature in _setup.Party)
+                {
+                    if (creature != null && creature.FieldUtility == FieldUtility.Fly)
+                    {
+                        return creature;
+                    }
+                }
+            }
+
+            if (_setup?.Partners != null && _setup.Database != null && _setup.Owned != null)
+            {
+                foreach (int main in _setup.Partners.Mains)
+                {
+                    foreach (int subId in _setup.Partners.SubsOf(main))
+                    {
+                        OwnedCreature sub = OwnedAtDeparture(subId);
+                        if (sub.Vessel != VesselKind.TalismanCard)
+                        {
+                            continue;
+                        }
+
+                        CreatureDef def = RequireCreature(sub.SpeciesId);
+                        if (def != null && def.FieldUtility == FieldUtility.Fly)
+                        {
+                            return def;
+                        }
+                    }
+                }
+            }
+
+            return null;
         }
 
         private void CaptureLivePartyHpSnapshot()

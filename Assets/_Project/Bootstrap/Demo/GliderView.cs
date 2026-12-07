@@ -1,5 +1,7 @@
 using System;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
+using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -7,37 +9,46 @@ using Object = UnityEngine.Object;
 namespace Cosmimera.Bootstrap.Demo
 {
     /// <summary>
-    /// Procedural wind-sail glider attached above the player character with spring unfold/fold animation,
-    /// turn banking, updraft pitch-up, and dual wingtip wind-ribbon trails.
-    /// REQ: docs/design/elemental-interactions.md#3, #4.
+    /// Procedural flying-creature glide carrier attached above the player character with spring unfold/fold,
+    /// creature-tinted flapping soaring wings, turn banking, updraft pitch-up, and dual wingtip wind-ribbon trails.
+    /// REQ: docs/design/elemental-interactions.md#3, #4; docs/design/field-utilities.md#4.
     /// </summary>
     /// <remarks>
     /// Pre: anchor non-null on main thread.
-    /// Post: zero per-frame allocations; all procedural meshes, materials, and objects destroyed on <see cref="Dispose"/>.
-    /// Side effects: creates child GameObjects, Mesh, Materials, and TrailRenderers under <paramref name="anchor"/>.
+    /// Post: zero per-frame allocations; all procedural meshes, materials, carrier views, and objects destroyed on <see cref="Dispose"/>.
+    /// Side effects: creates child GameObjects, Meshes, Materials, and TrailRenderers under <paramref name="anchor"/>.
     /// </remarks>
     internal sealed class GliderView : IDisposable
     {
         private readonly Transform _pivot;
         private readonly Transform _sailRoot;
-        private readonly Material _sailMat;
-        private readonly Material _frameMat;
+        private readonly Transform _leftWing;
+        private readonly Transform _rightWing;
+        private readonly GameObject _fallbackBody;
+        private readonly Material _wingMat;
+        private readonly Material _bodyMat;
         private readonly Material _trailMat;
-        private readonly Mesh _sailMesh;
+        private readonly Mesh _leftWingMesh;
+        private readonly Mesh _rightWingMesh;
         private readonly TrailRenderer _leftTrail;
         private readonly TrailRenderer _rightTrail;
+        private CreatureDef _carrierDef;
+        private ICreatureView _carrierView;
+        private Color _accentColor = new Color(0.74f, 0.96f, 1.0f, 0.92f);
         private float _unfold;
         private float _clock;
         private bool _disposed;
 
-        /// <summary>Creates the procedural wind-sail glider mounted under <paramref name="anchor"/>.</summary>
+        /// <summary>Creates the flying-creature glide carrier mounted under <paramref name="anchor"/>.</summary>
         /// <remarks>Pre: anchor non-null on main thread. Post: folded and hidden until Sync sees gliding. Side effects: allocates GPU/scene objects.</remarks>
         internal GliderView(Transform anchor)
         {
             Contract.Requires(anchor != null, "anchor required");
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
-            _sailMat = CreateMat(shader, new Color(0.74f, 0.96f, 1.0f, 0.92f));
-            _frameMat = CreateMat(shader, new Color(0.24f, 0.28f, 0.34f, 1.0f));
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit")
+                ?? Shader.Find("Sprites/Default")
+                ?? Shader.Find("Standard");
+            _wingMat = CreateMat(shader, _accentColor);
+            _bodyMat = CreateMat(shader, new Color(0.45f, 0.86f, 0.72f, 1.0f));
             _trailMat = CreateTranslucentMat(shader, new Color(0.8f, 0.98f, 0.92f, 0.55f));
 
             var pivotGo = new GameObject("GliderPivot");
@@ -45,47 +56,87 @@ namespace Cosmimera.Bootstrap.Demo
             _pivot.SetParent(anchor, false);
             _pivot.localPosition = new Vector3(0f, 2.05f, -0.05f);
 
-            var sailGo = new GameObject("WindSail");
-            _sailRoot = sailGo.transform;
+            var carrierRootGo = new GameObject("GliderCarrier");
+            _sailRoot = carrierRootGo.transform;
             _sailRoot.SetParent(_pivot, false);
-            _sailMesh = BuildWingMesh();
-            sailGo.AddComponent<MeshFilter>().sharedMesh = _sailMesh;
-            var mr = sailGo.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = _sailMat;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            // Central crossbar spar.
-            GameObject spar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(spar.GetComponent<Collider>());
-            spar.name = "GliderSpar";
-            spar.transform.SetParent(_sailRoot, false);
-            spar.transform.localPosition = new Vector3(0f, -0.04f, 0f);
-            spar.transform.localScale = new Vector3(2.35f, 0.04f, 0.06f);
-            var sparRenderer = spar.GetComponent<MeshRenderer>();
-            sparRenderer.sharedMaterial = _frameMat;
-            sparRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // Fallback silhouette shown only when no CreatureDef carrier is bound (e.g., standalone smoke tests).
+            _fallbackBody = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Object.Destroy(_fallbackBody.GetComponent<Collider>());
+            _fallbackBody.name = "GliderFallbackCreature";
+            _fallbackBody.transform.SetParent(_sailRoot, false);
+            _fallbackBody.transform.localPosition = new Vector3(0f, 0.08f, 0.05f);
+            _fallbackBody.transform.localRotation = Quaternion.Euler(78f, 0f, 0f);
+            _fallbackBody.transform.localScale = new Vector3(0.32f, 0.38f, 0.28f);
+            var bodyRenderer = _fallbackBody.GetComponent<MeshRenderer>();
+            bodyRenderer.sharedMaterial = _bodyMat;
+            bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            // Handle grips hanging down toward the character's raised hands.
-            GameObject grip = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.Destroy(grip.GetComponent<Collider>());
-            grip.name = "GliderGrip";
-            grip.transform.SetParent(_sailRoot, false);
-            grip.transform.localPosition = new Vector3(0f, -0.22f, 0.1f);
-            grip.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            grip.transform.localScale = new Vector3(0.04f, 0.38f, 0.04f);
-            var gripRenderer = grip.GetComponent<MeshRenderer>();
-            gripRenderer.sharedMaterial = _frameMat;
-            gripRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _leftWingMesh = BuildHalfWingMesh(-1f);
+            _rightWingMesh = BuildHalfWingMesh(1f);
+            _leftWing = CreateWing(_sailRoot, "Wing_L", _leftWingMesh, _wingMat);
+            _rightWing = CreateWing(_sailRoot, "Wing_R", _rightWingMesh, _wingMat);
 
-            _leftTrail = CreateWingTrail(_sailRoot, "WingTrail_L", new Vector3(-1.25f, 0.02f, -0.28f), _trailMat);
-            _rightTrail = CreateWingTrail(_sailRoot, "WingTrail_R", new Vector3(1.25f, 0.02f, -0.28f), _trailMat);
+            _leftTrail = CreateWingTrail(_leftWing, "WingTrail_L", new Vector3(-1.28f, -0.02f, -0.26f), _trailMat);
+            _rightTrail = CreateWingTrail(_rightWing, "WingTrail_R", new Vector3(1.28f, -0.02f, -0.26f), _trailMat);
             _pivot.gameObject.SetActive(false);
         }
 
-        /// <summary>Animates glider unfold, turn banking, updraft pitch, and wingtip wind trails.</summary>
+        /// <summary>Binds the team creature with <see cref="FieldUtility.Fly"/> that carries the player while gliding.</summary>
+        /// <remarks>
+        /// Pre: none (either parameter may be null to revert to fallback silhouette).
+        /// Post: carrier creature visual and element-tinted wings match <paramref name="carrierDef"/>.
+        /// Side effects: disposes any prior carrier view and instantiates a new one when non-null.
+        /// </remarks>
+        internal void SetCarrier(CreatureDef carrierDef, ICreatureViewFactory viewFactory)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(_carrierDef, carrierDef) && (_carrierDef == null || _carrierView != null))
+            {
+                return;
+            }
+
+            if (_carrierView != null)
+            {
+                _carrierView.Dispose();
+                _carrierView = null;
+            }
+
+            _carrierDef = carrierDef;
+            if (carrierDef != null && viewFactory != null)
+            {
+                _carrierView = viewFactory.Create(new CreatureViewRequest(carrierDef, true, SpawnRole.Normal, 0.42f));
+                _carrierView.Root.SetParent(_sailRoot, false);
+                _carrierView.Root.localPosition = new Vector3(0f, 0.08f, 0.05f);
+                _carrierView.Root.localRotation = Quaternion.identity;
+                _carrierView.Root.gameObject.SetActive(true);
+                _fallbackBody.SetActive(false);
+
+                Color c = PlaceholderCreatureViewFactory.ColorOf(carrierDef);
+                _accentColor = new Color(
+                    math.lerp(c.r, 0.92f, 0.35f),
+                    math.lerp(c.g, 0.96f, 0.35f),
+                    math.lerp(c.b, 1.0f, 0.35f),
+                    0.94f);
+            }
+            else
+            {
+                _fallbackBody.SetActive(true);
+                _accentColor = new Color(0.74f, 0.96f, 1.0f, 0.92f);
+            }
+
+            SetColor(_wingMat, _accentColor);
+            SetColor(_bodyMat, _accentColor);
+        }
+
+        /// <summary>Animates carrier swoop-in, soaring wing flaps, turn banking, updraft pitch, and wingtip trails.</summary>
         /// <remarks>
         /// Pre: dt &gt;= 0.
-        /// Post: glider visibly unfolds/folds and tilts with bankAngleDeg and wind/updraft state.
+        /// Post: carrier visibly unfolds/folds and banks/flaps with wind and updraft state.
         /// Side effects: updates local transforms, material color, and trail emitters.
         /// </remarks>
         internal void Sync(bool gliding, float bankAngleDeg, bool inUpdraft, float windSpeed01, float dt)
@@ -119,10 +170,16 @@ namespace Cosmimera.Bootstrap.Demo
                 _pivot.gameObject.SetActive(true);
             }
 
-            // Elastic overshoot feel at full unfold + gentle wind flutter.
+            // Elastic unfold + rhythmic creature wing-flap (stronger during initial catch and updrafts).
             float scaleX = math.clamp(_unfold * (1f + 0.06f * math.sin(_unfold * math.PI)), 0.05f, 1.1f);
-            float scaleZ = math.clamp(0.3f + 0.7f * _unfold, 0.1f, 1f);
-            float flutter = math.sin(_clock * (10f + 12f * windSpeed01)) * (1.2f + 1.8f * windSpeed01);
+            float scaleZ = math.clamp(0.35f + 0.65f * _unfold, 0.1f, 1f);
+            float flapHz = inUpdraft ? 9.5f : 4.2f;
+            float flapAmp = inUpdraft ? 19f : 7f + 8f * (1f - _unfold);
+            float flapDeg = math.sin(_clock * flapHz) * flapAmp + 6f;
+            _leftWing.localRotation = Quaternion.Euler(0f, 0f, -flapDeg);
+            _rightWing.localRotation = Quaternion.Euler(0f, 0f, flapDeg);
+
+            float flutter = math.sin(_clock * (8f + 10f * windSpeed01)) * (1.0f + 1.5f * windSpeed01);
             float pitch = inUpdraft ? -14f : 4f;
             _sailRoot.localScale = new Vector3(scaleX, _unfold, scaleZ);
             _pivot.localRotation = Quaternion.Euler(pitch + flutter, 0f, -bankAngleDeg);
@@ -135,11 +192,11 @@ namespace Cosmimera.Bootstrap.Demo
             _rightTrail.widthMultiplier = trailWidth;
             Color trailCol = inUpdraft
                 ? new Color(0.55f, 1f, 0.78f, 0.72f)
-                : new Color(0.84f, 0.98f, 1f, 0.36f + 0.35f * windSpeed01);
+                : new Color(_accentColor.r, _accentColor.g, _accentColor.b, 0.38f + 0.34f * windSpeed01);
             SetColor(_trailMat, trailCol);
         }
 
-        /// <summary>Destroys the glider hierarchy and owned mesh/materials.</summary>
+        /// <summary>Destroys the glider hierarchy and owned carrier view, meshes, and materials.</summary>
         /// <remarks>Pre: main thread. Post: disposed; subsequent calls are no-ops. Side effects: Unity Destroy calls.</remarks>
         public void Dispose()
         {
@@ -149,11 +206,30 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _disposed = true;
+            if (_carrierView != null)
+            {
+                _carrierView.Dispose();
+                _carrierView = null;
+            }
+
             if (_pivot != null) Object.Destroy(_pivot.gameObject);
-            if (_sailMesh != null) Object.Destroy(_sailMesh);
-            if (_sailMat != null) Object.Destroy(_sailMat);
-            if (_frameMat != null) Object.Destroy(_frameMat);
+            if (_leftWingMesh != null) Object.Destroy(_leftWingMesh);
+            if (_rightWingMesh != null) Object.Destroy(_rightWingMesh);
+            if (_wingMat != null) Object.Destroy(_wingMat);
+            if (_bodyMat != null) Object.Destroy(_bodyMat);
             if (_trailMat != null) Object.Destroy(_trailMat);
+        }
+
+        private static Transform CreateWing(Transform parent, string name, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0.1f, 0.05f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go.transform;
         }
 
         private static TrailRenderer CreateWingTrail(Transform parent, string name, Vector3 localPos, Material mat)
@@ -172,34 +248,30 @@ namespace Cosmimera.Bootstrap.Demo
             return tr;
         }
 
-        private static Mesh BuildWingMesh()
+        private static Mesh BuildHalfWingMesh(float sideSign)
         {
-            // Arched swept delta-wing sail (double-sided for clean visibility from below and above).
-            Vector3[] topVerts =
+            Vector3[] verts =
             {
-                new Vector3(0f, 0.14f, 0.52f),      // 0 nose
-                new Vector3(0f, 0.08f, -0.35f),     // 1 center tail
-                new Vector3(-0.7f, 0.12f, 0.18f),   // 2 mid-left leading
-                new Vector3(-1.3f, -0.02f, -0.28f), // 3 left tip
-                new Vector3(0.7f, 0.12f, 0.18f),    // 4 mid-right leading
-                new Vector3(1.3f, -0.02f, -0.28f),  // 5 right tip
+                new Vector3(0f, 0.04f, 0.36f),                  // 0 root leading
+                new Vector3(0f, 0.0f, -0.28f),                  // 1 root trailing
+                new Vector3(sideSign * 0.68f, 0.08f, 0.18f),    // 2 mid leading
+                new Vector3(sideSign * 1.32f, -0.02f, -0.28f),  // 3 outer tip
+                new Vector3(sideSign * 0.65f, -0.01f, -0.24f),  // 4 mid trailing notch
             };
 
-            int[] tris =
-            {
-                // Top faces
-                0, 1, 2,
-                2, 1, 3,
-                0, 4, 1,
-                4, 5, 1,
-                // Bottom faces (reversed winding)
-                0, 2, 1,
-                2, 3, 1,
-                0, 1, 4,
-                4, 1, 5,
-            };
+            int[] tris = sideSign >= 0f
+                ? new[]
+                {
+                    0, 2, 1,  2, 4, 1,  2, 3, 4,
+                    0, 1, 2,  2, 1, 4,  2, 4, 3,
+                }
+                : new[]
+                {
+                    0, 1, 2,  2, 1, 4,  2, 4, 3,
+                    0, 2, 1,  2, 4, 1,  2, 3, 4,
+                };
 
-            var mesh = new Mesh { name = "GliderSail", vertices = topVerts, triangles = tris };
+            var mesh = new Mesh { name = sideSign >= 0f ? "GliderWing_R" : "GliderWing_L", vertices = verts, triangles = tris };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;

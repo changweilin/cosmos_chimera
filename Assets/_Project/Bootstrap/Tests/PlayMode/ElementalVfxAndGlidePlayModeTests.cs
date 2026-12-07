@@ -1,5 +1,7 @@
+#if UNITY_EDITOR
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Combat;
 using Cosmimera.GameData;
@@ -8,6 +10,7 @@ using Cosmimera.Player;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -70,6 +73,14 @@ namespace Cosmimera.Bootstrap.Tests
                 worldOrigin, 1.2f, in _planet, 4000, 100L);
             objectReactionView.Update(in _planet, 150L, 0.05f);
 
+            // Bind flying creature carrier when GameDatabase has a Fly species, verify unfold & wing hierarchy + fold.
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            CreatureDef flyDef = db != null ? db.All.OfType<CreatureDef>().FirstOrDefault(c => c.FieldUtility == FieldUtility.Fly) : null;
+            if (flyDef != null)
+            {
+                gliderView.SetCarrier(flyDef, new PlaceholderCreatureViewFactory(null));
+            }
+
             // Glider unfold + banking + fold cycle.
             for (int i = 0; i < 12; i++)
             {
@@ -78,6 +89,8 @@ namespace Cosmimera.Bootstrap.Tests
             Transform pivot = _root.transform.Find("GliderPivot");
             Assert.That(pivot, Is.Not.Null);
             Assert.That(pivot.gameObject.activeSelf, Is.True);
+            Assert.That(pivot.Find("GliderCarrier/Wing_L"), Is.Not.Null);
+            Assert.That(pivot.Find("GliderCarrier/Wing_R"), Is.Not.Null);
 
             for (int i = 0; i < 20; i++)
             {
@@ -178,10 +191,17 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return new WaitForFixedUpdate();
             }
 
-            // Launch upward, enable glide + updraft + east wind, verify lift & wind drift.
+            // Launch upward WITHOUT Fly life skill -> TryToggleGlide must fail even in an updraft.
             character.Launch(Vector3.zero, 6.5f);
             yield return new WaitForFixedUpdate();
             character.SetAirflow(new Vector3(9f, 0f, 0f), 6f);
+            Assert.That(character.CanGlide, Is.False);
+            Assert.That(character.TryToggleGlide(), Is.False);
+            Assert.That(character.IsGliding, Is.False);
+
+            // Grant Fly life skill -> TryToggleGlide succeeds, climbs in updraft, and drifts downwind.
+            character.SetTraversalEnvelope(new TraversalEnvelope(false, 0f, 0f, false, false, 0f, 1f, 1f, 0f, false, canGlide: true));
+            Assert.That(character.CanGlide, Is.True);
             Assert.That(character.TryToggleGlide(), Is.True);
             Assert.That(character.IsGliding, Is.True);
 
@@ -205,6 +225,18 @@ namespace Cosmimera.Bootstrap.Tests
             }
             Assert.IsTrue(character.IsGrounded, "character should touch down");
             Assert.IsFalse(character.IsGliding, "landing must cancel glide");
+
+            // Revoking CanGlide mid-glide cancels immediately (wait a few steps to clear MinGlideClearanceM).
+            character.Launch(Vector3.zero, 8.0f);
+            for (int i = 0; i < 8; i++)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+            Assert.That(character.TryToggleGlide(), Is.True);
+            Assert.That(character.IsGliding, Is.True);
+            character.SetTraversalEnvelope(TraversalEnvelope.Default);
+            Assert.That(character.IsGliding, Is.False);
         }
     }
 }
+#endif
