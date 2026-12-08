@@ -50,6 +50,10 @@ namespace Cosmimera.Lobby
         /// <remarks>Pre: none. Post: non-empty string. Side effects: none.</remarks>
         public string RoleKey { get; }
 
+        /// <summary>Side-quest giver character id (<c>chr_quest_*</c>) when this NPC is one giver, else null.</summary>
+        /// <remarks>Pre: none. Post: null or non-empty; only set on QuestGuide placements from BuildQuestGiverNpcs. Side effects: none.</remarks>
+        public string GiverCharacterId { get; }
+
         /// <summary>Constructs an NPC placement record.</summary>
         /// <remarks>
         /// Pre: settlementIndex &gt;= 0; role defined; roleKey non-empty; direction/facing non-zero.
@@ -60,7 +64,8 @@ namespace Cosmimera.Lobby
             SettlementNpcRole role,
             float3 direction,
             float3 facing,
-            string roleKey)
+            string roleKey,
+            string giverCharacterId = null)
         {
             Contract.Requires(settlementIndex >= 0, "settlementIndex must be >= 0");
             Contract.Requires(Enum.IsDefined(typeof(SettlementNpcRole), role), "role must be defined");
@@ -73,6 +78,7 @@ namespace Cosmimera.Lobby
             Direction = math.normalize(direction);
             Facing = math.normalize(facing);
             RoleKey = roleKey;
+            GiverCharacterId = giverCharacterId;
         }
     }
 
@@ -126,6 +132,61 @@ namespace Cosmimera.Lobby
                     float3 facing = math.lengthsq(towardCenter) > 1e-8f ? math.normalize(towardCenter) : frame.North;
                     var role = (SettlementNpcRole)r;
                     list.Add(new SettlementNpcPlacement(s, role, dir, facing, RoleKeyOf(role)));
+                }
+            }
+
+            return list;
+        }
+
+        private const float GiverRingRadiusM = 16f;
+
+        /// <summary>Places one NPC per distinct side-quest giver around each settlement, on a ring outside the service NPCs.</summary>
+        /// <remarks>
+        /// REQ: main-story life-quest givers each have a body. Pre: same as BuildSettlementNpcs.
+        /// Post: for settlement s, one QuestGuide placement per distinct SideQuestSpec.GiverCharacterId whose
+        ///       PreferredSettlementIndex == s, catalog order, evenly spaced; every giver id appears exactly once overall.
+        /// Side effects: allocates returned list.
+        /// </remarks>
+        public static List<SettlementNpcPlacement> BuildQuestGiverNpcs(
+            IReadOnlyList<float3> settlementCenters,
+            float planetRadiusM,
+            ulong worldSeed)
+        {
+            Contract.Requires(settlementCenters != null, "settlementCenters must be non-null");
+            Contract.Requires(planetRadiusM > 0f, "planetRadiusM must be > 0");
+
+            var list = new List<SettlementNpcPlacement>();
+            IReadOnlyList<SideQuestSpec> quests = SideQuestCatalog.All;
+            for (int s = 0; s < settlementCenters.Count; s++)
+            {
+                var givers = new List<string>();
+                for (int q = 0; q < quests.Count; q++)
+                {
+                    if (quests[q].PreferredSettlementIndex == s && !givers.Contains(quests[q].GiverCharacterId))
+                    {
+                        givers.Add(quests[q].GiverCharacterId);
+                    }
+                }
+
+                if (givers.Count == 0)
+                {
+                    continue;
+                }
+
+                Contract.Requires(math.lengthsq(settlementCenters[s]) > 0.5f, "settlement center must be non-zero");
+                float3 center = math.normalize(settlementCenters[s]);
+                PlanetFrame frame = PlanetFrame.FromUp(center);
+                var rng = new Pcg32(worldSeed ^ unchecked((ulong)(s + 1) * 0x2545F4914F6CDD1DUL), 'G');
+                float baseAngle = rng.NextFloat() * (2f * math.PI);
+                for (int g = 0; g < givers.Count; g++)
+                {
+                    float angle = baseAngle + g * (2f * math.PI / givers.Count);
+                    float3 tangent = frame.East * math.cos(angle) + frame.North * math.sin(angle);
+                    float3 dir = math.normalize(center * planetRadiusM + tangent * GiverRingRadiusM);
+                    float3 towardCenter = center - dir * math.dot(center, dir);
+                    float3 facing = math.lengthsq(towardCenter) > 1e-8f ? math.normalize(towardCenter) : frame.North;
+                    list.Add(new SettlementNpcPlacement(s, SettlementNpcRole.QuestGuide, dir, facing,
+                        RoleKeyOf(SettlementNpcRole.QuestGuide), givers[g]));
                 }
             }
 

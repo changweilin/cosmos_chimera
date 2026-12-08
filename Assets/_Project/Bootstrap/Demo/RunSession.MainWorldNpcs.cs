@@ -64,6 +64,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             List<SettlementNpcPlacement> placements = MainWorldNpcRules.BuildSettlementNpcs(
                 centers, _rig.Config.Radius, _setup.Seed);
+            placements.AddRange(MainWorldNpcRules.BuildQuestGiverNpcs(centers, _rig.Config.Radius, _setup.Seed));
             for (int i = 0; i < placements.Count; i++)
             {
                 SettlementNpcPlacement p = placements[i];
@@ -82,7 +83,7 @@ namespace Cosmimera.Bootstrap.Demo
             string name = $"MainWorldNpc_S{p.SettlementIndex + 1}_{p.Role}";
             GameObject root;
             ResidentStride stride;
-            string storyId = p.Role == SettlementNpcRole.QuestGuide ? QuestGiverIdForSettlement(p.SettlementIndex) : null;
+            string storyId = p.GiverCharacterId;
             if (storyId != null)
             {
                 // REQ: main-story life-quest givers are story characters: own model or fixed-seed human, with head cursor.
@@ -130,22 +131,6 @@ namespace Cosmimera.Bootstrap.Demo
             inst.Owned.Add(haloMat);
             inst.Stride = stride;
             inst.Root = root;
-        }
-
-        /// <summary>First side-quest giver whose hub is <paramref name="settlementIndex"/>, or null if none.</summary>
-        /// <remarks>Pre: none. Post: catalog-order stable. Side effects: none.</remarks>
-        private static string QuestGiverIdForSettlement(int settlementIndex)
-        {
-            IReadOnlyList<SideQuestSpec> all = SideQuestCatalog.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                if (all[i].PreferredSettlementIndex == settlementIndex)
-                {
-                    return all[i].GiverCharacterId;
-                }
-            }
-
-            return null;
         }
 
         private static NpcRole AnimationRoleFor(SettlementNpcRole role) => role switch
@@ -352,7 +337,15 @@ namespace Cosmimera.Bootstrap.Demo
                     BuildVesselConverterOverlay(title, placement);
                     break;
                 case SettlementNpcRole.QuestGuide:
-                    BuildQuestGuideOverlay(title, placement.SettlementIndex);
+                    if (placement.GiverCharacterId != null)
+                    {
+                        BuildQuestGiverOverlay(placement);
+                    }
+                    else
+                    {
+                        BuildQuestGuideOverlay(title, placement.SettlementIndex);
+                    }
+
                     break;
                 case SettlementNpcRole.Healer:
                     BuildHealerOverlay(title, placement);
@@ -814,6 +807,55 @@ namespace Cosmimera.Bootstrap.Demo
                     _copy.Ui("ui.vessel." + VesselKey(c.Vessel)),
                     canPay ? "badge-info" : "badge-warn",
                     buttons.ToArray());
+            }
+
+            _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
+        }
+
+        private void BuildQuestGiverOverlay(SettlementNpcPlacement placement)
+        {
+            IReadOnlyList<SideQuestSpec> all = SideQuestCatalog.All;
+            string giverName = placement.GiverCharacterId;
+            string origin = string.Empty;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].GiverCharacterId == placement.GiverCharacterId)
+                {
+                    giverName = all[i].GiverName;
+                    origin = all[i].GiverOrigin;
+                    break;
+                }
+            }
+
+            StoryProgressSnapshot snapshot = BuildStorySnapshot();
+            PlanetSize maxUnlocked = ResolveUnlockedPlanetSize(_setup.Services?.Save);
+            string sub = string.IsNullOrEmpty(_npcFeedback) ? origin : _npcFeedback;
+            _serviceOverlay.Show($"{giverName}（聚落 #{placement.SettlementIndex + 1}）", sub);
+            _serviceOverlay.AddDialogueBox(giverName, "這些是我委託的生活技任務。要選哪一個作為導航目標？");
+            for (int i = 0; i < all.Count; i++)
+            {
+                SideQuestSpec spec = all[i];
+                if (spec.GiverCharacterId != placement.GiverCharacterId)
+                {
+                    continue;
+                }
+
+                QuestHintDetail q = QuestNavigationRules.BuildSideQuestDetail(spec, snapshot, maxUnlocked);
+                string badge = q.Completed ? "[已完成]" : (q.Unlocked ? "[進行中]" : "[未解鎖]");
+                string questId = q.QuestId;
+                string title = q.Title;
+                string hint = q.Hints.Count > 0 ? $"\n提示：{q.Hints[0]}" : string.Empty;
+                bool canTrack = q.Unlocked && !q.Completed;
+                _serviceOverlay.AddActionCard(
+                    $"{badge} {title}",
+                    $"目標：{q.CurrentObjective}{hint}",
+                    ("設為導航目標", () =>
+                    {
+                        _npcFeedback = SetTrackedQuestFromUi(questId, out string err)
+                            ? $"已將導航目標設為：{title}"
+                            : err ?? string.Empty;
+                        BuildQuestGiverOverlay(placement);
+                    }, canTrack, true));
             }
 
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
