@@ -54,6 +54,10 @@ namespace Cosmimera.Lobby
         /// <remarks>Pre: none. Post: null or non-empty; only set on QuestGuide placements from BuildQuestGiverNpcs. Side effects: none.</remarks>
         public string GiverCharacterId { get; }
 
+        /// <summary>Phases (bit per <c>DayPhase</c>) this NPC is out for; 15 = always.</summary>
+        /// <remarks>Pre: none. Post: non-zero 4-bit mask. Side effects: none.</remarks>
+        public int PresentPhaseMask { get; }
+
         /// <summary>Constructs an NPC placement record.</summary>
         /// <remarks>
         /// Pre: settlementIndex &gt;= 0; role defined; roleKey non-empty; direction/facing non-zero.
@@ -65,8 +69,10 @@ namespace Cosmimera.Lobby
             float3 direction,
             float3 facing,
             string roleKey,
-            string giverCharacterId = null)
+            string giverCharacterId = null,
+            int presentPhaseMask = 15)
         {
+            Contract.Requires((presentPhaseMask & 15) != 0, "presentPhaseMask must include a phase");
             Contract.Requires(settlementIndex >= 0, "settlementIndex must be >= 0");
             Contract.Requires(Enum.IsDefined(typeof(SettlementNpcRole), role), "role must be defined");
             Contract.Requires(!string.IsNullOrEmpty(roleKey), "roleKey must be non-empty");
@@ -79,6 +85,7 @@ namespace Cosmimera.Lobby
             Facing = math.normalize(facing);
             RoleKey = roleKey;
             GiverCharacterId = giverCharacterId;
+            PresentPhaseMask = presentPhaseMask & 15;
         }
     }
 
@@ -178,6 +185,7 @@ namespace Cosmimera.Lobby
                 PlanetFrame frame = PlanetFrame.FromUp(center);
                 var rng = new Pcg32(worldSeed ^ unchecked((ulong)(s + 1) * 0x2545F4914F6CDD1DUL), 'G');
                 float baseAngle = rng.NextFloat() * (2f * math.PI);
+                int[] masks = QuestGiverSchedule.AssignMasks(givers, quests);
                 for (int g = 0; g < givers.Count; g++)
                 {
                     float angle = baseAngle + g * (2f * math.PI / givers.Count);
@@ -186,7 +194,7 @@ namespace Cosmimera.Lobby
                     float3 towardCenter = center - dir * math.dot(center, dir);
                     float3 facing = math.lengthsq(towardCenter) > 1e-8f ? math.normalize(towardCenter) : frame.North;
                     list.Add(new SettlementNpcPlacement(s, SettlementNpcRole.QuestGuide, dir, facing,
-                        RoleKeyOf(SettlementNpcRole.QuestGuide), givers[g]));
+                        RoleKeyOf(SettlementNpcRole.QuestGuide), givers[g], masks[g]));
                 }
             }
 

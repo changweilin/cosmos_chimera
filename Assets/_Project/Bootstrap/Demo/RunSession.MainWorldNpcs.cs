@@ -23,6 +23,7 @@ namespace Cosmimera.Bootstrap.Demo
             public SettlementNpcPlacement Placement;
             public GameObject Root;
             public ResidentStride Stride;
+            public bool Present = true;
             public readonly List<UnityEngine.Object> Owned = new List<UnityEngine.Object>();
         }
 
@@ -194,10 +195,40 @@ namespace Cosmimera.Bootstrap.Demo
             _mainWorldNpcs.Clear();
             _nearestMainWorldNpcIndex = -1;
             _activeMainWorldNpcIndex = -1;
+            _nextNpcPresenceMs = 0;
+        }
+
+        private long _nextNpcPresenceMs;
+
+        // REQ: quest givers only stand out in the phases of their trade (QuestGiverSchedule), keeping plazas uncrowded.
+        private void StepMainWorldNpcPresence()
+        {
+            if (_mainWorldNpcs.Count == 0 || _weather == null || _nowMs < _nextNpcPresenceMs)
+            {
+                return;
+            }
+
+            _nextNpcPresenceMs = _nowMs + 500;
+            for (int i = 0; i < _mainWorldNpcs.Count; i++)
+            {
+                MainWorldNpcInstance inst = _mainWorldNpcs[i];
+                if (inst.Placement.PresentPhaseMask == 15 || i == _activeMainWorldNpcIndex)
+                {
+                    continue;
+                }
+
+                DayPhase phase = _weather.PhaseAt(inst.Placement.Direction, _nowMs);
+                inst.Present = QuestGiverSchedule.IsPresent(inst.Placement.PresentPhaseMask, phase);
+                if (inst.Root != null && inst.Root.activeSelf != inst.Present)
+                {
+                    inst.Root.SetActive(inst.Present);
+                }
+            }
         }
 
         private void StepMainWorldNpcs(float3 player)
         {
+            StepMainWorldNpcPresence();
             _nearestMainWorldNpcIndex = -1;
             if (!_setup.IsLobbyPlanet || _mainWorldNpcs.Count == 0 ||
                 (_team != null && _team.InCombat) || _encounter.HasActiveTrainerBattle || _activeEncounterTrainerId >= 0)
@@ -211,7 +242,7 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < _mainWorldNpcs.Count; i++)
             {
                 SettlementNpcPlacement p = _mainWorldNpcs[i].Placement;
-                if (!_discoveredSettlements.Contains(p.SettlementIndex))
+                if (!_mainWorldNpcs[i].Present || !_discoveredSettlements.Contains(p.SettlementIndex))
                 {
                     continue;
                 }
