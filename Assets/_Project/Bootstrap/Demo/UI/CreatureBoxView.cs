@@ -893,6 +893,11 @@ namespace Cosmimera.Bootstrap.Demo.UI
             thumb.AddToClassList("box-tile-thumb");
             thumb.style.borderTopColor = UiProceduralArt.ElementAccentColor(item.PrimaryElement);
             Texture2D portrait = _services.Portraits?.FindCreature(item.LineId, item.Stage);
+            if (portrait == null && _services.Database != null &&
+                _services.Database.TryGet(item.Creature.SpeciesId, out CreatureDef tileDef))
+            {
+                portrait = _services.Thumbnails?.GetCreature(tileDef);
+            }
             if (portrait != null)
             {
                 var img = new Image { image = portrait, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -1197,7 +1202,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             {
                 portraitBox.style.borderTopColor = UiProceduralArt.ElementAccentColor(def.Mastery[0].Element);
             }
-            Texture2D tex = def != null ? _services.Portraits?.FindCreature(def.LineId, def.Stage) : null;
+            Texture2D tex = def != null ? _services.Thumbnails?.GetCreature(def) : null;
             if (tex != null)
             {
                 var img = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit };

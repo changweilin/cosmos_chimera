@@ -284,6 +284,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _serviceOverlayOpen = false;
             _serviceOverlay?.Hide();
+            DisposeStarterShowcase();
             if (_activeMainWorldNpcIndex >= 0 && _activeMainWorldNpcIndex < _mainWorldNpcs.Count)
             {
                 _mainWorldNpcs[_activeMainWorldNpcIndex].Stride?.SetPoseMode(NpcPoseMode.Idle);
@@ -366,6 +367,8 @@ namespace Cosmimera.Bootstrap.Demo
                 ? $"持有金幣：{save.Gold} G{haggleNote}"
                 : $"{_npcFeedback}\n持有金幣：{save.Gold} G{haggleNote}";
             _serviceOverlay.Show(title, subtitle);
+            _serviceOverlay.AddDialogueBox(NpcRoleTitle(placement.Role),
+                "歡迎光臨！看看這些武器裝備，或是把不需要的素材交給我收購吧。");
 
             bool moonUnlocked = ShopAndRepairRules.CanAccessTier1EquipmentShop(
                 StarSelectRules.MaxUnlockedSize(save.TutorialDone, save.CompletedTrialsSnapshot().Count) >= PlanetSize.Moon ||
@@ -384,9 +387,13 @@ namespace Cosmimera.Bootstrap.Demo
                     int price = ShopAndRepairRules.ApplyMerchantBuyDiscount(
                         ShopAndRepairRules.Tier1EquipmentGoldPrice(isTwoHanded), haggle);
                     string itemId = item.Id;
-                    _serviceOverlay.AddActionCard(
+                    Texture2D itemThumb = Thumbnails().GetCraftItem(item);
+                    _serviceOverlay.AddVisualActionCard(
                         _copy.Ui(itemId),
                         $"類型：{_copy.Ui("ui.craft.kind." + item.Equipment.Kind)} · 價格：{price} G",
+                        itemThumb,
+                        $"{price} G",
+                        save.Gold >= price ? "badge-ok" : "badge-err",
                         ($"購買 ({price} G)", () =>
                         {
                             LobbySave candidate = _setup.Services.Save.Clone();
@@ -415,9 +422,13 @@ namespace Cosmimera.Bootstrap.Demo
                 int unitPrice = ShopAndRepairRules.ApplyMerchantSellBonus(
                     ShopAndRepairRules.MaterialSellPrice(CraftMaterialTier.Tier1, item.Category == "processed"), haggle);
                 string stackId = stack.Id;
-                _serviceOverlay.AddActionCard(
+                Texture2D matThumb = Thumbnails().GetCraftItem(item);
+                _serviceOverlay.AddVisualActionCard(
                     $"{_copy.Ui(stackId)} ×{stack.Quantity}",
                     $"單價：{unitPrice} G",
+                    matThumb,
+                    $"+{unitPrice} G",
+                    "badge-info",
                     ($"出售 ×1 (+{unitPrice} G)", () =>
                     {
                         LobbySave candidate = _setup.Services.Save.Clone();
@@ -458,6 +469,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _craftShowLocked = !_craftShowLocked;
                 OpenMainWorldNpcOverlay(placement);
             });
+            _serviceOverlay.AddDialogueBox(NpcRoleTitle(placement.Role),
+                "把原料和圖樣交給我吧！只要隊伍具備對應生活技能就能幫你打造。");
 
             bool any = false;
             foreach (CraftRecipe recipe in _craftCatalog.Recipes)
@@ -475,9 +488,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 CraftStack primaryGain = recipe.Gains[0];
                 CraftRecipe captured = recipe;
-                _serviceOverlay.AddActionCard(
+                Texture2D outThumb = _craftCatalog.TryGetItem(primaryGain.Id, out CraftItem outItem)
+                    ? Thumbnails().GetCraftItem(outItem) : null;
+                _serviceOverlay.AddVisualActionCard(
                     $"{_copy.Ui(primaryGain.Id)} ×{primaryGain.Quantity}",
                     $"材料：{inputsText}\n狀態：{_copy.Ui("craft.result." + preview)}",
+                    outThumb,
+                    _copy.Ui("craft.result." + preview),
+                    preview == CraftResult.Success ? "badge-ok" : "badge-warn",
                     ("製作", () =>
                     {
                         LobbySave candidate = _setup.Services.Save.Clone();
@@ -524,9 +542,12 @@ namespace Cosmimera.Bootstrap.Demo
                     if (matchingRecipe == null) continue;
                     string salvageId = gear.Id;
                     IReadOnlyList<CraftStack> costs = matchingRecipe.Costs;
-                    _serviceOverlay.AddActionCard(
+                    _serviceOverlay.AddVisualActionCard(
                         $"【拆解】{_copy.Ui(salvageId)} ×{stack.Quantity}",
                         "餘料再生：拆解閒置裝備回收 25% 製作材料",
+                        Thumbnails().GetCraftItem(gear),
+                        "可拆解",
+                        "badge-info",
                         ("拆解回收", () =>
                         {
                             LobbySave candidate = _setup.Services.Save.Clone();
@@ -562,6 +583,8 @@ namespace Cosmimera.Bootstrap.Demo
                 ? $"孵化槽位：{save.Eggs.Count}/{HatchConfig.DefaultCapacity}（透過探索步行、戰鬥與 BOSS 戰累積進度）"
                 : _npcFeedback;
             _serviceOverlay.Show(title, sub);
+            _serviceOverlay.AddDialogueBox(NpcRoleTitle(placement.Role),
+                "這裡代為照料孵化中的宙獸蛋，累積足夠步數與戰鬥經驗後就能在這裡破蛋而出！");
 
             if (save.Eggs.Count == 0)
             {
@@ -577,9 +600,18 @@ namespace Cosmimera.Bootstrap.Demo
                     VesselKind eggVessel = Enum.IsDefined(typeof(VesselKind), egg.Vessel)
                         ? (VesselKind)egg.Vessel : VesselKind.GlassBead;
                     string vesselName = _copy.Ui("ui.vessel." + VesselKey(eggVessel));
-                    _serviceOverlay.AddActionCard(
+                    Element? eggElem = egg.HasSpecies && _setup.Database != null &&
+                                       _setup.Database.TryGet(egg.SpeciesId, out CreatureDef eggSpecies) &&
+                                       eggSpecies.Mastery.Count > 0
+                        ? eggSpecies.Mastery[0].Element
+                        : (Element?)null;
+                    Texture2D eggThumb = Thumbnails().GetEgg(egg.EggId, egg.IsReady, eggElem);
+                    _serviceOverlay.AddVisualActionCard(
                         $"宙獸蛋 #{i + 1} ({egg.EggId})",
                         $"親代器皿：{vesselName} · 詞綴星等：{egg.AffixTier}★ · 孵化進度：{pct}%",
+                        eggThumb,
+                        egg.IsReady ? "可孵化" : $"{pct}%",
+                        egg.IsReady ? "badge-ok" : "badge-info",
                         (egg.IsReady ? "孵化！" : "尚未完成", () =>
                         {
                             HatchEggAt(eggIndex);
@@ -684,6 +716,8 @@ namespace Cosmimera.Bootstrap.Demo
                 ? "轉換器皿僅改變作為副手時提供的功能（外觀維持原始收服樣式）"
                 : _npcFeedback;
             _serviceOverlay.Show(title, sub);
+            _serviceOverlay.AddDialogueBox(NpcRoleTitle(placement.Role),
+                "不同機能器皿會讓宙獸作為副手時發揮主動技、被動特性或超載抗性支援。需要調整哪一隻呢？");
 
             if (!unlocked)
             {
@@ -695,9 +729,15 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (OwnedCreature c in save.Owned)
             {
                 Element specialty = Element.Wood;
+                CreatureDef creatureDef = null;
                 if (_setup.Database != null && _setup.Database.TryGet(c.SpeciesId, out CreatureDef def) && def.Mastery.Count > 0)
                 {
+                    creatureDef = def;
                     specialty = def.Mastery[0].Element;
+                }
+                else
+                {
+                    _setup.Database?.TryGet(c.SpeciesId, out creatureDef);
                 }
 
                 MaterialStack cost = MainWorldNpcRules.VesselConvertCost(specialty);
@@ -733,9 +773,13 @@ namespace Cosmimera.Bootstrap.Demo
                         false));
                 }
 
-                _serviceOverlay.AddActionCard(
+                Texture2D cThumb = creatureDef != null ? Thumbnails().GetCreature(creatureDef) : null;
+                _serviceOverlay.AddVisualActionCard(
                     $"#{c.InstanceId} {_copy.Name(c.SpeciesId)} LV{_progression.LevelOf(c.Exp)}",
                     $"目前功能器皿：{_copy.Ui("ui.vessel." + VesselKey(c.Vessel))}\n轉換消耗：{_copy.Material(cost.Key)} ×{cost.Qty}（持有 {held}）",
+                    cThumb,
+                    _copy.Ui("ui.vessel." + VesselKey(c.Vessel)),
+                    canPay ? "badge-info" : "badge-warn",
                     buttons.ToArray());
             }
 
@@ -749,6 +793,8 @@ namespace Cosmimera.Bootstrap.Demo
                 ? $"主世界主線進度 · 地形試煉：{snapshot.CompletedTrialsCount} / 10 · 支線完成：{snapshot.CompletedSideQuestsCount} / {SideQuestCatalog.All.Count}"
                 : _npcFeedback;
             _serviceOverlay.Show(title, sub);
+            _serviceOverlay.AddDialogueBox(NpcRoleTitle(SettlementNpcRole.QuestGuide),
+                "我可以幫你追蹤主線進度、支線委託與漫遊神獸動向。要選擇哪個目標作為導航？");
 
             if (settlementIndex == 7 || settlementIndex == 8)
             {
@@ -846,9 +892,10 @@ namespace Cosmimera.Bootstrap.Demo
                 ? "治療玩家與出戰宙獸體力，或休息一夜以刷新主世界星隙結晶。"
                 : _npcFeedback;
             _serviceOverlay.Show(title, sub);
-            _serviceOverlay.AddActionCard(
-                "治療與休息站",
-                "回復全員生命值並解除異常狀態；休息會推動天體日夜交替並重新生成各地星隙。",
+            _serviceOverlay.AddChoiceDialog(
+                NpcRoleTitle(placement.Role),
+                "要現在替全員治療體力與異常狀態，還是休息一夜讓主世界刷新星隙結晶呢？",
+                null,
                 ("治療全隊", () =>
                 {
                     RestoreAllPartyVitals();

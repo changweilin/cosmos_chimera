@@ -297,3 +297,45 @@
     color: rgb(242, 236, 224);
     white-space: normal;
 }
+
+.handbook-dialog-box {
+    background-color: rgb(252, 244, 224);
+    border-width: 1px;
+    border-color: rgb(172, 142, 86);
+    border-left-width: 4px;
+    border-left-color: rgb(184, 58, 48);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.handbook-dialog-row {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.handbook-dialog-speaker {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(164, 52, 46);
+    margin-bottom: 2px;
+}
+
+.handbook-visual-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.handbook-visual-thumb {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    margin-right: 10px;
+    border-width: 1px;
+    border-color: rgb(172, 142, 86);
+    border-radius: 6px;
+    background-color: rgb(24, 29, 38);
+}

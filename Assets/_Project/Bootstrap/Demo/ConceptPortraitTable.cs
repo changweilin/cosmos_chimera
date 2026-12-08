@@ -56,7 +56,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<CreaturePortraitEntry> CreatureEntries => creatureEntries;
 
-        /// <summary>Finds the 2D portrait texture for <paramref name="charId"/>, or null if absent.</summary>
+        /// <summary>Finds the 2D portrait texture for <paramref name="charId"/> (or its canonical asset alias), or null if absent.</summary>
         /// <remarks>Pre: none. Post: texture if found, else null. Side effects: none.</remarks>
         public Texture2D FindCharacter(string charId)
         {
@@ -67,9 +67,21 @@ namespace Cosmimera.Bootstrap.Demo
 
             for (int i = 0; i < characterEntries.Count; i++)
             {
-                if (characterEntries[i].id == charId)
+                if (string.Equals(characterEntries[i].id, charId, StringComparison.Ordinal))
                 {
                     return characterEntries[i].texture;
+                }
+            }
+
+            string canonical = CharacterModelTable.CanonicalAssetId(charId);
+            if (!string.Equals(canonical, charId, StringComparison.Ordinal))
+            {
+                for (int i = 0; i < characterEntries.Count; i++)
+                {
+                    if (string.Equals(characterEntries[i].id, canonical, StringComparison.Ordinal))
+                    {
+                        return characterEntries[i].texture;
+                    }
                 }
             }
 

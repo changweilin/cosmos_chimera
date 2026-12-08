@@ -95,6 +95,7 @@ namespace Cosmimera.Bootstrap.Demo
         private InputActionMap _menuInput;
         private InputHints _menuHints;
         private GameOverlayView _overlay;
+        private PreviewThumbnailStudio _thumbnails;
         private RunCheckpointSave _pendingResumeCheckpoint;
         private MainWorldServices _services;
         private int _riftRefreshEpoch;
@@ -109,6 +110,8 @@ namespace Cosmimera.Bootstrap.Demo
         internal DemoCopy LiveCopy => _copy;
         internal string LiveLanguage => _language;
         internal ConceptPortraitTable LivePortraits => _portraits;
+        internal PreviewThumbnailStudio LiveThumbnails => _thumbnails ??=
+            new PreviewThumbnailStudio(_toonShader, _sceneryShader, _characterModels, _portraits, _creatureModels);
         internal string SavePathForServices => _savePath;
         internal MainWorldServices Services => _services ??= new MainWorldServices(this);
 
@@ -291,8 +294,11 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _overlay?.Dispose();
             _overlay = null;
+            DisposeCharacterShowcase();
             _paperdollPreview?.Dispose();
             _paperdollPreview = null;
+            _thumbnails?.Dispose();
+            _thumbnails = null;
             _menuHints?.Dispose();
             _menuInput?.Dispose();
             if (_cradlePlanetCache != null)
@@ -326,6 +332,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else if (_overlay != null && _overlay.IsVisible)
             {
+                if (_screen == Screen.CharacterSelect)
+                {
+                    _characterShowcase?.Tick(Time.unscaledDeltaTime);
+                }
                 _overlay.ReadInput(_menuInput);
             }
         }
@@ -1014,6 +1024,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _overlay ??= new GameOverlayView(transform);
             _overlay.Show("開發者遊戲測試存檔 (Dev)", "選擇關鍵劇情節點一鍵套用並啟動");
+            _overlay.AddDialogueBox("開發者測試工具", "點擊任一測試存檔即可直接跳轉至對應主線／二周目進度；此工具僅供開發測試。");
             foreach (DevTestSavePreset preset in DevTestSaves.All)
             {
                 DevTestSavePreset captured = preset;
@@ -1101,21 +1112,36 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_outcome.Captured.Count > 0)
             {
-                string capBody = string.Empty;
                 foreach ((string speciesId, VesselKind vessel, int exp, _, _, _, _, CreatureAffix affix) in _outcome.Captured)
                 {
                     string affixText = affix != null ? $" · {CraftJournal.FormatCreatureAffix(_copy, affix)}" : string.Empty;
-                    capBody += $"· {_copy.Name(speciesId)} LV{_progression.LevelOf(exp)} ({_copy.Ui("ui.vessel." + VesselKey(vessel))}){affixText}\n";
+                    Texture2D capThumb = _database != null && _database.TryGet(speciesId, out CreatureDef capDef)
+                        ? LiveThumbnails.GetCreature(capDef) : null;
+                    _overlay.AddVisualActionCard(
+                        $"{_copy.Name(speciesId)} LV{_progression.LevelOf(exp)}",
+                        $"收服器皿：{_copy.Ui("ui.vessel." + VesselKey(vessel))}{affixText}",
+                        capThumb,
+                        _copy.Ui("ui.results.captured_list"),
+                        "badge-ok");
                 }
-                _overlay.AddCard(_copy.Ui("ui.results.captured_list"), capBody.TrimEnd());
             }
 
-            string matBody = _outcome.Materials.Count == 0 ? _copy.Ui("ui.results.materials_none") : string.Empty;
-            foreach (MaterialStack m in _outcome.Materials)
+            if (_outcome.Materials.Count == 0)
             {
-                matBody += $"· {_copy.Material(m.Key)} ×{m.Qty}\n";
+                _overlay.AddCard(_copy.Ui("ui.results.materials_list"), _copy.Ui("ui.results.materials_none"));
             }
-            _overlay.AddCard(_copy.Ui("ui.results.materials_list"), matBody.TrimEnd());
+            else
+            {
+                foreach (MaterialStack m in _outcome.Materials)
+                {
+                    _overlay.AddVisualActionCard(
+                        $"{_copy.Material(m.Key)} ×{m.Qty}",
+                        _copy.Ui("ui.results.materials_list"),
+                        LiveThumbnails.GetElementalMaterial(m.Key),
+                        $"×{m.Qty}",
+                        "badge-info");
+                }
+            }
 
             if (_xpLines.Count > 0)
             {

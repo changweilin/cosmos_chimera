@@ -40,7 +40,17 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<CharacterModelEntry> Entries => entries;
 
-        /// <summary>Finds the entry registered under <paramref name="id"/>.</summary>
+        /// <summary>Maps gameplay/beginner-quest character ids and asset ids to the canonical model asset id.</summary>
+        /// <remarks>Pre: none. Post: returns canonical asset id or original input when unmapped. Side effects: none.</remarks>
+        public static string CanonicalAssetId(string id) => id switch
+        {
+            "ye_chengxi" or "chr_yeh_chengxi" => "chr_yeh_chengxi",
+            "luo_en" or "chr_roen" => "chr_roen",
+            "yumori_sumiha" or "chr_amemori_sumiha" => "chr_amemori_sumiha",
+            _ => id,
+        };
+
+        /// <summary>Finds the entry registered under <paramref name="id"/> (or its canonical asset alias).</summary>
         /// <remarks>Pre: none. Post: returns true and sets entry iff found. Side effects: none.</remarks>
         public bool TryFind(string id, out CharacterModelEntry entry)
         {
@@ -48,10 +58,23 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 for (int i = 0; i < entries.Count; i++)
                 {
-                    if (entries[i].id == id)
+                    if (string.Equals(entries[i].id, id, StringComparison.Ordinal))
                     {
                         entry = entries[i];
                         return true;
+                    }
+                }
+
+                string canonical = CanonicalAssetId(id);
+                if (!string.Equals(canonical, id, StringComparison.Ordinal))
+                {
+                    for (int i = 0; i < entries.Count; i++)
+                    {
+                        if (string.Equals(entries[i].id, canonical, StringComparison.Ordinal))
+                        {
+                            entry = entries[i];
+                            return true;
+                        }
                     }
                 }
             }

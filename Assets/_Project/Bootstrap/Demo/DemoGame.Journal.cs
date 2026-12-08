@@ -44,7 +44,7 @@ namespace Cosmimera.Bootstrap.Demo
                     EncyclopediaCatalog.RecordOwned(_save.Codex, definition);
             _journal = new AdventurePanel(_copy, initialPage);
             _codex = new CodexPanel(_database, _copy, IsOwnedSpecies, _portraits, _save.Codex,
-                FoodCatalog.CreateDefault(), _save.IsRecipeDiscovered);
+                FoodCatalog.CreateDefault(), _save.IsRecipeDiscovered, LiveThumbnails);
             _partnerMain = _save.Party.Count > 0 ? _save.Party[0] : 0;
         }
 
@@ -117,7 +117,7 @@ namespace Cosmimera.Bootstrap.Demo
                 case AdventurePanel.Page.Items:
                     ui.Heading(_copy.Ui("ui.journal.tab.Items"));
                     DrawMaterialsInMenu(ui);
-                    CraftJournal.DrawStock(ui, _copy, _save.CraftStock);
+                    CraftJournal.DrawStock(ui, _copy, _save.CraftStock, CraftCatalog, LiveThumbnails);
                     DrawEquipment(ui);
                     ui.Label(_copy.Ui("ui.journal.run_items"));
                     break;
@@ -150,13 +150,11 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            var parts = new List<string>(stock.Count);
             foreach (MaterialStack m in stock)
             {
-                parts.Add(_copy.Material(m.Key) + " ×" + m.Qty);
+                ui.BeginVisualCard(LiveThumbnails.GetElementalMaterial(m.Key), _copy.Material(m.Key) + " ×" + m.Qty);
+                ui.EndCard();
             }
-
-            ui.Label("· " + string.Join("  ", parts));
         }
 
         private void DrawQuestsInMenu(AdventurePanel ui)
@@ -235,6 +233,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawSystemMenuPage(AdventurePanel ui)
         {
             ui.Heading(_copy.Ui("ui.journal.tab.System"));
+            ui.DialogBox("冒險系統設定", "請選擇要切換的語系、測試存檔工具或結束遊戲。");
             if (ui.Button(_copy.Ui("ui.lobby.language") + ": " + _language))
             {
                 CycleLanguage();
@@ -363,12 +362,15 @@ namespace Cosmimera.Bootstrap.Demo
                     : _copy.Ui("ui.field.slot_bench").Replace("{n}", (i + 1).ToString());
                 string hpSuffix = FormatLiveHpSuffix(o.InstanceId, context);
 
+                Texture2D partyThumb = _database.TryGet(o.SpeciesId, out CreatureDef partyDef)
+                    ? LiveThumbnails.GetCreature(partyDef) : null;
+                ui.BeginVisualCard(partyThumb, (party[i] == _partnerMain ? "★ " : "· ") + slotTag + " " + PartyLabel(o) + hpSuffix);
                 ui.BeginRow();
-                ui.Label((party[i] == _partnerMain ? "★ " : "· ") + slotTag + " " + PartyLabel(o) + hpSuffix);
                 if (ui.Button("設為副手配置主力"))
                 {
                     _partnerMain = party[i];
                     ui.EndRow();
+                    ui.EndCard();
                     GUIUtility.ExitGUI();
                 }
 
@@ -381,6 +383,7 @@ namespace Cosmimera.Bootstrap.Demo
                             candidate, i, i - 1, inCombat, faintedIds);
                         ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
 
@@ -391,6 +394,7 @@ namespace Cosmimera.Bootstrap.Demo
                             candidate, i, i + 1, inCombat, faintedIds);
                         ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
 
@@ -403,6 +407,7 @@ namespace Cosmimera.Bootstrap.Demo
                             unlockedSubs, inCombat, carriedIds, faintedIds);
                         ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
 
@@ -410,6 +415,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         TryEvolveInMenu(ui, o, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
 
@@ -420,10 +426,12 @@ namespace Cosmimera.Bootstrap.Demo
                             candidate, party[i], inCombat, faintedIds);
                         ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
                 }
                 ui.EndRow();
+                ui.EndCard();
             }
 
             ui.Heading(_copy.Ui("ui.lobby.reserve"));
@@ -449,14 +457,17 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 string hpSuffix = FormatLiveHpSuffix(o.InstanceId, context);
                 string subTag = IsSub(o.InstanceId) ? $" [{_copy.Ui("ui.field.partner_tag")}]" : string.Empty;
+                Texture2D resThumb = _database.TryGet(o.SpeciesId, out CreatureDef resDef)
+                    ? LiveThumbnails.GetCreature(resDef) : null;
+                ui.BeginVisualCard(resThumb, PartyLabel(o) + hpSuffix + subTag);
                 ui.BeginRow();
-                ui.Label("· " + PartyLabel(o) + hpSuffix + subTag);
                 if (allowEdit)
                 {
                     if (HasEvolveButton(o) && ui.Button(_copy.Ui("ui.lobby.evolve")))
                     {
                         TryEvolveInMenu(ui, o, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
 
@@ -468,10 +479,12 @@ namespace Cosmimera.Bootstrap.Demo
                             candidate, o.InstanceId, inCombat, carriedIds);
                         ApplyFieldLoadoutOp(ui, candidate, op, onPartyChanged);
                         ui.EndRow();
+                        ui.EndCard();
                         GUIUtility.ExitGUI();
                     }
                 }
                 ui.EndRow();
+                ui.EndCard();
             }
 
             if (_save.Party.Count == 0)
@@ -529,16 +542,20 @@ namespace Cosmimera.Bootstrap.Demo
 
             foreach (OwnedCreature sub in partnerPool)
             {
-                bool known = _database.TryGet(sub.SpeciesId, out CreatureDef _);
+                bool known = _database.TryGet(sub.SpeciesId, out CreatureDef subDef);
                 PartnerResult result = PartnerResult.NoRelation;
                 if (valid && known)
                 {
                     result = loadout.TryAssign(main, sub, graph, species);
                     if (result == PartnerResult.Ok) loadout.Unassign(sub.InstanceId);
                 }
-                ui.Label(PartyLabel(sub) + FormatLiveHpSuffix(sub.InstanceId, context) + " · " + ProvisionLabel(sub));
-                if (result != PartnerResult.Ok) ui.Label(_copy.Ui("ui.partner.reason." + result));
-                if (ui.Button(_copy.Ui("ui.partner.equip") + " #" + sub.InstanceId, valid && known && result == PartnerResult.Ok))
+                Texture2D subThumb = known ? LiveThumbnails.GetCreature(subDef) : null;
+                ui.BeginVisualCard(subThumb,
+                    PartyLabel(sub) + FormatLiveHpSuffix(sub.InstanceId, context),
+                    ProvisionLabel(sub) + (result != PartnerResult.Ok ? " · " + _copy.Ui("ui.partner.reason." + result) : ""));
+                bool eqSub = ui.Button(_copy.Ui("ui.partner.equip") + " #" + sub.InstanceId, valid && known && result == PartnerResult.Ok);
+                ui.EndCard();
+                if (eqSub)
                 {
                     LobbySave candidate = _save.Clone();
                     FieldLoadoutOpResult op = FieldLoadoutRules.TryEquipPartner(

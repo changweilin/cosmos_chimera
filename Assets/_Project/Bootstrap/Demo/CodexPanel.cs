@@ -29,15 +29,18 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<string> _hiddenNames = new List<string>();
         private readonly FoodCatalog _foods;
         private readonly Func<string, bool> _recipeKnown;
+        private readonly PreviewThumbnailStudio _thumbnails;
         private readonly List<RecipeSpec> _recipes = new List<RecipeSpec>();
 
         internal CodexPanel(GameDatabase database, DemoCopy copy, Func<string, bool> owned,
             ConceptPortraitTable portraits = null, CodexProgress progress = null,
-            FoodCatalog foods = null, Func<string, bool> recipeKnown = null)
+            FoodCatalog foods = null, Func<string, bool> recipeKnown = null,
+            PreviewThumbnailStudio thumbnails = null)
         {
             _database = database; _copy = copy; _owned = owned; _portraits = portraits;
             _progress = progress ?? new CodexProgress();
             _foods = foods; _recipeKnown = recipeKnown ?? (_ => false);
+            _thumbnails = thumbnails;
             if (_foods != null)
             {
                 _recipes.AddRange(_foods.Recipes);
@@ -178,12 +181,15 @@ namespace Cosmimera.Bootstrap.Demo
                         _copy.Ui("ingredient.category." + CookingRules.RecipeHintCategory(recipe, _foods))));
                     continue;
                 }
-                ui.Heading(_copy.Ui(recipe.OutputFoodId) + " · " + method);
                 var parts = new List<string>(recipe.Requirements.Count);
                 foreach (RecipeIngredientRequirement requirement in recipe.Requirements)
                     parts.Add((requirement.IsCategoryMatch ? _copy.Ui("ingredient.category." + requirement.Category)
                         : _copy.Ui(requirement.IngredientId)) + " ×" + requirement.Quantity);
-                ui.Label(string.Join(" + ", parts));
+                Texture2D dishThumb = _foods != null && _foods.TryGetFood(recipe.OutputFoodId, out FoodItemSpec outFood)
+                    ? _thumbnails?.GetFood(outFood)
+                    : null;
+                ui.BeginVisualCard(dishThumb, _copy.Ui(recipe.OutputFoodId) + " · " + method, string.Join(" + ", parts));
+                ui.EndCard();
             }
         }
 
@@ -224,11 +230,21 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void DrawPortrait(AdventurePanel ui, JObject entry)
         {
-            if (_portraits == null) return;
             Texture2D portrait = null;
-            if ((string)entry["kind"] == "character") portrait = _portraits.FindCharacter((string)entry["game_id"]);
+            if ((string)entry["kind"] == "character")
+            {
+                string charId = (string)entry["game_id"];
+                portrait = _portraits != null ? _portraits.FindCharacter(charId) : null;
+                if (portrait == null) portrait = _thumbnails?.GetCharacter(charId);
+            }
             else if ((string)entry["kind"] == "creature" && Enum.TryParse((string)entry["stage"], true, out CreatureStage stage))
-                portrait = _portraits.FindCreature((string)entry["subject_id"], stage);
+            {
+                portrait = _portraits != null ? _portraits.FindCreature((string)entry["subject_id"], stage) : null;
+                if (portrait == null && _database != null && _database.TryGet((string)entry["game_id"], out CreatureDef def))
+                {
+                    portrait = _thumbnails?.GetCreature(def);
+                }
+            }
             if (portrait != null)
                 ui.Image(portrait, 160f, 160f);
         }

@@ -119,17 +119,17 @@ namespace Cosmimera.Bootstrap.Demo
         {
             foreach (Collider col in go.GetComponentsInChildren<Collider>(true))
             {
-                Object.Destroy(col);
+                CreatureGearAttachments.DestroyObject(col);
             }
 
             foreach (Camera cam in go.GetComponentsInChildren<Camera>(true))
             {
-                Object.Destroy(cam);
+                CreatureGearAttachments.DestroyObject(cam);
             }
 
             foreach (Light light in go.GetComponentsInChildren<Light>(true))
             {
-                Object.Destroy(light);
+                CreatureGearAttachments.DestroyObject(light);
             }
         }
 
@@ -321,7 +321,7 @@ namespace Cosmimera.Bootstrap.Demo
             float diameter = PlaceholderCreatureViewFactory.Scale(request);
             GameObject aura = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             aura.name = "EliteAura";
-            Object.Destroy(aura.GetComponent<Collider>());
+            CreatureGearAttachments.DestroyObject(aura.GetComponent<Collider>());
             aura.transform.SetParent(root, false);
             aura.transform.localPosition = new Vector3(0f, 0.04f, 0f);
             aura.transform.localScale = new Vector3(diameter * 1.15f, 0.03f, diameter * 1.15f);
@@ -612,14 +612,14 @@ namespace Cosmimera.Bootstrap.Demo
                     _hasGraph = false;
                 }
 
-                Object.Destroy(_root);
+                CreatureGearAttachments.DestroyObject(_root);
                 _root = null;
 
                 for (int i = 0; i < _materials.Count; i++)
                 {
                     if (_materials[i] != null)
                     {
-                        Object.Destroy(_materials[i]);
+                        CreatureGearAttachments.DestroyObject(_materials[i]);
                     }
                 }
 

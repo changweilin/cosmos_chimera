@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
@@ -718,12 +719,16 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     int idx = i;
                     HomesteadBlueprintSpec bp = HomesteadPlacementRules.Buildings[i];
-                    _serviceOverlay.AddActionCard(
+                    Texture2D bpThumb = Thumbnails().GetBuilding(bp, _buildRegion, _buildEra);
+                    _serviceOverlay.AddVisualActionCard(
                         BuildingDisplayLabel(bp),
                         _copy.Ui("ui.homestead.palette_size_meta")
                             .Replace("{w}", bp.WidthM.ToString("0.#"))
                             .Replace("{d}", bp.DepthM.ToString("0.#"))
                             .Replace("{storeys}", bp.Storeys.ToString()),
+                        bpThumb,
+                        idx == _buildCatalogIndex ? _copy.Ui("ui.homestead.palette_selected") : $"{bp.Storeys}F",
+                        idx == _buildCatalogIndex ? "badge-ok" : "badge-info",
                         (idx == _buildCatalogIndex ? _copy.Ui("ui.homestead.palette_selected") : _copy.Ui("ui.homestead.palette_select_bp"), () =>
                         {
                             _buildCatalogIndex = idx;
@@ -739,9 +744,13 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     int idx = i;
                     string objId = HomesteadPlacementRules.CuratedEverydayObjects[i];
-                    _serviceOverlay.AddActionCard(
+                    Texture2D objThumb = Thumbnails().GetEverydayObject(objId, _buildRegion, _buildEra);
+                    _serviceOverlay.AddVisualActionCard(
                         ObjectDisplayLabel(objId),
                         _copy.Ui("ui.homestead.palette_object_desc"),
+                        objThumb,
+                        idx == _buildCatalogIndex ? _copy.Ui("ui.homestead.palette_selected") : ArchEraLabel(_buildEra),
+                        idx == _buildCatalogIndex ? "badge-ok" : "badge-info",
                         (idx == _buildCatalogIndex ? _copy.Ui("ui.homestead.palette_selected_place") : _copy.Ui("ui.homestead.palette_select_place"), () =>
                         {
                             _buildCatalogIndex = idx;
@@ -991,6 +1000,7 @@ namespace Cosmimera.Bootstrap.Demo
             string bossName = _copy.Name(bossDef.Id);
             int unlocked = save.UnlockedHomesteadSlotCount();
 
+            Texture2D claimGlobe = UiProceduralArt.PlanetGlobe(_setup.PlanetType.Id, mainElement);
             OpenServiceOverlay();
             if (save.Homesteads.Count < unlocked)
             {
@@ -999,12 +1009,13 @@ namespace Cosmimera.Bootstrap.Demo
                     _copy.Ui("ui.homestead.claim_subtitle")
                         .Replace("{planet}", planetName)
                         .Replace("{boss}", bossName));
-                _serviceOverlay.AddActionCard(
+                _serviceOverlay.AddChoiceDialog(
                     $"{planetName}（{_copy.Planet(_setup.PlanetType.Id)}）",
                     _copy.Ui("ui.homestead.claim_card_body")
                         .Replace("{boss}", bossName)
                         .Replace("{used}", save.Homesteads.Count.ToString())
                         .Replace("{unlocked}", unlocked.ToString()),
+                    claimGlobe,
                     (_copy.Ui("ui.homestead.claim_confirm"), () =>
                     {
                         _outcome.PendingHomesteadClaim = new RunOutcome.HomesteadClaimRequest(
@@ -1027,18 +1038,28 @@ namespace Cosmimera.Bootstrap.Demo
                     _copy.Ui("ui.homestead.claim_full_subtitle")
                         .Replace("{used}", save.Homesteads.Count.ToString())
                         .Replace("{unlocked}", unlocked.ToString()));
+                _serviceOverlay.AddDialogueBox(
+                    _copy.Ui("ui.homestead.claim_full_title"),
+                    _copy.Ui("ui.homestead.claim_full_subtitle")
+                        .Replace("{used}", save.Homesteads.Count.ToString())
+                        .Replace("{unlocked}", unlocked.ToString()),
+                    claimGlobe);
                 for (int i = 0; i < save.Homesteads.Count; i++)
                 {
                     HomesteadPlanet existing = save.Homesteads[i];
                     int libId = existing.HomesteadId;
                     string libName = existing.DisplayName;
-                    _serviceOverlay.AddActionCard(
+                    Texture existingGlobe = UiProceduralArt.PlanetGlobe(existing.PlanetTypeId, existing.MainElement);
+                    _serviceOverlay.AddVisualActionCard(
                         _copy.Ui("ui.homestead.claim_liberate_title")
                             .Replace("{liberate}", libName)
                             .Replace("{planet}", planetName),
                         _copy.Ui("ui.homestead.claim_liberate_body")
                             .Replace("{liberate}", libName)
                             .Replace("{boss}", bossName),
+                        existingGlobe,
+                        null,
+                        null,
                         (_copy.Ui("ui.homestead.claim_liberate_btn"), () =>
                         {
                             _outcome.PendingHomesteadClaim = new RunOutcome.HomesteadClaimRequest(

@@ -166,7 +166,7 @@ namespace Cosmimera.Bootstrap.Demo
             // Before CreatePrimitive: a Pre violation must not leave an ownerless scene object behind (SOL V-02).
             float scale = Scale(request);
             GameObject go = GameObject.CreatePrimitive(request.Ally ? PrimitiveType.Capsule : PrimitiveType.Sphere);
-            UnityEngine.Object.Destroy(go.GetComponent<Collider>());
+            CreatureGearAttachments.DestroyObject(go.GetComponent<Collider>());
             go.name = (request.Ally ? "Ally " : "Wild ") + request.Def.Id;
             go.transform.localScale = new Vector3(scale, scale, scale);
             var renderer = go.GetComponent<Renderer>();
@@ -205,7 +205,7 @@ namespace Cosmimera.Bootstrap.Demo
             Vector3 localScale)
         {
             GameObject mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            UnityEngine.Object.Destroy(mark.GetComponent<Collider>());
+            CreatureGearAttachments.DestroyObject(mark.GetComponent<Collider>());
             mark.name = name;
             mark.transform.SetParent(parent, false);
             mark.transform.localPosition = localPos;
@@ -263,14 +263,14 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (_root != null)
                 {
-                    UnityEngine.Object.Destroy(_root);
+                    CreatureGearAttachments.DestroyObject(_root);
                     _root = null;
                 }
 
                 // The material is per-view (never shared), so the view owns it; destroying the GameObject does not.
                 if (_material != null)
                 {
-                    UnityEngine.Object.Destroy(_material);
+                    CreatureGearAttachments.DestroyObject(_material);
                 }
             }
         }

@@ -21,6 +21,10 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_encounter.Units[id].Combatant.IsFainted && !_team.IsRetired(id))
                 {
                     _team.Faint(id);
+                    if (_encounter.Units[id].Fielded)
+                    {
+                        _encounter.Unfield(id);
+                    }
                 }
             }
             _returnedToPlayer = false;

@@ -264,7 +264,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly Label _interactPromptKey;
         private readonly Label _interactPromptText;
         private readonly VisualElement _interactMenu;
+        private readonly Image _interactThumb;
         private readonly Label _interactTitle;
+        private readonly Label _interactDialogueBody;
         private readonly VisualElement _interactButtons;
         private readonly VisualElement _dialogueBox;
         private readonly Label _dialogueSpeaker;
@@ -491,7 +493,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _interactPromptKey = root.Q<Label>("interactPromptKey");
             _interactPromptText = root.Q<Label>("interactPromptText");
             _interactMenu = root.Q<VisualElement>("interactMenu");
+            _interactThumb = root.Q<Image>("interactThumb");
             _interactTitle = root.Q<Label>("interactTitle");
+            _interactDialogueBody = root.Q<Label>("interactDialogueBody");
             _interactButtons = root.Q<VisualElement>("interactButtons");
             _dialogueBox = root.Q<VisualElement>("dialogueBox");
             _dialogueSpeaker = root.Q<Label>("dialogueSpeaker");
@@ -1834,11 +1838,23 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
         }
 
-        internal void SetInteractMenu(bool visible, string title, IReadOnlyList<(string label, Action onClick)> options)
+        internal void SetInteractMenu(bool visible, string title, IReadOnlyList<(string label, Action onClick)> options,
+            Texture portrait = null, string promptText = null)
         {
             SetShown(_interactMenu, visible);
             if (!visible) return;
             _interactTitle.text = title ?? string.Empty;
+            if (_interactThumb != null)
+            {
+                _interactThumb.image = portrait;
+                SetShown(_interactThumb, portrait != null);
+            }
+            if (_interactDialogueBody != null)
+            {
+                string safePrompt = promptText ?? string.Empty;
+                _interactDialogueBody.text = safePrompt;
+                SetShown(_interactDialogueBody, safePrompt.Length > 0);
+            }
             _interactButtons.Clear();
             if (options == null) return;
             for (int i = 0; i < options.Count; i++)

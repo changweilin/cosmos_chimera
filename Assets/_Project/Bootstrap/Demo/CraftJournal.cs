@@ -25,12 +25,31 @@ namespace Cosmimera.Bootstrap.Demo
             return new CraftCatalog(items.text, recipes.text, grips.text);
         }
 
-        internal static void DrawStock(AdventurePanel ui, DemoCopy copy, CraftInventory inventory)
+        internal static void DrawStock(AdventurePanel ui, DemoCopy copy, CraftInventory inventory,
+            CraftCatalog catalog = null, PreviewThumbnailStudio thumbnails = null)
         {
             ui.Heading(copy.Ui("ui.craft.stock"));
             IReadOnlyList<CraftStack> stock = inventory.Snapshot();
             if (stock.Count == 0) ui.Label(copy.Ui("ui.journal.empty"));
-            foreach (CraftStack stack in stock) ui.Label(copy.Ui(stack.Id) + " ×" + stack.Quantity);
+            foreach (CraftStack stack in stock)
+            {
+                Texture2D thumb = null;
+                if (thumbnails != null && catalog != null && catalog.TryGetItem(stack.Id, out CraftItem item))
+                {
+                    ItemLook? look = inventory.Count(stack.Id) > 0 ? inventory.LookOf(stack.Id, 0) : (ItemLook?)null;
+                    thumb = thumbnails.GetCraftItem(item, look);
+                }
+
+                if (thumb != null)
+                {
+                    ui.BeginVisualCard(thumb, copy.Ui(stack.Id) + " ×" + stack.Quantity);
+                    ui.EndCard();
+                }
+                else
+                {
+                    ui.Label(copy.Ui(stack.Id) + " ×" + stack.Quantity);
+                }
+            }
         }
 
         internal static CraftRecipe DrawRecipes(AdventurePanel ui, DemoCopy copy, CraftCatalog catalog,

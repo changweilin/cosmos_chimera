@@ -632,6 +632,8 @@ namespace Cosmimera.Bootstrap.Demo
         private PlayerVitals _vitals;
         private TeamState _team;
         private Shader _toonShader;
+        private Shader _sceneryShader;
+        private PreviewThumbnailStudio _localThumbnails;
         private readonly List<int> _partyUnits = new List<int>();
         private readonly HashSet<int> _appeared = new HashSet<int>();
         private readonly List<GroundDrop> _pickupBuffer = new List<GroundDrop>(16);
@@ -897,6 +899,7 @@ namespace Cosmimera.Bootstrap.Demo
             Core.Contracts.Contract.Requires(setup.Materials != null, "material drop rules are required");
             _copy = copy;
             _toonShader = toonShader;
+            _sceneryShader = scenery?.Props;
             _progression = setup.Progression;
             _drops = setup.Materials;
             _wildPool = wildPool;
@@ -2386,6 +2389,8 @@ namespace Cosmimera.Bootstrap.Demo
                 OpenInteract();
             }
 
+            TryClickBeginnerStarterInWorld();
+
             if (_selectFirstAction.WasPressedThisFrame())
             {
                 if (_selectFirstAction.activeControl?.device is Gamepad)
@@ -3732,6 +3737,17 @@ namespace Cosmimera.Bootstrap.Demo
             _buildInput?.Disable();
         }
 
+        private PreviewThumbnailStudio Thumbnails()
+        {
+            if (_setup?.Services != null) return _setup.Services.Thumbnails;
+            return _localThumbnails ??= new PreviewThumbnailStudio(
+                _toonShader,
+                _sceneryShader,
+                null,
+                _portraits,
+                _setup?.CreatureModels);
+        }
+
         private void OnDestroy()
         {
             _weatherView?.Dispose();
@@ -3763,6 +3779,9 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeLobbyGatekeepers();
             DisposeMainWorldNpcs();
             DisposeStarRifts();
+            DisposeHarvestPileViews();
+            _localThumbnails?.Dispose();
+            _localThumbnails = null;
             DisposeHomestead();
             DisposeNavigationBeacon();
             DisposeBeginnerVillage();

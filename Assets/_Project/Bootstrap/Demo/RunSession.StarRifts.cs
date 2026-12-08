@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
@@ -281,21 +282,29 @@ namespace Cosmimera.Bootstrap.Demo
                 ? $"主世界星隙刷新輪次 #{_riftRefreshEpoch + 1}"
                 : _riftError;
             _serviceOverlay.Show($"{_copy.Ui("ui.star_rift.title")} ({starsStr})", subtitle);
+            _serviceOverlay.AddDialogueBox("星隙結晶",
+                $"感應到前往「{planetName}」的時空裂隙。確認規模與屬性後，即可投入元素素材展開探索！");
 
             var elemDesc = new System.Text.StringBuilder();
+            var elemSegments = new List<(Color color, float fraction)>(rift.Elements.Shares.Count);
             for (int i = 0; i < rift.Elements.Shares.Count; i++)
             {
                 if (i > 0) elemDesc.Append(" / ");
                 PlanetElementShare sh = rift.Elements.Shares[i];
                 elemDesc.Append(_copy.Element(sh.Element.ToString())).Append(' ').Append(sh.Percent).Append('%');
+                elemSegments.Add((UiProceduralArt.ElementAccentColor(sh.Element), sh.Percent / 100f));
             }
 
-            _serviceOverlay.AddActionCard(
+            _serviceOverlay.AddRichPlanetCard(
                 $"{starsStr} {planetName}（{_copy.Planet(rift.PlanetTypeId)}）",
                 $"規模：{sizeLabel} · BOSS 階段：{bossLabel}\n" +
                 $"屬性分佈：{elemDesc}\n" +
                 $"所需元素素材：{_copy.Material(cost.Key)} ×{cost.Qty}（持有：{held}）\n" +
                 $"Seed：{rift.Seed}",
+                UiProceduralArt.PlanetGlobe(rift.PlanetTypeId, rift.MainElement),
+                sizeLabel,
+                held >= cost.Qty ? "badge-info" : "badge-err",
+                elemSegments,
                 (_copy.Ui("ui.star_rift.launch"), () =>
                 {
                     PlanetTypeDef planetType = _setup.Services?.FindPlanetType(rift.PlanetTypeId);

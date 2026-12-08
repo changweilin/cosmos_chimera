@@ -20,6 +20,8 @@ namespace Cosmimera.Bootstrap.Demo
         private string _bqRivalStarterId = string.Empty;
         private string _bqFriendStarterId = string.Empty;
         private bool _activeRunIsBeginnerQuest;
+        private ModelShowcaseStage _characterShowcase;
+        private int _bqFocusedCharacterIndex;
 
         /// <summary>
         /// Opens the UI Toolkit Character Select screen directly for a new save (no standalone lobby screen).
@@ -34,16 +36,35 @@ namespace Cosmimera.Bootstrap.Demo
             _bqPlayerStarterId = string.Empty;
             _bqRivalStarterId = string.Empty;
             _bqFriendStarterId = string.Empty;
+            _bqFocusedCharacterIndex = 0;
             _screen = Screen.CharacterSelect;
+            EnsureCharacterShowcase();
             ShowCharacterSelectOverlay();
+        }
+
+        private void EnsureCharacterShowcase()
+        {
+            if (_characterShowcase == null)
+            {
+                _characterShowcase = new ModelShowcaseStage(_toonShader, _sceneryShader, _creatureModels);
+                _characterShowcase.SetupCharacters(_characterModels, BeginnerQuestRules.CharacterRing);
+            }
+            _characterShowcase.SelectIndex(_bqFocusedCharacterIndex);
+        }
+
+        private void DisposeCharacterShowcase()
+        {
+            _characterShowcase?.Dispose();
+            _characterShowcase = null;
         }
 
         private void ShowCharacterSelectOverlay()
         {
+            EnsureCharacterShowcase();
             _overlay ??= new GameOverlayView(transform);
             _overlay.Show(
                 _copy.Ui("ui.char_select.title"),
-                _copy.Ui("ui.char_select.subtitle"),
+                _copy.Ui("ui.char_select.subtitle") + "（點擊上方 3D 模型或名牌切換主角，確定後進入搖籃星）",
                 _copy.Ui("ui.lobby.language") + ": " + _language,
                 () =>
                 {
@@ -51,23 +72,62 @@ namespace Cosmimera.Bootstrap.Demo
                     ShowCharacterSelectOverlay();
                 });
 
-            foreach (string cid in BeginnerQuestRules.CharacterRing)
+            string[] ring = BeginnerQuestRules.CharacterRing;
+            var slots = new GameOverlayView.ShowcaseSlotLabel[ring.Length];
+            for (int i = 0; i < ring.Length; i++)
             {
-                string chosenId = cid;
-                VesselKind vessel = BeginnerQuestRules.SignatureVessel(chosenId);
-                string vesselLabel = _copy.Ui("ui.vessel." + VesselKey(vessel));
-                Texture2D portrait = _portraits != null ? _portraits.FindCharacter(chosenId) : null;
-                string display = BeginnerQuestRules.CharacterDisplayName(chosenId);
-                _overlay.AddCardWithImage(
-                    display,
-                    $"慣用收服器皿：{vesselLabel}",
-                    portrait,
-                    $"選擇 {display} 出發",
-                    () => ConfirmCharacterAndEnterVillage(chosenId),
-                    primary: true);
+                string cid = ring[i];
+                string display = BeginnerQuestRules.CharacterDisplayName(cid);
+                string vessel = _copy.Ui("ui.vessel." + VesselKey(BeginnerQuestRules.SignatureVessel(cid)));
+                slots[i] = new GameOverlayView.ShowcaseSlotLabel(display, vessel);
             }
 
-            _overlay.AddFooterButton("開發者測試存檔 (Dev F9)", OpenDevTestSavesOverlay, primary: false);
+            _bqFocusedCharacterIndex = Mathf.Clamp(_bqFocusedCharacterIndex, 0, ring.Length - 1);
+            string focusedId = ring[_bqFocusedCharacterIndex];
+            string focusedName = BeginnerQuestRules.CharacterDisplayName(focusedId);
+            VesselKind focusedVessel = BeginnerQuestRules.SignatureVessel(focusedId);
+            string focusedVesselLabel = _copy.Ui("ui.vessel." + VesselKey(focusedVessel));
+            string vesselRole = focusedVessel switch
+            {
+                VesselKind.TalismanCard => "副手提供主動技與場地生活技",
+                VesselKind.GlassBead => "副手提供被動特性與常駐生活技",
+                _ => "副手解鎖超載與抗性／全屬性支援",
+            };
+            (string friendId, string rivalId) = BeginnerQuestRules.AssignCompanions(focusedId);
+            string friendName = BeginnerQuestRules.CharacterDisplayName(friendId);
+            string rivalName = BeginnerQuestRules.CharacterDisplayName(rivalId);
+            Texture2D focusedPortrait = LiveThumbnails.GetCharacter(focusedId);
+
+            string dialogueBody =
+                $"慣用收服器皿：【{focusedVesselLabel}】（{vesselRole}）。\n" +
+                $"同行好友：{friendName} · 對手宿敵：{rivalName}。\n" +
+                $"是否選擇「{focusedName}」作為主角降落搖籃星聚落？";
+
+            _overlay.AddShowcaseStage(
+                _characterShowcase,
+                slots,
+                _bqFocusedCharacterIndex,
+                hit =>
+                {
+                    _bqFocusedCharacterIndex = Mathf.Clamp(hit, 0, ring.Length - 1);
+                    ShowCharacterSelectOverlay();
+                },
+                focusedName,
+                dialogueBody,
+                focusedPortrait,
+                ($"確定選擇「{focusedName}」出發", () => ConfirmCharacterAndEnterVillage(focusedId), true, true),
+                ("看下一位主角", () =>
+                {
+                    _bqFocusedCharacterIndex = (_bqFocusedCharacterIndex + 1) % ring.Length;
+                    _characterShowcase?.SelectIndex(_bqFocusedCharacterIndex);
+                    ShowCharacterSelectOverlay();
+                }, true, false));
+
+            _overlay.AddFooterButton("開發者測試存檔 (Dev F9)", () =>
+            {
+                DisposeCharacterShowcase();
+                OpenDevTestSavesOverlay();
+            }, primary: false);
             _overlay.AddFooterButton(_copy.Ui("ui.lobby.quit"), Application.Quit, primary: false);
         }
 
@@ -76,6 +136,7 @@ namespace Cosmimera.Bootstrap.Demo
             _bqCharacterId = characterId;
             SyncSelectedCharacterModel(characterId);
             (_bqFriendId, _bqRivalId) = BeginnerQuestRules.AssignCompanions(characterId);
+            DisposeCharacterShowcase();
             _overlay?.Hide();
             LaunchBeginnerQuestVillage();
         }

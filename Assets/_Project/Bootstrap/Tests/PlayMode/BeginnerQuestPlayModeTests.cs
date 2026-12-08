@@ -308,6 +308,11 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.AdvanceBeginnerVillageTourForTests(), Is.True);
                 Assert.That(session.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.StarterSelect));
                 Assert.That(session.BeginnerStarterStationCountForTests, Is.EqualTo(3));
+                Assert.That(session.StarterStationUsesCreatureViewForTests(0), Is.True);
+                Assert.That(session.StarterStationUsesCreatureViewForTests(1), Is.True);
+                Assert.That(session.StarterStationUsesCreatureViewForTests(2), Is.True);
+                Assert.That(session.OpenStarterChoiceForTests(sun), Is.True);
+                Assert.That(session.ServiceOverlayOpenForTests, Is.True);
 
                 // Confirming starter fields player's creature and launches Stage 4 friend 1vs1.
                 Assert.That(session.ConfirmBeginnerStarterForTests(sun), Is.True);

@@ -23,6 +23,7 @@ namespace Cosmimera.Bootstrap.Demo
         private int _playerWeaponTypeParam;
         private readonly HarvestPiles _harvestPiles = new HarvestPiles();
         private readonly Dictionary<int, GameObject> _harvestPileViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, Mesh> _harvestPileMeshes = new Dictionary<int, Mesh>();
         private readonly List<int> _harvestPicked = new List<int>(4);
 
         // REQ: crafting.md#武器數值模型 (Q-A42) — Animator WeaponType is the main-hand weapon type + 1 (0 for unarmed or an
@@ -104,7 +105,7 @@ namespace Cosmimera.Bootstrap.Demo
             else if (result == CraftResult.CapacityExceeded)
             {
                 int id = _harvestPiles.Add(c.Center, _craftYields);
-                _harvestPileViews[id] = PileView(c.Center);
+                _harvestPileViews[id] = PileView(id, c.Center);
                 Toast(_copy.Ui("ui.craft.harvest_ground").Replace("{items}", HarvestText(_craftYields)));
             }
         }
@@ -153,6 +154,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (_harvestPileViews.TryGetValue(id, out GameObject view) && view != null) Destroy(view);
                 _harvestPileViews.Remove(id);
+                if (_harvestPileMeshes.TryGetValue(id, out Mesh m) && m != null) Destroy(m);
+                _harvestPileMeshes.Remove(id);
             }
         }
 
@@ -163,27 +166,45 @@ namespace Cosmimera.Bootstrap.Demo
             return string.Join("、", parts);
         }
 
-        // Placeholder marker until harvest piles get art; no collider so it never blocks the character.
-        private GameObject PileView(float3 center)
+        private void DisposeHarvestPileViews()
         {
-            GameObject view = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(view.GetComponent<Collider>());
-            view.name = "HarvestPile";
+            foreach (GameObject go in _harvestPileViews.Values)
+            {
+                if (go != null) Destroy(go);
+            }
+            _harvestPileViews.Clear();
+            foreach (Mesh m in _harvestPileMeshes.Values)
+            {
+                if (m != null) Destroy(m);
+            }
+            _harvestPileMeshes.Clear();
+        }
+
+        private GameObject PileView(int id, float3 center)
+        {
+            Mesh mesh = ItemMeshes.BuildHarvestBundle(_setup.Seed ^ unchecked((ulong)id * 0x9E3779B97F4A7C15UL));
+            _harvestPileMeshes[id] = mesh;
+            var view = new GameObject("HarvestPile");
             view.transform.SetParent(transform, false);
             view.transform.position = center;
-            view.transform.localScale = Vector3.one * 0.35f;
+            view.transform.localScale = Vector3.one * 0.9f;
+            view.AddComponent<MeshFilter>().sharedMesh = mesh;
+            view.AddComponent<MeshRenderer>().sharedMaterial = _gearMaterial;
             return view;
         }
 
         private void DrawCraftedItems(AdventurePanel ui)
         {
-            CraftJournal.DrawStock(ui, _copy, _craftInventory);
+            CraftJournal.DrawStock(ui, _copy, _craftInventory, _craftCatalog, Thumbnails());
             ui.Heading(_copy.Ui("ui.craft.equipment"));
             foreach (EquippedItem entry in _setup.Equipment ?? Array.Empty<EquippedItem>())
             {
                 string wearer = entry.Owner == 0 ? _copy.Ui("ui.craft.player") : _copy.Name(OwnedAtDeparture(entry.Owner).SpeciesId);
-                ui.Label(wearer + " · " + _copy.Ui("ui.craft.slot." + entry.Slot) + " · " + _copy.Ui(entry.Item));
-                if (_craftCatalog.TryGetItem(entry.Item, out CraftItem gear)) CraftJournal.DrawGearStats(ui, _copy, gear);
+                bool hasItem = _craftCatalog.TryGetItem(entry.Item, out CraftItem gear);
+                Texture2D eqThumb = hasItem ? Thumbnails().GetCraftItem(gear, entry.Look) : null;
+                ui.BeginVisualCard(eqThumb, wearer + " · " + _copy.Ui("ui.craft.slot." + entry.Slot) + " · " + _copy.Ui(entry.Item));
+                if (hasItem) CraftJournal.DrawGearStats(ui, _copy, gear);
+                ui.EndCard();
             }
             if (_craftedVessel != null)
             {
@@ -197,12 +218,23 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!_craftCatalog.TryGetItem(id, out CraftItem item)) continue;
                 string text = _copy.Ui("ui.craft.capture_use").Replace("{item}", _copy.Ui(id))
                     .Replace("{bonus}", item.CaptureBonusPercent.ToString());
-                if (ui.Button(text)) { _vessel = vessel; _craftedVessel = id; GUIUtility.ExitGUI(); }
+                ui.BeginVisualCard(Thumbnails().GetCraftItem(item), _copy.Ui(id) + $" ×{_craftInventory.Count(id)}");
+                bool armed = ui.Button(text);
+                ui.EndCard();
+                if (armed) { _vessel = vessel; _craftedVessel = id; GUIUtility.ExitGUI(); }
             }
-            if (_craftInventory.Count("craft_snare") > 0 && ui.Button(_copy.Ui("ui.craft.trap_use")))
+            if (_craftInventory.Count("craft_snare") > 0)
             {
-                ui.Message = _copy.Ui("gather.reason." + TryUseCraftedTrap());
-                GUIUtility.ExitGUI();
+                Texture2D snareThumb = _craftCatalog.TryGetItem("craft_snare", out CraftItem snareItem)
+                    ? Thumbnails().GetCraftItem(snareItem) : null;
+                ui.BeginVisualCard(snareThumb, _copy.Ui("craft_snare") + $" ×{_craftInventory.Count("craft_snare")}");
+                bool placed = ui.Button(_copy.Ui("ui.craft.trap_use"));
+                ui.EndCard();
+                if (placed)
+                {
+                    ui.Message = _copy.Ui("gather.reason." + TryUseCraftedTrap());
+                    GUIUtility.ExitGUI();
+                }
             }
         }
 

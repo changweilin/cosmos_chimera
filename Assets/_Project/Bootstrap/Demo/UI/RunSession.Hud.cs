@@ -1401,9 +1401,13 @@ namespace Cosmimera.Bootstrap.Demo
                             ChooseInteract(_interactChoice);
                         })));
                     }
-                    string title = _copy.Name(_encounter.Units[_interactTarget].Def.Id);
-                    if (!string.IsNullOrEmpty(_observeText)) title += "\n" + _observeText;
-                    _hud.SetInteractMenu(true, title, options);
+                    EncounterUnit interactUnit = _encounter.Units[_interactTarget];
+                    string title = _copy.Name(interactUnit.Def.Id);
+                    string prompt = string.IsNullOrEmpty(_observeText)
+                        ? $"發現野生的「{title}」（LV{interactUnit.Level}），請選擇互動方式："
+                        : _observeText;
+                    Texture2D thumb = Thumbnails().GetCreature(interactUnit.Def);
+                    _hud.SetInteractMenu(true, title, options, thumb, prompt);
                 }
                 return;
             }

@@ -88,6 +88,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: may be null in minimal test scenes. Side effects: none.</remarks>
         public ConceptPortraitTable Portraits => _game.LivePortraits;
 
+        /// <summary>Cached 3D-to-2D visual preview studio for items, dishes, materials, buildings, and unportraited entities.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: allocates studio on first access.</remarks>
+        internal PreviewThumbnailStudio Thumbnails => _game.LiveThumbnails;
+
         /// <summary>Current number of unlocked sub-partner slots per party main.</summary>
         /// <remarks>Pre: save loaded. Post: 0..PartnerLoadout.MaxSubsPerMain. Side effects: none.</remarks>
         public int UnlockedPartnerSlots() => _game.UnlockedPartnerSlotsForServices();

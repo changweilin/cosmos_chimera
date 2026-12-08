@@ -362,9 +362,10 @@ namespace Cosmimera.Bootstrap.Demo
                 HomesteadPlanet captured = h;
                 if (_confirmLiberateHomesteadId == h.HomesteadId)
                 {
-                    _serviceOverlay.AddActionCard(
+                    _serviceOverlay.AddChoiceDialog(
                         _copy.Ui("ui.homestead.liberate_confirm_title").Replace("{name}", h.DisplayName),
                         _copy.Ui("ui.homestead.liberate_confirm_body"),
+                        UiProceduralArt.PlanetGlobe(h.PlanetTypeId, h.MainElement),
                         (_copy.Ui("ui.homestead.liberate_confirm_btn"), () =>
                         {
                             LobbySave candidate = save.Clone();
@@ -533,10 +534,13 @@ namespace Cosmimera.Bootstrap.Demo
                 string tag = isGuardian ? _copy.Ui("ui.homestead.worker_guardian_tag") : string.Empty;
                 HomesteadJob nextJob = (HomesteadJob)(((int)assign.Job + 1) % 4);
                 int capturedId = c.InstanceId;
-                _serviceOverlay.AddActionCardWithBadge(
+                Texture2D workerThumb = _setup.Database != null && _setup.Database.TryGet(c.SpeciesId, out CreatureDef workerDef)
+                    ? Thumbnails().GetCreature(workerDef)
+                    : null;
+                _serviceOverlay.AddVisualActionCard(
                     $"{_copy.Name(c.SpeciesId)} LV{level}{tag}",
                     _copy.Ui("ui.homestead.worker_job_line").Replace("{job}", HomesteadJobLabel(assign.Job)),
-                    UiProceduralArt.Icon(UiIconKind.Worker),
+                    workerThumb,
                     HomesteadJobLabel(assign.Job),
                     "badge-info",
                     (_copy.Ui("ui.homestead.worker_cycle_job").Replace("{job}", HomesteadJobLabel(nextJob)), () =>
@@ -574,11 +578,17 @@ namespace Cosmimera.Bootstrap.Demo
                     shown++;
                     int cid = o.InstanceId;
                     int lv = _progression.LevelOf(o.Exp);
-                    _serviceOverlay.AddActionCard(
+                    Texture2D candThumb = _setup.Database != null && _setup.Database.TryGet(o.SpeciesId, out CreatureDef candDef)
+                        ? Thumbnails().GetCreature(candDef)
+                        : null;
+                    _serviceOverlay.AddVisualActionCard(
                         _copy.Ui("ui.homestead.candidate_title")
                             .Replace("{name}", _copy.Name(o.SpeciesId))
                             .Replace("{lv}", lv.ToString()),
                         _copy.Ui("ui.homestead.candidate_body"),
+                        candThumb,
+                        $"LV{lv}",
+                        "badge-info",
                         (_copy.Ui("ui.homestead.job_hatching"), () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Hatching), true, false),
                         (_copy.Ui("ui.homestead.job_production"), () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Production), true, false),
                         (_copy.Ui("ui.homestead.job_building"), () => StationWithJob(save, h.HomesteadId, cid, HomesteadJob.Building), true, false));

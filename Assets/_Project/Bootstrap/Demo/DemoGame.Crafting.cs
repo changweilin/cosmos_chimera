@@ -85,10 +85,15 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 anyAvailable = true;
-                ui.Label("[" + _copy.Ui("ui.craft.kind." + item.Equipment.Kind) + "] " + _copy.Ui(item.Id)
-                    + " ×" + _save.CraftStock.Count(item.Id));
+                int copy = _copyPick.TryGetValue(item.Id, out int existingCopy)
+                    ? Mathf.Clamp(existingCopy, 0, Math.Max(0, _save.CraftStock.Count(item.Id) - 1))
+                    : 0;
+                ItemLook look = _save.CraftStock.LookOf(item.Id, copy);
+                Texture2D gearThumb = LiveThumbnails.GetCraftItem(item, look);
+                ui.BeginVisualCard(gearThumb,
+                    "[" + _copy.Ui("ui.craft.kind." + item.Equipment.Kind) + "] " + _copy.Ui(item.Id) + " ×" + _save.CraftStock.Count(item.Id));
                 CraftJournal.DrawGearStats(ui, _copy, item);
-                int copy = DrawCopyPicker(ui, item.Id);
+                copy = DrawCopyPicker(ui, item.Id);
                 ui.BeginRow();
                 foreach (string slot in EquipmentSlots.All)
                 {
@@ -109,9 +114,11 @@ namespace Cosmimera.Bootstrap.Demo
                         ui.Message = equipped ? _partyMsg : _copy.Ui("ui.craft.equip_failed");
                     }
                     ui.EndRow();
+                    ui.EndCard();
                     GUIUtility.ExitGUI();
                 }
                 ui.EndRow();
+                ui.EndCard();
             }
 
             if (!anyAvailable)
@@ -137,9 +144,10 @@ namespace Cosmimera.Bootstrap.Demo
             string activeOutfit = string.IsNullOrEmpty(_save.CosmeticOutfitCharacterId) ? activeChar : _save.CosmeticOutfitCharacterId;
             string activeAcc = string.IsNullOrEmpty(_save.CosmeticAccessoryCharacterId) ? activeChar : _save.CosmeticAccessoryCharacterId;
 
-            ui.Label($"目前角色外觀：{BeginnerQuestRules.CharacterDisplayName(activeChar)} · 服裝：{BeginnerQuestRules.CharacterDisplayName(activeOutfit)} · 飾品：{BeginnerQuestRules.CharacterDisplayName(activeAcc)}");
+            ui.DialogBox("二周目外觀切換",
+                $"目前角色外觀：{BeginnerQuestRules.CharacterDisplayName(activeChar)} · 服裝：{BeginnerQuestRules.CharacterDisplayName(activeOutfit)} · 飾品：{BeginnerQuestRules.CharacterDisplayName(activeAcc)}",
+                LiveThumbnails.GetCharacter(activeChar));
 
-            ui.BeginRow();
             foreach (string cid in BeginnerQuestRules.CharacterRing)
             {
                 bool obtained = string.Equals(cid, _save.CharacterId, StringComparison.Ordinal) ||
@@ -148,12 +156,15 @@ namespace Cosmimera.Bootstrap.Demo
 
                 string label = (string.Equals(cid, activeChar, StringComparison.Ordinal) ? "● " : "") +
                     BeginnerQuestRules.CharacterDisplayName(cid);
+                ui.BeginVisualCard(LiveThumbnails.GetCharacter(cid), BeginnerQuestRules.CharacterDisplayName(cid));
+                ui.BeginRow();
                 if (ui.Button("角色：" + label))
                 {
                     LobbySave candidate = _save.Clone();
                     candidate.SetCosmeticAppearance(cid, activeOutfit, activeAcc);
                     if (CommitLobby(candidate)) SyncSelectedCharacterModel(cid);
                     ui.EndRow();
+                    ui.EndCard();
                     GUIUtility.ExitGUI();
                 }
                 if (ui.Button("服裝：" + BeginnerQuestRules.CharacterDisplayName(cid)))
@@ -162,6 +173,7 @@ namespace Cosmimera.Bootstrap.Demo
                     candidate.SetCosmeticAppearance(activeChar, cid, activeAcc);
                     CommitLobby(candidate);
                     ui.EndRow();
+                    ui.EndCard();
                     GUIUtility.ExitGUI();
                 }
                 if (ui.Button("飾品：" + BeginnerQuestRules.CharacterDisplayName(cid)))
@@ -170,10 +182,12 @@ namespace Cosmimera.Bootstrap.Demo
                     candidate.SetCosmeticAppearance(activeChar, activeOutfit, cid);
                     CommitLobby(candidate);
                     ui.EndRow();
+                    ui.EndCard();
                     GUIUtility.ExitGUI();
                 }
+                ui.EndRow();
+                ui.EndCard();
             }
-            ui.EndRow();
 
             ui.BeginRow();
             if (ui.Button("儲存至純外觀我的最愛", _save.CosmeticFavorites.Count < LobbySave.MaxCosmeticFavorites))
@@ -489,14 +503,17 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawPaperdollSlot(AdventurePanel ui, string slot)
         {
             string equippedId = FindEquippedItem(_equipmentOwner, slot);
-            ui.Label(_copy.Ui("ui.craft.slot." + slot) + "：" + (string.IsNullOrEmpty(equippedId) ? _copy.Ui("ui.paperdoll.empty_slot") : _copy.Ui(equippedId)));
             if (!string.IsNullOrEmpty(equippedId))
             {
-                if (CraftCatalog.TryGetItem(equippedId, out CraftItem item))
-                {
-                    CraftJournal.DrawGearStats(ui, _copy, item);
-                }
-                if (ui.Button(_copy.Ui("ui.craft.unequip") + " (" + _copy.Ui("ui.craft.slot." + slot) + ")"))
+                bool hasItem = CraftCatalog.TryGetItem(equippedId, out CraftItem item);
+                ItemLook? look = _save.Equipment.TryGetEntry(_equipmentOwner, slot, out EquippedItem eqEntry)
+                    ? eqEntry.Look : (ItemLook?)null;
+                Texture2D eqThumb = hasItem ? LiveThumbnails.GetCraftItem(item, look) : null;
+                ui.BeginVisualCard(eqThumb, _copy.Ui("ui.craft.slot." + slot) + "：" + _copy.Ui(equippedId));
+                if (hasItem) CraftJournal.DrawGearStats(ui, _copy, item);
+                bool uneq = ui.Button(_copy.Ui("ui.craft.unequip") + " (" + _copy.Ui("ui.craft.slot." + slot) + ")");
+                ui.EndCard();
+                if (uneq)
                 {
                     var candidate = _save.Clone();
                     bool unequipped = candidate.Equipment.TryUnequip(_equipmentOwner, slot, candidate.CraftStock);
@@ -511,6 +528,10 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     GUIUtility.ExitGUI();
                 }
+            }
+            else
+            {
+                ui.Label(_copy.Ui("ui.craft.slot." + slot) + "：" + _copy.Ui("ui.paperdoll.empty_slot"));
             }
         }
 

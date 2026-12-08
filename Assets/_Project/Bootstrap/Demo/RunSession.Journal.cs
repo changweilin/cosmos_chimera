@@ -222,7 +222,7 @@ namespace Cosmimera.Bootstrap.Demo
             ApplyUtilities();
             InitializeCarriedRoster();
             if (_setup.Database != null) _codex = new CodexPanel(_setup.Database, _copy, OwnsSpecies, _setup.Portraits, _outcome.Codex,
-                _foodCatalog, _outcome.DiscoveredRecipes.Contains);
+                _foodCatalog, _outcome.DiscoveredRecipes.Contains, Thumbnails());
         }
 
         private void InitializeCarriedRoster()
@@ -452,6 +452,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawSystemTab(AdventurePanel ui)
         {
             ui.Heading(_copy.Ui("ui.journal.tab.System"));
+            ui.DialogBox("冒險系統設定", "請選擇要切換的介面模式、語系、存檔操作或移動目的地。");
             if (ui.Button("簡潔 HUD: " + (_proHudMode ? "開" : "關")))
             {
                 _proHudMode = !_proHudMode;
@@ -523,7 +524,11 @@ namespace Cosmimera.Bootstrap.Demo
             ui.Label(_copy.Ui("ui.items.run_stock"));
             foreach (VesselKind vessel in Enum.GetValues(typeof(VesselKind)))
             {
-                if (!ui.Button((_vessel == vessel ? "● " : "") + _copy.Ui("ui.vessel." + VesselKey(vessel)))) continue;
+                Texture2D vThumb = Thumbnails().GetVessel(vessel);
+                ui.BeginVisualCard(vThumb, (_vessel == vessel ? "● " : "") + _copy.Ui("ui.vessel." + VesselKey(vessel)));
+                bool picked = ui.Button(_vessel == vessel ? "已選擇此器皿" : "切換使用");
+                ui.EndCard();
+                if (!picked) continue;
                 _vessel = vessel;
                 _craftedVessel = null;
                 GUIUtility.ExitGUI();
@@ -532,15 +537,23 @@ namespace Cosmimera.Bootstrap.Demo
             if (!canCapture) ui.Label(_copy.Ui("ui.items.no_capture_target"));
             if (ui.Button(_copy.Ui("ui.items.capture"), canCapture))
             { TryCapture(); ui.Message = _toast; GUIUtility.ExitGUI(); }
-            foreach (MaterialStack stack in _outcome.Materials) ui.Label(_copy.Material(stack.Key) + " ×" + stack.Qty);
+            foreach (MaterialStack stack in _outcome.Materials)
+            {
+                Texture2D mThumb = Thumbnails().GetElementalMaterial(stack.Key);
+                ui.BeginVisualCard(mThumb, _copy.Material(stack.Key) + " ×" + stack.Qty);
+                ui.EndCard();
+            }
             bool anyFood = false;
             foreach (IngredientSpec ingredient in _foodCatalog.Ingredients)
             {
                 int count = _foodInventory.CountIngredient(ingredient.Id);
                 if (count == 0) continue;
                 anyFood = true;
-                ui.Label(_copy.Ui(ingredient.Id) + $" ×{count} · HP +{ingredient.RawHealPercent}%");
-                if (ui.Button(_copy.Ui("ui.items.eat"), ingredient.IsEdibleRaw))
+                Texture2D iThumb = Thumbnails().GetIngredient(ingredient);
+                ui.BeginVisualCard(iThumb, _copy.Ui(ingredient.Id) + $" ×{count}", $"生食回復 HP +{ingredient.RawHealPercent}%");
+                bool ate = ui.Button(_copy.Ui("ui.items.eat"), ingredient.IsEdibleRaw);
+                ui.EndCard();
+                if (ate)
                 {
                     EatIngredient(ingredient);
                     GUIUtility.ExitGUI();
@@ -551,8 +564,11 @@ namespace Cosmimera.Bootstrap.Demo
                 int count = _foodInventory.CountFood(food.Id);
                 if (count == 0) continue;
                 anyFood = true;
-                ui.Label(FoodName(food) + $" ×{count} · " + FoodDescription(food));
-                if (ui.Button(_copy.Ui("ui.items.eat")))
+                Texture2D fThumb = Thumbnails().GetFood(food);
+                ui.BeginVisualCard(fThumb, FoodName(food) + $" ×{count}", FoodDescription(food));
+                bool ate = ui.Button(_copy.Ui("ui.items.eat"));
+                ui.EndCard();
+                if (ate)
                 { EatFood(food); GUIUtility.ExitGUI(); }
             }
             if (!anyFood) ui.Label(_copy.Ui("ui.items.empty_food"));
@@ -772,6 +788,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
             ui.Heading(_copy.Ui("ui.weather.control"));
+            ui.DialogBox(_copy.Ui("ui.weather.control"), "請選擇欲切換的環境天氣，或驅散當前異常天氣異象。");
             int remaining = _weatherControl.CooldownRemainingMs(_nowMs);
             ui.Label(remaining == 0 ? _copy.Ui("ui.hud.cd_ready") : _copy.Ui("ui.weather.cooldown")
                 .Replace("{seconds}", Math.Ceiling(remaining / 1000d).ToString(System.Globalization.CultureInfo.InvariantCulture)));
@@ -846,6 +863,10 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 ui.Message = TryCollectTrapMaterials() ? GatheredMessage() : _copy.Ui("craft.result.CapacityExceeded");
                 GUIUtility.ExitGUI();
+            }
+            if (_utilities.Count > 0)
+            {
+                ui.DialogBox("野外技能與傳送", "選擇要切換、施放或傳送的夥伴野外能力。");
             }
             foreach (FieldUtility utility in _utilities)
             {
@@ -993,17 +1014,26 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
                 CookRefusalReason reason = CookingRules.CanCook(recipe, _foodCatalog, _foodInventory, cooking);
-                ui.Label(_copy.Ui(recipe.OutputFoodId) + " · " + _copy.Ui("dish.method." + recipe.Method) + " · " + _copy.Ui("cook." + reason));
+                Texture2D dishThumb = _foodCatalog.TryGetFood(recipe.OutputFoodId, out FoodItemSpec outFood)
+                    ? Thumbnails().GetFood(outFood) : null;
+                ui.BeginVisualCard(dishThumb,
+                    _copy.Ui(recipe.OutputFoodId) + " · " + _copy.Ui("dish.method." + recipe.Method),
+                    _copy.Ui("cook." + reason));
                 foreach (RecipeIngredientRequirement requirement in recipe.Requirements)
                     ui.Label("· " + (requirement.IsCategoryMatch ? _copy.Ui("ingredient.category." + requirement.Category)
                         : _copy.Ui(requirement.IngredientId)) + " ×" + requirement.Quantity);
-                if (ui.Button(_copy.Ui("ui.skills.recipe_fill")))
+                ui.BeginRow();
+                bool filled = ui.Button(_copy.Ui("ui.skills.recipe_fill"));
+                bool cooked = !filled && ui.Button(_copy.Ui("ui.skills.cook"), reason == CookRefusalReason.None);
+                ui.EndRow();
+                ui.EndCard();
+                if (filled)
                 {
                     if (_foodInventory.TryPlanRecipePot(recipe, _foodCatalog, _pot)) _potMethod = recipe.Method;
                     else ui.Message = _copy.Ui("cook." + CookRefusalReason.MissingIngredients);
                     GUIUtility.ExitGUI();
                 }
-                if (ui.Button(_copy.Ui("ui.skills.cook"), reason == CookRefusalReason.None))
+                if (cooked)
                 {
                     reason = CookingRules.TryCook(recipe, _foodCatalog, _foodInventory, cooking, out CookOutcome outcome);
                     if (reason == CookRefusalReason.None)
@@ -1048,9 +1078,14 @@ namespace Cosmimera.Bootstrap.Demo
                 ProcessRefusalReason reason = ProcessingRules.CanProcess(process, _foodInventory, cooking);
                 if ((held == 0 || reason == ProcessRefusalReason.MissingSkill) && !_showLockedGathering) continue;
                 any = true;
-                ui.Label(_copy.Ui("process.kind." + process.Kind) + " · " + _copy.Ui(process.InputIngredientId) + $" ×{held} → " +
-                         _copy.Ui(process.OutputIngredientId) + " · " + _copy.Ui("process.reason." + reason));
-                if (!ui.Button(_copy.Ui("ui.skills.process"), reason == ProcessRefusalReason.None)) continue;
+                Texture2D outThumb = _foodCatalog.TryGetIngredient(process.OutputIngredientId, out IngredientSpec outSpec)
+                    ? Thumbnails().GetIngredient(outSpec) : null;
+                ui.BeginVisualCard(outThumb,
+                    _copy.Ui("process.kind." + process.Kind) + " · " + _copy.Ui(process.InputIngredientId) + $" ×{held} → " + _copy.Ui(process.OutputIngredientId),
+                    _copy.Ui("process.reason." + reason));
+                bool processed = ui.Button(_copy.Ui("ui.skills.process"), reason == ProcessRefusalReason.None);
+                ui.EndCard();
+                if (!processed) continue;
                 reason = ProcessingRules.TryProcess(process, _foodInventory, cooking);
                 ui.Message = reason == ProcessRefusalReason.None
                     ? _copy.Ui(process.OutputIngredientId) + " ×1"
@@ -1063,6 +1098,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawPot(AdventurePanel ui, CookingContext cooking)
         {
             ui.Heading(_copy.Ui("ui.skills.pot"));
+            ui.DialogBox(_copy.Ui("ui.skills.pot"), "選擇烹飪方式並投入最多 4 份食材，下方將即時預覽料理成果！");
             foreach (CookingMethod method in Enum.GetValues(typeof(CookingMethod)))
             {
                 bool unlocked = CookingRules.HasSkillForMethod(method, cooking);
@@ -1081,15 +1117,25 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 int spare = _foodInventory.CountIngredient(ingredient.Id) - CountInPot(ingredient.Id);
                 if (spare <= 0) continue;
-                if (!ui.Button("+ " + _copy.Ui(ingredient.Id) + $" ×{spare}", _pot.Count < PotCookingRules.MaxPotSize)) continue;
+                Texture2D ingThumb = Thumbnails().GetIngredient(ingredient);
+                ui.BeginVisualCard(ingThumb, _copy.Ui(ingredient.Id) + $" ×{spare}");
+                bool added = ui.Button("+ 加入鍋中", _pot.Count < PotCookingRules.MaxPotSize);
+                ui.EndCard();
+                if (!added) continue;
                 _pot.Add(ingredient.Id);
                 GUIUtility.ExitGUI();
             }
             if (_pot.Count == 0) return;
             if (ui.Button(_copy.Ui("ui.skills.pot_clear"))) { _pot.Clear(); GUIUtility.ExitGUI(); }
             PotResolution preview = PotCookingRules.Resolve(_potMethod, _pot, _foodCatalog, cooking);
-            ui.Label(PotPreviewText(preview));
-            if (!ui.Button(_copy.Ui("ui.skills.cook"), preview.Refusal == CookRefusalReason.None)) return;
+            Texture2D potPreviewThumb = preview.Food != null ? Thumbnails().GetFood(preview.Food) : null;
+            ui.BeginVisualCard(potPreviewThumb,
+                preview.Food != null ? FoodName(preview.Food) : _copy.Ui("ui.skills.pot"),
+                PotPreviewText(preview),
+                accent: true);
+            bool cookPot = ui.Button(_copy.Ui("ui.skills.cook"), preview.Refusal == CookRefusalReason.None);
+            ui.EndCard();
+            if (!cookPot) return;
             PotResolution cooked = PotCookingRules.TryCook(_potMethod, _pot, _foodCatalog, _foodInventory, cooking);
             if (cooked.Refusal == CookRefusalReason.None)
             {

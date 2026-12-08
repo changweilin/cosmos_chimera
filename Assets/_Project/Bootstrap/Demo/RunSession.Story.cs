@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
+using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -176,7 +177,8 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < plan.Dialogue.Count; i++)
             {
                 StoryDialogueLine line = plan.Dialogue[i];
-                _serviceOverlay.AddCard(line.Speaker, ResolveStoryText(line.TextKey, line.PlaceholderText));
+                Texture2D speakerPortrait = ResolveStorySpeakerPortrait(line.Speaker);
+                _serviceOverlay.AddDialogueBox(line.Speaker, ResolveStoryText(line.TextKey, line.PlaceholderText), speakerPortrait);
             }
 
             string fightLabel = plan.Choices.Count > 0
@@ -186,11 +188,12 @@ namespace Cosmimera.Bootstrap.Demo
                 ? ResolveStoryText(plan.Choices[1].TextKey, plan.Choices[1].PlaceholderLabel)
                 : "先去整裝";
 
-            _serviceOverlay.AddActionCard(
-                "劇情行動確認",
+            _serviceOverlay.AddChoiceDialog(
+                "劇情抉擇",
                 plan.HealsTeamBeforeBattle
                     ? "開戰前會自動替全隊回復至滿血；亦可選擇先整裝整備。"
                     : "請選擇是否立即進入劇情對戰。",
+                null,
                 (fightLabel, () =>
                 {
                     CloseServiceOverlay();
@@ -203,6 +206,19 @@ namespace Cosmimera.Bootstrap.Demo
                     Toast("已保留整備時間，準備好隨時再上前觸發劇情。");
                 }, true, false));
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, false);
+        }
+
+        private Texture2D ResolveStorySpeakerPortrait(string speaker)
+        {
+            if (string.IsNullOrEmpty(speaker)) return null;
+            foreach (string cid in BeginnerQuestRules.CharacterRing)
+            {
+                if (speaker.Contains(BeginnerQuestRules.CharacterDisplayName(cid), StringComparison.Ordinal))
+                {
+                    return Thumbnails().GetCharacter(cid);
+                }
+            }
+            return null;
         }
 
         private void ExecuteStoryEncounterFight(StoryEncounterPlan plan)

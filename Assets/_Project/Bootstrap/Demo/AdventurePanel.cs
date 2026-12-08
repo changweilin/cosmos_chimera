@@ -321,6 +321,80 @@ namespace Cosmimera.Bootstrap.Demo
             _cardContainer = card;
         }
 
+        internal void BeginVisualCard(Texture thumbnail, string title, string subtitle = null, bool accent = false)
+        {
+            BeginCard(accent);
+            var hdr = new VisualElement();
+            hdr.AddToClassList("handbook-visual-header");
+            if (thumbnail != null)
+            {
+                var img = new Image { image = thumbnail, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                img.AddToClassList("handbook-visual-thumb");
+                hdr.Add(img);
+            }
+
+            var textCol = new VisualElement();
+            textCol.style.flexGrow = 1f;
+            textCol.style.flexShrink = 1f;
+            if (!string.IsNullOrEmpty(title))
+            {
+                var lbl = new Label(title);
+                lbl.AddToClassList("handbook-item-label");
+                lbl.style.unityFontStyleAndWeight = FontStyle.Bold;
+                textCol.Add(lbl);
+            }
+            if (!string.IsNullOrEmpty(subtitle))
+            {
+                var sub = new Label(subtitle);
+                sub.AddToClassList("muted-text");
+                textCol.Add(sub);
+            }
+            hdr.Add(textCol);
+            _cardContainer.Add(hdr);
+        }
+
+        internal void DialogBox(string speaker, string body, Texture portrait = null)
+        {
+            _rowContainer = null;
+            _cardContainer = null;
+            if (_currentSection == null)
+            {
+                _currentSection = new VisualElement();
+                _currentSection.AddToClassList("handbook-section");
+                _contentScroll.Add(_currentSection);
+            }
+
+            var box = new VisualElement();
+            box.AddToClassList("handbook-dialog-box");
+            var row = new VisualElement();
+            row.AddToClassList("handbook-dialog-row");
+            if (portrait != null)
+            {
+                var img = new Image { image = portrait, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                img.AddToClassList("handbook-visual-thumb");
+                row.Add(img);
+            }
+
+            var textCol = new VisualElement();
+            textCol.style.flexGrow = 1f;
+            textCol.style.flexShrink = 1f;
+            if (!string.IsNullOrEmpty(speaker))
+            {
+                var sp = new Label(speaker);
+                sp.AddToClassList("handbook-dialog-speaker");
+                textCol.Add(sp);
+            }
+            if (!string.IsNullOrEmpty(body))
+            {
+                var bd = new Label(body);
+                bd.AddToClassList("handbook-item-label");
+                textCol.Add(bd);
+            }
+            row.Add(textCol);
+            box.Add(row);
+            _currentSection.Add(box);
+        }
+
         internal void EndCard()
         {
             _rowContainer = null;

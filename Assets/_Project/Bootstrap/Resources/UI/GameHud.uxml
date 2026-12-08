@@ -204,7 +204,13 @@
             </ui:VisualElement>
 
             <ui:VisualElement name="interactMenu" class="hud-interact-menu hidden">
-                <ui:Label name="interactTitle" text="" class="heading-lg" />
+                <ui:VisualElement class="hud-interact-header">
+                    <ui:Image name="interactThumb" picking-mode="Ignore" class="hud-interact-thumb hidden" />
+                    <ui:VisualElement class="hud-interact-header-text">
+                        <ui:Label name="interactTitle" text="" class="heading-lg" />
+                        <ui:Label name="interactDialogueBody" text="" class="hud-interact-dialogue hidden" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement name="interactButtons" />
             </ui:VisualElement>
 

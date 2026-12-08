@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Codex;
 using Cosmimera.Combat;
 using Cosmimera.Crafting;
@@ -10,6 +12,7 @@ using Cosmimera.Save;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -356,12 +359,12 @@ namespace Cosmimera.Bootstrap.Demo
                 if (c.IsFainted)
                 {
                     c.ReviveByPercent(100, _nowMs);
-                    _team?.TryClearRetired(id);
                 }
                 else
                 {
                     c.HealByPercent(100, _nowMs);
                 }
+                _team?.TryClearRetired(id);
             }
 
             _carriedHpBySaveId.Clear();
@@ -1001,6 +1004,8 @@ namespace Cosmimera.Bootstrap.Demo
             public CreatureDef Def;
             public float3 Dir;
             public GameObject Root;
+            public ICreatureView View;
+            public Collider ClickCollider;
             public readonly List<Object> Owned = new List<Object>();
         }
 
@@ -1012,6 +1017,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<StarterStationVisual> _bqStarterStations = new List<StarterStationVisual>();
         private int _nearestBeginnerTarget = -1; // 0 = Friend NPC, 1..3 = Starter station index + 1
         private long _bqBoundaryToastCooldownMs;
+        private ModelShowcaseStage _starterShowcase;
+        private int _starterShowcaseIndex;
 
         internal int BeginnerStarterStationCountForTests => _bqStarterStations.Count;
 
@@ -1035,6 +1042,25 @@ namespace Cosmimera.Bootstrap.Demo
 
             ConfirmInWorldStarter(chosen);
             return true;
+        }
+
+        internal bool OpenStarterChoiceForTests(CreatureDef initialFocus)
+        {
+            if (_bqTracker == null || _bqTracker.Stage != BeginnerQuestStage.StarterSelect)
+            {
+                return false;
+            }
+
+            OpenStarterChoiceOverlay(initialFocus);
+            return true;
+        }
+
+        internal bool StarterStationUsesCreatureViewForTests(int index)
+        {
+            return index >= 0
+                && index < _bqStarterStations.Count
+                && _bqStarterStations[index].View != null
+                && _bqStarterStations[index].Root != null;
         }
 
         private void ConfigureBeginnerVillage(Shader toonShader)
@@ -1099,9 +1125,22 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void TickBeginnerNpcAnimations(float dt, Vector3 focusPos)
         {
+            if (_serviceOverlayOpen && _starterShowcase != null)
+            {
+                _starterShowcase.Tick(Time.unscaledDeltaTime);
+            }
+
             if (dt <= 0f)
             {
                 return;
+            }
+
+            for (int i = 0; i < _bqStarterStations.Count; i++)
+            {
+                if (_bqStarterStations[i].View is IAnimatedCreatureView starterAnim)
+                {
+                    starterAnim.SyncMotion(0f, false, false, dt);
+                }
             }
 
             if (_bqFriendNpcStride != null && _bqFriendNpcRoot != null && _bqFriendNpcRoot.activeInHierarchy)
@@ -1171,7 +1210,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 dir = math.normalize(_bqVillageCenterDir * _rig.Config.Radius + tangent * 6.5f);
                 var station = new StarterStationVisual { Def = def, Dir = dir };
 
-                if (toonShader != null)
+                if (_viewFactory != null)
                 {
                     PlanetFrame sf = PlanetFrame.FromUp(dir);
                     float3 world = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir));
@@ -1179,23 +1218,35 @@ namespace Cosmimera.Bootstrap.Demo
                     root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                         Quaternion.LookRotation((Vector3)(-sf.North), (Vector3)dir));
 
-                    Color c = StarterStationColor(def.LineId);
-                    Material mat = PlanetLook.CreatureMaterial(toonShader, c, 0.02f);
-                    GameObject pedestal = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    Object.Destroy(pedestal.GetComponent<Collider>());
-                    pedestal.transform.SetParent(root.transform, false);
-                    pedestal.transform.localPosition = new Vector3(0f, 0.35f, 0f);
-                    pedestal.transform.localScale = new Vector3(1.1f, 0.35f, 1.1f);
-                    pedestal.GetComponent<Renderer>().sharedMaterial = mat;
+                    ICreatureView view = _viewFactory.Create(new CreatureViewRequest(def, ally: true, SpawnRole.Normal, 0.55f));
+                    view.Root.SetParent(root.transform, false);
+                    view.Root.localPosition = Vector3.zero;
+                    view.Root.localRotation = Quaternion.identity;
+                    if (view is IAnimatedCreatureView anim)
+                    {
+                        anim.SyncMotion(0f, false, false, 0f);
+                    }
+                    station.View = view;
 
-                    GameObject orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Object.Destroy(orb.GetComponent<Collider>());
-                    orb.transform.SetParent(root.transform, false);
-                    orb.transform.localPosition = new Vector3(0f, 1.2f, 0f);
-                    orb.transform.localScale = Vector3.one * 0.85f;
-                    orb.GetComponent<Renderer>().sharedMaterial = mat;
+                    if (toonShader != null)
+                    {
+                        Color c = StarterStationColor(def.LineId);
+                        Material mat = PlanetLook.CreatureMaterial(toonShader, c, 0.02f);
+                        GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                        Object.Destroy(ring.GetComponent<Collider>());
+                        ring.name = "StarterRing";
+                        ring.transform.SetParent(root.transform, false);
+                        ring.transform.localPosition = new Vector3(0f, 0.015f, 0f);
+                        ring.transform.localScale = new Vector3(1.15f, 0.015f, 1.15f);
+                        ring.GetComponent<Renderer>().sharedMaterial = mat;
+                        station.Owned.Add(mat);
+                    }
 
-                    station.Owned.Add(mat);
+                    var hitSphere = root.AddComponent<SphereCollider>();
+                    hitSphere.isTrigger = true;
+                    hitSphere.center = new Vector3(0f, 0.55f, 0f);
+                    hitSphere.radius = 0.85f;
+                    station.ClickCollider = hitSphere;
                     station.Root = root;
                 }
 
@@ -1335,27 +1386,153 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private void OpenStarterChoiceOverlay(CreatureDef def)
+        private bool TryClickBeginnerStarterInWorld()
+        {
+            if (_setup == null || !_setup.IsBeginnerQuest || _bqTracker == null ||
+                _bqTracker.Stage != BeginnerQuestStage.StarterSelect || _bqStarterStations.Count == 0 ||
+                _serviceOverlayOpen || _rig == null || _rig.Camera == null)
+            {
+                return false;
+            }
+
+            if (UnityEngine.InputSystem.Mouse.current == null ||
+                !UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                return false;
+            }
+
+            if (_hud != null && _hud.IsPointerOverInteractiveButton)
+            {
+                return false;
+            }
+
+            Ray ray = _rig.Camera.ScreenPointToRay(UnityEngine.InputSystem.Mouse.current.position.ReadValue());
+            int best = -1;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < _bqStarterStations.Count; i++)
+            {
+                Collider col = _bqStarterStations[i].ClickCollider;
+                if (col != null && col.Raycast(ray, out RaycastHit hit, 45f) && hit.distance < bestDist)
+                {
+                    bestDist = hit.distance;
+                    best = i;
+                }
+            }
+
+            if (best >= 0)
+            {
+                OpenStarterChoiceOverlay(_bqStarterStations[best].Def);
+                return true;
+            }
+
+            return false;
+        }
+
+        private void EnsureStarterShowcase(IReadOnlyList<CreatureDef> choices, int initialIndex)
+        {
+            if (_starterShowcase == null)
+            {
+                _starterShowcase = new ModelShowcaseStage(_toonShader, _sceneryShader, _setup.CreatureModels);
+                _starterShowcase.SetupStarters(choices);
+            }
+            _starterShowcaseIndex = Mathf.Clamp(initialIndex, 0, Math.Max(0, choices.Count - 1));
+            _starterShowcase.SelectIndex(_starterShowcaseIndex);
+        }
+
+        private void DisposeStarterShowcase()
+        {
+            _starterShowcase?.Dispose();
+            _starterShowcase = null;
+        }
+
+        private void OpenStarterChoiceOverlay(CreatureDef initialFocus)
+        {
+            IReadOnlyList<CreatureDef> choices = _setup.StarterChoices;
+            if (choices == null || choices.Count == 0)
+            {
+                if (initialFocus == null) return;
+                choices = new[] { initialFocus };
+            }
+
+            int initialIdx = 0;
+            if (initialFocus != null)
+            {
+                for (int i = 0; i < choices.Count; i++)
+                {
+                    if (choices[i] == initialFocus || choices[i].Id == initialFocus.Id)
+                    {
+                        initialIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            EnsureStarterShowcase(choices, initialIdx);
+            RenderStarterChoiceOverlay(choices);
+        }
+
+        private void RenderStarterChoiceOverlay(IReadOnlyList<CreatureDef> choices)
         {
             OpenServiceOverlay();
-            string name = _copy.Name(def.Id);
-            Texture2D portrait = _portraits != null ? _portraits.FindCreature(def.LineId, def.Stage) : null;
-            string elemText = def.Mastery.Count > 0 ? _copy.Element(def.Mastery[0].Element.ToString()) : string.Empty;
-            string friendName = BeginnerQuestRules.CharacterDisplayName(_setup.FriendId ?? string.Empty);
+            _starterShowcaseIndex = Mathf.Clamp(_starterShowcaseIndex, 0, choices.Count - 1);
+            CreatureDef selected = choices[_starterShowcaseIndex];
 
-            _serviceOverlay.Show("選擇你的初始夥伴", "選定後將立刻與好友展開 1vs1 對戰教學！");
-            _serviceOverlay.AddCardWithImage(
-                $"{name}（LV{_progression.StarterLevel}）",
-                $"主要屬性：{elemText}\n確定選擇「{name}」後，好友「{friendName}」會帶走被你剋制的御三家並立刻開戰。",
-                portrait,
-                $"決定就是 {name}！",
-                () =>
+            var slots = new GameOverlayView.ShowcaseSlotLabel[choices.Count];
+            for (int i = 0; i < choices.Count; i++)
+            {
+                CreatureDef c = choices[i];
+                string el = c.Mastery.Count > 0 ? _copy.Element(c.Mastery[0].Element.ToString()) : string.Empty;
+                slots[i] = new GameOverlayView.ShowcaseSlotLabel(_copy.Name(c.Id), $"{el} · LV{_progression.StarterLevel}");
+            }
+
+            string name = _copy.Name(selected.Id);
+            string elemText = selected.Mastery.Count > 0 ? _copy.Element(selected.Mastery[0].Element.ToString()) : string.Empty;
+            string moveName = selected.SignatureMove != null ? _copy.Name(selected.SignatureMove.Id) : string.Empty;
+            string friendId = _setup.FriendId ?? string.Empty;
+            string rivalId = _setup.RivalId ?? string.Empty;
+            string friendName = BeginnerQuestRules.CharacterDisplayName(friendId);
+            string rivalName = BeginnerQuestRules.CharacterDisplayName(rivalId);
+
+            (string rivalLine, string friendLine) = BeginnerQuestRules.AssignStarterLines(selected.LineId);
+            string friendStarterName = FindStarterChoiceName(choices, friendLine);
+            string rivalStarterName = FindStarterChoiceName(choices, rivalLine);
+            Texture2D friendPortrait = !string.IsNullOrEmpty(friendId) ? Thumbnails().GetCharacter(friendId) : null;
+
+            string body =
+                $"你正在查看【{name}】（{elemText} · LV{_progression.StarterLevel} · 招牌招式：{moveName}）。\n" +
+                $"如果你選擇「{name}」，我會帶走「{friendStarterName}」並立刻與你展開 1vs1 對戰教學；" +
+                $"而宿敵「{rivalName}」則會帶走剋制你的「{rivalStarterName}」。決定好就是牠了嗎？";
+
+            _serviceOverlay.Show("選擇你的初始夥伴", "點擊上方 3D 御三家模型或名牌查看各隻夥伴，決定後立即展開 1vs1 對戰！");
+            _serviceOverlay.AddShowcaseStage(
+                _starterShowcase,
+                slots,
+                _starterShowcaseIndex,
+                hit =>
+                {
+                    _starterShowcaseIndex = Mathf.Clamp(hit, 0, choices.Count - 1);
+                    RenderStarterChoiceOverlay(choices);
+                },
+                $"好友「{friendName}」",
+                body,
+                friendPortrait,
+                ($"決定就是「{name}」！", () =>
                 {
                     CloseServiceOverlay();
-                    ConfirmInWorldStarter(def);
-                },
-                primary: true);
-            _serviceOverlay.AddFooterButton("再看看其他御三家", CloseServiceOverlay, false);
+                    ConfirmInWorldStarter(selected);
+                }, true, true),
+                ("先回聚落再看看", CloseServiceOverlay, true, false));
+
+            _serviceOverlay.AddFooterButton("先回聚落再看看", CloseServiceOverlay, false);
+        }
+
+        private string FindStarterChoiceName(IReadOnlyList<CreatureDef> choices, string lineId)
+        {
+            for (int i = 0; i < choices.Count; i++)
+            {
+                if (choices[i].LineId == lineId) return _copy.Name(choices[i].Id);
+            }
+            return lineId;
         }
 
         private void ConfirmInWorldStarter(CreatureDef chosen)
@@ -1435,6 +1612,7 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < _bqStarterStations.Count; i++)
             {
                 StarterStationVisual s = _bqStarterStations[i];
+                s.View?.Dispose();
                 if (s.Root != null) Destroy(s.Root);
                 for (int o = 0; o < s.Owned.Count; o++)
                 {
@@ -1442,6 +1620,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             _bqStarterStations.Clear();
+            DisposeStarterShowcase();
             _nearestBeginnerTarget = -1;
         }
 

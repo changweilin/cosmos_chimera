@@ -206,7 +206,7 @@ namespace Cosmimera.Bootstrap.Demo
             Collider col = part.GetComponent<Collider>();
             if (col != null)
             {
-                Object.Destroy(col);
+                CreatureGearAttachments.DestroyObject(col);
             }
 
             part.transform.SetParent(parent, false);
@@ -274,13 +274,13 @@ namespace Cosmimera.Bootstrap.Demo
                     return;
                 }
 
-                Object.Destroy(_root);
+                CreatureGearAttachments.DestroyObject(_root);
                 _root = null;
                 for (int i = 0; i < _materials.Count; i++)
                 {
                     if (_materials[i] != null)
                     {
-                        Object.Destroy(_materials[i]);
+                        CreatureGearAttachments.DestroyObject(_materials[i]);
                     }
                 }
 
