@@ -255,6 +255,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public GameObject CharacterModelPrefab;
 
+        /// <summary>Optional character model registry for main-story NPC bodies; null uses fixed-seed procedural humans.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public CharacterModelTable CharacterModels;
+
         /// <summary>Optional 2D concept portrait table for HUD team slots; null omits portraits.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public ConceptPortraitTable Portraits;

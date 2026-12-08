@@ -79,21 +79,41 @@ namespace Cosmimera.Bootstrap.Demo
         private void BuildMainWorldNpcView(MainWorldNpcInstance inst, Shader toonShader, int index)
         {
             SettlementNpcPlacement p = inst.Placement;
-            NpcSpec spec = NpcMeshes.SpecForTrialMaster(_setup.Seed ^ unchecked((ulong)(index + 503)));
-            var root = new GameObject($"MainWorldNpc_S{p.SettlementIndex + 1}_{p.Role}");
-            Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
-            stride.SetRole(AnimationRoleFor(p.Role));
-            var renderer = root.AddComponent<SkinnedMeshRenderer>();
-            renderer.sharedMesh = mesh;
-            renderer.bones = stride.Bones;
-            renderer.rootBone = root.transform;
-            Bounds bounds = mesh.bounds;
-            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
-            renderer.localBounds = bounds;
+            string name = $"MainWorldNpc_S{p.SettlementIndex + 1}_{p.Role}";
+            GameObject root;
+            ResidentStride stride;
+            string storyId = p.Role == SettlementNpcRole.QuestGuide ? QuestGiverIdForSettlement(p.SettlementIndex) : null;
+            if (storyId != null)
+            {
+                // REQ: main-story life-quest givers are story characters: own model or fixed-seed human, with head cursor.
+                StoryCharacterView.Result built = StoryCharacterView.Build(storyId, name, _setup.CharacterModels,
+                    toonShader, inst.Owned);
+                root = built.Root;
+                stride = built.Stride;
+                stride?.SetRole(AnimationRoleFor(p.Role));
+            }
+            else
+            {
+                NpcSpec spec = NpcMeshes.SpecForTrialMaster(_setup.Seed ^ unchecked((ulong)(index + 503)));
+                root = new GameObject(name);
+                Mesh mesh = NpcMeshes.Build(spec, root.transform, out stride);
+                stride.SetRole(AnimationRoleFor(p.Role));
+                var renderer = root.AddComponent<SkinnedMeshRenderer>();
+                renderer.sharedMesh = mesh;
+                renderer.bones = stride.Bones;
+                renderer.rootBone = root.transform;
+                Bounds bounds = mesh.bounds;
+                bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
+                renderer.localBounds = bounds;
+                Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
+                Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
+                renderer.sharedMaterials = new[] { body, accent };
+                inst.Owned.Add(mesh);
+                inst.Owned.Add(body);
+                inst.Owned.Add(accent);
+            }
+
             Color primary = NpcRoleColor(p.Role);
-            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
-            Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
-            renderer.sharedMaterials = new[] { body, accent };
 
             GameObject halo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             UnityEngine.Object.Destroy(halo.GetComponent<Collider>());
@@ -107,12 +127,25 @@ namespace Cosmimera.Bootstrap.Demo
             root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                 Quaternion.LookRotation((Vector3)p.Facing, (Vector3)p.Direction));
 
-            inst.Owned.Add(mesh);
-            inst.Owned.Add(body);
-            inst.Owned.Add(accent);
             inst.Owned.Add(haloMat);
             inst.Stride = stride;
             inst.Root = root;
+        }
+
+        /// <summary>First side-quest giver whose hub is <paramref name="settlementIndex"/>, or null if none.</summary>
+        /// <remarks>Pre: none. Post: catalog-order stable. Side effects: none.</remarks>
+        private static string QuestGiverIdForSettlement(int settlementIndex)
+        {
+            IReadOnlyList<SideQuestSpec> all = SideQuestCatalog.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].PreferredSettlementIndex == settlementIndex)
+                {
+                    return all[i].GiverCharacterId;
+                }
+            }
+
+            return null;
         }
 
         private static NpcRole AnimationRoleFor(SettlementNpcRole role) => role switch

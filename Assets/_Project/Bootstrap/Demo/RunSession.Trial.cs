@@ -425,19 +425,11 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildTrialMaster(Shader toonShader)
         {
-            NpcSpec spec = NpcMeshes.SpecForTrialMaster(_trial.Plan.MasterLookSeed);
-            var root = new GameObject("TrialMaster_" + _trial.Spec.Id);
-            Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
-            var renderer = root.AddComponent<SkinnedMeshRenderer>();
-            renderer.sharedMesh = mesh;
-            renderer.bones = stride.Bones;
-            renderer.rootBone = root.transform;
-            Bounds bounds = mesh.bounds;
-            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
-            renderer.localBounds = bounds;
-            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
-            Material glow = PlanetLook.CreatureMaterial(toonShader, new Color(1f, 0.9f, 0.6f), 0f);
-            renderer.sharedMaterials = new[] { body, glow };
+            // REQ: trial masters (關主) are story characters: own model or fixed-seed human keyed by TrialMasterId, head cursor.
+            StoryCharacterView.Result built = StoryCharacterView.Build(_trial.Spec.TrialMasterId,
+                "TrialMaster_" + _trial.Spec.Id, _setup.CharacterModels, toonShader, _trial.Owned);
+            GameObject root = built.Root;
+            ResidentStride stride = built.Stride;
 
             // REQ: trainer-battles.md#外觀佔位 — an element-coloured halo tells the master apart from passers-by.
             GameObject halo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -447,9 +439,6 @@ namespace Cosmimera.Bootstrap.Demo
             halo.transform.localScale = new Vector3(1.6f, 0.01f, 1.6f);
             Material haloMat = PlanetLook.CreatureMaterial(toonShader, PlaceholderCreatureViewFactory.ColorOf(_trial.Spec.Element), 0f);
             halo.GetComponent<Renderer>().sharedMaterial = haloMat;
-            _trial.Owned.Add(mesh);
-            _trial.Owned.Add(body);
-            _trial.Owned.Add(glow);
             _trial.Owned.Add(haloMat);
             _trial.MasterStride = stride;
             _trial.HasLastMasterPos = false;

@@ -174,6 +174,7 @@ namespace Cosmimera.Bootstrap.Demo
                 EnvMaterials = _env,
                 WeatherControlCooldownMs = _weatherControlCooldownMs,
                 CharacterModelPrefab = SelectedCharacterPrefab(),
+                CharacterModels = _characterModels,
                 Portraits = _portraits,
                 VolumeProfile = _volumeProfile,
                 Database = _database,

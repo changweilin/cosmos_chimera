@@ -476,6 +476,28 @@ namespace Cosmimera.Bootstrap.Demo
                 0.2f, lookSeed, textile01, culture, HeritageFor(race, region, era, lookSeed));
         }
 
+        /// <summary>Placeholder look of a main-story character with no model yet: a human, fixed by the id seed.</summary>
+        /// <remarks>
+        /// REQ: characters.md — main-story characters keep one look across planets. Pre: none.
+        /// Post: Race == Human, adult Leader, depends on lookSeed only. Side effects: none.
+        /// </remarks>
+        public static NpcSpec SpecForStoryCharacter(ulong lookSeed)
+        {
+            var rng = new Pcg32(lookSeed, 0x535459ul);
+            var sex = (NpcSex)rng.NextUInt(2);
+            var region = (ArchRegion)rng.NextUInt(RegionCount);
+            ArchEra era = WornEras[rng.NextUInt((uint)WornEras.Length)];
+            float age01 = 0.25f + rng.NextFloat() * 0.25f;
+            float statureZ = (rng.NextFloat() * 2f - 1f) * 0.8f;
+            float bulkZ = (rng.NextFloat() * 2f - 1f) * 0.8f;
+            var borrowRegion = (ArchRegion)rng.NextUInt(RegionCount);
+            ArchEra borrowEra = WornEras[rng.NextUInt((uint)WornEras.Length)];
+            float textile01 = rng.NextFloat();
+            ulong culture = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
+            return new NpcSpec(NpcRace.Human, NpcRole.Leader, sex, age01, 1f, statureZ, bulkZ, region, era, borrowRegion,
+                borrowEra, 0.2f, lookSeed, textile01, culture, NpcHeritage.Pure);
+        }
+
         /// <summary>Odds a resident carries one or more other blood lines (混血).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float MixedBloodOdds = 0.15f;

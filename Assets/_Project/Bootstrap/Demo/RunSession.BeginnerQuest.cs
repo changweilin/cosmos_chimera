@@ -607,22 +607,19 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildGatekeeperView(LobbyGatekeeperState gate, Shader toonShader)
         {
-            NpcSpec spec = NpcMeshes.SpecForTrialMaster(_setup.Seed ^ (ulong)(gate.SettlementIndex + 101));
-            var root = new GameObject($"Gatekeeper_{gate.SettlementIndex + 1}_{gate.Role}");
-            Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
-            var renderer = root.AddComponent<SkinnedMeshRenderer>();
-            renderer.sharedMesh = mesh;
-            renderer.bones = stride.Bones;
-            renderer.rootBone = root.transform;
-            Bounds bounds = mesh.bounds;
-            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
-            renderer.localBounds = bounds;
+            string charId = gate.Role == LobbyGatekeeper.Friend ? _setup.FriendId : _setup.RivalId;
+            if (string.IsNullOrEmpty(charId))
+            {
+                charId = $"story_{gate.Role}";
+            }
+
+            StoryCharacterView.Result built = StoryCharacterView.Build(charId,
+                $"Gatekeeper_{gate.SettlementIndex + 1}_{gate.Role}", _setup.CharacterModels, toonShader, gate.Owned);
+            GameObject root = built.Root;
+            ResidentStride stride = built.Stride;
             Color primary = gate.Role == LobbyGatekeeper.Friend
                 ? new Color(0.28f, 0.72f, 0.92f)
                 : new Color(0.86f, 0.25f, 0.32f);
-            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
-            Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
-            renderer.sharedMaterials = new[] { body, accent };
 
             GameObject halo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             Object.Destroy(halo.GetComponent<Collider>());
@@ -636,9 +633,6 @@ namespace Cosmimera.Bootstrap.Demo
             root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                 Quaternion.LookRotation((Vector3)gate.Facing, (Vector3)gate.Dir));
 
-            gate.Owned.Add(mesh);
-            gate.Owned.Add(body);
-            gate.Owned.Add(accent);
             gate.Owned.Add(haloMat);
             gate.Stride = stride;
             gate.Root = root;
@@ -1122,28 +1116,17 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildVillageFriendNpc(Shader toonShader, float3 dir, float3 facing)
         {
-            NpcSpec spec = NpcMeshes.SpecForTrialMaster(_setup.Seed ^ 0x46524E44UL);
-            var root = new GameObject("BeginnerVillage_Friend");
-            Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
-            stride.SetRole(NpcRole.Leader);
-            var renderer = root.AddComponent<SkinnedMeshRenderer>();
-            renderer.sharedMesh = mesh;
-            renderer.bones = stride.Bones;
-            renderer.rootBone = root.transform;
-            Bounds bounds = mesh.bounds;
-            bounds.Expand(new Vector3(stride.LegLength * 0.6f, stride.LegLength * 0.4f, stride.LegLength));
-            renderer.localBounds = bounds;
-            Material body = PlanetLook.NpcMaterial(toonShader, Color.white);
-            Material accent = PlanetLook.CreatureMaterial(toonShader, new Color(0.95f, 0.92f, 0.8f), 0f);
-            renderer.sharedMaterials = new[] { body, accent };
+            string charId = string.IsNullOrEmpty(_setup.FriendId) ? "story_Friend" : _setup.FriendId;
+            StoryCharacterView.Result built = StoryCharacterView.Build(charId, "BeginnerVillage_Friend",
+                _setup.CharacterModels, toonShader, _bqFriendNpcOwned);
+            GameObject root = built.Root;
+            ResidentStride stride = built.Stride;
+            stride?.SetRole(NpcRole.Leader);
 
             float3 world = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) - 0.03f);
             root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                 Quaternion.LookRotation((Vector3)facing, (Vector3)dir));
 
-            _bqFriendNpcOwned.Add(mesh);
-            _bqFriendNpcOwned.Add(body);
-            _bqFriendNpcOwned.Add(accent);
             _bqFriendNpcStride = stride;
             _bqFriendNpcRoot = root;
         }
