@@ -2138,10 +2138,6 @@ namespace Cosmimera.Bootstrap.Demo
                 _quest.OnKnockedOut(w.Spawn, RunPlanner.MainElement(u.Def));
                 PayQuest(w.AppearedAtKnockout);
             }
-            if (role != SpawnRole.Boss)
-            {
-                NotifyBeginnerWildDefeated();
-            }
             // REQ: planet-world.md#地表地牢 — the key elite's knock-out opens the boss room for the rest of the run.
             if (_dungeon != null && w.Spawn == _dungeon.KeySpawn && _surface.LocksClosed)
             {

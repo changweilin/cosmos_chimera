@@ -64,16 +64,15 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(tracker.FriendBattleWon, Is.False);
             Assert.That(tracker.SuppliesGranted, Is.True);
             Assert.That(tracker.Stage, Is.EqualTo(BeginnerQuestStage.FriendFieldTutorial));
-            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.AdventureControls));
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.HealItem));
 
-            // Stage 5 sequential steps: adventure -> 1v1 -> capture -> heal -> reach boss lair
+            // Stage 5 sequential steps: heal -> adventure -> first wild capture -> reach boss lair
+            Assert.That(tracker.OnWildCaptured(), Is.False, "capture before its step must not skip heal/adventure");
+            Assert.That(tracker.OnHealItemUsed(), Is.True);
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.AdventureControls));
             Assert.That(tracker.OnAdventureControlUsed(), Is.True);
-            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.WildOneVsOne));
-            Assert.That(tracker.OnWildDefeated(), Is.True);
             Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.CaptureItem));
             Assert.That(tracker.OnWildCaptured(), Is.True);
-            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.HealItem));
-            Assert.That(tracker.OnHealItemUsed(), Is.True);
             Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.ReachBossLair));
 
             // Stage 5 -> Stage 6 (Boss + Rival vs Player + Friend 2vs2)

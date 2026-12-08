@@ -23,14 +23,12 @@ namespace Cosmimera.Bootstrap.Demo
     /// <summary>Sequential tutorial steps inside Stage 5 (FriendFieldTutorial).</summary>
     public enum BeginnerFieldStep
     {
-        /// <summary>Move, roll, explore, or interact to start combat.</summary>
-        AdventureControls = 0,
-        /// <summary>Defeat one wild creature in a 1vs1 field battle.</summary>
-        WildOneVsOne = 1,
-        /// <summary>Throw a capture vessel to capture one wild creature.</summary>
+        /// <summary>Use a healing item to recover a creature (first step right after the Stage 4 battle).</summary>
+        HealItem = 0,
+        /// <summary>Move, roll, explore, or interact with wild creatures.</summary>
+        AdventureControls = 1,
+        /// <summary>Throw a capture vessel to capture the first wild (non-boss) creature encountered.</summary>
         CaptureItem = 2,
-        /// <summary>Use a healing item to recover a creature.</summary>
-        HealItem = 3,
         /// <summary>Travel to the planet BOSS lair.</summary>
         ReachBossLair = 4,
         /// <summary>Field tutorial completed; ready for Stage 6 (2vs2).</summary>
@@ -115,12 +113,12 @@ namespace Cosmimera.Bootstrap.Demo
     public sealed class BeginnerQuestTracker
     {
         /// <summary>Creates a tracker starting at <paramref name="initialStage"/> (default Stage 4: FriendBattleTutorial).</summary>
-        /// <remarks>Pre: initialStage is a defined BeginnerQuestStage. Post: Stage == initialStage, FieldStep == AdventureControls. Side effects: none.</remarks>
+        /// <remarks>Pre: initialStage is a defined BeginnerQuestStage. Post: Stage == initialStage, FieldStep == HealItem. Side effects: none.</remarks>
         public BeginnerQuestTracker(BeginnerQuestStage initialStage = BeginnerQuestStage.FriendBattleTutorial)
         {
             Contract.Requires(Enum.IsDefined(typeof(BeginnerQuestStage), initialStage), "initialStage must be defined");
             Stage = initialStage;
-            FieldStep = BeginnerFieldStep.AdventureControls;
+            FieldStep = BeginnerFieldStep.HealItem;
         }
 
         /// <summary>Current beginner quest stage (2..7 during a run).</summary>
@@ -210,58 +208,6 @@ namespace Cosmimera.Bootstrap.Demo
             FriendBattleWon = won;
             SuppliesGranted = true;
             Stage = BeginnerQuestStage.FriendFieldTutorial;
-            FieldStep = BeginnerFieldStep.AdventureControls;
-            return true;
-        }
-
-        /// <summary>Records that the player performed a basic adventure action (roll or engage/interact).</summary>
-        /// <remarks>
-        /// Pre: none.
-        /// Post: advances AdventureControls → WildOneVsOne when active; returns true iff step changed.
-        /// Side effects: may mutate FieldStep.
-        /// </remarks>
-        public bool OnAdventureControlUsed()
-        {
-            if (Stage != BeginnerQuestStage.FriendFieldTutorial || FieldStep != BeginnerFieldStep.AdventureControls)
-            {
-                return false;
-            }
-
-            FieldStep = BeginnerFieldStep.WildOneVsOne;
-            return true;
-        }
-
-        /// <summary>Records that the player knocked out a wild creature in Stage 5.</summary>
-        /// <remarks>
-        /// Pre: none.
-        /// Post: advances AdventureControls or WildOneVsOne → CaptureItem; returns true iff step changed.
-        /// Side effects: may mutate FieldStep.
-        /// </remarks>
-        public bool OnWildDefeated()
-        {
-            if (Stage != BeginnerQuestStage.FriendFieldTutorial ||
-                (FieldStep != BeginnerFieldStep.AdventureControls && FieldStep != BeginnerFieldStep.WildOneVsOne))
-            {
-                return false;
-            }
-
-            FieldStep = BeginnerFieldStep.CaptureItem;
-            return true;
-        }
-
-        /// <summary>Records that the player captured a wild creature using a capture vessel in Stage 5.</summary>
-        /// <remarks>
-        /// Pre: none.
-        /// Post: advances any step up to CaptureItem → HealItem; returns true iff step changed.
-        /// Side effects: may mutate FieldStep.
-        /// </remarks>
-        public bool OnWildCaptured()
-        {
-            if (Stage != BeginnerQuestStage.FriendFieldTutorial || FieldStep > BeginnerFieldStep.CaptureItem)
-            {
-                return false;
-            }
-
             FieldStep = BeginnerFieldStep.HealItem;
             return true;
         }
@@ -269,7 +215,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Records that the player used a healing item/food in Stage 5.</summary>
         /// <remarks>
         /// Pre: none.
-        /// Post: advances HealItem → ReachBossLair; returns true iff step changed.
+        /// Post: advances HealItem → AdventureControls; returns true iff step changed.
         /// Side effects: may mutate FieldStep.
         /// </remarks>
         public bool OnHealItemUsed()
@@ -279,10 +225,43 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
-            FieldStep = BeginnerFieldStep.ReachBossLair;
+            FieldStep = BeginnerFieldStep.AdventureControls;
             return true;
         }
 
+        /// <summary>Records that the player performed a basic adventure action (roll or engage/interact).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: advances AdventureControls → CaptureItem when active; returns true iff step changed.
+        /// Side effects: may mutate FieldStep.
+        /// </remarks>
+        public bool OnAdventureControlUsed()
+        {
+            if (Stage != BeginnerQuestStage.FriendFieldTutorial || FieldStep != BeginnerFieldStep.AdventureControls)
+            {
+                return false;
+            }
+
+            FieldStep = BeginnerFieldStep.CaptureItem;
+            return true;
+        }
+
+        /// <summary>Records that the player captured a wild (non-boss) creature with a capture vessel in Stage 5.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: advances CaptureItem → ReachBossLair; returns true iff step changed.
+        /// Side effects: may mutate FieldStep.
+        /// </remarks>
+        public bool OnWildCaptured()
+        {
+            if (Stage != BeginnerQuestStage.FriendFieldTutorial || FieldStep != BeginnerFieldStep.CaptureItem)
+            {
+                return false;
+            }
+
+            FieldStep = BeginnerFieldStep.ReachBossLair;
+            return true;
+        }
         /// <summary>Records that the player reached the BOSS lair to begin the Stage 6 2vs2 battle.</summary>
         /// <remarks>
         /// Pre: none.
@@ -368,16 +347,14 @@ namespace Cosmimera.Bootstrap.Demo
                     $"階段 4/8：與好友「{friend}」1vs1 對戰＋對戰教學（移動／出招／鎖定目標／格擋與閃避）",
                 BeginnerQuestStage.FriendFieldTutorial => FieldStep switch
                 {
-                    BeginnerFieldStep.AdventureControls =>
-                        $"階段 5/8（1/5）：好友「{friend}」冒險操作教學 — 嘗試翻滾閃避或靠近野生宙獸互動／開戰",
-                    BeginnerFieldStep.WildOneVsOne =>
-                        "階段 5/8（2/5）：1vs1 野外對戰教學 — 擊倒 1 隻野生宙獸",
-                    BeginnerFieldStep.CaptureItem =>
-                        "階段 5/8（3/5）：捕捉道具教學 — 對倒地的野生宙獸投擲收服器皿",
                     BeginnerFieldStep.HealItem =>
-                        "階段 5/8（4/5）：治療道具教學 — 開啟冒險手冊「道具」使用好友交付的治療道具",
+                        $"階段 5/8（1/4）：好友「{friend}」治療道具教學 — 開啟冒險手冊「道具」使用好友交付的治療道具",
+                    BeginnerFieldStep.AdventureControls =>
+                        "階段 5/8（2/4）：冒險操作教學 — 嘗試翻滾閃避或靠近野生宙獸互動／開戰",
+                    BeginnerFieldStep.CaptureItem =>
+                        "階段 5/8（3/4）：野外首次遭遇捕獲教學 — 對遭遇的一般野生宙獸（非 BOSS）投擲收服器皿",
                     BeginnerFieldStep.ReachBossLair =>
-                        "階段 5/8（5/5）：前往 BOSS 巢穴，準備迎接首次 2vs2 試煉",
+                        "階段 5/8（4/4）：前往 BOSS 巢穴，準備迎接首次 2vs2 試煉",
                     _ => "階段 5/8：前往 BOSS 巢穴",
                 },
                 BeginnerQuestStage.BossAndRival2v2 =>
@@ -392,14 +369,17 @@ namespace Cosmimera.Bootstrap.Demo
     /// <summary>Pure rules for character ring assignment, starter counter-picking, dialogues, and main-story tracks (P7-02).</summary>
     public static class BeginnerQuestRules
     {
-        /// <summary>Number of juvenile basic capture vessels granted by the friend in Stage 5.</summary>
+        /// <summary>Number of each basic capture item granted by the friend at the capture tutorial step.</summary>
         public const int StarterVesselGrantCount = 5;
+
+        /// <summary>Basic capture item ids (one per vessel kind) granted at the capture tutorial step.</summary>
+        public static readonly string[] TutorialCaptureItemIds = { "craft_talisman_card", "craft_glass_bead", "craft_magic_cube" };
 
         /// <summary>Healing food id granted by the friend for the Stage 5 healing-item tutorial.</summary>
         public const string TutorialHealItemId = "food_hearty_beast_stew";
 
         /// <summary>Number of healing items granted by the friend in Stage 5.</summary>
-        public const int TutorialHealGrantCount = 2;
+        public const int TutorialHealGrantCount = 10;
 
         public static readonly string[] CharacterRing = { "ye_chengxi", "luo_en", "yumori_sumiha" };
 
@@ -517,7 +497,7 @@ namespace Cosmimera.Bootstrap.Demo
                     won ? "太棒了！你馬上就抓到對戰節奏了！我先幫你的宙獸回復體力。"
                         : "沒關係，實戰本來就要多練習！我先幫你的宙獸回復體力，我們繼續下一步。"),
                 new DialogueLine(name, "ui.bq.friend_grant_supplies",
-                    $"這 5 個收服器皿和 {TutorialHealGrantCount} 份治療道具給你！接下來我帶你練習冒險操作、野外 1vs1、捕捉與治療。"),
+                    "接下來先練習使用治療道具：打開冒險手冊的「道具」分頁，用我給你的 10 份治療道具回復宙獸吧！之後再練習冒險操作與捕捉。"),
             };
         }
 
@@ -530,13 +510,11 @@ namespace Cosmimera.Bootstrap.Demo
             return step switch
             {
                 BeginnerFieldStep.AdventureControls => new DialogueLine(name, "ui.bq.step_adventure",
-                    "先熟悉冒險操作：試著翻滾閃避，或靠近野外宙獸按互動鍵觀察／挑釁開戰！"),
-                BeginnerFieldStep.WildOneVsOne => new DialogueLine(name, "ui.bq.step_wild_1v1",
-                    "很好！接著找一隻野外宙獸進行 1vs1 實戰，將牠擊倒吧。"),
+                    "治療完成！接著熟悉冒險操作：試著翻滾閃避，或靠近野外宙獸按互動鍵觀察／挑釁開戰！"),
                 BeginnerFieldStep.CaptureItem => new DialogueLine(name, "ui.bq.step_capture",
-                    "野外宙獸倒地了！靠近牠並投擲收服器皿，把牠收為夥伴吧。"),
+                    "遇到野外宙獸了！擊倒後靠近牠並投擲收服器皿，把牠收為夥伴吧（BOSS 不算）。這些初級捕獲道具（3 種各 5 個）送你！"),
                 BeginnerFieldStep.HealItem => new DialogueLine(name, "ui.bq.step_heal",
-                    "收服成功！現在打開冒險手冊的「道具」分頁，試著使用我給你的治療道具回復宙獸。"),
+                    "先打開冒險手冊的「道具」分頁，試著使用治療道具回復宙獸。這 10 份治療道具送你！"),
                 BeginnerFieldStep.ReachBossLair => new DialogueLine(name, "ui.bq.step_boss_lair",
                     "所有基礎操作都完成了！朝著搖籃星的 BOSS 巢穴前進吧，我會在那裡與你會合！"),
                 _ => new DialogueLine(name, "ui.bq.step_done", "準備好迎接最終試煉了！"),

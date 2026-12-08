@@ -105,7 +105,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(outcome, Is.Null);
                 Assert.That(session.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.FriendFieldTutorial));
                 Assert.That(session.BeginnerTrackerForTests.FriendBattleWon, Is.False);
-                Assert.That(session.BeginnerVesselsRemainingForTests, Is.EqualTo(BeginnerQuestRules.StarterVesselGrantCount));
+                Assert.That(session.BeginnerVesselsRemainingForTests, Is.EqualTo(0), "capture items are granted when the capture step starts");
                 Assert.That(session.BeginnerHealFoodCountForTests, Is.EqualTo(BeginnerQuestRules.TutorialHealGrantCount));
             }
             finally

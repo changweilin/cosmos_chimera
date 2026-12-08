@@ -36,6 +36,8 @@ namespace Cosmimera.Bootstrap.Demo
         private float3 _bqBossDirection;
         private WildIndividual _bqBossIndividual;
         private int _bqTutorialVesselsRemaining;
+        private bool _bqCaptureSuppliesGranted;
+        private bool _bqHealSuppliesGranted;
         private string _dialogueSpeaker = string.Empty;
         private string _dialogueBody = string.Empty;
         private long _dialogueUntilMs;
@@ -55,10 +57,9 @@ namespace Cosmimera.Bootstrap.Demo
         internal void TriggerBeginnerBoss2v2ForTests() => StartBeginnerBossAndRival2v2();
         internal void CompleteBeginnerFieldStepsForTests()
         {
-            NotifyBeginnerAdventureControl();
-            NotifyBeginnerWildDefeated();
-            NotifyBeginnerWildCaptured();
             NotifyBeginnerHealUsed();
+            NotifyBeginnerAdventureControl();
+            NotifyBeginnerWildCaptured();
         }
 
         private void ConfigureBeginnerQuest()
@@ -223,10 +224,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     List<DialogueLine> lines = BeginnerQuestRules.FriendBattleOutcomeDialogue(
                         _setup.FriendId ?? string.Empty, won);
-                    if (lines.Count > 0)
-                    {
-                        ShowDialogue(lines[0].Speaker, ResolveBeginnerDialogue(lines[0]));
-                    }
+                    ShowFriendBattleOutcome(lines);
 
                     return true;
                 }
@@ -289,10 +287,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _bqTracker.OnFriendBattleEnded(false);
                 List<DialogueLine> lines = BeginnerQuestRules.FriendBattleOutcomeDialogue(
                     _setup.FriendId ?? string.Empty, false);
-                if (lines.Count > 0)
-                {
-                    ShowDialogue(lines[0].Speaker, ResolveBeginnerDialogue(lines[0]));
-                }
+                ShowFriendBattleOutcome(lines);
 
                 return true;
             }
@@ -323,12 +318,49 @@ namespace Cosmimera.Bootstrap.Demo
             Toast("全隊倒下，已返回降落營地回復！任務進度與已收服宙獸保留。");
         }
 
+        private void ShowFriendBattleOutcome(List<DialogueLine> lines)
+        {
+            if (lines.Count == 0)
+            {
+                return;
+            }
+
+            string body = ResolveBeginnerDialogue(lines[0]);
+            if (lines.Count > 1)
+            {
+                body += "\n" + ResolveBeginnerDialogue(lines[1]);
+            }
+
+            ShowDialogue(lines[0].Speaker, body, 8000);
+        }
+
         private void GrantBeginnerTutorialSupplies()
         {
-            _bqTutorialVesselsRemaining = BeginnerQuestRules.StarterVesselGrantCount;
             _vessel = _setup.PlayerStarterVessel;
             _craftedVessel = null;
-            _foodInventory.AddFood(BeginnerQuestRules.TutorialHealItemId, BeginnerQuestRules.TutorialHealGrantCount);
+            GrantBeginnerStepSupplies(BeginnerFieldStep.HealItem);
+        }
+
+        private void GrantBeginnerStepSupplies(BeginnerFieldStep step)
+        {
+            if (step == BeginnerFieldStep.CaptureItem && !_bqCaptureSuppliesGranted)
+            {
+                _bqCaptureSuppliesGranted = true;
+                _bqTutorialVesselsRemaining = BeginnerQuestRules.StarterVesselGrantCount;
+                var stacks = new List<CraftStack>();
+                foreach (string id in BeginnerQuestRules.TutorialCaptureItemIds)
+                {
+                    stacks.Add(new CraftStack(id, BeginnerQuestRules.StarterVesselGrantCount));
+                }
+
+                _craftInventory.TryExchange(Array.Empty<CraftStack>(), stacks);
+            }
+
+            if (step == BeginnerFieldStep.HealItem && !_bqHealSuppliesGranted)
+            {
+                _bqHealSuppliesGranted = true;
+                _foodInventory.AddFood(BeginnerQuestRules.TutorialHealItemId, BeginnerQuestRules.TutorialHealGrantCount);
+            }
         }
 
         private void CaptureBeginnerBoss()
@@ -437,14 +469,6 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private void NotifyBeginnerWildDefeated()
-        {
-            if (_bqTracker != null && _bqTracker.OnWildDefeated())
-            {
-                ShowBeginnerStepToast(_bqTracker.FieldStep);
-            }
-        }
-
         private void NotifyBeginnerWildCaptured()
         {
             if (_bqTutorialVesselsRemaining > 0)
@@ -478,6 +502,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void ShowBeginnerStepToast(BeginnerFieldStep step)
         {
+            GrantBeginnerStepSupplies(step);
             DialogueLine line = BeginnerQuestRules.FieldStepDialogue(_setup.FriendId ?? string.Empty, step);
             ShowDialogue(line.Speaker, ResolveBeginnerDialogue(line));
         }

@@ -1626,31 +1626,25 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 switch (_bqTracker.FieldStep)
                 {
+                    case BeginnerFieldStep.HealItem:
+                        badge = "教學 1/4";
+                        title = "開啟冒險手冊「道具」使用治療道具";
+                        _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
+                        break;
                     case BeginnerFieldStep.AdventureControls:
-                        badge = "教學 1/5";
+                        badge = "教學 2/4";
                         title = "翻滾閃避或靠近野生宙獸近身互動";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_rollAction), "翻滾"));
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_interactAction), "近身互動"));
                         break;
-                    case BeginnerFieldStep.WildOneVsOne:
-                        badge = "教學 2/5";
-                        title = "鎖定並擊倒 1 隻野生宙獸";
-                        _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定目標"));
-                        _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_focusAction), _copy.Ui("ui.hud.command_focus")));
-                        break;
                     case BeginnerFieldStep.CaptureItem:
-                        badge = "教學 3/5";
-                        title = "靠近倒地的野生宙獸並投擲收服器皿";
+                        badge = "教學 3/4";
+                        title = "擊倒遭遇的野生宙獸（非 BOSS），靠近並投擲收服器皿";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_captureAction), "投擲收服"));
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleVesselAction), "切換器皿"));
                         break;
-                    case BeginnerFieldStep.HealItem:
-                        badge = "教學 4/5";
-                        title = "開啟冒險手冊「道具」使用治療道具";
-                        _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
-                        break;
                     default:
-                        badge = "教學 5/5";
+                        badge = "教學 4/4";
                         title = "依左上角羅盤前往 BOSS 巢穴";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_switchAction), _copy.Ui("ui.hud.switch")));
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
