@@ -1,0 +1,95 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "spec_revision": "v2.4.0",
+  "subject_id": "shadow_shade_dart",
+  "version": "v4",
+  "tier": "star1_standard",
+  "name_zh": "影蔭影飛鏢",
+  "name_en": "Shadow Shade Dart",
+  "archetype": "ranged_line_mid",
+  "element": "shadow",
+  "shape": "ranged_line",
+  "motif_signature": "折紙蝠翼暗影扇匣展開（廢除通用能量團）＋三枚旋轉十字黑曜石暗影苦無呈微螺旋三角陣列 12m 直線連射＋黑紫墨梅穿刺爆裂",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 900,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_HandR_Prop",
+      "Socket_Front"
+    ]
+  },
+  "logic_and_color_audit": {
+    "version": "v2.4.0",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "linear",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.4.0",
+    "tier_threshold_pct": 60.0,
+    "has_formation": false,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_generic_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_backdrop_verified": true,
+    "gif_kb": 474.4,
+    "fbx_kb": 94.3
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",
+    "palette_hex": [
+      "#0E0718",
+      "#581C87",
+      "#312E81",
+      "#BE123C"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_count": 16,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "BatFan_Wing_L",
+      "BatFan_Wing_R",
+      "BatFan_CenterSpine",
+      "Shadow_ShurikenA_1",
+      "Shadow_ShurikenB_1",
+      "Shuriken_InkTail_1",
+      "Shadow_ShurikenA_2",
+      "Shadow_ShurikenB_2",
+      "Shuriken_InkTail_2",
+      "Shadow_ShurikenA_3",
+      "Shadow_ShurikenB_3",
+      "Shuriken_InkTail_3",
+      "InkPlum_Puncture_1",
+      "InkPlum_Puncture_2",
+      "InkPlum_Puncture_3",
+      "InkPlum_Puncture_4"
+    ]
+  }
+}

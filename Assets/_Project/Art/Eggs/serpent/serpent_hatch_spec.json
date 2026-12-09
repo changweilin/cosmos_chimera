@@ -1,0 +1,242 @@
+{
+  "spec": "cosmimera-egg-hatch/1",
+  "body_plan": "serpent",
+  "display_name_zh": "蛇形",
+  "group_zh": "脊椎群",
+  "date": "2026-12-08",
+  "model_metrics": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters, ground-center pivot)",
+    "dimensions_m": {
+      "width_x": 0.3874,
+      "height_y": 0.74,
+      "depth_z": 0.3921
+    },
+    "triangles": 2838,
+    "shard_count": 12,
+    "neutral_material_orthogonality": "底模採中性灰白 PBR 材質（baseColor ~0.87-0.90），不烘焙任何十屬性主色；執行期由主屬性（metal/wood/water/fire/earth/ice/wind/thunder/light/shadow）驅動 _BaseColorTint、_CrackEmissiveColor 與破蛋粒子，確保殼型與屬性完全正交。"
+  },
+  "socket_egg_core": {
+    "node_name": "Socket_EggCore",
+    "local_offset_m": [
+      0.0,
+      0.36,
+      0.0
+    ],
+    "alignment_rule": "宙獸幼年體 hatch_emerge clip 從蜷縮 pose 開始，蜷縮中心嚴格對齊此 Socket_EggCore。"
+  },
+  "determinism": {
+    "rng_algorithm": "Pcg32",
+    "seed_source": "IncubatingEgg.InstanceId",
+    "multiplayer_sync": "同實例 ID 在所有客戶端生成完全一致的斑點分布、紋路相位與碎片切割；碎片純表現不聯網、無碰撞。"
+  },
+  "boss_egg_override": {
+    "scale_multiplier": 1.3,
+    "outer_ring_ornament": "依形體加掛一圈外環裝飾（冠／鍊／光環）",
+    "beat_3_extra_duration_s": 1.0
+  },
+  "incubation_signs": {
+    "stage_0_33_pct": "靜置，殼面紋路暗，無晃動。",
+    "stage_34_66_pct": {
+      "common": "紋路漸亮，每 20–40 s 輕晃一次。",
+      "body_plan_specific": "螺旋紋緩慢轉動流光，如同殼內身軀開始舒展。"
+    },
+    "stage_67_99_pct": {
+      "common": "內部剪影透光、心跳脈動、偶發音效。",
+      "body_plan_specific": "螺旋紋自底向頂逐段亮起，彷彿內部沿螺旋繞圈蓄力。"
+    },
+    "stage_100_pct": "持續發光、晃動加劇；玩家靠近按互動鍵觸發破蛋演出。"
+  },
+  "signature_part": "頭與信子（東方龍身為鬚與角）",
+  "residual_shell": {
+    "behavior": "長條空殼，保留清晰螺旋紋結構，3 s 後淡出。",
+    "fade_out_delay_s": 3.0,
+    "gravity_direction": "沿 PlanetFrame 當地 up 的反方向落下"
+  },
+  "hatch_timeline_10s": {
+    "fps": 30,
+    "total_duration_s": 10.0,
+    "total_frames": 300,
+    "skippable_from_beat": 2,
+    "skip_target": "beat_5_last_frame",
+    "creature_clip_events": {
+      "clip_name": "hatch_emerge",
+      "covers_beats": [
+        3,
+        4,
+        5
+      ],
+      "events": [
+        {
+          "name": "ev_spawn_fx",
+          "frame": 0,
+          "beat": 3,
+          "note": "破口瞬間觸發屬性光與碎片粒子"
+        },
+        {
+          "name": "ev_spawn_fx",
+          "frame": 82,
+          "beat": 4,
+          "note": "脫殼瞬間觸發爆裂與殘殼粒子"
+        },
+        {
+          "name": "ev_end_lock",
+          "frame": 205,
+          "beat": 5,
+          "note": "演出結束解鎖控制並銜接 idle"
+        }
+      ]
+    },
+    "beats": [
+      {
+        "beat": 1,
+        "name_zh": "胎動",
+        "start_s": 0.0,
+        "end_s": 1.5,
+        "frames": [
+          0,
+          45
+        ],
+        "crack_progress_range": [
+          0.0,
+          0.1
+        ],
+        "vessel_pattern_glow": [
+          0.0,
+          1.0
+        ],
+        "action": "蛋大幅搖晃、器皿紋率先亮起提示親代副手類別；相機推近到蛋。"
+      },
+      {
+        "beat": 2,
+        "name_zh": "初裂",
+        "start_s": 1.5,
+        "end_s": 3.0,
+        "frames": [
+          45,
+          90
+        ],
+        "crack_progress_range": [
+          0.1,
+          0.55
+        ],
+        "vessel_pattern_glow": [
+          1.0,
+          0.75
+        ],
+        "action": "第一道裂縫沿主遮罩擴散，主屬性光從裂縫透出（此拍起可跳過）。"
+      },
+      {
+        "beat": 3,
+        "name_zh": "破口",
+        "start_s": 3.0,
+        "end_s": 5.0,
+        "frames": [
+          90,
+          150
+        ],
+        "crack_progress_range": [
+          0.55,
+          0.9
+        ],
+        "vessel_pattern_glow": [
+          0.75,
+          0.35
+        ],
+        "action": "頭部自頂端破口鑽出，率先露出頭與信子（東方龍身為鬚與角）。",
+        "boss_extra_s": 1.0
+      },
+      {
+        "beat": 4,
+        "name_zh": "脫殼",
+        "start_s": 5.0,
+        "end_s": 7.5,
+        "frames": [
+          150,
+          225
+        ],
+        "crack_progress_range": [
+          0.9,
+          1.0
+        ],
+        "vessel_pattern_glow": [
+          0.35,
+          0.0
+        ],
+        "action": "身體沿螺旋帶一圈一圈像彈簧「倒」出殼外，螺旋殼帶微展。"
+      },
+      {
+        "beat": 5,
+        "name_zh": "初啼",
+        "start_s": 7.5,
+        "end_s": 10.0,
+        "frames": [
+          225,
+          300
+        ],
+        "crack_progress_range": [
+          1.0,
+          1.0
+        ],
+        "vessel_pattern_glow": [
+          0.0,
+          0.0
+        ],
+        "action": "盤起立首、吐信；東方龍身在空中游一個 S 形。（名稱卡 UI 於此拍出現，結束後銜接 idle）"
+      }
+    ]
+  },
+  "shader_parameters": {
+    "crack_mask_texture": "serpent_crack_mask.png",
+    "crack_progress": {
+      "property": "_CrackProgress",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "edge_softness": 0.08,
+      "emissive_intensity_max": 4.2,
+      "pattern_description": "3.5 圈連續螺旋溝槽主裂線 + 頂端鑽出口環裂"
+    },
+    "element_tint_binding": {
+      "base_color_property": "_BaseColorTint",
+      "crack_emissive_property": "_CrackEmissiveColor",
+      "secondary_accent_property": "_SecondaryAccentColor",
+      "note": "底模採中性灰白 PBR 材質（baseColor ~0.87-0.90），不烘焙任何十屬性主色；執行期由主屬性（metal/wood/water/fire/earth/ice/wind/thunder/light/shadow）驅動 _BaseColorTint、_CrackEmissiveColor 與破蛋粒子，確保殼型與屬性完全正交。"
+    },
+    "vessel_patterns": {
+      "talisman_card": {
+        "display_zh": "符籙卡片",
+        "shader_keyword": "_VESSEL_TALISMAN_CARD",
+        "pattern_style": "殼面朱砂符紋刻線（破蛋①胎動拍率先亮起）",
+        "engrave_depth": 0.35,
+        "emissive_tint_hex": "#E64A33",
+        "line_width": 0.018,
+        "pulse_hz": 2.4
+      },
+      "glass_bead": {
+        "display_zh": "琉璃珠",
+        "shader_keyword": "_VESSEL_GLASS_BEAD",
+        "pattern_style": "琉璃釉半透明外層（破蛋①胎動拍泛起折射光暈）",
+        "clearcoat_strength": 0.85,
+        "fresnel_power": 3.2,
+        "emissive_tint_hex": "#66D9FF",
+        "glaze_thickness": 0.04,
+        "pulse_hz": 1.8
+      },
+      "magic_cube": {
+        "display_zh": "魔術方塊",
+        "shader_keyword": "_VESSEL_MAGIC_CUBE",
+        "pattern_style": "方格嵌片拼接線（破蛋①胎動拍沿格線依序點亮）",
+        "grid_tiling": [
+          6.0,
+          6.0
+        ],
+        "seam_width": 0.022,
+        "emissive_tint_hex": "#FFD24D",
+        "bevel_highlight": 0.55,
+        "pulse_hz": 3.0
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_gale_claw",
+  "version": "v5",
+  "name_zh": "颯爪掃",
+  "name_en": "Wind Gale Claw",
+  "archetype": "melee_slash",
+  "element": "wind",
+  "shape": "melee_sweep",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 800,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 4 parallel gale claws, ground projection ring, 0% overexp)",
+    "palette_preset": "gale_mint_cyan_forest"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "GroundSweep_ProjectionRing",
+      "MiniVortex_GatherOrb_1",
+      "MiniVortex_GatherOrb_2",
+      "MiniVortex_GatherOrb_3",
+      "MiniVortex_GatherOrb_4",
+      "ParallelGaleClaw_1",
+      "ParallelGaleClaw_2",
+      "ParallelGaleClaw_3",
+      "ParallelGaleClaw_4",
+      "DeepWindBrush_BackArc",
+      "GaleSlash_ImpactStar",
+      "GaleSweep_ShockRing",
+      "VortexSplashShard_1",
+      "VortexSplashShard_2",
+      "VortexSplashShard_3",
+      "VortexSplashShard_4"
+    ]
+  }
+}

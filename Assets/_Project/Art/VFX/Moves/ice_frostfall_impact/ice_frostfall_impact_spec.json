@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_frostfall_impact",
+  "version": "v3",
+  "name_zh": "冰霜落衝擊",
+  "name_en": "Ice Frostfall Impact",
+  "archetype": "burst_target_heavy",
+  "element": "ice",
+  "shape": "sky_rift_giant_faceted_ice_meteor_sonic_rings_yin_ground_quake_fissures",
+  "gameplay": {
+    "power": 90,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 6400
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, overhead rift, giant faceted ice meteor, sonic rings, yin fissures)",
+    "palette_preset": "meteor_blue_frost_facet_deep_cobalt_violet"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Sky_Rift_Cloud",
+      "Target_Drop_Shadow",
+      "Giant_Ice_Meteor",
+      "Sonic_Cloud_Ring_1",
+      "Sonic_Cloud_Ring_2",
+      "Yin_Frostfall_Quake_1",
+      "Yin_Frostfall_Quake_2",
+      "Ground_Ice_Fissure_1",
+      "Ground_Ice_Fissure_2",
+      "Ground_Ice_Fissure_3",
+      "Ground_Ice_Fissure_4",
+      "Meteor_Debris_1",
+      "Meteor_Debris_2",
+      "Meteor_Debris_3",
+      "Meteor_Debris_4",
+      "Meteor_Debris_5"
+    ]
+  }
+}

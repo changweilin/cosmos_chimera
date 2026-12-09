@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_draft_step",
+  "version": "v3",
+  "name_zh": "風氣流踏步",
+  "name_en": "Wind Draft Step",
+  "archetype": "dash_line_melee",
+  "element": "wind",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 850
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Underfoot_Air_Cushion",
+      "Stomp_Detonate_Ring",
+      "Draft_Dash_Prow",
+      "Draft_Slipstream_1",
+      "Draft_Slipstream_2",
+      "Draft_Slipstream_3",
+      "Yin_Draft_Shock_1",
+      "Yin_Draft_Shock_2",
+      "Yin_Draft_Shock_3",
+      "Yin_Concave_Core",
+      "Air_Puff_Wisp_1",
+      "Air_Puff_Wisp_2",
+      "Air_Puff_Wisp_3",
+      "Air_Puff_Wisp_4",
+      "Air_Puff_Wisp_5",
+      "Air_Puff_Wisp_6"
+    ]
+  }
+}

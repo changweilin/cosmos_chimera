@@ -1,0 +1,132 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_wood_bark_reinforcement",
+  "version": "v3",
+  "previous_version": "v2",
+  "tier": "star1_basic",
+  "rarity_tier": "star_1_basic_trait",
+  "owner_lineage": "木屬性被動特性（★1 · v3.3.1 雙層融合 簡易圖形法陣 v3）",
+  "name_zh": "木樹皮強化",
+  "name_en": "Wood Bark Reinforcement",
+  "element": "wood",
+  "polarity": "passive",
+  "dual_layer_fusion": {
+    "enabled": true,
+    "layer1_symbolic_formation_parts": [
+      "OracleMuGlyph_1",
+      "OracleMuGlyph_2",
+      "OracleMuGlyph_3",
+      "OracleMuGlyph_4",
+      "BarkRimArc_1",
+      "BarkRimArc_2",
+      "SapRimArc_1",
+      "SapRimArc_2"
+    ],
+    "layer2_original_passive_archetype": "SHIELD_RESIST",
+    "layer2_original_passive_desc_zh": "原始環身六角防禦護盾稜板＋護甲鎖定光環",
+    "layer2_original_passive_parts": [
+      "OrigPassive_AegisPlate_1",
+      "OrigPassive_AegisPlate_2",
+      "OrigPassive_AegisPlate_3",
+      "OrigPassive_AegisPlate_4",
+      "OrigPassive_ArmorLockCrown"
+    ]
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "low_occlusion": true,
+    "duration_ms": 550,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "fov_delta_deg": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "impact_moment": "on_defend"
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "dual_layer_fusion_verified": true,
+    "passive_boundary_compliant": true,
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.55,
+    "mesh_parts": [
+      "OracleMuGlyph_1",
+      "OracleMuGlyph_2",
+      "OracleMuGlyph_3",
+      "OracleMuGlyph_4",
+      "BarkRimArc_1",
+      "BarkRimArc_2",
+      "SapRimArc_1",
+      "SapRimArc_2",
+      "OrigPassive_AegisPlate_1",
+      "OrigPassive_AegisPlate_2",
+      "OrigPassive_AegisPlate_3",
+      "OrigPassive_AegisPlate_4",
+      "OrigPassive_ArmorLockCrown"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 550,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_defend",
+    "style": "shield_resist",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_wood_on_defend_shield_resist",
+      "flipbook": "pfx_wood_on_defend_shield_resist_flipbook.png",
+      "storyboard": "pfx_wood_on_defend_shield_resist_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_wood_bark_reinforcement_vfx.fbx",
+        "flipbook": "trait_wood_bark_reinforcement_flipbook.png",
+        "storyboard": "trait_wood_bark_reinforcement_storyboard.png",
+        "preview_gif": "trait_wood_bark_reinforcement_preview.gif",
+        "spec": "trait_wood_bark_reinforcement_spec.json",
+        "manifest": "trait_wood_bark_reinforcement_manifest.json",
+        "prompt": "trait_wood_bark_reinforcement.prompt.md"
+      }
+    }
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  }
+}

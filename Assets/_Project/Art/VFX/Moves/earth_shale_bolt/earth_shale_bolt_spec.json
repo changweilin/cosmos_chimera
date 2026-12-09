@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_shale_bolt",
+  "version": "v3",
+  "name_zh": "土頁岩彈",
+  "name_en": "Earth Shale Bolt",
+  "archetype": "ranged_line_light",
+  "element": "earth",
+  "gameplay": {
+    "power": 32,
+    "accuracy": 100,
+    "base_range_m": 9.5,
+    "windup_ms": 450,
+    "cooldown_ms": 1050
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Shale_Disc_1",
+      "Shale_Disc_2",
+      "Shale_Disc_3",
+      "Shale_Disc_4",
+      "Shale_Disc_5",
+      "Wind_Cut_Disc_1",
+      "Wind_Cut_Disc_2",
+      "Yin_Shale_Shock_1",
+      "Yin_Shale_Shock_2",
+      "Shale_Burst_Core",
+      "Shale_Splinter_1",
+      "Shale_Splinter_2",
+      "Shale_Splinter_3",
+      "Shale_Splinter_4",
+      "Shale_Splinter_5",
+      "Shale_Splinter_6"
+    ]
+  }
+}

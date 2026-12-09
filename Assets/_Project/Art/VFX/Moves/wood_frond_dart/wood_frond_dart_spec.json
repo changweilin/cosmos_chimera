@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_frond_dart",
+  "version": "v5",
+  "name_zh": "木蕨葉飛鏢",
+  "name_en": "Wood Frond Dart",
+  "archetype": "dash_ranged_light",
+  "element": "wood",
+  "shape": "three_spinning_frond_pinwheel_darts_spiral_wake",
+  "gameplay": {
+    "power": 36,
+    "accuracy": 100,
+    "base_range_m": 4.5,
+    "windup_ms": 450,
+    "cooldown_ms": 1150
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 26,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3 spinning pinwheel darts, 3 spiral wind wakes, dual slash crescents)",
+    "palette_preset": "apple_fern_green_spiral_cyan"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Dash_Wind_Ring",
+      "Frond_Pinwheel_Dart_1",
+      "Frond_Pinwheel_Dart_2",
+      "Frond_Pinwheel_Dart_3",
+      "Spiral_Wind_Wake_1",
+      "Spiral_Wind_Wake_2",
+      "Spiral_Wind_Wake_3",
+      "Wind_Slash_Crescent_1",
+      "Wind_Slash_Crescent_2",
+      "Dart_Impact_Star",
+      "Fern_Leaf_Chip_1",
+      "Fern_Leaf_Chip_2",
+      "Fern_Leaf_Chip_3",
+      "Fern_Leaf_Chip_4",
+      "Fern_Leaf_Chip_5",
+      "Fern_Leaf_Chip_6"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_root_spear",
+  "version": "v4",
+  "name_zh": "根紋槍",
+  "name_en": "Rootgrain Spear",
+  "archetype": "ranged_line_heavy",
+  "element": "wood",
+  "gameplay": {
+    "power": 85,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Giant_Rootgrain_Spear",
+      "Coiled_Root_Vein_1",
+      "Coiled_Root_Vein_2",
+      "Ground_Root_Surge_1",
+      "Ground_Root_Surge_2",
+      "Ground_Root_Surge_3",
+      "Earth_Crack_Ring",
+      "Yang_Armor_Pierce_Burst",
+      "Yang_Root_Pierce_Ring",
+      "Bark_Debris_Chunk_1",
+      "Bark_Debris_Chunk_2",
+      "Bark_Debris_Chunk_3",
+      "Bark_Debris_Chunk_4",
+      "Bark_Debris_Chunk_5",
+      "Bark_Debris_Chunk_6",
+      "Bark_Debris_Chunk_7"
+    ]
+  }
+}

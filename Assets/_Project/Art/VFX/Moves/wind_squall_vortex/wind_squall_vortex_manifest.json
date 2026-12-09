@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_squall_vortex",
+  "physical_folder": "wind_squall_vortex",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_squall_vortex_vfx_01b_vfx_v5.fbx",
+    "script": "wind_squall_vortex_vfx_01b_vfx_v5.py",
+    "gif_preview": "wind_squall_vortex_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/wind_squall_vortex_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/wind_squall_vortex_spec_01b_vfx_v5.json",
+    "prompt": "wind_squall_vortex.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 125728,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 125728,
+    "gif": 729214,
+    "storyboard": 535381
+  }
+}

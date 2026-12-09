@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_bubble_pop",
+  "version": "v3",
+  "name_zh": "水泡迸裂",
+  "name_en": "Water Bubble Pop",
+  "archetype": "melee_burst_light",
+  "element": "water",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 900
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Bubble_Ring",
+      "Iris_Pop_Wave",
+      "Yin_Bubble_Ripple_1",
+      "Yin_Bubble_Ripple_2",
+      "Iris_Bubble_1",
+      "Iris_Bubble_2",
+      "Iris_Bubble_3",
+      "Iris_Bubble_4",
+      "Iris_Bubble_5",
+      "Iris_Bubble_6",
+      "Iris_Bubble_7",
+      "Iris_Bubble_8",
+      "Burst_Film_Arc_1",
+      "Burst_Film_Arc_2",
+      "Burst_Film_Arc_3",
+      "Burst_Film_Arc_4"
+    ]
+  }
+}

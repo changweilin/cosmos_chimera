@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_rime_skate",
+  "version": "v3",
+  "name_zh": "冰霧凇滑行",
+  "name_en": "Ice Rime Skate",
+  "archetype": "dash_mid",
+  "element": "ice",
+  "shape": "twin_skate_blade_arc_tracks_rime_blossoms_cross_slash",
+  "gameplay": {
+    "power": 50,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2200
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, twin skate tracks, 5 3D rime blossoms, twin cross-slash)",
+    "palette_preset": "skate_white_rime_blue_frost_lavender"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Skate_Start_Ring",
+      "Twin_Skate_Track_1",
+      "Twin_Skate_Track_2",
+      "Ice_Skate_Blade_1",
+      "Ice_Skate_Blade_2",
+      "Rime_Frost_Blossom_1",
+      "Rime_Frost_Blossom_2",
+      "Rime_Frost_Blossom_3",
+      "Rime_Frost_Blossom_4",
+      "Rime_Frost_Blossom_5",
+      "Twin_Cross_Slash_1",
+      "Twin_Cross_Slash_2",
+      "Rime_Impact_Star",
+      "Rime_Petal_Chip_1",
+      "Rime_Petal_Chip_2",
+      "Rime_Petal_Chip_3"
+    ]
+  }
+}

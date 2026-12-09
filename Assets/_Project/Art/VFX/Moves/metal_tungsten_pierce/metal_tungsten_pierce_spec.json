@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_tungsten_pierce",
+  "version": "v4",
+  "name_zh": "金鎢穿刺",
+  "name_en": "Metal Tungsten Pierce",
+  "archetype": "ranged_line_mid",
+  "element": "metal",
+  "gameplay": {
+    "power": 50,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2100
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Tungsten_Core_Arrow",
+      "Tungsten_Tail_Fin_1",
+      "Tungsten_Tail_Fin_2",
+      "Vacuum_Laser_Line",
+      "Vacuum_Spiral_Thread_1",
+      "Vacuum_Spiral_Thread_2",
+      "Yang_Through_Light_Needle",
+      "Yang_Tungsten_Starburst",
+      "Tungsten_Shock_Ring_1",
+      "Tungsten_Shock_Ring_2",
+      "Tungsten_Spark_1",
+      "Tungsten_Spark_2",
+      "Tungsten_Spark_3",
+      "Tungsten_Spark_4",
+      "Tungsten_Spark_5",
+      "Tungsten_Spark_6"
+    ]
+  }
+}

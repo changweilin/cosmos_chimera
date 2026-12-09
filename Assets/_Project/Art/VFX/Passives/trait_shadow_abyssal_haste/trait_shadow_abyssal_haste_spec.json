@@ -1,0 +1,98 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_shadow_abyssal_haste",
+  "version": "v1",
+  "name_zh": "影淵底疾速",
+  "name_en": "Shadow Abyssal Haste",
+  "element": "shadow",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "crest_flash",
+  "trigger_timing": "on_heal_or_threshold",
+  "effect_summary": "影屬性主動技冷卻 -25%（HP 低於 30% 門檻進入狀態時單次觸發）",
+  "motif_signature": "深淵逆時沙漏羽印（傾斜立體黑曜逆時沙漏＋雙側掠翼鴉羽加速鰭＋逆向斷裂紫晶時鐘齒環＋幽藍日蝕光核與六道疾速光針）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "fullscreen": false
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_Origin"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Shadow Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel ghostly cyan-blue rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped shadow particles)",
+    "palette_preset": "abyssal_chronos_indigo_cyan"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_AbyssalHaste_ChronosHourglass",
+      "VFX_AbyssalHaste_EclipseCore",
+      "VFX_AbyssalHaste_RavenWing_Right",
+      "VFX_AbyssalHaste_RavenWing_Left",
+      "VFX_AbyssalHaste_ChronoGear_1",
+      "VFX_AbyssalHaste_ChronoGear_2",
+      "VFX_AbyssalHaste_NeedleSpark_1",
+      "VFX_AbyssalHaste_NeedleSpark_2",
+      "VFX_AbyssalHaste_NeedleSpark_3",
+      "VFX_AbyssalHaste_NeedleSpark_4",
+      "VFX_AbyssalHaste_NeedleSpark_5",
+      "VFX_AbyssalHaste_NeedleSpark_6"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_threshold_or_heal",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_shadow_on_threshold_or_heal_chronos_crest_flipbook.png",
+      "storyboard": "pfx_shadow_on_threshold_or_heal_chronos_crest_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_shadow_abyssal_haste_vfx.fbx",
+        "flipbook": "trait_shadow_abyssal_haste_flipbook.png",
+        "storyboard": "trait_shadow_abyssal_haste_storyboard.png",
+        "preview_gif": "trait_shadow_abyssal_haste_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

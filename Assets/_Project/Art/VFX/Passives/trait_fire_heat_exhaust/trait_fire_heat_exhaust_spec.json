@@ -1,0 +1,99 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_fire_heat_exhaust",
+  "version": "v1",
+  "name_zh": "火熱排熱",
+  "name_en": "Fire Heat Exhaust",
+  "element": "fire",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "aura_ring",
+  "trigger_timing": "on_heal_or_threshold",
+  "effect_summary": "移動速度 +20%",
+  "motif_signature": "排熱渦輪氣閥環（貼地六瓣傾斜散熱百葉葉片環＋雙股逆旋熱浪氣旋帶＋六向噴射蒸汽火流羽箭）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "impact_moment": "on_heal_or_threshold"
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_FX"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Pyro Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped pyro particles)",
+    "palette_preset": "exhaust_copper_steam"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_HeatExhaust_TurbineVane_1",
+      "VFX_HeatExhaust_TurbineVane_2",
+      "VFX_HeatExhaust_TurbineVane_3",
+      "VFX_HeatExhaust_TurbineVane_4",
+      "VFX_HeatExhaust_TurbineVane_5",
+      "VFX_HeatExhaust_TurbineVane_6",
+      "VFX_HeatExhaust_SteamRibbon_1",
+      "VFX_HeatExhaust_SteamRibbon_2",
+      "VFX_HeatExhaust_ValveHub"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_heal_or_threshold",
+    "style": "aura_ring",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_fire_on_heal_or_threshold_aura_ring",
+      "flipbook": "pfx_fire_on_heal_or_threshold_aura_ring_flipbook.png",
+      "storyboard": "pfx_fire_on_heal_or_threshold_aura_ring_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_fire_heat_exhaust_vfx.fbx",
+        "flipbook": "trait_fire_heat_exhaust_flipbook.png",
+        "storyboard": "trait_fire_heat_exhaust_storyboard.png",
+        "preview_gif": "trait_fire_heat_exhaust_preview.gif",
+        "spec": "trait_fire_heat_exhaust_spec.json",
+        "manifest": "trait_fire_heat_exhaust_manifest.json",
+        "prompt": "trait_fire_heat_exhaust.prompt.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "subject_id": "trait_light_heliostat_focus",
+  "physical_folder": "trait_light_heliostat_focus",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "tier": "star1_basic",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_dual_layer_fusion",
+  "deliverables": {
+    "prompt": "trait_light_heliostat_focus.prompt.md",
+    "fbx": "trait_light_heliostat_focus_vfx.fbx",
+    "gif_preview": "trait_light_heliostat_focus_preview.gif",
+    "storyboard": "trait_light_heliostat_focus_storyboard.png",
+    "bright_qa_peak": "_01b_vfx/trait_light_heliostat_focus_bright_qa_peak_v4.png",
+    "spec": "trait_light_heliostat_focus_spec.json",
+    "manifest": "trait_light_heliostat_focus_manifest.json",
+    "flipbook": "trait_light_heliostat_focus_flipbook.png"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 108716,
+    "total_vertices": 997,
+    "total_faces": 1068,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 14,
+      "Geometry": 13,
+      "AnimationCurveNode": 39,
+      "AnimationCurve": 117,
+      "Connections": 236
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "qa_telemetry": {
+    "duration_ms": 550,
+    "hit_stop_ms": 0,
+    "layer1_parts": 8,
+    "layer2_parts": 5,
+    "total_parts": 13,
+    "max_frame_mean_luma": 22.78,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS"
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_light_heliostat_focus",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_light_heliostat_focus.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_light_heliostat_focus_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_light_heliostat_focus_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_light_heliostat_focus_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_light_heliostat_focus_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_light_heliostat_focus_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_light_heliostat_focus_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

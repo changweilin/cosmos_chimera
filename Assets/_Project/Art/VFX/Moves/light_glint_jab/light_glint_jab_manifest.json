@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_glint_jab",
+  "physical_folder": "light_glint_jab",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_glint_jab_vfx_01b_vfx_v4.fbx",
+    "script": "light_glint_jab_vfx_01b_vfx_v4.py",
+    "gif_preview": "light_glint_jab_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/light_glint_jab_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/light_glint_jab_spec_01b_vfx_v4.json",
+    "prompt": "light_glint_jab.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 109488,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 109488,
+    "gif": 701210,
+    "storyboard": 320724
+  }
+}

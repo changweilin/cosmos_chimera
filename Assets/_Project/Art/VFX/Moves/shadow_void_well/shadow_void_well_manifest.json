@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_void_well",
+  "physical_folder": "shadow_void_well",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_void_well_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_void_well_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_void_well_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_void_well_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/shadow_void_well_spec_01b_vfx_v3.json",
+    "prompt": "shadow_void_well.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 136880,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 136880,
+    "gif": 753502,
+    "storyboard": 399239
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_zephyr_pierce",
+  "physical_folder": "wind_zephyr_pierce",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_zephyr_pierce_vfx_01b_vfx_v3.fbx",
+    "script": "wind_zephyr_pierce_vfx_01b_vfx_v3.py",
+    "gif_preview": "wind_zephyr_pierce_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/wind_zephyr_pierce_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/wind_zephyr_pierce_spec_01b_vfx_v3.json",
+    "prompt": "wind_zephyr_pierce.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 125744,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 125744,
+    "gif": 697697,
+    "storyboard": 337271
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_mud_sling",
+  "version": "v3",
+  "name_zh": "土泥投擲",
+  "name_en": "Earth Mud Sling",
+  "archetype": "ranged_cone_light",
+  "element": "earth",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1100
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Mud_Glob_1",
+      "Mud_Glob_2",
+      "Mud_Glob_3",
+      "Mud_Glob_4",
+      "Mud_Glob_5",
+      "Mud_Glob_6",
+      "Mud_Glob_7",
+      "Mud_Glob_8",
+      "Mud_Strand_Ribbon_1",
+      "Mud_Strand_Ribbon_2",
+      "Mud_Strand_Ribbon_3",
+      "Yin_Mud_Shock_1",
+      "Yin_Mud_Shock_2",
+      "Mud_Splat_Crown_1",
+      "Mud_Splat_Crown_2",
+      "Mud_Splat_Crown_3"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_stellar_nova",
+  "physical_folder": "light_stellar_nova",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_stellar_nova_vfx_01b_vfx_v5.fbx",
+    "script": "light_stellar_nova_vfx_01b_vfx_v5.py",
+    "gif_preview": "light_stellar_nova_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/light_stellar_nova_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/light_stellar_nova_spec_01b_vfx_v5.json",
+    "prompt": "light_stellar_nova.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 128160,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 18,
+      "Geometry": 17,
+      "AnimationCurveNode": 51,
+      "AnimationCurve": 153,
+      "Connections": 308
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 128160,
+    "gif": 845036,
+    "storyboard": 577314
+  }
+}

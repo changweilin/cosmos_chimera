@@ -1,0 +1,82 @@
+{
+  "schema_version": "cosmimera-vessel-vfx/1.0",
+  "subject_id": "vessel_adv_water_bathyorb",
+  "stem": "vsl_adv_water_bathyorb",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "timeline_events": [
+    {
+      "phase": 1,
+      "event": "Socket_Throw_Charge",
+      "label_zh": "握持蓄力"
+    },
+    {
+      "phase": 2,
+      "event": "ev_release",
+      "label_zh": "投擲飛行拖尾"
+    },
+    {
+      "phase": 3,
+      "event": "ev_impact_deploy",
+      "label_zh": "命中展開收束光陣"
+    },
+    {
+      "phase": 4,
+      "event": "ev_capture_resolve",
+      "label_zh": "捕獲鎖定／彈開"
+    }
+  ],
+  "emitters": {
+    "charge_socket": "Socket_Throw",
+    "core_socket": "Socket_VFX_Core"
+  },
+  "parameters": {
+    "charge": {
+      "color_hex": "#38F2FF",
+      "secondary_hex": "#1E3A5F",
+      "bubble_count": 20,
+      "pulse_hz": 3.2,
+      "duration_s": 0.48
+    },
+    "flight_trail": {
+      "ribbon_color_hex": "#0EA5E9",
+      "core_color_hex": "#A5F3FC",
+      "width_m": 0.18,
+      "lifetime_s": 0.4,
+      "bubble_rate_per_s": 55,
+      "vortex_twist_rad": 6.28
+    },
+    "impact_deploy": {
+      "pattern": "abyssal_water_vortex_bubble_dome",
+      "vortex_arms": 4,
+      "radius_m": 1.5,
+      "expand_s": 0.26,
+      "hold_s": 0.92,
+      "collapse_s": 0.3,
+      "primary_hex": "#22E5FF",
+      "accent_hex": "#1E3A5F"
+    },
+    "capture_success": {
+      "burst_particles": 52,
+      "burst_color_hex": "#67E8F9",
+      "rising_bubbles": 16,
+      "flash_intensity": 2.2,
+      "duration_s": 0.68
+    },
+    "capture_fail": {
+      "burst_particles": 40,
+      "splash_color_hex": "#BAE6FD",
+      "foam_color_hex": "#E0F2FE",
+      "rebound_impulse": 4.0,
+      "duration_s": 0.5
+    },
+    "sfx_keys": {
+      "charge": "sfx_vsl_adv_water_bathyorb_pressurize",
+      "release": "sfx_vsl_adv_water_bathyorb_throw",
+      "impact": "sfx_vsl_adv_water_bathyorb_vortex_dome",
+      "success": "sfx_vsl_adv_water_bathyorb_sonar_lock",
+      "fail": "sfx_vsl_adv_water_bathyorb_splash_bounce"
+    }
+  },
+  "storyboard_reference": "vfx/vsl_adv_water_bathyorb_storyboard.png"
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_penumbra_spike",
+  "version": "v3",
+  "name_zh": "影半影尖刺",
+  "name_en": "Shadow Penumbra Spike",
+  "archetype": "ranged_line_mid",
+  "element": "shadow",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Shadow_Lane",
+      "Penumbra_Edge_Glow_1",
+      "Penumbra_Edge_Glow_2",
+      "Penumbra_Bone_Spike_1",
+      "Penumbra_Bone_Spike_2",
+      "Penumbra_Bone_Spike_3",
+      "Penumbra_Bone_Spike_4",
+      "Penumbra_Bone_Spike_5",
+      "Yang_Spike_Pierce_Burst",
+      "Yang_Penumbra_Arc",
+      "Bone_Crystal_Shard_1",
+      "Bone_Crystal_Shard_2",
+      "Bone_Crystal_Shard_3",
+      "Bone_Crystal_Shard_4",
+      "Bone_Crystal_Shard_5",
+      "Bone_Crystal_Shard_6"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_gale_symphony",
+  "version": "v5",
+  "name_zh": "風疾風交響",
+  "name_en": "Wind Gale Symphony",
+  "archetype": "target_burst_heavy",
+  "element": "wind",
+  "shape": "5line_musical_staff_ribbons_3d_notes_harmonic_waves",
+  "gameplay": {
+    "power": 108,
+    "accuracy": 88,
+    "base_range_m": 5.2,
+    "windup_ms": 600,
+    "cooldown_ms": 7800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 5 parallel musical staff wind ribbons, 6 glowing 3D notes, 3 harmonic soundwaves)",
+    "palette_preset": "jade_wind_champagne_gold_notes"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Vinyl_Resonance_Disc",
+      "Musical_Staff_Line_1",
+      "Musical_Staff_Line_2",
+      "Musical_Staff_Line_3",
+      "Musical_Staff_Line_4",
+      "Musical_Staff_Line_5",
+      "Harmonic_Soundwave_1",
+      "Harmonic_Soundwave_2",
+      "Harmonic_Soundwave_3",
+      "Symphony_Climax_Star",
+      "Glowing_Music_Note_1",
+      "Glowing_Music_Note_2",
+      "Glowing_Music_Note_3",
+      "Glowing_Music_Note_4",
+      "Glowing_Music_Note_5",
+      "Glowing_Music_Note_6"
+    ]
+  }
+}

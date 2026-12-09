@@ -1,0 +1,99 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_thunder_grounding_circuit",
+  "version": "v1",
+  "name_zh": "雷接地迴路",
+  "name_en": "Thunder Grounding Circuit",
+  "element": "thunder",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "aura_ring",
+  "trigger_timing": "on_defend",
+  "effect_summary": "回復最大 HP 6%（受雷屬性攻擊命中時觸發，生效窗 1.0 秒）",
+  "motif_signature": "避雷銅環導流陣（貼地六角絕緣銅線圈陣＋三組螺旋接地導流電纜向內匯流＋中央翠白電光治癒核與升浮治癒十字微粒）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "fullscreen": false
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_FX"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Electro Cel-Shaded 3D v5 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped thunder particles)",
+    "palette_preset": "copper_indigo_grounding_emerald"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_GroundingCircuit_HexBus",
+      "VFX_GroundingCircuit_InsulatorCoil_1",
+      "VFX_GroundingCircuit_InsulatorCoil_2",
+      "VFX_GroundingCircuit_InsulatorCoil_3",
+      "VFX_GroundingCircuit_Conduit_1",
+      "VFX_GroundingCircuit_Conduit_2",
+      "VFX_GroundingCircuit_Conduit_3",
+      "VFX_GroundingCircuit_HealCore",
+      "VFX_GroundingCircuit_HealCross_1",
+      "VFX_GroundingCircuit_HealCross_2",
+      "VFX_GroundingCircuit_HealCross_3",
+      "VFX_GroundingCircuit_HealCross_4",
+      "VFX_GroundingCircuit_HealCross_5"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_hit_or_block",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_thunder_on_hit_or_block_circuit_ward_flipbook.png",
+      "storyboard": "pfx_thunder_on_hit_or_block_circuit_ward_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_thunder_grounding_circuit_vfx.fbx",
+        "flipbook": "trait_thunder_grounding_circuit_flipbook.png",
+        "storyboard": "trait_thunder_grounding_circuit_storyboard.png",
+        "preview_gif": "trait_thunder_grounding_circuit_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

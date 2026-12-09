@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_sand_sweep",
+  "version": "v3",
+  "name_zh": "土沙橫掃",
+  "name_en": "Earth Sand Sweep",
+  "archetype": "ranged_cone_medium",
+  "element": "earth",
+  "shape": "sand_vortex_crescent_sand_scythe_2layer_dune_cascade_yin_quake",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 85,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4500
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, sand vortex, crescent scythe blade, 2-layer dune cascade waves, yin sand quake)",
+    "palette_preset": "golden_sand_terracotta_deep_dune"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Windup_Sand_Vortex",
+      "Sand_Scythe_Blade",
+      "Dune_Cascade_Wave_1",
+      "Dune_Cascade_Wave_2",
+      "Yin_Sand_Quake_1",
+      "Yin_Sand_Quake_2",
+      "Sand_Grit_Burst_1",
+      "Sand_Grit_Burst_2",
+      "Sand_Grit_Burst_3",
+      "Sand_Grit_Burst_4",
+      "Sand_Grit_Burst_5",
+      "Sand_Grit_Burst_6",
+      "Sand_Grit_Burst_7",
+      "Sand_Grit_Burst_8",
+      "Sand_Grit_Burst_9",
+      "Sand_Grit_Burst_10"
+    ]
+  }
+}

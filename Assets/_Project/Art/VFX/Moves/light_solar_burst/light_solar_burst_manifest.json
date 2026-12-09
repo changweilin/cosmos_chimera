@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_solar_burst",
+  "physical_folder": "light_solar_burst",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_solar_burst_vfx_01b_vfx_v4.fbx",
+    "script": "light_solar_burst_vfx_01b_vfx_v4.py",
+    "gif_preview": "light_solar_burst_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/light_solar_burst_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/light_solar_burst_spec_01b_vfx_v4.json",
+    "prompt": "light_solar_burst.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 120928,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 120928,
+    "gif": 738650,
+    "storyboard": 381797
+  }
+}

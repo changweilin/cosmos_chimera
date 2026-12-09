@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_glacial_mirror",
+  "version": "v3",
+  "name_zh": "冰冰川鏡",
+  "name_en": "Ice Glacial Mirror",
+  "archetype": "support_self_buff",
+  "element": "ice",
+  "shape": "hex_ice_prism_mirror_wall_lavender_refraction_mirage_clones",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 6500,
+    "buff": "evasion +20% 8s"
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 6 orbiting ice prism mirror panels, lavender refraction rings, mirage clone ghosts)",
+    "palette_preset": "glacial_ice_blue_lavender_refraction"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Polygonal_Mirror_Frame",
+      "Glacial_Prism_Panel_1",
+      "Glacial_Prism_Panel_2",
+      "Glacial_Prism_Panel_3",
+      "Glacial_Prism_Panel_4",
+      "Glacial_Prism_Panel_5",
+      "Glacial_Prism_Panel_6",
+      "Refraction_Orbit_Ring_1",
+      "Refraction_Orbit_Ring_2",
+      "Mirage_Clone_Ghost_1",
+      "Mirage_Clone_Ghost_2",
+      "Prism_Refract_Flare",
+      "Diamond_Frost_Lock_1",
+      "Diamond_Frost_Lock_2",
+      "Diamond_Frost_Lock_3",
+      "Diamond_Frost_Lock_4"
+    ]
+  }
+}

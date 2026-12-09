@@ -1,0 +1,45 @@
+{
+  "subject_id": "fire_blaze_charge",
+  "physical_folder": "fire_blaze_charge",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "fire_blaze_charge_vfx_01b_vfx_v5.fbx",
+    "script": "fire_blaze_charge_vfx_01b_vfx_v5.py",
+    "gif_preview": "fire_blaze_charge_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/fire_blaze_charge_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/fire_blaze_charge_spec_01b_vfx_v5.json",
+    "prompt": "fire_blaze_charge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 165936,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 18,
+      "Geometry": 17,
+      "AnimationCurveNode": 51,
+      "AnimationCurve": 153,
+      "Connections": 308
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 165936,
+    "gif": 788538,
+    "storyboard": 514116
+  }
+}

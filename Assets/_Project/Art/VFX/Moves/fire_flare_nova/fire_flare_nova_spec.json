@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_flare_nova",
+  "version": "v4",
+  "name_zh": "火耀炎新星",
+  "name_en": "Fire Flare Nova",
+  "archetype": "melee_burst_mid",
+  "element": "fire",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2400
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Solar_Flare_Core",
+      "Solar_Prominence_Arch_1",
+      "Solar_Prominence_Arch_2",
+      "Solar_Prominence_Arch_3",
+      "Flare_Star_Ray_1",
+      "Flare_Star_Ray_2",
+      "Flare_Star_Ray_3",
+      "Flare_Star_Ray_4",
+      "Flare_Star_Ray_5",
+      "Flare_Star_Ray_6",
+      "Yin_Corona_Wave_1",
+      "Yin_Corona_Wave_2",
+      "Yin_Corona_Wave_3",
+      "Corona_Spark_Orb_1",
+      "Corona_Spark_Orb_2",
+      "Corona_Spark_Orb_3"
+    ]
+  }
+}

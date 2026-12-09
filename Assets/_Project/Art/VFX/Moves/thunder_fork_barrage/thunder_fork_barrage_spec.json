@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_fork_barrage",
+  "version": "v5",
+  "name_zh": "雷分叉連射",
+  "name_en": "Thunder Fork Barrage",
+  "archetype": "ranged_cone",
+  "element": "thunder",
+  "shape": "bifurcating_thunder_canopy",
+  "gameplay": {
+    "power": 95,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 6800
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 1->3->6 bifurcating zigzag lightning tree, high-volt node orb, 3 indigo yin shockwaves)",
+    "palette_preset": "highvolt_lemon_deep_indigo"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Main_Thunder_Trunk",
+      "Primary_Split_NodeOrb",
+      "Primary_Fork_Branch_01",
+      "Primary_Fork_Branch_02",
+      "Primary_Fork_Branch_03",
+      "Crown_Lightning_Fork_01",
+      "Crown_Lightning_Fork_02",
+      "Crown_Lightning_Fork_03",
+      "Crown_Lightning_Fork_04",
+      "Crown_Lightning_Fork_05",
+      "Crown_Lightning_Fork_06",
+      "Yin_Thunder_ShockRing_01",
+      "Yin_Thunder_ShockRing_02",
+      "Yin_Thunder_ShockRing_03",
+      "Launch_Static_Ring",
+      "Thunder_Barrage_Starburst"
+    ]
+  }
+}

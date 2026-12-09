@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_flint_thrust",
+  "version": "v3",
+  "name_zh": "土燧石刺",
+  "name_en": "Earth Flint Thrust",
+  "archetype": "melee_front_light",
+  "element": "earth",
+  "shape": "triprism_flint_spear_friction_blades_3_spark_trails_yang_starburst",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1100
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, knapped flint tri-prism spear, friction blades, sonic ring, 3 spark trails, yang starburst)",
+    "palette_preset": "flint_slate_ochre_spark_amber"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Flint_TriPrism_Spear",
+      "Friction_Flint_Blade_1",
+      "Friction_Flint_Blade_2",
+      "Sonic_Pierce_Cone_Ring",
+      "Flint_Spark_Trail_1",
+      "Flint_Spark_Trail_2",
+      "Flint_Spark_Trail_3",
+      "Yang_Flint_Starburst",
+      "Pierce_Impact_Ring",
+      "Flint_Flake_Spark_1",
+      "Flint_Flake_Spark_2",
+      "Flint_Flake_Spark_3",
+      "Flint_Flake_Spark_4",
+      "Flint_Flake_Spark_5",
+      "Flint_Flake_Spark_6",
+      "Flint_Flake_Spark_7"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_thermal_sprint",
+  "version": "v4",
+  "name_zh": "火熱疾跑",
+  "name_en": "Fire Thermal Sprint",
+  "archetype": "support_self_speed",
+  "element": "fire",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 6500
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ankle_Thruster_Plume_1",
+      "Ankle_Thruster_Plume_2",
+      "Thermal_Afterimage_1",
+      "Thermal_Afterimage_2",
+      "Thermal_Streamline_1",
+      "Thermal_Streamline_2",
+      "Thermal_Streamline_3",
+      "Thermal_Streamline_4",
+      "Heat_Ripple_Ring_1",
+      "Heat_Ripple_Ring_2",
+      "Speed_Chevron_Dart_1",
+      "Speed_Chevron_Dart_2",
+      "Speed_Chevron_Dart_3",
+      "Speed_Chevron_Dart_4",
+      "Speed_Chevron_Dart_5",
+      "Speed_Chevron_Dart_6"
+    ]
+  }
+}

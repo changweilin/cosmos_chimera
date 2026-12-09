@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_gale_symphony",
+  "physical_folder": "wind_gale_symphony",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_gale_symphony_vfx_01b_vfx_v5.fbx",
+    "script": "wind_gale_symphony_vfx_01b_vfx_v5.py",
+    "gif_preview": "wind_gale_symphony_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/wind_gale_symphony_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/wind_gale_symphony_spec_01b_vfx_v5.json",
+    "prompt": "wind_gale_symphony.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 155584,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 155584,
+    "gif": 874219,
+    "storyboard": 599370
+  }
+}

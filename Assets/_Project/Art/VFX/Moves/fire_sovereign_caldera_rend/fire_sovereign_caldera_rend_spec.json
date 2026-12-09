@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_sovereign_caldera_rend",
+  "version": "v2",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_fire_tyrannosaur（焚天赤炎暴龍 · 火／副土 · ★3 神獸獨有奧義 v2.2.1 零共用骨架）",
+  "name_zh": "焚天熔爐裂破",
+  "name_en": "Sovereign Caldera Rend",
+  "element": "fire",
+  "sub_element": "earth",
+  "polarity": "yang",
+  "shape": "ranged_line",
+  "motif_signature": "八顆赤炎暴龍上下顎鋸齒巨牙咬合＋四座裂口火山煙囪＋六道雙叉熔岩爪裂弧（零圓環／零震波環／零星芒）",
+  "gameplay": {
+    "power": 95,
+    "accuracy": 90,
+    "base_range_m": 2.8,
+    "windup_ms": 500,
+    "cooldown_ms": 4200,
+    "status_fx": "burn_65_and_self_crit_plus_15pct_4_5s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.28,
+      "tint_hex": "#1B0705"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.5,
+      "shake_frame": 25,
+      "shake_amplitude": 0.28,
+      "shake_duration_ms": 145
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v2 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "sovereign_tyrannosaur_jaw_rend_v2",
+    "palette_hex": [
+      "#FFF0D6",
+      "#FF8824",
+      "#D92616",
+      "#3E2A26",
+      "#340E0A"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "LavaVentChimney_1",
+      "LavaVentChimney_2",
+      "LavaVentChimney_3",
+      "LavaVentChimney_4",
+      "TyrantUpperFang_1",
+      "TyrantLowerFang_1",
+      "TyrantUpperFang_2",
+      "TyrantLowerFang_2",
+      "TyrantUpperFang_3",
+      "TyrantLowerFang_3",
+      "TyrantUpperFang_4",
+      "TyrantLowerFang_4",
+      "MagmaClawSlash_1",
+      "MagmaClawSlash_2",
+      "MagmaClawSlash_3",
+      "MagmaClawSlash_4",
+      "MagmaClawSlash_5",
+      "MagmaClawSlash_6"
+    ]
+  }
+}

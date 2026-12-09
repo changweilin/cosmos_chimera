@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_blizzard_vortex",
+  "version": "v3",
+  "name_zh": "雪渦綻",
+  "name_en": "Snowwhorl Bloom",
+  "archetype": "burst_target_heavy",
+  "element": "ice",
+  "shape": "hex_frost_array_blizzard_tornado_6_petal_blooming_frost_flower_yang_burst",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 8500
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, blizzard tornado funnel, 6 blooming radial frost petals, yang starburst)",
+    "palette_preset": "blizzard_cyan_snow_petal_violet_bloom"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Frost_Flower_Array",
+      "Blizzard_Funnel_Ribbon_1",
+      "Blizzard_Funnel_Ribbon_2",
+      "Blizzard_Funnel_Ribbon_3",
+      "Vortex_Crown_Ring",
+      "Frost_Bloom_Petal_1",
+      "Frost_Bloom_Petal_2",
+      "Frost_Bloom_Petal_3",
+      "Frost_Bloom_Petal_4",
+      "Frost_Bloom_Petal_5",
+      "Frost_Bloom_Petal_6",
+      "Yang_Bloom_Starburst",
+      "Whirl_Snow_Blade_1",
+      "Whirl_Snow_Blade_2",
+      "Whirl_Snow_Blade_3",
+      "Whirl_Snow_Blade_4"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "earth_sand_sweep",
+  "physical_folder": "earth_sand_sweep",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "earth_sand_sweep_vfx_01b_vfx_v3.fbx",
+    "script": "earth_sand_sweep_vfx_01b_vfx_v3.py",
+    "gif_preview": "earth_sand_sweep_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/earth_sand_sweep_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/earth_sand_sweep_spec_01b_vfx_v3.json",
+    "prompt": "earth_sand_sweep.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 137888,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 137888,
+    "gif": 763188,
+    "storyboard": 374011
+  }
+}

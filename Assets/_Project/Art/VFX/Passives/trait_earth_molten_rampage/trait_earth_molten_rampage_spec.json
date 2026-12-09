@@ -1,0 +1,149 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "trait_earth_molten_rampage",
+  "version": "v4",
+  "spec_revision": "v2.3.1",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_passive_trait",
+  "name_zh": "熔岩狂潮",
+  "name_en": "Molten Rampage",
+  "element": "earth",
+  "polarity": "passive_buff",
+  "shape": "passive_emblem",
+  "passive_combat_boundary": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "duration_ms": 650,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1
+  },
+  "skeleton_alignment": {
+    "action": "passive_trigger_nonblocking",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX",
+      "Socket_Head_FX"
+    ]
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "has_formation": true,
+    "formation_category": "cultural",
+    "formation_type": "三階五棘七泉奇數狂潮陣",
+    "formation_structure": "非對稱三階梯田（3）＋五枚暴龍背棘（5）＋七道錯落熔泉（7）",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "single_target",
+    "aoe_shape_checked": false,
+    "aoe_shape": null,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG ★3 Passive Emblem Micro-Burst v4 (650ms, 13f@20fps, 0 hit-stop, 0 shake, 15 sculpted 3D parts, low occlusion, bright-backdrop verified)",
+    "palette_hex": [
+      "#D97706",
+      "#44403C",
+      "#F59E0B",
+      "#1C1917"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "VolcanicTerrace_1",
+      "VolcanicTerrace_2",
+      "VolcanicTerrace_3",
+      "DorsalObsidianSpike_1",
+      "DorsalObsidianSpike_2",
+      "DorsalObsidianSpike_3",
+      "DorsalObsidianSpike_4",
+      "DorsalObsidianSpike_5",
+      "MagmaGeyserPlume_1",
+      "MagmaGeyserPlume_2",
+      "MagmaGeyserPlume_3",
+      "MagmaGeyserPlume_4",
+      "MagmaGeyserPlume_5",
+      "MagmaGeyserPlume_6",
+      "MagmaGeyserPlume_7"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack",
+    "style": "sigil_pulse",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_earth_on_attack_sigil_pulse",
+      "flipbook": "pfx_earth_on_attack_sigil_pulse_flipbook.png",
+      "storyboard": "pfx_earth_on_attack_sigil_pulse_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_earth_molten_rampage_vfx.fbx",
+        "flipbook": "trait_earth_molten_rampage_flipbook.png",
+        "storyboard": "trait_earth_molten_rampage_storyboard.png",
+        "preview_gif": "trait_earth_molten_rampage_preview.gif",
+        "spec": "trait_earth_molten_rampage_spec.json",
+        "manifest": "trait_earth_molten_rampage_manifest.json",
+        "prompt": "trait_earth_molten_rampage.prompt.md"
+      }
+    }
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  }
+}

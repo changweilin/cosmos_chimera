@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_caltrop_zone",
+  "version": "v4",
+  "name_zh": "金蒺藜區域",
+  "name_en": "Metal Caltrop Zone",
+  "archetype": "field_deploy_light",
+  "element": "metal",
+  "gameplay": {
+    "power": 12,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 700,
+    "cooldown_ms": 10000
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Octagon_Chain_Border",
+      "Caltrop_Alert_Ring",
+      "Steel_Caltrop_1",
+      "Steel_Caltrop_2",
+      "Steel_Caltrop_3",
+      "Steel_Caltrop_4",
+      "Steel_Caltrop_5",
+      "Steel_Caltrop_6",
+      "Steel_Caltrop_7",
+      "Steel_Caltrop_8",
+      "Steel_Caltrop_9",
+      "Yang_Caltrop_Glint",
+      "Yang_Steel_Gleam_Ring",
+      "Steel_Spark_Needle_1",
+      "Steel_Spark_Needle_2",
+      "Steel_Spark_Needle_3"
+    ]
+  }
+}

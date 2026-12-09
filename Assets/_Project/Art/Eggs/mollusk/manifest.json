@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=T2-01-batch-b body_plan=mollusk date=2026-12-08]",
+  "task_id": "t2-01-egg-mollusk",
+  "task_type": "creature-egg",
+  "subject_id": "mollusk_egg",
+  "batch": "T2-01-batch-b-invertebrate-growth",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
+  "date": "2026-12-08",
+  "files": [
+    {
+      "path": "mollusk_egg.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 89168
+    },
+    {
+      "path": "mollusk_crack_mask.png",
+      "kind": "texture",
+      "level": "L1",
+      "size_bytes": 196675
+    },
+    {
+      "path": "mollusk_preview.png",
+      "kind": "turnaround",
+      "level": "L1",
+      "size_bytes": 305714
+    },
+    {
+      "path": "mollusk_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 6691
+    }
+  ],
+  "missing": [],
+  "notes": "GLB validated: 3808 tris, 0.536m height, Socket_EggCore=[-0.0, 0.3866, -0.0793], intact spiral shell + hinged operculum (no shatter)."
+}

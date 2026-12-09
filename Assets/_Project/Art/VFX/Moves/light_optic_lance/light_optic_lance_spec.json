@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_optic_lance",
+  "version": "v4",
+  "name_zh": "光光學槍",
+  "name_en": "Light Optic Lance",
+  "archetype": "ranged_line_mid",
+  "element": "light",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Coaxial_Lens_Ring_1",
+      "Coaxial_Lens_Ring_2",
+      "Coaxial_Lens_Ring_3",
+      "Optic_Lance_Head",
+      "Optic_Focus_Axis",
+      "Accel_Collar_1",
+      "Accel_Collar_2",
+      "Accel_Collar_3",
+      "Yang_Optic_Burst",
+      "Yang_Optic_Slash",
+      "Optic_Splinter_1",
+      "Optic_Splinter_2",
+      "Optic_Splinter_3",
+      "Optic_Splinter_4",
+      "Optic_Splinter_5",
+      "Optic_Splinter_6"
+    ]
+  }
+}

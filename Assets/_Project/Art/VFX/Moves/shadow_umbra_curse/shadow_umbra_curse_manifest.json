@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_umbra_curse",
+  "physical_folder": "shadow_umbra_curse",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_umbra_curse_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_umbra_curse_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_umbra_curse_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_umbra_curse_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/shadow_umbra_curse_spec_01b_vfx_v3.json",
+    "prompt": "shadow_umbra_curse.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 106256,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 106256,
+    "gif": 730091,
+    "storyboard": 348260
+  }
+}

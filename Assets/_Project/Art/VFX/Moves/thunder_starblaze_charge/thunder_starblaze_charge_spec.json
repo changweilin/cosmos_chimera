@@ -1,0 +1,57 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_starblaze_charge",
+  "version": "v3",
+  "name_zh": "星火衝",
+  "name_en": "Starspark Charge",
+  "archetype": "dash",
+  "element": "thunder",
+  "shape": "line_light",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 100,
+    "base_range_m": 4.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1300,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, spinning 6-star comet, swept wings, scattered mini-stars)",
+    "palette_preset": "starspark_gold_volt_purple"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "StarGather_GroundRing",
+      "HexStarComet_Core_1",
+      "HexStarComet_Core_2",
+      "CometTailWing_1",
+      "CometTailWing_2",
+      "CometTailWing_3",
+      "CometTailWing_4",
+      "StarSlip_ShockRing_1",
+      "StarSlip_ShockRing_2",
+      "MiniStarSpark_1",
+      "MiniStarSpark_2",
+      "MiniStarSpark_3",
+      "MiniStarSpark_4",
+      "MiniStarSpark_5",
+      "Starburst_ImpactExplosion",
+      "YinVoltImpact_GroundRing"
+    ]
+  }
+}

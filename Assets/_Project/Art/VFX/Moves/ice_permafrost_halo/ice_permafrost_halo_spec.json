@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_permafrost_halo",
+  "version": "v3",
+  "name_zh": "冰永凍光環",
+  "name_en": "Ice Permafrost Halo",
+  "archetype": "burst_target_heavy",
+  "element": "ice",
+  "shape": "dual_counter_rotating_hex_runes_expanding_permafrost_halo_frozen_clock_gears",
+  "gameplay": {
+    "power": 106,
+    "accuracy": 88,
+    "base_range_m": 5.0,
+    "windup_ms": 600,
+    "cooldown_ms": 8400,
+    "debuff": "all_cd_+15pct_4s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, dual geometric hex runes, permafrost halo, frozen clockwork gears, yang starburst)",
+    "palette_preset": "glacial_blue_cool_frost_violet_prism"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Permafrost_Rune_Hex_1",
+      "Permafrost_Rune_Hex_2",
+      "Ground_Warning_Halo",
+      "Permafrost_Burst_Halo",
+      "Frozen_Clock_Gear_1",
+      "Frozen_Clock_Gear_2",
+      "Yang_Geometric_Starburst",
+      "Geo_Slash_Arc_1",
+      "Geo_Slash_Arc_2",
+      "Geo_Slash_Arc_3",
+      "Ice_Prism_Shard_1",
+      "Ice_Prism_Shard_2",
+      "Ice_Prism_Shard_3",
+      "Ice_Prism_Shard_4",
+      "Ice_Prism_Shard_5",
+      "Ice_Prism_Shard_6"
+    ]
+  }
+}

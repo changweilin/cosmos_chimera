@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_skyhoof_stampede",
+  "version": "v6",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 雷屬性御三家高階獨有主動技（v2.2.1 反換皮重構 · 零共用骨架）",
+  "name_zh": "天蹄雷奔",
+  "name_en": "Skyhoof Stampede",
+  "element": "thunder",
+  "sub_element": "cavalry",
+  "polarity": "yin",
+  "shape": "melee_burst",
+  "motif_signature": "五枚立體U型天馬蹄印烙坑＋六道垂直鋸齒閃電分岔柱＋四道奔騰馬鬃電弧橋（全程禁用圓環、震波環與星芒）",
+  "gameplay": {
+    "power": 161,
+    "accuracy": 85,
+    "base_range_m": 13.0,
+    "windup_ms": 800,
+    "cooldown_ms": 4800,
+    "status_fx": "cavalry_thunder_trample"
+  },
+  "skeleton_alignment": {
+    "action": "atk_cast",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Target",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.28,
+      "tint_hex": "#080C1C"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.0,
+      "shake_frame": 25,
+      "shake_amplitude": 0.28,
+      "shake_duration_ms": 150
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v6 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_thunder_skyhoof_cavalry_trample",
+    "palette_hex": [
+      "#F0FAFF",
+      "#48E0FF",
+      "#FCDA40",
+      "#1E5898",
+      "#0C223E"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "SkyhoofCrater_1",
+      "SkyhoofCrater_2",
+      "SkyhoofCrater_3",
+      "SkyhoofCrater_4",
+      "SkyhoofCrater_5",
+      "ZigzagBoltTree_1",
+      "ZigzagBoltTree_2",
+      "ZigzagBoltTree_3",
+      "ZigzagBoltTree_4",
+      "ZigzagBoltTree_5",
+      "ZigzagBoltTree_6",
+      "CavalryGallopArc_1",
+      "CavalryGallopArc_2",
+      "CavalryGallopArc_3",
+      "CavalryGallopArc_4",
+      "CavalryGallopArc_5",
+      "CavalryGallopArc_6",
+      "CavalryGallopArc_7"
+    ]
+  }
+}

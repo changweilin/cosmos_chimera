@@ -1,0 +1,45 @@
+{
+  "subject_id": "metal_ratchet_sweep",
+  "physical_folder": "metal_ratchet_sweep",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "metal_ratchet_sweep_vfx_01b_vfx_v4.fbx",
+    "script": "metal_ratchet_sweep_vfx_01b_vfx_v4.py",
+    "gif_preview": "metal_ratchet_sweep_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/metal_ratchet_sweep_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/metal_ratchet_sweep_spec_01b_vfx_v4.json",
+    "prompt": "metal_ratchet_sweep.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 117600,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 117600,
+    "gif": 743716,
+    "storyboard": 385144
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_wind_jetstream_vanguard",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "噴流先鋒",
+  "name_en": "Jetstream Vanguard",
+  "element": "wind",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "3+5+4 三衝壓進氣＋五三角翼四皮托管（超音速噴流加速陣）",
+    "ground_polygon_sides": 3,
+    "layer_counts": [
+      3,
+      5,
+      4
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 2000,
+    "max_concurrent_per_unit": 1,
+    "fullscreen": false
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "RamjetCowl_1",
+      "RamjetCowl_2",
+      "RamjetCowl_3",
+      "DeltaWinglet_1",
+      "DeltaWinglet_2",
+      "DeltaWinglet_3",
+      "DeltaWinglet_4",
+      "DeltaWinglet_5",
+      "PitotProbe_1",
+      "PitotProbe_2",
+      "PitotProbe_3",
+      "PitotProbe_4"
+    ],
+    "fbx74_footer_valid": true,
+    "unity_axis": "+Y up, +Z forward, meters"
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "pipeline_spec": "cosmimera-art-task/1",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "cooldown_ms": 2000,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_speed_boost",
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_base": "pfx_wind_on_speed_boost_jet_chevron",
+      "flipbook": "pfx_wind_on_speed_boost_jet_chevron_flipbook.png",
+      "storyboard": "pfx_wind_on_speed_boost_jet_chevron_storyboard.png",
+      "peak": "pfx_wind_on_speed_boost_jet_chevron_peak.png",
+      "source_flat_flipbook": "trait_wind_jetstream_vanguard_flipbook.png",
+      "source_flat_storyboard": "trait_wind_jetstream_vanguard_storyboard.png"
+    }
+  }
+}

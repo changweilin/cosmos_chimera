@@ -1,0 +1,1770 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-03",
+  "spec_ref": "P4-11",
+  "generated_at": "2026-12-08",
+  "total_field_utilities_covered": 80,
+  "source_enum": "_game_specs/schemas/common.schema.json#/$defs/fieldUtility",
+  "quests": [
+    {
+      "quest_id": "sq_fu_01_immune_laboratory",
+      "field_utility": "immune_laboratory",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：laboratory",
+      "giver_npc_id": "chr_warden_laboratory",
+      "trigger_condition": "clear_trial_laboratory",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_laboratory」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_laboratory」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_laboratory",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_laboratory_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_02_immune_rainforest",
+      "field_utility": "immune_rainforest",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：rainforest",
+      "giver_npc_id": "chr_warden_rainforest",
+      "trigger_condition": "clear_trial_rainforest",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_rainforest」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_rainforest」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_rainforest",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_rainforest_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_03_immune_deep_sea",
+      "field_utility": "immune_deep_sea",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：deep_sea",
+      "giver_npc_id": "chr_warden_deep_sea",
+      "trigger_condition": "clear_trial_deep_sea",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_deep_sea」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_deep_sea」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_deep_sea",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_deep_sea_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_04_immune_volcano",
+      "field_utility": "immune_volcano",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：volcano",
+      "giver_npc_id": "chr_warden_volcano",
+      "trigger_condition": "clear_trial_volcano",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_volcano」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_volcano」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_volcano",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_volcano_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_05_immune_cave",
+      "field_utility": "immune_cave",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：cave",
+      "giver_npc_id": "chr_warden_cave",
+      "trigger_condition": "clear_trial_cave",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_cave」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_cave」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_cave",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_cave_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_06_immune_ice_cap",
+      "field_utility": "immune_ice_cap",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：ice_cap",
+      "giver_npc_id": "chr_warden_ice_cap",
+      "trigger_condition": "clear_trial_ice_cap",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_ice_cap」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_ice_cap」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_ice_cap",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_ice_cap_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_07_immune_tower",
+      "field_utility": "immune_tower",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：tower",
+      "giver_npc_id": "chr_warden_tower",
+      "trigger_condition": "clear_trial_tower",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_tower」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_tower」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_tower",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_tower_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_08_immune_space",
+      "field_utility": "immune_space",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：space",
+      "giver_npc_id": "chr_warden_space",
+      "trigger_condition": "clear_trial_space",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_space」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_space」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_space",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_space_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_09_immune_labyrinth",
+      "field_utility": "immune_labyrinth",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：labyrinth",
+      "giver_npc_id": "chr_warden_labyrinth",
+      "trigger_condition": "clear_trial_labyrinth",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_labyrinth」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_labyrinth」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_labyrinth",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_labyrinth_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_10_immune_temple",
+      "field_utility": "immune_temple",
+      "category": "terrain_trial",
+      "title_zh": "地形試煉解鎖：temple",
+      "giver_npc_id": "chr_warden_temple",
+      "trigger_condition": "clear_trial_temple",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「immune_temple」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「immune_temple」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_immune_temple",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_warden_temple_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_11_open_obstacle",
+      "field_utility": "open_obstacle",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：open_obstacle",
+      "giver_npc_id": "chr_quest_open_obstacle",
+      "trigger_condition": "demonstrate_open_obstacle_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「open_obstacle」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「open_obstacle」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_open_obstacle",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_open_obstacle_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_12_dive",
+      "field_utility": "dive",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：dive",
+      "giver_npc_id": "chr_quest_dive",
+      "trigger_condition": "demonstrate_dive_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「dive」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「dive」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_dive",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_dive_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_13_fly",
+      "field_utility": "fly",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：fly",
+      "giver_npc_id": "chr_quest_fly",
+      "trigger_condition": "demonstrate_fly_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「fly」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「fly」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_fly",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_fly_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_14_levitate",
+      "field_utility": "levitate",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：levitate",
+      "giver_npc_id": "chr_quest_levitate",
+      "trigger_condition": "demonstrate_levitate_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「levitate」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「levitate」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_levitate",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_levitate_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_15_catch_rate_up",
+      "field_utility": "catch_rate_up",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：catch_rate_up",
+      "giver_npc_id": "chr_quest_catch_rate_up",
+      "trigger_condition": "demonstrate_catch_rate_up_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「catch_rate_up」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「catch_rate_up」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_catch_rate_up",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_catch_rate_up_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_16_steal_item",
+      "field_utility": "steal_item",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：steal_item",
+      "giver_npc_id": "chr_quest_steal_item",
+      "trigger_condition": "demonstrate_steal_item_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「steal_item」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「steal_item」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_steal_item",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_steal_item_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_17_prevent_escape",
+      "field_utility": "prevent_escape",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：prevent_escape",
+      "giver_npc_id": "chr_quest_prevent_escape",
+      "trigger_condition": "demonstrate_prevent_escape_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「prevent_escape」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「prevent_escape」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_prevent_escape",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_prevent_escape_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_18_quick_escape",
+      "field_utility": "quick_escape",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：quick_escape",
+      "giver_npc_id": "chr_quest_quick_escape",
+      "trigger_condition": "demonstrate_quick_escape_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「quick_escape」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「quick_escape」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_quick_escape",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_quick_escape_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_19_drop_rate_up",
+      "field_utility": "drop_rate_up",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：drop_rate_up",
+      "giver_npc_id": "chr_quest_drop_rate_up",
+      "trigger_condition": "demonstrate_drop_rate_up_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「drop_rate_up」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「drop_rate_up」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_drop_rate_up",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_drop_rate_up_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_20_scout_potential",
+      "field_utility": "scout_potential",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：scout_potential",
+      "giver_npc_id": "chr_quest_scout_potential",
+      "trigger_condition": "demonstrate_scout_potential_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「scout_potential」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「scout_potential」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_scout_potential",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_scout_potential_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_21_mount",
+      "field_utility": "mount",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：mount",
+      "giver_npc_id": "chr_quest_mount",
+      "trigger_condition": "demonstrate_mount_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「mount」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「mount」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_mount",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_mount_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_22_return_village",
+      "field_utility": "return_village",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：return_village",
+      "giver_npc_id": "chr_quest_return_village",
+      "trigger_condition": "demonstrate_return_village_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「return_village」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「return_village」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_return_village",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_return_village_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_23_party_stealth",
+      "field_utility": "party_stealth",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：party_stealth",
+      "giver_npc_id": "chr_quest_party_stealth",
+      "trigger_condition": "demonstrate_party_stealth_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「party_stealth」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「party_stealth」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_party_stealth",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_party_stealth_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_24_egg_hatch_boost",
+      "field_utility": "egg_hatch_boost",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：egg_hatch_boost",
+      "giver_npc_id": "chr_quest_egg_hatch_boost",
+      "trigger_condition": "demonstrate_egg_hatch_boost_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「egg_hatch_boost」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「egg_hatch_boost」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_egg_hatch_boost",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_egg_hatch_boost_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_25_magnet_pickup_double",
+      "field_utility": "magnet_pickup_double",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：magnet_pickup_double",
+      "giver_npc_id": "chr_quest_magnet_pickup_double",
+      "trigger_condition": "demonstrate_magnet_pickup_double_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「magnet_pickup_double」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「magnet_pickup_double」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_magnet_pickup_double",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_magnet_pickup_double_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_26_weather_control",
+      "field_utility": "weather_control",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：weather_control",
+      "giver_npc_id": "chr_quest_weather_control",
+      "trigger_condition": "demonstrate_weather_control_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「weather_control」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「weather_control」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_weather_control",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_weather_control_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_27_fishing",
+      "field_utility": "fishing",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：fishing",
+      "giver_npc_id": "chr_quest_fishing",
+      "trigger_condition": "bring_creature_with_fishing_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「fishing」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「fishing」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_fishing",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_fishing_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_28_forage_berries",
+      "field_utility": "forage_berries",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：forage_berries",
+      "giver_npc_id": "chr_quest_forage_berries",
+      "trigger_condition": "bring_creature_with_forage_berries_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「forage_berries」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「forage_berries」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_forage_berries",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_forage_berries_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_29_cook_fire",
+      "field_utility": "cook_fire",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：cook_fire",
+      "giver_npc_id": "chr_quest_cook_fire",
+      "trigger_condition": "bring_creature_with_cook_fire_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「cook_fire」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「cook_fire」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_cook_fire",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_cook_fire_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_30_produce_milk",
+      "field_utility": "produce_milk",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：produce_milk",
+      "giver_npc_id": "chr_quest_produce_milk",
+      "trigger_condition": "bring_creature_with_produce_milk_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「produce_milk」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「produce_milk」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_produce_milk",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_produce_milk_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_31_campfire_revive",
+      "field_utility": "campfire_revive",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：campfire_revive",
+      "giver_npc_id": "chr_quest_campfire_revive",
+      "trigger_condition": "bring_creature_with_campfire_revive_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「campfire_revive」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「campfire_revive」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_campfire_revive",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_campfire_revive_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_32_hunt_ground",
+      "field_utility": "hunt_ground",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：hunt_ground",
+      "giver_npc_id": "chr_quest_hunt_ground",
+      "trigger_condition": "bring_creature_with_hunt_ground_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「hunt_ground」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「hunt_ground」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_hunt_ground",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_hunt_ground_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_33_hunt_sky",
+      "field_utility": "hunt_sky",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：hunt_sky",
+      "giver_npc_id": "chr_quest_hunt_sky",
+      "trigger_condition": "bring_creature_with_hunt_sky_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「hunt_sky」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「hunt_sky」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_hunt_sky",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_hunt_sky_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_34_set_trap",
+      "field_utility": "set_trap",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：set_trap",
+      "giver_npc_id": "chr_quest_set_trap",
+      "trigger_condition": "bring_creature_with_set_trap_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「set_trap」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「set_trap」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_set_trap",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_set_trap_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_35_cast_net",
+      "field_utility": "cast_net",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：cast_net",
+      "giver_npc_id": "chr_quest_cast_net",
+      "trigger_condition": "bring_creature_with_cast_net_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「cast_net」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「cast_net」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_cast_net",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_cast_net_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_36_harvest_crops",
+      "field_utility": "harvest_crops",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：harvest_crops",
+      "giver_npc_id": "chr_quest_harvest_crops",
+      "trigger_condition": "bring_creature_with_harvest_crops_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「harvest_crops」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「harvest_crops」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_harvest_crops",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_harvest_crops_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_37_culinary_prep",
+      "field_utility": "culinary_prep",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：culinary_prep",
+      "giver_npc_id": "chr_quest_culinary_prep",
+      "trigger_condition": "bring_creature_with_culinary_prep_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「culinary_prep」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「culinary_prep」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_culinary_prep",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_culinary_prep_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_38_gather_essence",
+      "field_utility": "gather_essence",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：gather_essence",
+      "giver_npc_id": "chr_quest_gather_essence",
+      "trigger_condition": "demonstrate_gather_essence_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「gather_essence」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「gather_essence」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_gather_essence",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_gather_essence_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_39_craft_smelt_fire",
+      "field_utility": "craft_smelt_fire",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_smelt_fire",
+      "giver_npc_id": "chr_quest_craft_smelt_fire",
+      "trigger_condition": "visit_settlement_forge_and_deliver_smelt_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_smelt_fire」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_smelt_fire」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_smelt_fire",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_smelt_fire_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_40_craft_smelt_metal",
+      "field_utility": "craft_smelt_metal",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_smelt_metal",
+      "giver_npc_id": "chr_quest_craft_smelt_metal",
+      "trigger_condition": "visit_settlement_forge_and_deliver_smelt_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_smelt_metal」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_smelt_metal」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_smelt_metal",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_smelt_metal_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_41_craft_smelt_thunder",
+      "field_utility": "craft_smelt_thunder",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_smelt_thunder",
+      "giver_npc_id": "chr_quest_craft_smelt_thunder",
+      "trigger_condition": "visit_settlement_forge_and_deliver_smelt_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_smelt_thunder」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_smelt_thunder」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_smelt_thunder",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_smelt_thunder_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_42_craft_weave_wood",
+      "field_utility": "craft_weave_wood",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_weave_wood",
+      "giver_npc_id": "chr_quest_craft_weave_wood",
+      "trigger_condition": "visit_settlement_forge_and_deliver_weave_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_weave_wood」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_weave_wood」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_weave_wood",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_weave_wood_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_43_craft_weave_wind",
+      "field_utility": "craft_weave_wind",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_weave_wind",
+      "giver_npc_id": "chr_quest_craft_weave_wind",
+      "trigger_condition": "visit_settlement_forge_and_deliver_weave_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_weave_wind」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_weave_wind」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_weave_wind",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_weave_wind_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_44_craft_weave_shadow",
+      "field_utility": "craft_weave_shadow",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_weave_shadow",
+      "giver_npc_id": "chr_quest_craft_weave_shadow",
+      "trigger_condition": "visit_settlement_forge_and_deliver_weave_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_weave_shadow」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_weave_shadow」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_weave_shadow",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_weave_shadow_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_45_craft_tailor_wood",
+      "field_utility": "craft_tailor_wood",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_tailor_wood",
+      "giver_npc_id": "chr_quest_craft_tailor_wood",
+      "trigger_condition": "visit_settlement_forge_and_deliver_tailor_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_tailor_wood」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_tailor_wood」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_tailor_wood",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_tailor_wood_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_46_craft_tailor_shadow",
+      "field_utility": "craft_tailor_shadow",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_tailor_shadow",
+      "giver_npc_id": "chr_quest_craft_tailor_shadow",
+      "trigger_condition": "visit_settlement_forge_and_deliver_tailor_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_tailor_shadow」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_tailor_shadow」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_tailor_shadow",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_tailor_shadow_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_47_craft_tailor_light",
+      "field_utility": "craft_tailor_light",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_tailor_light",
+      "giver_npc_id": "chr_quest_craft_tailor_light",
+      "trigger_condition": "visit_settlement_forge_and_deliver_tailor_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_tailor_light」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_tailor_light」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_tailor_light",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_tailor_light_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_48_craft_smith_metal",
+      "field_utility": "craft_smith_metal",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_smith_metal",
+      "giver_npc_id": "chr_quest_craft_smith_metal",
+      "trigger_condition": "visit_settlement_forge_and_deliver_smith_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_smith_metal」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_smith_metal」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_smith_metal",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_smith_metal_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_49_craft_smith_fire",
+      "field_utility": "craft_smith_fire",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_smith_fire",
+      "giver_npc_id": "chr_quest_craft_smith_fire",
+      "trigger_condition": "visit_settlement_forge_and_deliver_smith_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_smith_fire」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_smith_fire」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_smith_fire",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_smith_fire_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_50_craft_smith_earth",
+      "field_utility": "craft_smith_earth",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_smith_earth",
+      "giver_npc_id": "chr_quest_craft_smith_earth",
+      "trigger_condition": "visit_settlement_forge_and_deliver_smith_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_smith_earth」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_smith_earth」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_smith_earth",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_smith_earth_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_51_craft_carpentry_wood",
+      "field_utility": "craft_carpentry_wood",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_carpentry_wood",
+      "giver_npc_id": "chr_quest_craft_carpentry_wood",
+      "trigger_condition": "visit_settlement_forge_and_deliver_carpentry_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_carpentry_wood」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_carpentry_wood」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_carpentry_wood",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_carpentry_wood_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_52_craft_carpentry_earth",
+      "field_utility": "craft_carpentry_earth",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_carpentry_earth",
+      "giver_npc_id": "chr_quest_craft_carpentry_earth",
+      "trigger_condition": "visit_settlement_forge_and_deliver_carpentry_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_carpentry_earth」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_carpentry_earth」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_carpentry_earth",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_carpentry_earth_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_53_craft_carpentry_wind",
+      "field_utility": "craft_carpentry_wind",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_carpentry_wind",
+      "giver_npc_id": "chr_quest_craft_carpentry_wind",
+      "trigger_condition": "visit_settlement_forge_and_deliver_carpentry_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_carpentry_wind」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_carpentry_wind」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_carpentry_wind",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_carpentry_wind_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_54_craft_jewelcraft_light",
+      "field_utility": "craft_jewelcraft_light",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_jewelcraft_light",
+      "giver_npc_id": "chr_quest_craft_jewelcraft_light",
+      "trigger_condition": "visit_settlement_forge_and_deliver_jewelcraft_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_jewelcraft_light」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_jewelcraft_light」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_jewelcraft_light",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_jewelcraft_light_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_55_craft_jewelcraft_earth",
+      "field_utility": "craft_jewelcraft_earth",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_jewelcraft_earth",
+      "giver_npc_id": "chr_quest_craft_jewelcraft_earth",
+      "trigger_condition": "visit_settlement_forge_and_deliver_jewelcraft_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_jewelcraft_earth」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_jewelcraft_earth」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_jewelcraft_earth",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_jewelcraft_earth_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_56_craft_jewelcraft_ice",
+      "field_utility": "craft_jewelcraft_ice",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_jewelcraft_ice",
+      "giver_npc_id": "chr_quest_craft_jewelcraft_ice",
+      "trigger_condition": "visit_settlement_forge_and_deliver_jewelcraft_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_jewelcraft_ice」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_jewelcraft_ice」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_jewelcraft_ice",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_jewelcraft_ice_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_57_craft_dye_wood",
+      "field_utility": "craft_dye_wood",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_dye_wood",
+      "giver_npc_id": "chr_quest_craft_dye_wood",
+      "trigger_condition": "visit_settlement_forge_and_deliver_dye_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_dye_wood」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_dye_wood」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_dye_wood",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_dye_wood_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_58_craft_dye_water",
+      "field_utility": "craft_dye_water",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_dye_water",
+      "giver_npc_id": "chr_quest_craft_dye_water",
+      "trigger_condition": "visit_settlement_forge_and_deliver_dye_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_dye_water」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_dye_water」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_dye_water",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_dye_water_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_59_craft_dye_light",
+      "field_utility": "craft_dye_light",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_dye_light",
+      "giver_npc_id": "chr_quest_craft_dye_light",
+      "trigger_condition": "visit_settlement_forge_and_deliver_dye_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_dye_light」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_dye_light」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_dye_light",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_dye_light_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_60_craft_enchant_light",
+      "field_utility": "craft_enchant_light",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_enchant_light",
+      "giver_npc_id": "chr_quest_craft_enchant_light",
+      "trigger_condition": "visit_settlement_forge_and_deliver_enchant_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_enchant_light」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_enchant_light」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_enchant_light",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_enchant_light_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_61_craft_enchant_fire",
+      "field_utility": "craft_enchant_fire",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_enchant_fire",
+      "giver_npc_id": "chr_quest_craft_enchant_fire",
+      "trigger_condition": "visit_settlement_forge_and_deliver_enchant_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_enchant_fire」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_enchant_fire」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_enchant_fire",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_enchant_fire_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_62_craft_enchant_shadow",
+      "field_utility": "craft_enchant_shadow",
+      "category": "craft_mastery",
+      "title_zh": "工坊技藝試煉：craft_enchant_shadow",
+      "giver_npc_id": "chr_quest_craft_enchant_shadow",
+      "trigger_condition": "visit_settlement_forge_and_deliver_enchant_materials",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「craft_enchant_shadow」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「craft_enchant_shadow」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_craft_enchant_shadow",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_craft_enchant_shadow_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_63_swim",
+      "field_utility": "swim",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：swim",
+      "giver_npc_id": "chr_quest_swim",
+      "trigger_condition": "demonstrate_swim_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「swim」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「swim」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_swim",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_swim_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_64_freeze_prep",
+      "field_utility": "freeze_prep",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：freeze_prep",
+      "giver_npc_id": "chr_quest_freeze_prep",
+      "trigger_condition": "bring_creature_with_freeze_prep_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「freeze_prep」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「freeze_prep」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_freeze_prep",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_freeze_prep_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_65_forage_fungi",
+      "field_utility": "forage_fungi",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：forage_fungi",
+      "giver_npc_id": "chr_quest_forage_fungi",
+      "trigger_condition": "bring_creature_with_forage_fungi_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「forage_fungi」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「forage_fungi」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_forage_fungi",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_forage_fungi_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_66_ferment_cure",
+      "field_utility": "ferment_cure",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：ferment_cure",
+      "giver_npc_id": "chr_quest_ferment_cure",
+      "trigger_condition": "bring_creature_with_ferment_cure_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「ferment_cure」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「ferment_cure」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_ferment_cure",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_ferment_cure_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_67_smoke_dry",
+      "field_utility": "smoke_dry",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：smoke_dry",
+      "giver_npc_id": "chr_quest_smoke_dry",
+      "trigger_condition": "bring_creature_with_smoke_dry_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「smoke_dry」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「smoke_dry」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_smoke_dry",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_smoke_dry_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_68_chill_brew",
+      "field_utility": "chill_brew",
+      "category": "cuisine_and_gathering",
+      "title_zh": "生活採集與料理委託：chill_brew",
+      "giver_npc_id": "chr_quest_chill_brew",
+      "trigger_condition": "bring_creature_with_chill_brew_and_collect_sample",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「chill_brew」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「chill_brew」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_chill_brew",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_chill_brew_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_69_ice_stride",
+      "field_utility": "ice_stride",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：ice_stride",
+      "giver_npc_id": "chr_quest_ice_stride",
+      "trigger_condition": "demonstrate_ice_stride_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「ice_stride」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「ice_stride」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_ice_stride",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_ice_stride_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_70_sense_treasure",
+      "field_utility": "sense_treasure",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：sense_treasure",
+      "giver_npc_id": "chr_quest_sense_treasure",
+      "trigger_condition": "demonstrate_sense_treasure_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「sense_treasure」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「sense_treasure」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_sense_treasure",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_sense_treasure_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_71_weather_ward",
+      "field_utility": "weather_ward",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：weather_ward",
+      "giver_npc_id": "chr_quest_weather_ward",
+      "trigger_condition": "demonstrate_weather_ward_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「weather_ward」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「weather_ward」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_weather_ward",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_weather_ward_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_72_camp_beacon",
+      "field_utility": "camp_beacon",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：camp_beacon",
+      "giver_npc_id": "chr_quest_camp_beacon",
+      "trigger_condition": "demonstrate_camp_beacon_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「camp_beacon」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「camp_beacon」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_camp_beacon",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_camp_beacon_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_73_repair_weapon",
+      "field_utility": "repair_weapon",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：repair_weapon",
+      "giver_npc_id": "chr_quest_repair_weapon",
+      "trigger_condition": "demonstrate_repair_weapon_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「repair_weapon」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「repair_weapon」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_repair_weapon",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_repair_weapon_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_74_repair_armor",
+      "field_utility": "repair_armor",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：repair_armor",
+      "giver_npc_id": "chr_quest_repair_armor",
+      "trigger_condition": "demonstrate_repair_armor_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「repair_armor」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「repair_armor」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_repair_armor",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_repair_armor_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_75_salvage_gear",
+      "field_utility": "salvage_gear",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：salvage_gear",
+      "giver_npc_id": "chr_quest_salvage_gear",
+      "trigger_condition": "demonstrate_salvage_gear_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「salvage_gear」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「salvage_gear」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_salvage_gear",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_salvage_gear_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_76_merchant_haggle",
+      "field_utility": "merchant_haggle",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：merchant_haggle",
+      "giver_npc_id": "chr_quest_merchant_haggle",
+      "trigger_condition": "demonstrate_merchant_haggle_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「merchant_haggle」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「merchant_haggle」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_merchant_haggle",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_merchant_haggle_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_77_cliff_climb",
+      "field_utility": "cliff_climb",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：cliff_climb",
+      "giver_npc_id": "chr_quest_cliff_climb",
+      "trigger_condition": "demonstrate_cliff_climb_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「cliff_climb」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「cliff_climb」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_cliff_climb",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_cliff_climb_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_78_vessel_salvage",
+      "field_utility": "vessel_salvage",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：vessel_salvage",
+      "giver_npc_id": "chr_quest_vessel_salvage",
+      "trigger_condition": "demonstrate_vessel_salvage_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「vessel_salvage」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「vessel_salvage」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_vessel_salvage",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_vessel_salvage_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_79_mentor_train",
+      "field_utility": "mentor_train",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：mentor_train",
+      "giver_npc_id": "chr_quest_mentor_train",
+      "trigger_condition": "demonstrate_mentor_train_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「mentor_train」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「mentor_train」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_mentor_train",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_mentor_train_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    },
+    {
+      "quest_id": "sq_fu_80_illuminate",
+      "field_utility": "illuminate",
+      "category": "exploration_and_support",
+      "title_zh": "星海探索生活技委託：illuminate",
+      "giver_npc_id": "chr_quest_illuminate",
+      "trigger_condition": "demonstrate_illuminate_in_field_run",
+      "dialogues": {
+        "offer_zh": "想讓宙獸在野外發揮「illuminate」的真正本領嗎？光靠戰鬥本能可不夠，帶上對應的夥伴幫我完成這次實地演練吧。",
+        "complete_zh": "幹得好！現在你與宙獸已經完全掌握「illuminate」的場外應用了，以後在各顆星球探索時隨時都能派上用場！"
+      },
+      "rewards": [
+        {
+          "key": "unlock_fu_illuminate",
+          "kind": "field_utility_unlock"
+        },
+        {
+          "key": "codex_npc_chr_quest_illuminate_complete",
+          "kind": "codex_unlock"
+        }
+      ]
+    }
+  ]
+}

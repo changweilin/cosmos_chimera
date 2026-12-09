@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_pyre_lunge",
+  "version": "v5",
+  "name_zh": "火焚焰突刺",
+  "name_en": "Fire Pyre Lunge",
+  "archetype": "dash_pierce",
+  "element": "fire",
+  "shape": "pyre_forged_lance",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1000
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 6 crossed charred pyre logs, spiral forge flames, slender flame lance, 4-point cross-pierce starburst)",
+    "palette_preset": "charred_pyre_crimson_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Pyre_Charred_Log_01",
+      "Pyre_Charred_Log_02",
+      "Pyre_Charred_Log_03",
+      "Pyre_Charred_Log_04",
+      "Pyre_Charred_Log_05",
+      "Pyre_Charred_Log_06",
+      "Pyre_Forge_Spiral_01",
+      "Pyre_Forge_Spiral_02",
+      "Forged_Altar_FlameLance",
+      "Breakthrough_Flame_Ring",
+      "CrossPierce_Impact_Starburst",
+      "Ember_Charcoal_Shard_01",
+      "Ember_Charcoal_Shard_02",
+      "Ember_Charcoal_Shard_03",
+      "Ember_Charcoal_Shard_04",
+      "Ember_Charcoal_Shard_05"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_shadow_longnight_stalker",
+  "version": "v3",
+  "previous_version": "v2",
+  "tier": "star1_basic",
+  "rarity_tier": "star_1_basic_trait",
+  "owner_lineage": "影屬性（★1 · v3.3.1 雙層融合 簡易圖形法陣 v3）",
+  "name_zh": "夜行初步",
+  "name_en": "Nightstalk Arrival",
+  "element": "shadow",
+  "polarity": "passive",
+  "dual_layer_fusion": {
+    "enabled": true,
+    "layer1_symbolic_formation_parts": [
+      "OrionBeltStar_1",
+      "OrionBeltStar_2",
+      "OrionBeltStar_3",
+      "OrionCornerStar_1",
+      "OrionCornerStar_2",
+      "OrionCornerStar_3",
+      "OrionCornerStar_4",
+      "OrionBeltLine",
+      "OrionHourglassFrame"
+    ],
+    "layer2_original_passive_archetype": "SPEED_SPRINT",
+    "layer2_original_passive_desc_zh": "原始加速前衝推進箭羽＋雙側氣流尾帶",
+    "layer2_original_passive_parts": [
+      "OrigPassive_SpeedChevron_1",
+      "OrigPassive_SpeedChevron_2",
+      "OrigPassive_SpeedChevron_3",
+      "OrigPassive_SlipstreamWake_1",
+      "OrigPassive_SlipstreamWake_2"
+    ]
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "low_occlusion": true,
+    "duration_ms": 550,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "fov_delta_deg": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "fullscreen": false
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "dual_layer_fusion_verified": true,
+    "passive_boundary_compliant": true,
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.55,
+    "mesh_parts": [
+      "OrionBeltStar_1",
+      "OrionBeltStar_2",
+      "OrionBeltStar_3",
+      "OrionCornerStar_1",
+      "OrionCornerStar_2",
+      "OrionCornerStar_3",
+      "OrionCornerStar_4",
+      "OrionBeltLine",
+      "OrionHourglassFrame",
+      "OrigPassive_SpeedChevron_1",
+      "OrigPassive_SpeedChevron_2",
+      "OrigPassive_SpeedChevron_3",
+      "OrigPassive_SlipstreamWake_1",
+      "OrigPassive_SlipstreamWake_2"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 550,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack_cast",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_shadow_on_attack_cast_stalker_mark_flipbook.png",
+      "storyboard": "pfx_shadow_on_attack_cast_stalker_mark_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_shadow_longnight_stalker_vfx.fbx",
+        "flipbook": "trait_shadow_longnight_stalker_flipbook.png",
+        "storyboard": "trait_shadow_longnight_stalker_storyboard.png",
+        "preview_gif": "trait_shadow_longnight_stalker_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

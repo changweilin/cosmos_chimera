@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_storm_cell",
+  "version": "v3",
+  "name_zh": "雷風暴雷雲",
+  "name_en": "Thunder Storm Cell",
+  "archetype": "target_burst_mid",
+  "element": "thunder",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 4200
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Storm_Dial",
+      "Electric_Gale_Ring",
+      "Storm_Cloud_Lobe_1",
+      "Storm_Cloud_Lobe_2",
+      "Storm_Cloud_Lobe_3",
+      "Storm_Cloud_Lobe_4",
+      "Storm_Cloud_Lobe_5",
+      "Storm_Bolt_1",
+      "Storm_Bolt_2",
+      "Storm_Bolt_3",
+      "Yin_Thunder_Rumble_1",
+      "Yin_Thunder_Rumble_2",
+      "Storm_Spark_Arc_1",
+      "Storm_Spark_Arc_2",
+      "Storm_Spark_Arc_3",
+      "Storm_Spark_Arc_4"
+    ]
+  }
+}

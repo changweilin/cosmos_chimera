@@ -1,0 +1,150 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "trait_water_pelagic_cadence",
+  "version": "v4",
+  "spec_revision": "v2.3.1",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_passive_trait",
+  "name_zh": "深洋韻律",
+  "name_en": "Pelagic Cadence",
+  "element": "water",
+  "polarity": "passive_buff",
+  "shape": "passive_emblem",
+  "passive_combat_boundary": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "duration_ms": 650,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1
+  },
+  "skeleton_alignment": {
+    "action": "passive_trigger_nonblocking",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX",
+      "Socket_Head_FX"
+    ]
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "has_formation": true,
+    "formation_category": "cultural",
+    "formation_type": "費氏黃金螺線深洋韻律陣（3＋5＋8）",
+    "formation_structure": "費氏黃金螺線非均勻節拍（3 深潛鐘＋5 鸚鵡螺氣室＋8 聲納碟）",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "single_target",
+    "aoe_shape_checked": false,
+    "aoe_shape": null,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG ★3 Passive Emblem Micro-Burst v4 (650ms, 13f@20fps, 0 hit-stop, 0 shake, 16 sculpted 3D parts, low occlusion, bright-backdrop verified)",
+    "palette_hex": [
+      "#0F4C81",
+      "#CBD5E1",
+      "#22D3EE",
+      "#082F49"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "DivingBell_1",
+      "DivingBell_2",
+      "DivingBell_3",
+      "NautilusArc_1",
+      "NautilusArc_2",
+      "NautilusArc_3",
+      "NautilusArc_4",
+      "NautilusArc_5",
+      "SonarDish_1",
+      "SonarDish_2",
+      "SonarDish_3",
+      "SonarDish_4",
+      "SonarDish_5",
+      "SonarDish_6",
+      "SonarDish_7",
+      "SonarDish_8"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack",
+    "style": "sigil_pulse",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_water_on_attack_sigil_pulse",
+      "flipbook": "pfx_water_on_attack_sigil_pulse_flipbook.png",
+      "storyboard": "pfx_water_on_attack_sigil_pulse_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_water_pelagic_cadence_vfx.fbx",
+        "flipbook": "trait_water_pelagic_cadence_flipbook.png",
+        "storyboard": "trait_water_pelagic_cadence_storyboard.png",
+        "preview_gif": "trait_water_pelagic_cadence_preview.gif",
+        "spec": "trait_water_pelagic_cadence_spec.json",
+        "manifest": "trait_water_pelagic_cadence_manifest.json",
+        "prompt": "trait_water_pelagic_cadence.prompt.md"
+      }
+    }
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  }
+}

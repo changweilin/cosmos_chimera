@@ -1,0 +1,117 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_wood_verdant_rebirth",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "青木新生",
+  "name_en": "Verdant Rebirth",
+  "element": "wood",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "3+5+8 斐波那契三莢五蕨八螺旋藤（黃金葉序新生陣）",
+    "ground_polygon_sides": 8,
+    "layer_counts": [
+      3,
+      5,
+      8
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "impact_moment": "on_heal_or_threshold"
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "SeedPodCradle_1",
+      "SeedPodCradle_2",
+      "SeedPodCradle_3",
+      "FernFiddlehead_1",
+      "FernFiddlehead_2",
+      "FernFiddlehead_3",
+      "FernFiddlehead_4",
+      "FernFiddlehead_5",
+      "HelixVine_1",
+      "HelixVine_2",
+      "HelixVine_3",
+      "HelixVine_4",
+      "HelixVine_5",
+      "HelixVine_6",
+      "HelixVine_7",
+      "HelixVine_8"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_heal_or_threshold",
+    "style": "sigil_pulse",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_wood_on_heal_or_threshold_sigil_pulse",
+      "flipbook": "pfx_wood_on_heal_or_threshold_sigil_pulse_flipbook.png",
+      "storyboard": "pfx_wood_on_heal_or_threshold_sigil_pulse_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_wood_verdant_rebirth_vfx.fbx",
+        "flipbook": "trait_wood_verdant_rebirth_flipbook.png",
+        "storyboard": "trait_wood_verdant_rebirth_storyboard.png",
+        "preview_gif": "trait_wood_verdant_rebirth_preview.gif",
+        "spec": "trait_wood_verdant_rebirth_spec.json",
+        "manifest": "trait_wood_verdant_rebirth_manifest.json",
+        "prompt": "trait_wood_verdant_rebirth.prompt.md"
+      }
+    }
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  }
+}

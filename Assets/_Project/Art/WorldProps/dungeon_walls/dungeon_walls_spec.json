@@ -1,0 +1,475 @@
+{
+  "spec_version": "1.0",
+  "project": "Cosmos Chimera",
+  "task": "Track 02 T2-05 — dungeon_walls (10 Advanced Terrain Dungeon Modular Kits)",
+  "references": [
+    {
+      "file": "vision.md",
+      "file_id": "1o0GdAxsOZfOxTW0kHR_aNG_3quAiwCJJ"
+    },
+    {
+      "file": "combat-feel.md",
+      "file_id": "1VIvZV_yL1Xk8co8H_c6KMDzQywEFquxh"
+    },
+    {
+      "file": "art-asset-pipeline.md",
+      "file_id": "1tgGEsNG1l-HCbQiHsw7YdRldbb5IxOAb"
+    }
+  ],
+  "grid_alignment": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters, bottom-center pivot local min_y = 0.0)",
+    "grid_unit_m": 4.0,
+    "wall_height_m": 4.0,
+    "doorway_clearance_m": {
+      "width": 2.2,
+      "height": 2.8
+    },
+    "floor_slab_height_m": 0.125,
+    "required_child_nodes": [
+      {
+        "name": "Wall_Straight_4m",
+        "footprint_m": [
+          4.0,
+          4.0,
+          0.78
+        ],
+        "local_pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "showcase_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "snap_rule": "Center on 4m wall edge; rotate 0/90/180/270 deg around Y."
+      },
+      {
+        "name": "Corner_Pillar",
+        "footprint_m": [
+          0.98,
+          4.25,
+          0.98
+        ],
+        "local_pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "showcase_offset_m": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "snap_rule": "Place on 4m grid vertex intersections to seal 90-degree wall corners."
+      },
+      {
+        "name": "Arch_Doorway",
+        "footprint_m": [
+          4.0,
+          4.0,
+          0.9
+        ],
+        "local_pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "showcase_offset_m": [
+          8.0,
+          0.0,
+          0.0
+        ],
+        "snap_rule": "Replaces Wall_Straight_4m on room entrances; 2.2m x 2.8m opening supports player + M/L creatures and door-push encounter beat."
+      },
+      {
+        "name": "Floor_Tile_4m",
+        "footprint_m": [
+          4.0,
+          0.125,
+          4.0
+        ],
+        "local_pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "showcase_offset_m": [
+          0.0,
+          0.0,
+          4.0
+        ],
+        "snap_rule": "Tile on 4m x 4m XZ grid; plinths overlap 0.125m slab cleanly with zero Z-fighting."
+      }
+    ]
+  },
+  "point_light_guidelines": {
+    "cel_shading_rule": "Two-step cel light pools on walls and floor (CosmiAtmosphere.hlsl); no outlines on dungeon terrain to preserve painterly look (vision.md).",
+    "density_per_room": {
+      "standard_room": 1,
+      "boss_or_arena_room": 4,
+      "corridor_spacing_m": 12.0
+    },
+    "recommended_sockets_local_m": {
+      "Wall_Straight_4m": [
+        {
+          "socket": "Socket_PointLight_Front",
+          "position": [
+            0.0,
+            2.52,
+            0.45
+          ]
+        },
+        {
+          "socket": "Socket_PointLight_Back",
+          "position": [
+            0.0,
+            2.52,
+            -0.45
+          ]
+        }
+      ],
+      "Arch_Doorway": [
+        {
+          "socket": "Socket_PointLight_Left",
+          "position": [
+            -1.55,
+            2.48,
+            0.48
+          ]
+        },
+        {
+          "socket": "Socket_PointLight_Right",
+          "position": [
+            1.55,
+            2.48,
+            0.48
+          ]
+        }
+      ],
+      "Corner_Pillar": [
+        {
+          "socket": "Socket_PointLight_Crown",
+          "position": [
+            0.0,
+            4.35,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "steam_deck_budget": {
+    "target_baseline": "Steam Deck 800p (1280x800), 30-40 fps stable (PC target 60 fps)",
+    "per_kit_tri_range": [
+      400,
+      2000
+    ],
+    "actual_kit_tri_range": [
+      796,
+      980
+    ],
+    "max_visible_modular_tris_per_room": 28000,
+    "texture_spec": {
+      "resolution": "1024x1024",
+      "format_pc_deck": "BC7 / DXT1 with mipmaps, ~0.68 MB - 1.33 MB VRAM per biome",
+      "uv_density": "1 UV unit = 4.0m (256 px/m texel density)"
+    },
+    "batching": "Single shared material per biome kit; SRP Batcher + GPU Instancing enabled for Floor_Tile_4m and Wall_Straight_4m.",
+    "volumetric_fog_deck_preset": "1/4 resolution, 12 raymarch steps, 60m max distance; FXAA enabled on Deck.",
+    "active_realtime_point_lights_cap": "Max 4 realtime point lights per room (arena) / 1 per standard room; baked/vertex fallback beyond 24m."
+  },
+  "biomes": [
+    {
+      "biome_id": "metal_laboratory",
+      "element": "metal",
+      "name_zh": "金・機房",
+      "name_en": "Metal Laboratory",
+      "glb_file": "dungeon_metal_laboratory.glb",
+      "texture_file": "tex_dungeon_metal_laboratory_1024.png",
+      "total_tris": 860,
+      "node_tris": {
+        "Wall_Straight_4m": 252,
+        "Corner_Pillar": 176,
+        "Arch_Doorway": 292,
+        "Floor_Tile_4m": 140
+      },
+      "atmosphere_mode": "enclosed_dark",
+      "atmosphere_note": "壓低環境光、由火把/晶簇/符文點光源構成兩階色階光池、套用暗角與屬性色調降飽和。",
+      "palette": {
+        "fog_hex": "#1B2632",
+        "ambient_hex": "#253140",
+        "shadow_tint_hex": "#1D2634",
+        "point_light_hex": "#66E0EC"
+      },
+      "point_light": {
+        "fixture_theme": "冷光導管燈 / 狀態指示燈",
+        "range_m": 10.5,
+        "intensity": 2.4,
+        "fog_density_deck": 0.022
+      }
+    },
+    {
+      "biome_id": "wood_rainforest",
+      "element": "wood",
+      "name_zh": "木・雨林",
+      "name_en": "Wood Rainforest",
+      "glb_file": "dungeon_wood_rainforest.glb",
+      "texture_file": "tex_dungeon_wood_rainforest_1024.png",
+      "total_tris": 840,
+      "node_tris": {
+        "Wall_Straight_4m": 288,
+        "Corner_Pillar": 144,
+        "Arch_Doorway": 300,
+        "Floor_Tile_4m": 108
+      },
+      "atmosphere_mode": "surface_labyrinth",
+      "atmosphere_note": "地表迷宮型：不壓暗、保留天空與時段，僅於迷宮範圍加暗角與降飽和並切換地形霧色（combat-feel.md）。",
+      "palette": {
+        "fog_hex": "#3B5943",
+        "ambient_hex": "#4A614A",
+        "shadow_tint_hex": "#1F3226",
+        "point_light_hex": "#C8F07A"
+      },
+      "point_light": {
+        "fixture_theme": "螢光孢子囊 / 苔石火盆",
+        "range_m": 9.5,
+        "intensity": 2.1,
+        "fog_density_deck": 0.026
+      }
+    },
+    {
+      "biome_id": "water_deep_sea",
+      "element": "water",
+      "name_zh": "水・深海",
+      "name_en": "Water Deep Sea",
+      "glb_file": "dungeon_water_deep_sea.glb",
+      "texture_file": "tex_dungeon_water_deep_sea_1024.png",
+      "total_tris": 912,
+      "node_tris": {
+        "Wall_Straight_4m": 252,
+        "Corner_Pillar": 176,
+        "Arch_Doorway": 380,
+        "Floor_Tile_4m": 104
+      },
+      "atmosphere_mode": "enclosed_dark",
+      "atmosphere_note": "壓低環境光、由火把/晶簇/符文點光源構成兩階色階光池、套用暗角與屬性色調降飽和。",
+      "palette": {
+        "fog_hex": "#122B3B",
+        "ambient_hex": "#1D3B4C",
+        "shadow_tint_hex": "#142838",
+        "point_light_hex": "#5CE6E0"
+      },
+      "point_light": {
+        "fixture_theme": "發光珊瑚簇 / 深海晶燈",
+        "range_m": 11.0,
+        "intensity": 2.5,
+        "fog_density_deck": 0.028
+      }
+    },
+    {
+      "biome_id": "fire_volcano",
+      "element": "fire",
+      "name_zh": "火・火山",
+      "name_en": "Fire Volcano",
+      "glb_file": "dungeon_fire_volcano.glb",
+      "texture_file": "tex_dungeon_fire_volcano_1024.png",
+      "total_tris": 816,
+      "node_tris": {
+        "Wall_Straight_4m": 276,
+        "Corner_Pillar": 144,
+        "Arch_Doorway": 292,
+        "Floor_Tile_4m": 104
+      },
+      "atmosphere_mode": "surface_labyrinth",
+      "atmosphere_note": "地表迷宮型：不壓暗、保留天空與時段，僅於迷宮範圍加暗角與降飽和並切換地形霧色（combat-feel.md）。",
+      "palette": {
+        "fog_hex": "#543230",
+        "ambient_hex": "#4D3232",
+        "shadow_tint_hex": "#2A1822",
+        "point_light_hex": "#FF8838"
+      },
+      "point_light": {
+        "fixture_theme": "熔岩火盆 / 餘燼壁炬",
+        "range_m": 11.5,
+        "intensity": 2.8,
+        "fog_density_deck": 0.024
+      }
+    },
+    {
+      "biome_id": "earth_cave",
+      "element": "earth",
+      "name_zh": "土・礦坑",
+      "name_en": "Earth Cave",
+      "glb_file": "dungeon_earth_cave.glb",
+      "texture_file": "tex_dungeon_earth_cave_1024.png",
+      "total_tris": 796,
+      "node_tris": {
+        "Wall_Straight_4m": 276,
+        "Corner_Pillar": 112,
+        "Arch_Doorway": 300,
+        "Floor_Tile_4m": 108
+      },
+      "atmosphere_mode": "enclosed_dark",
+      "atmosphere_note": "壓低環境光、由火把/晶簇/符文點光源構成兩階色階光池、套用暗角與屬性色調降飽和。",
+      "palette": {
+        "fog_hex": "#2A211A",
+        "ambient_hex": "#3B2F25",
+        "shadow_tint_hex": "#2D221B",
+        "point_light_hex": "#F5B856"
+      },
+      "point_light": {
+        "fixture_theme": "坑道油燈 / 琥珀礦簇",
+        "range_m": 10.0,
+        "intensity": 2.6,
+        "fog_density_deck": 0.025
+      }
+    },
+    {
+      "biome_id": "ice_cap",
+      "element": "ice",
+      "name_zh": "冰・冰棚",
+      "name_en": "Ice Cap",
+      "glb_file": "dungeon_ice_cap.glb",
+      "texture_file": "tex_dungeon_ice_cap_1024.png",
+      "total_tris": 872,
+      "node_tris": {
+        "Wall_Straight_4m": 276,
+        "Corner_Pillar": 144,
+        "Arch_Doorway": 348,
+        "Floor_Tile_4m": 104
+      },
+      "atmosphere_mode": "surface_labyrinth",
+      "atmosphere_note": "地表迷宮型：不壓暗、保留天空與時段，僅於迷宮範圍加暗角與降飽和並切換地形霧色（combat-feel.md）。",
+      "palette": {
+        "fog_hex": "#8FB4D1",
+        "ambient_hex": "#6687A8",
+        "shadow_tint_hex": "#2C4568",
+        "point_light_hex": "#9EE8FF"
+      },
+      "point_light": {
+        "fixture_theme": "寒霜冰晶柱 / 凍火燈",
+        "range_m": 10.5,
+        "intensity": 2.2,
+        "fog_density_deck": 0.02
+      }
+    },
+    {
+      "biome_id": "thunder_tower",
+      "element": "thunder",
+      "name_zh": "雷・高塔",
+      "name_en": "Thunder Tower",
+      "glb_file": "dungeon_thunder_tower.glb",
+      "texture_file": "tex_dungeon_thunder_tower_1024.png",
+      "total_tris": 976,
+      "node_tris": {
+        "Wall_Straight_4m": 312,
+        "Corner_Pillar": 176,
+        "Arch_Doorway": 348,
+        "Floor_Tile_4m": 140
+      },
+      "atmosphere_mode": "enclosed_dark",
+      "atmosphere_note": "壓低環境光、由火把/晶簇/符文點光源構成兩階色階光池、套用暗角與屬性色調降飽和。",
+      "palette": {
+        "fog_hex": "#1D2036",
+        "ambient_hex": "#2B2F4A",
+        "shadow_tint_hex": "#1A1D33",
+        "point_light_hex": "#FFE066"
+      },
+      "point_light": {
+        "fixture_theme": "蓄電線圈 / 電弧導燈",
+        "range_m": 11.0,
+        "intensity": 2.7,
+        "fog_density_deck": 0.022
+      }
+    },
+    {
+      "biome_id": "wind_space",
+      "element": "wind",
+      "name_zh": "風・太空設施",
+      "name_en": "Wind Space",
+      "glb_file": "dungeon_wind_space.glb",
+      "texture_file": "tex_dungeon_wind_space_1024.png",
+      "total_tris": 824,
+      "node_tris": {
+        "Wall_Straight_4m": 252,
+        "Corner_Pillar": 176,
+        "Arch_Doorway": 292,
+        "Floor_Tile_4m": 104
+      },
+      "atmosphere_mode": "enclosed_dark",
+      "atmosphere_note": "壓低環境光、由火把/晶簇/符文點光源構成兩階色階光池、套用暗角與屬性色調降飽和。",
+      "palette": {
+        "fog_hex": "#273545",
+        "ambient_hex": "#45586B",
+        "shadow_tint_hex": "#2E3D4F",
+        "point_light_hex": "#8CE4FF"
+      },
+      "point_light": {
+        "fixture_theme": "氣閘導引條 / 軌道信標",
+        "range_m": 11.5,
+        "intensity": 2.3,
+        "fog_density_deck": 0.018
+      }
+    },
+    {
+      "biome_id": "shadow_labyrinth",
+      "element": "shadow",
+      "name_zh": "影・迷宮",
+      "name_en": "Shadow Labyrinth",
+      "glb_file": "dungeon_shadow_labyrinth.glb",
+      "texture_file": "tex_dungeon_shadow_labyrinth_1024.png",
+      "total_tris": 816,
+      "node_tris": {
+        "Wall_Straight_4m": 252,
+        "Corner_Pillar": 112,
+        "Arch_Doorway": 348,
+        "Floor_Tile_4m": 104
+      },
+      "atmosphere_mode": "surface_labyrinth",
+      "atmosphere_note": "地表迷宮型：不壓暗、保留天空與時段，僅於迷宮範圍加暗角與降飽和並切換地形霧色（combat-feel.md）。",
+      "palette": {
+        "fog_hex": "#2E2142",
+        "ambient_hex": "#302542",
+        "shadow_tint_hex": "#161026",
+        "point_light_hex": "#B57CFF"
+      },
+      "point_light": {
+        "fixture_theme": "暗影符文火盆 / 幽紫晶石",
+        "range_m": 10.0,
+        "intensity": 2.5,
+        "fog_density_deck": 0.028
+      }
+    },
+    {
+      "biome_id": "light_temple",
+      "element": "light",
+      "name_zh": "光・神廟",
+      "name_en": "Light Temple",
+      "glb_file": "dungeon_light_temple.glb",
+      "texture_file": "tex_dungeon_light_temple_1024.png",
+      "total_tris": 980,
+      "node_tris": {
+        "Wall_Straight_4m": 288,
+        "Corner_Pillar": 208,
+        "Arch_Doorway": 380,
+        "Floor_Tile_4m": 104
+      },
+      "atmosphere_mode": "enclosed_dark",
+      "atmosphere_note": "壓低環境光、由火把/晶簇/符文點光源構成兩階色階光池、套用暗角與屬性色調降飽和。",
+      "palette": {
+        "fog_hex": "#47413D",
+        "ambient_hex": "#665E55",
+        "shadow_tint_hex": "#4C4757",
+        "point_light_hex": "#FFE8A3"
+      },
+      "point_light": {
+        "fixture_theme": "日光聖火台 / 聖紋壁燈",
+        "range_m": 12.0,
+        "intensity": 2.6,
+        "fog_density_deck": 0.018
+      }
+    }
+  ]
+}

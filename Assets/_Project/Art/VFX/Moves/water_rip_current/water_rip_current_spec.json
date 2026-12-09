@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_rip_current",
+  "version": "v3",
+  "name_zh": "水撕流流",
+  "name_en": "Water Rip Current",
+  "archetype": "dash_medium",
+  "element": "water",
+  "shape": "dual_opposing_rip_currents_vacuum_channel_yang_x_slash",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2700
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, parallel guide shears, opposing dark currents, vacuum channel, yang X slash)",
+    "palette_preset": "dark_rip_shear_cyan_razor_foam"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Guide_Shear_Line_1",
+      "Guide_Shear_Line_2",
+      "Opposing_Rip_Current_1",
+      "Opposing_Rip_Current_2",
+      "Vacuum_Channel_Core",
+      "Yang_Rip_X_Slash_1",
+      "Yang_Rip_X_Slash_2",
+      "Yang_Shear_Starburst",
+      "Rip_Water_Splinter_1",
+      "Rip_Water_Splinter_2",
+      "Rip_Water_Splinter_3",
+      "Rip_Water_Splinter_4",
+      "Rip_Water_Splinter_5",
+      "Rip_Water_Splinter_6",
+      "Rip_Water_Splinter_7",
+      "Rip_Water_Splinter_8"
+    ]
+  }
+}

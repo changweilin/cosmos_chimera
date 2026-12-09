@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_sovereign_art_of_war",
+  "version": "v2",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_wood_bamboo_codex（孫子兵法簡皇 · 木屬性／副光影）",
+  "name_zh": "兵法·奇正萬簡陣",
+  "name_en": "Art of War: Bamboo Array",
+  "element": "wood",
+  "sub_element": "light_shadow",
+  "polarity": "yin",
+  "shape": "field",
+  "motif_signature": "孫子兵法十六枚玄青玉竹簡八卦陣＋中央太極鎏金兵符＋陽金奇紋與幽墨正紋雙極流瀑＋雙層八卦羅盤",
+  "gameplay": {
+    "power": 12,
+    "accuracy": 100,
+    "base_range_m": 18.0,
+    "windup_ms": 380,
+    "cooldown_ms": 7500,
+    "status_fx": "eclipse_40_and_self_wood_atk_plus_20_cd_minus_10pct"
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@30",
+      "ev_spawn_fx_creature@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX",
+      "Socket_Core_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 42,
+      "alpha": 0.28,
+      "tint_hex": "#071814"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -4.5,
+      "shake_frame": 25,
+      "shake_amplitude": 0.2,
+      "shake_duration_ms": 140
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 40
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v2 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "imperial_bamboo_yang_gold_yin_ink",
+    "palette_hex": [
+      "#16A876",
+      "#EAB308",
+      "#1E1038",
+      "#2DD4BF",
+      "#081C15"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.7,
+      "XS": 0.85,
+      "S": 0.95,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "BaguaCompass_OuterRing",
+      "BaguaCompass_InnerRing",
+      "BambooSlip_1",
+      "BambooSlip_2",
+      "BambooSlip_3",
+      "BambooSlip_4",
+      "BambooSlip_5",
+      "BambooSlip_6",
+      "BambooSlip_7",
+      "BambooSlip_8",
+      "TaijiTalisman_YangGold",
+      "TaijiTalisman_YinInk",
+      "QiRibbon_YangGold",
+      "ZhengRibbon_YinInk",
+      "ArrayShock_Wave1",
+      "ArrayShock_Wave2",
+      "Imperial_Starburst",
+      "WoodBuff_HaloCrown"
+    ]
+  }
+}

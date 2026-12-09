@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_zephyr_pierce",
+  "version": "v3",
+  "name_zh": "風和風穿刺",
+  "name_en": "Wind Zephyr Pierce",
+  "archetype": "melee_front_light",
+  "element": "wind",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 850
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Pressurized_Airflow_Needle",
+      "Zephyr_Tip_Cone",
+      "Twisting_Feather_Stream_1",
+      "Twisting_Feather_Stream_2",
+      "Wind_Compression_Ring_1",
+      "Wind_Compression_Ring_2",
+      "Yang_Pinpoint_Flash",
+      "Pinpoint_Impact_Halo",
+      "Cloud_Feather_Wisp_1",
+      "Cloud_Feather_Wisp_2",
+      "Cloud_Feather_Wisp_3",
+      "Cloud_Feather_Wisp_4",
+      "Cloud_Feather_Wisp_5",
+      "Cloud_Feather_Wisp_6",
+      "Cloud_Feather_Wisp_7",
+      "Cloud_Feather_Wisp_8"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "water_cascade_jab",
+  "physical_folder": "water_cascade_jab",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "water_cascade_jab_vfx_01b_vfx_v3.fbx",
+    "script": "water_cascade_jab_vfx_01b_vfx_v3.py",
+    "gif_preview": "water_cascade_jab_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/water_cascade_jab_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/water_cascade_jab_spec_01b_vfx_v3.json",
+    "prompt": "water_cascade_jab.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 104016,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 104016,
+    "gif": 773598,
+    "storyboard": 382354
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=creature-line-3d subject_id=line_trial_wind_orbital element=wind batch=T1-04-D date=2026-12-08]",
+  "task_id": "t1-04-d-20261208-line_trial_wind_orbital",
+  "task_type": "creature-line-3d",
+  "subject_id": "line_trial_wind_orbital",
+  "element": "wind",
+  "body_plan": "avian",
+  "trial_terrain": "space",
+  "field_utility_from_form2": "immune_space",
+  "physical_folder": "line_trial_wind_orbital",
+  "produced_by": "cosmos_chimera_forge/t1_04_batch_d",
+  "updated_date": "2026-12-08",
+  "status": "t1_04_batch_d_validated",
+  "files": [
+    {
+      "path": "line_trial_wind_orbital.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_wind_orbital_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_wind_orbital_model.py",
+      "kind": "model_script",
+      "level": "L1"
+    },
+    {
+      "path": "manifest.json",
+      "kind": "manifest",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_wind_orbital_model_form1.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form1",
+      "creature_id": "trial_wind_vane_chick"
+    },
+    {
+      "path": "line_trial_wind_orbital_anim_form1.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1",
+      "form": "form1",
+      "creature_id": "trial_wind_vane_chick"
+    },
+    {
+      "path": "line_trial_wind_orbital_model_form2.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form2",
+      "creature_id": "trial_wind_jet_glider"
+    },
+    {
+      "path": "line_trial_wind_orbital_anim_form2.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1",
+      "form": "form2",
+      "creature_id": "trial_wind_jet_glider"
+    },
+    {
+      "path": "line_trial_wind_orbital_model_form3.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form3",
+      "creature_id": "trial_wind_orbital_albatross"
+    },
+    {
+      "path": "line_trial_wind_orbital_anim_form3.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1",
+      "form": "form3",
+      "creature_id": "trial_wind_orbital_albatross"
+    },
+    {
+      "path": "line_trial_wind_orbital_model_form4.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form4",
+      "creature_id": "trial_wind_exosphere_seraph"
+    },
+    {
+      "path": "line_trial_wind_orbital_anim_form4.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1",
+      "form": "form4",
+      "creature_id": "trial_wind_exosphere_seraph"
+    }
+  ],
+  "missing": [],
+  "glb_validation": {
+    "form1": {
+      "file": "line_trial_wind_orbital_model_form1.glb",
+      "creature_id": "trial_wind_vane_chick",
+      "name_zh": "風標幼信天翁",
+      "name_en": "Vanechick",
+      "size_class": "S",
+      "stage": "juvenile",
+      "passed": true,
+      "triangles": 3808,
+      "size_kb": 345.1,
+      "joints": 30,
+      "animation_count": 12,
+      "required_sockets_present": [
+        "Socket_Mouth",
+        "Socket_Head",
+        "Socket_Core_FX",
+        "Socket_Front",
+        "Socket_PetTouch",
+        "Socket_Ground_FX",
+        "Socket_EggCore"
+      ],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": []
+    },
+    "form2": {
+      "file": "line_trial_wind_orbital_model_form2.glb",
+      "creature_id": "trial_wind_jet_glider",
+      "name_zh": "噴流翼信天翁",
+      "name_en": "Jetglider",
+      "size_class": "M",
+      "stage": "adolescent",
+      "passed": true,
+      "triangles": 4744,
+      "size_kb": 379.9,
+      "joints": 30,
+      "animation_count": 12,
+      "required_sockets_present": [
+        "Socket_Mouth",
+        "Socket_Head",
+        "Socket_Core_FX",
+        "Socket_Front",
+        "Socket_PetTouch",
+        "Socket_Ground_FX",
+        "Socket_EggCore"
+      ],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": []
+    },
+    "form3": {
+      "file": "line_trial_wind_orbital_model_form3.glb",
+      "creature_id": "trial_wind_orbital_albatross",
+      "name_zh": "星軌太陽帆巨鷗",
+      "name_en": "Orbitalba",
+      "size_class": "L",
+      "stage": "adult",
+      "passed": true,
+      "triangles": 5484,
+      "size_kb": 419.5,
+      "joints": 30,
+      "animation_count": 12,
+      "required_sockets_present": [
+        "Socket_Mouth",
+        "Socket_Head",
+        "Socket_Core_FX",
+        "Socket_Front",
+        "Socket_PetTouch",
+        "Socket_Ground_FX",
+        "Socket_EggCore"
+      ],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": []
+    },
+    "form4": {
+      "file": "line_trial_wind_orbital_model_form4.glb",
+      "creature_id": "trial_wind_exosphere_seraph",
+      "name_zh": "超載外氣層帆皇",
+      "name_en": "Exoseraph",
+      "size_class": "XL",
+      "stage": "overload",
+      "passed": true,
+      "triangles": 7844,
+      "size_kb": 507.2,
+      "joints": 30,
+      "animation_count": 12,
+      "required_sockets_present": [
+        "Socket_Mouth",
+        "Socket_Head",
+        "Socket_Core_FX",
+        "Socket_Front",
+        "Socket_PetTouch",
+        "Socket_Ground_FX",
+        "Socket_EggCore"
+      ],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": []
+    }
+  },
+  "gif_verification": {
+    "form1": {
+      "file": "line_trial_wind_orbital_anim_form1.gif",
+      "width": 520,
+      "height": 558,
+      "frames": 24,
+      "size_kb": 685.5,
+      "native_slots_matched": "8/8"
+    },
+    "form2": {
+      "file": "line_trial_wind_orbital_anim_form2.gif",
+      "width": 520,
+      "height": 558,
+      "frames": 24,
+      "size_kb": 672.2,
+      "native_slots_matched": "8/8"
+    },
+    "form3": {
+      "file": "line_trial_wind_orbital_anim_form3.gif",
+      "width": 520,
+      "height": 558,
+      "frames": 24,
+      "size_kb": 712.5,
+      "native_slots_matched": "8/8"
+    },
+    "form4": {
+      "file": "line_trial_wind_orbital_anim_form4.gif",
+      "width": 520,
+      "height": 558,
+      "frames": 24,
+      "size_kb": 783.6,
+      "native_slots_matched": "8/8"
+    }
+  },
+  "notes": "Track 01 T1-04 Batch D P5-10 Trial Boss 3D line: flat folder contract, Unity +Y/+Z/m pivot, 12 native skeletal animations (8/8 GIF native match), 7 required SYNC-02 sockets + 2 empty weapon sockets, zero weapon meshes, 8x8 multi-angle & motion-strip visual QA passed."
+}

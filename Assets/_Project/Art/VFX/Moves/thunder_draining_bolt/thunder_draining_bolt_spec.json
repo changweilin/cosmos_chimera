@@ -1,0 +1,95 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "spec_revision": "v2.4.0",
+  "subject_id": "thunder_draining_bolt",
+  "version": "v4",
+  "tier": "star1_standard",
+  "name_zh": "雷汲取彈",
+  "name_en": "Thunder Draining Bolt",
+  "archetype": "ranged_line_long",
+  "element": "thunder",
+  "shape": "ranged_line",
+  "motif_signature": "24m 筆直雷軌前射線圈雷槍貫穿＋命中端雙層十字雷爆＋雙股金電螺旋反向虹吸回流＋施法端冷卻加速齒輪電環（修正舊版方向反轉）",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4200,
+    "status_fx": "cooldown_haste_20pct_6s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_HandR_Prop",
+      "Socket_Front"
+    ]
+  },
+  "logic_and_color_audit": {
+    "version": "v2.4.0",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "linear",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.4.0",
+    "tier_threshold_pct": 60.0,
+    "has_formation": false,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_generic_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_backdrop_verified": true,
+    "gif_kb": 560.0,
+    "fbx_kb": 121.8
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",
+    "palette_hex": [
+      "#FACC15",
+      "#38BDF8",
+      "#F0F9FF",
+      "#0284C7"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_count": 16,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "Linear_BoltTrack_1",
+      "Linear_BoltTrack_2",
+      "Muzzle_ArcRing_1",
+      "Muzzle_ArcRing_2",
+      "Bolt_SpearHead_Forward",
+      "Bolt_CoilShaft_1",
+      "Bolt_CoilShaft_2",
+      "Bolt_CoilShaft_3",
+      "Impact_ThunderStar_1",
+      "Impact_ThunderStar_2",
+      "Siphon_ReturnArc_1",
+      "Siphon_ReturnArc_2",
+      "Cooldown_HasteGear_1",
+      "Cooldown_HasteGear_2",
+      "Haste_ChargeSpark_1",
+      "Haste_ChargeSpark_2"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "spec_revision": "v2.4.0",
+  "subject_id": "light_photon_flash",
+  "version": "v5",
+  "tier": "star1_standard",
+  "name_zh": "光光子閃",
+  "name_en": "Light Photon Flash",
+  "archetype": "melee_sweep_close",
+  "element": "light",
+  "shape": "melee_sweep",
+  "motif_signature": "2m 身前 150° 三層水平稜鏡折光橫掃弧刃＋六枚菱形光子折光片橫向甩飛＋地面扇形金軌預警（修正舊版折線突進偏離）",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1000,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_HandR_Prop",
+      "Socket_Front"
+    ]
+  },
+  "logic_and_color_audit": {
+    "version": "v2.4.0",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "fan",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.4.0",
+    "tier_threshold_pct": 60.0,
+    "has_formation": false,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_generic_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_backdrop_verified": true,
+    "gif_kb": 574.5,
+    "fbx_kb": 98.6
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",
+    "palette_hex": [
+      "#FFFDF4",
+      "#F5C542",
+      "#B8860B",
+      "#88E0FF"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_count": 16,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "Ground_FanWarning_2m",
+      "Prism_SweepArc_1",
+      "Prism_SweepArc_2",
+      "Prism_SweepArc_3",
+      "Photon_PrismShard_1",
+      "Photon_PrismShard_2",
+      "Photon_PrismShard_3",
+      "Photon_PrismShard_4",
+      "Photon_PrismShard_5",
+      "Photon_PrismShard_6",
+      "Sweep_EdgeBlade_1",
+      "Sweep_EdgeBlade_2",
+      "Sweep_EdgeBlade_3",
+      "Sweep_EdgeBlade_4",
+      "Sweep_HitStar_1",
+      "Sweep_HitStar_2"
+    ]
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "schema": "cosmimera-egg-hatch-spec/1",
+  "body_plan": "machine",
+  "group": "non_living",
+  "group_zh": "非生物",
+  "name_zh": "機械形",
+  "coordinate_system": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "meters",
+    "pivot": "bottom_center",
+    "pivot_min_y_m": 0.0
+  },
+  "egg_dimensions_m": [
+    0.5518,
+    0.68,
+    0.5518
+  ],
+  "egg_height_m": 0.68,
+  "size_scaling_rule": {
+    "formula": "clamp(juvenile_curled_bbox_height * 1.15, 0.35, 1.60)",
+    "boss_egg_scale_multiplier": 1.3,
+    "boss_egg_extra_breach_duration_s": 1.0,
+    "boss_egg_outer_ring_ornament": true
+  },
+  "socket_egg_core": {
+    "node_name": "Socket_EggCore",
+    "local_offset_m": [
+      0.0,
+      0.3315,
+      0.0
+    ],
+    "alignment_rule": "Juvenile creature hatch_emerge curled center aligns to Socket_EggCore"
+  },
+  "shell_structure": {
+    "summary": "膠囊艙／球形艙，鉚釘面板與一列指示燈（6 片摺紙花瓣艙板）",
+    "opening_mechanism": "origami_petal_unfold",
+    "opening_mechanism_zh": "機械不「破」，是「開」：卡榫解鎖、蒸汽噴出、6 片面板如花瓣／摺紙依序展開",
+    "fragment_count": 8,
+    "structural_nodes": [
+      "Base_Pedestal",
+      "Equatorial_Ring",
+      "Inner_Chassis",
+      "Petal_Panel_01",
+      "Petal_Panel_02",
+      "Petal_Panel_03",
+      "Petal_Panel_04",
+      "Petal_Panel_05",
+      "Petal_Panel_06",
+      "Indicator_Bar",
+      "Top_VentCap"
+    ],
+    "deterministic_seed_rule": "IncubatingEgg.InstanceId -> Pcg32 (no UnityEngine.Random; fragments non-networked, no collider)"
+  },
+  "incubation_stages": {
+    "stage_0_33": {
+      "progress_range": [
+        0.0,
+        0.33
+      ],
+      "common_behavior": "靜置，殼面紋路暗",
+      "body_plan_omen": null
+    },
+    "stage_34_66": {
+      "progress_range": [
+        0.34,
+        0.66
+      ],
+      "common_behavior": "紋路漸亮，每 20–40 s 輕晃一次",
+      "body_plan_omen": "指示燈依進度逐格亮起（燈列＝進度條）"
+    },
+    "stage_67_99": {
+      "progress_range": [
+        0.67,
+        0.99
+      ],
+      "common_behavior": "內部剪影透光、心跳脈動、偶發音效",
+      "body_plan_omen": "內部運轉聲、接縫冒蒸汽"
+    },
+    "stage_100": {
+      "progress_range": [
+        1.0,
+        1.0
+      ],
+      "common_behavior": "持續發光、晃動加劇；靠近按互動鍵開始破蛋",
+      "body_plan_omen": "就緒待孵化"
+    }
+  },
+  "hatch_timeline": {
+    "total_duration_s": 10.0,
+    "fps": 30,
+    "total_frames": 300,
+    "skippable_from_beat": 2,
+    "first_time_per_body_plan_unskippable": true,
+    "skip_target_frame": 299,
+    "gravity_direction_rule": "Fragments fall along -PlanetFrame.LocalUp",
+    "beats": [
+      {
+        "beat": 1,
+        "id": "stir",
+        "name_zh": "胎動",
+        "time_s": [
+          0.0,
+          1.5
+        ],
+        "frames": [
+          0,
+          45
+        ],
+        "skippable": false,
+        "camera": "Push in toward egg",
+        "action": "蛋大幅搖晃、親代器皿紋率先亮起（提示副手類別）",
+        "crack_progress_range": [
+          0.0,
+          0.12
+        ]
+      },
+      {
+        "beat": 2,
+        "id": "first_crack",
+        "name_zh": "初裂",
+        "time_s": [
+          1.5,
+          3.0
+        ],
+        "frames": [
+          45,
+          90
+        ],
+        "skippable": true,
+        "camera": "Tight framing on front +Z seam",
+        "action": "第一道裂縫／接縫展開，主屬性色光透出",
+        "crack_progress_range": [
+          0.12,
+          0.48
+        ]
+      },
+      {
+        "beat": 3,
+        "id": "breach_signature",
+        "name_zh": "破口",
+        "time_s": [
+          3.0,
+          5.0
+        ],
+        "frames": [
+          90,
+          150
+        ],
+        "boss_extra_duration_s": 1.0,
+        "skippable": true,
+        "camera": "Hold focus on signature reveal part",
+        "action": "倒數嗶聲 → 卡榫解鎖、蒸汽噴出 → 感測眼燈自艙縫率先亮起",
+        "signature_reveal": "感測眼燈亮起",
+        "crack_progress_range": [
+          0.48,
+          0.85
+        ],
+        "creature_clip_event": "ev_spawn_fx@0"
+      },
+      {
+        "beat": 4,
+        "id": "emerge",
+        "name_zh": "脫殼",
+        "time_s": [
+          5.0,
+          7.5
+        ],
+        "frames": [
+          150,
+          225
+        ],
+        "skippable": true,
+        "camera": "Pull back slightly to frame full juvenile body",
+        "action": "6 片摺紙花瓣艙板依序向外展開，頂蓋釋壓抬升，本體脫出",
+        "crack_progress_range": [
+          0.85,
+          1.0
+        ],
+        "creature_clip_event": "ev_spawn_fx@175"
+      },
+      {
+        "beat": 5,
+        "id": "first_cry",
+        "name_zh": "初啼",
+        "time_s": [
+          7.5,
+          10.0
+        ],
+        "frames": [
+          225,
+          300
+        ],
+        "skippable": true,
+        "camera": "Hero angle facing juvenile creature; display species name card UI",
+        "action": "開機自檢——關節逐一動一下、眼燈閃三下、啟動音效，然後掃描玩家",
+        "transitions_to": "idle",
+        "crack_progress_range": [
+          1.0,
+          1.0
+        ],
+        "creature_clip_event": "ev_end_lock@299"
+      }
+    ]
+  },
+  "signature_reveal": "感測眼燈亮起",
+  "first_cry": "開機自檢——關節逐一動一下、眼燈閃三下、啟動音效，然後掃描玩家",
+  "residual_shell": {
+    "behavior": "面板收攏成一個小平台，或拆成零件散落（演出後保留 3.0 s 再淡出）",
+    "linger_duration_s": 3.0,
+    "fade_out_mode": "alpha_dissolve"
+  },
+  "shader_params": {
+    "base_albedo_neutral_hex": "#E6E8EC",
+    "element_orthogonal": true,
+    "supported_elements": [
+      "metal",
+      "wood",
+      "water",
+      "fire",
+      "earth",
+      "ice",
+      "wind",
+      "thunder",
+      "light",
+      "shadow"
+    ],
+    "crack_mask": {
+      "texture": "machine_crack_mask.png",
+      "resolution": [
+        1024,
+        1024
+      ],
+      "property_name": "_CrackProgress",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "emission_color_property": "_ElementCrackColor",
+      "emission_intensity_range": [
+        0.0,
+        4.5
+      ],
+      "pattern_style": "machine_petal_seams"
+    },
+    "vessel_patterns": {
+      "pre_glow_beat": 1,
+      "pre_glow_time_s": [
+        0.2,
+        1.5
+      ],
+      "talisman_card": {
+        "name_zh": "符籙卡片",
+        "shader_keyword": "_VESSEL_TALISMAN_CARD",
+        "visual": "殼面朱砂符紋刻線",
+        "params": {
+          "_VesselPatternWeight": 1.0,
+          "_VesselLineColor": [
+            0.86,
+            0.2,
+            0.16,
+            1.0
+          ],
+          "_VesselGlowIntensity": 2.4
+        }
+      },
+      "glass_bead": {
+        "name_zh": "琉璃珠",
+        "shader_keyword": "_VESSEL_GLASS_BEAD",
+        "visual": "琉璃釉半透明外層",
+        "params": {
+          "_VesselPatternWeight": 1.0,
+          "_VesselGlazeFresnel": 2.8,
+          "_VesselGlazeSmoothness": 0.92
+        }
+      },
+      "magic_cube": {
+        "name_zh": "魔術方塊",
+        "shader_keyword": "_VESSEL_MAGIC_CUBE",
+        "visual": "方格嵌片拼接線",
+        "params": {
+          "_VesselPatternWeight": 1.0,
+          "_VesselGridDensity": 6.0,
+          "_VesselSeamGlow": 2.2
+        }
+      }
+    }
+  }
+}

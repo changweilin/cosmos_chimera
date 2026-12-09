@@ -1,0 +1,58 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_blaze_charge",
+  "version": "v5",
+  "name_zh": "焰鬃突",
+  "name_en": "Blazemane Drive",
+  "archetype": "dash",
+  "element": "fire",
+  "shape": "line_mid",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3200,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 17 sculpted 3D parts, 8 lion-mane flame blades, 3 sonic rings, hit-stop starburst)",
+    "palette_preset": "beast_king_molten_gold_crimson"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "IgnitionLaunch_GroundRing",
+      "BeastKing_FlameProw",
+      "MoltenHeat_InnerCore",
+      "LionMane_FlameBlade_1",
+      "LionMane_FlameBlade_2",
+      "LionMane_FlameBlade_3",
+      "LionMane_FlameBlade_4",
+      "LionMane_FlameBlade_5",
+      "LionMane_FlameBlade_6",
+      "LionMane_FlameBlade_7",
+      "LionMane_FlameBlade_8",
+      "SonicBoom_FlameRing_1",
+      "SonicBoom_FlameRing_2",
+      "SonicBoom_FlameRing_3",
+      "ArmorBreak_ImpactStarburst",
+      "ScorchingCrater_GroundRing",
+      "MoltenEmber_ApexShard"
+    ]
+  }
+}

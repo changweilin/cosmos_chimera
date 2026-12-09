@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_monolith_charge",
+  "version": "v6",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 土屬性高階獨有主動技（v2.2.1 反換皮重構 · 零共用骨架）",
+  "name_zh": "玄碑奔襲",
+  "name_en": "Monolith Charge",
+  "element": "earth",
+  "sub_element": "tectonic",
+  "polarity": "yang",
+  "shape": "ranged_line",
+  "motif_signature": "階梯式古玄碑破土衝鋒＋雙側斜插斷層岩楔＋地軌裂板（全程禁用圓陣、震波環與星芒）",
+  "gameplay": {
+    "power": 124,
+    "accuracy": 92,
+    "base_range_m": 12.0,
+    "windup_ms": 500,
+    "cooldown_ms": 4800,
+    "status_fx": "tectonic_canyon_knockback"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.25,
+      "tint_hex": "#16100A"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.0,
+      "shake_frame": 25,
+      "shake_amplitude": 0.26,
+      "shake_duration_ms": 140
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v6 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_earth_monolith_canyon_stele",
+    "palette_hex": [
+      "#F5E6C8",
+      "#E4AE48",
+      "#8C6239",
+      "#4A3B31",
+      "#2A1E12"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "FaultRailTrack_1",
+      "FaultRailTrack_2",
+      "FaultRailTrack_3",
+      "FaultRailTrack_4",
+      "SteppedMonolith_1",
+      "SteppedMonolith_2",
+      "SteppedMonolith_3",
+      "CanyonFaultWedge_1",
+      "CanyonFaultWedge_2",
+      "CanyonFaultWedge_3",
+      "CanyonFaultWedge_4",
+      "CanyonFaultWedge_5",
+      "CanyonFaultWedge_6",
+      "CanyonFaultWedge_7",
+      "CanyonFaultWedge_8",
+      "SeismicCrackBeam_1",
+      "SeismicCrackBeam_2",
+      "SeismicCrackBeam_3"
+    ]
+  }
+}

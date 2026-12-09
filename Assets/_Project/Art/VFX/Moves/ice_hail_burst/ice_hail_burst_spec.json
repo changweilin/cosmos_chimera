@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_hail_burst",
+  "version": "v3",
+  "name_zh": "冰冰雹爆發",
+  "name_en": "Ice Hail Burst",
+  "archetype": "burst_target_medium",
+  "element": "ice",
+  "shape": "lead_blue_hailcloud_7x_bouncing_glossy_hailstones_ice_flower_bursts_yin_resonance",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 2800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, lead-blue hailcloud, 7 bouncing hailstones, 3 secondary ice-flower bursts)",
+    "palette_preset": "hail_cyan_gloss_white_lead_cloud_violet"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Overhead_Hail_Cloud",
+      "Ground_Hail_Marker",
+      "Hailstone_Orb_1",
+      "Hailstone_Orb_2",
+      "Hailstone_Orb_3",
+      "Hailstone_Orb_4",
+      "Hailstone_Orb_5",
+      "Hailstone_Orb_6",
+      "Hailstone_Orb_7",
+      "Hail_Flower_Burst_1",
+      "Hail_Flower_Burst_2",
+      "Hail_Flower_Burst_3",
+      "Yin_Hail_Resonance_1",
+      "Yin_Hail_Resonance_2",
+      "Bounce_Mist_Arc_1",
+      "Bounce_Mist_Arc_2"
+    ]
+  }
+}

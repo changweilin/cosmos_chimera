@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_clap_nova",
+  "version": "v5",
+  "name_zh": "雷轟鳴新星",
+  "name_en": "Thunder Clap Nova",
+  "archetype": "melee_burst_sonic",
+  "element": "thunder",
+  "shape": "dual_palm_clap_vertical_sonic_disc",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 8000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, dual curved plasma shock-palms, vertical sonic-boom cloud disc, 6 radial spatial cracks)",
+    "palette_preset": "sonic_cold_cyan_thunder_yellow"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Plasma_ShockPalm_L",
+      "Plasma_ShockPalm_R",
+      "Palm_Tension_Arc",
+      "Vertical_SonicBoom_CloudDisc",
+      "Acoustic_Resonance_Ring_01",
+      "Acoustic_Resonance_Ring_02",
+      "ThunderClap_Impact_Starburst",
+      "Spatial_Acoustic_Crack_01",
+      "Spatial_Acoustic_Crack_02",
+      "Spatial_Acoustic_Crack_03",
+      "Spatial_Acoustic_Crack_04",
+      "Spatial_Acoustic_Crack_05",
+      "Spatial_Acoustic_Crack_06",
+      "Thunder_BurstSpike_01",
+      "Thunder_BurstSpike_02",
+      "Thunder_BurstSpike_03"
+    ]
+  }
+}

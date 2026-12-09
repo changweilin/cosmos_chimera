@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_volt_drift",
+  "version": "v3",
+  "name_zh": "雷伏特滑移",
+  "name_en": "Thunder Volt Drift",
+  "archetype": "dash_line_mid",
+  "element": "thunder",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2500
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Scorch_Drift_Track_1",
+      "Scorch_Drift_Track_2",
+      "Volt_Drift_Ribbon_1",
+      "Volt_Drift_Ribbon_2",
+      "Volt_Drift_Prow",
+      "Yin_Drift_Shock_1",
+      "Yin_Drift_Shock_2",
+      "Drift_Launch_Ring",
+      "Drift_Outward_Spark_1",
+      "Drift_Outward_Spark_2",
+      "Drift_Outward_Spark_3",
+      "Drift_Outward_Spark_4",
+      "Drift_Outward_Spark_5",
+      "Drift_Outward_Spark_6",
+      "Drift_Outward_Spark_7",
+      "Drift_Outward_Spark_8"
+    ]
+  }
+}

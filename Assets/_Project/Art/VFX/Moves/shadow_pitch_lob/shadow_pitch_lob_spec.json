@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_pitch_lob",
+  "version": "v3",
+  "name_zh": "影漆黑拋射",
+  "name_en": "Shadow Pitch Lob",
+  "archetype": "ranged_arc_light",
+  "element": "shadow",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 2800
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_arc",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Pitch_Tar_Orb",
+      "Pitch_Arc_Trail",
+      "Landing_Ink_Warning",
+      "Yin_Ink_Splash_Wave",
+      "Blind_Debuff_Reticle",
+      "Yin_Blinding_Blob",
+      "Tar_Ink_Drop_1",
+      "Tar_Ink_Drop_2",
+      "Tar_Ink_Drop_3",
+      "Tar_Ink_Drop_4",
+      "Tar_Ink_Drop_5",
+      "Tar_Ink_Drop_6",
+      "Tar_Ink_Drop_7",
+      "Tar_Ink_Drop_8",
+      "Tar_Ink_Drop_9",
+      "Tar_Ink_Drop_10"
+    ]
+  }
+}

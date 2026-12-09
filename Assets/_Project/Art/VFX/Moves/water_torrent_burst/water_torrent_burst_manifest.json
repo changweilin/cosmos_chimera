@@ -1,0 +1,45 @@
+{
+  "subject_id": "water_torrent_burst",
+  "physical_folder": "water_torrent_burst",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "water_torrent_burst_vfx_01b_vfx_v3.fbx",
+    "script": "water_torrent_burst_vfx_01b_vfx_v3.py",
+    "gif_preview": "water_torrent_burst_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/water_torrent_burst_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/water_torrent_burst_spec_01b_vfx_v3.json",
+    "prompt": "water_torrent_burst.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 172320,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 172320,
+    "gif": 741150,
+    "storyboard": 372021
+  }
+}

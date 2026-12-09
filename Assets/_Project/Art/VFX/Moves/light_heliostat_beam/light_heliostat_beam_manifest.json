@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_heliostat_beam",
+  "physical_folder": "light_heliostat_beam",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_heliostat_beam_vfx_01b_vfx_v3.fbx",
+    "script": "light_heliostat_beam_vfx_01b_vfx_v3.py",
+    "gif_preview": "light_heliostat_beam_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/light_heliostat_beam_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/light_heliostat_beam_spec_01b_vfx_v3.json",
+    "prompt": "light_heliostat_beam.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 146736,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 146736,
+    "gif": 797377,
+    "storyboard": 496487
+  }
+}

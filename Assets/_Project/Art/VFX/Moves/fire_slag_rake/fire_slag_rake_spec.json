@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_slag_rake",
+  "version": "v5",
+  "name_zh": "火熔渣掠爪",
+  "name_en": "Fire Slag Rake",
+  "archetype": "melee_sweep_debuff",
+  "element": "fire",
+  "shape": "vertical_diagonal_3claw_molten_gold_suppression_locks",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2500,
+    "debuff": "fire mastery -7 (6s, max 5 stacks)"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3 steep-diagonal molten-gold claws, crimson slag drops, dual forged suppression lock rings)",
+    "palette_preset": "molten_gold_crimson_slag_dark_lock"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Molten_Claw_Arc_1",
+      "Molten_Claw_Arc_2",
+      "Molten_Claw_Arc_3",
+      "Claw_White_Edge_1",
+      "Claw_White_Edge_2",
+      "Claw_White_Edge_3",
+      "Rake_Cross_Starburst",
+      "Suppression_Lock_Ring_1",
+      "Suppression_Lock_Ring_2",
+      "Ground_Forge_Crosshair",
+      "Molten_Slag_Drop_1",
+      "Molten_Slag_Drop_2",
+      "Molten_Slag_Drop_3",
+      "Molten_Slag_Drop_4",
+      "Molten_Slag_Drop_5",
+      "Molten_Slag_Drop_6"
+    ]
+  }
+}

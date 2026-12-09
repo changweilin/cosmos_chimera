@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_geyser_pool",
+  "version": "v3",
+  "name_zh": "水噴泉泉",
+  "name_en": "Water Geyser Pool",
+  "archetype": "burst_target_mid",
+  "element": "water",
+  "shape": "geothermal_vent_ring_vertical_geyser_column_pulse_nodes_steam_helix_umbrella_yin_rings",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 3000
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, geothermal vent ring, vertical geyser column, 2 pulse nodes, steam helix, umbrella cap, 2 yin rings)",
+    "palette_preset": "boiling_teal_geyser_cyan_hot_steam"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Geothermal_Vent_Ring",
+      "Pressurize_Warning_Ring",
+      "Geyser_Main_Column",
+      "Geyser_Pulse_Node_1",
+      "Geyser_Pulse_Node_2",
+      "Scalding_Steam_Helix",
+      "Geyser_Umbrella_Cap",
+      "Yin_Concussion_Ring_1",
+      "Yin_Concussion_Ring_2",
+      "Geyser_Droplet_1",
+      "Geyser_Droplet_2",
+      "Geyser_Droplet_3",
+      "Geyser_Droplet_4",
+      "Geyser_Droplet_5",
+      "Geyser_Droplet_6",
+      "Geyser_Droplet_7"
+    ]
+  }
+}

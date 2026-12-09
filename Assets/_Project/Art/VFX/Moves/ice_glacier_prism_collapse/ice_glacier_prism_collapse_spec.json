@@ -1,0 +1,140 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_glacier_prism_collapse",
+  "version": "v9",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 冰屬性專精獨有主動技（v8.2.1 零共用骨架重構 v8）",
+  "name_zh": "冰川稜鏡坍縮",
+  "name_en": "Glacier Prism Collapse",
+  "element": "ice",
+  "sub_element": "prism",
+  "polarity": "yin",
+  "shape": "melee_burst",
+  "motif_signature": "中央主二十面體冰核（1）＋中層三元稜鏡折射面（3）＋外層六角晶系鐘乳吊燈（6）（v2.2.4 1+3+6 遞進坍縮陣，零共用模板）",
+  "gameplay": {
+    "power": 102,
+    "accuracy": 95,
+    "base_range_m": 2.4,
+    "windup_ms": 350,
+    "cooldown_ms": 4500,
+    "status_fx": "frostbite_60"
+  },
+  "skeleton_alignment": {
+    "action": "atk_cast",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Center",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.26,
+      "tint_hex": "#071122"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.4,
+      "shake_frame": 25,
+      "shake_amplitude": 0.24,
+      "shake_duration_ms": 135
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "formation_type": "六角晶系三階坍縮陣（1＋3＋6）",
+    "formation_structure": "內 1 主二十面體冰核（1）＋中 3 三元稜鏡折射面（3）＋外 6 六角晶系吊燈冰柱（6）",
+    "layer_counts": [
+      1,
+      3,
+      6
+    ],
+    "avoids_uniform_6": true,
+    "gate_u_preserved": true,
+    "has_formation": true,
+    "formation_category": "cultural",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "sphere",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v9 (2x-SSAA, 16 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_ice_chandelier_prism_collapse_v8",
+    "palette_hex": [
+      "#F0FAFF",
+      "#9EE0FF",
+      "#C894FF",
+      "#2878B8",
+      "#0E2642"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "GlacialIcosaCage_Core",
+      "RefractionPane_1",
+      "RefractionPane_2",
+      "RefractionPane_3",
+      "GlacierStalactite_1",
+      "GlacierStalactite_2",
+      "GlacierStalactite_3",
+      "GlacierStalactite_4",
+      "GlacierStalactite_5",
+      "GlacierStalactite_6",
+      "Fused_PrismCollapse_ShockRing_1",
+      "Fused_PrismCollapse_ShockRing_2",
+      "Fused_PrismShatter_Starburst",
+      "Fused_Frostbite60_Shard_1",
+      "Fused_Frostbite60_Shard_2",
+      "Fused_Frostbite60_Shard_3"
+    ]
+  }
+}

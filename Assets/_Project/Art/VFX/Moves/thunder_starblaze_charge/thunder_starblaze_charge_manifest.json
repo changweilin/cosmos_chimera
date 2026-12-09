@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_starblaze_charge",
+  "physical_folder": "thunder_starblaze_charge",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_starblaze_charge_vfx_01b_vfx_v3.fbx",
+    "script": "thunder_starblaze_charge_vfx_01b_vfx_v3.py",
+    "gif_preview": "thunder_starblaze_charge_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/thunder_starblaze_charge_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/thunder_starblaze_charge_spec_01b_vfx_v3.json",
+    "prompt": "thunder_starblaze_charge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 125200,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 125200,
+    "gif": 758559,
+    "storyboard": 464642
+  }
+}

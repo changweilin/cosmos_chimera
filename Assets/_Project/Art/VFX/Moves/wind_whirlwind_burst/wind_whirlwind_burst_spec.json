@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_whirlwind_burst",
+  "version": "v3",
+  "name_zh": "風旋風爆發",
+  "name_en": "Wind Whirlwind Burst",
+  "archetype": "melee_burst_caster",
+  "element": "wind",
+  "gameplay": {
+    "power": 50,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2100
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Gyro_Wind_Disc_1",
+      "Gyro_Wind_Disc_2",
+      "Gyro_Wind_Disc_3",
+      "Centrifugal_Arc_1",
+      "Centrifugal_Arc_2",
+      "Centrifugal_Arc_3",
+      "Centrifugal_Arc_4",
+      "Yin_Concave_Shock_Ring",
+      "Tangential_Wind_Blade_1",
+      "Tangential_Wind_Blade_2",
+      "Tangential_Wind_Blade_3",
+      "Tangential_Wind_Blade_4",
+      "Tangential_Wind_Blade_5",
+      "Tangential_Wind_Blade_6",
+      "Tangential_Wind_Blade_7",
+      "Tangential_Wind_Blade_8"
+    ]
+  }
+}

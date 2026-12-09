@@ -1,0 +1,104 @@
+{
+  "subject_id": "trait_shadow_umbral_cloak",
+  "physical_folder": "trait_shadow_umbral_cloak",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "tier": "star1_basic",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_dual_layer_fusion",
+  "deliverables": {
+    "prompt": "trait_shadow_umbral_cloak.prompt.md",
+    "fbx": "trait_shadow_umbral_cloak_vfx.fbx",
+    "gif_preview": "trait_shadow_umbral_cloak_preview.gif",
+    "storyboard": "trait_shadow_umbral_cloak_storyboard.png",
+    "bright_qa_peak": "_01b_vfx/trait_shadow_umbral_cloak_bright_qa_peak_v4.png",
+    "spec": "trait_shadow_umbral_cloak_spec.json",
+    "manifest": "trait_shadow_umbral_cloak_manifest.json",
+    "flipbook": "trait_shadow_umbral_cloak_flipbook.png"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 122732,
+    "total_vertices": 817,
+    "total_faces": 1088,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "qa_telemetry": {
+    "duration_ms": 550,
+    "hit_stop_ms": 0,
+    "layer1_parts": 10,
+    "layer2_parts": 5,
+    "total_parts": 15,
+    "max_frame_mean_luma": 21.21,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS"
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_shadow_umbral_cloak",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_shadow_umbral_cloak.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_umbral_cloak_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_umbral_cloak_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_umbral_cloak_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_umbral_cloak_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_umbral_cloak_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_shadow_umbral_cloak_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_rime_breath",
+  "version": "v3",
+  "name_zh": "冰霧凇吐息",
+  "name_en": "Ice Rime Breath",
+  "archetype": "ranged_cone_light",
+  "element": "ice",
+  "shape": "mouth_swirl_gentle_breeze_6_rime_feathers_ankle_slow_ring",
+  "gameplay": {
+    "power": 34,
+    "accuracy": 100,
+    "base_range_m": 7.5,
+    "windup_ms": 450,
+    "cooldown_ms": 1150,
+    "debuff": "move_speed_-15pct_2.5s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, mouth swirl, 6 drifting rime feathers, ankle slow ring, clinging needle clusters)",
+    "palette_preset": "rime_cyan_feather_frost_violet"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Mouth_Rime_Swirl",
+      "Rime_Breeze_Ribbon_1",
+      "Rime_Breeze_Ribbon_2",
+      "Rime_Breeze_Ribbon_3",
+      "Rime_Frost_Feather_1",
+      "Rime_Frost_Feather_2",
+      "Rime_Frost_Feather_3",
+      "Rime_Frost_Feather_4",
+      "Rime_Frost_Feather_5",
+      "Rime_Frost_Feather_6",
+      "Target_Rime_Slow_Ring",
+      "Yang_Rime_Starburst",
+      "Cling_Rime_Cluster_1",
+      "Cling_Rime_Cluster_2",
+      "Cling_Rime_Cluster_3",
+      "Cling_Rime_Cluster_4"
+    ]
+  }
+}

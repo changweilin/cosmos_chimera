@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_plasma_rail",
+  "version": "v3",
+  "name_zh": "雷電漿軌道",
+  "name_en": "Thunder Plasma Rail",
+  "archetype": "ranged_line_long",
+  "element": "thunder",
+  "gameplay": {
+    "power": 90,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 6000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "EM_Accel_Ring_1",
+      "EM_Accel_Ring_2",
+      "EM_Accel_Ring_3",
+      "EM_Accel_Ring_4",
+      "Plasma_Rail_Core",
+      "Plasma_Violet_Sheath",
+      "Rail_Recoil_Ring_1",
+      "Rail_Recoil_Ring_2",
+      "Yin_Plasma_Shockwall",
+      "Yin_Plasma_Core_Ripple",
+      "Plasma_Arc_Bolt_1",
+      "Plasma_Arc_Bolt_2",
+      "Plasma_Arc_Bolt_3",
+      "Plasma_Arc_Bolt_4",
+      "Plasma_Arc_Bolt_5",
+      "Plasma_Arc_Bolt_6"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_megavolt_burst",
+  "version": "v5",
+  "name_zh": "雷超壓爆發",
+  "name_en": "Thunder Megavolt Burst",
+  "archetype": "target_burst_heavy",
+  "element": "thunder",
+  "shape": "hex_hv_warning_singularity_megavolt_dome_crown_spikes",
+  "gameplay": {
+    "power": 115,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 8800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, hex HV warning, collapsing singularity, faceted megavolt dome, 6 crown spikes)",
+    "palette_preset": "megavolt_violet_warning_gold_critical_white"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "HV_Warning_Hex_Rune",
+      "Singularity_Core",
+      "Megavolt_Plasma_Dome",
+      "Overpressure_Ring_1",
+      "Overpressure_Ring_2",
+      "Crown_Lightning_Spike_1",
+      "Crown_Lightning_Spike_2",
+      "Crown_Lightning_Spike_3",
+      "Crown_Lightning_Spike_4",
+      "Crown_Lightning_Spike_5",
+      "Crown_Lightning_Spike_6",
+      "Megavolt_Supply_Arc_1",
+      "Megavolt_Supply_Arc_2",
+      "Megavolt_Supply_Arc_3",
+      "Megavolt_Supply_Arc_4",
+      "Megavolt_Critical_Star"
+    ]
+  }
+}

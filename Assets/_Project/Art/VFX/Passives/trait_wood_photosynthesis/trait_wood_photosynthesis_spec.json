@@ -1,0 +1,104 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_wood_photosynthesis",
+  "version": "v1",
+  "name_zh": "初陽滋養",
+  "name_en": "Firstlight Nourish",
+  "element": "wood",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "aura_ring",
+  "trigger_timing": "on_heal_or_threshold",
+  "effect_summary": "回復最大 HP 8%",
+  "motif_signature": "初陽光合日輪陣（八瓣向陽舒展嫩葉日輪＋四道斜射晨曦金光束＋晨露微粒）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "impact_moment": "on_heal_or_threshold"
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop",
+      "Foot_Origin"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Botanical Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped botanical particles)",
+    "palette_preset": "firstlight_gold_spring_leaf"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_Photosynthesis_1",
+      "VFX_Photosynthesis_2",
+      "VFX_Photosynthesis_3",
+      "VFX_Photosynthesis_4",
+      "VFX_Photosynthesis_5",
+      "VFX_Photosynthesis_6",
+      "VFX_Photosynthesis_7",
+      "VFX_Photosynthesis_8",
+      "VFX_Photosynthesis_9",
+      "VFX_Photosynthesis_10",
+      "VFX_Photosynthesis_11",
+      "VFX_Photosynthesis_12"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_heal_or_threshold",
+    "style": "aura_ring",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_wood_on_heal_or_threshold_aura_ring",
+      "flipbook": "pfx_wood_on_heal_or_threshold_aura_ring_flipbook.png",
+      "storyboard": "pfx_wood_on_heal_or_threshold_aura_ring_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_wood_photosynthesis_vfx.fbx",
+        "flipbook": "trait_wood_photosynthesis_flipbook.png",
+        "storyboard": "trait_wood_photosynthesis_storyboard.png",
+        "preview_gif": "trait_wood_photosynthesis_preview.gif",
+        "spec": "trait_wood_photosynthesis_spec.json",
+        "manifest": "trait_wood_photosynthesis_manifest.json",
+        "prompt": "trait_wood_photosynthesis.prompt.md"
+      }
+    }
+  }
+}

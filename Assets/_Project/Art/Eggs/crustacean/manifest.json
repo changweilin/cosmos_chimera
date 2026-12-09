@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=T2-01-batch-b body_plan=crustacean date=2026-12-08]",
+  "task_id": "t2-01-egg-crustacean",
+  "task_type": "creature-egg",
+  "subject_id": "crustacean_egg",
+  "batch": "T2-01-batch-b-invertebrate-growth",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
+  "date": "2026-12-08",
+  "files": [
+    {
+      "path": "crustacean_egg.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 78360
+    },
+    {
+      "path": "crustacean_crack_mask.png",
+      "kind": "texture",
+      "level": "L1",
+      "size_bytes": 88454
+    },
+    {
+      "path": "crustacean_preview.png",
+      "kind": "turnaround",
+      "level": "L1",
+      "size_bytes": 337328
+    },
+    {
+      "path": "crustacean_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 6992
+    }
+  ],
+  "missing": [],
+  "notes": "GLB validated: 2924 tris, 0.557m height, Socket_EggCore=[0.0, 0.29, 0.02], 14 pre-sliced fragments."
+}

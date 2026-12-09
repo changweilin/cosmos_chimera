@@ -1,0 +1,45 @@
+{
+  "vessel_id": "vsl_talisman_card",
+  "display_name_zh": "基礎·符籙卡片",
+  "display_name_en": "Basic Talisman Card",
+  "tier": "basic",
+  "silhouette_description": "內凹切角之長方形羊皮紙符薄片，外框包覆古金色雕花邊框與四邊菱形鉚釘，正中繪有青藍與暖金交織的星辰六芒星法陣與四象新月封印，背面中央烙有低調朱砂封印，左下角垂墜金色中國結與流蘇。",
+  "palette": {
+    "primary_hex": "#F5ECD8",
+    "secondary_hex": "#D8A94B",
+    "accent_seal_hex": "#D13429",
+    "outline_hex": "#2C221E",
+    "emissive_hex": "#52D1DC",
+    "emissive_secondary_hex": "#FFE074"
+  },
+  "scale_and_orientation": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "dimensions_m": {
+      "width_x": 0.1045,
+      "height_y": 0.173,
+      "depth_z": 0.0142
+    },
+    "pivot": "geometric_center (0, 0, 0)",
+    "grip_style": "雙指夾持於符卡下緣偏中處（食指與中指夾住紙身，拇指抵住下金框）",
+    "flight_spin_axis": "+Y / +Z 複合高速平旋（飛鏢式自旋 900 deg/s，法陣面朝前傾斜 15°）"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "local_position": [
+        0.0,
+        -0.025,
+        0.0
+      ],
+      "alignment_note": "對齊角色右手投擲掛點 `Hand_R_ThrowSocket`，Z 軸指向投擲拋物線切線方向，確保揮臂離手（ev_release）時符卡切面破風。"
+    },
+    "Socket_VFX_Core": {
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_note": "位於中央六芒星法陣核心，用於綁定蓄力符文光暈、飛行光尾與命中展開之六芒星收束光陣。"
+    }
+  },
+  "reference_ui_icon_drive_id": "1lP9HnXDdSWjFbVbFb0fOYztDjtmnqkRj"
+}

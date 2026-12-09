@@ -1,0 +1,100 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[trait_earth_molten_rampage] 熔岩狂潮 (Molten Rampage) — v4 ★3 被動特性合規微爆規格（v2.3.1）",
+  "task_id": "t2-02-20261208-trait_earth_molten_rampage",
+  "task_type": "passive-vfx",
+  "subject_id": "trait_earth_molten_rampage",
+  "element": "earth",
+  "physical_folder": "trait_earth_molten_rampage",
+  "produced_by": "cosmos_chimera_forge/t2_02_batch_a",
+  "updated_date": "2026-12-08",
+  "status": "t2_02_passive_vfx_validated",
+  "files": [
+    {
+      "path": "trait_earth_molten_rampage.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_earth_molten_rampage_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1",
+      "pfx_alias": "pfx_earth_on_attack_sigil_pulse_spec.json"
+    },
+    {
+      "path": "trait_earth_molten_rampage_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1",
+      "pfx_alias": "pfx_earth_on_attack_sigil_pulse_storyboard.png"
+    },
+    {
+      "path": "trait_earth_molten_rampage_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1",
+      "pfx_alias": "pfx_earth_on_attack_sigil_pulse_flipbook.png"
+    },
+    {
+      "path": "trait_earth_molten_rampage_preview.gif",
+      "kind": "preview",
+      "level": "L1"
+    },
+    {
+      "path": "trait_earth_molten_rampage_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_earth_molten_rampage_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "pfx_naming": {
+    "prefix": "pfx_",
+    "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+    "canonical_id": "pfx_earth_on_attack_sigil_pulse",
+    "flipbook": "pfx_earth_on_attack_sigil_pulse_flipbook.png",
+    "storyboard": "pfx_earth_on_attack_sigil_pulse_storyboard.png",
+    "flat_files": {
+      "fbx": "trait_earth_molten_rampage_vfx.fbx",
+      "flipbook": "trait_earth_molten_rampage_flipbook.png",
+      "storyboard": "trait_earth_molten_rampage_storyboard.png",
+      "preview_gif": "trait_earth_molten_rampage_preview.gif",
+      "spec": "trait_earth_molten_rampage_spec.json",
+      "manifest": "trait_earth_molten_rampage_manifest.json",
+      "prompt": "trait_earth_molten_rampage.prompt.md"
+    }
+  },
+  "deliverables": {
+    "prompt": "trait_earth_molten_rampage.prompt.md",
+    "fbx": "trait_earth_molten_rampage_vfx.fbx",
+    "flipbook": "trait_earth_molten_rampage_flipbook.png",
+    "storyboard": "trait_earth_molten_rampage_storyboard.png",
+    "gif_preview": "trait_earth_molten_rampage_preview.gif",
+    "spec": "trait_earth_molten_rampage_spec.json",
+    "manifest": "trait_earth_molten_rampage_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 87084,
+    "header_ok": true,
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "unity_z_aligned": true,
+    "patched_20261208": true
+  },
+  "notes": "Track 02 T2-02 Batch A (fire/water/wood/earth) passive-vfx compliance, FBX 7.4 footer validation, 1024x1024 transparent 4x4 flipbook, and cosmimera-art-task/1 manifest normalization.",
+  "qa_telemetry": {
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "camera_shake": 0.0,
+    "max_frame_mean_luma": 26.16,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 15
+  }
+}

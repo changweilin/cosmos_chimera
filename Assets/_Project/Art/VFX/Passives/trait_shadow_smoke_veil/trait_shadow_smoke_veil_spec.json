@@ -1,0 +1,96 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_shadow_smoke_veil",
+  "version": "v1",
+  "name_zh": "影煙帷幕",
+  "name_en": "Shadow Smoke Veil",
+  "element": "shadow",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "rim_pulse",
+  "trigger_timing": "on_defend",
+  "effect_summary": "閃避率 +10%（受到任意屬性攻擊命中時觸發，生效窗 4.0 秒）",
+  "motif_signature": "墨煙捲雲帷幕廓（中空透體雙側和風捲雲煙帶＋六枚外環墨霧捲雲與幽藍氣絲輪廓光）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "fullscreen": false
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_Origin"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Shadow Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel ghostly cyan-blue rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped shadow particles)",
+    "palette_preset": "sumi_cloud_scroll_mist_cyan"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_SmokeVeil_CloudScroll_1",
+      "VFX_SmokeVeil_CloudScroll_2",
+      "VFX_SmokeVeil_CloudScroll_3",
+      "VFX_SmokeVeil_CloudScroll_4",
+      "VFX_SmokeVeil_SmokeEddy_1",
+      "VFX_SmokeVeil_SmokeEddy_2",
+      "VFX_SmokeVeil_SmokeEddy_3",
+      "VFX_SmokeVeil_SmokeEddy_4",
+      "VFX_SmokeVeil_SmokeEddy_5",
+      "VFX_SmokeVeil_SmokeEddy_6"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_evade",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_shadow_on_evade_smoke_veil_flipbook.png",
+      "storyboard": "pfx_shadow_on_evade_smoke_veil_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_shadow_smoke_veil_vfx.fbx",
+        "flipbook": "trait_shadow_smoke_veil_flipbook.png",
+        "storyboard": "trait_shadow_smoke_veil_storyboard.png",
+        "preview_gif": "trait_shadow_smoke_veil_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_caldera_burst",
+  "version": "v5",
+  "name_zh": "火火山口爆發",
+  "name_en": "Fire Caldera Burst",
+  "archetype": "burst_target_heavy",
+  "element": "fire",
+  "shape": "obsidian_caldera_umbrella_lava",
+  "gameplay": {
+    "power": 115,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 8800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, jagged obsidian caldera rim, magma fountain, 6 umbrella lava curtains, 5 basalt boulders)",
+    "palette_preset": "obsidian_basalt_crimson_magma"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Obsidian_Caldera_Rim",
+      "Boiling_Magma_Dome",
+      "Caldera_Magma_Fountain",
+      "Umbrella_LavaCurtain_01",
+      "Umbrella_LavaCurtain_02",
+      "Umbrella_LavaCurtain_03",
+      "Umbrella_LavaCurtain_04",
+      "Umbrella_LavaCurtain_05",
+      "Umbrella_LavaCurtain_06",
+      "Caldera_YinShockRing_01",
+      "Caldera_YinShockRing_02",
+      "Basalt_MagmaBoulder_01",
+      "Basalt_MagmaBoulder_02",
+      "Basalt_MagmaBoulder_03",
+      "Basalt_MagmaBoulder_04",
+      "Basalt_MagmaBoulder_05"
+    ]
+  }
+}

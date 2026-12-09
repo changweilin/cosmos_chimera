@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_vernal_growth",
+  "version": "v5",
+  "name_zh": "木春生生長",
+  "name_en": "Wood Vernal Growth",
+  "archetype": "support_self_buff",
+  "element": "wood",
+  "shape": "helical_wood_vines_4tier_sakura_blossom_crown",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 4000,
+    "buff": "wood mastery +8 (max 4 stacks, 8s)"
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 4 helical climbing vines, 4-tier floral crown, 4 5-petal sakura blossoms)",
+    "palette_preset": "sakura_pink_sprout_green_pollen_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Emerald_Soil_Rune",
+      "Climbing_Vine_1",
+      "Climbing_Vine_2",
+      "Climbing_Vine_3",
+      "Climbing_Vine_4",
+      "Floral_Crown_Tier_1",
+      "Floral_Crown_Tier_2",
+      "Floral_Crown_Tier_3",
+      "Floral_Crown_Tier_4",
+      "Sakura_Blossom_1",
+      "Sakura_Blossom_2",
+      "Sakura_Blossom_3",
+      "Sakura_Blossom_4",
+      "Vernal_Petal_Flutter_1",
+      "Vernal_Petal_Flutter_2",
+      "Vernal_Petal_Flutter_3"
+    ]
+  }
+}

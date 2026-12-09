@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_eclipse_collapse",
+  "version": "v3",
+  "name_zh": "影蝕崩落",
+  "name_en": "Shadow Eclipse Collapse",
+  "archetype": "target_burst_heavy",
+  "element": "shadow",
+  "gameplay": {
+    "power": 115,
+    "accuracy": 75,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 9000
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Eclipse_Dial",
+      "Ground_Eclipse_Hex",
+      "Black_Sun_Core",
+      "Ghostly_Blue_Corona",
+      "Violet_Corona_Outer",
+      "Eclipse_Collapse_Rays",
+      "Yin_Gravity_Wave_1",
+      "Yin_Gravity_Wave_2",
+      "Eclipse_Ember_Shard_1",
+      "Eclipse_Ember_Shard_2",
+      "Eclipse_Ember_Shard_3",
+      "Eclipse_Ember_Shard_4",
+      "Eclipse_Ember_Shard_5",
+      "Eclipse_Ember_Shard_6",
+      "Eclipse_Ember_Shard_7",
+      "Eclipse_Ember_Shard_8"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "wood_splinter_thrust",
+  "physical_folder": "wood_splinter_thrust",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wood_splinter_thrust_vfx_01b_vfx_v4.fbx",
+    "script": "wood_splinter_thrust_vfx_01b_vfx_v4.py",
+    "gif_preview": "wood_splinter_thrust_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/wood_splinter_thrust_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/wood_splinter_thrust_spec_01b_vfx_v4.json",
+    "prompt": "wood_splinter_thrust.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 103616,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 103616,
+    "gif": 614345,
+    "storyboard": 284215
+  }
+}

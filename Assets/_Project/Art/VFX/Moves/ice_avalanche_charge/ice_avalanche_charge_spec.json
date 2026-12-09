@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_avalanche_charge",
+  "version": "v3",
+  "name_zh": "冰雪崩衝鋒",
+  "name_en": "Ice Avalanche Charge",
+  "archetype": "dash_heavy",
+  "element": "ice",
+  "shape": "powder_snow_avalanche_crest_wave_glacial_boulders_yin_pressure",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8200
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3-layer avalanche crest wall, 7 tumbling glacial boulders, yin snow-pressure rings)",
+    "palette_preset": "powder_snow_white_glacial_blue_deep_ice_rock"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Snow_Mound_Start",
+      "Avalanche_Crest_Wave_1",
+      "Avalanche_Crest_Wave_2",
+      "Avalanche_Crest_Wave_3",
+      "Snow_Plow_Wake_1",
+      "Snow_Plow_Wake_2",
+      "Avalanche_Yin_Shock_1",
+      "Avalanche_Yin_Shock_2",
+      "Avalanche_Impact_Star",
+      "Glacial_Boulder_1",
+      "Glacial_Boulder_2",
+      "Glacial_Boulder_3",
+      "Glacial_Boulder_4",
+      "Glacial_Boulder_5",
+      "Glacial_Boulder_6",
+      "Glacial_Boulder_7"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_numbing_haze",
+  "version": "v3",
+  "name_zh": "冰麻痺薄霧",
+  "name_en": "Ice Numbing Haze",
+  "archetype": "ranged_cone_utility",
+  "element": "ice",
+  "shape": "low_hovering_lavender_mist_fan_curtain_ice_spores_slow_band",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 9000,
+    "debuff": "move_speed_-25pct_8s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, soft lavender-blue mist curtains, luminous spores, knee-level slow bands)",
+    "palette_preset": "lavender_haze_cool_mist_blue_slate_fog"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Haze_Gather_Orb",
+      "Fan_Mist_Curtain_1",
+      "Fan_Mist_Curtain_2",
+      "Fan_Mist_Curtain_3",
+      "Ground_Mist_Wave_1",
+      "Ground_Mist_Wave_2",
+      "Target_Slow_Band_1",
+      "Target_Slow_Band_2",
+      "Slow_Hex_Sigil",
+      "Ice_Spore_1",
+      "Ice_Spore_2",
+      "Ice_Spore_3",
+      "Ice_Spore_4",
+      "Ice_Spore_5",
+      "Ice_Spore_6",
+      "Ice_Spore_7"
+    ]
+  }
+}

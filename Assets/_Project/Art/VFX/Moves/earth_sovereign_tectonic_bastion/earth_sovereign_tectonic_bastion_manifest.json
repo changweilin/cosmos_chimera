@@ -1,0 +1,58 @@
+{
+  "subject_id": "earth_sovereign_tectonic_bastion",
+  "physical_folder": "earth_sovereign_tectonic_bastion",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "earth_sovereign_tectonic_bastion_vfx_01b_vfx_v4.fbx",
+    "script": "earth_sovereign_tectonic_bastion_vfx_01b_vfx_v4.py",
+    "gif_preview": "earth_sovereign_tectonic_bastion_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/earth_sovereign_tectonic_bastion_storyboard_01b_vfx_v4.png",
+    "bright_qa_peak": "_01b_vfx/earth_sovereign_tectonic_bastion_bright_qa_peak_v4.png",
+    "spec": "_01b_vfx/earth_sovereign_tectonic_bastion_spec_01b_vfx_v4.json",
+    "prompt": "earth_sovereign_tectonic_bastion_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 179520,
+    "total_vertices": 1417,
+    "total_faces": 2594,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 25,
+      "Geometry": 24,
+      "AnimationCurveNode": 72,
+      "AnimationCurve": 216,
+      "Connections": 434
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 39.2,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 24
+  },
+  "file_sizes_bytes": {
+    "fbx": 179520,
+    "gif": 677688,
+    "storyboard": 416829,
+    "bright_qa_peak": 89901
+  }
+}

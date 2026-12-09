@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_maelstrom_lance",
+  "version": "v3",
+  "name_zh": "水大渦槍",
+  "name_en": "Water Maelstrom Lance",
+  "archetype": "ranged_line_heavy",
+  "element": "water",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Hydro_Drill_Head",
+      "Maelstrom_Shaft",
+      "Maelstrom_Helix_1",
+      "Maelstrom_Helix_2",
+      "Sonic_Water_Ring_1",
+      "Sonic_Water_Ring_2",
+      "Sonic_Water_Ring_3",
+      "Sonic_Water_Ring_4",
+      "Yang_Pierce_Starburst",
+      "Yang_Slash_Arc",
+      "Water_Needle_1",
+      "Water_Needle_2",
+      "Water_Needle_3",
+      "Water_Needle_4",
+      "Water_Needle_5",
+      "Water_Needle_6"
+    ]
+  }
+}

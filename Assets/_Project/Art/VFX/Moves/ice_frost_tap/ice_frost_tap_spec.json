@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_frost_tap",
+  "version": "v3",
+  "name_zh": "冰霜輕擊",
+  "name_en": "Ice Frost Tap",
+  "archetype": "melee_front_light",
+  "element": "ice",
+  "shape": "fingertip_dew_orb_6petal_hex_ice_flower_pulse_yang_stardust",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 900
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, fingertip dew orb, 6-petal hex ice flower, elastic ripple, micro stardust)",
+    "palette_preset": "ice_cyan_frost_dew_violet_glint"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Fingertip_Dew_Orb",
+      "Yang_Tap_Starburst",
+      "Hex_Flower_Pulse_Ring",
+      "Tap_Elastic_Ripple",
+      "Ice_Flower_Petal_1",
+      "Ice_Flower_Petal_2",
+      "Ice_Flower_Petal_3",
+      "Ice_Flower_Petal_4",
+      "Ice_Flower_Petal_5",
+      "Ice_Flower_Petal_6",
+      "Frost_Stardust_1",
+      "Frost_Stardust_2",
+      "Frost_Stardust_3",
+      "Frost_Stardust_4",
+      "Frost_Stardust_5",
+      "Frost_Stardust_6"
+    ]
+  }
+}

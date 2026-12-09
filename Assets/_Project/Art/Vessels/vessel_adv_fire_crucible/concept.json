@@ -1,0 +1,77 @@
+{
+  "schema_version": "cosmimera-vessel-concept/1.0",
+  "id": "vessel_adv_fire_crucible",
+  "stem": "vsl_adv_fire_crucible",
+  "batch": "T2-03-Batch2-P3-33",
+  "date": "2026-12-08",
+  "name_zh": "火·熔爐坩堝",
+  "name_en": "Fire Crucible",
+  "tier": 1,
+  "tier_label": "Tier 1 進階器皿",
+  "capture_bonus": 0.25,
+  "capture_bonus_label": "+25%",
+  "element": "fire",
+  "sub_element": "earth",
+  "craft_discipline": "冶煉",
+  "recipe": {
+    "fire": 2,
+    "earth": 1
+  },
+  "recipe_label": "冶煉：火2＋土1",
+  "visual_concept_zh": "熔岩坩堝核心＋黑曜石箍；火星漩渦收攏。",
+  "art_style": {
+    "style": "Japanese ACG cel-shading (2-3 step shading, crisp dark ink outlines)",
+    "icon_spec": "256x256 RGBA transparent PNG, 32px high-contrast readable",
+    "turnaround_spec": "16:9 neutral gray studio 3-view (Front / Side / 3-4)"
+  },
+  "palette": {
+    "primary_hex": "#2C2629",
+    "secondary_hex": "#4A4346",
+    "accent_hex": "#7C2D12",
+    "emissive_hex": "#FF6B1A",
+    "emissive_secondary_hex": "#FFE45E"
+  },
+  "scale_and_coordinates": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "palm_scale_target_m": [
+      0.14,
+      0.18
+    ],
+    "actual_dimensions_m": [
+      0.1741,
+      0.144,
+      0.1488
+    ],
+    "max_dimension_m": 0.1741,
+    "pivot": "center_origin (0, 0, 0)"
+  },
+  "grip_and_spin": {
+    "grip_style": "heavy_underhand_cradle",
+    "spin_axis": "local_Y_gyro_vortex",
+    "spin_rpm": 480,
+    "socket_throw_offset_m": [
+      0.0,
+      -0.02,
+      -0.068
+    ],
+    "socket_throw_notes": "手掌扣住黑曜石箍下方鍛鐵帶，+Z 紋章鎖扣朝前，保持頂部熔岩爐口朝上蓄能，擲出後高速平旋捲起火星漩渦。"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "position_m": [
+        0.0,
+        -0.02,
+        -0.068
+      ],
+      "purpose": "Player hand grip & release alignment (ev_release)"
+    },
+    "Socket_VFX_Core": {
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "Trail emitter, capture array deployment & lock burst origin"
+    }
+  }
+}

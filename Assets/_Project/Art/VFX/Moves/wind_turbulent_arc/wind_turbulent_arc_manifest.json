@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_turbulent_arc",
+  "physical_folder": "wind_turbulent_arc",
+  "pipeline_step": "01b_vfx",
+  "version": "v2",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_turbulent_arc_vfx_01b_vfx_v2.fbx",
+    "script": "wind_turbulent_arc_vfx_01b_vfx_v2.py",
+    "gif_preview": "wind_turbulent_arc_preview_01b_vfx_v2.gif",
+    "storyboard": "_01b_vfx/wind_turbulent_arc_storyboard_01b_vfx_v2.png",
+    "spec": "_01b_vfx/wind_turbulent_arc_spec_01b_vfx_v2.json",
+    "prompt": "wind_turbulent_arc.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 124656,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 124656,
+    "gif": 782635,
+    "storyboard": 502105
+  }
+}

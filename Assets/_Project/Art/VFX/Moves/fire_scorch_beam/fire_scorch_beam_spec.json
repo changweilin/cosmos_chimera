@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_scorch_beam",
+  "version": "v5",
+  "name_zh": "火焦灼光束",
+  "name_en": "Fire Scorch Beam",
+  "archetype": "ranged_line_heavy",
+  "element": "fire",
+  "shape": "hex_furnace_solar_beam_dual_helix_mach_cones",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, hex furnace gate, dual-layer solar beam, dual flame helix, 4 Mach shock cones)",
+    "palette_preset": "solar_white_vermilion_forged_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Furnace_Hex_Aperture",
+      "Mouth_Thermal_Core",
+      "Mouth_Recoil_Ring",
+      "Solar_Beam_Core",
+      "Vermilion_Plasma_Sleeve",
+      "Flame_Helix_Ribbon_1",
+      "Flame_Helix_Ribbon_2",
+      "Mach_Shock_Cone_1",
+      "Mach_Shock_Cone_2",
+      "Mach_Shock_Cone_3",
+      "Mach_Shock_Cone_4",
+      "Target_Blast_Wall",
+      "Ground_Scorch_Trench_1",
+      "Ground_Scorch_Trench_2",
+      "Scorch_Ember_Shard_1",
+      "Scorch_Ember_Shard_2"
+    ]
+  }
+}

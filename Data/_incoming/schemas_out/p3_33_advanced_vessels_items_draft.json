@@ -1,0 +1,102 @@
+[
+  {
+    "id": "vessel_adv_metal_capacitor",
+    "category": "capture",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 25
+  },
+  {
+    "id": "vessel_adv_wood_amberpod",
+    "category": "capture",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 25
+  },
+  {
+    "id": "vessel_adv_water_bathyorb",
+    "category": "capture",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 25
+  },
+  {
+    "id": "vessel_adv_fire_crucible",
+    "category": "capture",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 25
+  },
+  {
+    "id": "vessel_adv_earth_geodecube",
+    "category": "capture",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 25
+  },
+  {
+    "id": "vessel_adv_ice_cryoprism",
+    "category": "capture",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 35
+  },
+  {
+    "id": "vessel_adv_thunder_coilcard",
+    "category": "capture",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 35
+  },
+  {
+    "id": "vessel_adv_wind_gyrosail",
+    "category": "capture",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 35
+  },
+  {
+    "id": "vessel_adv_shadow_tesseract",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 45
+  },
+  {
+    "id": "vessel_adv_light_astrolabe",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture_bonus_percent": 45
+  }
+]

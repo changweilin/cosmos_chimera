@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_mineral_communion",
+  "version": "v3",
+  "name_zh": "土礦物共感",
+  "name_en": "Earth Mineral Communion",
+  "archetype": "support_self_heal",
+  "element": "earth",
+  "shape": "3_hex_quartz_clusters_2_mineral_vein_spirals_chest_crystal_crest_healing_dust",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 9500
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 hexagonal quartz clusters, 2 helical mineral veins, chest healing crest, 9 crystal motes)",
+    "palette_preset": "amber_quartz_malachite_warm_vein_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Quartz_Cluster_1",
+      "Quartz_Cluster_2",
+      "Quartz_Cluster_3",
+      "Mineral_Vein_Spiral_1",
+      "Mineral_Vein_Spiral_2",
+      "Chest_Healing_Crystal_Crest",
+      "Mineral_Resonance_Ring",
+      "Healing_Crystal_Dust_1",
+      "Healing_Crystal_Dust_2",
+      "Healing_Crystal_Dust_3",
+      "Healing_Crystal_Dust_4",
+      "Healing_Crystal_Dust_5",
+      "Healing_Crystal_Dust_6",
+      "Healing_Crystal_Dust_7",
+      "Healing_Crystal_Dust_8",
+      "Healing_Crystal_Dust_9"
+    ]
+  }
+}

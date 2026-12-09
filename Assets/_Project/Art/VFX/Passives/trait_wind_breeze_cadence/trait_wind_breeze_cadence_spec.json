@@ -1,0 +1,85 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_wind_breeze_cadence",
+  "version": "v1",
+  "name_zh": "風微風節律",
+  "name_en": "Wind Breeze Cadence",
+  "element": "wind",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "crest_flash",
+  "trigger_timing": "on_attack",
+  "effect_summary": "風屬性主動技冷卻 -10%；冰抗性 -15%",
+  "motif_signature": "風車四葉微風紋章（立體摺紙風車四旋葉＋細緻內圈風紋環＋節律微光核＋蒲公英飛絮光點）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Aero Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped aero particles)",
+    "palette_preset": "spring_mint_kazaguruma_ivory"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_BreezeCadence_HubGem",
+      "VFX_BreezeCadence_PinwheelBlade_1",
+      "VFX_BreezeCadence_PinwheelBlade_2",
+      "VFX_BreezeCadence_PinwheelBlade_3",
+      "VFX_BreezeCadence_PinwheelBlade_4",
+      "VFX_BreezeCadence_FiligreeRing",
+      "VFX_BreezeCadence_DraftRibbon_1",
+      "VFX_BreezeCadence_DraftRibbon_2"
+    ],
+    "fbx74_footer_valid": true,
+    "unity_axis": "+Y up, +Z forward, meters"
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "pipeline_spec": "cosmimera-art-task/1",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack",
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_base": "pfx_wind_on_attack_aura_ring",
+      "flipbook": "pfx_wind_on_attack_aura_ring_flipbook.png",
+      "storyboard": "pfx_wind_on_attack_aura_ring_storyboard.png",
+      "peak": "pfx_wind_on_attack_aura_ring_peak.png",
+      "source_flat_flipbook": "trait_wind_breeze_cadence_flipbook.png",
+      "source_flat_storyboard": "trait_wind_breeze_cadence_storyboard.png"
+    }
+  }
+}

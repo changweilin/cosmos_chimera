@@ -1,0 +1,147 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_sovereign_garuda_dive",
+  "version": "v4",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_thunder_garuda（大鵬金翅鳥 · 雷／光雙 125 · ★3 神獸獨有奧義 v3.2.1 零共用骨架）",
+  "name_zh": "天陽金鵬裁決俯衝",
+  "name_en": "Sovereign Garuda Dive",
+  "element": "thunder",
+  "sub_element": "light",
+  "polarity": "yang",
+  "shape": "ranged_line",
+  "motif_signature": "雙展四翼金鵬主羽（4＋4）＋四方金剛雷杵矛頭（4）＋七曜太陽曳尾羽（7）（v2.2.4 去6密宗法數陣，零共用模板）",
+  "gameplay": {
+    "power": 63,
+    "accuracy": 92,
+    "base_range_m": 22.0,
+    "windup_ms": 500,
+    "cooldown_ms": 5200,
+    "status_fx": "shock_65"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.28,
+      "tint_hex": "#0A0C20"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -6.0,
+      "shake_frame": 25,
+      "shake_amplitude": 0.26,
+      "shake_duration_ms": 140
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "formation_type": "四方金剛七曜俯衝陣（4＋4＋4＋7）",
+    "formation_structure": "四翼羽雙展（4＋4）＋四方金剛杵（4）＋七曜太陽尾羽（7）",
+    "layer_counts": [
+      8,
+      4,
+      7
+    ],
+    "avoids_uniform_6": true,
+    "gate_u_preserved": true,
+    "has_formation": true,
+    "formation_category": "cultural",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "linear",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v4 (2x-SSAA, 23 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "sovereign_garuda_vajra_pinions_v3",
+    "palette_hex": [
+      "#FFFBE0",
+      "#FFD238",
+      "#40E0FF",
+      "#B87814",
+      "#382808"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "GarudaPinionWing_1",
+      "GarudaPinionWing_2",
+      "GarudaPinionWing_3",
+      "GarudaPinionWing_4",
+      "GarudaPinionWing_5",
+      "GarudaPinionWing_6",
+      "GarudaPinionWing_7",
+      "GarudaPinionWing_8",
+      "VajraDiveProng_1",
+      "VajraDiveProng_2",
+      "VajraDiveProng_3",
+      "VajraDiveProng_4",
+      "SolarTailPlume_1",
+      "SolarTailPlume_2",
+      "SolarTailPlume_3",
+      "SolarTailPlume_4",
+      "SolarTailPlume_5",
+      "SolarTailPlume_6",
+      "SolarTailPlume_7",
+      "Fused_GarudaDive_ThunderLance",
+      "Fused_GarudaImpact_ShockRing_1",
+      "Fused_GarudaImpact_ShockRing_2",
+      "Fused_Shock65_ThunderBurst"
+    ]
+  }
+}

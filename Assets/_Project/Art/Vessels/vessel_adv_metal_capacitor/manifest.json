@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "task_id": "T2-03",
+  "batch": "Batch 2 (P3-33 Tier 1)",
+  "date": "2026-12-08",
+  "subject_id": "vessel_adv_metal_capacitor",
+  "stem": "vsl_adv_metal_capacitor",
+  "name_zh": "金·電容收服器",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "files": [
+    "images/vsl_adv_metal_capacitor_icon.png",
+    "images/vsl_adv_metal_capacitor_turnaround.png",
+    "vfx/vsl_adv_metal_capacitor_storyboard.png",
+    "concept.json",
+    "vfx/vsl_adv_metal_capacitor_vfx_spec.json",
+    "models/vsl_adv_metal_capacitor.glb"
+  ],
+  "missing": [],
+  "glb_verification": {
+    "valid_glb2": true,
+    "triangles": 2420,
+    "dimensions_m": [
+      0.1156,
+      0.1684,
+      0.1145
+    ],
+    "max_dim_m": 0.1684,
+    "pivot_offset_m": 0.0,
+    "sockets": [
+      "Socket_Throw",
+      "Socket_VFX_Core"
+    ],
+    "materials": 7,
+    "file_bytes": 61892
+  }
+}

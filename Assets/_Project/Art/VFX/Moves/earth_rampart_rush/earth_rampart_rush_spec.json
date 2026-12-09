@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_rampart_rush",
+  "version": "v3",
+  "name_zh": "岩壘馳",
+  "name_en": "Rampartborne Rush",
+  "archetype": "dash_line_heavy",
+  "element": "earth",
+  "gameplay": {
+    "power": 100,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8000
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Rampart_Main_Wall",
+      "Rampart_Merlon_Tooth_1",
+      "Rampart_Merlon_Tooth_2",
+      "Rampart_Merlon_Tooth_3",
+      "Rampart_Sonic_Barrier",
+      "Siege_Wake_Track_1",
+      "Siege_Wake_Track_2",
+      "Yin_Rampart_Slam_1",
+      "Yin_Rampart_Slam_2",
+      "Tumbling_Wall_Brick_1",
+      "Tumbling_Wall_Brick_2",
+      "Tumbling_Wall_Brick_3",
+      "Tumbling_Wall_Brick_4",
+      "Tumbling_Wall_Brick_5",
+      "Tumbling_Wall_Brick_6",
+      "Tumbling_Wall_Brick_7"
+    ]
+  }
+}

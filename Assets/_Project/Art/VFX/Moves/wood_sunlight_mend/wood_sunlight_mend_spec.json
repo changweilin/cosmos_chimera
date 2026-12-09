@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_sunlight_mend",
+  "version": "v4",
+  "name_zh": "木日光修復",
+  "name_en": "Wood Sunlight Mend",
+  "archetype": "support_self_heal",
+  "element": "wood",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 11000
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Canopy_Aperture_Ring",
+      "Ground_Dapple_Pool",
+      "Tyndall_Sunbeam_1",
+      "Tyndall_Sunbeam_2",
+      "Tyndall_Sunbeam_3",
+      "Heal_Light_Strand_1",
+      "Heal_Light_Strand_2",
+      "Heal_Cross_Spark_1",
+      "Heal_Cross_Spark_2",
+      "Heal_Cross_Spark_3",
+      "Heal_Cross_Spark_4",
+      "Vitality_Bubble_1",
+      "Vitality_Bubble_2",
+      "Vitality_Bubble_3",
+      "Vitality_Bubble_4",
+      "Vitality_Bubble_5"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_breeze_gust",
+  "physical_folder": "wind_breeze_gust",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_breeze_gust_vfx_01b_vfx_v3.fbx",
+    "script": "wind_breeze_gust_vfx_01b_vfx_v3.py",
+    "gif_preview": "wind_breeze_gust_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/wind_breeze_gust_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/wind_breeze_gust_spec_01b_vfx_v3.json",
+    "prompt": "wind_breeze_gust.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 122272,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 122272,
+    "gif": 690796,
+    "storyboard": 326862
+  }
+}

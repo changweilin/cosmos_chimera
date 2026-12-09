@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "vessel_id": "vessel_adv_ice_cryoprism",
+  "stem": "vsl_adv_ice_cryoprism",
+  "element": "ice",
+  "tier": 2,
+  "vfx_theme": "冰晶折光凝結陣",
+  "phases": {
+    "1_charge_hold": {
+      "socket": "Socket_Throw",
+      "duration_s": 0.6,
+      "particles": {
+        "frost_mist_rate": 24,
+        "ice_sparkle_count": 16,
+        "rune_ring_color": "#79ECFF",
+        "core_emissive_boost": 1.6
+      },
+      "sfx_key": "sfx_vsl_adv_ice_cryoprism_charge_loop"
+    },
+    "2_release_flight_trail": {
+      "event_trigger": "ev_release",
+      "socket": "Socket_VFX_Core",
+      "ribbon_trail": {
+        "width_m": 0.14,
+        "lifetime_s": 0.38,
+        "color_start": "#B6F8FF",
+        "color_end": "#2C8ED600",
+        "shader": "CelAdditive_RefractionRibbon"
+      },
+      "shard_particles": {
+        "emit_rate": 40,
+        "size_m": [
+          0.015,
+          0.04
+        ],
+        "color": "#8CEBFF"
+      },
+      "sfx_key": "sfx_vsl_adv_ice_cryoprism_throw_whoosh"
+    },
+    "3_impact_capture_array": {
+      "socket": "Socket_VFX_Core",
+      "duration_s": 1.25,
+      "array_geometry": "hexagonal_snowflake_refraction_ring",
+      "radius_m": 1.85,
+      "ring_color": "#79ECFF",
+      "beam_color": "#D6FAFF",
+      "frost_chain_strands": 6,
+      "sfx_key": "sfx_vsl_adv_ice_cryoprism_impact_array"
+    },
+    "4a_outcome_success_lock": {
+      "duration_s": 0.9,
+      "burst_particles": 48,
+      "chime_ring_scale_m": 0.85,
+      "flash_color": "#C9FCFF",
+      "secondary_color": "#57C9F5",
+      "sfx_key": "sfx_vsl_adv_ice_cryoprism_capture_success"
+    },
+    "4b_outcome_fail_bounce": {
+      "duration_s": 0.55,
+      "shatter_puff_particles": 26,
+      "rebound_spark_color": "#9BBAD4",
+      "bounce_impulse": 3.4,
+      "sfx_key": "sfx_vsl_adv_ice_cryoprism_capture_fail_bounce"
+    }
+  }
+}

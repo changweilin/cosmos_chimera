@@ -1,0 +1,67 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_id=T2-01 batch=C body_plan=amorphous date=2026-12-08]",
+  "task_id": "T2-01",
+  "task_type": "creature-egg",
+  "batch": "Batch C (non-living 3 + amorphous 3 + swarm 1)",
+  "date": "2026-12-08",
+  "subject_id": "egg_amorphous",
+  "body_plan": "amorphous",
+  "group": "amorphous_group",
+  "name_zh": "不定形",
+  "produced_by": "procedural-glb-pipeline/gemini",
+  "files": [
+    {
+      "path": "amorphous_egg.glb",
+      "kind": "model",
+      "level": "L2"
+    },
+    {
+      "path": "amorphous_crack_mask.png",
+      "kind": "texture",
+      "level": "L1"
+    },
+    {
+      "path": "amorphous_preview.png",
+      "kind": "preview",
+      "level": "L1"
+    },
+    {
+      "path": "amorphous_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "glb_verification": {
+    "valid_glb2": true,
+    "triangles": 1556,
+    "vertices": 949,
+    "dimensions_m": [
+      0.5516,
+      0.64,
+      0.5125
+    ],
+    "height_m": 0.64,
+    "pivot_min_y_m": 0.0,
+    "sockets": [
+      "Socket_EggCore"
+    ],
+    "socket_egg_core_offset_m": [
+      0.0,
+      0.32,
+      0.0
+    ],
+    "structural_nodes": [
+      "Morph_Shell_Core",
+      "Phase_Shell_Outer_A",
+      "Phase_Shell_Outer_B",
+      "Distortion_Ring_01",
+      "Distortion_Ring_02",
+      "Core_Nucleus_Facet"
+    ],
+    "materials": 5,
+    "file_bytes": 46104
+  },
+  "notes": "Neutral gray-white base shell for amorphous (不定形); orthogonal to 10 element colors and 3 vessel patterns."
+}

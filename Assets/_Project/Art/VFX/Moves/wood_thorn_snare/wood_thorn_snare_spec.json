@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_thorn_snare",
+  "version": "v4",
+  "name_zh": "木荊棘纏束",
+  "name_en": "Wood Thorn Snare",
+  "archetype": "ranged_line_mid",
+  "element": "wood",
+  "gameplay": {
+    "power": 50,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Helical_Thorn_Rope_1",
+      "Helical_Thorn_Rope_2",
+      "Thorn_Cinch_Ring_1",
+      "Thorn_Cinch_Ring_2",
+      "Thorn_Cinch_Ring_3",
+      "Snare_Yellow_Reticle",
+      "Yang_Thorn_Scratch_Burst",
+      "Crimson_Barb_1",
+      "Crimson_Barb_2",
+      "Crimson_Barb_3",
+      "Crimson_Barb_4",
+      "Crimson_Barb_5",
+      "Crimson_Barb_6",
+      "Crimson_Barb_7",
+      "Crimson_Barb_8",
+      "Crimson_Barb_9"
+    ]
+  }
+}

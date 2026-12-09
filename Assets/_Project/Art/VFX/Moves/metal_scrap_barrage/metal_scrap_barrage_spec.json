@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_scrap_barrage",
+  "version": "v5",
+  "name_zh": "金廢鐵連射",
+  "name_en": "Metal Scrap Barrage",
+  "archetype": "burst_target",
+  "element": "metal",
+  "shape": "electromagnetic_scrap_sphere_collapse",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 85,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 4800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, EM core & rings, 4 toothed scrap gears, 4 steel girders, 360-deg collapse)",
+    "palette_preset": "electromagnetic_cyan_scrap_amber"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Electromagnet_CoreOrb",
+      "EM_Field_Ring_01",
+      "EM_Field_Ring_02",
+      "Scrap_GearWheel_01",
+      "Scrap_GearWheel_02",
+      "Scrap_GearWheel_03",
+      "Scrap_GearWheel_04",
+      "Scrap_SteelGirder_01",
+      "Scrap_SteelGirder_02",
+      "Scrap_SteelGirder_03",
+      "Scrap_SteelGirder_04",
+      "MagnetCollapse_Starburst",
+      "Clang_Impact_ShockRing",
+      "Clang_AmberSpark_01",
+      "Clang_AmberSpark_02",
+      "Clang_AmberSpark_03"
+    ]
+  }
+}

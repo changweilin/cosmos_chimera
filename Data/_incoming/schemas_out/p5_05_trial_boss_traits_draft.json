@@ -1,0 +1,532 @@
+[
+  {
+    "id": "trait_trial_laboratory_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "metal",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_laboratory_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "metal",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "sunder",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "metal",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_rainforest_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_rainforest_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "toxin",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_deep_sea_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "water",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_deep_sea_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "water",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "soaked",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "water",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_volcano_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "fire",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_volcano_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "burn",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_cave_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_cave_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "earth",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "weighted",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "earth",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_ice_cap_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_ice_cap_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "ice",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "frostbite",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "ice",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_tower_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "thunder",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_tower_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "thunder",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "shock",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "thunder",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_space_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "wind",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_space_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wind",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "turbulent",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wind",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_labyrinth_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_labyrinth_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "eclipse",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_temple_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "light",
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_temple_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "light",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "dazzle",
+          "delta": 25
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  }
+]

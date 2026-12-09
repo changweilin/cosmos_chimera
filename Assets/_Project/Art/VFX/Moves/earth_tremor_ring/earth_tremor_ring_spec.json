@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_tremor_ring",
+  "version": "v5",
+  "name_zh": "土震顫環",
+  "name_en": "Earth Tremor Ring",
+  "archetype": "burst_target",
+  "element": "earth",
+  "shape": "triple_relay_fault_rings",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 2800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3 seismic telegraph rings, 3 staggered beveled terracotta fault-wave rings, 3 acoustic resonance rings, 6 moss gravel shards)",
+    "palette_preset": "terracotta_ochre_moss_fault"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Seismic_Telegraph_Ring_01",
+      "Seismic_Telegraph_Ring_02",
+      "Seismic_Telegraph_Ring_03",
+      "Terracotta_FaultWave_Beat1",
+      "Terracotta_FaultWave_Beat2",
+      "Terracotta_FaultWave_Beat3",
+      "Acoustic_Resonance_Ring_01",
+      "Acoustic_Resonance_Ring_02",
+      "Acoustic_Resonance_Ring_03",
+      "Epicenter_Tremor_Starburst",
+      "Moss_Gravel_Shard_01",
+      "Moss_Gravel_Shard_02",
+      "Moss_Gravel_Shard_03",
+      "Moss_Gravel_Shard_04",
+      "Moss_Gravel_Shard_05",
+      "Moss_Gravel_Shard_06"
+    ]
+  }
+}

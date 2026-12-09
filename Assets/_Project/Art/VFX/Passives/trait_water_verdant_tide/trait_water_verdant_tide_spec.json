@@ -1,0 +1,117 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_water_verdant_tide",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "翠潮生息",
+  "name_en": "Verdant Tide",
+  "element": "water",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "5+3+8 斐波那契五蓮三竹八瀑陣（五葉蓮台＋三才竹注＋八方水幕）",
+    "ground_polygon_sides": 8,
+    "layer_counts": [
+      5,
+      3,
+      8
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "impact_moment": "on_heal_or_threshold"
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "LotusLilyPad_1",
+      "LotusLilyPad_2",
+      "LotusLilyPad_3",
+      "LotusLilyPad_4",
+      "LotusLilyPad_5",
+      "BambooWaterSpout_1",
+      "BambooWaterSpout_2",
+      "BambooWaterSpout_3",
+      "CascadeWaterVeil_1",
+      "CascadeWaterVeil_2",
+      "CascadeWaterVeil_3",
+      "CascadeWaterVeil_4",
+      "CascadeWaterVeil_5",
+      "CascadeWaterVeil_6",
+      "CascadeWaterVeil_7",
+      "CascadeWaterVeil_8"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_heal_or_threshold",
+    "style": "sigil_pulse",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_water_on_heal_or_threshold_sigil_pulse",
+      "flipbook": "pfx_water_on_heal_or_threshold_sigil_pulse_flipbook.png",
+      "storyboard": "pfx_water_on_heal_or_threshold_sigil_pulse_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_water_verdant_tide_vfx.fbx",
+        "flipbook": "trait_water_verdant_tide_flipbook.png",
+        "storyboard": "trait_water_verdant_tide_storyboard.png",
+        "preview_gif": "trait_water_verdant_tide_preview.gif",
+        "spec": "trait_water_verdant_tide_spec.json",
+        "manifest": "trait_water_verdant_tide_manifest.json",
+        "prompt": "trait_water_verdant_tide.prompt.md"
+      }
+    }
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  }
+}

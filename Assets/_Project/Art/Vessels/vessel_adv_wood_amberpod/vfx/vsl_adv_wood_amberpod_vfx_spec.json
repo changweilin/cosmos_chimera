@@ -1,0 +1,82 @@
+{
+  "schema_version": "cosmimera-vessel-vfx/1.0",
+  "subject_id": "vessel_adv_wood_amberpod",
+  "stem": "vsl_adv_wood_amberpod",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "timeline_events": [
+    {
+      "phase": 1,
+      "event": "Socket_Throw_Charge",
+      "label_zh": "握持蓄力"
+    },
+    {
+      "phase": 2,
+      "event": "ev_release",
+      "label_zh": "投擲飛行拖尾"
+    },
+    {
+      "phase": 3,
+      "event": "ev_impact_deploy",
+      "label_zh": "命中展開收束光陣"
+    },
+    {
+      "phase": 4,
+      "event": "ev_capture_resolve",
+      "label_zh": "捕獲鎖定／彈開"
+    }
+  ],
+  "emitters": {
+    "charge_socket": "Socket_Throw",
+    "core_socket": "Socket_VFX_Core"
+  },
+  "parameters": {
+    "charge": {
+      "color_hex": "#FFD166",
+      "secondary_hex": "#5EEAD4",
+      "pollen_count": 18,
+      "pulse_hz": 2.8,
+      "duration_s": 0.5
+    },
+    "flight_trail": {
+      "ribbon_color_hex": "#F59E0B",
+      "core_color_hex": "#FFF3B0",
+      "width_m": 0.16,
+      "lifetime_s": 0.42,
+      "leaf_rate_per_s": 24,
+      "dew_rate_per_s": 30
+    },
+    "impact_deploy": {
+      "pattern": "luminous_vine_light_net_dome",
+      "vine_strands": 8,
+      "radius_m": 1.45,
+      "expand_s": 0.28,
+      "hold_s": 0.9,
+      "collapse_s": 0.32,
+      "primary_hex": "#4ADE80",
+      "accent_hex": "#5EEAD4"
+    },
+    "capture_success": {
+      "burst_particles": 44,
+      "burst_color_hex": "#FFD166",
+      "petal_color_hex": "#86EFAC",
+      "flash_intensity": 2.1,
+      "duration_s": 0.7
+    },
+    "capture_fail": {
+      "burst_particles": 32,
+      "shatter_color_hex": "#4ADE80",
+      "mist_color_hex": "#5EEAD4",
+      "rebound_impulse": 3.8,
+      "duration_s": 0.48
+    },
+    "sfx_keys": {
+      "charge": "sfx_vsl_adv_wood_amberpod_charge",
+      "release": "sfx_vsl_adv_wood_amberpod_throw",
+      "impact": "sfx_vsl_adv_wood_amberpod_vine_net",
+      "success": "sfx_vsl_adv_wood_amberpod_bloom_lock",
+      "fail": "sfx_vsl_adv_wood_amberpod_vine_snap"
+    }
+  },
+  "storyboard_reference": "vfx/vsl_adv_wood_amberpod_storyboard.png"
+}

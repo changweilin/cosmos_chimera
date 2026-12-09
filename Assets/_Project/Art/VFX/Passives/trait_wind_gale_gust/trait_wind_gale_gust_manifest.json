@@ -1,0 +1,120 @@
+{
+  "subject_id": "trait_wind_gale_gust",
+  "physical_folder": "trait_wind_gale_gust",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "tier": "star1_basic",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_t2_02_passive_vfx",
+  "deliverables": {
+    "prompt": "trait_wind_gale_gust.prompt.md",
+    "fbx": "trait_wind_gale_gust_vfx.fbx",
+    "gif_preview": "trait_wind_gale_gust_preview.gif",
+    "storyboard": "trait_wind_gale_gust_storyboard.png",
+    "flipbook": "trait_wind_gale_gust_flipbook.png",
+    "spec": "trait_wind_gale_gust_spec.json",
+    "manifest": "trait_wind_gale_gust_manifest.json",
+    "bright_qa_peak": "trait_wind_gale_gust_bright_qa_peak.png"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 125804,
+    "total_vertices": 1064,
+    "total_faces": 1150,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 15,
+      "Geometry": 14,
+      "AnimationCurveNode": 42,
+      "AnimationCurve": 126,
+      "Connections": 254
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_t2_02": true
+  },
+  "qa_telemetry": {
+    "duration_ms": 550,
+    "hit_stop_ms": 0,
+    "layer1_parts": 9,
+    "layer2_parts": 5,
+    "total_parts": 14,
+    "max_frame_mean_luma": 22.83,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS"
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=passive-vfx subject_id=trait_wind_gale_gust batch=T2-02-B date=2026-12-08]",
+  "task_id": "t2-02-b-trait_wind_gale_gust",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge_t2_02_batch_b",
+  "updated_date": "2026-12-08",
+  "files": [
+    {
+      "path": "trait_wind_gale_gust.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wind_gale_gust_vfx.fbx",
+      "kind": "vfx_mesh_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_wind_gale_gust_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wind_gale_gust_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wind_gale_gust_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wind_gale_gust_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wind_gale_gust_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wind_gale_gust_manifest.json",
+      "kind": "manifest",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "pfx_naming": {
+    "prefix": "pfx_",
+    "canonical_base": "pfx_wind_on_range_extend_prism_ring",
+    "flipbook": "pfx_wind_on_range_extend_prism_ring_flipbook.png",
+    "storyboard": "pfx_wind_on_range_extend_prism_ring_storyboard.png",
+    "peak": "pfx_wind_on_range_extend_prism_ring_peak.png",
+    "source_flat_flipbook": "trait_wind_gale_gust_flipbook.png",
+    "source_flat_storyboard": "trait_wind_gale_gust_storyboard.png"
+  },
+  "notes": "T2-02 Batch B verified: FBX 7.4 footer validated, passive_vfx spec & 1024x1024 RGBA flipbook complete."
+}

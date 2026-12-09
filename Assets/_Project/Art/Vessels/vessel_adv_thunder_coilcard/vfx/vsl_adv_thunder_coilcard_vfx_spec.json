@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "vessel_id": "vessel_adv_thunder_coilcard",
+  "stem": "vsl_adv_thunder_coilcard",
+  "element": "thunder",
+  "tier": 2,
+  "vfx_theme": "高壓電弧網瞬鎖",
+  "phases": {
+    "1_charge_hold": {
+      "socket": "Socket_Throw",
+      "duration_s": 0.55,
+      "particles": {
+        "coil_arc_count": 6,
+        "spark_rate": 32,
+        "arc_color_primary": "#5CEAFF",
+        "arc_color_secondary": "#FFE066",
+        "core_emissive_boost": 2.0
+      },
+      "sfx_key": "sfx_vsl_adv_thunder_coilcard_charge_loop"
+    },
+    "2_release_flight_trail": {
+      "event_trigger": "ev_release",
+      "socket": "Socket_VFX_Core",
+      "ribbon_trail": {
+        "width_m": 0.16,
+        "lifetime_s": 0.3,
+        "color_start": "#5CEAFF",
+        "color_end": "#DFB34B00",
+        "shader": "CelAdditive_LightningTrail"
+      },
+      "arc_bolts": {
+        "emit_rate": 55,
+        "jitter_amplitude_m": 0.06,
+        "color": "#7AF4FF"
+      },
+      "sfx_key": "sfx_vsl_adv_thunder_coilcard_throw_zap"
+    },
+    "3_impact_capture_array": {
+      "socket": "Socket_VFX_Core",
+      "duration_s": 1.15,
+      "array_geometry": "hemispherical_hex_arc_cage",
+      "radius_m": 1.95,
+      "net_color": "#5CEAFF",
+      "discharge_color": "#FFD859",
+      "pulse_frequency_hz": 8.0,
+      "sfx_key": "sfx_vsl_adv_thunder_coilcard_impact_arc_net"
+    },
+    "4a_outcome_success_lock": {
+      "duration_s": 0.85,
+      "burst_particles": 54,
+      "circuit_seal_rings": 3,
+      "flash_color": "#FFE787",
+      "secondary_color": "#5CEAFF",
+      "sfx_key": "sfx_vsl_adv_thunder_coilcard_capture_success"
+    },
+    "4b_outcome_fail_bounce": {
+      "duration_s": 0.5,
+      "short_circuit_sparks": 30,
+      "smoke_puff_count": 8,
+      "rebound_spark_color": "#FF9E44",
+      "bounce_impulse": 3.8,
+      "sfx_key": "sfx_vsl_adv_thunder_coilcard_capture_fail_bounce"
+    }
+  }
+}

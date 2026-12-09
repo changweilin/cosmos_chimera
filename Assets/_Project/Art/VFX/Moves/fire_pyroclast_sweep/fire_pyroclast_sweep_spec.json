@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_pyroclast_sweep",
+  "version": "v5",
+  "name_zh": "火火山碎屑橫掃",
+  "name_en": "Fire Pyroclast Sweep",
+  "archetype": "ranged_cone_heavy",
+  "element": "fire",
+  "shape": "billowing_pyroclast_cloud_wall_pumice_lightning",
+  "gameplay": {
+    "power": 95,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 7000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3-layer obsidian pyroclast cloud wall, 6 pumice boulders, 3 volcanic lightning arcs)",
+    "palette_preset": "obsidian_lava_orange_volcanic_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Obsidian_Fissure_Ring",
+      "Pyroclast_Cloud_Wall_1",
+      "Pyroclast_Cloud_Wall_2",
+      "Pyroclast_Cloud_Wall_3",
+      "Heat_Wave_Arc_1",
+      "Heat_Wave_Arc_2",
+      "Volcanic_Lightning_1",
+      "Volcanic_Lightning_2",
+      "Volcanic_Lightning_3",
+      "Pyroclast_Impact_Star",
+      "Pumice_Boulder_1",
+      "Pumice_Boulder_2",
+      "Pumice_Boulder_3",
+      "Pumice_Boulder_4",
+      "Pumice_Boulder_5",
+      "Pumice_Boulder_6"
+    ]
+  }
+}

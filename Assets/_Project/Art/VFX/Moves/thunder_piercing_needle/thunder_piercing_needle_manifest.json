@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_piercing_needle",
+  "physical_folder": "thunder_piercing_needle",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_piercing_needle_vfx_01b_vfx_v5.fbx",
+    "script": "thunder_piercing_needle_vfx_01b_vfx_v5.py",
+    "gif_preview": "thunder_piercing_needle_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/thunder_piercing_needle_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/thunder_piercing_needle_spec_01b_vfx_v5.json",
+    "prompt": "thunder_piercing_needle.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 102512,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 102512,
+    "gif": 706686,
+    "storyboard": 356586
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_thunder_swift_squall",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "迅雷疾風",
+  "name_en": "Swift Squall",
+  "element": "thunder",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "3+5+7 三角電塔五風洞七風杯陣（質數非對稱高速雷風陣）",
+    "ground_polygon_sides": 5,
+    "layer_counts": [
+      3,
+      5,
+      7
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "fullscreen": false
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "TeslaCoilPost_1",
+      "TeslaCoilPost_2",
+      "TeslaCoilPost_3",
+      "WindTunnelCone_1",
+      "WindTunnelCone_2",
+      "WindTunnelCone_3",
+      "WindTunnelCone_4",
+      "WindTunnelCone_5",
+      "AnemometerCup_1",
+      "AnemometerCup_2",
+      "AnemometerCup_3",
+      "AnemometerCup_4",
+      "AnemometerCup_5",
+      "AnemometerCup_6",
+      "AnemometerCup_7"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_move_sprint",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_thunder_on_move_sprint_crest_gust_flipbook.png",
+      "storyboard": "pfx_thunder_on_move_sprint_crest_gust_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_thunder_swift_squall_vfx.fbx",
+        "flipbook": "trait_thunder_swift_squall_flipbook.png",
+        "storyboard": "trait_thunder_swift_squall_storyboard.png",
+        "preview_gif": "trait_thunder_swift_squall_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_rail_slug",
+  "version": "v4",
+  "name_zh": "金軌道重彈",
+  "name_en": "Metal Rail Slug",
+  "archetype": "ranged_line_heavy",
+  "element": "metal",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "EM_Rail_Bar_1",
+      "EM_Rail_Bar_2",
+      "Tungsten_Rail_Slug",
+      "Rail_Plasma_Wake",
+      "Sonic_Boom_Ring_1",
+      "Sonic_Boom_Ring_2",
+      "Sonic_Boom_Ring_3",
+      "Sonic_Boom_Ring_4",
+      "Yang_Rail_Cross",
+      "Yang_Rail_Sparks_Burst",
+      "Rail_Scorch_Spark_1",
+      "Rail_Scorch_Spark_2",
+      "Rail_Scorch_Spark_3",
+      "Rail_Scorch_Spark_4",
+      "Rail_Scorch_Spark_5",
+      "Rail_Scorch_Spark_6"
+    ]
+  }
+}

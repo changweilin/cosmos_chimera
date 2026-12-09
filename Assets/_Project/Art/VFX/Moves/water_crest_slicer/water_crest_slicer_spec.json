@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_crest_slicer",
+  "version": "v3",
+  "name_zh": "漣刃線",
+  "name_en": "Rippleedge Ray",
+  "archetype": "ranged_line_light",
+  "element": "water",
+  "shape": "taut_water_string_ultra_thin_crescent_blade_flanking_wake_crests_yang_slash",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, taut water string, razor-thin skipping blade, flanking barrel wakes, yang horizontal slash)",
+    "palette_preset": "aqua_blade_lake_teal_edge_foam"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Water_String_Windup",
+      "Razor_Water_Blade",
+      "Water_Curtain_Line",
+      "Wake_Crest_1",
+      "Wake_Crest_2",
+      "Yang_Slash_Starburst",
+      "Slash_Cut_Arc_1",
+      "Slash_Cut_Arc_2",
+      "Water_Splinter_1",
+      "Water_Splinter_2",
+      "Water_Splinter_3",
+      "Water_Splinter_4",
+      "Water_Splinter_5",
+      "Water_Splinter_6",
+      "Water_Splinter_7",
+      "Water_Splinter_8"
+    ]
+  }
+}

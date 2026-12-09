@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_tailwind_dive",
+  "physical_folder": "wind_tailwind_dive",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_tailwind_dive_vfx_01b_vfx_v3.fbx",
+    "script": "wind_tailwind_dive_vfx_01b_vfx_v3.py",
+    "gif_preview": "wind_tailwind_dive_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/wind_tailwind_dive_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/wind_tailwind_dive_spec_01b_vfx_v3.json",
+    "prompt": "wind_tailwind_dive.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 130848,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 130848,
+    "gif": 738290,
+    "storyboard": 411226
+  }
+}

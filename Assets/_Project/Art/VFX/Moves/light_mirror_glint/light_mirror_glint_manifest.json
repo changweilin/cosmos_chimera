@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_mirror_glint",
+  "physical_folder": "light_mirror_glint",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_mirror_glint_vfx_01b_vfx_v3.fbx",
+    "script": "light_mirror_glint_vfx_01b_vfx_v3.py",
+    "gif_preview": "light_mirror_glint_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/light_mirror_glint_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/light_mirror_glint_spec_01b_vfx_v3.json",
+    "prompt": "light_mirror_glint.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 118288,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 118288,
+    "gif": 835491,
+    "storyboard": 503148
+  }
+}

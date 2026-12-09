@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_haste_current",
+  "version": "v3",
+  "name_zh": "風疾速流",
+  "name_en": "Wind Haste Current",
+  "archetype": "support_ally",
+  "element": "wind",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 200,
+    "cooldown_ms": 8500
+  },
+  "skeleton_alignment": {
+    "action": "sup_ally",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Slipstream_Conduit",
+      "Haste_Guide_Band_1",
+      "Haste_Guide_Band_2",
+      "Conduit_Accel_Ring_1",
+      "Conduit_Accel_Ring_2",
+      "Conduit_Accel_Ring_3",
+      "Ally_Ankle_Plume_1",
+      "Ally_Ankle_Plume_2",
+      "Ally_Speed_Halo_1",
+      "Ally_Speed_Halo_2",
+      "Speed_Chevron_1",
+      "Speed_Chevron_2",
+      "Speed_Chevron_3",
+      "Speed_Chevron_4",
+      "Speed_Chevron_5",
+      "Speed_Chevron_6"
+    ]
+  }
+}

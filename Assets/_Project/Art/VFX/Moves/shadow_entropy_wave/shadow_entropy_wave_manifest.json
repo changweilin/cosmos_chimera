@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_entropy_wave",
+  "physical_folder": "shadow_entropy_wave",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_entropy_wave_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_entropy_wave_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_entropy_wave_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_entropy_wave_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/shadow_entropy_wave_spec_01b_vfx_v3.json",
+    "prompt": "shadow_entropy_wave.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 96528,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 96528,
+    "gif": 600906,
+    "storyboard": 301702
+  }
+}

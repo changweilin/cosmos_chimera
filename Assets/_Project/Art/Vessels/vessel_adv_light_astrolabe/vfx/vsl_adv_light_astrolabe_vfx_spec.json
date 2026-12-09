@@ -1,0 +1,84 @@
+{
+  "vessel_id": "vessel_adv_light_astrolabe",
+  "stem": "vsl_adv_light_astrolabe",
+  "tier": 3,
+  "capture_bonus_pct": 45,
+  "element_theme": "light_wind_celestial_orbit",
+  "phases": {
+    "charge_hold": {
+      "socket": "Socket_Throw",
+      "emissive_pulse_hz": 2.0,
+      "particles": {
+        "star_motes": {
+          "count": 18,
+          "color_hex": "#FFFBEB",
+          "orbit_radius_m": 0.15,
+          "size_m": 0.016
+        },
+        "wind_feathers": {
+          "count": 6,
+          "color_hex": "#F7E3A8",
+          "orbit_radius_m": 0.2,
+          "size_m": 0.028
+        }
+      },
+      "sfx_key": "sfx_vsl_t3_light_astrolabe_charge_loop"
+    },
+    "flight_trail": {
+      "trigger_event": "ev_release",
+      "socket": "Socket_VFX_Core",
+      "ribbon": {
+        "width_m": 0.18,
+        "lifetime_sec": 0.48,
+        "gradient_hex": [
+          "#FFFBEB",
+          "#FDE047",
+          "#E6B84C"
+        ],
+        "pattern": "celestial_star_orbit_stream"
+      },
+      "spark_rate_per_sec": 55,
+      "wind_arc_trails": 2,
+      "sfx_key": "sfx_vsl_t3_light_astrolabe_throw"
+    },
+    "impact_expand": {
+      "trigger_event": "ev_impact",
+      "expansion_scale": 6.8,
+      "duration_sec": 0.58,
+      "barrier_mesh": "celestial_armillary_star_dome",
+      "ring_color_hex": "#E6B84C",
+      "dome_color_hex": "#FEF08A",
+      "constellation_lines": true,
+      "wind_gust_ring_radius_m": 1.6,
+      "sfx_key": "sfx_vsl_t3_light_astrolabe_impact_dome"
+    },
+    "capture_success": {
+      "trigger_event": "ev_capture_lock",
+      "collapse_duration_sec": 0.4,
+      "halo_rings": {
+        "count": 2,
+        "color_hex": "#FFFBEB",
+        "rotation_speed_deg": 60
+      },
+      "burst_particles": {
+        "count": 42,
+        "color_hex": "#FDE68A",
+        "speed_mps": 2.5
+      },
+      "hover_lock_glow_hex": "#FFFBEB",
+      "sfx_key": "sfx_vsl_t3_light_astrolabe_lock_success"
+    },
+    "capture_fail": {
+      "trigger_event": "ev_capture_deflect",
+      "scatter_feathers": {
+        "count": 16,
+        "color_hex": "#F7E3A8",
+        "speed_mps": 3.6,
+        "drag": 1.8
+      },
+      "rebound_spark_hex": "#FACC15",
+      "fade_duration_sec": 0.42,
+      "sfx_key": "sfx_vsl_t3_light_astrolabe_deflect_chime"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "vessel_id": "vsl_glass_bead",
+  "display_name_zh": "基礎·琉璃珠",
+  "display_name_en": "Basic Glass Bead",
+  "tier": "basic",
+  "silhouette_description": "手掌尺規之半透明湛藍至水青色琉璃晶球，內部封存緩慢旋轉的暖金與青藍星雲漩渦及四角星核，球體下半與側緣由古金色巴洛克捲草鏤空金絲托環包覆。",
+  "palette": {
+    "primary_hex": "#3A9BC0",
+    "secondary_hex": "#D9A74A",
+    "glass_highlight_hex": "#E6FAFF",
+    "outline_hex": "#1B2E3C",
+    "emissive_hex": "#FFE680",
+    "emissive_secondary_hex": "#66E0FF"
+  },
+  "scale_and_orientation": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "dimensions_m": {
+      "width_x": 0.1537,
+      "height_y": 0.1503,
+      "depth_z": 0.149
+    },
+    "pivot": "sphere_center (0, 0, 0)",
+    "grip_style": "五指掌心托握於下方金絲托座，投擲時如投球般向前拋出",
+    "flight_spin_axis": "+X 軸前滾翻自旋（540 deg/s），內部星雲反向慢轉營造慣性折射感"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "local_position": [
+        0.0,
+        -0.068,
+        0.0
+      ],
+      "alignment_note": "位於底部金絲托座中心，對齊角色掌心 `Hand_R_ThrowSocket`，握持時球體自然坐落掌心。"
+    },
+    "Socket_VFX_Core": {
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_note": "位於晶球正中央四角星核，綁定星塵飛行拖尾、裂環吸納光束與收服震盪波紋。"
+    }
+  },
+  "reference_ui_icon_drive_id": "11AukqMqlstDKZgqLvK5dR723mtYEDQYS"
+}

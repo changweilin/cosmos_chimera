@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_seismic_slam",
+  "version": "v5",
+  "name_zh": "地脈震",
+  "name_en": "Earth Seismic Slam",
+  "archetype": "melee_burst_mid",
+  "element": "earth",
+  "shape": "gravity_slam_basalt_slabs_magma_net_ochre_seismic_dome",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 3000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 32,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, gravity slam line, 4 basalt slabs, magma leyline net, translucent ochre seismic dome)",
+    "palette_preset": "basalt_brown_magma_orange_ochre_dome"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Gravity_Slam_Line",
+      "Basalt_Tectonic_Slab_1",
+      "Basalt_Tectonic_Slab_2",
+      "Basalt_Tectonic_Slab_3",
+      "Basalt_Tectonic_Slab_4",
+      "Magma_Fissure_Ring",
+      "Leyline_Crack_Vein_1",
+      "Leyline_Crack_Vein_2",
+      "Seismic_Ochre_Dome",
+      "Dome_Grid_Ring_1",
+      "Dome_Grid_Ring_2",
+      "Inner_Tremor_Wave_1",
+      "Inner_Tremor_Wave_2",
+      "Seismic_Impact_Star",
+      "Basalt_Chunk_1",
+      "Basalt_Chunk_2"
+    ]
+  }
+}

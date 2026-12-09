@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_stone_skate",
+  "version": "v3",
+  "name_zh": "土石滑行",
+  "name_en": "Earth Stone Skate",
+  "archetype": "dash_light",
+  "element": "earth",
+  "shape": "beveled_slate_skateboard_manga_afterimages_broadside_drift_yin_quake",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1000
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, beveled slate board, manga afterimages, broadside drift arc, gravel sparks)",
+    "palette_preset": "ochre_terracotta_dark_slate_spark_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Slate_Skate_Board",
+      "Slate_Prow_Nose",
+      "Skate_Guide_Trail_1",
+      "Skate_Guide_Trail_2",
+      "Manga_Dash_Afterimage_1",
+      "Manga_Dash_Afterimage_2",
+      "Drift_Skid_Arc",
+      "Yin_Quake_Wave_1",
+      "Yin_Quake_Wave_2",
+      "Gravel_Spark_1",
+      "Gravel_Spark_2",
+      "Gravel_Spark_3",
+      "Gravel_Spark_4",
+      "Gravel_Spark_5",
+      "Gravel_Spark_6",
+      "Gravel_Spark_7"
+    ]
+  }
+}

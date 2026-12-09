@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_abyss_ray",
+  "version": "v3",
+  "name_zh": "影深淵射線",
+  "name_en": "Shadow Abyss Ray",
+  "archetype": "ranged_line_heavy",
+  "element": "shadow",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Abyss_Vertical_Rift",
+      "Abyss_Slit_Pupil",
+      "Rift_Aura_Ring",
+      "Abyss_Ink_Ray",
+      "Ion_Edge_Ray_1",
+      "Ion_Edge_Ray_2",
+      "Yin_Abyss_Implosion",
+      "Yin_Echo_Ring_1",
+      "Yin_Echo_Ring_2",
+      "Yin_Echo_Ring_3",
+      "Abyss_Cold_Dot_1",
+      "Abyss_Cold_Dot_2",
+      "Abyss_Cold_Dot_3",
+      "Abyss_Cold_Dot_4",
+      "Abyss_Cold_Dot_5",
+      "Abyss_Cold_Dot_6"
+    ]
+  }
+}

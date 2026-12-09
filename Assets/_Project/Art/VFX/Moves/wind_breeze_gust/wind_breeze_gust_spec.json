@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_breeze_gust",
+  "version": "v3",
+  "name_zh": "風微風陣風",
+  "name_en": "Wind Breeze Gust",
+  "archetype": "ranged_cone_mid",
+  "element": "wind",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Breeze_Wing_Wave_1",
+      "Breeze_Wing_Wave_2",
+      "Breeze_Wing_Wave_3",
+      "Wind_Plume_Feather_1",
+      "Wind_Plume_Feather_2",
+      "Wind_Plume_Feather_3",
+      "Wind_Plume_Feather_4",
+      "Wind_Plume_Feather_5",
+      "Yin_Gust_Pressure_1",
+      "Yin_Gust_Pressure_2",
+      "Yin_Breeze_Ripple",
+      "Cloud_Fluff_Mote_1",
+      "Cloud_Fluff_Mote_2",
+      "Cloud_Fluff_Mote_3",
+      "Cloud_Fluff_Mote_4",
+      "Cloud_Fluff_Mote_5"
+    ]
+  }
+}

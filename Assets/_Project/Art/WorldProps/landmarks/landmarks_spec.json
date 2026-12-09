@@ -1,0 +1,343 @@
+{
+  "schema": "cosmimera-landmarks-spec/1",
+  "project": "Cosmos Chimera",
+  "track": "Track 02 / T2-05",
+  "batch": "world_props/landmarks",
+  "date": "2026-12-08",
+  "coordinate_system": {
+    "engine": "Unity",
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "meters",
+    "pivot": "ground_center (0, 0, 0), min_y = 0.0"
+  },
+  "art_direction": {
+    "style": "Japanese cel-shaded / watercolor brushstroke (vision.md)",
+    "horizon_readability": "Designed for spherical planets R = 320-1280 m",
+    "shared_trim_sheet": {
+      "file": "landmarks_trim_sheet_2048.png",
+      "resolution": [
+        2048,
+        2048
+      ],
+      "grid": "4x4 (512x512 tiles: ancient stone, bronze/gold, star-runes, glacial ice, ancient wood/canvas)"
+    }
+  },
+  "steam_deck_800p_floor": {
+    "target_fps": "30-40 fps stable (PC 60 fps)",
+    "max_active_landmarks_in_horizon_band": 3,
+    "per_landmark_tri_budget": [
+      1200,
+      4800
+    ],
+    "shared_material_atlas_vram_mb": 2.67,
+    "impostor_fade_band_m": 15.0,
+    "outline_policy": "No terrain/landmark hard ink outline per vision.md; rely on cel shading + atmospheric horizon silhouette"
+  },
+  "landmarks": [
+    {
+      "id": "landmark_star_observatory",
+      "file": "landmark_star_observatory.glb",
+      "title_zh": "觀測站穹頂與星象望遠鏡塔",
+      "biome_theme": "celestial_ruins",
+      "triangles_lod0": 2768,
+      "file_size_bytes": 577732,
+      "height_m": 15.9,
+      "footprint_radius_m": 6.14,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          12.85,
+          4.2
+        ],
+        "fx_role": "telescope_beam_and_astrolabe_glow",
+        "recommended_point_light_range_m": 13.5
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 45,
+        "lod1_max_distance": 110,
+        "lod2_silhouette_max_distance": 220,
+        "impostor_billboard_max_distance": 420,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 1328,
+        "target_lod2_tris": 608
+      }
+    },
+    {
+      "id": "landmark_ancient_stargates",
+      "file": "landmark_ancient_stargates.glb",
+      "title_zh": "遠古星門雙環石碑",
+      "biome_theme": "ancient_monolith",
+      "triangles_lod0": 2312,
+      "file_size_bytes": 528488,
+      "height_m": 13.31,
+      "footprint_radius_m": 7.95,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          6.738,
+          0.0
+        ],
+        "fx_role": "portal_vortex_and_rune_pulse",
+        "recommended_point_light_range_m": 17.5
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 45,
+        "lod1_max_distance": 115,
+        "lod2_silhouette_max_distance": 230,
+        "impostor_billboard_max_distance": 420,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 1109,
+        "target_lod2_tris": 508
+      }
+    },
+    {
+      "id": "landmark_sun_temple_altar",
+      "file": "landmark_sun_temple_altar.glb",
+      "title_zh": "永晝神廟日晷祭壇",
+      "biome_theme": "solar_sanctuary",
+      "triangles_lod0": 2560,
+      "file_size_bytes": 555280,
+      "height_m": 12.81,
+      "footprint_radius_m": 7.85,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          6.15,
+          1.25
+        ],
+        "fx_role": "solar_chalice_flame_and_gnomon_ray",
+        "recommended_point_light_range_m": 17.3
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 40,
+        "lod1_max_distance": 105,
+        "lod2_silhouette_max_distance": 210,
+        "impostor_billboard_max_distance": 400,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 1228,
+        "target_lod2_tris": 563
+      }
+    },
+    {
+      "id": "landmark_world_banyan_pillar",
+      "file": "landmark_world_banyan_pillar.glb",
+      "title_zh": "雨林巨榕聖樹柱",
+      "biome_theme": "rainforest_sacred",
+      "triangles_lod0": 1994,
+      "file_size_bytes": 494168,
+      "height_m": 20.2,
+      "footprint_radius_m": 8.07,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          4.8,
+          2.25
+        ],
+        "fx_role": "spirit_shrine_spores_and_lantern",
+        "recommended_point_light_range_m": 17.7
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 50,
+        "lod1_max_distance": 125,
+        "lod2_silhouette_max_distance": 250,
+        "impostor_billboard_max_distance": 460,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 957,
+        "target_lod2_tris": 438
+      }
+    },
+    {
+      "id": "landmark_glacial_citadel_spire",
+      "file": "landmark_glacial_citadel_spire.glb",
+      "title_zh": "冰冠極光稜晶尖塔",
+      "biome_theme": "glacial_polar",
+      "triangles_lod0": 2048,
+      "file_size_bytes": 500024,
+      "height_m": 21.4,
+      "footprint_radius_m": 7.16,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          17.8,
+          0.0
+        ],
+        "fx_role": "aurora_prism_beacon_and_frost_motes",
+        "recommended_point_light_range_m": 15.8
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 50,
+        "lod1_max_distance": 130,
+        "lod2_silhouette_max_distance": 260,
+        "impostor_billboard_max_distance": 480,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 983,
+        "target_lod2_tris": 450
+      }
+    },
+    {
+      "id": "landmark_leyline_obelisk",
+      "file": "landmark_leyline_obelisk.glb",
+      "title_zh": "以太地脈浮環方尖碑",
+      "biome_theme": "etheric_leyline",
+      "triangles_lod0": 1768,
+      "file_size_bytes": 469744,
+      "height_m": 18.25,
+      "footprint_radius_m": 5.3,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          12.2,
+          0.0
+        ],
+        "fx_role": "leyline_core_arc_and_ring_energy",
+        "recommended_point_light_range_m": 12.0
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 45,
+        "lod1_max_distance": 120,
+        "lod2_silhouette_max_distance": 240,
+        "impostor_billboard_max_distance": 450,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 848,
+        "target_lod2_tris": 388
+      }
+    },
+    {
+      "id": "landmark_skyship_wreckage",
+      "file": "landmark_skyship_wreckage.glb",
+      "title_zh": "蒸汽飛艇殘骸地標",
+      "biome_theme": "frontier_wreckage",
+      "triangles_lod0": 1796,
+      "file_size_bytes": 472784,
+      "height_m": 14.09,
+      "footprint_radius_m": 8.35,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.55,
+          5.081,
+          -0.8
+        ],
+        "fx_role": "cracked_ether_boiler_steam_and_sparks",
+        "recommended_point_light_range_m": 18.4
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 40,
+        "lod1_max_distance": 105,
+        "lod2_silhouette_max_distance": 215,
+        "impostor_billboard_max_distance": 400,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 862,
+        "target_lod2_tris": 395
+      }
+    },
+    {
+      "id": "landmark_outpost_campfire_arch",
+      "file": "landmark_outpost_campfire_arch.glb",
+      "title_zh": "宿敵／旅人前哨營火石門拱",
+      "biome_theme": "traveler_outpost",
+      "triangles_lod0": 2116,
+      "file_size_bytes": 507332,
+      "height_m": 11.75,
+      "footprint_radius_m": 6.07,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "socket_landmark_fx": {
+        "node_name": "Socket_Landmark_FX",
+        "position_m": [
+          0.0,
+          1.35,
+          1.8
+        ],
+        "fx_role": "campfire_point_light_and_embers",
+        "recommended_point_light_range_m": 13.4
+      },
+      "lod_and_impostor_m": {
+        "lod0_max_distance": 35,
+        "lod1_max_distance": 95,
+        "lod2_silhouette_max_distance": 195,
+        "impostor_billboard_max_distance": 360,
+        "impostor_octahedral_res_px": 256
+      },
+      "steam_deck_budget": {
+        "draw_calls_shared_atlas": 2,
+        "vram_shared_trim_sheet_mb": 2.67,
+        "target_lod1_tris": 1015,
+        "target_lod2_tris": 465
+      }
+    }
+  ]
+}

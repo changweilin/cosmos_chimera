@@ -1,0 +1,16 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "subject_id": "vsl_glass_bead",
+  "batch": "T2-03-batch-1-basic",
+  "date": "2026-12-08",
+  "files": [
+    "images/vsl_glass_bead_icon.png",
+    "images/vsl_glass_bead_turnaround.png",
+    "vfx/vsl_glass_bead_storyboard.png",
+    "concept.json",
+    "vfx/vsl_glass_bead_vfx_spec.json",
+    "models/vsl_glass_bead.glb"
+  ],
+  "missing": []
+}

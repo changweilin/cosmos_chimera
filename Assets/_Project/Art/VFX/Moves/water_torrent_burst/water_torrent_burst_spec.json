@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_torrent_burst",
+  "version": "v3",
+  "name_zh": "湍流扇",
+  "name_en": "Torrentfan Surge",
+  "archetype": "ranged_cone_mid",
+  "element": "water",
+  "shape": "3_stepped_cascade_waves_3_overflow_foam_crests_triple_yin_rings",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 stepped cascade waves, 3 overflow foam lines, 3 yin concussion rings, spray curtain)",
+    "palette_preset": "torrent_teal_wave_blue_cascade_foam"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Stepped_Torrent_Tier_1",
+      "Stepped_Torrent_Tier_2",
+      "Stepped_Torrent_Tier_3",
+      "Dam_Overflow_Foam_1",
+      "Dam_Overflow_Foam_2",
+      "Dam_Overflow_Foam_3",
+      "Yin_Triple_Wave_1",
+      "Yin_Triple_Wave_2",
+      "Yin_Triple_Wave_3",
+      "Cascade_Curtain_Spray_1",
+      "Cascade_Curtain_Spray_2",
+      "Cascade_Curtain_Spray_3",
+      "Cascade_Curtain_Spray_4",
+      "Cascade_Curtain_Spray_5",
+      "Cascade_Curtain_Spray_6",
+      "Cascade_Curtain_Spray_7"
+    ]
+  }
+}

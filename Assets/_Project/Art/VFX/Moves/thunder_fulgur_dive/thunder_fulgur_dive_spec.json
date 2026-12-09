@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_fulgur_dive",
+  "version": "v3",
+  "name_zh": "雷閃電俯衝",
+  "name_en": "Thunder Fulgur Dive",
+  "archetype": "dash_heavy",
+  "element": "thunder",
+  "shape": "high_altitude_diagonal_lightning_arrow_dive_sonic_rings_yin_seismic_quake",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5200
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, diagonal diving lightning arrow, 3 tail arcs, 2 sonic rings, yin seismic quake)",
+    "palette_preset": "fulgur_violet_thunder_gold_white_arc"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Fulgur_Dive_Arrow",
+      "Dive_Target_Line",
+      "Dive_Lightning_Tail_1",
+      "Dive_Lightning_Tail_2",
+      "Dive_Lightning_Tail_3",
+      "Dive_Sonic_Ring_1",
+      "Dive_Sonic_Ring_2",
+      "Yin_Fulgur_Quake_1",
+      "Yin_Fulgur_Quake_2",
+      "Gouge_Impact_Starburst",
+      "Fulgur_Feather_Shard_1",
+      "Fulgur_Feather_Shard_2",
+      "Fulgur_Feather_Shard_3",
+      "Fulgur_Feather_Shard_4",
+      "Fulgur_Feather_Shard_5",
+      "Fulgur_Feather_Shard_6"
+    ]
+  }
+}

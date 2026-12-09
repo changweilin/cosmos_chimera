@@ -1,0 +1,58 @@
+{
+  "subject_id": "thunder_skyhoof_stampede",
+  "physical_folder": "thunder_skyhoof_stampede",
+  "pipeline_step": "01b_vfx",
+  "version": "v6",
+  "tier": "star3_signature",
+  "created_date": "2026-12-03",
+  "status": "qa_passed_v211_mythic",
+  "deliverables": {
+    "fbx": "thunder_skyhoof_stampede_vfx_01b_vfx_v6.fbx",
+    "script": "thunder_skyhoof_stampede_vfx_01b_vfx_v6.py",
+    "gif_preview": "thunder_skyhoof_stampede_preview_01b_vfx_v6.gif",
+    "storyboard": "_01b_vfx/thunder_skyhoof_stampede_storyboard_01b_vfx_v6.png",
+    "bright_qa_peak": "_01b_vfx/thunder_skyhoof_stampede_bright_qa_peak_v6.png",
+    "spec": "_01b_vfx/thunder_skyhoof_stampede_spec_01b_vfx_v6.json",
+    "prompt": "thunder_skyhoof_stampede.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 120640,
+    "total_vertices": 725,
+    "total_faces": 1330,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 19,
+      "Geometry": 18,
+      "AnimationCurveNode": 54,
+      "AnimationCurve": 162,
+      "Connections": 326
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 36.42,
+    "max_whiteout_pixel_pct": 0.008,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 18
+  },
+  "file_sizes_bytes": {
+    "fbx": 120640,
+    "gif": 617981,
+    "storyboard": 510112,
+    "bright_qa_peak": 122655
+  }
+}

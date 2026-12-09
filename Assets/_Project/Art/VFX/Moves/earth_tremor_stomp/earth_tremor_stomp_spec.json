@@ -1,0 +1,57 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_tremor_stomp",
+  "version": "v5",
+  "name_zh": "土震顫重踏",
+  "name_en": "Earth Tremor Stomp",
+  "archetype": "melee_burst_debuff",
+  "element": "earth",
+  "shape": "six_radial_stalagmites_rock_stasis_gear",
+  "gameplay": {
+    "power": 50,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 3200,
+    "debuff": "cooldown +20% 7s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 32,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 6 radial stalagmites, dust plume, dual rock stasis gears)",
+    "palette_preset": "ochre_stalagmite_stasis_purple"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Stomp_Stone_Seal",
+      "Tremor_Shock_Ring",
+      "Stalagmite_Pillar_1",
+      "Stalagmite_Pillar_2",
+      "Stalagmite_Pillar_3",
+      "Stalagmite_Pillar_4",
+      "Stalagmite_Pillar_5",
+      "Stalagmite_Pillar_6",
+      "Dust_Plume_Column",
+      "Stasis_Rock_Gear_1",
+      "Stasis_Rock_Gear_2",
+      "Stasis_Purple_Halo",
+      "Rock_Debris_1",
+      "Rock_Debris_2",
+      "Rock_Debris_3",
+      "Rock_Debris_4"
+    ]
+  }
+}

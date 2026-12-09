@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_kindle_ward",
+  "version": "v4",
+  "name_zh": "火燃起守護",
+  "name_en": "Fire Kindle Ward",
+  "archetype": "support_self_buff",
+  "element": "fire",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 8000
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Hearth_Core_Orb",
+      "Hearth_Emblem_Star",
+      "Hearth_Rune_Ring_1",
+      "Hearth_Rune_Ring_2",
+      "Hearth_Gear_Base",
+      "Resonance_Buff_Pulse",
+      "Fire_Ward_Shield_1",
+      "Fire_Ward_Shield_2",
+      "Fire_Ward_Shield_3",
+      "Fire_Ward_Shield_4",
+      "Fire_Ward_Shield_5",
+      "Fire_Ward_Shield_6",
+      "Ward_Flame_Crystal_1",
+      "Ward_Flame_Crystal_2",
+      "Ward_Flame_Crystal_3",
+      "Ward_Flame_Crystal_4"
+    ]
+  }
+}

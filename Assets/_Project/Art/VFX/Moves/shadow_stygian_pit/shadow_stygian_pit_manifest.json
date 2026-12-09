@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_stygian_pit",
+  "physical_folder": "shadow_stygian_pit",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_stygian_pit_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_stygian_pit_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_stygian_pit_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_stygian_pit_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/shadow_stygian_pit_spec_01b_vfx_v3.json",
+    "prompt": "shadow_stygian_pit.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 145952,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 145952,
+    "gif": 735083,
+    "storyboard": 392241
+  }
+}

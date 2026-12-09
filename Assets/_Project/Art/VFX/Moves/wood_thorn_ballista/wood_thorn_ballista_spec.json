@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_thorn_ballista",
+  "version": "v5",
+  "name_zh": "木荊棘弩砲",
+  "name_en": "Wood Thorn Ballista",
+  "archetype": "ranged_line_heavy",
+  "element": "wood",
+  "shape": "ironwood_ballista_thorn_bolt",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, ironwood ballista frame, glowing vine bowstring, barbed siege bolt, dual sonic rings)",
+    "palette_preset": "ironwood_bright_vine_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ballista_Ironwood_Rail",
+      "Ballista_BowArm_L",
+      "Ballista_BowArm_R",
+      "Glowing_Vine_Bowstring_01",
+      "Glowing_Vine_Bowstring_02",
+      "Massive_Thorn_BallistaBolt",
+      "Ballista_SonicRing_01",
+      "Ballista_SonicRing_02",
+      "ArmorPierce_Impact_Starburst",
+      "Target_Pierce_WaveRing",
+      "Bursting_ThornBarb_01",
+      "Bursting_ThornBarb_02",
+      "Bursting_ThornBarb_03",
+      "Bursting_ThornBarb_04",
+      "Bursting_ThornBarb_05",
+      "Bursting_ThornBarb_06"
+    ]
+  }
+}

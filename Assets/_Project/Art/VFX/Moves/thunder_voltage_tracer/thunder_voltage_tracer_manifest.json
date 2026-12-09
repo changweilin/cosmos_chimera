@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_voltage_tracer",
+  "physical_folder": "thunder_voltage_tracer",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_voltage_tracer_vfx_01b_vfx_v5.fbx",
+    "script": "thunder_voltage_tracer_vfx_01b_vfx_v5.py",
+    "gif_preview": "thunder_voltage_tracer_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/thunder_voltage_tracer_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/thunder_voltage_tracer_spec_01b_vfx_v5.json",
+    "prompt": "thunder_voltage_tracer.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 129200,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 129200,
+    "gif": 768462,
+    "storyboard": 374881
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "subject_id": "trait_thunder_grounding_circuit",
+  "physical_folder": "trait_thunder_grounding_circuit",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "trait_thunder_grounding_circuit_vfx.fbx",
+    "gif_preview": "trait_thunder_grounding_circuit_preview.gif",
+    "storyboard": "trait_thunder_grounding_circuit_storyboard.png",
+    "flipbook": "trait_thunder_grounding_circuit_flipbook.png",
+    "spec": "trait_thunder_grounding_circuit_spec.json",
+    "prompt": "trait_thunder_grounding_circuit.prompt.md",
+    "manifest": "trait_thunder_grounding_circuit_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 105532,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 14,
+      "Geometry": 13,
+      "Material": 13,
+      "AnimationCurveNode": 39,
+      "AnimationCurve": 117,
+      "Connections": 236
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": false
+  },
+  "file_sizes_bytes": {
+    "fbx": 105532,
+    "gif": 1060585,
+    "storyboard": 305216,
+    "flipbook": 580589
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_thunder_grounding_circuit",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_thunder_grounding_circuit.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_grounding_circuit_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_grounding_circuit_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_grounding_circuit_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_grounding_circuit_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_grounding_circuit_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

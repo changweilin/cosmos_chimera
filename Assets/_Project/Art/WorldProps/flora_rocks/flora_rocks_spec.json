@@ -1,0 +1,783 @@
+{
+  "schema": "cosmimera-flora-rocks-spec/1",
+  "project": "Cosmos Chimera",
+  "track": "Track 02 — T2-05 (flora_rocks)",
+  "date": "2026-12-08",
+  "coordinate_system": {
+    "engine": "Unity URP",
+    "up_axis": "+Y",
+    "forward_axis": "+Z",
+    "units": "meters",
+    "pivot": "ground_center (y_min = 0.0, X/Z centered)"
+  },
+  "art_direction": {
+    "style": "Japanese cel-shaded / painterly watercolor (vision.md)",
+    "outlines": "DISABLED (terrain, trees, flora, and rocks never use black outlines)",
+    "shadows": "Sky-hue cool shadow tint preserving color saturation",
+    "terminator": "Saturated warm amber/ochre band along light-shadow boundary",
+    "lighting": "Sky/ground two-tone ambient + sun-facing rim light via CosmiAtmosphere.hlsl"
+  },
+  "wind_vertex_color_spec": {
+    "attribute": "COLOR_0 (RGBA float32)",
+    "channels": {
+      "R": "Primary trunk/stalk wind bend weight (0.0 rigid ground contact -> 1.0 canopy/tip maximum sway)",
+      "G": "Secondary leaf/frond/willow high-frequency flutter amplitude (0.0 rigid bark/rock -> 1.0 outer foliage)",
+      "B": "Per-cluster/branch/frond phase offset (0.0..1.0) to desynchronize wind wave oscillation",
+      "A": "Baked crevice & ground-contact Ambient Occlusion (0.45..1.0) blended with sky shadow tint"
+    },
+    "profiles": {
+      "tree_broadleaf": {
+        "bend_amp_m": 0.14,
+        "flutter_amp_m": 0.045,
+        "freq_hz": 0.65
+      },
+      "tree_conifer": {
+        "bend_amp_m": 0.1,
+        "flutter_amp_m": 0.03,
+        "freq_hz": 0.72
+      },
+      "tree_stiff": {
+        "bend_amp_m": 0.06,
+        "flutter_amp_m": 0.035,
+        "freq_hz": 0.55
+      },
+      "tree_willow_drape": {
+        "bend_amp_m": 0.16,
+        "flutter_amp_m": 0.085,
+        "freq_hz": 0.85
+      },
+      "shrub_soft": {
+        "bend_amp_m": 0.07,
+        "flutter_amp_m": 0.04,
+        "freq_hz": 1.1
+      },
+      "frond_flutter": {
+        "bend_amp_m": 0.09,
+        "flutter_amp_m": 0.055,
+        "freq_hz": 1.35
+      },
+      "reed_whip": {
+        "bend_amp_m": 0.18,
+        "flutter_amp_m": 0.06,
+        "freq_hz": 1.45
+      },
+      "static_rigid": {
+        "bend_amp_m": 0.0,
+        "flutter_amp_m": 0.0,
+        "freq_hz": 0.0
+      },
+      "crystal_pulse": {
+        "bend_amp_m": 0.0,
+        "flutter_amp_m": 0.0,
+        "freq_hz": 0.0,
+        "emissive_pulse_phase_channel": "B"
+      }
+    }
+  },
+  "atlases": {
+    "grid": "4x4 (512x512 px per tile, 0.018 UV padding to prevent mipmap bleed)",
+    "flora_foliage_atlas_2048.png": {
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "size_bytes": 2839864,
+      "tiles_row_major": [
+        [
+          "oak_bark",
+          "pine_snow_bark",
+          "banyan_bark",
+          "baobab_bark"
+        ],
+        [
+          "crystal_willow_bark",
+          "oak_canopy",
+          "pine_snow_foliage",
+          "banyan_canopy"
+        ],
+        [
+          "baobab_foliage",
+          "crystal_willow_fronds",
+          "flowering_bush",
+          "forest_fern"
+        ],
+        [
+          "waterside_reeds",
+          "cattail_and_blossoms",
+          "snow_cap_painterly",
+          "banyan_aerial_roots"
+        ]
+      ]
+    },
+    "rocks_painterly_atlas_2048.png": {
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "size_bytes": 2437639,
+      "tiles_row_major": [
+        [
+          "limestone_base",
+          "rock_strata",
+          "lush_moss_cap",
+          "moss_rock_blend"
+        ],
+        [
+          "basalt_side",
+          "basalt_fractured_top",
+          "basalt_deep_base",
+          "basalt_warm_rim"
+        ],
+        [
+          "glacial_ice_main",
+          "deep_ice_core",
+          "arctic_snow_stone",
+          "frosted_crystal_ridge"
+        ],
+        [
+          "dark_host_slate",
+          "veined_host_rock",
+          "star_ore_crystal_primary",
+          "star_ore_crystal_glow_tip"
+        ]
+      ]
+    }
+  },
+  "steam_deck_performance_budget": {
+    "target_resolution": "1280x800 (800p)",
+    "target_fps": "30-40 fps stable (PC target 60 fps)",
+    "per_asset_tri_budget": "250 - 2,400 tris",
+    "actual_tri_range": [
+      286,
+      1036
+    ],
+    "total_pack_tris": 6761,
+    "instancing_strategy": "Swap GLB embedded preview texture to shared 2048x2048 master atlas Material in Unity URP; enables 1-2 SRP/GPU Instanced draw calls per biome.",
+    "estimated_vram_mb_bc7_mipmaps": 5.33,
+    "max_active_flora_rock_tris_in_view_deck": 220000
+  },
+  "assets": [
+    {
+      "id": "tree_temperate_oak",
+      "file": "tree_temperate_oak.glb",
+      "label_zh": "溫帶闊葉樹",
+      "category": "tree",
+      "biome": "temperate_forest",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 878,
+      "verts_lod0": 714,
+      "material_slots": 2,
+      "file_size_bytes": 511832,
+      "dimensions_m": {
+        "width_x": 6.233,
+        "height_y": 7.44,
+        "depth_z": 5.879
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -3.116,
+          0.0,
+          -2.939
+        ],
+        "bbox_max": [
+          3.116,
+          7.44,
+          2.939
+        ]
+      },
+      "wind_profile": "tree_broadleaf",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 32,
+          "lod1_max": 68,
+          "impostor_or_cull": 120
+        },
+        "pc_60fps": {
+          "lod0_max": 48,
+          "lod1_max": 105,
+          "impostor_or_cull": 190
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 878,
+        "lod1": 439,
+        "lod2_or_impostor": 4
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 180
+      }
+    },
+    {
+      "id": "tree_pine_snow",
+      "file": "tree_pine_snow.glb",
+      "label_zh": "雪原針葉松",
+      "category": "tree",
+      "biome": "tundra_snow",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 519,
+      "verts_lod0": 334,
+      "material_slots": 2,
+      "file_size_bytes": 491408,
+      "dimensions_m": {
+        "width_x": 5.04,
+        "height_y": 7.778,
+        "depth_z": 5.04
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -2.52,
+          0.0,
+          -2.52
+        ],
+        "bbox_max": [
+          2.52,
+          7.778,
+          2.52
+        ]
+      },
+      "wind_profile": "tree_conifer",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 34,
+          "lod1_max": 72,
+          "impostor_or_cull": 125
+        },
+        "pc_60fps": {
+          "lod0_max": 52,
+          "lod1_max": 110,
+          "impostor_or_cull": 200
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 519,
+        "lod1": 260,
+        "lod2_or_impostor": 4
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 220
+      }
+    },
+    {
+      "id": "tree_rainforest_banyan",
+      "file": "tree_rainforest_banyan.glb",
+      "label_zh": "雨林氣根榕",
+      "category": "tree",
+      "biome": "tropical_rainforest",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 1036,
+      "verts_lod0": 843,
+      "material_slots": 2,
+      "file_size_bytes": 518988,
+      "dimensions_m": {
+        "width_x": 7.686,
+        "height_y": 7.499,
+        "depth_z": 7.41
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -3.843,
+          0.0,
+          -3.705
+        ],
+        "bbox_max": [
+          3.843,
+          7.499,
+          3.705
+        ]
+      },
+      "wind_profile": "tree_broadleaf",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 30,
+          "lod1_max": 65,
+          "impostor_or_cull": 115
+        },
+        "pc_60fps": {
+          "lod0_max": 46,
+          "lod1_max": 100,
+          "impostor_or_cull": 185
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 1036,
+        "lod1": 518,
+        "lod2_or_impostor": 4
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 140
+      }
+    },
+    {
+      "id": "tree_desert_baobab",
+      "file": "tree_desert_baobab.glb",
+      "label_zh": "荒漠猴麵包樹",
+      "category": "tree",
+      "biome": "arid_desert",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 616,
+      "verts_lod0": 504,
+      "material_slots": 2,
+      "file_size_bytes": 500184,
+      "dimensions_m": {
+        "width_x": 6.15,
+        "height_y": 6.735,
+        "depth_z": 5.807
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -3.075,
+          0.0,
+          -2.904
+        ],
+        "bbox_max": [
+          3.075,
+          6.735,
+          2.904
+        ]
+      },
+      "wind_profile": "tree_stiff",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 36,
+          "lod1_max": 76,
+          "impostor_or_cull": 130
+        },
+        "pc_60fps": {
+          "lod0_max": 55,
+          "lod1_max": 115,
+          "impostor_or_cull": 210
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 616,
+        "lod1": 308,
+        "lod2_or_impostor": 4
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 110
+      }
+    },
+    {
+      "id": "tree_crystal_willow",
+      "file": "tree_crystal_willow.glb",
+      "label_zh": "星晶柳",
+      "category": "tree",
+      "biome": "astral_crystal",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 856,
+      "verts_lod0": 715,
+      "material_slots": 2,
+      "file_size_bytes": 511792,
+      "dimensions_m": {
+        "width_x": 5.853,
+        "height_y": 6.843,
+        "depth_z": 5.44
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -2.927,
+          0.0,
+          -2.72
+        ],
+        "bbox_max": [
+          2.927,
+          6.843,
+          2.72
+        ]
+      },
+      "wind_profile": "tree_willow_drape",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 32,
+          "lod1_max": 68,
+          "impostor_or_cull": 120
+        },
+        "pc_60fps": {
+          "lod0_max": 48,
+          "lod1_max": 105,
+          "impostor_or_cull": 190
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 856,
+        "lod1": 428,
+        "lod2_or_impostor": 4
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 150
+      }
+    },
+    {
+      "id": "bush_flowering_cluster",
+      "file": "bush_flowering_cluster.glb",
+      "label_zh": "開花灌木叢",
+      "category": "flora",
+      "biome": "temperate_meadow",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 488,
+      "verts_lod0": 466,
+      "material_slots": 2,
+      "file_size_bytes": 497604,
+      "dimensions_m": {
+        "width_x": 2.257,
+        "height_y": 1.104,
+        "depth_z": 1.878
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -1.128,
+          0.0,
+          -0.939
+        ],
+        "bbox_max": [
+          1.128,
+          1.104,
+          0.939
+        ]
+      },
+      "wind_profile": "shrub_soft",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 22,
+          "lod1_max": 46,
+          "impostor_or_cull": 75
+        },
+        "pc_60fps": {
+          "lod0_max": 34,
+          "lod1_max": 70,
+          "impostor_or_cull": 115
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 488,
+        "lod1": 244,
+        "lod2_or_impostor": 122
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 420
+      }
+    },
+    {
+      "id": "fern_forest_clump",
+      "file": "fern_forest_clump.glb",
+      "label_zh": "林間蕨類叢",
+      "category": "flora",
+      "biome": "forest_understory",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 292,
+      "verts_lod0": 258,
+      "material_slots": 1,
+      "file_size_bytes": 485460,
+      "dimensions_m": {
+        "width_x": 2.134,
+        "height_y": 0.846,
+        "depth_z": 2.439
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -1.067,
+          0.0,
+          -1.22
+        ],
+        "bbox_max": [
+          1.067,
+          0.846,
+          1.22
+        ]
+      },
+      "wind_profile": "frond_flutter",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 18,
+          "lod1_max": 38,
+          "impostor_or_cull": 62
+        },
+        "pc_60fps": {
+          "lod0_max": 28,
+          "lod1_max": 58,
+          "impostor_or_cull": 95
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 292,
+        "lod1": 146,
+        "lod2_or_impostor": 73
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 600
+      }
+    },
+    {
+      "id": "reed_waterside_tuft",
+      "file": "reed_waterside_tuft.glb",
+      "label_zh": "水岸蘆葦叢",
+      "category": "flora",
+      "biome": "wetland_shore",
+      "atlas": "flora_foliage_atlas_2048.png",
+      "tris_lod0": 614,
+      "verts_lod0": 492,
+      "material_slots": 2,
+      "file_size_bytes": 499600,
+      "dimensions_m": {
+        "width_x": 1.194,
+        "height_y": 1.641,
+        "depth_z": 1.316
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -0.597,
+          0.0,
+          -0.658
+        ],
+        "bbox_max": [
+          0.597,
+          1.641,
+          0.658
+        ]
+      },
+      "wind_profile": "reed_whip",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 20,
+          "lod1_max": 42,
+          "impostor_or_cull": 68
+        },
+        "pc_60fps": {
+          "lod0_max": 30,
+          "lod1_max": 64,
+          "impostor_or_cull": 105
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 614,
+        "lod1": 307,
+        "lod2_or_impostor": 154
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 520
+      }
+    },
+    {
+      "id": "rock_boulder_mossy",
+      "file": "rock_boulder_mossy.glb",
+      "label_zh": "苔蘚巨岩",
+      "category": "rock",
+      "biome": "temperate_forest",
+      "atlas": "rocks_painterly_atlas_2048.png",
+      "tris_lod0": 500,
+      "verts_lod0": 1128,
+      "material_slots": 1,
+      "file_size_bytes": 455620,
+      "dimensions_m": {
+        "width_x": 3.582,
+        "height_y": 2.079,
+        "depth_z": 2.766
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -1.791,
+          0.0,
+          -1.383
+        ],
+        "bbox_max": [
+          1.791,
+          2.079,
+          1.383
+        ]
+      },
+      "wind_profile": "static_rigid",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 30,
+          "lod1_max": 68,
+          "impostor_or_cull": 120
+        },
+        "pc_60fps": {
+          "lod0_max": 48,
+          "lod1_max": 105,
+          "impostor_or_cull": 185
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 500,
+        "lod1": 250,
+        "lod2_or_impostor": 125
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 260
+      }
+    },
+    {
+      "id": "rock_basalt_column",
+      "file": "rock_basalt_column.glb",
+      "label_zh": "玄武岩柱群",
+      "category": "rock",
+      "biome": "volcanic_highland",
+      "atlas": "rocks_painterly_atlas_2048.png",
+      "tris_lod0": 300,
+      "verts_lod0": 900,
+      "material_slots": 1,
+      "file_size_bytes": 443468,
+      "dimensions_m": {
+        "width_x": 3.735,
+        "height_y": 3.396,
+        "depth_z": 3.126
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -1.867,
+          0.0,
+          -1.563
+        ],
+        "bbox_max": [
+          1.867,
+          3.396,
+          1.563
+        ]
+      },
+      "wind_profile": "static_rigid",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 36,
+          "lod1_max": 78,
+          "impostor_or_cull": 135
+        },
+        "pc_60fps": {
+          "lod0_max": 56,
+          "lod1_max": 120,
+          "impostor_or_cull": 210
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 300,
+        "lod1": 150,
+        "lod2_or_impostor": 75
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 220
+      }
+    },
+    {
+      "id": "rock_ice_spire_cluster",
+      "file": "rock_ice_spire_cluster.glb",
+      "label_zh": "冰晶尖塔岩群",
+      "category": "rock",
+      "biome": "tundra_glacier",
+      "atlas": "rocks_painterly_atlas_2048.png",
+      "tris_lod0": 376,
+      "verts_lod0": 1128,
+      "material_slots": 2,
+      "file_size_bytes": 455884,
+      "dimensions_m": {
+        "width_x": 3.406,
+        "height_y": 3.414,
+        "depth_z": 2.648
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -1.703,
+          0.0,
+          -1.324
+        ],
+        "bbox_max": [
+          1.703,
+          3.414,
+          1.324
+        ]
+      },
+      "wind_profile": "static_rigid",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 36,
+          "lod1_max": 78,
+          "impostor_or_cull": 135
+        },
+        "pc_60fps": {
+          "lod0_max": 56,
+          "lod1_max": 120,
+          "impostor_or_cull": 210
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 376,
+        "lod1": 188,
+        "lod2_or_impostor": 94
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 220
+      }
+    },
+    {
+      "id": "rock_ore_crystal_vein",
+      "file": "rock_ore_crystal_vein.glb",
+      "label_zh": "星礦晶脈岩",
+      "category": "rock",
+      "biome": "mineral_vein",
+      "atlas": "rocks_painterly_atlas_2048.png",
+      "tris_lod0": 286,
+      "verts_lod0": 858,
+      "material_slots": 2,
+      "file_size_bytes": 442372,
+      "dimensions_m": {
+        "width_x": 2.982,
+        "height_y": 1.934,
+        "depth_z": 2.363
+      },
+      "pivot": {
+        "mode": "ground_center",
+        "bbox_min": [
+          -1.491,
+          0.0,
+          -1.182
+        ],
+        "bbox_max": [
+          1.491,
+          1.934,
+          1.182
+        ]
+      },
+      "wind_profile": "crystal_pulse",
+      "lod_distances_m": {
+        "steam_deck_800p": {
+          "lod0_max": 28,
+          "lod1_max": 62,
+          "impostor_or_cull": 110
+        },
+        "pc_60fps": {
+          "lod0_max": 45,
+          "lod1_max": 96,
+          "impostor_or_cull": 175
+        }
+      },
+      "lod_tri_targets": {
+        "lod0": 286,
+        "lod1": 143,
+        "lod2_or_impostor": 72
+      },
+      "gpu_instancing": {
+        "enabled": true,
+        "max_visible_instances_deck": 160
+      }
+    }
+  ]
+}

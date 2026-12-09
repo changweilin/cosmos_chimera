@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_brittle_strike",
+  "version": "v3",
+  "name_zh": "冰脆化擊",
+  "name_en": "Ice Brittle Strike",
+  "archetype": "melee_front_light",
+  "element": "ice",
+  "shape": "cryo_knuckle_spike_spiderweb_frost_membrane_single_point_shatter_res_break",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2400,
+    "debuff": "ice_res_-25_6s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, cryo knuckle spike, spiderweb crack membrane, ice-res break sigil, 7 glass plates)",
+    "palette_preset": "brittle_ice_cryo_cobalt_glass_frost_lavender"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Cryo_Knuckle_Spike",
+      "Cryo_Web_Membrane",
+      "Frost_Crack_Web_1",
+      "Frost_Crack_Web_2",
+      "Frost_Crack_Web_3",
+      "Yin_Brittle_Shockwave_1",
+      "Yin_Brittle_Shockwave_2",
+      "Ice_Res_Break_Sigil",
+      "Shatter_Core_Starburst",
+      "Glass_Ice_Plate_1",
+      "Glass_Ice_Plate_2",
+      "Glass_Ice_Plate_3",
+      "Glass_Ice_Plate_4",
+      "Glass_Ice_Plate_5",
+      "Glass_Ice_Plate_6",
+      "Glass_Ice_Plate_7"
+    ]
+  }
+}

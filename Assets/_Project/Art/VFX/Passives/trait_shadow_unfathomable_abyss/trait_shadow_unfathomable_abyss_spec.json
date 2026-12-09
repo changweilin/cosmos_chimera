@@ -1,0 +1,98 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_shadow_unfathomable_abyss",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "北冥深淵",
+  "name_en": "Unfathomable Abyss",
+  "element": "shadow",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "1+5+7 冥母主冠五燈七觸漩渦陣（中央巨冥母＋五角提燈＋七道黃金角觸鬚）",
+    "ground_polygon_sides": 5,
+    "layer_counts": [
+      1,
+      5,
+      7
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "fullscreen": false
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "AbyssalMedusaBell_Center",
+      "VoidLanternCage_1",
+      "VoidLanternCage_2",
+      "VoidLanternCage_3",
+      "VoidLanternCage_4",
+      "VoidLanternCage_5",
+      "AbyssalTentacleFrond_1",
+      "AbyssalTentacleFrond_2",
+      "AbyssalTentacleFrond_3",
+      "AbyssalTentacleFrond_4",
+      "AbyssalTentacleFrond_5",
+      "AbyssalTentacleFrond_6",
+      "AbyssalTentacleFrond_7"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_ailment",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_shadow_on_ailment_abyss_sigil_flipbook.png",
+      "storyboard": "pfx_shadow_on_ailment_abyss_sigil_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_shadow_unfathomable_abyss_vfx.fbx",
+        "flipbook": "trait_shadow_unfathomable_abyss_flipbook.png",
+        "storyboard": "trait_shadow_unfathomable_abyss_storyboard.png",
+        "preview_gif": "trait_shadow_unfathomable_abyss_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

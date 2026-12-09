@@ -1,0 +1,114 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_light_radiant_core",
+  "version": "v4",
+  "previous_version": "v3",
+  "tier": "star1_basic",
+  "rarity_tier": "star_1_basic_trait",
+  "owner_lineage": "光屬性被動特性（★1 · v4.3.1 雙層融合 科學法陣 v4）",
+  "name_zh": "光燦光核心",
+  "name_en": "Light Radiant Core",
+  "element": "light",
+  "polarity": "passive",
+  "dual_layer_fusion": {
+    "enabled": true,
+    "layer1_scientific_formation_parts": [
+      "BlackbodyCore",
+      "SphericalHarmonicRing_1",
+      "SphericalHarmonicRing_2",
+      "SphericalHarmonicRing_3",
+      "PhotonRayNode_1",
+      "PhotonRayNode_2",
+      "PhotonRayNode_3",
+      "PhotonRayNode_4"
+    ],
+    "layer2_original_passive_archetype": "POWER_SURGE",
+    "layer2_original_passive_desc_zh": "原始屬性專精上升銳稜光柱＋環身強化光環",
+    "layer2_original_passive_parts": [
+      "OrigPassive_PowerSpire_1",
+      "OrigPassive_PowerSpire_2",
+      "OrigPassive_PowerSpire_3",
+      "OrigPassive_EmpowerHalo"
+    ]
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "low_occlusion": true,
+    "duration_ms": 550,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "fov_delta_deg": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "fullscreen": false
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "dual_layer_fusion_verified": true,
+    "passive_boundary_compliant": true,
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.55,
+    "mesh_parts": [
+      "BlackbodyCore",
+      "SphericalHarmonicRing_1",
+      "SphericalHarmonicRing_2",
+      "SphericalHarmonicRing_3",
+      "PhotonRayNode_1",
+      "PhotonRayNode_2",
+      "PhotonRayNode_3",
+      "PhotonRayNode_4",
+      "OrigPassive_PowerSpire_1",
+      "OrigPassive_PowerSpire_2",
+      "OrigPassive_PowerSpire_3",
+      "OrigPassive_EmpowerHalo"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 550,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack_cast",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_light_on_attack_cast_radiant_core_flipbook.png",
+      "storyboard": "pfx_light_on_attack_cast_radiant_core_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_light_radiant_core_vfx.fbx",
+        "flipbook": "trait_light_radiant_core_flipbook.png",
+        "storyboard": "trait_light_radiant_core_storyboard.png",
+        "preview_gif": "trait_light_radiant_core_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

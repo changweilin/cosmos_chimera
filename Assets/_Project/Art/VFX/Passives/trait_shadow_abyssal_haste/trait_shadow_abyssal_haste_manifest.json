@@ -1,0 +1,89 @@
+{
+  "subject_id": "trait_shadow_abyssal_haste",
+  "physical_folder": "trait_shadow_abyssal_haste",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "trait_shadow_abyssal_haste_vfx.fbx",
+    "gif_preview": "trait_shadow_abyssal_haste_preview.gif",
+    "storyboard": "trait_shadow_abyssal_haste_storyboard.png",
+    "flipbook": "trait_shadow_abyssal_haste_flipbook.png",
+    "spec": "trait_shadow_abyssal_haste_spec.json",
+    "prompt": "trait_shadow_abyssal_haste.prompt.md",
+    "manifest": "trait_shadow_abyssal_haste_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 80892,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 13,
+      "Geometry": 12,
+      "Material": 12,
+      "AnimationCurveNode": 36,
+      "AnimationCurve": 108,
+      "Connections": 218
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "file_sizes_bytes": {
+    "fbx": 80731,
+    "gif": 866218,
+    "storyboard": 241010,
+    "flipbook": 599833
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_shadow_abyssal_haste",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_shadow_abyssal_haste.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_abyssal_haste_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_abyssal_haste_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_abyssal_haste_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_abyssal_haste_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_abyssal_haste_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_sap_splash",
+  "version": "v4",
+  "name_zh": "木樹液飛濺",
+  "name_en": "Wood Sap Splash",
+  "archetype": "melee_burst_light",
+  "element": "wood",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1050
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Amber_Sap_Bubble",
+      "Sticky_Sap_Arc_1",
+      "Sticky_Sap_Arc_2",
+      "Sticky_Sap_Arc_3",
+      "Sticky_Sap_Arc_4",
+      "Yang_Sap_Pop_Burst",
+      "Sap_Splash_Ring_1",
+      "Sap_Splash_Ring_2",
+      "Bouncy_Sap_Drop_1",
+      "Bouncy_Sap_Drop_2",
+      "Bouncy_Sap_Drop_3",
+      "Bouncy_Sap_Drop_4",
+      "Bouncy_Sap_Drop_5",
+      "Bouncy_Sap_Drop_6",
+      "Bouncy_Sap_Drop_7",
+      "Bouncy_Sap_Drop_8"
+    ]
+  }
+}

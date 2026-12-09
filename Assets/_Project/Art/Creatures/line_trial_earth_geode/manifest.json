@@ -1,0 +1,161 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=creature-line subject_id=line_trial_earth_geode track=T1-04 batch=C date=2026-12-08]",
+  "task_id": "t1-04-batch-c-20261208-line_trial_earth_geode",
+  "task_type": "creature-line",
+  "subject_id": "line_trial_earth_geode",
+  "physical_folder": "line_trial_earth_geode",
+  "element": "earth",
+  "trial_terrain": "cave",
+  "body_plan": "crustacean",
+  "field_utility_from_adolescent": "immune_cave",
+  "produced_by": "cosmos_chimera_forge/t1_04_batch_c",
+  "updated_date": "2026-12-08",
+  "status": "validated_ready_for_game_sync",
+  "files": [
+    {
+      "path": "line_trial_earth_geode.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_earth_geode_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_earth_geode_model.py",
+      "kind": "model_script",
+      "level": "L1"
+    },
+    {
+      "path": "manifest.json",
+      "kind": "manifest",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_earth_geode_model_form1.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_earth_geode_anim_form1.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_earth_geode_model_form2.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_earth_geode_anim_form2.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_earth_geode_model_form3.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_earth_geode_anim_form3.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_earth_geode_model_form4.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_earth_geode_anim_form4.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "forms": [
+    {
+      "form": "form1",
+      "creature_id": "trial_earth_shale_mite",
+      "name_zh": "頁岩幼甲蟲",
+      "size_class": "S",
+      "glb": "line_trial_earth_geode_model_form1.glb",
+      "gif": "line_trial_earth_geode_anim_form1.gif",
+      "size_kb": 395.7,
+      "triangles": 4008,
+      "joints": 35,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    },
+    {
+      "form": "form2",
+      "creature_id": "trial_earth_vein_borer",
+      "name_zh": "礦脈鑽岩蟹",
+      "size_class": "M",
+      "glb": "line_trial_earth_geode_model_form2.glb",
+      "gif": "line_trial_earth_geode_anim_form2.gif",
+      "size_kb": 517.7,
+      "triangles": 6356,
+      "joints": 39,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    },
+    {
+      "form": "form3",
+      "creature_id": "trial_earth_geode_colossus",
+      "name_zh": "晶洞岩壁巨螯",
+      "size_class": "L",
+      "glb": "line_trial_earth_geode_model_form3.glb",
+      "gif": "line_trial_earth_geode_anim_form3.gif",
+      "size_kb": 580.2,
+      "triangles": 7776,
+      "joints": 39,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    },
+    {
+      "form": "form4",
+      "creature_id": "trial_earth_strata_sovereign",
+      "name_zh": "超載地層晶皇",
+      "size_class": "XL",
+      "glb": "line_trial_earth_geode_model_form4.glb",
+      "gif": "line_trial_earth_geode_anim_form4.gif",
+      "size_kb": 687.0,
+      "triangles": 9980,
+      "joints": 39,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    }
+  ],
+  "notes": "P5-10 Trial Boss Batch C flat naming contract; Unity +Y/+Z meters ground pivot; pure unarmed creature body; 7 required sockets + 2 empty weapon sockets validated via glb_socket_patcher.py --validate; 12 native animations with 8/8 native 4-in-1 GIF match."
+}

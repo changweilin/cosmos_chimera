@@ -1,0 +1,45 @@
+{
+  "subject_id": "metal_tungsten_pierce",
+  "physical_folder": "metal_tungsten_pierce",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "metal_tungsten_pierce_vfx_01b_vfx_v4.fbx",
+    "script": "metal_tungsten_pierce_vfx_01b_vfx_v4.py",
+    "gif_preview": "metal_tungsten_pierce_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/metal_tungsten_pierce_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/metal_tungsten_pierce_spec_01b_vfx_v4.json",
+    "prompt": "metal_tungsten_pierce.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 113312,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 113312,
+    "gif": 672945,
+    "storyboard": 310783
+  }
+}

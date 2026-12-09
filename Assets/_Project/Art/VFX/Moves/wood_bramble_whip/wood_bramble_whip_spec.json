@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_bramble_whip",
+  "version": "v4",
+  "name_zh": "木荊棘鞭",
+  "name_en": "Wood Bramble Whip",
+  "archetype": "melee_sweep_light",
+  "element": "wood",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1300
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Bramble_Vine_Whip",
+      "Whip_Blade_Arc",
+      "Hooked_Bramble_Thorn_1",
+      "Hooked_Bramble_Thorn_2",
+      "Hooked_Bramble_Thorn_3",
+      "Hooked_Bramble_Thorn_4",
+      "Hooked_Bramble_Thorn_5",
+      "Yang_Whip_Crack_Burst",
+      "Yang_Sonic_Snap_Ring",
+      "Bramble_Leaf_Shard_1",
+      "Bramble_Leaf_Shard_2",
+      "Bramble_Leaf_Shard_3",
+      "Bramble_Leaf_Shard_4",
+      "Bramble_Leaf_Shard_5",
+      "Bramble_Leaf_Shard_6",
+      "Bramble_Leaf_Shard_7"
+    ]
+  }
+}

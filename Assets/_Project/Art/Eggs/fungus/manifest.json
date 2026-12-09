@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=T2-01-batch-b body_plan=fungus date=2026-12-08]",
+  "task_id": "t2-01-egg-fungus",
+  "task_type": "creature-egg",
+  "subject_id": "fungus_egg",
+  "batch": "T2-01-batch-b-invertebrate-growth",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
+  "date": "2026-12-08",
+  "files": [
+    {
+      "path": "fungus_egg.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 72080
+    },
+    {
+      "path": "fungus_crack_mask.png",
+      "kind": "texture",
+      "level": "L1",
+      "size_bytes": 126331
+    },
+    {
+      "path": "fungus_preview.png",
+      "kind": "turnaround",
+      "level": "L1",
+      "size_bytes": 350802
+    },
+    {
+      "path": "fungus_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 7028
+    }
+  ],
+  "missing": [],
+  "notes": "GLB validated: 2720 tris, 0.500m height, Socket_EggCore=[0.0, 0.24, 0.0], 12 pre-sliced fragments."
+}

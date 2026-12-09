@@ -1,0 +1,45 @@
+{
+  "subject_id": "ice_glaze_slide",
+  "physical_folder": "ice_glaze_slide",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "ice_glaze_slide_vfx_01b_vfx_v3.fbx",
+    "script": "ice_glaze_slide_vfx_01b_vfx_v3.py",
+    "gif_preview": "ice_glaze_slide_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/ice_glaze_slide_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/ice_glaze_slide_spec_01b_vfx_v3.json",
+    "prompt": "ice_glaze_slide.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 96112,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 96112,
+    "gif": 747525,
+    "storyboard": 398197
+  }
+}

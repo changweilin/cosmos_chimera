@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "task_id": "T2-03",
+  "batch": "Batch 2 (P3-33 Tier 1)",
+  "date": "2026-12-08",
+  "subject_id": "vessel_adv_water_bathyorb",
+  "stem": "vsl_adv_water_bathyorb",
+  "name_zh": "水·深海球",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "files": [
+    "images/vsl_adv_water_bathyorb_icon.png",
+    "images/vsl_adv_water_bathyorb_turnaround.png",
+    "vfx/vsl_adv_water_bathyorb_storyboard.png",
+    "concept.json",
+    "vfx/vsl_adv_water_bathyorb_vfx_spec.json",
+    "models/vsl_adv_water_bathyorb.glb"
+  ],
+  "missing": [],
+  "glb_verification": {
+    "valid_glb2": true,
+    "triangles": 2800,
+    "dimensions_m": [
+      0.1604,
+      0.1674,
+      0.1566
+    ],
+    "max_dim_m": 0.1674,
+    "pivot_offset_m": 0.0,
+    "sockets": [
+      "Socket_Throw",
+      "Socket_VFX_Core"
+    ],
+    "materials": 5,
+    "file_bytes": 64304
+  }
+}

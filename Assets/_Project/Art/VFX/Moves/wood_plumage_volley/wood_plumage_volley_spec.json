@@ -1,0 +1,51 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_plumage_volley",
+  "version": "v4",
+  "name_zh": "木羽飾連射",
+  "name_en": "Wood Plumage Volley",
+  "archetype": "ranged_cone_mid",
+  "element": "wood",
+  "gameplay": {
+    "power": 78,
+    "accuracy": 92,
+    "base_range_m": 16.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4800
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Plumage_Gold_Arc_1",
+      "Plumage_Gold_Arc_2",
+      "Peacock_Leaf_Plume_1",
+      "Peacock_Leaf_Plume_2",
+      "Peacock_Leaf_Plume_3",
+      "Peacock_Leaf_Plume_4",
+      "Peacock_Leaf_Plume_5",
+      "Peacock_Leaf_Plume_6",
+      "Peacock_Leaf_Plume_7",
+      "Peacock_Leaf_Plume_8",
+      "Yang_Plumage_Slice",
+      "Debuff_Shrink_Frame_1",
+      "Debuff_Shrink_Frame_2",
+      "Debuff_Shrink_Frame_3",
+      "Yang_Jade_Slash_Ring"
+    ]
+  }
+}

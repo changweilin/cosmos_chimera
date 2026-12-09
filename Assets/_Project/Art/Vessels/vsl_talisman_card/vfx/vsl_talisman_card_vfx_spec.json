@@ -1,0 +1,68 @@
+{
+  "vessel_id": "vsl_talisman_card",
+  "timeline_events": [
+    "ev_charge",
+    "ev_release",
+    "ev_impact",
+    "ev_capture_shake",
+    "ev_capture_success",
+    "ev_capture_fail"
+  ],
+  "charge_vfx": {
+    "socket": "Socket_VFX_Core",
+    "rune_ring_color_hex": "#52D1DC",
+    "spark_color_hex": "#FFE074",
+    "pulse_hz": 3.2
+  },
+  "flight_trail": {
+    "type": "ribbon_and_glyph_particles",
+    "socket": "Socket_VFX_Core",
+    "ribbon_width_m": 0.09,
+    "ribbon_lifetime_s": 0.32,
+    "color_gradient_hex": [
+      "#FFE074",
+      "#52D1DC",
+      "#1E6E8C00"
+    ],
+    "glyph_spawn_rate_per_sec": 28,
+    "spin_speed_deg_per_sec": 900
+  },
+  "impact_ring": {
+    "type": "hexagram_sealing_array",
+    "expand_radius_m": 1.35,
+    "expand_duration_s": 0.28,
+    "beam_color_hex": "#52D1DC",
+    "rim_gold_hex": "#E6B84C",
+    "absorption_pull_duration_s": 0.55
+  },
+  "capture_success_particles": {
+    "burst_count": 48,
+    "lock_rings": 2,
+    "colors_hex": [
+      "#FFE074",
+      "#52D1DC",
+      "#FFFFFF"
+    ],
+    "shockwave_radius_m": 1.1
+  },
+  "capture_fail_particles": {
+    "burst_count": 32,
+    "rebound_velocity_mps": 4.2,
+    "colors_hex": "#D13429",
+    "spark_colors_hex": [
+      "#D13429",
+      "#E6B84C",
+      "#8A7A68"
+    ],
+    "dissolve_duration_s": 0.45
+  },
+  "audio_hooks": {
+    "charge": "sfx_vsl_talisman_charge",
+    "release": "sfx_vsl_talisman_throw_whoosh",
+    "flight_loop": "sfx_vsl_talisman_spin_loop",
+    "impact": "sfx_vsl_talisman_seal_open",
+    "shake": "sfx_vsl_talisman_wobble",
+    "success": "sfx_vsl_talisman_lock_chime",
+    "fail": "sfx_vsl_talisman_rebound_tear"
+  }
+}

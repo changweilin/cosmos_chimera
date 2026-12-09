@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_tidal_surge",
+  "version": "v5",
+  "name_zh": "水潮汐湧動",
+  "name_en": "Water Tidal Surge",
+  "archetype": "dash",
+  "element": "water",
+  "shape": "line_mid",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2600,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 14 sculpted 3D parts, 3-band cel shading, Fresnel rim, ink outlines, 2-frame hit-stop)",
+    "palette_preset": "hokusai_turquoise_barrel_wave"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "CurlingBarrelWave_Outer",
+      "BarrelWave_InnerCavity",
+      "HokusaiFoamClaw_1",
+      "HokusaiFoamClaw_2",
+      "HokusaiFoamClaw_3",
+      "GroundTide_GatherRing",
+      "ShallowShoreFoam_Ring_1",
+      "ShallowShoreFoam_Ring_2",
+      "ImpactSplash_Starburst",
+      "WaterSplashShard_1",
+      "WaterSplashShard_2",
+      "WaterSplashShard_3",
+      "WaterSplashShard_4",
+      "WaterSplashShard_5"
+    ]
+  }
+}

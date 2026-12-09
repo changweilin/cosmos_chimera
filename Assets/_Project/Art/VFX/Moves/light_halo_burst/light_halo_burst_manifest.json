@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_halo_burst",
+  "physical_folder": "light_halo_burst",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_halo_burst_vfx_01b_vfx_v5.fbx",
+    "script": "light_halo_burst_vfx_01b_vfx_v5.py",
+    "gif_preview": "light_halo_burst_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/light_halo_burst_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/light_halo_burst_spec_01b_vfx_v5.json",
+    "prompt": "light_halo_burst.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 160064,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 160064,
+    "gif": 984140,
+    "storyboard": 639710
+  }
+}

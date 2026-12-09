@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_furnace_vent",
+  "version": "v5",
+  "name_zh": "火熔爐噴口",
+  "name_en": "Fire Furnace Vent",
+  "archetype": "burst_target",
+  "element": "fire",
+  "shape": "hex_iron_furnace_vent",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 3100
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 6 hinged iron gate petals, 4 lateral steam jets, central blast column, 3 pressure rings)",
+    "palette_preset": "forged_iron_steam_furnace"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Iron_Furnace_FrameRing",
+      "Iron_Gate_Petal_01",
+      "Iron_Gate_Petal_02",
+      "Iron_Gate_Petal_03",
+      "Iron_Gate_Petal_04",
+      "Iron_Gate_Petal_05",
+      "Iron_Gate_Petal_06",
+      "Lateral_Steam_Jet_01",
+      "Lateral_Steam_Jet_02",
+      "Lateral_Steam_Jet_03",
+      "Lateral_Steam_Jet_04",
+      "Central_Furnace_BlastColumn",
+      "Pressure_Steam_Ring_01",
+      "Pressure_Steam_Ring_02",
+      "Pressure_Steam_Ring_03",
+      "Furnace_Top_Starburst"
+    ]
+  }
+}

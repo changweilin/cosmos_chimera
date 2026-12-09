@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_crown_radiance",
+  "version": "v5",
+  "name_zh": "光冠冕光輝",
+  "name_en": "Light Crown Radiance",
+  "archetype": "buff_support",
+  "element": "light",
+  "shape": "self_buff",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 8000,
+    "status_fx": "light_mastery_+25_9s"
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 17 sculpted parts, 5-spike royal gold diadem, prism gem, 6 light filaments)",
+    "palette_preset": "royal_gold_diamond_prism"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "RoyalDiadem_BaseCirclet",
+      "RoyalDiadem_Spike_1",
+      "RoyalDiadem_Spike_2",
+      "RoyalDiadem_Spike_3",
+      "RoyalDiadem_Spike_4",
+      "RoyalDiadem_Spike_5",
+      "CrownPrism_CentralGem",
+      "CrownPrismatic_Filament_1",
+      "CrownPrismatic_Filament_2",
+      "CrownPrismatic_Filament_3",
+      "CrownPrismatic_Filament_4",
+      "CrownPrismatic_Filament_5",
+      "CrownPrismatic_Filament_6",
+      "Coronation_PrismStarburst",
+      "CoronationBuff_GroundRing_1",
+      "CoronationBuff_GroundRing_2",
+      "PrismaticCrown_OuterHalo"
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_earth_grounding_mantle",
+  "version": "v1",
+  "name_zh": "土接地覆層",
+  "name_en": "Earth Grounding Mantle",
+  "element": "earth",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "rim_pulse",
+  "trigger_timing": "on_heal_or_threshold",
+  "effect_summary": "雷抗性 +30%",
+  "motif_signature": "接地導流護紋（中心透空四向螺旋赤銅導流地樁弧架＋由上往下導地脈衝＋腳底階梯接地銅環與銅綠絕緣微光）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "impact_moment": "on_heal_or_threshold"
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_FX"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Geo Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped geo particles)",
+    "palette_preset": "copper_verdigris_grounding"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_GroundingMantle_HelixConduit_1",
+      "VFX_GroundingMantle_HelixConduit_2",
+      "VFX_GroundingMantle_HelixConduit_3",
+      "VFX_GroundingMantle_HelixConduit_4",
+      "VFX_GroundingMantle_GroundRing_1",
+      "VFX_GroundingMantle_GroundRing_2",
+      "VFX_GroundingMantle_GroundRing_3"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_heal_or_threshold",
+    "style": "rim_pulse",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_earth_on_heal_or_threshold_rim_pulse",
+      "flipbook": "pfx_earth_on_heal_or_threshold_rim_pulse_flipbook.png",
+      "storyboard": "pfx_earth_on_heal_or_threshold_rim_pulse_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_earth_grounding_mantle_vfx.fbx",
+        "flipbook": "trait_earth_grounding_mantle_flipbook.png",
+        "storyboard": "trait_earth_grounding_mantle_storyboard.png",
+        "preview_gif": "trait_earth_grounding_mantle_preview.gif",
+        "spec": "trait_earth_grounding_mantle_spec.json",
+        "manifest": "trait_earth_grounding_mantle_manifest.json",
+        "prompt": "trait_earth_grounding_mantle.prompt.md"
+      }
+    }
+  }
+}

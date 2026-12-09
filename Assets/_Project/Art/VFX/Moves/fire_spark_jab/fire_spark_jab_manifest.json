@@ -1,0 +1,45 @@
+{
+  "subject_id": "fire_spark_jab",
+  "physical_folder": "fire_spark_jab",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "fire_spark_jab_vfx_01b_vfx_v4.fbx",
+    "script": "fire_spark_jab_vfx_01b_vfx_v4.py",
+    "gif_preview": "fire_spark_jab_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/fire_spark_jab_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/fire_spark_jab_spec_01b_vfx_v4.json",
+    "prompt": "fire_spark_jab.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 113312,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 113312,
+    "gif": 601480,
+    "storyboard": 291381
+  }
+}

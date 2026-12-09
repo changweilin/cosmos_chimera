@@ -1,0 +1,77 @@
+{
+  "schema_version": "cosmimera-vessel-concept/1.0",
+  "id": "vessel_adv_earth_geodecube",
+  "stem": "vsl_adv_earth_geodecube",
+  "batch": "T2-03-Batch2-P3-33",
+  "date": "2026-12-08",
+  "name_zh": "土·晶洞方塊",
+  "name_en": "Earth Geodecube",
+  "tier": 1,
+  "tier_label": "Tier 1 進階器皿",
+  "capture_bonus": 0.25,
+  "capture_bonus_label": "+25%",
+  "element": "earth",
+  "sub_element": "metal",
+  "craft_discipline": "珠寶",
+  "recipe": {
+    "earth": 2,
+    "metal": 1
+  },
+  "recipe_label": "珠寶：土2＋金1",
+  "visual_concept_zh": "岩殼晶洞立方＋內壁紫金晶簇；岩紋結界封鎖。",
+  "art_style": {
+    "style": "Japanese ACG cel-shading (2-3 step shading, crisp dark ink outlines)",
+    "icon_spec": "256x256 RGBA transparent PNG, 32px high-contrast readable",
+    "turnaround_spec": "16:9 neutral gray studio 3-view (Front / Side / 3-4)"
+  },
+  "palette": {
+    "primary_hex": "#735F50",
+    "secondary_hex": "#A855F7",
+    "accent_hex": "#FBBF24",
+    "emissive_hex": "#FACC15",
+    "emissive_secondary_hex": "#C084FC"
+  },
+  "scale_and_coordinates": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "palm_scale_target_m": [
+      0.14,
+      0.18
+    ],
+    "actual_dimensions_m": [
+      0.151,
+      0.158,
+      0.1395
+    ],
+    "max_dimension_m": 0.158,
+    "pivot": "center_origin (0, 0, 0)"
+  },
+  "grip_and_spin": {
+    "grip_style": "corner_bevel_palm_grip",
+    "spin_axis": "diagonal_XYZ_cube_spin",
+    "spin_rpm": 390,
+    "socket_throw_offset_m": [
+      0.0,
+      0.0,
+      -0.068
+    ],
+    "socket_throw_notes": "指腹扣住岩殼斜切稜角，金色符文環面朝 +Z 目標；蓄力時岩縫微張透出紫金晶光，投出後沿對角軸穩定自旋。"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "position_m": [
+        0.0,
+        0.0,
+        -0.068
+      ],
+      "purpose": "Player hand grip & release alignment (ev_release)"
+    },
+    "Socket_VFX_Core": {
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "Trail emitter, capture array deployment & lock burst origin"
+    }
+  }
+}

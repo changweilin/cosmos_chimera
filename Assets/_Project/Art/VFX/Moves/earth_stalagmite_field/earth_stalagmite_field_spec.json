@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_stalagmite_field",
+  "version": "v3",
+  "name_zh": "土石筍場域",
+  "name_en": "Earth Stalagmite Field",
+  "archetype": "melee_burst_mid_target",
+  "element": "earth",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 4400
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Cavern_Outer_Ring",
+      "Center_Master_Stalagmite",
+      "Outer_Stalagmite_1",
+      "Outer_Stalagmite_2",
+      "Outer_Stalagmite_3",
+      "Outer_Stalagmite_4",
+      "Outer_Stalagmite_5",
+      "Outer_Stalagmite_6",
+      "Mid_Stalagmite_1",
+      "Mid_Stalagmite_2",
+      "Mid_Stalagmite_3",
+      "Mid_Stalagmite_4",
+      "Yin_Cavern_Echo_1",
+      "Yin_Cavern_Echo_2",
+      "Calcite_Tip_Shard_1",
+      "Calcite_Tip_Shard_2"
+    ]
+  }
+}

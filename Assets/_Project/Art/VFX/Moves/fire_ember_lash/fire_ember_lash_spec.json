@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_ember_lash",
+  "version": "v5",
+  "name_zh": "燼尾掃",
+  "name_en": "Embertail Sweep",
+  "archetype": "melee_sweep",
+  "element": "fire",
+  "shape": "elevated_foxfire_whip_crack",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1200
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 15 sculpted parts, 210-deg layered foxfire tail whip, tilted supersonic whip-crack ring, dual ember curls)",
+    "palette_preset": "foxfire_vermilion_saffron_ink"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Foxfire_TailWhip_Outer",
+      "Foxfire_TailWhip_InnerGold",
+      "Tail_Flame_Tuft_01",
+      "Tail_Flame_Tuft_02",
+      "Tail_Flame_Tuft_03",
+      "WhipTip_HeatCore",
+      "WhipCrack_SonicRing",
+      "WhipCrack_Impact_Starburst",
+      "Ember_Vortex_Curl_01",
+      "Ember_Vortex_Curl_02",
+      "Crescent_Spark_Shard_01",
+      "Crescent_Spark_Shard_02",
+      "Crescent_Spark_Shard_03",
+      "Crescent_Spark_Shard_04",
+      "Crescent_Spark_Shard_05"
+    ]
+  }
+}

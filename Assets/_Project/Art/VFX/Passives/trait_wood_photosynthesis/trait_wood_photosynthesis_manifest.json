@@ -1,0 +1,85 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=passive-vfx subject_id=trait_wood_photosynthesis element=wood]",
+  "task_id": "t2-02-20261208-trait_wood_photosynthesis",
+  "task_type": "passive-vfx",
+  "subject_id": "trait_wood_photosynthesis",
+  "element": "wood",
+  "physical_folder": "trait_wood_photosynthesis",
+  "produced_by": "cosmos_chimera_forge/t2_02_batch_a",
+  "updated_date": "2026-12-08",
+  "status": "t2_02_passive_vfx_validated",
+  "files": [
+    {
+      "path": "trait_wood_photosynthesis.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wood_photosynthesis_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1",
+      "pfx_alias": "pfx_wood_on_heal_or_threshold_aura_ring_spec.json"
+    },
+    {
+      "path": "trait_wood_photosynthesis_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1",
+      "pfx_alias": "pfx_wood_on_heal_or_threshold_aura_ring_storyboard.png"
+    },
+    {
+      "path": "trait_wood_photosynthesis_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1",
+      "pfx_alias": "pfx_wood_on_heal_or_threshold_aura_ring_flipbook.png"
+    },
+    {
+      "path": "trait_wood_photosynthesis_preview.gif",
+      "kind": "preview",
+      "level": "L1"
+    },
+    {
+      "path": "trait_wood_photosynthesis_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    }
+  ],
+  "missing": [],
+  "pfx_naming": {
+    "prefix": "pfx_",
+    "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+    "canonical_id": "pfx_wood_on_heal_or_threshold_aura_ring",
+    "flipbook": "pfx_wood_on_heal_or_threshold_aura_ring_flipbook.png",
+    "storyboard": "pfx_wood_on_heal_or_threshold_aura_ring_storyboard.png",
+    "flat_files": {
+      "fbx": "trait_wood_photosynthesis_vfx.fbx",
+      "flipbook": "trait_wood_photosynthesis_flipbook.png",
+      "storyboard": "trait_wood_photosynthesis_storyboard.png",
+      "preview_gif": "trait_wood_photosynthesis_preview.gif",
+      "spec": "trait_wood_photosynthesis_spec.json",
+      "manifest": "trait_wood_photosynthesis_manifest.json",
+      "prompt": "trait_wood_photosynthesis.prompt.md"
+    }
+  },
+  "deliverables": {
+    "prompt": "trait_wood_photosynthesis.prompt.md",
+    "fbx": "trait_wood_photosynthesis_vfx.fbx",
+    "flipbook": "trait_wood_photosynthesis_flipbook.png",
+    "storyboard": "trait_wood_photosynthesis_storyboard.png",
+    "gif_preview": "trait_wood_photosynthesis_preview.gif",
+    "spec": "trait_wood_photosynthesis_spec.json",
+    "manifest": "trait_wood_photosynthesis_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 51772,
+    "header_ok": true,
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "unity_z_aligned": true,
+    "patched_20261208": true
+  },
+  "notes": "Track 02 T2-02 Batch A (fire/water/wood/earth) passive-vfx compliance, FBX 7.4 footer validation, 1024x1024 transparent 4x4 flipbook, and cosmimera-art-task/1 manifest normalization."
+}

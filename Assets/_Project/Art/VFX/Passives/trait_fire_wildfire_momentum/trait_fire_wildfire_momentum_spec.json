@@ -1,0 +1,98 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_fire_wildfire_momentum",
+  "version": "v1",
+  "name_zh": "火野火動勢",
+  "name_en": "Fire Wildfire Momentum",
+  "element": "fire",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "spark_burst",
+  "trigger_timing": "on_defend",
+  "effect_summary": "移動速度 +20%",
+  "motif_signature": "野火燎原雙尾流（前傾S形野火燎原雙弧風焰帶＋沿流線翻飛燃燒枯葉／火羽片＋疾速箭頭焰尾）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "impact_moment": "on_defend"
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_FX"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Pyro Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped pyro particles)",
+    "palette_preset": "wildfire_amber"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_WildfireMomentum_StreamMain",
+      "VFX_WildfireMomentum_StreamUpper",
+      "VFX_WildfireMomentum_FlameLeaf_1",
+      "VFX_WildfireMomentum_FlameLeaf_2",
+      "VFX_WildfireMomentum_FlameLeaf_3",
+      "VFX_WildfireMomentum_FlameLeaf_4",
+      "VFX_WildfireMomentum_FlameLeaf_5",
+      "VFX_WildfireMomentum_FlameLeaf_6"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_defend",
+    "style": "spark_burst",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_fire_on_defend_spark_burst",
+      "flipbook": "pfx_fire_on_defend_spark_burst_flipbook.png",
+      "storyboard": "pfx_fire_on_defend_spark_burst_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_fire_wildfire_momentum_vfx.fbx",
+        "flipbook": "trait_fire_wildfire_momentum_flipbook.png",
+        "storyboard": "trait_fire_wildfire_momentum_storyboard.png",
+        "preview_gif": "trait_fire_wildfire_momentum_preview.gif",
+        "spec": "trait_fire_wildfire_momentum_spec.json",
+        "manifest": "trait_fire_wildfire_momentum_manifest.json",
+        "prompt": "trait_fire_wildfire_momentum.prompt.md"
+      }
+    }
+  }
+}

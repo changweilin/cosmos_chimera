@@ -1,0 +1,77 @@
+{
+  "schema_version": "cosmimera-vessel-concept/1.0",
+  "id": "vessel_adv_metal_capacitor",
+  "stem": "vsl_adv_metal_capacitor",
+  "batch": "T2-03-Batch2-P3-33",
+  "date": "2026-12-08",
+  "name_zh": "金·電容收服器",
+  "name_en": "Metal Capacitor",
+  "tier": 1,
+  "tier_label": "Tier 1 進階器皿",
+  "capture_bonus": 0.25,
+  "capture_bonus_label": "+25%",
+  "element": "metal",
+  "sub_element": "thunder",
+  "craft_discipline": "鍛金",
+  "recipe": {
+    "metal": 2,
+    "thunder": 1
+  },
+  "recipe_label": "鍛金：金2＋雷1",
+  "visual_concept_zh": "金屬電容筒＋雷弧銅線圈；展開電磁收束環。",
+  "art_style": {
+    "style": "Japanese ACG cel-shading (2-3 step shading, crisp dark ink outlines)",
+    "icon_spec": "256x256 RGBA transparent PNG, 32px high-contrast readable",
+    "turnaround_spec": "16:9 neutral gray studio 3-view (Front / Side / 3-4)"
+  },
+  "palette": {
+    "primary_hex": "#B8C4CE",
+    "secondary_hex": "#D96B27",
+    "accent_hex": "#D4B15C",
+    "emissive_hex": "#4DE8FF",
+    "emissive_secondary_hex": "#FFE866"
+  },
+  "scale_and_coordinates": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "palm_scale_target_m": [
+      0.14,
+      0.18
+    ],
+    "actual_dimensions_m": [
+      0.1156,
+      0.1684,
+      0.1145
+    ],
+    "max_dimension_m": 0.1684,
+    "pivot": "center_origin (0, 0, 0)"
+  },
+  "grip_and_spin": {
+    "grip_style": "cylindrical_palm_wrap",
+    "spin_axis": "local_Y_barrel_spin",
+    "spin_rpm": 540,
+    "socket_throw_offset_m": [
+      0.0,
+      0.0,
+      -0.042
+    ],
+    "socket_throw_notes": "右手虎口與四指扣住下銅線圈與中心環交界，+Z 銀鋼扣具面朝投擲目標，出手瞬間沿軸向高速自旋觸發線圈充能。"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "position_m": [
+        0.0,
+        0.0,
+        -0.042
+      ],
+      "purpose": "Player hand grip & release alignment (ev_release)"
+    },
+    "Socket_VFX_Core": {
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "Trail emitter, capture array deployment & lock burst origin"
+    }
+  }
+}

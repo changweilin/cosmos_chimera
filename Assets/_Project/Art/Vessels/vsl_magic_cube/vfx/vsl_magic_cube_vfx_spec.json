@@ -1,0 +1,70 @@
+{
+  "vessel_id": "vsl_magic_cube",
+  "timeline_events": [
+    "ev_charge",
+    "ev_release",
+    "ev_impact",
+    "ev_capture_shake",
+    "ev_capture_success",
+    "ev_capture_fail"
+  ],
+  "charge_vfx": {
+    "socket": "Socket_VFX_Core",
+    "seam_emissive_intensity": [
+      1.0,
+      3.2
+    ],
+    "seam_color_hex": "#62F0F5",
+    "pulse_hz": 4.0
+  },
+  "flight_trail": {
+    "type": "geometric_ribbon_and_voxels",
+    "socket": "Socket_VFX_Core",
+    "ribbon_width_m": 0.1,
+    "ribbon_lifetime_s": 0.3,
+    "color_gradient_hex": [
+      "#62F0F5",
+      "#E8BE52",
+      "#1B5E6800"
+    ],
+    "voxel_spawn_rate_per_sec": 34,
+    "spin_speed_deg_per_sec": 620
+  },
+  "impact_ring": {
+    "type": "six_face_unfold_lattice_forcefield",
+    "expand_radius_m": 1.5,
+    "expand_duration_s": 0.24,
+    "lattice_color_hex": "#62F0F5",
+    "frame_gold_hex": "#E8BE52",
+    "absorption_pull_duration_s": 0.58
+  },
+  "capture_success_particles": {
+    "burst_count": 52,
+    "lock_rings": 2,
+    "colors_hex": [
+      "#62F0F5",
+      "#FFF0A8",
+      "#FFFFFF"
+    ],
+    "shockwave_radius_m": 1.25
+  },
+  "capture_fail_particles": {
+    "burst_count": 40,
+    "rebound_velocity_mps": 4.5,
+    "spark_colors_hex": [
+      "#62F0F5",
+      "#E8BE52",
+      "#FF5A4E"
+    ],
+    "dissolve_duration_s": 0.4
+  },
+  "audio_hooks": {
+    "charge": "sfx_vsl_magic_cube_click_charge",
+    "release": "sfx_vsl_magic_cube_throw",
+    "flight_loop": "sfx_vsl_magic_cube_whir_loop",
+    "impact": "sfx_vsl_magic_cube_unfold_field",
+    "shake": "sfx_vsl_magic_cube_mech_shift",
+    "success": "sfx_vsl_magic_cube_snap_lock",
+    "fail": "sfx_vsl_magic_cube_shatter_bounce"
+  }
+}

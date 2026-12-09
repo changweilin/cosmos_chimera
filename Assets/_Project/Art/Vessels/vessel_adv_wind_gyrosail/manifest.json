@@ -1,0 +1,16 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "subject_id": "vessel_adv_wind_gyrosail",
+  "batch": "P3-33",
+  "date": "2026-12-08",
+  "files": [
+    "images/vsl_adv_wind_gyrosail_icon.png",
+    "images/vsl_adv_wind_gyrosail_turnaround.png",
+    "vfx/vsl_adv_wind_gyrosail_storyboard.png",
+    "concept.json",
+    "vfx/vsl_adv_wind_gyrosail_vfx_spec.json",
+    "models/vsl_adv_wind_gyrosail.glb"
+  ],
+  "missing": []
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_nine_rose_helios",
+  "version": "v1",
+  "starter_line": "ch_starter_sun_line",
+  "name_zh": "九尾天陽玫瑰",
+  "name_en": "Nine-Tail Solar Rose",
+  "rarity_tier": "star_3_epic_overload",
+  "archetype": "burst_aoe",
+  "element": "light",
+  "sub_element": "wood",
+  "polarity": "yin",
+  "shape": "melee_burst",
+  "gameplay": {
+    "power": 112,
+    "accuracy": 95,
+    "base_range_m": 3.6,
+    "windup_ms": 380,
+    "cooldown_ms": 5200,
+    "status_fx": "radiant_purify_afterglow_100pct"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Head_FX",
+      "Socket_Core_FX",
+      "Socket_Tail_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v1 (2x-SSAA, 18 sculpted parts, 9 soaring spiral platinum-gold fox tails, 3-layer crimson-rose solar bloom, 9-point sun wheel, 2-frame platinum hit-stop, anti-overexposure tone curve)",
+    "palette_preset": "helios_platinum_gold_crimson_rose_amber_ink",
+    "palette_hex": {
+      "platinum_core": "#FFF7D6",
+      "morning_gold": "#F5C542",
+      "rose_pink_gold": "#F472B6",
+      "crimson_rose": "#E11D48",
+      "deep_amber_ink": "#78350F"
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "NinePoint_SunWheel_Ground",
+      "SolarBoundary_OuterRing",
+      "Helios_FoxTail_1",
+      "Helios_FoxTail_2",
+      "Helios_FoxTail_3",
+      "Helios_FoxTail_4",
+      "Helios_FoxTail_5",
+      "Helios_FoxTail_6",
+      "Helios_FoxTail_7",
+      "Helios_FoxTail_8",
+      "Helios_FoxTail_9",
+      "SolarRose_InnerCore",
+      "SolarRose_MidPetals",
+      "SolarRose_OuterPetals",
+      "SunWheel_Shockwave_1",
+      "SunWheel_Shockwave_2",
+      "Helios_Impact_Starburst",
+      "PurifyAfterglow_HaloCrown"
+    ]
+  }
+}

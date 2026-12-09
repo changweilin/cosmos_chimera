@@ -1,0 +1,995 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-02",
+  "spec_ref": "P4-08 / P4-09",
+  "generated_at": "2026-12-08",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "trial_boss_codex": [
+    {
+      "id": "trial_metal_relay_cub",
+      "line_id": "line_trial_metal_reactor",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "繼電幼機",
+        "en": "Relaycub",
+        "ja": "電算機室試練獣・Relaycub"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於機房進階地形的試煉宙獸（juvenile階段），以液冷磁浮伺服器魔像為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the laboratory advanced terrain.",
+        "ja": "電算機室の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成機房地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the laboratory trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "電算機室試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_metal_busbar_hound",
+      "line_id": "line_trial_metal_reactor",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "匯流鋼犬",
+        "en": "Busbaround",
+        "ja": "電算機室試練獣・Busbaround"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於機房進階地形的試煉宙獸（adolescent階段），以液冷磁浮伺服器魔像為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the laboratory advanced terrain.",
+        "ja": "電算機室の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成機房地形試煉後解鎖完整考據：少年期起天生持有 immune_laboratory 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the laboratory trial: bears immune_laboratory from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "電算機室試練の踏破で完全解禁：少年体以降は immune_laboratory を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_metal_turbine_warden",
+      "line_id": "line_trial_metal_reactor",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "渦輪機房守衛",
+        "en": "Turbwarden",
+        "ja": "電算機室試練獣・Turbwarden"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於機房進階地形的試煉宙獸（adult階段），以液冷磁浮伺服器魔像為核心形體。",
+        "en": "A trial creature (adult stage) native to the laboratory advanced terrain.",
+        "ja": "電算機室の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成機房地形試煉後解鎖完整考據：少年期起天生持有 immune_laboratory 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the laboratory trial: bears immune_laboratory from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "電算機室試練の踏破で完全解禁：少年体以降は immune_laboratory を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_metal_core_sovereign",
+      "line_id": "line_trial_metal_reactor",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載核心機皇",
+        "en": "Coreveign",
+        "ja": "電算機室試練獣・Coreveign"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於機房進階地形的試煉宙獸（overload階段），以液冷磁浮伺服器魔像為核心形體。",
+        "en": "A trial creature (overload stage) native to the laboratory advanced terrain.",
+        "ja": "電算機室の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成機房地形試煉後解鎖完整考據：少年期起天生持有 immune_laboratory 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the laboratory trial: bears immune_laboratory from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "電算機室試練の踏破で完全解禁：少年体以降は immune_laboratory を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wood_epiphyte_sprout",
+      "line_id": "line_trial_wood_canopy",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "附生氣根芽",
+        "en": "Episprout",
+        "ja": "密林試練獣・Episprout"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於雨林進階地形的試煉宙獸（juvenile階段），以絞殺榕氣根樹冠獸為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the rainforest advanced terrain.",
+        "ja": "密林の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成雨林地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the rainforest trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "密林試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wood_liana_stalker",
+      "line_id": "line_trial_wood_canopy",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "藤網林行者",
+        "en": "Lianalker",
+        "ja": "密林試練獣・Lianalker"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於雨林進階地形的試煉宙獸（adolescent階段），以絞殺榕氣根樹冠獸為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the rainforest advanced terrain.",
+        "ja": "密林の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成雨林地形試煉後解鎖完整考據：少年期起天生持有 immune_rainforest 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the rainforest trial: bears immune_rainforest from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "密林試練の踏破で完全解禁：少年体以降は immune_rainforest を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wood_banyan_titan",
+      "line_id": "line_trial_wood_canopy",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "千根榕冠巨靈",
+        "en": "Banytitan",
+        "ja": "密林試練獣・Banytitan"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於雨林進階地形的試煉宙獸（adult階段），以絞殺榕氣根樹冠獸為核心形體。",
+        "en": "A trial creature (adult stage) native to the rainforest advanced terrain.",
+        "ja": "密林の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成雨林地形試煉後解鎖完整考據：少年期起天生持有 immune_rainforest 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the rainforest trial: bears immune_rainforest from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "密林試練の踏破で完全解禁：少年体以降は immune_rainforest を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wood_rainforest_monarch",
+      "line_id": "line_trial_wood_canopy",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載雨林樹皇",
+        "en": "Sylvanarch",
+        "ja": "密林試練獣・Sylvanarch"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於雨林進階地形的試煉宙獸（overload階段），以絞殺榕氣根樹冠獸為核心形體。",
+        "en": "A trial creature (overload stage) native to the rainforest advanced terrain.",
+        "ja": "密林の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成雨林地形試煉後解鎖完整考據：少年期起天生持有 immune_rainforest 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the rainforest trial: bears immune_rainforest from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "密林試練の踏破で完全解禁：少年体以降は immune_rainforest を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_water_vent_larva",
+      "line_id": "line_trial_water_abyss",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "熱泉幼魷",
+        "en": "Ventlarva",
+        "ja": "深海試練獣・Ventlarva"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於深海進階地形的試煉宙獸（juvenile階段），以深淵熱泉吸血烏賊為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the deep sea advanced terrain.",
+        "ja": "深海の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成深海地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the deep sea trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "深海試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_water_bathyal_squid",
+      "line_id": "line_trial_water_abyss",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "深層磷光魷",
+        "en": "Bathysquid",
+        "ja": "深海試練獣・Bathysquid"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於深海進階地形的試煉宙獸（adolescent階段），以深淵熱泉吸血烏賊為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the deep sea advanced terrain.",
+        "ja": "深海の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成深海地形試煉後解鎖完整考據：少年期起天生持有 immune_deep_sea 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the deep sea trial: bears immune_deep_sea from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "深海試練の踏破で完全解禁：少年体以降は immune_deep_sea を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_water_trench_kraken",
+      "line_id": "line_trial_water_abyss",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "海溝高壓巨魷",
+        "en": "Trenchken",
+        "ja": "深海試練獣・Trenchken"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於深海進階地形的試煉宙獸（adult階段），以深淵熱泉吸血烏賊為核心形體。",
+        "en": "A trial creature (adult stage) native to the deep sea advanced terrain.",
+        "ja": "深海の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成深海地形試煉後解鎖完整考據：少年期起天生持有 immune_deep_sea 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the deep sea trial: bears immune_deep_sea from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "深海試練の踏破で完全解禁：少年体以降は immune_deep_sea を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_water_hadal_leviathan",
+      "line_id": "line_trial_water_abyss",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載超深淵魷皇",
+        "en": "Hadalken",
+        "ja": "深海試練獣・Hadalken"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於深海進階地形的試煉宙獸（overload階段），以深淵熱泉吸血烏賊為核心形體。",
+        "en": "A trial creature (overload stage) native to the deep sea advanced terrain.",
+        "ja": "深海の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成深海地形試煉後解鎖完整考據：少年期起天生持有 immune_deep_sea 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the deep sea trial: bears immune_deep_sea from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "深海試練の踏破で完全解禁：少年体以降は immune_deep_sea を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_fire_cinder_newt",
+      "line_id": "line_trial_fire_caldera",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "熔渣幼蜥",
+        "en": "Cindernewt",
+        "ja": "火山試練獣・Cindernewt"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於火山進階地形的試煉宙獸（juvenile階段），以玄武岩熔爐蠑螈龍為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the volcano advanced terrain.",
+        "ja": "火山の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成火山地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the volcano trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "火山試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_fire_basalt_drake",
+      "line_id": "line_trial_fire_caldera",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "玄武熔岩蜥",
+        "en": "Basaldrake",
+        "ja": "火山試練獣・Basaldrake"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於火山進階地形的試煉宙獸（adolescent階段），以玄武岩熔爐蠑螈龍為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the volcano advanced terrain.",
+        "ja": "火山の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成火山地形試煉後解鎖完整考據：少年期起天生持有 immune_volcano 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the volcano trial: bears immune_volcano from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "火山試練の踏破で完全解禁：少年体以降は immune_volcano を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_fire_caldera_wyrm",
+      "line_id": "line_trial_fire_caldera",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "火山口熔爐巨龍",
+        "en": "Caldewyrm",
+        "ja": "火山試練獣・Caldewyrm"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於火山進階地形的試煉宙獸（adult階段），以玄武岩熔爐蠑螈龍為核心形體。",
+        "en": "A trial creature (adult stage) native to the volcano advanced terrain.",
+        "ja": "火山の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成火山地形試煉後解鎖完整考據：少年期起天生持有 immune_volcano 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the volcano trial: bears immune_volcano from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "火山試練の踏破で完全解禁：少年体以降は immune_volcano を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_fire_magma_emperor",
+      "line_id": "line_trial_fire_caldera",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載地幔熔龍皇",
+        "en": "Magmaperor",
+        "ja": "火山試練獣・Magmaperor"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於火山進階地形的試煉宙獸（overload階段），以玄武岩熔爐蠑螈龍為核心形體。",
+        "en": "A trial creature (overload stage) native to the volcano advanced terrain.",
+        "ja": "火山の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成火山地形試煉後解鎖完整考據：少年期起天生持有 immune_volcano 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the volcano trial: bears immune_volcano from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "火山試練の踏破で完全解禁：少年体以降は immune_volcano を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_earth_shale_mite",
+      "line_id": "line_trial_earth_geode",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "頁岩幼甲蟲",
+        "en": "Shalemite",
+        "ja": "鉱坑試練獣・Shalemite"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於礦坑進階地形的試煉宙獸（juvenile階段），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the cave advanced terrain.",
+        "ja": "鉱坑の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成礦坑地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the cave trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "鉱坑試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_earth_vein_borer",
+      "line_id": "line_trial_earth_geode",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "礦脈鑽岩蟹",
+        "en": "Veinborer",
+        "ja": "鉱坑試練獣・Veinborer"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於礦坑進階地形的試煉宙獸（adolescent階段），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the cave advanced terrain.",
+        "ja": "鉱坑の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成礦坑地形試煉後解鎖完整考據：少年期起天生持有 immune_cave 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the cave trial: bears immune_cave from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "鉱坑試練の踏破で完全解禁：少年体以降は immune_cave を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_earth_geode_colossus",
+      "line_id": "line_trial_earth_geode",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "晶洞岩壁巨螯",
+        "en": "Geodoloss",
+        "ja": "鉱坑試練獣・Geodoloss"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於礦坑進階地形的試煉宙獸（adult階段），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "en": "A trial creature (adult stage) native to the cave advanced terrain.",
+        "ja": "鉱坑の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成礦坑地形試煉後解鎖完整考據：少年期起天生持有 immune_cave 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the cave trial: bears immune_cave from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "鉱坑試練の踏破で完全解禁：少年体以降は immune_cave を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_earth_strata_sovereign",
+      "line_id": "line_trial_earth_geode",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載地層晶皇",
+        "en": "Strataveign",
+        "ja": "鉱坑試練獣・Strataveign"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於礦坑進階地形的試煉宙獸（overload階段），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "en": "A trial creature (overload stage) native to the cave advanced terrain.",
+        "ja": "鉱坑の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成礦坑地形試煉後解鎖完整考據：少年期起天生持有 immune_cave 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the cave trial: bears immune_cave from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "鉱坑試練の踏破で完全解禁：少年体以降は immune_cave を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_ice_floe_pup",
+      "line_id": "line_trial_ice_glacier",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "浮冰幼海象",
+        "en": "Floepup",
+        "ja": "氷棚試練獣・Floepup"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於冰棚進階地形的試煉宙獸（juvenile階段），以冰棚極光角海象巨獸為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the ice cap advanced terrain.",
+        "ja": "氷棚の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成冰棚地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the ice cap trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "氷棚試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_ice_tusk_breaker",
+      "line_id": "line_trial_ice_glacier",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "破冰長牙獸",
+        "en": "Tuskbreak",
+        "ja": "氷棚試練獣・Tuskbreak"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於冰棚進階地形的試煉宙獸（adolescent階段），以冰棚極光角海象巨獸為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the ice cap advanced terrain.",
+        "ja": "氷棚の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成冰棚地形試煉後解鎖完整考據：少年期起天生持有 immune_ice_cap 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the ice cap trial: bears immune_ice_cap from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "氷棚試練の踏破で完全解禁：少年体以降は immune_ice_cap を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_ice_shelf_behemoth",
+      "line_id": "line_trial_ice_glacier",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "冰棚極凍巨象",
+        "en": "Shelfhemoth",
+        "ja": "氷棚試練獣・Shelfhemoth"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於冰棚進階地形的試煉宙獸（adult階段），以冰棚極光角海象巨獸為核心形體。",
+        "en": "A trial creature (adult stage) native to the ice cap advanced terrain.",
+        "ja": "氷棚の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成冰棚地形試煉後解鎖完整考據：少年期起天生持有 immune_ice_cap 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the ice cap trial: bears immune_ice_cap from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "氷棚試練の踏破で完全解禁：少年体以降は immune_ice_cap を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_ice_cryo_sovereign",
+      "line_id": "line_trial_ice_glacier",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載永凍冰棚皇",
+        "en": "Cryoveign",
+        "ja": "氷棚試練獣・Cryoveign"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於冰棚進階地形的試煉宙獸（overload階段），以冰棚極光角海象巨獸為核心形體。",
+        "en": "A trial creature (overload stage) native to the ice cap advanced terrain.",
+        "ja": "氷棚の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成冰棚地形試煉後解鎖完整考據：少年期起天生持有 immune_ice_cap 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the ice cap trial: bears immune_ice_cap from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "氷棚試練の踏破で完全解禁：少年体以降は immune_ice_cap を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_thunder_spark_chime",
+      "line_id": "line_trial_thunder_spire",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "電弧小風鈴",
+        "en": "Sparkchime",
+        "ja": "高塔試練獣・Sparkchime"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於高塔進階地形的試煉宙獸（juvenile階段），以特斯拉避雷針鐘樓靈為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the tower advanced terrain.",
+        "ja": "高塔の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成高塔地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the tower trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "高塔試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_thunder_coil_bell",
+      "line_id": "line_trial_thunder_spire",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "線圈雷鐘靈",
+        "en": "Coilbell",
+        "ja": "高塔試練獣・Coilbell"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於高塔進階地形的試煉宙獸（adolescent階段），以特斯拉避雷針鐘樓靈為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the tower advanced terrain.",
+        "ja": "高塔の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成高塔地形試煉後解鎖完整考據：少年期起天生持有 immune_tower 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the tower trial: bears immune_tower from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "高塔試練の踏破で完全解禁：少年体以降は immune_tower を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_thunder_spire_conductor",
+      "line_id": "line_trial_thunder_spire",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "避雷尖塔主宰",
+        "en": "Spireduct",
+        "ja": "高塔試練獣・Spireduct"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於高塔進階地形的試煉宙獸（adult階段），以特斯拉避雷針鐘樓靈為核心形體。",
+        "en": "A trial creature (adult stage) native to the tower advanced terrain.",
+        "ja": "高塔の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成高塔地形試煉後解鎖完整考據：少年期起天生持有 immune_tower 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the tower trial: bears immune_tower from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "高塔試練の踏破で完全解禁：少年体以降は immune_tower を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_thunder_tesla_archon",
+      "line_id": "line_trial_thunder_spire",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載千兆雷塔皇",
+        "en": "Teslarchon",
+        "ja": "高塔試練獣・Teslarchon"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於高塔進階地形的試煉宙獸（overload階段），以特斯拉避雷針鐘樓靈為核心形體。",
+        "en": "A trial creature (overload stage) native to the tower advanced terrain.",
+        "ja": "高塔の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成高塔地形試煉後解鎖完整考據：少年期起天生持有 immune_tower 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the tower trial: bears immune_tower from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "高塔試練の踏破で完全解禁：少年体以降は immune_tower を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wind_vane_chick",
+      "line_id": "line_trial_wind_orbital",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "風標幼信天翁",
+        "en": "Vanechick",
+        "ja": "宇宙施設試練獣・Vanechick"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於太空設施進階地形的試煉宙獸（juvenile階段），以太陽帆軌道信天翁為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the space advanced terrain.",
+        "ja": "宇宙施設の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成太空設施地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the space trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "宇宙施設試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wind_jet_glider",
+      "line_id": "line_trial_wind_orbital",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "噴流翼信天翁",
+        "en": "Jetglider",
+        "ja": "宇宙施設試練獣・Jetglider"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於太空設施進階地形的試煉宙獸（adolescent階段），以太陽帆軌道信天翁為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the space advanced terrain.",
+        "ja": "宇宙施設の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成太空設施地形試煉後解鎖完整考據：少年期起天生持有 immune_space 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the space trial: bears immune_space from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "宇宙施設試練の踏破で完全解禁：少年体以降は immune_space を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wind_orbital_albatross",
+      "line_id": "line_trial_wind_orbital",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "星軌太陽帆巨鷗",
+        "en": "Orbitalba",
+        "ja": "宇宙施設試練獣・Orbitalba"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於太空設施進階地形的試煉宙獸（adult階段），以太陽帆軌道信天翁為核心形體。",
+        "en": "A trial creature (adult stage) native to the space advanced terrain.",
+        "ja": "宇宙施設の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成太空設施地形試煉後解鎖完整考據：少年期起天生持有 immune_space 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the space trial: bears immune_space from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "宇宙施設試練の踏破で完全解禁：少年体以降は immune_space を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_wind_exosphere_seraph",
+      "line_id": "line_trial_wind_orbital",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載外氣層帆皇",
+        "en": "Exoseraph",
+        "ja": "宇宙施設試練獣・Exoseraph"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於太空設施進階地形的試煉宙獸（overload階段），以太陽帆軌道信天翁為核心形體。",
+        "en": "A trial creature (overload stage) native to the space advanced terrain.",
+        "ja": "宇宙施設の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成太空設施地形試煉後解鎖完整考據：少年期起天生持有 immune_space 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the space trial: bears immune_space from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "宇宙施設試練の踏破で完全解禁：少年体以降は immune_space を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_shadow_key_wisp",
+      "line_id": "line_trial_shadow_maze",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "迷鎖幼影靈",
+        "en": "Keywisp",
+        "ja": "迷宮試練獣・Keywisp"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於迷宮進階地形的試煉宙獸（juvenile階段），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the labyrinth advanced terrain.",
+        "ja": "迷宮の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成迷宮地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the labyrinth trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "迷宮試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_shadow_corridor_hound",
+      "line_id": "line_trial_shadow_maze",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "迴廊折影獸",
+        "en": "Corrihound",
+        "ja": "迷宮試練獣・Corrihound"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於迷宮進階地形的試煉宙獸（adolescent階段），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the labyrinth advanced terrain.",
+        "ja": "迷宮の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成迷宮地形試煉後解鎖完整考據：少年期起天生持有 immune_labyrinth 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the labyrinth trial: bears immune_labyrinth from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "迷宮試練の踏破で完全解禁：少年体以降は immune_labyrinth を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_shadow_labyrinth_warden",
+      "line_id": "line_trial_shadow_maze",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "迷宮鏡影守主",
+        "en": "Labywarden",
+        "ja": "迷宮試練獣・Labywarden"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於迷宮進階地形的試煉宙獸（adult階段），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "en": "A trial creature (adult stage) native to the labyrinth advanced terrain.",
+        "ja": "迷宮の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成迷宮地形試煉後解鎖完整考據：少年期起天生持有 immune_labyrinth 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the labyrinth trial: bears immune_labyrinth from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "迷宮試練の踏破で完全解禁：少年体以降は immune_labyrinth を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_shadow_umbral_minotaur",
+      "line_id": "line_trial_shadow_maze",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載永夜迷宮皇",
+        "en": "Umbrataur",
+        "ja": "迷宮試練獣・Umbrataur"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於迷宮進階地形的試煉宙獸（overload階段），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "en": "A trial creature (overload stage) native to the labyrinth advanced terrain.",
+        "ja": "迷宮の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成迷宮地形試煉後解鎖完整考據：少年期起天生持有 immune_labyrinth 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the labyrinth trial: bears immune_labyrinth from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "迷宮試練の踏破で完全解禁：少年体以降は immune_labyrinth を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_light_prism_acolyte",
+      "line_id": "line_trial_light_sanctum",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "稜鏡幼侍偶",
+        "en": "Prismolyte",
+        "ja": "神殿試練獣・Prismolyte"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於神廟進階地形的試煉宙獸（juvenile階段），以日晷金輪聖殿司祭偶為核心形體。",
+        "en": "A trial creature (juvenile stage) native to the temple advanced terrain.",
+        "ja": "神殿の高度な地形に棲息する試練宙獣（幼体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成神廟地形試煉後解鎖完整考據：少年期起天生持有 none 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the temple trial: bears none from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "神殿試練の踏破で完全解禁：少年体以降は none を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_light_sundial_keeper",
+      "line_id": "line_trial_light_sanctum",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "日晷守殿偶",
+        "en": "Dialkeeper",
+        "ja": "神殿試練獣・Dialkeeper"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於神廟進階地形的試煉宙獸（adolescent階段），以日晷金輪聖殿司祭偶為核心形體。",
+        "en": "A trial creature (adolescent stage) native to the temple advanced terrain.",
+        "ja": "神殿の高度な地形に棲息する試練宙獣（少年体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成神廟地形試煉後解鎖完整考據：少年期起天生持有 immune_temple 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the temple trial: bears immune_temple from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "神殿試練の踏破で完全解禁：少年体以降は immune_temple を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_light_sanctum_arbiter",
+      "line_id": "line_trial_light_sanctum",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "永晝神殿裁決者",
+        "en": "Sanctbiter",
+        "ja": "神殿試練獣・Sanctbiter"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於神廟進階地形的試煉宙獸（adult階段），以日晷金輪聖殿司祭偶為核心形體。",
+        "en": "A trial creature (adult stage) native to the temple advanced terrain.",
+        "ja": "神殿の高度な地形に棲息する試練宙獣（成体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成神廟地形試煉後解鎖完整考據：少年期起天生持有 immune_temple 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the temple trial: bears immune_temple from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "神殿試練の踏破で完全解禁：少年体以降は immune_temple を備え、過酷な環境災害を無効化する。"
+      }
+    },
+    {
+      "id": "trial_light_solstice_archon",
+      "line_id": "line_trial_light_sanctum",
+      "stage": "overload",
+      "name": {
+        "zh-TW": "超載至日神殿皇",
+        "en": "Solstarchon",
+        "ja": "神殿試練獣・Solstarchon"
+      },
+      "codex_basic": {
+        "zh-TW": "棲息於神廟進階地形的試煉宙獸（overload階段），以日晷金輪聖殿司祭偶為核心形體。",
+        "en": "A trial creature (overload stage) native to the temple advanced terrain.",
+        "ja": "神殿の高度な地形に棲息する試練宙獣（過負荷体）。"
+      },
+      "codex_complete": {
+        "zh-TW": "完成神廟地形試煉後解鎖完整考據：少年期起天生持有 immune_temple 場外適應力，能無懼極端環境危害，並於超載態解放專屬終結技。",
+        "en": "Full dossier unlocked after clearing the temple trial: bears immune_temple from adolescent stage onward to traverse extreme hazards unscathed.",
+        "ja": "神殿試練の踏破で完全解禁：少年体以降は immune_temple を備え、過酷な環境災害を無効化する。"
+      }
+    }
+  ],
+  "battle_traveler_codex": [
+    {
+      "id": "trv_rookie",
+      "name": {
+        "zh-TW": "見習旅人",
+        "en": "Rookie Traveler",
+        "ja": "見習い旅人"
+      },
+      "codex_basic": {
+        "zh-TW": "初踏星海的新手訓練家，隊伍屬性多變。",
+        "en": "A novice traveler newly set out across the stars with a mixed team.",
+        "ja": "星海へ旅立ったばかりの新米トレーナー。属性構成は多彩。"
+      },
+      "codex_complete": {
+        "zh-TW": "初踏星海的新手訓練家，隊伍屬性多變。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "A novice traveler newly set out across the stars with a mixed team. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "星海へ旅立ったばかりの新米トレーナー。属性構成は多彩。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_hiker",
+      "name": {
+        "zh-TW": "登山客",
+        "en": "Mountain Hiker",
+        "ja": "登山家"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好土與金屬性宙獸，擅長高地與岩脈耐久戰。",
+        "en": "Favors earth and metal creatures suited for rocky endurance battles.",
+        "ja": "土と金属性を好み、岩場での持久戦を得意とする。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好土與金屬性宙獸，擅長高地與岩脈耐久戰。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors earth and metal creatures suited for rocky endurance battles. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "土と金属性を好み、岩場での持久戦を得意とする。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_angler",
+      "name": {
+        "zh-TW": "釣客",
+        "en": "Starlight Angler",
+        "ja": "釣り人"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好水與冰屬性宙獸，常於水域與海岸線現身。",
+        "en": "Favors water and ice creatures along rivers and coastlines.",
+        "ja": "水と氷属性を扱い、水辺や海岸線に姿を見せる。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好水與冰屬性宙獸，常於水域與海岸線現身。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors water and ice creatures along rivers and coastlines. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "水と氷属性を扱い、水辺や海岸線に姿を見せる。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_ranger",
+      "name": {
+        "zh-TW": "森林巡守",
+        "en": "Forest Ranger",
+        "ja": "森林レンジャー"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好木與風屬性宙獸，熟悉林冠機動與伏擊。",
+        "en": "Favors wood and wind creatures skilled in canopy mobility.",
+        "ja": "木と風属性を操り、密林での機動戦に長ける。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好木與風屬性宙獸，熟悉林冠機動與伏擊。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors wood and wind creatures skilled in canopy mobility. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "木と風属性を操り、密林での機動戦に長ける。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_brawler",
+      "name": {
+        "zh-TW": "拳術家",
+        "en": "Martial Brawler",
+        "ja": "格闘家"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好火與土屬性宙獸，主張近身猛攻與破防。",
+        "en": "Favors fire and earth creatures built for close-quarters breakthroughs.",
+        "ja": "火と土属性を好み、近接連撃と防御崩しを信条とする。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好火與土屬性宙獸，主張近身猛攻與破防。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors fire and earth creatures built for close-quarters breakthroughs. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "火と土属性を好み、近接連撃と防御崩しを信条とする。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_scholar",
+      "name": {
+        "zh-TW": "學者",
+        "en": "Planetary Scholar",
+        "ja": "惑星学者"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好雷與金屬性宙獸，善用元素傳導與精準控距。",
+        "en": "Favors thunder and metal creatures exploiting conductivity and spacing.",
+        "ja": "雷と金属性を駆使し、伝導反応と間合い管理に優れる。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好雷與金屬性宙獸，善用元素傳導與精準控距。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors thunder and metal creatures exploiting conductivity and spacing. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "雷と金属性を駆使し、伝導反応と間合い管理に優れる。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_bard",
+      "name": {
+        "zh-TW": "吟遊詩人",
+        "en": "Astral Bard",
+        "ja": "星詠みの吟遊詩人"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好風與光屬性宙獸，重視節奏切換與異常干擾。",
+        "en": "Favors wind and light creatures focused on tempo and disruption.",
+        "ja": "風と光属性を奏で、テンポと状態異常で戦場を操る。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好風與光屬性宙獸，重視節奏切換與異常干擾。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors wind and light creatures focused on tempo and disruption. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "風と光属性を奏で、テンポと状態異常で戦場を操る。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_pilgrim",
+      "name": {
+        "zh-TW": "巡禮祭司",
+        "en": "Sanctum Pilgrim",
+        "ja": "巡礼祭司"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好光與影屬性宙獸，遵循極晝永夜的對稱美學。",
+        "en": "Favors light and shadow creatures balancing day and night.",
+        "ja": "光と影属性を祀り、白夜と極夜の均衡を重んじる。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好光與影屬性宙獸，遵循極晝永夜的對稱美學。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors light and shadow creatures balancing day and night. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "光と影属性を祀り、白夜と極夜の均衡を重んじる。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_nightwalker",
+      "name": {
+        "zh-TW": "夜行者",
+        "en": "Nightwalker",
+        "ja": "夜行者"
+      },
+      "codex_basic": {
+        "zh-TW": "偏好影與冰屬性宙獸，擅長夜間突襲與冷卻壓制。",
+        "en": "Favors shadow and ice creatures excelling in nocturnal ambushes.",
+        "ja": "影と氷属性を従え、夜間の奇襲と冷却制圧を得意とする。"
+      },
+      "codex_complete": {
+        "zh-TW": "偏好影與冰屬性宙獸，擅長夜間突襲與冷卻壓制。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "Favors shadow and ice creatures excelling in nocturnal ambushes. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "影と氷属性を従え、夜間の奇襲と冷却制圧を得意とする。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    },
+    {
+      "id": "trv_bounty",
+      "name": {
+        "zh-TW": "賞金獵人",
+        "en": "Bounty Hunter",
+        "ja": "賞金稼ぎ"
+      },
+      "codex_basic": {
+        "zh-TW": "實力接近試煉等級的資深獵手，隊伍配置全面。",
+        "en": "A seasoned hunter near trial-level strength with a balanced roster.",
+        "ja": "試練級に迫る実力派のハンター。隙のない編成を誇る。"
+      },
+      "codex_complete": {
+        "zh-TW": "實力接近試煉等級的資深獵手，隊伍配置全面。（累積對戰 10 次解鎖完整觀察紀錄：熟悉其警戒視錐、配裝風格與進階星域的輪換策略。）",
+        "en": "A seasoned hunter near trial-level strength with a balanced roster. (Complete dossier after 10 battles: details alert cone behavior, loadout tendencies, and high-tier rotation tactics.)",
+        "ja": "試練級に迫る実力派のハンター。隙のない編成を誇る。（通算10戦の勝利で完全解禁：警戒視界や装備傾向、高難度星域での交代戦術を記録。）"
+      }
+    }
+  ]
+}

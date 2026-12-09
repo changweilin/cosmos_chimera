@@ -1,0 +1,45 @@
+{
+  "subject_id": "fire_searing_ray",
+  "physical_folder": "fire_searing_ray",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "fire_searing_ray_vfx_01b_vfx_v5.fbx",
+    "script": "fire_searing_ray_vfx_01b_vfx_v5.py",
+    "gif_preview": "fire_searing_ray_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/fire_searing_ray_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/fire_searing_ray_spec_01b_vfx_v5.json",
+    "prompt": "fire_searing_ray.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 93952,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 93952,
+    "gif": 700976,
+    "storyboard": 313356
+  }
+}

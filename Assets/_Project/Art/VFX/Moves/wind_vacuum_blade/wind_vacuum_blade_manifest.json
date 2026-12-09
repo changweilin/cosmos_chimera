@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_vacuum_blade",
+  "physical_folder": "wind_vacuum_blade",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_vacuum_blade_vfx_01b_vfx_v5.fbx",
+    "script": "wind_vacuum_blade_vfx_01b_vfx_v5.py",
+    "gif_preview": "wind_vacuum_blade_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/wind_vacuum_blade_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/wind_vacuum_blade_spec_01b_vfx_v5.json",
+    "prompt": "wind_vacuum_blade.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 138816,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 138816,
+    "gif": 806684,
+    "storyboard": 491074
+  }
+}

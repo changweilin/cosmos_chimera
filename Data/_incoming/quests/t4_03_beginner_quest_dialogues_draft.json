@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-03",
+  "spec_ref": "P7-02i",
+  "generated_at": "2026-12-08",
+  "protagonist_ring_rule": "chr_yeh_chengxi -> chr_roen -> chr_amemori_sumiha -> chr_yeh_chengxi（選擇任一人為主角，下一順位為好友、再下一順位為宿敵）",
+  "character_voices": {
+    "chr_yeh_chengxi": {
+      "name_zh": "葉澄汐",
+      "tone": "開朗直率、航海觀測愛好者、善用琉璃珠",
+      "catchphrase": "風向對了，就別猶豫！"
+    },
+    "chr_roen": {
+      "name_zh": "洛恩",
+      "tone": "冷靜俐落、戰術控場派、善用魔術方塊",
+      "catchphrase": "先看清軌跡，再決定怎麼破局。"
+    },
+    "chr_amemori_sumiha": {
+      "name_zh": "雨森澄羽",
+      "tone": "溫潤堅定、和風考據派、善用符籙卡片",
+      "catchphrase": "萬物皆有其節拍，聽見了就能並肩前行。"
+    }
+  },
+  "cradle_planet_scenes": [
+    {
+      "scene_id": "bq_01_awakening_observatory",
+      "title_zh": "搖籃星啟程：初遇御三家",
+      "trigger": "new_game_start",
+      "dialogues": [
+        {
+          "speaker": "friend",
+          "line_zh": "終於醒啦！觀測站的星軌指針剛才跳了一下——這顆搖籃星的曲率比圖鑑畫的還近，往前走一圈就能回到原點呢。",
+          "line_en": "You're finally up! The observatory dial just ticked—this Cradle Planet is so compact you can walk right around the horizon and end up back here."
+        },
+        {
+          "speaker": "friend",
+          "line_zh": "星海鍛爐留給我們的三隻初始宙獸正等著選夥伴：日之狐、月之蟒，還有星之雷象。選一隻與你節拍最合的吧！",
+          "line_en": "Three starter creatures are waiting: the Sun Fox, Moon Boa, and Star Elephant. Pick the partner that resonates with your rhythm!"
+        },
+        {
+          "speaker": "rival",
+          "line_zh": "慢吞吞的……既然你們已經挑好了，我就拿剩下的那一線。別以為拿了御三家就能在母星站穩腳跟。",
+          "line_en": "Taking your time, huh? I'll take the remaining line. Don't assume a starter alone will carry you on the Mother Planet."
+        }
+      ]
+    },
+    {
+      "scene_id": "bq_02_friend_1v1_sparring",
+      "title_zh": "好友 1vs1 初戰：即時共鬥教學",
+      "trigger": "starter_selected",
+      "battle_mode": "1v1_trainer_sparring",
+      "dialogues": [
+        {
+          "speaker": "friend",
+          "line_zh": "在出發去星門前，先來一場點到為止的切磋吧！記住——你的最大體力來自在場宙獸的總和，翻滾跟舉盾的時機可是能救命的！",
+          "line_en": "Before we head for the star gate, let's spar! Remember—your max HP is the sum of your active creatures, and a well-timed roll or block changes everything!"
+        },
+        {
+          "speaker": "friend",
+          "condition": "on_victory",
+          "line_zh": "哇，你上手得好快！剛才那記前搖閃避太俐落了。走吧，前面山脊好像傳來不太尋常的元素共鳴……",
+          "line_en": "Whoa, you picked that up fast! That dodge on the windup was clean. Come on—there's an unusual elemental resonance up on the ridge..."
+        }
+      ]
+    },
+    {
+      "scene_id": "bq_03_ridge_2v2_climax",
+      "title_zh": "搖籃星決戰：BOSS＋宿敵 vs 玩家＋好友（2vs2）",
+      "trigger": "reach_cradle_boss_ridge",
+      "battle_mode": "2v2_boss_and_rival",
+      "dialogues": [
+        {
+          "speaker": "rival",
+          "line_zh": "這隻失控的星球頭目被我先一步壓制了——正好，連同你和那傢伙一起，測測你們到底配不配開啟通往母星的航道！",
+          "line_en": "I cornered this rampaging planetary boss first—perfect. Let's test whether you two even deserve the starlane back to the Mother Planet!"
+        },
+        {
+          "speaker": "friend",
+          "line_zh": "太亂來了！但別怕，我從側面掩護你，兩人並肩一定擋得住！",
+          "line_en": "That's reckless—but don't worry, I've got your flank. Together we can hold the line!"
+        },
+        {
+          "speaker": "rival",
+          "condition": "on_victory",
+          "line_zh": "……哼，配合得還算像樣。母星 1 號小鎮的航標已經解開了，下次在城外前哨見面時，可不會這麼輕鬆。",
+          "line_en": "...Hmph. Decent coordination. The beacon to Settlement 1 on the Mother Planet is open. Next time we meet at an outpost, I won't hold back."
+        }
+      ]
+    }
+  ],
+  "mother_planet_settlement_nodes": {
+    "even_settlements_friend_sparring": {
+      "settlements": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "pace_rule": "好友於聚落廣場遠距招呼＋免費全隊回復，玩家主動對話確認後切磋，不攔門",
+      "greeting_zh": "嘿，遠道而來辛苦了！先在我這裡把隊伍狀態補滿吧——等準備好，隨時找我切磋一場，贏了就幫你登錄這座聚落的傳送點！",
+      "victory_zh": "太棒了，你的隊伍構築越來越有樣子！傳送點和聚落服務都幫你開通囉，繼續往下一片星域前進吧！"
+    },
+    "odd_settlements_rival_outpost": {
+      "settlements": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "pace_rule": "宿敵駐守城門外可視前哨（附臨時營火），遠距預告，互動確認才開戰，戰前滿血回復",
+      "preview_zh": "前方的聚落可不是觀光地。營火就在旁邊，整裝完再來前哨找我——想進城，先過我這一關。",
+      "victory_zh": "……確實變強了。進城吧，接下來的試煉主可比我難纏得多。"
+    }
+  }
+}

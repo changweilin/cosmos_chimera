@@ -1,0 +1,45 @@
+{
+  "subject_id": "fire_ember_carpet",
+  "physical_folder": "fire_ember_carpet",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "fire_ember_carpet_vfx_01b_vfx_v4.fbx",
+    "script": "fire_ember_carpet_vfx_01b_vfx_v4.py",
+    "gif_preview": "fire_ember_carpet_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/fire_ember_carpet_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/fire_ember_carpet_spec_01b_vfx_v4.json",
+    "prompt": "fire_ember_carpet.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 109280,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 109280,
+    "gif": 763187,
+    "storyboard": 368807
+  }
+}

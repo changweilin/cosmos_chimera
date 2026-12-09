@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "id": "vessel_adv_ice_cryoprism",
+  "stem": "vsl_adv_ice_cryoprism",
+  "name_zh": "冰·寒晶稜柱",
+  "name_en": "Ice Cryoprism",
+  "batch": "P3-33",
+  "task_id": "T2-03",
+  "date": "2026-12-08",
+  "tier": 2,
+  "tier_label": "Tier 2 進階器皿",
+  "capture_bonus_pct": 35,
+  "capture_bonus_display": "+35%",
+  "craft_profession": "珠寶",
+  "recipe": {
+    "冰": 2,
+    "水": 1
+  },
+  "recipe_text": "珠寶：冰2＋水1",
+  "visual_summary": "六角寒晶稜柱＋霜紋銀藍金屬冠；冰晶折光凝結陣。",
+  "material_theme": "高透光六角寒晶主體搭配霜紋浮雕銀藍合金冠蓋，融合冰元素結晶折光與水元素凝結核心。",
+  "art_style": "日系賽璐璐 2–3 階明暗＋深色清晰描邊（Cosmos Chimera AGC 規格）",
+  "palette": {
+    "primary_hex": "#57C9F5",
+    "secondary_hex": "#9BBAD4",
+    "accent_hex": "#1B4B72",
+    "emissive_hex": "#79ECFF",
+    "outline_hex": "#1A2940"
+  },
+  "coordinate_spec": {
+    "engine": "Unity",
+    "up_axis": "+Y",
+    "forward_axis": "+Z",
+    "unit": "meters",
+    "pivot": "geometric_center (0, 0, 0)",
+    "dimensions_m": [
+      0.0874,
+      0.172,
+      0.0768
+    ],
+    "max_dimension_m": 0.172,
+    "triangle_count": 1104
+  },
+  "grip_and_spin_axis": {
+    "grip_pose": "單手五指環握稜柱中段，拇指抵住上冠霜紋緣",
+    "primary_spin_axis": "Y",
+    "spin_rpm_flight": 420,
+    "tilt_deg_flight": 18,
+    "capture_array_motif": "冰晶折光凝結陣（六角雪晶折光結界）"
+  },
+  "socket_throw_alignment": {
+    "node_name": "Socket_Throw",
+    "local_offset_m": [
+      0.0,
+      -0.015,
+      0.0
+    ],
+    "alignment_note": "對齊角色右手掌心 `Hand_R_Socket_Throw`，稜柱長軸沿角色前臂延伸並前傾 15°，投擲瞬間沿 +Z 離手並啟動 Y 軸高速自旋。"
+  },
+  "socket_vfx_core": {
+    "node_name": "Socket_VFX_Core",
+    "local_offset_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "usage": "綁定蓄力光暈、飛行拖尾中心、命中展開光陣原點與鎖定閃光核心。"
+  }
+}

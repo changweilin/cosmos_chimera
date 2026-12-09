@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_spray_fan",
+  "version": "v3",
+  "name_zh": "水噴灑扇",
+  "name_en": "Water Spray Fan",
+  "archetype": "ranged_cone_mid_slow",
+  "element": "water",
+  "gameplay": {
+    "power": 72,
+    "accuracy": 92,
+    "base_range_m": 9.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Fan_Water_Jet_1",
+      "Fan_Water_Jet_2",
+      "Fan_Water_Jet_3",
+      "Fan_Water_Jet_4",
+      "Fan_Water_Jet_5",
+      "Nozzle_Ring_1",
+      "Nozzle_Ring_2",
+      "Nozzle_Ring_3",
+      "Nozzle_Ring_4",
+      "Nozzle_Ring_5",
+      "Ground_Slick_Film",
+      "Slow_Debuff_Ripple",
+      "Yin_Spray_Shock_1",
+      "Yin_Spray_Shock_2",
+      "Fan_Side_Curl_1",
+      "Fan_Side_Curl_2"
+    ]
+  }
+}

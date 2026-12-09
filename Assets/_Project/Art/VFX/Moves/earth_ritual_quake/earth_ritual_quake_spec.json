@@ -1,0 +1,57 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_ritual_quake",
+  "version": "v5",
+  "name_zh": "土儀式震",
+  "name_en": "Earth Ritual Quake",
+  "archetype": "burst_aoe",
+  "element": "earth",
+  "shape": "melee_burst",
+  "gameplay": {
+    "power": 62,
+    "accuracy": 95,
+    "base_range_m": 3.6,
+    "windup_ms": 300,
+    "cooldown_ms": 3200,
+    "status_fx": "evasion_-12pct_3.5s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, dual terracotta rings, 8 emerald crystal pillars, hit-stop)",
+    "palette_preset": "terracotta_emerald_ritual"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "TerracottaRitual_Ring_1",
+      "TerracottaRitual_Ring_2",
+      "EmeraldRitualCrystal_1",
+      "EmeraldRitualCrystal_2",
+      "EmeraldRitualCrystal_3",
+      "EmeraldRitualCrystal_4",
+      "EmeraldRitualCrystal_5",
+      "EmeraldRitualCrystal_6",
+      "EmeraldRitualCrystal_7",
+      "EmeraldRitualCrystal_8",
+      "QuakeTotemShock_Ring_1",
+      "QuakeTotemShock_Ring_2",
+      "RitualQuake_ClimaxStar",
+      "TerracottaDebuff_Ring",
+      "TerracottaDebuff_Reticle",
+      "AncientStone_CenterAltar"
+    ]
+  }
+}

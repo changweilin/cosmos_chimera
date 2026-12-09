@@ -1,0 +1,45 @@
+{
+  "subject_id": "water_spray_fan",
+  "physical_folder": "water_spray_fan",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "water_spray_fan_vfx_01b_vfx_v3.fbx",
+    "script": "water_spray_fan_vfx_01b_vfx_v3.py",
+    "gif_preview": "water_spray_fan_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/water_spray_fan_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/water_spray_fan_spec_01b_vfx_v3.json",
+    "prompt": "water_spray_fan.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 152640,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 152640,
+    "gif": 749475,
+    "storyboard": 336507
+  }
+}

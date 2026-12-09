@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_healing_spring",
+  "version": "v3",
+  "name_zh": "水療癒湧泉",
+  "name_en": "Water Healing Spring",
+  "archetype": "support_ally_heal",
+  "element": "water",
+  "shape": "spring_mirror_ring_6_water_lotus_petals_jade_column_vitality_bubbles",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 200,
+    "cooldown_ms": 13000
+  },
+  "skeleton_alignment": {
+    "action": "sup_ally",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, spring mirror pool, 6 blooming lotus petals, jade column, vitality bubble helix, 6 bubbles)",
+    "palette_preset": "spring_jade_mint_cyan_lotus_pearl"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Spring_Mirror_Ring",
+      "Water_Lotus_Petal_1",
+      "Water_Lotus_Petal_2",
+      "Water_Lotus_Petal_3",
+      "Water_Lotus_Petal_4",
+      "Water_Lotus_Petal_5",
+      "Water_Lotus_Petal_6",
+      "Healing_Spring_Column",
+      "Vitality_Bubble_Helix",
+      "Vitality_Heal_Halo",
+      "Healing_Bubble_1",
+      "Healing_Bubble_2",
+      "Healing_Bubble_3",
+      "Healing_Bubble_4",
+      "Healing_Bubble_5",
+      "Healing_Bubble_6"
+    ]
+  }
+}

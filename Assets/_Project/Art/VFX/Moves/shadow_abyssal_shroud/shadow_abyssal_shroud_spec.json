@@ -1,0 +1,95 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "spec_revision": "v2.4.0",
+  "subject_id": "shadow_abyssal_shroud",
+  "version": "v4",
+  "tier": "star1_standard",
+  "name_zh": "影淵底遮蔽",
+  "name_en": "Shadow Abyssal Shroud",
+  "archetype": "ranged_cone_mid",
+  "element": "shadow",
+  "shape": "ranged_cone",
+  "motif_signature": "12m 前向 60° 錐形深淵蝕刻預警＋三波擴張前推黑紫淵潮幕浪＋五道前刺暗影觸棘＋月蝕絳紅裂隙爆散（徹底移除周身青藍護盾）",
+  "gameplay": {
+    "power": 70,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3800,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "logic_and_color_audit": {
+    "version": "v2.4.0",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "cone",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.4.0",
+    "tier_threshold_pct": 60.0,
+    "has_formation": false,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_generic_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_backdrop_verified": true,
+    "gif_kb": 654.1,
+    "fbx_kb": 152.6
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",
+    "palette_hex": [
+      "#0F071A",
+      "#6B21A8",
+      "#312E81",
+      "#BE123C"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_count": 16,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "Cone_GroundEdge_L",
+      "Cone_GroundEdge_R",
+      "Cone_FarBoundaryArc",
+      "Abyss_ConeWave_1",
+      "Abyss_ConeWave_2",
+      "Abyss_ConeWave_3",
+      "Abyss_ThornTendril_1",
+      "Abyss_ThornTendril_2",
+      "Abyss_ThornTendril_3",
+      "Abyss_ThornTendril_4",
+      "Abyss_ThornTendril_5",
+      "Eclipse_CrimsonShard_1",
+      "Eclipse_CrimsonShard_2",
+      "Eclipse_CrimsonShard_3",
+      "Eclipse_CrimsonShard_4",
+      "Eclipse_CrimsonShard_5"
+    ]
+  }
+}

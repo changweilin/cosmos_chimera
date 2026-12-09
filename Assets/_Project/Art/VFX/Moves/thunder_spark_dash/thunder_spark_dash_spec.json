@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_spark_dash",
+  "version": "v3",
+  "name_zh": "雷火花突進",
+  "name_en": "Thunder Spark Dash",
+  "archetype": "dash_line_light",
+  "element": "thunder",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1200
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Zigzag_Spark_Bolt_1",
+      "Zigzag_Spark_Bolt_2",
+      "Static_Afterimage_1",
+      "Static_Afterimage_2",
+      "Static_Afterimage_3",
+      "Ground_Spark_Arrow",
+      "Yin_Spark_Shock_1",
+      "Yin_Spark_Shock_2",
+      "Spark_Leap_Shard_1",
+      "Spark_Leap_Shard_2",
+      "Spark_Leap_Shard_3",
+      "Spark_Leap_Shard_4",
+      "Spark_Leap_Shard_5",
+      "Spark_Leap_Shard_6",
+      "Spark_Leap_Shard_7",
+      "Spark_Leap_Shard_8"
+    ]
+  }
+}

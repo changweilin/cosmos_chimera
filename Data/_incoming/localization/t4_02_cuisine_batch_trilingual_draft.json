@@ -1,0 +1,1102 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-02",
+  "spec_ref": "P4-08 / P4-09",
+  "generated_at": "2026-12-08",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "counts": {
+    "creature_forms": 30,
+    "active_moves": 30,
+    "passive_traits": 10
+  },
+  "creature_forms": [
+    {
+      "id": "cui_ember_kettle",
+      "field_utility": "cook_fire",
+      "element": "fire",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "炭爐幼壺",
+        "en": "Emberkettle",
+        "ja": "炭火ヤカン"
+      },
+      "description": {
+        "zh-TW": "以穩定炭火慢燉食材的幼年火爐獸。",
+        "en": "A juvenile brazier beast that simmers ingredients over steady charcoal.",
+        "ja": "安定した炭火で食材をじっくり煮込む幼体の炉獣。"
+      }
+    },
+    {
+      "id": "cui_hearth_cauldron",
+      "field_utility": "cook_fire",
+      "element": "fire",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "紅泥燉鍋獸",
+        "en": "Hearthcauldron",
+        "ja": "赤土ナベ獣"
+      },
+      "description": {
+        "zh-TW": "腹中恆溫砂鍋能鎖住肉汁與香料氣息。",
+        "en": "Its clay-pot belly maintains steady heat to lock in savory juices.",
+        "ja": "腹の土鍋が一定温度を保ち、旨味と香辛料の香りを閉じ込める。"
+      }
+    },
+    {
+      "id": "cui_furnace_chefdrake",
+      "field_utility": "cook_fire",
+      "element": "fire",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "百味窯火龍",
+        "en": "Kilnchefdrake",
+        "ja": "百味カマド龍"
+      },
+      "description": {
+        "zh-TW": "背負三層窯爐，能同時炙烤、悶煮與煙燻盛宴。",
+        "en": "Carries a three-tier kiln capable of roasting, stewing, and smoking feasts.",
+        "ja": "三段の窯を背負い、炙り・煮込み・燻製を同時にこなす。"
+      }
+    },
+    {
+      "id": "cui_cream_calf",
+      "field_utility": "produce_milk",
+      "element": "earth",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "凝乳小犢",
+        "en": "Creamcalf",
+        "ja": "クリーム子牛"
+      },
+      "description": {
+        "zh-TW": "角尖散發淡淡奶香的溫馴草原幼犢。",
+        "en": "A gentle pasture calf whose horn tips carry a faint sweet cream scent.",
+        "ja": "角の先からほのかなミルクの香りを漂わせる穏やかな子牛。"
+      }
+    },
+    {
+      "id": "cui_butter_yak",
+      "field_utility": "produce_milk",
+      "element": "earth",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "花鈴鮮乳犛",
+        "en": "Butteryak",
+        "ja": "ハナスズ乳牛"
+      },
+      "description": {
+        "zh-TW": "奔跑時背上的花鈴會將鮮乳搖成濃醇奶油。",
+        "en": "The floral bells on its back churn fresh milk into rich butter as it trots.",
+        "ja": "駆けるたびに背の花鈴が新鮮な乳を濃厚なバターへと攪拌する。"
+      }
+    },
+    {
+      "id": "cui_pasture_matriarch",
+      "field_utility": "produce_milk",
+      "element": "earth",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "豐饒聖乳牛",
+        "en": "Pasturearch",
+        "ja": "豊穣セイニュウ"
+      },
+      "description": {
+        "zh-TW": "所經草地皆生甘草，產出的金乳可大幅提振隊伍體力。",
+        "en": "Sweet clover blooms in its wake; its golden milk restores party vigor.",
+        "ja": "歩んだ跡に甘草が芽吹き、黄金の乳は仲間の体力を大きく回復する。"
+      }
+    },
+    {
+      "id": "cui_bobber_fry",
+      "field_utility": "fishing",
+      "element": "water",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "浮標小魚",
+        "en": "Bobberfry",
+        "ja": "ウキ稚魚"
+      },
+      "description": {
+        "zh-TW": "尾鰭如紅白浮標般輕點水面的機靈小魚。",
+        "en": "A nimble fry whose red-and-white tail bobs on the water surface.",
+        "ja": "紅白のウキのように尾びれで水面を弾く機敏な稚魚。"
+      }
+    },
+    {
+      "id": "cui_reed_heron",
+      "field_utility": "fishing",
+      "element": "water",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "蘆竿釣鷺",
+        "en": "Reedheron",
+        "ja": "アシザオ鷺"
+      },
+      "description": {
+        "zh-TW": "能用長喙與水絲精準釣起深潭肥魚。",
+        "en": "Uses its long beak and water-silk line to angle prized fish from deep pools.",
+        "ja": "長い嘴と水糸で深淵の脂の乗った魚を的確に釣り上げる。"
+      }
+    },
+    {
+      "id": "cui_tide_anglerking",
+      "field_utility": "fishing",
+      "element": "water",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "潮網漁王",
+        "en": "Tideangler",
+        "ja": "シオアミ漁王"
+      },
+      "description": {
+        "zh-TW": "掌握洋流與魚群遷徙，一揮翼鰭便能滿載海味。",
+        "en": "Reads ocean currents and schools of fish, hauling bountiful catches in one sweep.",
+        "ja": "海流と魚群の回遊を読み、一振りで豊かな海の幸を引き上げる。"
+      }
+    },
+    {
+      "id": "cui_dew_pip",
+      "field_utility": "forage_berries",
+      "element": "wood",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "露莓幼靈",
+        "en": "Dewpip",
+        "ja": "ツユベリー幼霊"
+      },
+      "description": {
+        "zh-TW": "頭頂凝結甜露，專挑熟透漿果藏於葉囊中。",
+        "en": "Sweet dew beads atop its head as it tucks ripe berries into leaf pouches.",
+        "ja": "頭に甘い露を宿し、完熟した木の実だけを葉袋に集める。"
+      }
+    },
+    {
+      "id": "cui_bramble_fox",
+      "field_utility": "forage_berries",
+      "element": "wood",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "棘莓採果狐",
+        "en": "Bramblefox",
+        "ja": "イバラ採果狐"
+      },
+      "description": {
+        "zh-TW": "蓬鬆長尾能輕巧撥開荊棘，毫髮無傷採下珍果。",
+        "en": "Its plush tail parts thorny thickets to pluck rare berries unharmed.",
+        "ja": "ふさふさの尾で茨を巧みにかき分け、傷つけずに珍果を摘む。"
+      }
+    },
+    {
+      "id": "cui_orchard_stag",
+      "field_utility": "forage_berries",
+      "element": "wood",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "百果林冠鹿",
+        "en": "Orchardstag",
+        "ja": "百果リンカン鹿"
+      },
+      "description": {
+        "zh-TW": "枝角四季輪替開花結果，是旅人最信賴的移動果園。",
+        "en": "Its antlers blossom and fruit across seasons, a living orchard for travelers.",
+        "ja": "枝角に四季折々の果実を実らせる、旅人の頼れる移動果樹園。"
+      }
+    },
+    {
+      "id": "cui_sheaf_vole",
+      "field_utility": "harvest_crops",
+      "element": "earth",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "穗尾田鼠",
+        "en": "Sheafvole",
+        "ja": "ホオ野ネズミ"
+      },
+      "description": {
+        "zh-TW": "尾巴形似飽滿麥穗，擅長辨識土壤肥力。",
+        "en": "A field vole with a golden wheat-ear tail that senses fertile soil.",
+        "ja": "実った麦穂のような尾を持ち、肥沃な土を見分けるのが得意。"
+      }
+    },
+    {
+      "id": "cui_sickle_mantis",
+      "field_utility": "harvest_crops",
+      "element": "earth",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "割穗鐮螳",
+        "en": "Sicklemantis",
+        "ja": "カリホ鎌カマキリ"
+      },
+      "description": {
+        "zh-TW": "雙鐮只剪成熟稻麥，絕不傷及幼苗。",
+        "en": "Its scythes cleanly harvest only ripe stalks while sparing young shoots.",
+        "ja": "熟した穀物だけを綺麗に刈り取り、若芽は決して傷つけない。"
+      }
+    },
+    {
+      "id": "cui_granary_boar",
+      "field_utility": "harvest_crops",
+      "element": "earth",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "豐收穀倉豬",
+        "en": "Granaryboar",
+        "ja": "ホウサク穀猪"
+      },
+      "description": {
+        "zh-TW": "背甲如層疊米倉，能以震地一次脫粒整片麥田。",
+        "en": "Its layered carapace resembles a granary, threshing whole fields with one stomp.",
+        "ja": "米倉のような背甲を持ち、一踏みで畑全体の脱穀をこなす。"
+      }
+    },
+    {
+      "id": "cui_spore_snout",
+      "field_utility": "forage_fungi",
+      "element": "shadow",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "孢鼻小菌豬",
+        "en": "Sporesnout",
+        "ja": "ホウシ鼻子猪"
+      },
+      "description": {
+        "zh-TW": "靈敏嗅覺能在腐木下十公尺聞到松露氣息。",
+        "en": "Its keen snout detects subterranean truffles ten meters beneath deadwood.",
+        "ja": "鋭い嗅覚で朽ち木の下10メートルにあるトリュフを嗅ぎ当てる。"
+      }
+    },
+    {
+      "id": "cui_lantern_morel",
+      "field_utility": "forage_fungi",
+      "element": "shadow",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "提燈羊肚靈",
+        "en": "Lanternmorel",
+        "ja": "チョウチン茸霊"
+      },
+      "description": {
+        "zh-TW": "微光菌傘能辨別毒菇與珍稀食用菇的孢子。",
+        "en": "Its softly glowing cap distinguishes toxic toadstools from prized culinary fungi.",
+        "ja": "淡く光る傘で毒キノコと希少な食用茸の胞子を見分ける。"
+      }
+    },
+    {
+      "id": "cui_mycelium_tapir",
+      "field_utility": "forage_fungi",
+      "element": "shadow",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "幽谷蕈皇貘",
+        "en": "Mycelitapir",
+        "ja": "ユウコク茸皇貘"
+      },
+      "description": {
+        "zh-TW": "踏足之處菌絲成網，一夜便能催生珍饈菌床。",
+        "en": "Mycelial webs bloom beneath its steps, raising gourmet mushroom beds overnight.",
+        "ja": "歩んだ大地に菌糸網を広げ、一晩で極上の茸床を育てる。"
+      }
+    },
+    {
+      "id": "cui_frost_cube",
+      "field_utility": "freeze_prep",
+      "element": "ice",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "冰晶保鮮靈",
+        "en": "Frostcube",
+        "ja": "ヒョウショウ保鮮霊"
+      },
+      "description": {
+        "zh-TW": "體內維持零下恆溫，能讓生鮮漁獲久存不腐。",
+        "en": "Maintains a steady sub-zero core that keeps fresh catches crisp and unspoiled.",
+        "ja": "体内を氷点下一定に保ち、生鮮食材の鮮度を長く維持する。"
+      }
+    },
+    {
+      "id": "cui_brine_sledder",
+      "field_utility": "freeze_prep",
+      "element": "ice",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "鹽霧急凍橇",
+        "en": "Brinesled",
+        "ja": "エンム急凍ゾリ"
+      },
+      "description": {
+        "zh-TW": "噴吐鹽霧寒氣，瞬間完成海鮮急凍鎖鮮。",
+        "en": "Sprays chilled brine mist to flash-freeze seafood at peak freshness.",
+        "ja": "塩霧の冷気を吹き付け、魚介の旨味を一瞬で急速冷凍する。"
+      }
+    },
+    {
+      "id": "cui_glacier_larder",
+      "field_utility": "freeze_prep",
+      "element": "ice",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "永凍冰窖方舟",
+        "en": "Glacierark",
+        "ja": "エイトウ氷室方舟"
+      },
+      "description": {
+        "zh-TW": "背負多室冰窖，是跨星球遠征隊的行動冷藏庫。",
+        "en": "Carries a multi-chamber ice vault serving as a planetary expedition larder.",
+        "ja": "多室の氷室を背負う、惑星間遠征隊の移動冷凍庫。"
+      }
+    },
+    {
+      "id": "cui_koji_moth",
+      "field_utility": "ferment_cure",
+      "element": "wood",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "麴粉幼蛾",
+        "en": "Kojimoth",
+        "ja": "コウジ幼蛾"
+      },
+      "description": {
+        "zh-TW": "翅粉富含天然酵母，輕振即可喚醒麵糰香氣。",
+        "en": "Its wing dust is rich in natural yeast, awakening dough aroma with a flutter.",
+        "ja": "翅の粉に天然酵母を宿し、ひと羽ばたきで生地を発酵させる。"
+      }
+    },
+    {
+      "id": "cui_crock_badger",
+      "field_utility": "ferment_cure",
+      "element": "wood",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "陶甕釀造獾",
+        "en": "Crockbadger",
+        "ja": "トウガメ醸造アナグマ"
+      },
+      "description": {
+        "zh-TW": "背上的雙耳陶甕能精準控溫熟成味噌與起司。",
+        "en": "The twin clay crocks on its back age miso and cheese at ideal warmth.",
+        "ja": "背の陶甕で温度を絶妙に操り、味噌やチーズを熟成させる。"
+      }
+    },
+    {
+      "id": "cui_cellar_tortoise",
+      "field_utility": "ferment_cure",
+      "element": "wood",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "百年醇釀玄龜",
+        "en": "Cellartoise",
+        "ja": "ヒャクネン醇醸亀"
+      },
+      "description": {
+        "zh-TW": "甲殼內藏恆濕地窖，能將尋常食材釀成極品珍味。",
+        "en": "Its shell houses a humid cellar that turns humble staples into aged delicacies.",
+        "ja": "甲羅の内に恒湿の貯蔵庫を抱え、凡庸な食材を極上の珍味へ醸す。"
+      }
+    },
+    {
+      "id": "cui_peat_chick",
+      "field_utility": "smoke_dry",
+      "element": "wind",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "燻木小隼",
+        "en": "Peatchick",
+        "ja": "クンボク小ハヤブサ"
+      },
+      "description": {
+        "zh-TW": "羽間帶著淡淡果木煙香的暖風幼鳥。",
+        "en": "A warm-breeze fledgling whose feathers carry a hint of fruitwood smoke.",
+        "ja": "果樹の燻煙の香りを羽に纏う、暖風の雛鳥。"
+      }
+    },
+    {
+      "id": "cui_bellows_kestrel",
+      "field_utility": "smoke_dry",
+      "element": "wind",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "風箱燻焙隼",
+        "en": "Bellowskestrel",
+        "ja": "フイゴ燻焙ハヤブサ"
+      },
+      "description": {
+        "zh-TW": "盤旋時捲起乾燥暖氣流，均勻風乾臘肉與香草。",
+        "en": "Circles overhead with dry warm drafts to evenly cure meats and herbs.",
+        "ja": "旋回しながら乾いた暖風を送り、干肉や香草を均一に燻し上げる。"
+      }
+    },
+    {
+      "id": "cui_sirocco_smoker",
+      "field_utility": "smoke_dry",
+      "element": "wind",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "焚風燻爐飛隼",
+        "en": "Siroccosmoker",
+        "ja": "フェーン燻炉隼"
+      },
+      "description": {
+        "zh-TW": "雙翼展開如巨型燻室，賦予食材深邃木質焦香。",
+        "en": "Spreads its wings like a grand smokehouse, infusing deep wood-smoked richness.",
+        "ja": "巨大な燻製室のように翼を広げ、食材に深い燻香を宿らせる。"
+      }
+    },
+    {
+      "id": "cui_slush_newt",
+      "field_utility": "chill_brew",
+      "element": "ice",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "碎冰冷飲蠑",
+        "en": "Slushnewt",
+        "ja": "ミゾレ冷飲イモリ"
+      },
+      "description": {
+        "zh-TW": "尾端能攪打出綿密冰沙的清涼兩棲幼獸。",
+        "en": "A cool amphibian juvenile that whips up fine shaved ice with its tail.",
+        "ja": "尾先できめ細かなシャーベットを攪拌する涼やかな幼獣。"
+      }
+    },
+    {
+      "id": "cui_mint_shaker",
+      "field_utility": "chill_brew",
+      "element": "ice",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "薄荷搖雪鼬",
+        "en": "Mintshaker",
+        "ja": "ハッカ揺雪イタチ"
+      },
+      "description": {
+        "zh-TW": "靈巧雙爪能高速搖勻果露與碎冰，調製醒神冷飲。",
+        "en": "Dexterous paws shake fruit syrups and crushed ice into invigorating tonics.",
+        "ja": "器用な前足で果実露と砕氷を素早くシェイクし、冷製飲料を調合する。"
+      }
+    },
+    {
+      "id": "cui_aurora_sommelier",
+      "field_utility": "chill_brew",
+      "element": "ice",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "極光冰釀鶴",
+        "en": "Aurorabrew",
+        "ja": "キョッコウ氷醸鶴"
+      },
+      "description": {
+        "zh-TW": "以極地融雪冷萃花蜜，飲下可瞬間清熱解毒。",
+        "en": "Cold-brews nectar with polar meltwater into elixirs that cleanse heat and toxins.",
+        "ja": "極地の雪解け水で花蜜を水出しし、熱と毒を瞬時に祓う霊液を醸す。"
+      }
+    }
+  ],
+  "active_moves": [
+    {
+      "id": "fire_cui_cook_fire_prep",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "炭火料理·備料斬",
+        "en": "Hearth Prep Slash",
+        "ja": "竈火・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "fire_cui_cook_fire_infuse",
+      "element": "fire",
+      "star": 2,
+      "name": {
+        "zh-TW": "炭火料理·風味激發",
+        "en": "Hearth Flavor Surge",
+        "ja": "竈火・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "fire_cui_cook_fire_feast",
+      "element": "fire",
+      "star": 2,
+      "name": {
+        "zh-TW": "炭火料理·盛宴共鳴",
+        "en": "Hearth Feast Resonance",
+        "ja": "竈火・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "earth_cui_produce_milk_prep",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "鮮乳牧作·備料斬",
+        "en": "Dairy Prep Slash",
+        "ja": "乳酪・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "earth_cui_produce_milk_infuse",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "鮮乳牧作·風味激發",
+        "en": "Dairy Flavor Surge",
+        "ja": "乳酪・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "earth_cui_produce_milk_feast",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "鮮乳牧作·盛宴共鳴",
+        "en": "Dairy Feast Resonance",
+        "ja": "乳酪・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "water_cui_fishing_prep",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "垂釣漁獲·備料斬",
+        "en": "Angler Prep Slash",
+        "ja": "漁獲・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "water_cui_fishing_infuse",
+      "element": "water",
+      "star": 2,
+      "name": {
+        "zh-TW": "垂釣漁獲·風味激發",
+        "en": "Angler Flavor Surge",
+        "ja": "漁獲・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "water_cui_fishing_feast",
+      "element": "water",
+      "star": 2,
+      "name": {
+        "zh-TW": "垂釣漁獲·盛宴共鳴",
+        "en": "Angler Feast Resonance",
+        "ja": "漁獲・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "wood_cui_forage_berries_prep",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "漿果採集·備料斬",
+        "en": "Berry Prep Slash",
+        "ja": "果実・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "wood_cui_forage_berries_infuse",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "漿果採集·風味激發",
+        "en": "Berry Flavor Surge",
+        "ja": "果実・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "wood_cui_forage_berries_feast",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "漿果採集·盛宴共鳴",
+        "en": "Berry Feast Resonance",
+        "ja": "果実・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "earth_cui_harvest_crops_prep",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "農作收割·備料斬",
+        "en": "Harvest Prep Slash",
+        "ja": "収穫・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "earth_cui_harvest_crops_infuse",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "農作收割·風味激發",
+        "en": "Harvest Flavor Surge",
+        "ja": "収穫・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "earth_cui_harvest_crops_feast",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "農作收割·盛宴共鳴",
+        "en": "Harvest Feast Resonance",
+        "ja": "収穫・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "shadow_cui_forage_fungi_prep",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "菌菇採掘·備料斬",
+        "en": "Fungi Prep Slash",
+        "ja": "菌茸・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "shadow_cui_forage_fungi_infuse",
+      "element": "shadow",
+      "star": 2,
+      "name": {
+        "zh-TW": "菌菇採掘·風味激發",
+        "en": "Fungi Flavor Surge",
+        "ja": "菌茸・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "shadow_cui_forage_fungi_feast",
+      "element": "shadow",
+      "star": 2,
+      "name": {
+        "zh-TW": "菌菇採掘·盛宴共鳴",
+        "en": "Fungi Feast Resonance",
+        "ja": "菌茸・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "ice_cui_freeze_prep_prep",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "急凍保鮮·備料斬",
+        "en": "Freeze Prep Slash",
+        "ja": "冷凍・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "ice_cui_freeze_prep_infuse",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "急凍保鮮·風味激發",
+        "en": "Freeze Flavor Surge",
+        "ja": "冷凍・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "ice_cui_freeze_prep_feast",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "急凍保鮮·盛宴共鳴",
+        "en": "Freeze Feast Resonance",
+        "ja": "冷凍・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "wood_cui_ferment_cure_prep",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "發酵熟成·備料斬",
+        "en": "Ferment Prep Slash",
+        "ja": "発酵・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "wood_cui_ferment_cure_infuse",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "發酵熟成·風味激發",
+        "en": "Ferment Flavor Surge",
+        "ja": "発酵・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "wood_cui_ferment_cure_feast",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "發酵熟成·盛宴共鳴",
+        "en": "Ferment Feast Resonance",
+        "ja": "発酵・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "wind_cui_smoke_dry_prep",
+      "element": "wind",
+      "star": 1,
+      "name": {
+        "zh-TW": "煙燻風乾·備料斬",
+        "en": "Smoke Prep Slash",
+        "ja": "燻製・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "wind_cui_smoke_dry_infuse",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "煙燻風乾·風味激發",
+        "en": "Smoke Flavor Surge",
+        "ja": "燻製・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "wind_cui_smoke_dry_feast",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "煙燻風乾·盛宴共鳴",
+        "en": "Smoke Feast Resonance",
+        "ja": "燻製・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    },
+    {
+      "id": "ice_cui_chill_brew_prep",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "冰釀冷調·備料斬",
+        "en": "Chillbrew Prep Slash",
+        "ja": "冷醸・下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以精準切配手法削弱目標防禦並造成屬性傷害。",
+        "en": "Precision culinary cuts that deal elemental damage and expose defenses.",
+        "ja": "精密な包丁さばきで属性ダメージを与え、防御を崩す。"
+      }
+    },
+    {
+      "id": "ice_cui_chill_brew_infuse",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "冰釀冷調·風味激發",
+        "en": "Chillbrew Flavor Surge",
+        "ja": "冷醸・旨味バースト"
+      },
+      "description": {
+        "zh-TW": "釋放高溫或極寒料理能量，對範圍敵人附加異常累積。",
+        "en": "Releases thermal culinary energy across an area, building elemental ailments.",
+        "ja": "熱や冷気の料理エネルギーを放ち、範囲内の敵に状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "ice_cui_chill_brew_feast",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "冰釀冷調·盛宴共鳴",
+        "en": "Chillbrew Feast Resonance",
+        "ja": "冷醸・饗宴レゾナンス"
+      },
+      "description": {
+        "zh-TW": "以熟成香氣激勵主力與夥伴，短暫強化攻擊與續航。",
+        "en": "Invigorating aromas rally the active team, briefly boosting output and sustain.",
+        "ja": "芳醇な香りで主力と仲間を鼓舞し、一時的に火力と継戦力を高める。"
+      }
+    }
+  ],
+  "passive_traits": [
+    {
+      "id": "trait_cui_cook_fire_mastery",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "炭火料理匠心",
+        "en": "Hearth Craftsmanship",
+        "ja": "竈火の匠"
+      },
+      "description": {
+        "zh-TW": "精通炭火料理技法，進場或施展fire系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of hearth craft grants bonus fire mastery and ailment resistance in battle.",
+        "ja": "竈火の技に長け、戦闘時にfire属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_produce_milk_mastery",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "鮮乳牧作匠心",
+        "en": "Dairy Craftsmanship",
+        "ja": "乳酪の匠"
+      },
+      "description": {
+        "zh-TW": "精通鮮乳牧作技法，進場或施展earth系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of dairy craft grants bonus earth mastery and ailment resistance in battle.",
+        "ja": "乳酪の技に長け、戦闘時にearth属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_fishing_mastery",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "垂釣漁獲匠心",
+        "en": "Angler Craftsmanship",
+        "ja": "漁獲の匠"
+      },
+      "description": {
+        "zh-TW": "精通垂釣漁獲技法，進場或施展water系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of angler craft grants bonus water mastery and ailment resistance in battle.",
+        "ja": "漁獲の技に長け、戦闘時にwater属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_forage_berries_mastery",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "漿果採集匠心",
+        "en": "Berry Craftsmanship",
+        "ja": "果実の匠"
+      },
+      "description": {
+        "zh-TW": "精通漿果採集技法，進場或施展wood系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of berry craft grants bonus wood mastery and ailment resistance in battle.",
+        "ja": "果実の技に長け、戦闘時にwood属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_harvest_crops_mastery",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "農作收割匠心",
+        "en": "Harvest Craftsmanship",
+        "ja": "収穫の匠"
+      },
+      "description": {
+        "zh-TW": "精通農作收割技法，進場或施展earth系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of harvest craft grants bonus earth mastery and ailment resistance in battle.",
+        "ja": "収穫の技に長け、戦闘時にearth属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_forage_fungi_mastery",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "菌菇採掘匠心",
+        "en": "Fungi Craftsmanship",
+        "ja": "菌茸の匠"
+      },
+      "description": {
+        "zh-TW": "精通菌菇採掘技法，進場或施展shadow系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of fungi craft grants bonus shadow mastery and ailment resistance in battle.",
+        "ja": "菌茸の技に長け、戦闘時にshadow属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_freeze_prep_mastery",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "急凍保鮮匠心",
+        "en": "Freeze Craftsmanship",
+        "ja": "冷凍の匠"
+      },
+      "description": {
+        "zh-TW": "精通急凍保鮮技法，進場或施展ice系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of freeze craft grants bonus ice mastery and ailment resistance in battle.",
+        "ja": "冷凍の技に長け、戦闘時にice属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_ferment_cure_mastery",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "發酵熟成匠心",
+        "en": "Ferment Craftsmanship",
+        "ja": "発酵の匠"
+      },
+      "description": {
+        "zh-TW": "精通發酵熟成技法，進場或施展wood系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of ferment craft grants bonus wood mastery and ailment resistance in battle.",
+        "ja": "発酵の技に長け、戦闘時にwood属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_smoke_dry_mastery",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "煙燻風乾匠心",
+        "en": "Smoke Craftsmanship",
+        "ja": "燻製の匠"
+      },
+      "description": {
+        "zh-TW": "精通煙燻風乾技法，進場或施展wind系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of smoke craft grants bonus wind mastery and ailment resistance in battle.",
+        "ja": "燻製の技に長け、戦闘時にwind属性の熟練度と状態異常耐性を高める。"
+      }
+    },
+    {
+      "id": "trait_cui_chill_brew_mastery",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "冰釀冷調匠心",
+        "en": "Chillbrew Craftsmanship",
+        "ja": "冷醸の匠"
+      },
+      "description": {
+        "zh-TW": "精通冰釀冷調技法，進場或施展ice系招式時獲得額外專精與異常抗性加成。",
+        "en": "Mastery of chillbrew craft grants bonus ice mastery and ailment resistance in battle.",
+        "ja": "冷醸の技に長け、戦闘時にice属性の熟練度と状態異常耐性を高める。"
+      }
+    }
+  ]
+}

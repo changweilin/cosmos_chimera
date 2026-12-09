@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_meteor_rush",
+  "version": "v4",
+  "name_zh": "火流星奔襲",
+  "name_en": "Fire Meteor Rush",
+  "archetype": "dash_heavy",
+  "element": "fire",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 7800
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Meteor_Core_Sphere",
+      "Ablation_Shock_Cone",
+      "Comet_Tail_Ribbon_1",
+      "Comet_Tail_Ribbon_2",
+      "Comet_Tail_Ribbon_3",
+      "Yin_Meteor_Shock_1",
+      "Yin_Meteor_Shock_2",
+      "Meteor_Crater_Flare",
+      "Meteor_Debris_1",
+      "Meteor_Debris_2",
+      "Meteor_Debris_3",
+      "Meteor_Debris_4",
+      "Meteor_Debris_5",
+      "Meteor_Debris_6",
+      "Meteor_Debris_7",
+      "Meteor_Debris_8"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_cinder_claw",
+  "version": "v4",
+  "name_zh": "火餘燼爪",
+  "name_en": "Fire Cinder Claw",
+  "archetype": "melee_sweep_light",
+  "element": "fire",
+  "gameplay": {
+    "power": 36,
+    "accuracy": 100,
+    "base_range_m": 2.4,
+    "windup_ms": 300,
+    "cooldown_ms": 1200
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ember_Claw_Arc_1",
+      "Ember_Claw_Arc_2",
+      "Ember_Claw_Arc_3",
+      "Counter_Claw_Arc_1",
+      "Counter_Claw_Arc_2",
+      "Counter_Claw_Arc_3",
+      "Yang_X_Starburst",
+      "Yang_Claw_Ring",
+      "Cinder_Spark_Shard_1",
+      "Cinder_Spark_Shard_2",
+      "Cinder_Spark_Shard_3",
+      "Cinder_Spark_Shard_4",
+      "Cinder_Spark_Shard_5",
+      "Cinder_Spark_Shard_6",
+      "Cinder_Spark_Shard_7",
+      "Cinder_Spark_Shard_8"
+    ]
+  }
+}

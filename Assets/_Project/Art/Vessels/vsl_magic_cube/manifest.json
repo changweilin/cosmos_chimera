@@ -1,0 +1,16 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "subject_id": "vsl_magic_cube",
+  "batch": "T2-03-batch-1-basic",
+  "date": "2026-12-08",
+  "files": [
+    "images/vsl_magic_cube_icon.png",
+    "images/vsl_magic_cube_turnaround.png",
+    "vfx/vsl_magic_cube_storyboard.png",
+    "concept.json",
+    "vfx/vsl_magic_cube_vfx_spec.json",
+    "models/vsl_magic_cube.glb"
+  ],
+  "missing": []
+}

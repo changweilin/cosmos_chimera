@@ -1,0 +1,180 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t1-04-batch-b-20261208-line_trial_fire_caldera",
+  "task_type": "creature-model-rig",
+  "subject_id": "line_trial_fire_caldera",
+  "physical_folder": "line_trial_fire_caldera",
+  "element": "fire",
+  "body_plan": "saurian",
+  "trial_terrain": "volcano",
+  "field_utility_from_adolescent": "immune_volcano",
+  "produced_by": "cosmos_chimera_forge/t1_04_batch_b",
+  "updated_date": "2026-12-08",
+  "status": "qa_passed",
+  "unarmed_contract": true,
+  "files": [
+    {
+      "path": "line_trial_fire_caldera.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_fire_caldera_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_fire_caldera_model.py",
+      "kind": "build_script",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_fire_caldera_model_form1.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form1",
+      "creature_id": "trial_fire_cinder_newt",
+      "size_class": "S"
+    },
+    {
+      "path": "line_trial_fire_caldera_anim_form1.gif",
+      "kind": "anim_gif",
+      "level": "L1",
+      "form": "form1",
+      "creature_id": "trial_fire_cinder_newt"
+    },
+    {
+      "path": "line_trial_fire_caldera_model_form2.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form2",
+      "creature_id": "trial_fire_basalt_drake",
+      "size_class": "M"
+    },
+    {
+      "path": "line_trial_fire_caldera_anim_form2.gif",
+      "kind": "anim_gif",
+      "level": "L1",
+      "form": "form2",
+      "creature_id": "trial_fire_basalt_drake"
+    },
+    {
+      "path": "line_trial_fire_caldera_model_form3.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form3",
+      "creature_id": "trial_fire_caldera_wyrm",
+      "size_class": "L"
+    },
+    {
+      "path": "line_trial_fire_caldera_anim_form3.gif",
+      "kind": "anim_gif",
+      "level": "L1",
+      "form": "form3",
+      "creature_id": "trial_fire_caldera_wyrm"
+    },
+    {
+      "path": "line_trial_fire_caldera_model_form4.glb",
+      "kind": "model_glb",
+      "level": "L2",
+      "form": "form4",
+      "creature_id": "trial_fire_magma_emperor",
+      "size_class": "XL"
+    },
+    {
+      "path": "line_trial_fire_caldera_anim_form4.gif",
+      "kind": "anim_gif",
+      "level": "L1",
+      "form": "form4",
+      "creature_id": "trial_fire_magma_emperor"
+    }
+  ],
+  "missing": [],
+  "qa_verification": {
+    "form1": {
+      "creature_id": "trial_fire_cinder_newt",
+      "name_zh": "熔渣幼蜥",
+      "size_class": "S",
+      "glb_file": "line_trial_fire_caldera_model_form1.glb",
+      "gif_file": "line_trial_fire_caldera_anim_form1.gif",
+      "glb_size_kb": 314.0,
+      "gif_size_kb": 799.3,
+      "triangles": 4680,
+      "joints": 27,
+      "animations": 10,
+      "gif_native_match": "8/8 (0 fallback)",
+      "socket_validate_passed": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "bin_sha256": "f97cd22fb8af4fd42f8c6a65648241cded7804dedd37d91cd27c41a4f088bf79"
+    },
+    "form2": {
+      "creature_id": "trial_fire_basalt_drake",
+      "name_zh": "玄武熔岩蜥",
+      "size_class": "M",
+      "glb_file": "line_trial_fire_caldera_model_form2.glb",
+      "gif_file": "line_trial_fire_caldera_anim_form2.gif",
+      "glb_size_kb": 357.3,
+      "gif_size_kb": 783.6,
+      "triangles": 5796,
+      "joints": 27,
+      "animations": 10,
+      "gif_native_match": "8/8 (0 fallback)",
+      "socket_validate_passed": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "bin_sha256": "c128c2fa069a580c26a719d6971563c16261d736711bd7818160f49305712df4"
+    },
+    "form3": {
+      "creature_id": "trial_fire_caldera_wyrm",
+      "name_zh": "火山口熔爐巨龍",
+      "size_class": "L",
+      "glb_file": "line_trial_fire_caldera_model_form3.glb",
+      "gif_file": "line_trial_fire_caldera_anim_form3.gif",
+      "glb_size_kb": 417.9,
+      "gif_size_kb": 814.0,
+      "triangles": 7336,
+      "joints": 28,
+      "animations": 10,
+      "gif_native_match": "8/8 (0 fallback)",
+      "socket_validate_passed": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "bin_sha256": "51aaaf02d283f7e177a4b62f7dfcf4bf0a84b3aab47c899e6e963d464cea9ee4"
+    },
+    "form4": {
+      "creature_id": "trial_fire_magma_emperor",
+      "name_zh": "超載地幔熔龍皇",
+      "size_class": "XL",
+      "glb_file": "line_trial_fire_caldera_model_form4.glb",
+      "gif_file": "line_trial_fire_caldera_anim_form4.gif",
+      "glb_size_kb": 653.4,
+      "gif_size_kb": 890.9,
+      "triangles": 13292,
+      "joints": 30,
+      "animations": 10,
+      "gif_native_match": "8/8 (0 fallback)",
+      "socket_validate_passed": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "bin_sha256": "e2655b9a48db11152f4718ca46b14d90f5d6677dfdacfc14d5d2ba303de5e421"
+    }
+  },
+  "notes": "Track 01 T1-04 Batch B (P5-10 terrain trial boss line): 4 forms GLB rigged with 10 native 25-kf animations, 7+2 SYNC-02 sockets validated via glb_socket_patcher.py --validate, 4x 520x558 24-frame 8/8-native 4-in-1 GIFs, flat naming contract."
+}

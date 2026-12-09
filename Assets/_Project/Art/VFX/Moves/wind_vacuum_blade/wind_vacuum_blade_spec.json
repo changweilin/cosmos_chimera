@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_vacuum_blade",
+  "version": "v5",
+  "name_zh": "空鳴刃",
+  "name_en": "Hollowwind Edge",
+  "archetype": "ranged_line",
+  "element": "wind",
+  "shape": "hollow_vacuum_crescent_rift",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 90,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4800
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 15 sculpted parts, 35-deg hollow vacuum crescent, dark-indigo spatial rift, 3 Mach sonic-boom cones)",
+    "palette_preset": "vacuum_icecyan_darkindigo"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Hollow_Vacuum_CrescentOuter",
+      "Hollow_Vacuum_CrescentInner",
+      "DarkIndigo_Spatial_Rift",
+      "Mach_SonicBoom_Cone_01",
+      "Mach_SonicBoom_Cone_02",
+      "Mach_SonicBoom_Cone_03",
+      "Vacuum_Implosion_Ring",
+      "Spatial_CrossCut_Starburst",
+      "Target_SpatialSnap_Ring",
+      "Vacuum_Air_Shard_01",
+      "Vacuum_Air_Shard_02",
+      "Vacuum_Air_Shard_03",
+      "Vacuum_Air_Shard_04",
+      "Vacuum_Air_Shard_05",
+      "Vacuum_Air_Shard_06"
+    ]
+  }
+}

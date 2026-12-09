@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_whirlwind_burst",
+  "physical_folder": "wind_whirlwind_burst",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_whirlwind_burst_vfx_01b_vfx_v3.fbx",
+    "script": "wind_whirlwind_burst_vfx_01b_vfx_v3.py",
+    "gif_preview": "wind_whirlwind_burst_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/wind_whirlwind_burst_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/wind_whirlwind_burst_spec_01b_vfx_v3.json",
+    "prompt": "wind_whirlwind_burst.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 132816,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 132816,
+    "gif": 777319,
+    "storyboard": 387434
+  }
+}

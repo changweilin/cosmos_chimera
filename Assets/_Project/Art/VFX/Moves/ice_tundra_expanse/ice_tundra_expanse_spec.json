@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_tundra_expanse",
+  "version": "v3",
+  "name_zh": "冰凍原原野",
+  "name_en": "Ice Tundra Expanse",
+  "archetype": "field_deploy_light",
+  "element": "ice",
+  "shape": "hex_permafrost_field_fissures_periodic_frost_spikes",
+  "gameplay": {
+    "power": 16,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 700,
+    "cooldown_ms": 13000,
+    "duration_sec": 6.0
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, hex permafrost field, 3 ice fissures, 8 periodic frost thorn spikes)",
+    "palette_preset": "permafrost_deep_blue_tundra_cyan"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Tundra_Hex_Boundary",
+      "Permafrost_Pulse_Ring",
+      "Permafrost_Fissure_1",
+      "Permafrost_Fissure_2",
+      "Permafrost_Fissure_3",
+      "Tundra_Frost_Spike_1",
+      "Tundra_Frost_Spike_2",
+      "Tundra_Frost_Spike_3",
+      "Tundra_Frost_Spike_4",
+      "Tundra_Frost_Spike_5",
+      "Tundra_Frost_Spike_6",
+      "Tundra_Frost_Spike_7",
+      "Tundra_Frost_Spike_8",
+      "Tundra_ColdMist_Ring",
+      "Tundra_Pierce_Star",
+      "Tundra_Outer_Shock"
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_water_torrential_deluge",
+  "version": "v1",
+  "name_zh": "水激流洪流",
+  "name_en": "Water Torrential Deluge",
+  "element": "water",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "aura_ring",
+  "trigger_timing": "on_attack",
+  "effect_summary": "招式射程／範圍 +15%；移動速度 -10%",
+  "motif_signature": "奔湍浪齒重濤擴域環（八組外傾浮世繪捲爪浪齒＋深海紺藍底流厚環＋飛沫白浪微粒）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "impact_moment": "on_attack"
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Hydro Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped hydro particles)",
+    "palette_preset": "navy_ukiyoe_breaker_deluge"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_TorrentDeluge_UndercurrentRing",
+      "VFX_TorrentDeluge_RangeHalo",
+      "VFX_TorrentDeluge_WaveCrest_1",
+      "VFX_TorrentDeluge_WaveCrest_2",
+      "VFX_TorrentDeluge_WaveCrest_3",
+      "VFX_TorrentDeluge_WaveCrest_4",
+      "VFX_TorrentDeluge_WaveCrest_5",
+      "VFX_TorrentDeluge_WaveCrest_6",
+      "VFX_TorrentDeluge_WaveCrest_7",
+      "VFX_TorrentDeluge_WaveCrest_8",
+      "VFX_TorrentDeluge_InnerSpray_1",
+      "VFX_TorrentDeluge_InnerSpray_2"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack",
+    "style": "aura_ring",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_water_on_attack_aura_ring",
+      "flipbook": "pfx_water_on_attack_aura_ring_flipbook.png",
+      "storyboard": "pfx_water_on_attack_aura_ring_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_water_torrential_deluge_vfx.fbx",
+        "flipbook": "trait_water_torrential_deluge_flipbook.png",
+        "storyboard": "trait_water_torrential_deluge_storyboard.png",
+        "preview_gif": "trait_water_torrential_deluge_preview.gif",
+        "spec": "trait_water_torrential_deluge_spec.json",
+        "manifest": "trait_water_torrential_deluge_manifest.json",
+        "prompt": "trait_water_torrential_deluge.prompt.md"
+      }
+    }
+  }
+}

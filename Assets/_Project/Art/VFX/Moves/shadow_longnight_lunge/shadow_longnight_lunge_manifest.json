@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_longnight_lunge",
+  "physical_folder": "shadow_longnight_lunge",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_longnight_lunge_vfx_01b_vfx_v1.fbx",
+    "script": "shadow_longnight_lunge_vfx_01b_vfx_v1.py",
+    "gif_preview": "shadow_longnight_lunge_preview_01b_vfx_v1.gif",
+    "storyboard": "_01b_vfx/shadow_longnight_lunge_storyboard_01b_vfx_v1.png",
+    "spec": "_01b_vfx/shadow_longnight_lunge_spec_01b_vfx_v1.json",
+    "prompt": "shadow_longnight_lunge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 145648,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 145648,
+    "gif": 809441,
+    "storyboard": 410067
+  }
+}

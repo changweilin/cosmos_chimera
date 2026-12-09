@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_heliostat_beam",
+  "version": "v3",
+  "name_zh": "追日光束",
+  "name_en": "Suntrack Beam",
+  "archetype": "ranged_line",
+  "element": "light",
+  "shape": "line_mid",
+  "gameplay": {
+    "power": 70,
+    "accuracy": 95,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4000,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 15 sculpted parts, dual sacred seal, twin rose helices, anti-overexposure)",
+    "palette_preset": "heliostat_amber_rose_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "HeliostatSeal_Ring_1",
+      "HeliostatSeal_Ring_2",
+      "SolarFocal_Core",
+      "HeliostatMain_BeamColumn",
+      "HeliostatInner_BeamCore",
+      "RoseHelix_TrailRibbon_1",
+      "RoseHelix_TrailRibbon_2",
+      "AxialLens_ShockRing_1",
+      "AxialLens_ShockRing_2",
+      "AxialLens_ShockRing_3",
+      "YinBeamImpact_Ring_1",
+      "YinBeamImpact_Ring_2",
+      "SolarPenetration_Starburst",
+      "SolarScorchShard_1",
+      "SolarScorchShard_2"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_searing_ray",
+  "version": "v5",
+  "name_zh": "火熾灼射線",
+  "name_en": "Fire Searing Ray",
+  "archetype": "ranged_line_mid",
+  "element": "fire",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Fire_Crystal_Lens_1",
+      "Fire_Crystal_Lens_2",
+      "Fire_Crystal_Lens_3",
+      "Crimson_Align_Laser",
+      "Overload_Platinum_Beam",
+      "Lens_Node_Flare_1",
+      "Lens_Node_Flare_2",
+      "Lens_Node_Flare_3",
+      "Yang_Burn_Starburst",
+      "Yang_Diamond_Recoil",
+      "Thermo_Spark_Needle_1",
+      "Thermo_Spark_Needle_2",
+      "Thermo_Spark_Needle_3",
+      "Thermo_Spark_Needle_4",
+      "Thermo_Spark_Needle_5",
+      "Thermo_Spark_Needle_6"
+    ]
+  }
+}

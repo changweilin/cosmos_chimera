@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_antler_javelin",
+  "version": "v3",
+  "name_zh": "冰角標槍",
+  "name_en": "Ice Antler Javelin",
+  "archetype": "ranged_line_heavy",
+  "element": "ice",
+  "shape": "branching_deer_antler_ice_javelin_high_arc_twin_spiral_trails_yang_burst",
+  "gameplay": {
+    "power": 84,
+    "accuracy": 92,
+    "base_range_m": 21.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, slender shaft, 4 branching antler tines, twin spiral trails, yang starburst)",
+    "palette_preset": "antler_blue_prism_violet_frost_tip"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Antler_Javelin_Shaft",
+      "Javelin_Spearhead",
+      "Antler_Branch_Tine_1",
+      "Antler_Branch_Tine_2",
+      "Antler_Branch_Tine_3",
+      "Antler_Branch_Tine_4",
+      "Twin_Spiral_Trail_1",
+      "Twin_Spiral_Trail_2",
+      "Launch_Aim_Ring",
+      "Yang_Antler_Starburst",
+      "Crystal_Twig_Shard_1",
+      "Crystal_Twig_Shard_2",
+      "Crystal_Twig_Shard_3",
+      "Crystal_Twig_Shard_4",
+      "Crystal_Twig_Shard_5",
+      "Crystal_Twig_Shard_6"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_glaze_slide",
+  "version": "v3",
+  "name_zh": "冰冰釉滑步",
+  "name_en": "Ice Glaze Slide",
+  "archetype": "dash_light",
+  "element": "ice",
+  "shape": "ceramic_glaze_runway_zigzag_slide_diagonal_slash",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 900
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 mirror glaze tiles, zigzag ribbon, diagonal yang slash)",
+    "palette_preset": "ceramic_glaze_blue_lavender"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Glaze_Mirror_Tile_1",
+      "Glaze_Mirror_Tile_2",
+      "Glaze_Mirror_Tile_3",
+      "Zigzag_Glaze_Ribbon",
+      "Glaze_Scrape_Wake_1",
+      "Glaze_Scrape_Wake_2",
+      "Glaze_Slide_Prow",
+      "Yang_Diagonal_Slash",
+      "Glaze_Impact_Star",
+      "Glaze_Start_Ring",
+      "Glaze_Crystal_Shard_1",
+      "Glaze_Crystal_Shard_2",
+      "Glaze_Crystal_Shard_3",
+      "Glaze_Crystal_Shard_4",
+      "Glaze_Crystal_Shard_5",
+      "Glaze_Crystal_Shard_6"
+    ]
+  }
+}

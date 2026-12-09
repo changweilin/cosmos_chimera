@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_crown_radiance",
+  "physical_folder": "light_crown_radiance",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_crown_radiance_vfx_01b_vfx_v5.fbx",
+    "script": "light_crown_radiance_vfx_01b_vfx_v5.py",
+    "gif_preview": "light_crown_radiance_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/light_crown_radiance_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/light_crown_radiance_spec_01b_vfx_v5.json",
+    "prompt": "light_crown_radiance.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 124416,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 18,
+      "Geometry": 17,
+      "AnimationCurveNode": 51,
+      "AnimationCurve": 153,
+      "Connections": 308
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 124416,
+    "gif": 794503,
+    "storyboard": 517624
+  }
+}

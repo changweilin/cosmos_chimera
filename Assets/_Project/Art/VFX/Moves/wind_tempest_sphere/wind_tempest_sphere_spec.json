@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_tempest_sphere",
+  "version": "v3",
+  "name_zh": "風球綻",
+  "name_en": "Stormsphere Bloom",
+  "archetype": "burst_target_heavy",
+  "element": "wind",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 7800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Calyx_Warning_Seal",
+      "Compressed_Storm_Sphere",
+      "Sphere_Weave_Band_1",
+      "Sphere_Weave_Band_2",
+      "Wind_Flower_Petal_1",
+      "Wind_Flower_Petal_2",
+      "Wind_Flower_Petal_3",
+      "Wind_Flower_Petal_4",
+      "Wind_Flower_Petal_5",
+      "Wind_Flower_Petal_6",
+      "Yin_Bloom_Wave_1",
+      "Yin_Bloom_Wave_2",
+      "Yin_Bloom_Wave_3",
+      "Bloom_Mist_Orb_1",
+      "Bloom_Mist_Orb_2",
+      "Bloom_Mist_Orb_3"
+    ]
+  }
+}

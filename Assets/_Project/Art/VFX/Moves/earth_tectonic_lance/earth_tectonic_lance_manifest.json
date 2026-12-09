@@ -1,0 +1,45 @@
+{
+  "subject_id": "earth_tectonic_lance",
+  "physical_folder": "earth_tectonic_lance",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "earth_tectonic_lance_vfx_01b_vfx_v3.fbx",
+    "script": "earth_tectonic_lance_vfx_01b_vfx_v3.py",
+    "gif_preview": "earth_tectonic_lance_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/earth_tectonic_lance_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/earth_tectonic_lance_spec_01b_vfx_v3.json",
+    "prompt": "earth_tectonic_lance.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 136512,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 136512,
+    "gif": 722797,
+    "storyboard": 370966
+  }
+}

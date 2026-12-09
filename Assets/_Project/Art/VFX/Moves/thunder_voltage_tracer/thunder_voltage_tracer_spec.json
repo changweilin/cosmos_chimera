@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_voltage_tracer",
+  "version": "v5",
+  "name_zh": "雷電壓曳光",
+  "name_en": "Thunder Voltage Tracer",
+  "archetype": "ranged_line_debuff",
+  "element": "thunder",
+  "shape": "coaxial_octagonal_em_coils_telemetry_tracer_beam_stasis_gears",
+  "gameplay": {
+    "power": 45,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3200,
+    "debuff": "all_cd_+8pct_5s_x4"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3 octagonal EM coils, segmented telemetry tracer, counter-rotating stasis gears)",
+    "palette_preset": "electric_violet_telemetry_white_stasis_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "EM_Accel_Coil_1",
+      "EM_Accel_Coil_2",
+      "EM_Accel_Coil_3",
+      "Targeting_Reticle",
+      "Tracer_Signal_Shell",
+      "Tracer_Telemetry_Beam",
+      "Telemetry_Pulse_Node_1",
+      "Telemetry_Pulse_Node_2",
+      "Telemetry_Pulse_Node_3",
+      "Telemetry_Pulse_Node_4",
+      "Yin_Impact_Shockwave",
+      "Stasis_Gear_Ring_1",
+      "Stasis_Gear_Ring_2",
+      "Chain_Arc_Net_1",
+      "Chain_Arc_Net_2",
+      "Chain_Arc_Net_3"
+    ]
+  }
+}

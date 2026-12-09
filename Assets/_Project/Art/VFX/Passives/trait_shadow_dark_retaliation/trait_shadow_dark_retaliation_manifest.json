@@ -1,0 +1,89 @@
+{
+  "subject_id": "trait_shadow_dark_retaliation",
+  "physical_folder": "trait_shadow_dark_retaliation",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "trait_shadow_dark_retaliation_vfx.fbx",
+    "gif_preview": "trait_shadow_dark_retaliation_preview.gif",
+    "storyboard": "trait_shadow_dark_retaliation_storyboard.png",
+    "flipbook": "trait_shadow_dark_retaliation_flipbook.png",
+    "spec": "trait_shadow_dark_retaliation_spec.json",
+    "prompt": "trait_shadow_dark_retaliation.prompt.md",
+    "manifest": "trait_shadow_dark_retaliation_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 97708,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "Material": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "file_sizes_bytes": {
+    "fbx": 97536,
+    "gif": 814637,
+    "storyboard": 209657,
+    "flipbook": 429987
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_shadow_dark_retaliation",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_shadow_dark_retaliation.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_dark_retaliation_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_dark_retaliation_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_dark_retaliation_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_dark_retaliation_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_dark_retaliation_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

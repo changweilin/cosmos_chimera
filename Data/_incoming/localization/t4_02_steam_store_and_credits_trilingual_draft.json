@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-02",
+  "spec_ref": "P7-04",
+  "generated_at": "2026-12-08",
+  "title": {
+    "zh-TW": "宙獸奇譚：星海鍛爐（Cosmos Chimera）",
+    "en": "Cosmos Chimera",
+    "ja": "コスモス・キメラ（Cosmos Chimera）"
+  },
+  "short_description": {
+    "zh-TW": "在無縫球面星球上展開探索、收服與即時動作共鬥！結合十元素化學反應、四階段進化超載與符卡／琉璃珠／魔方副手構築，打造獨一無二的星海宙獸隊伍。",
+    "en": "Explore seamless spherical planets, capture mythic creatures, and fight in real-time action! Master 10-element chemistry, 4-stage overload evolutions, and vessel-driven partner loadouts.",
+    "ja": "シームレスな球面惑星を巡り、宙獣を捕獲してリアルタイム共闘！10属性の化学反応、4段階の過負荷進化、器皿ごとの副手ビルドで自分だけの星海パーティを編成しよう。"
+  },
+  "feature_highlights": {
+    "zh-TW": [
+      "十元素 × 天氣 × 地形即時化學引擎：水窪導電、浮冰造橋、草火熱氣流，戰場即是武器。",
+      "主控＋雙追隨者即時動作戰鬥：無縫切換招式、Z-A 超載量表與 Plus Move 強化演出。",
+      "三類收服器皿決定副手職能：符籙卡片借招、琉璃珠借被動、魔術方塊解鎖超載與屬性增幅。",
+      "110+ 條原創跨文化進化線與七神獸主線：每隻皆具幼年／少年／成年／超載四型態與獨立蛋殼孵化演出。",
+      "針對 Steam Deck 800p 效能基準優化，完整支援手把與鍵鼠操作。"
+    ],
+    "en": [
+      "10-Element × Weather × Terrain Chemistry: conduct lightning across puddles, freeze walkable ice bridges, and ride wildfire updrafts.",
+      "Real-Time Action Combat with Dual Followers: seamlessly swap active skills, build Overload gauges, and unleash Plus Moves.",
+      "Vessel-Driven Partner Synergies: Talisman Cards lend active moves, Glass Beads lend passive traits, and Magic Cubes unlock Overload.",
+      "110+ Original Cross-Cultural Evolution Lines & 7 Mythic Beasts: complete 4-stage models with bespoke egg-hatching performances.",
+      "Tuned for Steam Deck 800p performance with full controller and keyboard/mouse support."
+    ],
+    "ja": [
+      "10属性×天候×地形のリアルタイム化学エンジン：水たまり伝導、氷橋生成、草火の上昇気流を戦術に。",
+      "主控＋2体追従のリアルタイムアクション：シームレスな技切替と過負荷・Plus Move演出。",
+      "3種の捕獲器皿による副手構築：符籙カードは技、琉璃珠はパッシブ、魔術方塊は過負荷を解放。",
+      "110系統以上のオリジナル宙獣と七神獣ストーリー：全4形態モデルと固有の孵化演出を収録。",
+      "Steam Deck 800p 基準で最適化、コントローラーとキーボード／マウスに完全対応。"
+    ]
+  },
+  "credits_and_licenses_template": {
+    "engine": "Unity 6 LTS (URP)",
+    "third_party_audio_bgm": "25 tracks (bgm_*.mp3) — license audit entry placeholder pending final commercial manifest",
+    "third_party_sfx": "Pending Track 03 audio_manifest.json aggregation",
+    "localization_status": "zh-TW / en / ja draft complete; final native proofreading scheduled before Steam Next Fest"
+  }
+}

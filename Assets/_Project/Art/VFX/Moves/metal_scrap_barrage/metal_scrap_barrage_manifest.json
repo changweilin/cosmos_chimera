@@ -1,0 +1,45 @@
+{
+  "subject_id": "metal_scrap_barrage",
+  "physical_folder": "metal_scrap_barrage",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "metal_scrap_barrage_vfx_01b_vfx_v5.fbx",
+    "script": "metal_scrap_barrage_vfx_01b_vfx_v5.py",
+    "gif_preview": "metal_scrap_barrage_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/metal_scrap_barrage_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/metal_scrap_barrage_spec_01b_vfx_v5.json",
+    "prompt": "metal_scrap_barrage.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 128688,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 128688,
+    "gif": 792213,
+    "storyboard": 536699
+  }
+}

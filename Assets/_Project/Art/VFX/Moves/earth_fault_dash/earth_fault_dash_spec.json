@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_fault_dash",
+  "version": "v3",
+  "name_zh": "土斷層突進",
+  "name_en": "Earth Fault Dash",
+  "archetype": "dash_mid",
+  "element": "earth",
+  "shape": "zigzag_fault_fissure_rift_arrowhead_6_zipper_crust_slabs_yin_crush",
+  "gameplay": {
+    "power": 70,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4000
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, zigzag fault fissure, rift arrowhead, 6 zipper basalt slabs, 2 yin crush rings, basalt chunks)",
+    "palette_preset": "fault_basalt_tectonic_red_magma_ochre"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Zigzag_Fault_Fissure",
+      "Fault_Rift_Arrowhead",
+      "Zipper_Crust_Slab_1",
+      "Zipper_Crust_Slab_2",
+      "Zipper_Crust_Slab_3",
+      "Zipper_Crust_Slab_4",
+      "Zipper_Crust_Slab_5",
+      "Zipper_Crust_Slab_6",
+      "Yin_Fault_Crush_1",
+      "Yin_Fault_Crush_2",
+      "Fault_Basalt_Chunk_1",
+      "Fault_Basalt_Chunk_2",
+      "Fault_Basalt_Chunk_3",
+      "Fault_Basalt_Chunk_4",
+      "Fault_Basalt_Chunk_5",
+      "Fault_Basalt_Chunk_6"
+    ]
+  }
+}

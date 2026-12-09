@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_ash_fan",
+  "version": "v4",
+  "name_zh": "火灰燼扇",
+  "name_en": "Fire Ash Fan",
+  "archetype": "ranged_cone_mid",
+  "element": "fire",
+  "gameplay": {
+    "power": 40,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Charred_Fan_Rib_1",
+      "Charred_Fan_Rib_2",
+      "Charred_Fan_Rib_3",
+      "Charred_Fan_Rib_4",
+      "Charred_Fan_Rib_5",
+      "Ash_Wave_Curtain_1",
+      "Ash_Wave_Curtain_2",
+      "Ash_Wave_Curtain_3",
+      "Yang_Ash_Slash_Burst",
+      "Yang_Scorch_Arc_Ring",
+      "Drifting_Ash_Flake_1",
+      "Drifting_Ash_Flake_2",
+      "Drifting_Ash_Flake_3",
+      "Drifting_Ash_Flake_4",
+      "Drifting_Ash_Flake_5",
+      "Drifting_Ash_Flake_6"
+    ]
+  }
+}

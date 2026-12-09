@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_stygian_pit",
+  "version": "v3",
+  "name_zh": "影冥河陷坑",
+  "name_en": "Shadow Stygian Pit",
+  "archetype": "field_deploy_long",
+  "element": "shadow",
+  "gameplay": {
+    "power": 14,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 700,
+    "cooldown_ms": 15500
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Stygian_Vortex_Ring_1",
+      "Stygian_Vortex_Ring_2",
+      "Stygian_Vortex_Ring_3",
+      "Stygian_Spiral_Current_1",
+      "Stygian_Spiral_Current_2",
+      "Stygian_Spiral_Current_3",
+      "Stygian_Spiral_Current_4",
+      "Stygian_Rune_Seal",
+      "Yin_Chill_Pulse_Wave",
+      "Stygian_Soul_Wisp_1",
+      "Stygian_Soul_Wisp_2",
+      "Stygian_Soul_Wisp_3",
+      "Stygian_Soul_Wisp_4",
+      "Stygian_Soul_Wisp_5",
+      "Stygian_Soul_Wisp_6",
+      "Stygian_Soul_Wisp_7"
+    ]
+  }
+}

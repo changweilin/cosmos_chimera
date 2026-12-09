@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_vortex_basin",
+  "version": "v3",
+  "name_zh": "水渦旋盆地",
+  "name_en": "Water Vortex Basin",
+  "archetype": "field_deploy_debuff",
+  "element": "water",
+  "shape": "3_spiral_vortex_arms_3_basin_wave_tiers_yin_pulses_gravity_slow_rings",
+  "gameplay": {
+    "power": 10,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 700,
+    "cooldown_ms": 12000
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 spiral vortex arms, 3 basin wave tiers, 2 yin pulses, 2 gravity slow hex rings, 6 drag bubbles)",
+    "palette_preset": "vortex_blue_basin_teal_foam_bubble"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Vortex_Basin_Arm_1",
+      "Vortex_Basin_Arm_2",
+      "Vortex_Basin_Arm_3",
+      "Basin_Wave_Tier_1",
+      "Basin_Wave_Tier_2",
+      "Basin_Wave_Tier_3",
+      "Yin_Basin_Pulse_1",
+      "Yin_Basin_Pulse_2",
+      "Gravity_Slow_Ring_1",
+      "Gravity_Slow_Ring_2",
+      "Drag_Bubble_Mote_1",
+      "Drag_Bubble_Mote_2",
+      "Drag_Bubble_Mote_3",
+      "Drag_Bubble_Mote_4",
+      "Drag_Bubble_Mote_5",
+      "Drag_Bubble_Mote_6"
+    ]
+  }
+}

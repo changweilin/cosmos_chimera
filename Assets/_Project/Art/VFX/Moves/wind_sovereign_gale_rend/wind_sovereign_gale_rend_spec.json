@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_sovereign_gale_rend",
+  "version": "v2",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_wind_pterosaur（巽穹翼皇 · 風／副雷冰 · ★3 神獸獨有奧義 v2.2.1 零共用骨架）",
+  "name_zh": "巽穹裂風斬",
+  "name_en": "Sovereign Gale Rend",
+  "element": "wind",
+  "sub_element": "thunder_ice",
+  "polarity": "yang",
+  "shape": "ranged_line",
+  "motif_signature": "四道燕尾青玉長旒戰旗＋雙層前掠翼龍機翼刃＋八重 V 型超音速音爆錐（零圓環／零震波環／零星芒）",
+  "gameplay": {
+    "power": 63,
+    "accuracy": 95,
+    "base_range_m": 13.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4000,
+    "status_fx": "turbulent_60_and_self_evasion_plus_16pct_4s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.28,
+      "tint_hex": "#061920"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.5,
+      "shake_frame": 25,
+      "shake_amplitude": 0.22,
+      "shake_duration_ms": 130
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v2 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "sovereign_pterosaur_mach_airfoil_v2",
+    "palette_hex": [
+      "#EEF5FA",
+      "#12B8A6",
+      "#36E6D6",
+      "#F8C846",
+      "#063E36"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "SwallowtailPennant_1",
+      "SwallowtailPennant_2",
+      "SwallowtailPennant_3",
+      "SwallowtailPennant_4",
+      "PterosaurAirfoil_1",
+      "PterosaurAirfoil_2",
+      "PterosaurAirfoil_3",
+      "PterosaurAirfoil_4",
+      "PterosaurAirfoil_5",
+      "PterosaurAirfoil_6",
+      "SonicMachChevron_1",
+      "SonicMachChevron_2",
+      "SonicMachChevron_3",
+      "SonicMachChevron_4",
+      "SonicMachChevron_5",
+      "SonicMachChevron_6",
+      "SonicMachChevron_7",
+      "SonicMachChevron_8"
+    ]
+  }
+}

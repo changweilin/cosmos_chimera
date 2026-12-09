@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_singularity_maw",
+  "version": "v3",
+  "name_zh": "影奇點巨顎",
+  "name_en": "Shadow Singularity Maw",
+  "archetype": "burst_target_heavy",
+  "element": "shadow",
+  "gameplay": {
+    "power": 120,
+    "accuracy": 70,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 9500
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Gravity_Singularity_Core",
+      "Black_Hole_Accretion_Disc",
+      "Dimensional_Jaw_Arch_1",
+      "Dimensional_Jaw_Arch_2",
+      "Starlight_Fang_1",
+      "Starlight_Fang_2",
+      "Starlight_Fang_3",
+      "Starlight_Fang_4",
+      "Starlight_Fang_5",
+      "Starlight_Fang_6",
+      "Starlight_Fang_7",
+      "Starlight_Fang_8",
+      "Yin_Gravity_Collapse_1",
+      "Yin_Gravity_Collapse_2",
+      "Yin_Gravity_Collapse_3",
+      "Annihilation_Star_Point"
+    ]
+  }
+}

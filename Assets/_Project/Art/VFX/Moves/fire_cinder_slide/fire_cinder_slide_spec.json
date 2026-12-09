@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_cinder_slide",
+  "version": "v5",
+  "name_zh": "火餘燼滑步",
+  "name_en": "Fire Cinder Slide",
+  "archetype": "dash_mid",
+  "element": "fire",
+  "shape": "4_flame_afterimages_cinder_footprints_rising_firekick_crescent",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4500
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 4 flame afterimages, 4 cinder footprints, V-jet plumes, rising fire-kick arc)",
+    "palette_preset": "kinetic_amber_flame_afterimage_cinder"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Takeoff_Stomp_Ring",
+      "Cinder_Footprint_1",
+      "Cinder_Footprint_2",
+      "Cinder_Footprint_3",
+      "Cinder_Footprint_4",
+      "Flame_Afterimage_1",
+      "Flame_Afterimage_2",
+      "Flame_Afterimage_3",
+      "Flame_Afterimage_4",
+      "V_Jet_SparkPlume_1",
+      "V_Jet_SparkPlume_2",
+      "Rising_FireKick_Crescent",
+      "Slide_Brake_Star",
+      "Brake_Amber_Spark_1",
+      "Brake_Amber_Spark_2",
+      "Brake_Amber_Spark_3"
+    ]
+  }
+}

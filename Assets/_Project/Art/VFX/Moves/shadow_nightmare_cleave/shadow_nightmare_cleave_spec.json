@@ -1,0 +1,96 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "spec_revision": "v2.4.0",
+  "subject_id": "shadow_nightmare_cleave",
+  "version": "v4",
+  "tier": "star1_standard",
+  "name_zh": "影夢魘劈斬",
+  "name_en": "Shadow Nightmare Cleave",
+  "archetype": "melee_sweep_close",
+  "element": "shadow",
+  "shape": "melee_sweep",
+  "motif_signature": "2m 雙段上下交剪暗影巨鐮刃（取代單層青白月牙）＋三枚立體菱形荊棘噩夢豎瞳＋六道破土暗紫荊棘尖刺",
+  "gameplay": {
+    "power": 70,
+    "accuracy": 90,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 4000,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_HandR_Prop",
+      "Socket_Front"
+    ]
+  },
+  "logic_and_color_audit": {
+    "version": "v2.4.0",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "fan",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.4.0",
+    "tier_threshold_pct": 60.0,
+    "has_formation": false,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_generic_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_backdrop_verified": true,
+    "gif_kb": 607.3,
+    "fbx_kb": 102.4
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",
+    "palette_hex": [
+      "#0D0617",
+      "#6D28D9",
+      "#9F1239",
+      "#1E1B4B"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_count": 16,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "Nightmare_GroundArc_1",
+      "Nightmare_GroundArc_2",
+      "Scythe_ScissorBlade_1",
+      "Scythe_ScissorBlade_2",
+      "Nightmare_EyeFrame_1",
+      "Nightmare_IrisCore_1",
+      "Nightmare_EyeFrame_2",
+      "Nightmare_IrisCore_2",
+      "Nightmare_EyeFrame_3",
+      "Nightmare_IrisCore_3",
+      "Nightmare_ThornSpike_1",
+      "Nightmare_ThornSpike_2",
+      "Nightmare_ThornSpike_3",
+      "Nightmare_ThornSpike_4",
+      "Nightmare_ThornSpike_5",
+      "Nightmare_ThornSpike_6"
+    ]
+  }
+}

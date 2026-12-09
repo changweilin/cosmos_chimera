@@ -1,0 +1,98 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_light_mirage_arrival",
+  "version": "v1",
+  "name_zh": "光蜃影降臨",
+  "name_en": "Light Mirage Arrival",
+  "element": "light",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "spark_burst",
+  "trigger_timing": "on_heal_or_threshold",
+  "effect_summary": "閃避率 +8%（進場登場觸發 5.0 秒）",
+  "motif_signature": "海市蜃樓折光幻羽流（三道斜向流線速度折光弧＋九枚雙影錯位立體折光幻羽尾跡）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "fullscreen": false
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_Origin"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped anime starburst particles)",
+    "palette_preset": "mirage_neon_rose_lavender_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_MirageArrival_SlipstreamMain",
+      "VFX_MirageArrival_SlipstreamRose",
+      "VFX_MirageArrival_SlipstreamPrism",
+      "VFX_MirageArrival_MirageFeather_1",
+      "VFX_MirageArrival_MirageFeather_2",
+      "VFX_MirageArrival_MirageFeather_3",
+      "VFX_MirageArrival_MirageFeather_4",
+      "VFX_MirageArrival_MirageFeather_5",
+      "VFX_MirageArrival_MirageFeather_6",
+      "VFX_MirageArrival_MirageFeather_7",
+      "VFX_MirageArrival_MirageFeather_8",
+      "VFX_MirageArrival_MirageFeather_9"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_summon_or_swap",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_light_on_summon_or_swap_mirage_prism_flipbook.png",
+      "storyboard": "pfx_light_on_summon_or_swap_mirage_prism_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_light_mirage_arrival_vfx.fbx",
+        "flipbook": "trait_light_mirage_arrival_flipbook.png",
+        "storyboard": "trait_light_mirage_arrival_storyboard.png",
+        "preview_gif": "trait_light_mirage_arrival_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

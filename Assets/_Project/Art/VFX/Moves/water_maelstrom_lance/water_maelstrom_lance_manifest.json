@@ -1,0 +1,45 @@
+{
+  "subject_id": "water_maelstrom_lance",
+  "physical_folder": "water_maelstrom_lance",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "water_maelstrom_lance_vfx_01b_vfx_v3.fbx",
+    "script": "water_maelstrom_lance_vfx_01b_vfx_v3.py",
+    "gif_preview": "water_maelstrom_lance_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/water_maelstrom_lance_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/water_maelstrom_lance_spec_01b_vfx_v3.json",
+    "prompt": "water_maelstrom_lance.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 138240,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 138240,
+    "gif": 788620,
+    "storyboard": 394367
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_hurricane_sweep",
+  "version": "v3",
+  "name_zh": "風颶風橫掃",
+  "name_en": "Wind Hurricane Sweep",
+  "archetype": "ranged_cone_heavy",
+  "element": "wind",
+  "gameplay": {
+    "power": 90,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 6400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Typhoon_Cloud_Wall",
+      "Hurricane_Spiral_Band_1",
+      "Hurricane_Spiral_Band_2",
+      "Hurricane_Spiral_Band_3",
+      "Typhoon_Eye_Vortex",
+      "Yin_Hurricane_Shock_1",
+      "Yin_Hurricane_Shock_2",
+      "Yin_Hurricane_Shock_3",
+      "Yin_Pressure_Core",
+      "Storm_Cloud_Puff_1",
+      "Storm_Cloud_Puff_2",
+      "Storm_Cloud_Puff_3",
+      "Storm_Cloud_Puff_4",
+      "Storm_Cloud_Puff_5",
+      "Storm_Cloud_Puff_6"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_vapor_veil",
+  "version": "v3",
+  "name_zh": "水水汽帷幕",
+  "name_en": "Water Vapor Veil",
+  "archetype": "support_self_buff",
+  "element": "water",
+  "shape": "3_cloud_silk_veil_ribbons_2_evasion_mirage_silhouettes_vapor_puffs",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 7500
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 rising cloud-silk veils, 2 offset evasion mirage silhouettes, 6 vapor clouds, mist wisps)",
+    "palette_preset": "vapor_silk_sky_cyan_mist_teal"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Cloud_Silk_Veil_1",
+      "Cloud_Silk_Veil_2",
+      "Cloud_Silk_Veil_3",
+      "Evasion_Mirage_Silhouette_1",
+      "Evasion_Mirage_Silhouette_2",
+      "Vapor_Refraction_Halo",
+      "Vapor_Cloud_Puff_1",
+      "Vapor_Cloud_Puff_2",
+      "Vapor_Cloud_Puff_3",
+      "Vapor_Cloud_Puff_4",
+      "Vapor_Cloud_Puff_5",
+      "Vapor_Cloud_Puff_6",
+      "Rising_Mist_Wisp_1",
+      "Rising_Mist_Wisp_2",
+      "Rising_Mist_Wisp_3",
+      "Rising_Mist_Wisp_4"
+    ]
+  }
+}

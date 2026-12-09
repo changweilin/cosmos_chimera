@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_lithic_plating",
+  "version": "v3",
+  "name_zh": "土岩質鍍甲",
+  "name_en": "Earth Lithic Plating",
+  "archetype": "support_self",
+  "element": "earth",
+  "shape": "honeycomb_hex_6x_modular_terracotta_plates_bronze_seams_gold_rivets",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 4500,
+    "buff": "earth_res_+10_8s_x3"
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, honeycomb hex, 6 modular terracotta armor plates, bronze seams, gold rivets)",
+    "palette_preset": "ochre_terracotta_bronze_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Honeycomb_Proj_Hex",
+      "Lithic_Armor_Plate_1",
+      "Lithic_Armor_Plate_2",
+      "Lithic_Armor_Plate_3",
+      "Lithic_Armor_Plate_4",
+      "Lithic_Armor_Plate_5",
+      "Lithic_Armor_Plate_6",
+      "Bronze_Lock_Seam_1",
+      "Bronze_Lock_Seam_2",
+      "Stack_Shield_Crest",
+      "Gold_Energy_Rivet_1",
+      "Gold_Energy_Rivet_2",
+      "Gold_Energy_Rivet_3",
+      "Gold_Energy_Rivet_4",
+      "Gold_Energy_Rivet_5",
+      "Gold_Energy_Rivet_6"
+    ]
+  }
+}

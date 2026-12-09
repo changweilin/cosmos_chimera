@@ -1,0 +1,45 @@
+{
+  "subject_id": "fire_ember_lash",
+  "physical_folder": "fire_ember_lash",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "fire_ember_lash_vfx_01b_vfx_v5.fbx",
+    "script": "fire_ember_lash_vfx_01b_vfx_v5.py",
+    "gif_preview": "fire_ember_lash_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/fire_ember_lash_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/fire_ember_lash_spec_01b_vfx_v5.json",
+    "prompt": "fire_ember_lash.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 125136,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 125136,
+    "gif": 788236,
+    "storyboard": 472883
+  }
+}

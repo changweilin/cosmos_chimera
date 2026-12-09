@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "id": "vessel_adv_thunder_coilcard",
+  "stem": "vsl_adv_thunder_coilcard",
+  "name_zh": "雷·線圈符卡",
+  "name_en": "Thunder Coilcard",
+  "batch": "P3-33",
+  "task_id": "T2-03",
+  "date": "2026-12-08",
+  "tier": 2,
+  "tier_label": "Tier 2 進階器皿",
+  "capture_bonus_pct": 35,
+  "capture_bonus_display": "+35%",
+  "craft_profession": "冶煉",
+  "recipe": {
+    "雷": 2,
+    "金": 1
+  },
+  "recipe_text": "冶煉：雷2＋金1",
+  "visual_summary": "銅線圈雷符卡＋電容導片與青金電弧紋；高壓電弧網瞬鎖。",
+  "material_theme": "深靛鍛鋼符卡基板纏繞雙段拋光紫銅電磁線圈，鑲嵌黃銅電容散熱導片與青金高壓電弧符紋。",
+  "art_style": "日系賽璐璐 2–3 階明暗＋深色清晰描邊（Cosmos Chimera AGC 規格）",
+  "palette": {
+    "primary_hex": "#232C44",
+    "secondary_hex": "#CC6E38",
+    "accent_hex": "#DFB34B",
+    "emissive_hex": "#5CEAFF",
+    "outline_hex": "#161B2E"
+  },
+  "coordinate_spec": {
+    "engine": "Unity",
+    "up_axis": "+Y",
+    "forward_axis": "+Z",
+    "unit": "meters",
+    "pivot": "geometric_center (0, 0, 0)",
+    "dimensions_m": [
+      0.113,
+      0.162,
+      0.0267
+    ],
+    "max_dimension_m": 0.162,
+    "triangle_count": 2536
+  },
+  "grip_and_spin_axis": {
+    "grip_pose": "食指與中指夾持符卡下緣側框，蓄力時線圈迸發青金電弧",
+    "primary_spin_axis": "Z",
+    "spin_rpm_flight": 780,
+    "tilt_deg_flight": 75,
+    "capture_array_motif": "高壓電弧網瞬鎖（六角蜂巢電磁力場罩）"
+  },
+  "socket_throw_alignment": {
+    "node_name": "Socket_Throw",
+    "local_offset_m": [
+      0.0,
+      -0.025,
+      0.0
+    ],
+    "alignment_note": "對齊角色右手兩指捏持點 `Hand_R_Socket_Throw`，符卡平面與投擲揮臂平面一致，於 `ev_release` 以切風姿態沿 +Z 高速平飛旋轉。"
+  },
+  "socket_vfx_core": {
+    "node_name": "Socket_VFX_Core",
+    "local_offset_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "usage": "綁定蓄力光暈、飛行拖尾中心、命中展開光陣原點與鎖定閃光核心。"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "subject_id": "trait_shadow_unfathomable_abyss",
+  "physical_folder": "trait_shadow_unfathomable_abyss",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_non6_mythic_passive",
+  "deliverables": {
+    "prompt": "trait_shadow_unfathomable_abyss.prompt.md",
+    "fbx": "trait_shadow_unfathomable_abyss_vfx.fbx",
+    "gif_preview": "trait_shadow_unfathomable_abyss_preview.gif",
+    "storyboard": "trait_shadow_unfathomable_abyss_storyboard.png",
+    "bright_qa_peak": "_01b_vfx/trait_shadow_unfathomable_abyss_bright_qa_peak_v5.png",
+    "spec": "trait_shadow_unfathomable_abyss_spec.json",
+    "manifest": "trait_shadow_unfathomable_abyss_manifest.json",
+    "flipbook": "trait_shadow_unfathomable_abyss_flipbook.png"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 95996,
+    "total_vertices": 568,
+    "total_faces": 764,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 14,
+      "Geometry": 13,
+      "AnimationCurveNode": 39,
+      "AnimationCurve": 117,
+      "Connections": 236
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "qa_telemetry": {
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "layer_counts": [
+      1,
+      5,
+      7
+    ],
+    "avoids_uniform_6": true,
+    "mesh_parts_count": 13,
+    "max_whiteout_pixel_pct": 0.0,
+    "bright_backdrop_qa": "PASS"
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_shadow_unfathomable_abyss",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_shadow_unfathomable_abyss.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_unfathomable_abyss_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_unfathomable_abyss_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_unfathomable_abyss_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_unfathomable_abyss_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_unfathomable_abyss_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_shadow_unfathomable_abyss_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

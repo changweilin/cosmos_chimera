@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_airavata_astral_storm",
+  "physical_folder": "thunder_airavata_astral_storm",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_airavata_astral_storm_vfx_01b_vfx_v1.fbx",
+    "script": "thunder_airavata_astral_storm_vfx_01b_vfx_v1.py",
+    "gif_preview": "thunder_airavata_astral_storm_preview_01b_vfx_v1.gif",
+    "storyboard": "_01b_vfx/thunder_airavata_astral_storm_storyboard_01b_vfx_v1.png",
+    "spec": "_01b_vfx/thunder_airavata_astral_storm_spec_01b_vfx_v1.json",
+    "prompt": "thunder_airavata_astral_storm.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 209792,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 19,
+      "Geometry": 18,
+      "AnimationCurveNode": 54,
+      "AnimationCurve": 162,
+      "Connections": 326
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 209792,
+    "gif": 839325,
+    "storyboard": 654045
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_earth_seismic_bulwark",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "震岳壁壘",
+  "name_en": "Seismic Bulwark",
+  "element": "earth",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "5+5+3 五角防爆盾牆＋三軸震儀陣（五角堡壘＋五組阻尼彈簧＋三軸震針）",
+    "ground_polygon_sides": 5,
+    "layer_counts": [
+      5,
+      5,
+      3
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "impact_moment": "on_defend"
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "BlastBaffle_1",
+      "BlastBaffle_2",
+      "BlastBaffle_3",
+      "BlastBaffle_4",
+      "BlastBaffle_5",
+      "DamperSpring_1",
+      "DamperSpring_2",
+      "DamperSpring_3",
+      "DamperSpring_4",
+      "DamperSpring_5",
+      "SeismoNeedle_1",
+      "SeismoNeedle_2",
+      "SeismoNeedle_3"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_defend",
+    "style": "sigil_pulse",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_earth_on_defend_sigil_pulse",
+      "flipbook": "pfx_earth_on_defend_sigil_pulse_flipbook.png",
+      "storyboard": "pfx_earth_on_defend_sigil_pulse_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_earth_seismic_bulwark_vfx.fbx",
+        "flipbook": "trait_earth_seismic_bulwark_flipbook.png",
+        "storyboard": "trait_earth_seismic_bulwark_storyboard.png",
+        "preview_gif": "trait_earth_seismic_bulwark_preview.gif",
+        "spec": "trait_earth_seismic_bulwark_spec.json",
+        "manifest": "trait_earth_seismic_bulwark_manifest.json",
+        "prompt": "trait_earth_seismic_bulwark.prompt.md"
+      }
+    }
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  }
+}

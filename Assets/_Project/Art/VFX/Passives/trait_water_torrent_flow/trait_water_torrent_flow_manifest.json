@@ -1,0 +1,85 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=passive-vfx subject_id=trait_water_torrent_flow element=water]",
+  "task_id": "t2-02-20261208-trait_water_torrent_flow",
+  "task_type": "passive-vfx",
+  "subject_id": "trait_water_torrent_flow",
+  "element": "water",
+  "physical_folder": "trait_water_torrent_flow",
+  "produced_by": "cosmos_chimera_forge/t2_02_batch_a",
+  "updated_date": "2026-12-08",
+  "status": "t2_02_passive_vfx_validated",
+  "files": [
+    {
+      "path": "trait_water_torrent_flow.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_water_torrent_flow_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1",
+      "pfx_alias": "pfx_water_on_attack_crest_flash_spec.json"
+    },
+    {
+      "path": "trait_water_torrent_flow_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1",
+      "pfx_alias": "pfx_water_on_attack_crest_flash_storyboard.png"
+    },
+    {
+      "path": "trait_water_torrent_flow_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1",
+      "pfx_alias": "pfx_water_on_attack_crest_flash_flipbook.png"
+    },
+    {
+      "path": "trait_water_torrent_flow_preview.gif",
+      "kind": "preview",
+      "level": "L1"
+    },
+    {
+      "path": "trait_water_torrent_flow_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    }
+  ],
+  "missing": [],
+  "pfx_naming": {
+    "prefix": "pfx_",
+    "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+    "canonical_id": "pfx_water_on_attack_crest_flash",
+    "flipbook": "pfx_water_on_attack_crest_flash_flipbook.png",
+    "storyboard": "pfx_water_on_attack_crest_flash_storyboard.png",
+    "flat_files": {
+      "fbx": "trait_water_torrent_flow_vfx.fbx",
+      "flipbook": "trait_water_torrent_flow_flipbook.png",
+      "storyboard": "trait_water_torrent_flow_storyboard.png",
+      "preview_gif": "trait_water_torrent_flow_preview.gif",
+      "spec": "trait_water_torrent_flow_spec.json",
+      "manifest": "trait_water_torrent_flow_manifest.json",
+      "prompt": "trait_water_torrent_flow.prompt.md"
+    }
+  },
+  "deliverables": {
+    "prompt": "trait_water_torrent_flow.prompt.md",
+    "fbx": "trait_water_torrent_flow_vfx.fbx",
+    "flipbook": "trait_water_torrent_flow_flipbook.png",
+    "storyboard": "trait_water_torrent_flow_storyboard.png",
+    "gif_preview": "trait_water_torrent_flow_preview.gif",
+    "spec": "trait_water_torrent_flow_spec.json",
+    "manifest": "trait_water_torrent_flow_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 93980,
+    "header_ok": true,
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "unity_z_aligned": true,
+    "patched_20261208": true
+  },
+  "notes": "Track 02 T2-02 Batch A (fire/water/wood/earth) passive-vfx compliance, FBX 7.4 footer validation, 1024x1024 transparent 4x4 flipbook, and cosmimera-art-task/1 manifest normalization."
+}

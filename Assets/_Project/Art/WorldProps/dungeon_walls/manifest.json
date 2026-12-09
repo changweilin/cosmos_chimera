@@ -1,0 +1,224 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "Track 02 T2-05 dungeon_walls (10 Advanced Terrain Dungeon Modular Wall Kits)",
+  "task_id": "t2-05-dungeon-walls-20261208",
+  "task_type": "world-props-dungeon-walls",
+  "subject_id": "dungeon_walls",
+  "produced_by": "Cosmos Chimera Art Pipeline (Gemini Procedural 3D & Painterly Texture Builder)",
+  "files": [
+    {
+      "path": "dungeon_metal_laboratory.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 860,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_metal_laboratory_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_wood_rainforest.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 840,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_wood_rainforest_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_water_deep_sea.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 912,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_water_deep_sea_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_fire_volcano.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 816,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_fire_volcano_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_earth_cave.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 796,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_earth_cave_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_ice_cap.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 872,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_ice_cap_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_thunder_tower.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 976,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_thunder_tower_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_wind_space.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 824,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_wind_space_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_shadow_labyrinth.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 816,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_shadow_labyrinth_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_light_temple.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 980,
+      "nodes": [
+        "Wall_Straight_4m",
+        "Corner_Pillar",
+        "Arch_Doorway",
+        "Floor_Tile_4m"
+      ]
+    },
+    {
+      "path": "tex_dungeon_light_temple_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024,
+      "seamless": true
+    },
+    {
+      "path": "dungeon_walls_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "width": 2560,
+      "height": 1540
+    },
+    {
+      "path": "dungeon_walls_spec.json",
+      "kind": "spec",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "10 modular 4m-grid dungeon wall kits (400-2,000 tris, Unity +Y/+Z/m bottom pivot) paired with 10 seamless 1024x1024 hand-painted brushstroke textures, cel-shaded overview preview, and Steam Deck 800p lighting/fog spec."
+}

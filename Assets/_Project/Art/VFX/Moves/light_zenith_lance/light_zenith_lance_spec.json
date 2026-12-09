@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_zenith_lance",
+  "version": "v5",
+  "name_zh": "光天頂槍",
+  "name_en": "Light Zenith Lance",
+  "archetype": "ranged_line",
+  "element": "light",
+  "shape": "line_heavy",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 7800,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, winged silver judgment lance, 45-deg plunge, cross arc)",
+    "palette_preset": "zenith_silver_ice_blue_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "ZenithSanctuary_RiftRing",
+      "ZenithJudgment_LanceBody",
+      "WingedCrossguard_1",
+      "WingedCrossguard_2",
+      "DiagonalPlunge_LightWake",
+      "PlungeSonic_Ring_1",
+      "PlungeSonic_Ring_2",
+      "JudgmentCross_MegaArc",
+      "JudgmentGold_InnerStar",
+      "ZenithImpact_GroundRing_1",
+      "ZenithImpact_GroundRing_2",
+      "JudgmentLightShard_1",
+      "JudgmentLightShard_2",
+      "JudgmentLightShard_3",
+      "JudgmentLightShard_4",
+      "JudgmentLightShard_5"
+    ]
+  }
+}

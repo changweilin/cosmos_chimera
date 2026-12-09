@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_polar_sweep",
+  "version": "v3",
+  "name_zh": "冰極地橫掃",
+  "name_en": "Ice Polar Sweep",
+  "archetype": "ranged_cone_heavy",
+  "element": "ice",
+  "shape": "aurora_borealis_silk_ribbons_wide_blizzard_snow_wall",
+  "gameplay": {
+    "power": 100,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 7600
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3-layer blizzard snow wall, 3 flowing aurora silk ribbons, 7 ice flakes)",
+    "palette_preset": "aurora_cyan_lavender_blizzard_white"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Blizzard_SnowWall_1",
+      "Blizzard_SnowWall_2",
+      "Blizzard_SnowWall_3",
+      "Aurora_Silk_Ribbon_1",
+      "Aurora_Silk_Ribbon_2",
+      "Aurora_Silk_Ribbon_3",
+      "Polar_Front_Arc_1",
+      "Polar_Front_Arc_2",
+      "Polar_Impact_Star",
+      "Aurora_Ice_Flake_1",
+      "Aurora_Ice_Flake_2",
+      "Aurora_Ice_Flake_3",
+      "Aurora_Ice_Flake_4",
+      "Aurora_Ice_Flake_5",
+      "Aurora_Ice_Flake_6",
+      "Aurora_Ice_Flake_7"
+    ]
+  }
+}

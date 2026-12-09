@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_granite_stance",
+  "version": "v3",
+  "name_zh": "土花崗架勢",
+  "name_en": "Earth Granite Stance",
+  "archetype": "support_self_resist",
+  "element": "earth",
+  "shape": "4_granite_armor_plates_ground_anchor_ring_mountain_3peak_sigil_mica_glints",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 10500
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 4 granite armor plates, ground anchor ring, bedrock resonance wave, 3-peak Mountain sigil, mica glints)",
+    "palette_preset": "granite_grey_ochre_vein_moss_rune"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Granite_Pauldron_L",
+      "Granite_Pauldron_R",
+      "Granite_Breastplate",
+      "Granite_Backplate",
+      "Ground_Anchor_Ring",
+      "Bedrock_Resonance_Wave",
+      "Mountain_Sigil_Peak_1",
+      "Mountain_Sigil_Peak_2",
+      "Mountain_Sigil_Peak_3",
+      "Mica_Pebble_Glint_1",
+      "Mica_Pebble_Glint_2",
+      "Mica_Pebble_Glint_3",
+      "Mica_Pebble_Glint_4",
+      "Mica_Pebble_Glint_5",
+      "Mica_Pebble_Glint_6",
+      "Mica_Pebble_Glint_7"
+    ]
+  }
+}

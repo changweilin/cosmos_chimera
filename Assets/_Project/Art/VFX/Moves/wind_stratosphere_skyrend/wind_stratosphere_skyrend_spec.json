@@ -1,0 +1,138 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_stratosphere_skyrend",
+  "version": "v4",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 風屬性專精獨有主動技（v3.2.1 零共用骨架重構 v3）",
+  "name_zh": "平流層裂空",
+  "name_en": "Stratosphere Skyrend",
+  "element": "wind",
+  "sub_element": "stratosphere",
+  "polarity": "yang",
+  "shape": "ranged_line",
+  "motif_signature": "三層平流層鐵砧積雨雲棚（3）＋二極斜切高空急流帶（2）＋五道音爆凝結尾管（5）（v2.2.4 去6文化法陣，零圓環／零震波環／零星芒）",
+  "gameplay": {
+    "power": 79,
+    "accuracy": 92,
+    "base_range_m": 22.0,
+    "windup_ms": 500,
+    "cooldown_ms": 5000,
+    "status_fx": "self_move_speed_plus_16pct_4s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.25,
+      "tint_hex": "#071320"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -6.0,
+      "shake_frame": 25,
+      "shake_amplitude": 0.22,
+      "shake_duration_ms": 130
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "formation_type": "三層二極五尾單向高空斜切陣",
+    "formation_structure": "三層鐵砧雲（3）＋二極高空急流（2）＋五道音爆尾跡（5）",
+    "layer_counts": [
+      3,
+      2,
+      5
+    ],
+    "avoids_uniform_6": true,
+    "gate_u_preserved": true,
+    "has_formation": true,
+    "formation_category": "cultural",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "linear",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v4 (2x-SSAA, 14 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_wind_stratosphere_contrail_anvil_v3",
+    "palette_hex": [
+      "#ECFAFF",
+      "#92F0E8",
+      "#34A8C8",
+      "#185880",
+      "#0A2C3A"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "StratoAnvilCloud_1",
+      "StratoAnvilCloud_2",
+      "StratoAnvilCloud_3",
+      "JetstreamShear_1",
+      "JetstreamShear_2",
+      "WingtipContrail_1",
+      "WingtipContrail_2",
+      "WingtipContrail_3",
+      "WingtipContrail_4",
+      "WingtipContrail_5",
+      "Fused_MachCone_SkyrendLance",
+      "Fused_SonicBoom_Ring_1",
+      "Fused_SonicBoom_Ring_2",
+      "Fused_HasteWingCrown_Buff"
+    ]
+  }
+}

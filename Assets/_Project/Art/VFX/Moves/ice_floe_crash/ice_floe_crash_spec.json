@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_floe_crash",
+  "version": "v3",
+  "name_zh": "冰浮冰衝撞",
+  "name_en": "Ice Floe Crash",
+  "archetype": "dash_mid_heavy",
+  "element": "ice",
+  "shape": "four_flat_geometric_ice_floe_slabs_yin_shock_rings",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4400
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 4 flat geometric ice floe slabs, dual yin shockwaves, 6 ice bricks)",
+    "palette_preset": "floe_thick_blue_top_white_deep_crack"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Floe_Start_Crack",
+      "Ice_Floe_Slab_1",
+      "Ice_Floe_Slab_2",
+      "Ice_Floe_Slab_3",
+      "Ice_Floe_Slab_4",
+      "Floe_Grind_Wake_1",
+      "Floe_Grind_Wake_2",
+      "Floe_Yin_ShockRing_1",
+      "Floe_Yin_ShockRing_2",
+      "Floe_Slam_Star",
+      "Ice_Brick_Debris_1",
+      "Ice_Brick_Debris_2",
+      "Ice_Brick_Debris_3",
+      "Ice_Brick_Debris_4",
+      "Ice_Brick_Debris_5",
+      "Ice_Brick_Debris_6"
+    ]
+  }
+}

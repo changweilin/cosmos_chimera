@@ -1,0 +1,1129 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 tool=cloud-agent catalog=v2.19.0 template=t2-04-ui@1.0 task_id=ui-20261208-t204]",
+  "task_id": "ui-20261208-t204",
+  "task_type": "ui-2d-assets",
+  "subject_id": "ui_full_catalog",
+  "produced_by": "cloud-agent (T2-04 complete: 134/134 PNGs delivered, 2026-12-08)",
+  "files": [
+    {
+      "path": "ui_asset_catalog_spec.json",
+      "kind": "spec",
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_metal.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_wood.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_water.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_fire.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_earth.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_ice.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_wind.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_thunder.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_light.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_element_shadow.png",
+      "kind": "ui_icon",
+      "category": "element",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_sunder.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_toxin.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_soaked.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_burn.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_weighted.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_frostbite.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_turbulent.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_shock.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_dazzle.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ailment_eclipse.png",
+      "kind": "ui_icon",
+      "category": "ailment",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_clear.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_rain.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_storm.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_snow.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_blizzard.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_sandstorm.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_ashfall.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_spore_mist.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_aurora.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_weather_eclipse_night.png",
+      "kind": "ui_icon",
+      "category": "weather",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_meat_ground.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_meat_sky.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_seafood.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_berry_herb.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_grain_crop.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_dairy.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_spice_oil.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_egg.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_fungi.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_ingredient_critter.png",
+      "kind": "ui_icon",
+      "category": "ingredient",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_grill.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_stew.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_stir_fry.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_deep_fry.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_steam.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_cold_mix.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_grind.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_cooking_chill_brew.png",
+      "kind": "ui_icon",
+      "category": "cooking",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_metal_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_wood_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_water_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_fire_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_earth_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_ice_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_wind_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_thunder_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_light_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_mineral_shadow_gem.png",
+      "kind": "ui_icon",
+      "category": "mineral",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_main_hand.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_off_hand.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_head.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_upper.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_hands.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_lower.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_equip_accessory.png",
+      "kind": "ui_icon",
+      "category": "equip",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_vessel_talisman_card.png",
+      "kind": "ui_icon",
+      "category": "vessel",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_vessel_glass_bead.png",
+      "kind": "ui_icon",
+      "category": "vessel",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_vessel_magic_cube.png",
+      "kind": "ui_icon",
+      "category": "vessel",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_laboratory.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_rainforest.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_deep_sea.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_volcano.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_cave.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_ice_cap.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_tower.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_space.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_labyrinth.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "icons/ui_icon_badge_trial_temple.png",
+      "kind": "ui_icon",
+      "category": "badge",
+      "size_px": "256x256",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_yeh_chengxi_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_yeh_chengxi",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_yeh_chengxi_happy.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_yeh_chengxi",
+      "expression": "happy",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_yeh_chengxi_surprised.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_yeh_chengxi",
+      "expression": "surprised",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_yeh_chengxi_determined.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_yeh_chengxi",
+      "expression": "determined",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_yeh_chengxi_worried.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_yeh_chengxi",
+      "expression": "worried",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_yeh_chengxi_smug.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_yeh_chengxi",
+      "expression": "smug",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_roen_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_roen",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_roen_happy.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_roen",
+      "expression": "happy",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_roen_surprised.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_roen",
+      "expression": "surprised",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_roen_determined.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_roen",
+      "expression": "determined",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_roen_worried.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_roen",
+      "expression": "worried",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_roen_smug.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_roen",
+      "expression": "smug",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_amemori_sumiha_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_amemori_sumiha",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_amemori_sumiha_happy.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_amemori_sumiha",
+      "expression": "happy",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_amemori_sumiha_surprised.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_amemori_sumiha",
+      "expression": "surprised",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_amemori_sumiha_determined.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_amemori_sumiha",
+      "expression": "determined",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_amemori_sumiha_worried.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_amemori_sumiha",
+      "expression": "worried",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_protagonist_amemori_sumiha_smug.png",
+      "kind": "ui_expression",
+      "character_id": "chr_protagonist_amemori_sumiha",
+      "expression": "smug",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_laboratory_metal_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_laboratory_metal",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_laboratory_metal_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_laboratory_metal",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_laboratory_metal_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_laboratory_metal",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_rainforest_wood_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_rainforest_wood",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_rainforest_wood_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_rainforest_wood",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_rainforest_wood_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_rainforest_wood",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_deep_sea_water_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_deep_sea_water",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_deep_sea_water_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_deep_sea_water",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_deep_sea_water_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_deep_sea_water",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_volcano_fire_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_volcano_fire",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_volcano_fire_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_volcano_fire",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_volcano_fire_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_volcano_fire",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_cave_earth_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_cave_earth",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_cave_earth_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_cave_earth",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_cave_earth_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_cave_earth",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_ice_cap_ice_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_ice_cap_ice",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_ice_cap_ice_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_ice_cap_ice",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_ice_cap_ice_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_ice_cap_ice",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_tower_thunder_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_tower_thunder",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_tower_thunder_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_tower_thunder",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_tower_thunder_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_tower_thunder",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_space_wind_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_space_wind",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_space_wind_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_space_wind",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_space_wind_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_space_wind",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_labyrinth_shadow_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_labyrinth_shadow",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_labyrinth_shadow_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_labyrinth_shadow",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_labyrinth_shadow_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_labyrinth_shadow",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_temple_light_neutral.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_temple_light",
+      "expression": "neutral",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_temple_light_battle.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_temple_light",
+      "expression": "battle",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "expressions/ui_expr_chr_warden_temple_light_respect.png",
+      "kind": "ui_expression",
+      "character_id": "chr_warden_temple_light",
+      "expression": "respect",
+      "size_px": "512x512",
+      "alpha_channel": true,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_lobby_observatory_day.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_lobby_observatory_night.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_star_select_cosmos.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_title_screen_keyart.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_hatchery_sanctuary.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_trial_arena_banner.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_codex_parchment_sky.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    },
+    {
+      "path": "backgrounds/ui_bg_loading_starlight.png",
+      "kind": "ui_background",
+      "size_px": "1920x1080",
+      "alpha_channel": false,
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "2026-12-08 全數交付 134/134 張 PNG（78 枚 256x256 RGBA 透明底圖示＋48 張 512x512 RGBA 角色對話表情差分＋8 張 1920x1080 RGB 氛圍插畫），missing 清零，T2-04 正式結案；註記火關主 chr_warden_volcano_fire 採用 _01_portrait 2026-12-01 最新女性立繪版本。"
+}

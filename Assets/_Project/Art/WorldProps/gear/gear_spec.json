@@ -1,0 +1,456 @@
+{
+  "spec": "cosmimera-gear-spec/1",
+  "task_id": "t2-05-gear-20261208",
+  "project": "Cosmos Chimera",
+  "track": "Track 02 / T2-05",
+  "batch": "world_props/gear/",
+  "coordinate_system": {
+    "engine": "Unity",
+    "up_axis": "+Y",
+    "forward_axis": "+Z",
+    "units": "meters",
+    "pivot_policy": "Socket origin (0,0,0) for attached slots; ground center (Y=0) between heels for lower boots."
+  },
+  "art_direction": {
+    "style": "Japanese Cel-Shading (日系賽璐璐)",
+    "shading_steps": "2-3 tone soft cel ramp with warm terminator band & sky-tinted saturated shadow",
+    "rim_light": "Key-lit directional rim light",
+    "outline": {
+      "enabled_on_gear": true,
+      "color_mode": "Darkened base color (albedo + vertex color)",
+      "distance_fade_m": {
+        "start": 12.0,
+        "half_width_at": 40.0
+      }
+    },
+    "shared_material": {
+      "material_name": "mat_gear_cel_trim",
+      "shader_ref": "CosmiAtmosphere.hlsl / URP Cel Preset",
+      "base_color_texture": "gear_trim_sheet_2048.png",
+      "texture_resolution": [
+        2048,
+        2048
+      ],
+      "draw_call_strategy": "Single shared 2048x2048 trim sheet atlas across all 7 slots (1 material batch per character)."
+    }
+  },
+  "steam_deck_performance_budget": {
+    "target_resolution": "1280x800 (800p)",
+    "target_fps": "30-40 fps stable (4 players x 2 creatures on screen)",
+    "anti_aliasing": "FXAA (Deck preset) / MSAA 4x (PC)",
+    "total_7slot_lod0_tris": 7668,
+    "per_item_tris_range": [
+      300,
+      1800
+    ],
+    "lod_distances_m": {
+      "deck_preset": {
+        "lod0_max_m": 12.0,
+        "lod1_max_m": 28.0,
+        "lod2_max_m": 55.0,
+        "cull_m": 80.0
+      },
+      "pc_preset": {
+        "lod0_max_m": 18.0,
+        "lod1_max_m": 40.0,
+        "lod2_max_m": 85.0,
+        "cull_m": 120.0
+      }
+    },
+    "crouch_posture_rule": "Maintains 4-8 cm safe clearance across all 7 slots during crouch_move / crouch_roll / crouch_jump / crouch_block (120 ms StandUp transition before attack/throw)."
+  },
+  "slots": [
+    {
+      "slot_id": "main_hand",
+      "display_name_zh": "星鍛探險短劍（主手武器示範件）",
+      "glb_file": "gear_main_hand_blade.glb",
+      "socket_primary": "Socket_HandR_Prop",
+      "socket_secondary": null,
+      "pivot_convention": "Grip center (0,0,0), blade along +Y, cutting edge +Z",
+      "local_offset_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.031,
+        -0.1744,
+        -0.115
+      ],
+      "bbox_max_m": [
+        0.031,
+        0.825,
+        0.115
+      ],
+      "dimensions_m": [
+        0.062,
+        0.9994,
+        0.23
+      ],
+      "tris_lod0": 684,
+      "verts_lod0": 456,
+      "file_size_bytes": 596188,
+      "trim_regions": [
+        "steel",
+        "brass",
+        "brass_rivet",
+        "grip_wrap",
+        "crystal"
+      ],
+      "crouch_clearance_m": 0.08,
+      "lod_targets": {
+        "lod0_tris": 684,
+        "lod1_tris": 420,
+        "lod2_tris": 220
+      },
+      "weapon_anim_group": "one_hand_sword"
+    },
+    {
+      "slot_id": "off_hand",
+      "display_name_zh": "星航圓盾（副手圓盾示範件）",
+      "glb_file": "gear_off_hand_buckler.glb",
+      "socket_primary": "Socket_HandL_Prop",
+      "socket_secondary": null,
+      "pivot_convention": "Forearm grip center (0,0,0), shield face +Z, +Y up",
+      "local_offset_m": [
+        0.0,
+        0.0,
+        0.02
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.27,
+        -0.27,
+        -0.0155
+      ],
+      "bbox_max_m": [
+        0.27,
+        0.27,
+        0.1478
+      ],
+      "dimensions_m": [
+        0.54,
+        0.54,
+        0.1633
+      ],
+      "tris_lod0": 1084,
+      "verts_lod0": 816,
+      "file_size_bytes": 610112,
+      "trim_regions": [
+        "cloth_indigo",
+        "brass",
+        "compass",
+        "crystal",
+        "grip_wrap",
+        "belt_buckle"
+      ],
+      "crouch_clearance_m": 0.06,
+      "lod_targets": {
+        "lod0_tris": 1084,
+        "lod1_tris": 620,
+        "lod2_tris": 320
+      },
+      "weapon_anim_group": "one_hand_shield"
+    },
+    {
+      "slot_id": "head",
+      "display_name_zh": "星際探險頭盔與黃銅護目鏡（頭部裝備）",
+      "glb_file": "gear_head_explorer_helm.glb",
+      "socket_primary": "Socket_Head_Armor",
+      "socket_secondary": null,
+      "pivot_convention": "Head crown socket center (0,0,0), goggles +Z, +Y up",
+      "local_offset_m": [
+        0.0,
+        0.02,
+        0.0
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.1415,
+        -0.0686,
+        -0.1362
+      ],
+      "bbox_max_m": [
+        0.1415,
+        0.1654,
+        0.1362
+      ],
+      "dimensions_m": [
+        0.283,
+        0.234,
+        0.2724
+      ],
+      "tris_lod0": 1216,
+      "verts_lod0": 811,
+      "file_size_bytes": 610748,
+      "trim_regions": [
+        "leather_warm",
+        "leather_dark",
+        "brass",
+        "belt_buckle",
+        "lens_amber"
+      ],
+      "crouch_clearance_m": 0.05,
+      "lod_targets": {
+        "lod0_tris": 1216,
+        "lod1_tris": 700,
+        "lod2_tris": 360
+      }
+    },
+    {
+      "slot_id": "upper",
+      "display_name_zh": "星旅披肩與雙肩護甲（上身裝備）",
+      "glb_file": "gear_upper_tunic_mantle.glb",
+      "socket_primary": "Socket_Back_Pack",
+      "socket_secondary": "UpperChest_Ref",
+      "pivot_convention": "Upper back / shoulder socket center (0,0,0), clasp +Z, cape -Z/-Y",
+      "local_offset_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.3433,
+        -0.4461,
+        -0.439
+      ],
+      "bbox_max_m": [
+        0.3433,
+        0.1147,
+        0.1552
+      ],
+      "dimensions_m": [
+        0.6866,
+        0.5607,
+        0.5942
+      ],
+      "tris_lod0": 876,
+      "verts_lod0": 640,
+      "file_size_bytes": 603236,
+      "trim_regions": [
+        "cloth_indigo",
+        "hem_indigo",
+        "hem_crimson",
+        "steel",
+        "brass",
+        "crystal"
+      ],
+      "crouch_clearance_m": 0.07,
+      "lod_targets": {
+        "lod0_tris": 876,
+        "lod1_tris": 520,
+        "lod2_tris": 280
+      },
+      "spring_bone_hint": "sw_cape_hem_01..03 (wind-driven cloth secondary motion)"
+    },
+    {
+      "slot_id": "hands",
+      "display_name_zh": "探險護腕與指節拳套對（手部裝備）",
+      "glb_file": "gear_hands_gauntlet_pair.glb",
+      "socket_primary": "Socket_Hands_Armor",
+      "socket_secondary": null,
+      "pivot_convention": "Pair midpoint (0,0,0), L at X=-0.18m / R at X=+0.18m, dorsal +Z",
+      "local_offset_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.256,
+        -0.18,
+        -0.0806
+      ],
+      "bbox_max_m": [
+        0.256,
+        0.1249,
+        0.0806
+      ],
+      "dimensions_m": [
+        0.512,
+        0.3049,
+        0.1613
+      ],
+      "tris_lod0": 1208,
+      "verts_lod0": 850,
+      "file_size_bytes": 611956,
+      "trim_regions": [
+        "leather_warm",
+        "leather_dark",
+        "steel",
+        "brass",
+        "belt_buckle"
+      ],
+      "crouch_clearance_m": 0.04,
+      "lod_targets": {
+        "lod0_tris": 1208,
+        "lod1_tris": 680,
+        "lod2_tris": 360
+      },
+      "pair_split_offset_x_m": {
+        "left": -0.18,
+        "right": 0.18
+      },
+      "weapon_anim_group": "unarmed_fist"
+    },
+    {
+      "slot_id": "lower",
+      "display_name_zh": "星旅護脛與冒險靴對（下身裝備）",
+      "glb_file": "gear_lower_greaves_pair.glb",
+      "socket_primary": "Lower_Feet_Root",
+      "socket_secondary": null,
+      "pivot_convention": "Ground center between heels (Y=0.0 at sole bottom), toes +Z, L/R at X=+/-0.115m",
+      "local_offset_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.19,
+        0.0,
+        -0.0814
+      ],
+      "bbox_max_m": [
+        0.19,
+        0.4514,
+        0.1844
+      ],
+      "dimensions_m": [
+        0.38,
+        0.4514,
+        0.2658
+      ],
+      "tris_lod0": 1512,
+      "verts_lod0": 1072,
+      "file_size_bytes": 620864,
+      "trim_regions": [
+        "gunmetal",
+        "leather_dark",
+        "leather_warm",
+        "steel",
+        "brass",
+        "belt_buckle"
+      ],
+      "crouch_clearance_m": 0.04,
+      "lod_targets": {
+        "lod0_tris": 1512,
+        "lod1_tris": 860,
+        "lod2_tris": 440
+      },
+      "pair_split_offset_x_m": {
+        "left": -0.115,
+        "right": 0.115
+      }
+    },
+    {
+      "slot_id": "accessory",
+      "display_name_zh": "星盤光環與星辰掛墜（飾品裝備）",
+      "glb_file": "gear_accessory_astrolabe_charm.glb",
+      "socket_primary": "Socket_Head_FX",
+      "socket_secondary": "Socket_Throw",
+      "pivot_convention": "Core crystal center (0,0,0), halo ring facing +Z, +Y up",
+      "local_offset_m": [
+        0.0,
+        0.18,
+        -0.04
+      ],
+      "local_rotation_euler_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.19,
+        -0.262,
+        -0.0692
+      ],
+      "bbox_max_m": [
+        0.19,
+        0.196,
+        0.0692
+      ],
+      "dimensions_m": [
+        0.38,
+        0.458,
+        0.1384
+      ],
+      "tris_lod0": 1088,
+      "verts_lod0": 675,
+      "file_size_bytes": 605648,
+      "trim_regions": [
+        "brass",
+        "bronze",
+        "astrolabe",
+        "crystal"
+      ],
+      "crouch_clearance_m": 0.06,
+      "lod_targets": {
+        "lod0_tris": 1088,
+        "lod1_tris": 640,
+        "lod2_tris": 340
+      }
+    }
+  ]
+}

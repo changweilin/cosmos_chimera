@@ -1,0 +1,45 @@
+{
+  "subject_id": "earth_pebble_shot",
+  "physical_folder": "earth_pebble_shot",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "earth_pebble_shot_vfx_01b_vfx_v3.fbx",
+    "script": "earth_pebble_shot_vfx_01b_vfx_v3.py",
+    "gif_preview": "earth_pebble_shot_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/earth_pebble_shot_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/earth_pebble_shot_spec_01b_vfx_v3.json",
+    "prompt": "earth_pebble_shot.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 107872,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 107872,
+    "gif": 601062,
+    "storyboard": 300283
+  }
+}

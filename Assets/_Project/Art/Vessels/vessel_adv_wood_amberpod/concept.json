@@ -1,0 +1,77 @@
+{
+  "schema_version": "cosmimera-vessel-concept/1.0",
+  "id": "vessel_adv_wood_amberpod",
+  "stem": "vsl_adv_wood_amberpod",
+  "batch": "T2-03-Batch2-P3-33",
+  "date": "2026-12-08",
+  "name_zh": "木·琥珀莢",
+  "name_en": "Wood Amberpod",
+  "tier": 1,
+  "tier_label": "Tier 1 進階器皿",
+  "capture_bonus": 0.25,
+  "capture_bonus_label": "+25%",
+  "element": "wood",
+  "sub_element": "water",
+  "craft_discipline": "木工",
+  "recipe": {
+    "wood": 2,
+    "water": 1
+  },
+  "recipe_label": "木工：木2＋水1",
+  "visual_concept_zh": "樹脂琥珀種子莢＋翠綠葉脈包覆；命中蔓藤光網收合。",
+  "art_style": {
+    "style": "Japanese ACG cel-shading (2-3 step shading, crisp dark ink outlines)",
+    "icon_spec": "256x256 RGBA transparent PNG, 32px high-contrast readable",
+    "turnaround_spec": "16:9 neutral gray studio 3-view (Front / Side / 3-4)"
+  },
+  "palette": {
+    "primary_hex": "#F59E0B",
+    "secondary_hex": "#3E9C4F",
+    "accent_hex": "#236B36",
+    "emissive_hex": "#FFD166",
+    "emissive_secondary_hex": "#5EEAD4"
+  },
+  "scale_and_coordinates": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "palm_scale_target_m": [
+      0.14,
+      0.18
+    ],
+    "actual_dimensions_m": [
+      0.113,
+      0.1615,
+      0.1131
+    ],
+    "max_dimension_m": 0.1615,
+    "pivot": "center_origin (0, 0, 0)"
+  },
+  "grip_and_spin": {
+    "grip_style": "cradled_palm_cup",
+    "spin_axis": "local_Z_tumble_pitch",
+    "spin_rpm": 360,
+    "socket_throw_offset_m": [
+      0.0,
+      -0.03,
+      -0.042
+    ],
+    "socket_throw_notes": "手掌托住底部翠綠葉萼並以指尖輕扣葉脈藤條，+Z 亮核面朝前，投出時微傾翻轉拋出金色花粉與水露拖尾。"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "position_m": [
+        0.0,
+        -0.03,
+        -0.042
+      ],
+      "purpose": "Player hand grip & release alignment (ev_release)"
+    },
+    "Socket_VFX_Core": {
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "Trail emitter, capture array deployment & lock burst origin"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_depth_charge",
+  "version": "v3",
+  "name_zh": "水深水衝鋒",
+  "name_en": "Water Depth Charge",
+  "archetype": "burst_target_heavy",
+  "element": "water",
+  "shape": "abyssal_depth_mine_sonar_ring_massive_bubble_column_yin_pressure_rings",
+  "gameplay": {
+    "power": 90,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 6200
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, abyssal depth mine, sonar countdown ring, massive bubble column, 2 yin pressure rings, 8 deep bubbles)",
+    "palette_preset": "abyss_blue_neon_marine_deep_bubble"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Depth_Mine_Sphere",
+      "Mine_Pressure_Band",
+      "Sonar_Countdown_Ring",
+      "Abyssal_Blast_Column",
+      "Vertical_Blast_Collar_1",
+      "Vertical_Blast_Collar_2",
+      "Yin_Depth_Pressure_1",
+      "Yin_Depth_Pressure_2",
+      "Deep_Sea_Bubble_1",
+      "Deep_Sea_Bubble_2",
+      "Deep_Sea_Bubble_3",
+      "Deep_Sea_Bubble_4",
+      "Deep_Sea_Bubble_5",
+      "Deep_Sea_Bubble_6",
+      "Deep_Sea_Bubble_7",
+      "Deep_Sea_Bubble_8"
+    ]
+  }
+}

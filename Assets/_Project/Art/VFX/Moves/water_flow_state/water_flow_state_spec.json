@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_flow_state",
+  "version": "v3",
+  "name_zh": "水流轉狀態",
+  "name_en": "Water Flow State",
+  "archetype": "support_self",
+  "element": "water",
+  "shape": "taiji_figure8_dual_water_ribbons_mirror_water_afterimages_evasion_sigil",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 3500,
+    "buff": "evasion_+7pct_7s_x5"
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, Taiji figure-8 ribbons, mirror-water shifting afterimages, orbiting water beads)",
+    "palette_preset": "lake_cyan_jade_teal_silver_fluid"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Taiji_Water_Ribbon_1",
+      "Taiji_Water_Ribbon_2",
+      "Mirror_Water_Afterimage_1",
+      "Mirror_Water_Afterimage_2",
+      "Floor_Water_Ripple_1",
+      "Floor_Water_Ripple_2",
+      "Evasion_Flow_Sigil",
+      "Spiral_Water_Silk_1",
+      "Spiral_Water_Silk_2",
+      "Orbit_Water_Bead_1",
+      "Orbit_Water_Bead_2",
+      "Orbit_Water_Bead_3",
+      "Orbit_Water_Bead_4",
+      "Orbit_Water_Bead_5",
+      "Orbit_Water_Bead_6",
+      "Orbit_Water_Bead_7"
+    ]
+  }
+}

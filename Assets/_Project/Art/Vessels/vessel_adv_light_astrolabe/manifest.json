@@ -1,0 +1,18 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "subject_id": "vessel_adv_light_astrolabe",
+  "stem": "vsl_adv_light_astrolabe",
+  "tier": 3,
+  "capture_bonus_pct": 45,
+  "created_date": "2026-12-08",
+  "files": {
+    "icon": "images/vsl_adv_light_astrolabe_icon.png",
+    "turnaround": "images/vsl_adv_light_astrolabe_turnaround.png",
+    "storyboard": "vfx/vsl_adv_light_astrolabe_storyboard.png",
+    "concept": "concept.json",
+    "vfx_spec": "vfx/vsl_adv_light_astrolabe_vfx_spec.json",
+    "model": "models/vsl_adv_light_astrolabe.glb"
+  },
+  "missing": []
+}

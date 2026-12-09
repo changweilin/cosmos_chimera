@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_shear_fan",
+  "version": "v5",
+  "name_zh": "風剪切扇",
+  "name_en": "Wind Shear Fan",
+  "archetype": "melee_sweep",
+  "element": "wind",
+  "shape": "fan_dual_shear",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 3000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 15 sculpted parts, counter-sweeping dual shear fans, spatial cross-cut starburst, 6 wind shards)",
+    "palette_preset": "mint_silver_cyan_shear"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Sweep_Ring",
+      "Upper_Shear_Fan",
+      "Lower_Shear_Fan",
+      "Fan_Pressure_Rib_01",
+      "Fan_Pressure_Rib_02",
+      "Scissors_Pivot_WindCore",
+      "Spatial_CrossCut_Starburst",
+      "Shear_Shockwave_01",
+      "Shear_Shockwave_02",
+      "Wind_Shard_01",
+      "Wind_Shard_02",
+      "Wind_Shard_03",
+      "Wind_Shard_04",
+      "Wind_Shard_05",
+      "Wind_Shard_06"
+    ]
+  }
+}

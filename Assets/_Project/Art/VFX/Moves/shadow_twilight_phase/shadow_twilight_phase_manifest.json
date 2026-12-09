@@ -1,0 +1,37 @@
+{
+  "subject_id": "shadow_twilight_phase",
+  "physical_folder": "shadow_twilight_phase",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "spec_revision": "v2.4.0",
+  "status": "ready_for_game_sync",
+  "deliverables": {
+    "fbx": "shadow_twilight_phase_vfx.fbx",
+    "gif_preview": "shadow_twilight_phase_preview.gif",
+    "script": "shadow_twilight_phase_vfx.py",
+    "storyboard": "shadow_twilight_phase_storyboard.png",
+    "spec": "shadow_twilight_phase_spec.json",
+    "prompt": "shadow_twilight_phase.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "unity_z_aligned": true,
+    "footer_bytes": 171,
+    "size_bytes": 121980,
+    "mesh_count": 16
+  },
+  "qa_metrics": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 119.1,
+    "gif_kb": 639.6
+  },
+  "sync_revision": "T1-05_fbx74_patch_20261208",
+  "file_sizes_bytes": {
+    "fbx": 121980,
+    "gif": 654924
+  }
+}

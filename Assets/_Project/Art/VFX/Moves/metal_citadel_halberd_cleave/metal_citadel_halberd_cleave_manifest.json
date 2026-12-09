@@ -1,0 +1,58 @@
+{
+  "subject_id": "metal_citadel_halberd_cleave",
+  "physical_folder": "metal_citadel_halberd_cleave",
+  "pipeline_step": "01b_vfx",
+  "version": "v9",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "metal_citadel_halberd_cleave_vfx_01b_vfx_v9.fbx",
+    "script": "metal_citadel_halberd_cleave_vfx_01b_vfx_v9.py",
+    "gif_preview": "metal_citadel_halberd_cleave_preview_01b_vfx_v9.gif",
+    "storyboard": "_01b_vfx/metal_citadel_halberd_cleave_storyboard_01b_vfx_v9.png",
+    "bright_qa_peak": "_01b_vfx/metal_citadel_halberd_cleave_bright_qa_peak_v9.png",
+    "spec": "_01b_vfx/metal_citadel_halberd_cleave_spec_01b_vfx_v9.json",
+    "prompt": "metal_citadel_halberd_cleave_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 162848,
+    "total_vertices": 994,
+    "total_faces": 1776,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 24,
+      "Geometry": 23,
+      "AnimationCurveNode": 69,
+      "AnimationCurve": 207,
+      "Connections": 416
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 57.06,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 23
+  },
+  "file_sizes_bytes": {
+    "fbx": 162848,
+    "gif": 755082,
+    "storyboard": 533941,
+    "bright_qa_peak": 118688
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "wood_frond_dart",
+  "physical_folder": "wood_frond_dart",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wood_frond_dart_vfx_01b_vfx_v5.fbx",
+    "script": "wood_frond_dart_vfx_01b_vfx_v5.py",
+    "gif_preview": "wood_frond_dart_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/wood_frond_dart_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/wood_frond_dart_spec_01b_vfx_v5.json",
+    "prompt": "wood_frond_dart.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 107456,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 107456,
+    "gif": 810005,
+    "storyboard": 423075
+  }
+}

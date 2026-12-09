@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_hydro_spray",
+  "version": "v3",
+  "name_zh": "水水噴灑",
+  "name_en": "Water Hydro Spray",
+  "archetype": "ranged_cone_heavy",
+  "element": "water",
+  "shape": "mouth_pump_vortex_3_nozzle_rings_3_sweeping_hydro_cannon_jets_yin_push_rings",
+  "gameplay": {
+    "power": 85,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, mouth pump vortex, 3 nozzle rings, 3 sweeping hydro jets, 2 yin push rings, 7 spray globs)",
+    "palette_preset": "hydro_blue_jet_teal_pressure_core"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Mouth_Pump_Vortex",
+      "Pressure_Nozzle_Ring_1",
+      "Pressure_Nozzle_Ring_2",
+      "Pressure_Nozzle_Ring_3",
+      "Hydro_Cannon_Jet_1",
+      "Hydro_Cannon_Jet_2",
+      "Hydro_Cannon_Jet_3",
+      "Yin_Hydro_Push_1",
+      "Yin_Hydro_Push_2",
+      "Hydro_Spray_Glob_1",
+      "Hydro_Spray_Glob_2",
+      "Hydro_Spray_Glob_3",
+      "Hydro_Spray_Glob_4",
+      "Hydro_Spray_Glob_5",
+      "Hydro_Spray_Glob_6",
+      "Hydro_Spray_Glob_7"
+    ]
+  }
+}

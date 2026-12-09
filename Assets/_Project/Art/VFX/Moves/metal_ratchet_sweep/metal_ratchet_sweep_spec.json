@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_ratchet_sweep",
+  "version": "v4",
+  "name_zh": "金棘輪橫掃",
+  "name_en": "Metal Ratchet Sweep",
+  "archetype": "melee_sweep_mid",
+  "element": "metal",
+  "gameplay": {
+    "power": 64,
+    "accuracy": 95,
+    "base_range_m": 3.2,
+    "windup_ms": 300,
+    "cooldown_ms": 3000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Mechanical_Ratchet_Gear",
+      "Ratchet_Inner_Hub",
+      "Locking_Pawl_Bar",
+      "Tension_Spring_Glow",
+      "Ratchet_Sweep_Slash",
+      "Ratchet_Gold_Rim",
+      "Yang_Tooth_Starburst",
+      "Yang_Gear_Flash",
+      "Ratchet_Tooth_Spark_1",
+      "Ratchet_Tooth_Spark_2",
+      "Ratchet_Tooth_Spark_3",
+      "Ratchet_Tooth_Spark_4",
+      "Ratchet_Tooth_Spark_5",
+      "Ratchet_Tooth_Spark_6",
+      "Ratchet_Tooth_Spark_7",
+      "Ratchet_Tooth_Spark_8"
+    ]
+  }
+}

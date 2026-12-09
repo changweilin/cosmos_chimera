@@ -1,0 +1,37 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task=T2-01-batch-A body_plan=avian date=2026-12-08]",
+  "task_id": "egg-20261208-avian",
+  "task_type": "creature-egg",
+  "subject_id": "egg_avian",
+  "body_plan": "avian",
+  "batch": "T2-01-batch-A-vertebrate",
+  "date": "2026-12-08",
+  "produced_by": "CosmosChimera-EggForge/1.0",
+  "files": [
+    {
+      "path": "avian_egg.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "avian_crack_mask.png",
+      "kind": "texture",
+      "level": "L1",
+      "resolution": "1024x1024"
+    },
+    {
+      "path": "avian_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "resolution": "1920x1080"
+    },
+    {
+      "path": "avian_hatch_spec.json",
+      "kind": "spec_json",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "Batch A 脊椎群宙獸蛋 3D 殼型、裂縫遮罩、破蛋預覽與演出規格全數實作完成。"
+}

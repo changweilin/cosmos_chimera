@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_lance_charge",
+  "version": "v4",
+  "name_zh": "鉚槍馳",
+  "name_en": "Rivetlance Rush",
+  "archetype": "dash_line_heavy",
+  "element": "metal",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8500
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Rivet_Knight_Lance",
+      "Lance_Rivet_Guard",
+      "Mach_Vapor_Cone_1",
+      "Mach_Vapor_Cone_2",
+      "Mach_Vapor_Cone_3",
+      "Launch_Thruster_Ring",
+      "Lance_Ground_Wake",
+      "Yang_Armor_Cross",
+      "Yang_Lance_Impact_Ring",
+      "Forge_Rivet_Spark_1",
+      "Forge_Rivet_Spark_2",
+      "Forge_Rivet_Spark_3",
+      "Forge_Rivet_Spark_4",
+      "Forge_Rivet_Spark_5",
+      "Forge_Rivet_Spark_6",
+      "Forge_Rivet_Spark_7"
+    ]
+  }
+}

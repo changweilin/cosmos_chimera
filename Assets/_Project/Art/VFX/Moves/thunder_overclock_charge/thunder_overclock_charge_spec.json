@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_overclock_charge",
+  "version": "v3",
+  "name_zh": "雷超頻衝鋒",
+  "name_en": "Thunder Overclock Charge",
+  "archetype": "support_self_cdr",
+  "element": "thunder",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 9000
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Overclock_Gear_1",
+      "Overclock_Gear_2",
+      "Digital_Circuit_Ring_1",
+      "Digital_Circuit_Ring_2",
+      "Digital_Circuit_Ring_3",
+      "Digital_Circuit_Ring_4",
+      "Clock_Hand_Indicator",
+      "Overclock_Pulse_Core",
+      "CDR_Accel_Chevron_1",
+      "CDR_Accel_Chevron_2",
+      "CDR_Accel_Chevron_3",
+      "CDR_Accel_Chevron_4",
+      "CDR_Accel_Chevron_5",
+      "CDR_Accel_Chevron_6",
+      "CDR_Accel_Chevron_7",
+      "CDR_Accel_Chevron_8"
+    ]
+  }
+}

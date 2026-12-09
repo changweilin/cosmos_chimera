@@ -1,0 +1,58 @@
+{
+  "subject_id": "thunder_sovereign_garuda_dive",
+  "physical_folder": "thunder_sovereign_garuda_dive",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "thunder_sovereign_garuda_dive_vfx_01b_vfx_v4.fbx",
+    "script": "thunder_sovereign_garuda_dive_vfx_01b_vfx_v4.py",
+    "gif_preview": "thunder_sovereign_garuda_dive_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/thunder_sovereign_garuda_dive_storyboard_01b_vfx_v4.png",
+    "bright_qa_peak": "_01b_vfx/thunder_sovereign_garuda_dive_bright_qa_peak_v4.png",
+    "spec": "_01b_vfx/thunder_sovereign_garuda_dive_spec_01b_vfx_v4.json",
+    "prompt": "thunder_sovereign_garuda_dive_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 186320,
+    "total_vertices": 1514,
+    "total_faces": 2864,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 24,
+      "Geometry": 23,
+      "AnimationCurveNode": 69,
+      "AnimationCurve": 207,
+      "Connections": 416
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 55.94,
+    "max_whiteout_pixel_pct": 0.016,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 23
+  },
+  "file_sizes_bytes": {
+    "fbx": 186320,
+    "gif": 798675,
+    "storyboard": 547504,
+    "bright_qa_peak": 121640
+  }
+}

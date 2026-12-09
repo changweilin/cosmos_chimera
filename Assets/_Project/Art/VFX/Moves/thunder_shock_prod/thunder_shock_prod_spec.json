@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_shock_prod",
+  "version": "v3",
+  "name_zh": "雷電擊觸刺",
+  "name_en": "Thunder Shock Prod",
+  "archetype": "melee_front_light",
+  "element": "thunder",
+  "shape": "twin_prong_taser_prod_arc_bridge_jolt_beam_yin_numbing_shocks",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, twin-prong shock prod, crackling arc bridge, jolt beam, 2 yin numbing rings, sparks)",
+    "palette_preset": "volt_purple_arc_yellow_prod_metal"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Shock_Prod_Shaft",
+      "Taser_Prong_1",
+      "Taser_Prong_2",
+      "Prong_Arc_Bridge",
+      "Prod_Jolt_Beam",
+      "Prod_Slipstream_Ring",
+      "Yin_Numb_Shock_1",
+      "Yin_Numb_Shock_2",
+      "Prod_Volt_Burst",
+      "Crackling_Spark_1",
+      "Crackling_Spark_2",
+      "Crackling_Spark_3",
+      "Crackling_Spark_4",
+      "Crackling_Spark_5",
+      "Crackling_Spark_6",
+      "Crackling_Spark_7"
+    ]
+  }
+}

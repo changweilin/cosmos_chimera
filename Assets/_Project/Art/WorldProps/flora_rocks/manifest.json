@@ -1,0 +1,126 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=t2-05-flora-rocks-20261208 batch=flora_rocks]",
+  "task_id": "t2-05-flora-rocks-20261208",
+  "task_type": "world-props",
+  "subject_id": "flora_rocks",
+  "produced_by": "CosmosChimera-FloraRocks-Pipeline/1.0",
+  "files": [
+    {
+      "path": "tree_temperate_oak.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 878,
+      "size_bytes": 511832
+    },
+    {
+      "path": "tree_pine_snow.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 519,
+      "size_bytes": 491408
+    },
+    {
+      "path": "tree_rainforest_banyan.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 1036,
+      "size_bytes": 518988
+    },
+    {
+      "path": "tree_desert_baobab.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 616,
+      "size_bytes": 500184
+    },
+    {
+      "path": "tree_crystal_willow.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 856,
+      "size_bytes": 511792
+    },
+    {
+      "path": "bush_flowering_cluster.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 488,
+      "size_bytes": 497604
+    },
+    {
+      "path": "fern_forest_clump.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 292,
+      "size_bytes": 485460
+    },
+    {
+      "path": "reed_waterside_tuft.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 614,
+      "size_bytes": 499600
+    },
+    {
+      "path": "rock_boulder_mossy.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 500,
+      "size_bytes": 455620
+    },
+    {
+      "path": "rock_basalt_column.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 300,
+      "size_bytes": 443468
+    },
+    {
+      "path": "rock_ice_spire_cluster.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 376,
+      "size_bytes": 455884
+    },
+    {
+      "path": "rock_ore_crystal_vein.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 286,
+      "size_bytes": 442372
+    },
+    {
+      "path": "flora_foliage_atlas_2048.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 2048,
+      "height": 2048,
+      "size_bytes": 2839864
+    },
+    {
+      "path": "rocks_painterly_atlas_2048.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 2048,
+      "height": 2048,
+      "size_bytes": 2437639
+    },
+    {
+      "path": "flora_rocks_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "width": 2360,
+      "height": 1748,
+      "size_bytes": 696743
+    },
+    {
+      "path": "flora_rocks_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 18982
+    }
+  ],
+  "missing": [],
+  "notes": "Track 02 T2-05 flora_rocks/ batch: 12 low-poly Unity-ready GLBs (286-1,036 tris, +Y up/+Z forward/ground-center pivot, COLOR_0 wind vertex colors), 2x 2048x2048 painterly brushstroke atlases (kind: texture), 1x cel-shaded overview render (no black outlines), and flora_rocks_spec.json."
+}

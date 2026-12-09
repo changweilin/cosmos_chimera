@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_tailwind_boon",
+  "version": "v3",
+  "name_zh": "風順風恩澤",
+  "name_en": "Wind Tailwind Boon",
+  "archetype": "support_self",
+  "element": "wind",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 7000
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Cloud_Airflow_Wing_1",
+      "Cloud_Airflow_Wing_2",
+      "Cloud_Airflow_Wing_3",
+      "Cloud_Airflow_Wing_4",
+      "Tailwind_Stream_1",
+      "Tailwind_Stream_2",
+      "Tailwind_Stream_3",
+      "Range_Boon_Halo_1",
+      "Range_Boon_Halo_2",
+      "Range_Boon_Halo_3",
+      "Soft_Feather_Mote_1",
+      "Soft_Feather_Mote_2",
+      "Soft_Feather_Mote_3",
+      "Soft_Feather_Mote_4",
+      "Soft_Feather_Mote_5",
+      "Soft_Feather_Mote_6"
+    ]
+  }
+}

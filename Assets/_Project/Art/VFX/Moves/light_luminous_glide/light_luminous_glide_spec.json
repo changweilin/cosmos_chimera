@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_luminous_glide",
+  "version": "v4",
+  "name_zh": "光輝光滑翔",
+  "name_en": "Light Luminous Glide",
+  "archetype": "dash_line_mid",
+  "element": "light",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2500
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Luminous_Glide_Wing_1",
+      "Luminous_Glide_Wing_2",
+      "Wingtip_Slipstream_1",
+      "Wingtip_Slipstream_2",
+      "Glide_Prow_Body",
+      "Glide_Ground_Runway",
+      "Yin_Glide_Ring_1",
+      "Yin_Glide_Ring_2",
+      "Glide_Light_Feather_1",
+      "Glide_Light_Feather_2",
+      "Glide_Light_Feather_3",
+      "Glide_Light_Feather_4",
+      "Glide_Light_Feather_5",
+      "Glide_Light_Feather_6",
+      "Glide_Light_Feather_7",
+      "Glide_Light_Feather_8"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_corona_sweep",
+  "version": "v4",
+  "name_zh": "光日冕橫掃",
+  "name_en": "Light Corona Sweep",
+  "archetype": "ranged_cone_mid",
+  "element": "light",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2600
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Corona_Arch_Sweep_1",
+      "Corona_Arch_Sweep_2",
+      "Magnetic_Flare_Loop_1",
+      "Magnetic_Flare_Loop_2",
+      "Magnetic_Flare_Loop_3",
+      "Magnetic_Flare_Loop_4",
+      "Yin_Thermal_Shock_1",
+      "Yin_Thermal_Shock_2",
+      "Corona_Filament_1",
+      "Corona_Filament_2",
+      "Corona_Filament_3",
+      "Corona_Filament_4",
+      "Corona_Filament_5",
+      "Corona_Filament_6",
+      "Corona_Filament_7",
+      "Corona_Filament_8"
+    ]
+  }
+}

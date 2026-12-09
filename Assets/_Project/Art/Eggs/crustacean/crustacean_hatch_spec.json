@@ -1,0 +1,251 @@
+{
+  "spec": "cosmimera-egg-hatch/1",
+  "body_plan": "crustacean",
+  "group": "invertebrate",
+  "display_name_zh": "甲殼形",
+  "display_name_en": "Crustacean",
+  "egg_silhouette_description": "一簇卵粒附在一塊母殼片或岩石上，中央一顆特大；或分節螺旋硬殼。",
+  "coordinate_system": "Unity (+Y up, +Z forward, meters, bottom-center pivot)",
+  "dimensions_m": {
+    "width_x": 0.4895,
+    "height_y": 0.5575,
+    "depth_z": 0.4999
+  },
+  "scale_rules": {
+    "juvenile_curl_multiplier": 1.15,
+    "min_height_m": 0.35,
+    "max_height_m": 1.6,
+    "boss_egg_scale_multiplier": 1.3,
+    "boss_egg_extra_ring": "coral_chain_ring",
+    "boss_egg_beat3_extra_s": 1.0
+  },
+  "socket_egg_core": {
+    "node_name": "Socket_EggCore",
+    "local_position": [
+      0.0,
+      0.29,
+      0.02
+    ],
+    "alignment_note": "對齊宙獸幼年體 hatch_emerge 動畫之蜷縮中心（涵蓋 Beat ③–⑤）"
+  },
+  "shell_structure": {
+    "shatter_mode": "circumferential_scissor_cut",
+    "retains_shell_on_hatch": false,
+    "fragment_count": 14,
+    "total_mesh_parts": 14,
+    "fragment_nodes": [
+      "Fragment_Crown_01",
+      "Fragment_Crown_02",
+      "Fragment_Crown_03",
+      "Fragment_Crown_04",
+      "Fragment_Crown_05",
+      "Fragment_Body_01",
+      "Fragment_Body_02",
+      "Fragment_Body_03",
+      "Fragment_Body_04",
+      "Fragment_Body_05",
+      "Fragment_MotherShell_Base",
+      "Fragment_Cluster_01",
+      "Fragment_Cluster_02",
+      "Fragment_Cluster_03"
+    ],
+    "residual_shell_behavior": "碎殼＋母殼片",
+    "residual_fade_after_s": 3.0,
+    "fragment_gravity_rule": "PlanetFrame local -up (no network sync, no physics collider)"
+  },
+  "incubation_stages": {
+    "0_33_pct": {
+      "common": "靜置，殼面紋路暗",
+      "crack_progress_target": 0.0,
+      "body_plan_sign": null
+    },
+    "34_66_pct": {
+      "common": "紋路漸亮，每 20–40 s 輕晃一次",
+      "crack_progress_target": 0.25,
+      "body_plan_sign": "卵粒內小眼點轉動"
+    },
+    "67_99_pct": {
+      "common": "內部剪影透光、心跳脈動、偶發音效",
+      "crack_progress_target": 0.55,
+      "body_plan_sign": "殼內「喀喀」敲擊聲，殼面映出分節"
+    },
+    "100_pct": {
+      "common": "持續發光、晃動加劇；靠近按互動鍵開始破蛋",
+      "crack_progress_target": 0.72,
+      "body_plan_sign": "待機就緒脈動"
+    }
+  },
+  "hatch_timeline": {
+    "fps": 30,
+    "total_duration_s": 10.0,
+    "total_frames": 300,
+    "skippable_from_beat": 2,
+    "first_time_per_body_plan_unskippable": true,
+    "beats": [
+      {
+        "beat": 1,
+        "name_zh": "胎動",
+        "name_en": "stirring",
+        "start_s": 0.0,
+        "end_s": 1.5,
+        "start_frame": 0,
+        "end_frame": 45,
+        "crack_progress_range": [
+          0.55,
+          0.7
+        ],
+        "action": "蛋大幅搖晃、器皿紋亮起；相機推近至蛋",
+        "events": [
+          "ev_vessel_pattern_glow@0"
+        ]
+      },
+      {
+        "beat": 2,
+        "name_zh": "初裂",
+        "name_en": "first_crack",
+        "start_s": 1.5,
+        "end_s": 3.0,
+        "start_frame": 45,
+        "end_frame": 90,
+        "crack_progress_range": [
+          0.7,
+          0.9
+        ],
+        "action": "第一道裂縫出現（軟體形為螺口／厴蓋透光），主屬性光透出；此拍起可跳過",
+        "events": [
+          "ev_first_crack_glow@45"
+        ]
+      },
+      {
+        "beat": 3,
+        "name_zh": "破口",
+        "name_en": "breach_signature",
+        "start_s": 3.0,
+        "end_s": 5.0,
+        "start_frame": 90,
+        "end_frame": 150,
+        "crack_progress_range": [
+          0.9,
+          1.0
+        ],
+        "signature_part": "螯",
+        "action": "局部破開，先露出簽名部位（螯）：螯從內夾住殼緣 → 「喀嚓」剪開一圈 → 側身擠出",
+        "events": [
+          "ev_spawn_fx@90"
+        ]
+      },
+      {
+        "beat": 4,
+        "name_zh": "脫殼",
+        "name_en": "emerge",
+        "start_s": 5.0,
+        "end_s": 7.5,
+        "start_frame": 150,
+        "end_frame": 225,
+        "crack_progress_range": [
+          1.0,
+          1.0
+        ],
+        "action": "身體自 Socket_EggCore 脫出：螯從內夾住殼緣 → 「喀嚓」剪開一圈 → 側身擠出；殘殼（碎殼＋母殼片）依 PlanetFrame 當地 -up 落下",
+        "events": [
+          "ev_spawn_fx@150"
+        ]
+      },
+      {
+        "beat": 5,
+        "name_zh": "初啼",
+        "name_en": "first_cry",
+        "start_s": 7.5,
+        "end_s": 10.0,
+        "start_frame": 225,
+        "end_frame": 300,
+        "crack_progress_range": [
+          1.0,
+          1.0
+        ],
+        "action": "舉雙螯（威嚇兼示好）、橫走兩步再轉向玩家；看向玩家，出現名稱卡 UI 並銜接 idle",
+        "events": [
+          "ev_show_namecard@235",
+          "ev_end_lock@300"
+        ]
+      }
+    ]
+  },
+  "shader_params": {
+    "base_albedo_orthogonality": {
+      "neutral_base_color_linear": [
+        0.85,
+        0.86,
+        0.88,
+        1.0
+      ],
+      "element_tint_property": "_ElementBaseColor",
+      "element_emissive_property": "_ElementEmissiveColor",
+      "supported_elements": [
+        "metal",
+        "wood",
+        "water",
+        "fire",
+        "earth",
+        "ice",
+        "wind",
+        "thunder",
+        "light",
+        "shadow"
+      ]
+    },
+    "crack_shader": {
+      "progress_property": "_CrackProgress",
+      "progress_range": [
+        0.0,
+        1.0
+      ],
+      "mask_texture": "crustacean_crack_mask.png",
+      "mask_resolution": [
+        1024,
+        1024
+      ],
+      "pattern_type": "equatorial_serrated_cut_with_carapace_sutures",
+      "emissive_boost_at_breach": 3.5,
+      "edge_feather": 0.08
+    },
+    "vessel_patterns": {
+      "selector_property": "_VesselPatternType",
+      "glow_property": "_VesselPatternGlow",
+      "glow_timing_beat": 1,
+      "patterns": {
+        "talisman_card": {
+          "id": 1,
+          "name_zh": "符籙卡片",
+          "visual": "殼面朱砂符紋刻線",
+          "tint_hex": "#D9381E",
+          "overlay_mode": "engraved_emissive_lines"
+        },
+        "glass_bead": {
+          "id": 2,
+          "name_zh": "琉璃珠",
+          "visual": "琉璃釉半透明外層",
+          "tint_hex": "#5BC8E8",
+          "overlay_mode": "fresnel_glaze_coat"
+        },
+        "magic_cube": {
+          "id": 3,
+          "name_zh": "魔術方塊",
+          "visual": "方格嵌片拼接線",
+          "tint_hex": "#F0C84B",
+          "overlay_mode": "tessellated_grid_seams"
+        }
+      }
+    },
+    "deterministic_variation": {
+      "prng": "Pcg32",
+      "seed_source": "IncubatingEgg.InstanceId",
+      "controls": [
+        "spot_distribution",
+        "pattern_uv_phase",
+        "fragment_micro_jitter"
+      ],
+      "forbid_unity_random": true
+    }
+  }
+}

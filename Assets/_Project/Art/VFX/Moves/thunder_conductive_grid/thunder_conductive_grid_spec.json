@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_conductive_grid",
+  "version": "v3",
+  "name_zh": "雷導電網格",
+  "name_en": "Thunder Conductive Grid",
+  "archetype": "field_deploy_light",
+  "element": "thunder",
+  "gameplay": {
+    "power": 18,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 700,
+    "cooldown_ms": 15000
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Hex_Grid_Perimeter",
+      "Yin_Grid_Pulse",
+      "Lightning_Pylon_1",
+      "Lightning_Pylon_2",
+      "Lightning_Pylon_3",
+      "Lightning_Pylon_4",
+      "Lightning_Pylon_5",
+      "Lightning_Pylon_6",
+      "Perimeter_Chain_1",
+      "Perimeter_Chain_2",
+      "Perimeter_Chain_3",
+      "Perimeter_Chain_4",
+      "Perimeter_Chain_5",
+      "Perimeter_Chain_6",
+      "Cross_Grid_Chain_1",
+      "Cross_Grid_Chain_2"
+    ]
+  }
+}

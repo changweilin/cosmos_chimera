@@ -1,0 +1,95 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "spec_revision": "v2.4.0",
+  "subject_id": "shadow_twilight_phase",
+  "version": "v4",
+  "tier": "star1_standard",
+  "name_zh": "影薄暮相移",
+  "name_en": "Shadow Twilight Phase",
+  "archetype": "ranged_line_mid",
+  "element": "shadow",
+  "shape": "ranged_line",
+  "motif_signature": "三道傾斜交錯的薄暮日蝕殘月裂隙（廢除青白矩形傳送門）＋幽紫絳紅折影長梭直線貫穿＋三道暗影相移剪影殘紋",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2400,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_HandR_Prop",
+      "Socket_Front"
+    ]
+  },
+  "logic_and_color_audit": {
+    "version": "v2.4.0",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "linear",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.4.0",
+    "tier_threshold_pct": 60.0,
+    "has_formation": false,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_generic_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_backdrop_verified": true,
+    "gif_kb": 596.8,
+    "fbx_kb": 107.5
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",
+    "palette_hex": [
+      "#11081F",
+      "#7E22CE",
+      "#3730A3",
+      "#E11D48"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_count": 16,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "Linear_ShadowTrack_1",
+      "Linear_ShadowTrack_2",
+      "Eclipse_CrescentRift_1",
+      "Eclipse_CrescentRift_2",
+      "Eclipse_CrescentRift_3",
+      "Twilight_PhaseLance",
+      "Phase_ShadowRibbon_1",
+      "Phase_ShadowRibbon_2",
+      "Shadow_PhaseEcho_1",
+      "Shadow_PhaseEcho_2",
+      "Shadow_PhaseEcho_3",
+      "Phase_ImpactShard_1",
+      "Phase_ImpactShard_2",
+      "Phase_ImpactShard_3",
+      "Phase_ImpactShard_4",
+      "Phase_ImpactShard_5"
+    ]
+  }
+}

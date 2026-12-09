@@ -1,0 +1,161 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=creature-line subject_id=line_trial_ice_glacier track=T1-04 batch=C date=2026-12-08]",
+  "task_id": "t1-04-batch-c-20261208-line_trial_ice_glacier",
+  "task_type": "creature-line",
+  "subject_id": "line_trial_ice_glacier",
+  "physical_folder": "line_trial_ice_glacier",
+  "element": "ice",
+  "trial_terrain": "ice_cap",
+  "body_plan": "beast",
+  "field_utility_from_adolescent": "immune_ice_cap",
+  "produced_by": "cosmos_chimera_forge/t1_04_batch_c",
+  "updated_date": "2026-12-08",
+  "status": "validated_ready_for_game_sync",
+  "files": [
+    {
+      "path": "line_trial_ice_glacier.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_ice_glacier_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_ice_glacier_model.py",
+      "kind": "model_script",
+      "level": "L1"
+    },
+    {
+      "path": "manifest.json",
+      "kind": "manifest",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_ice_glacier_model_form1.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_ice_glacier_anim_form1.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_ice_glacier_model_form2.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_ice_glacier_anim_form2.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_ice_glacier_model_form3.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_ice_glacier_anim_form3.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    },
+    {
+      "path": "line_trial_ice_glacier_model_form4.glb",
+      "kind": "model_glb",
+      "level": "L2"
+    },
+    {
+      "path": "line_trial_ice_glacier_anim_form4.gif",
+      "kind": "anim_gif_4in1",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "forms": [
+    {
+      "form": "form1",
+      "creature_id": "trial_ice_floe_pup",
+      "name_zh": "浮冰幼海象",
+      "size_class": "S",
+      "glb": "line_trial_ice_glacier_model_form1.glb",
+      "gif": "line_trial_ice_glacier_anim_form1.gif",
+      "size_kb": 296.1,
+      "triangles": 3732,
+      "joints": 27,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    },
+    {
+      "form": "form2",
+      "creature_id": "trial_ice_tusk_breaker",
+      "name_zh": "破冰長牙獸",
+      "size_class": "M",
+      "glb": "line_trial_ice_glacier_model_form2.glb",
+      "gif": "line_trial_ice_glacier_anim_form2.gif",
+      "size_kb": 327.5,
+      "triangles": 4180,
+      "joints": 27,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    },
+    {
+      "form": "form3",
+      "creature_id": "trial_ice_shelf_behemoth",
+      "name_zh": "冰棚極凍巨象",
+      "size_class": "L",
+      "glb": "line_trial_ice_glacier_model_form3.glb",
+      "gif": "line_trial_ice_glacier_anim_form3.gif",
+      "size_kb": 387.6,
+      "triangles": 5148,
+      "joints": 27,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    },
+    {
+      "form": "form4",
+      "creature_id": "trial_ice_cryo_sovereign",
+      "name_zh": "超載永凍冰棚皇",
+      "size_class": "XL",
+      "glb": "line_trial_ice_glacier_model_form4.glb",
+      "gif": "line_trial_ice_glacier_anim_form4.gif",
+      "size_kb": 429.9,
+      "triangles": 5796,
+      "joints": 27,
+      "animation_count": 12,
+      "socket_validate_pass": true,
+      "required_sockets_missing": [],
+      "empty_weapon_sockets_present": [
+        "Socket_Weapon_R",
+        "Socket_Weapon_L"
+      ],
+      "flagged_weapon_meshes": [],
+      "gif_native_match": "8/8 (0 fallback)"
+    }
+  ],
+  "notes": "P5-10 Trial Boss Batch C flat naming contract; Unity +Y/+Z meters ground pivot; pure unarmed creature body; 7 required sockets + 2 empty weapon sockets validated via glb_socket_patcher.py --validate; 12 native animations with 8/8 native 4-in-1 GIF match."
+}

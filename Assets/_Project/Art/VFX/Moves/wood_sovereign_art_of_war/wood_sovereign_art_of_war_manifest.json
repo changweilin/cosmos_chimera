@@ -1,0 +1,58 @@
+{
+  "subject_id": "wood_sovereign_art_of_war",
+  "physical_folder": "wood_sovereign_art_of_war",
+  "pipeline_step": "01b_vfx",
+  "version": "v2",
+  "tier": "star3_signature",
+  "created_date": "2026-12-03",
+  "status": "qa_passed_v211_mythic",
+  "deliverables": {
+    "fbx": "wood_sovereign_art_of_war_vfx_01b_vfx_v2.fbx",
+    "script": "wood_sovereign_art_of_war_vfx_01b_vfx_v2.py",
+    "gif_preview": "wood_sovereign_art_of_war_preview_01b_vfx_v2.gif",
+    "storyboard": "_01b_vfx/wood_sovereign_art_of_war_storyboard_01b_vfx_v2.png",
+    "bright_qa_peak": "_01b_vfx/wood_sovereign_art_of_war_bright_qa_peak_v2.png",
+    "spec": "_01b_vfx/wood_sovereign_art_of_war_spec_01b_vfx_v2.json",
+    "prompt": "wood_sovereign_art_of_war.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 160816,
+    "total_vertices": 2198,
+    "total_faces": 4320,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 19,
+      "Geometry": 18,
+      "AnimationCurveNode": 54,
+      "AnimationCurve": 162,
+      "Connections": 326
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 36.97,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 18
+  },
+  "file_sizes_bytes": {
+    "fbx": 160816,
+    "gif": 833219,
+    "storyboard": 568810,
+    "bright_qa_peak": 132871
+  }
+}

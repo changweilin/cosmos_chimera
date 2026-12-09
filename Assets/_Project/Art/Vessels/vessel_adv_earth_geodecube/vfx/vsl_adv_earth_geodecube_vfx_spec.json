@@ -1,0 +1,82 @@
+{
+  "schema_version": "cosmimera-vessel-vfx/1.0",
+  "subject_id": "vessel_adv_earth_geodecube",
+  "stem": "vsl_adv_earth_geodecube",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "timeline_events": [
+    {
+      "phase": 1,
+      "event": "Socket_Throw_Charge",
+      "label_zh": "握持蓄力"
+    },
+    {
+      "phase": 2,
+      "event": "ev_release",
+      "label_zh": "投擲飛行拖尾"
+    },
+    {
+      "phase": 3,
+      "event": "ev_impact_deploy",
+      "label_zh": "命中展開收束光陣"
+    },
+    {
+      "phase": 4,
+      "event": "ev_capture_resolve",
+      "label_zh": "捕獲鎖定／彈開"
+    }
+  ],
+  "emitters": {
+    "charge_socket": "Socket_Throw",
+    "core_socket": "Socket_VFX_Core"
+  },
+  "parameters": {
+    "charge": {
+      "color_hex": "#FACC15",
+      "secondary_hex": "#A855F7",
+      "shard_count": 14,
+      "pulse_hz": 3.0,
+      "duration_s": 0.52
+    },
+    "flight_trail": {
+      "ribbon_color_hex": "#FBBF24",
+      "core_color_hex": "#C084FC",
+      "width_m": 0.15,
+      "lifetime_s": 0.4,
+      "rune_rate_per_s": 22,
+      "crystal_dust_rate_per_s": 48
+    },
+    "impact_deploy": {
+      "pattern": "cubic_rock_rune_sealing_barrier",
+      "barrier_faces": 6,
+      "radius_m": 1.42,
+      "expand_s": 0.25,
+      "hold_s": 0.9,
+      "collapse_s": 0.28,
+      "primary_hex": "#FACC15",
+      "accent_hex": "#A855F7"
+    },
+    "capture_success": {
+      "burst_particles": 50,
+      "burst_color_hex": "#FACC15",
+      "crystal_chime_color_hex": "#C084FC",
+      "flash_intensity": 2.3,
+      "duration_s": 0.66
+    },
+    "capture_fail": {
+      "burst_particles": 38,
+      "pebble_color_hex": "#78716C",
+      "shard_color_hex": "#A855F7",
+      "rebound_impulse": 4.4,
+      "duration_s": 0.5
+    },
+    "sfx_keys": {
+      "charge": "sfx_vsl_adv_earth_geodecube_resonate",
+      "release": "sfx_vsl_adv_earth_geodecube_throw",
+      "impact": "sfx_vsl_adv_earth_geodecube_barrier_lock",
+      "success": "sfx_vsl_adv_earth_geodecube_crystal_seal",
+      "fail": "sfx_vsl_adv_earth_geodecube_stone_clatter"
+    }
+  },
+  "storyboard_reference": "vfx/vsl_adv_earth_geodecube_storyboard.png"
+}

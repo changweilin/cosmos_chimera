@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_frigid_breath",
+  "version": "v3",
+  "name_zh": "冰嚴寒吐息",
+  "name_en": "Ice Frigid Breath",
+  "archetype": "ranged_cone_light",
+  "element": "ice",
+  "shape": "mouth_inhale_orb_conical_frigid_breath_ground_frost_slabs_stack_slow_rings",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2400,
+    "debuff": "move_speed_-8pct_5s_x4"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, mouth inhale orb, pressurized conical frost jet, 3 ground frost slabs, stackable slow rings)",
+    "palette_preset": "frigid_cyan_thick_frost_deep_ice"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Mouth_Inhale_Orb",
+      "Frigid_Cone_Jet",
+      "Cold_Airflow_Stream_1",
+      "Cold_Airflow_Stream_2",
+      "Cold_Airflow_Stream_3",
+      "Ground_Frost_Slab_1",
+      "Ground_Frost_Slab_2",
+      "Ground_Frost_Slab_3",
+      "Target_Chill_Ring_1",
+      "Target_Chill_Ring_2",
+      "Yang_Frost_Starburst",
+      "Frost_Needle_Shard_1",
+      "Frost_Needle_Shard_2",
+      "Frost_Needle_Shard_3",
+      "Frost_Needle_Shard_4",
+      "Frost_Needle_Shard_5"
+    ]
+  }
+}

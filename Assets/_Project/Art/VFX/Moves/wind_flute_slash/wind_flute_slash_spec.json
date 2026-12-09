@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_flute_slash",
+  "version": "v3",
+  "name_zh": "風風笛斬",
+  "name_en": "Wind Flute Slash",
+  "archetype": "melee_sweep_light",
+  "element": "wind",
+  "gameplay": {
+    "power": 32,
+    "accuracy": 100,
+    "base_range_m": 2.4,
+    "windup_ms": 300,
+    "cooldown_ms": 850
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Flute_Wind_Blade",
+      "Flute_Silver_Edge",
+      "Staff_Air_Thread_1",
+      "Staff_Air_Thread_2",
+      "Staff_Air_Thread_3",
+      "Flute_Resonance_Ring_1",
+      "Flute_Resonance_Ring_2",
+      "Flute_Resonance_Ring_3",
+      "Yang_Cross_Slash",
+      "Yang_Flute_Cut_Ring",
+      "Music_Note_Mote_1",
+      "Music_Note_Mote_2",
+      "Music_Note_Mote_3",
+      "Music_Note_Mote_4",
+      "Music_Note_Mote_5",
+      "Music_Note_Mote_6"
+    ]
+  }
+}

@@ -1,0 +1,929 @@
+{
+  "schema": "cosmimera-crops-spec/1",
+  "project": "Cosmos Chimera",
+  "task_id": "T2-05-crops",
+  "date": "2026-12-08",
+  "art_direction": {
+    "style": "Japanese cel-shaded watercolor brushstroke (日系賽璐璐／水彩筆觸)",
+    "outline_policy": "No black outline on ground crops or soil (地表作物不描黑邊，描邊僅用於角色與宙獸)",
+    "coordinate_system": "Unity +Y up, +Z forward, meters, ground center pivot (0, 0, 0)",
+    "shared_textures": {
+      "crops_atlas": {
+        "file": "crops_atlas_1024.png",
+        "resolution": "1024x1024",
+        "layout": "4x4_tiles_256px"
+      },
+      "soil_tile": {
+        "file": "crops_soil_tile_1024.png",
+        "resolution": "1024x1024",
+        "seamless": true
+      }
+    }
+  },
+  "steam_deck_gpu_instancing": {
+    "target_baseline": "Steam Deck 800p / 30-40 fps (PC 60 fps)",
+    "material_batching": "1 shared URP Toon Instanced material for all 12 crops (crops_atlas_1024.png) + 1 shared material for soil plots (crops_soil_tile_1024.png)",
+    "enable_gpu_instancing": true,
+    "srp_batcher_compatible": true,
+    "wind_shader_input": "TEXCOORD_1.x (primary bend weight 0..1), TEXCOORD_1.y (flutter phase 0..1), Y-height fallback",
+    "recommended_lod_distances_m": {
+      "steam_deck": {
+        "lod0_max_m": 28.0,
+        "cull_or_impostor_m": 55.0,
+        "max_active_instances_per_chunk": 512
+      },
+      "pc": {
+        "lod0_max_m": 48.0,
+        "cull_or_impostor_m": 110.0,
+        "max_active_instances_per_chunk": 1024
+      }
+    },
+    "tri_budget_per_glb": {
+      "min": 200,
+      "max": 1200
+    }
+  },
+  "soil_bed": {
+    "id": "crop_plot_soil_bed",
+    "name_zh": "模組化耕地土畦",
+    "name_en": "Modular Crop Plot Soil Bed",
+    "file": "crop_plot_soil_bed.glb",
+    "file_size_bytes": 550084,
+    "total_tris": 432,
+    "footprint_m": [
+      1.2,
+      1.2
+    ],
+    "height_m": 0.13,
+    "node_names": [
+      "Soil_Bed_Mesh"
+    ],
+    "texture": "crops_soil_tile_1024.png"
+  },
+  "crops": [
+    {
+      "id": "crop_star_wheat",
+      "name_zh": "星麥",
+      "name_en": "Star Wheat",
+      "file": "crop_star_wheat.glb",
+      "file_size_bytes": 869956,
+      "total_tris": 516,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 38,
+          "height_m": 0.23,
+          "bbox_min": [
+            -0.1,
+            0.0,
+            -0.094
+          ],
+          "bbox_max": [
+            0.134,
+            0.23,
+            0.066
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 154,
+          "height_m": 0.648,
+          "bbox_min": [
+            -0.31,
+            0.0,
+            -0.287
+          ],
+          "bbox_max": [
+            0.28,
+            0.648,
+            0.287
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 324,
+          "height_m": 1.002,
+          "bbox_min": [
+            -0.46,
+            0.0,
+            -0.46
+          ],
+          "bbox_max": [
+            0.46,
+            1.002,
+            0.46
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "star_wheat",
+        "col": 0,
+        "row": 0,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.8,
+        "max_displacement_m": 0.14,
+        "stiffness": 0.85
+      },
+      "emissive_hint_hex": "#FFE680"
+    },
+    {
+      "id": "crop_golden_rice",
+      "name_zh": "金穗稻",
+      "name_en": "Golden Rice",
+      "file": "crop_golden_rice.glb",
+      "file_size_bytes": 873572,
+      "total_tris": 624,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 36,
+          "height_m": 0.244,
+          "bbox_min": [
+            -0.129,
+            0.0,
+            -0.148
+          ],
+          "bbox_max": [
+            0.129,
+            0.244,
+            0.131
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 180,
+          "height_m": 0.556,
+          "bbox_min": [
+            -0.414,
+            0.0,
+            -0.435
+          ],
+          "bbox_max": [
+            0.414,
+            0.556,
+            0.349
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 408,
+          "height_m": 0.798,
+          "bbox_min": [
+            -0.563,
+            0.0,
+            -0.573
+          ],
+          "bbox_max": [
+            0.527,
+            0.798,
+            0.512
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "golden_rice",
+        "col": 1,
+        "row": 0,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.6,
+        "max_displacement_m": 0.16,
+        "stiffness": 0.8
+      },
+      "emissive_hint_hex": null
+    },
+    {
+      "id": "crop_sun_melon",
+      "name_zh": "太陽瓜",
+      "name_en": "Sun Melon",
+      "file": "crop_sun_melon.glb",
+      "file_size_bytes": 863472,
+      "total_tris": 402,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 24,
+          "height_m": 0.068,
+          "bbox_min": [
+            -0.163,
+            0.03,
+            -0.163
+          ],
+          "bbox_max": [
+            0.163,
+            0.098,
+            0.163
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 132,
+          "height_m": 0.186,
+          "bbox_min": [
+            -0.304,
+            0.004,
+            -0.343
+          ],
+          "bbox_max": [
+            0.304,
+            0.19,
+            0.351
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 246,
+          "height_m": 0.409,
+          "bbox_min": [
+            -0.48,
+            0.0,
+            -0.465
+          ],
+          "bbox_max": [
+            0.447,
+            0.409,
+            0.481
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "sun_melon",
+        "col": 2,
+        "row": 0,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.1,
+        "max_displacement_m": 0.05,
+        "stiffness": 0.35
+      },
+      "emissive_hint_hex": null
+    },
+    {
+      "id": "crop_frost_berry",
+      "name_zh": "霜莓",
+      "name_en": "Frost Berry",
+      "file": "crop_frost_berry.glb",
+      "file_size_bytes": 877696,
+      "total_tris": 748,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 30,
+          "height_m": 0.082,
+          "bbox_min": [
+            -0.122,
+            0.02,
+            -0.104
+          ],
+          "bbox_max": [
+            0.122,
+            0.102,
+            0.128
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 180,
+          "height_m": 0.293,
+          "bbox_min": [
+            -0.225,
+            0.0,
+            -0.235
+          ],
+          "bbox_max": [
+            0.257,
+            0.293,
+            0.253
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 538,
+          "height_m": 0.62,
+          "bbox_min": [
+            -0.352,
+            0.0,
+            -0.357
+          ],
+          "bbox_max": [
+            0.352,
+            0.62,
+            0.357
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "frost_berry",
+        "col": 3,
+        "row": 0,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.4,
+        "max_displacement_m": 0.08,
+        "stiffness": 0.55
+      },
+      "emissive_hint_hex": "#9CE6FF"
+    },
+    {
+      "id": "crop_ember_pepper",
+      "name_zh": "焰椒",
+      "name_en": "Ember Pepper",
+      "file": "crop_ember_pepper.glb",
+      "file_size_bytes": 863816,
+      "total_tris": 386,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 36,
+          "height_m": 0.177,
+          "bbox_min": [
+            -0.124,
+            0.0,
+            -0.124
+          ],
+          "bbox_max": [
+            0.124,
+            0.177,
+            0.124
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 121,
+          "height_m": 0.463,
+          "bbox_min": [
+            -0.28,
+            0.0,
+            -0.238
+          ],
+          "bbox_max": [
+            0.28,
+            0.463,
+            0.294
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 229,
+          "height_m": 0.719,
+          "bbox_min": [
+            -0.307,
+            0.0,
+            -0.355
+          ],
+          "bbox_max": [
+            0.307,
+            0.719,
+            0.355
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "ember_pepper",
+        "col": 0,
+        "row": 1,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.5,
+        "max_displacement_m": 0.09,
+        "stiffness": 0.65
+      },
+      "emissive_hint_hex": "#FF7A2E"
+    },
+    {
+      "id": "crop_lunar_radish",
+      "name_zh": "月蘿蔔",
+      "name_en": "Lunar Radish",
+      "file": "crop_lunar_radish.glb",
+      "file_size_bytes": 859024,
+      "total_tris": 326,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 48,
+          "height_m": 0.144,
+          "bbox_min": [
+            -0.128,
+            0.0,
+            -0.128
+          ],
+          "bbox_max": [
+            0.128,
+            0.144,
+            0.128
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 84,
+          "height_m": 0.29,
+          "bbox_min": [
+            -0.208,
+            0.0,
+            -0.217
+          ],
+          "bbox_max": [
+            0.208,
+            0.29,
+            0.24
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 194,
+          "height_m": 0.455,
+          "bbox_min": [
+            -0.339,
+            0.0,
+            -0.339
+          ],
+          "bbox_max": [
+            0.339,
+            0.455,
+            0.339
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "lunar_radish",
+        "col": 1,
+        "row": 1,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.7,
+        "max_displacement_m": 0.11,
+        "stiffness": 0.7
+      },
+      "emissive_hint_hex": "#DDD6FF"
+    },
+    {
+      "id": "crop_gale_tea",
+      "name_zh": "嵐茶葉",
+      "name_en": "Gale Tea",
+      "file": "crop_gale_tea.glb",
+      "file_size_bytes": 868032,
+      "total_tris": 576,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 42,
+          "height_m": 0.16,
+          "bbox_min": [
+            -0.096,
+            0.0,
+            -0.099
+          ],
+          "bbox_max": [
+            0.136,
+            0.16,
+            0.122
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 132,
+          "height_m": 0.255,
+          "bbox_min": [
+            -0.174,
+            0.082,
+            -0.204
+          ],
+          "bbox_max": [
+            0.234,
+            0.337,
+            0.204
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 402,
+          "height_m": 0.5,
+          "bbox_min": [
+            -0.251,
+            0.082,
+            -0.277
+          ],
+          "bbox_max": [
+            0.336,
+            0.582,
+            0.293
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "gale_tea",
+        "col": 2,
+        "row": 1,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 2.2,
+        "max_displacement_m": 0.15,
+        "stiffness": 0.9
+      },
+      "emissive_hint_hex": null
+    },
+    {
+      "id": "crop_volt_citrus",
+      "name_zh": "雷柑",
+      "name_en": "Volt Citrus",
+      "file": "crop_volt_citrus.glb",
+      "file_size_bytes": 869224,
+      "total_tris": 664,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 36,
+          "height_m": 0.221,
+          "bbox_min": [
+            -0.133,
+            0.0,
+            -0.133
+          ],
+          "bbox_max": [
+            0.133,
+            0.221,
+            0.133
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 141,
+          "height_m": 0.62,
+          "bbox_min": [
+            -0.25,
+            0.0,
+            -0.234
+          ],
+          "bbox_max": [
+            0.25,
+            0.62,
+            0.234
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 487,
+          "height_m": 1.01,
+          "bbox_min": [
+            -0.361,
+            0.0,
+            -0.302
+          ],
+          "bbox_max": [
+            0.361,
+            1.01,
+            0.336
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "volt_citrus",
+        "col": 3,
+        "row": 1,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.3,
+        "max_displacement_m": 0.09,
+        "stiffness": 0.5
+      },
+      "emissive_hint_hex": "#FFF266"
+    },
+    {
+      "id": "crop_basalt_tuber",
+      "name_zh": "岩薯",
+      "name_en": "Basalt Tuber",
+      "file": "crop_basalt_tuber.glb",
+      "file_size_bytes": 859736,
+      "total_tris": 352,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 38,
+          "height_m": 0.133,
+          "bbox_min": [
+            -0.118,
+            0.0,
+            -0.075
+          ],
+          "bbox_max": [
+            0.118,
+            0.133,
+            0.136
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 74,
+          "height_m": 0.243,
+          "bbox_min": [
+            -0.226,
+            0.0,
+            -0.236
+          ],
+          "bbox_max": [
+            0.245,
+            0.243,
+            0.255
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 240,
+          "height_m": 0.451,
+          "bbox_min": [
+            -0.344,
+            0.0,
+            -0.331
+          ],
+          "bbox_max": [
+            0.358,
+            0.451,
+            0.367
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "basalt_tuber",
+        "col": 0,
+        "row": 2,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.0,
+        "max_displacement_m": 0.05,
+        "stiffness": 0.3
+      },
+      "emissive_hint_hex": "#D69A60"
+    },
+    {
+      "id": "crop_crystal_lotus",
+      "name_zh": "晶蓮",
+      "name_en": "Crystal Lotus",
+      "file": "crop_crystal_lotus.glb",
+      "file_size_bytes": 857368,
+      "total_tris": 276,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 28,
+          "height_m": 0.15,
+          "bbox_min": [
+            -0.156,
+            0.02,
+            -0.108
+          ],
+          "bbox_max": [
+            0.156,
+            0.17,
+            0.18
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 80,
+          "height_m": 0.29,
+          "bbox_min": [
+            -0.275,
+            0.03,
+            -0.234
+          ],
+          "bbox_max": [
+            0.275,
+            0.32,
+            0.289
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 168,
+          "height_m": 0.37,
+          "bbox_min": [
+            -0.32,
+            0.03,
+            -0.369
+          ],
+          "bbox_max": [
+            0.32,
+            0.4,
+            0.369
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "crystal_lotus",
+        "col": 1,
+        "row": 2,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.2,
+        "max_displacement_m": 0.06,
+        "stiffness": 0.45
+      },
+      "emissive_hint_hex": "#B8F2FF"
+    },
+    {
+      "id": "crop_umbra_shroom",
+      "name_zh": "幽蕈",
+      "name_en": "Umbra Shroom",
+      "file": "crop_umbra_shroom.glb",
+      "file_size_bytes": 854656,
+      "total_tris": 300,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 39,
+          "height_m": 0.175,
+          "bbox_min": [
+            -0.065,
+            0.0,
+            -0.065
+          ],
+          "bbox_max": [
+            0.085,
+            0.175,
+            0.065
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 101,
+          "height_m": 0.399,
+          "bbox_min": [
+            -0.208,
+            0.0,
+            -0.14
+          ],
+          "bbox_max": [
+            0.18,
+            0.399,
+            0.159
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 160,
+          "height_m": 0.649,
+          "bbox_min": [
+            -0.339,
+            0.0,
+            -0.238
+          ],
+          "bbox_max": [
+            0.306,
+            0.649,
+            0.269
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "umbra_shroom",
+        "col": 2,
+        "row": 2,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.1,
+        "max_displacement_m": 0.07,
+        "stiffness": 0.48
+      },
+      "emissive_hint_hex": "#C4AEFF"
+    },
+    {
+      "id": "crop_astral_bean",
+      "name_zh": "星豆莢",
+      "name_en": "Astral Bean",
+      "file": "crop_astral_bean.glb",
+      "file_size_bytes": 863352,
+      "total_tris": 470,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ],
+      "stages": {
+        "Stage_Sprout": {
+          "tris": 30,
+          "height_m": 0.28,
+          "bbox_min": [
+            -0.124,
+            0.0,
+            -0.076
+          ],
+          "bbox_max": [
+            0.124,
+            0.28,
+            0.144
+          ]
+        },
+        "Stage_Growing": {
+          "tris": 105,
+          "height_m": 0.68,
+          "bbox_min": [
+            -0.178,
+            0.0,
+            -0.18
+          ],
+          "bbox_max": [
+            0.167,
+            0.68,
+            0.16
+          ]
+        },
+        "Stage_Mature": {
+          "tris": 335,
+          "height_m": 1.2,
+          "bbox_min": [
+            -0.199,
+            0.0,
+            -0.218
+          ],
+          "bbox_max": [
+            0.214,
+            1.2,
+            0.184
+          ]
+        }
+      },
+      "atlas_tile": {
+        "name": "astral_bean",
+        "col": 3,
+        "row": 2,
+        "grid": "4x4"
+      },
+      "wind_sway": {
+        "uv_channel": "TEXCOORD_1",
+        "bend_weight_component": "x (0.0 at root -> 1.0 at crown)",
+        "flutter_phase_component": "y (per-frond phase 0.0..1.0)",
+        "frequency_hz": 1.6,
+        "max_displacement_m": 0.12,
+        "stiffness": 0.72
+      },
+      "emissive_hint_hex": "#8CE4FF"
+    }
+  ]
+}

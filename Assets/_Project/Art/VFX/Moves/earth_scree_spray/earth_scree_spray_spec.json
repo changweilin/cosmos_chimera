@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_scree_spray",
+  "version": "v3",
+  "name_zh": "土碎石噴灑",
+  "name_en": "Earth Scree Spray",
+  "archetype": "ranged_cone_heavy",
+  "element": "earth",
+  "gameplay": {
+    "power": 90,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 6400
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Pressure_Air_Sac",
+      "Scree_Muzzle_Ring",
+      "Yin_Scree_Shock_1",
+      "Yin_Scree_Shock_2",
+      "Scree_Shard_1",
+      "Scree_Shard_2",
+      "Scree_Shard_3",
+      "Scree_Shard_4",
+      "Scree_Shard_5",
+      "Scree_Shard_6",
+      "Scree_Shard_7",
+      "Scree_Shard_8",
+      "Scree_Shard_9",
+      "Scree_Shard_10",
+      "Scree_Shard_11",
+      "Scree_Shard_12"
+    ]
+  }
+}

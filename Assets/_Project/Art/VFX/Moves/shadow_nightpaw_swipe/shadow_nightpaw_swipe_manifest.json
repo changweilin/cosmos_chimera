@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_nightpaw_swipe",
+  "physical_folder": "shadow_nightpaw_swipe",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_nightpaw_swipe_vfx_01b_vfx_v1.fbx",
+    "script": "shadow_nightpaw_swipe_vfx_01b_vfx_v1.py",
+    "gif_preview": "shadow_nightpaw_swipe_preview_01b_vfx_v1.gif",
+    "storyboard": "_01b_vfx/shadow_nightpaw_swipe_storyboard_01b_vfx_v1.png",
+    "spec": "_01b_vfx/shadow_nightpaw_swipe_spec_01b_vfx_v1.json",
+    "prompt": "shadow_nightpaw_swipe.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 129104,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 129104,
+    "gif": 760339,
+    "storyboard": 484968
+  }
+}

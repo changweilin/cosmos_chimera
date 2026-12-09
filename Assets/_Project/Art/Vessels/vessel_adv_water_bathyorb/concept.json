@@ -1,0 +1,77 @@
+{
+  "schema_version": "cosmimera-vessel-concept/1.0",
+  "id": "vessel_adv_water_bathyorb",
+  "stem": "vsl_adv_water_bathyorb",
+  "batch": "T2-03-Batch2-P3-33",
+  "date": "2026-12-08",
+  "name_zh": "水·深海球",
+  "name_en": "Water Bathyorb",
+  "tier": 1,
+  "tier_label": "Tier 1 進階器皿",
+  "capture_bonus": 0.25,
+  "capture_bonus_label": "+25%",
+  "element": "water",
+  "sub_element": "shadow",
+  "craft_discipline": "染藝",
+  "recipe": {
+    "water": 2,
+    "shadow": 1
+  },
+  "recipe_label": "染藝：水2＋影1",
+  "visual_concept_zh": "深海耐壓晶球＋微光氣泡與暗藍銅環；水渦氣泡收束罩。",
+  "art_style": {
+    "style": "Japanese ACG cel-shading (2-3 step shading, crisp dark ink outlines)",
+    "icon_spec": "256x256 RGBA transparent PNG, 32px high-contrast readable",
+    "turnaround_spec": "16:9 neutral gray studio 3-view (Front / Side / 3-4)"
+  },
+  "palette": {
+    "primary_hex": "#1CA3C8",
+    "secondary_hex": "#27415E",
+    "accent_hex": "#C8A458",
+    "emissive_hex": "#38F2FF",
+    "emissive_secondary_hex": "#A5F3FC"
+  },
+  "scale_and_coordinates": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "palm_scale_target_m": [
+      0.14,
+      0.18
+    ],
+    "actual_dimensions_m": [
+      0.1604,
+      0.1674,
+      0.1566
+    ],
+    "max_dimension_m": 0.1674,
+    "pivot": "center_origin (0, 0, 0)"
+  },
+  "grip_and_spin": {
+    "grip_style": "spherical_four_finger_grip",
+    "spin_axis": "local_X_backspin",
+    "spin_rpm": 420,
+    "socket_throw_offset_m": [
+      0.0,
+      0.0,
+      -0.074
+    ],
+    "socket_throw_notes": "四指沿暗藍銅環凹槽穩固握球，正面黃銅舷窗鏡面朝向 +Z 目標，投擲時帶微後旋以穩定水渦軌跡。"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "position_m": [
+        0.0,
+        0.0,
+        -0.074
+      ],
+      "purpose": "Player hand grip & release alignment (ev_release)"
+    },
+    "Socket_VFX_Core": {
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "purpose": "Trail emitter, capture array deployment & lock burst origin"
+    }
+  }
+}

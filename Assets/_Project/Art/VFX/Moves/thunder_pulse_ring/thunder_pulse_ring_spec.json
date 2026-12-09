@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_pulse_ring",
+  "version": "v3",
+  "name_zh": "雷脈衝環",
+  "name_en": "Thunder Pulse Ring",
+  "archetype": "melee_burst_light",
+  "element": "thunder",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 950
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ignition_Pulse_Ring",
+      "Primary_Yellow_Pulse",
+      "Secondary_Violet_Pulse",
+      "Octa_Pulse_Frame",
+      "Yin_Shock_Wave_1",
+      "Yin_Shock_Wave_2",
+      "Pulse_Core_Node",
+      "Pulse_Starburst_Core",
+      "Radial_Arc_Spike_1",
+      "Radial_Arc_Spike_2",
+      "Radial_Arc_Spike_3",
+      "Radial_Arc_Spike_4",
+      "Radial_Arc_Spike_5",
+      "Radial_Arc_Spike_6",
+      "Radial_Arc_Spike_7",
+      "Radial_Arc_Spike_8"
+    ]
+  }
+}

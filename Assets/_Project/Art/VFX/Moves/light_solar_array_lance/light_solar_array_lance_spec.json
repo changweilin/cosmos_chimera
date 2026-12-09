@@ -1,0 +1,142 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_solar_array_lance",
+  "version": "v8",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 光屬性高階獨有主動技（v7.2.1 反換皮重構 · 零共用骨架）",
+  "name_zh": "曜陣光槍",
+  "name_en": "Solar Array Lance",
+  "element": "light",
+  "sub_element": "optics",
+  "polarity": "yang",
+  "shape": "ranged_cone",
+  "motif_signature": "四方拋物聚光鏡陣（4）＋四道稜鏡聚焦光束（4）＋五芒星機械光圈葉（5）＋曜陣主光槍與側掃光束（2）（v2.2.4 去6文化法陣，零共用模板）",
+  "gameplay": {
+    "power": 95,
+    "accuracy": 85,
+    "base_range_m": 22.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5600,
+    "status_fx": "range_mod_minus_16pct_4_5s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_cast",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.24,
+      "tint_hex": "#0B0E1E"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.5,
+      "shake_frame": 25,
+      "shake_amplitude": 0.18,
+      "shake_duration_ms": 120
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 65,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "formation_type": "四方聚光五芒星光圈陣（4＋4＋5＋2）",
+    "formation_structure": "四方聚光鏡（4）＋四道聚焦光束（4）＋五芒星光圈葉（5）＋主光槍與折射掃描（2）",
+    "layer_counts": [
+      4,
+      4,
+      5,
+      2
+    ],
+    "avoids_uniform_6": true,
+    "gate_u_preserved": true,
+    "has_formation": true,
+    "formation_category": "cultural",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "cone",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v8 (2x-SSAA, 17 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_light_heliostat_optical_array",
+    "palette_hex": [
+      "#FFFDF0",
+      "#FFE060",
+      "#84E8FF",
+      "#B8942E",
+      "#302A10"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "HeliostatDish_1",
+      "HeliostatDish_2",
+      "HeliostatDish_3",
+      "HeliostatDish_4",
+      "ConvergingRayRod_1",
+      "ConvergingRayRod_2",
+      "ConvergingRayRod_3",
+      "ConvergingRayRod_4",
+      "ApertureShutter_1",
+      "ApertureShutter_2",
+      "ApertureShutter_3",
+      "ApertureShutter_4",
+      "ApertureShutter_5",
+      "SolarArray_MainLance",
+      "SolarArray_PrismSweep",
+      "Fused_SolarImpact_Starburst",
+      "Fused_RangeDebuff_OpticalWheel"
+    ]
+  }
+}

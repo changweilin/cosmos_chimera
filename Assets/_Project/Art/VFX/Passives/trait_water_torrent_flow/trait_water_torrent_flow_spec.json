@@ -1,0 +1,103 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_water_torrent_flow",
+  "version": "v1",
+  "name_zh": "水脈迴轉",
+  "name_en": "Watercourse Cycle",
+  "element": "water",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "crest_flash",
+  "trigger_timing": "on_attack",
+  "effect_summary": "水屬性主動技冷卻 -20%",
+  "motif_signature": "雙魚水脈莫比烏斯迴環（雙股首尾追逐流線水脈帶＋雙箭頭流向導鰭＋內旋渦紋環與環繞水滴）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500,
+    "impact_moment": "on_attack"
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_HandR_Prop",
+      "Socket_HandL_Prop"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Hydro Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped hydro particles)",
+    "palette_preset": "azure_ouroboros_watercourse"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_TorrentFlow_CurrentStream_1",
+      "VFX_TorrentFlow_CurrentStream_2",
+      "VFX_TorrentFlow_ArrowHead_1",
+      "VFX_TorrentFlow_ArrowHead_2",
+      "VFX_TorrentFlow_InnerWhirl_1",
+      "VFX_TorrentFlow_InnerWhirl_2",
+      "VFX_TorrentFlow_OrbitDrop_1",
+      "VFX_TorrentFlow_OrbitDrop_2",
+      "VFX_TorrentFlow_OrbitDrop_3",
+      "VFX_TorrentFlow_OrbitDrop_4",
+      "VFX_TorrentFlow_OrbitDrop_5",
+      "VFX_TorrentFlow_OrbitDrop_6"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack",
+    "style": "crest_flash",
+    "flipbook_grid": "4x4",
+    "flipbook_resolution": [
+      1024,
+      1024
+    ],
+    "fbx74_validated": true,
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "canonical_id": "pfx_water_on_attack_crest_flash",
+      "flipbook": "pfx_water_on_attack_crest_flash_flipbook.png",
+      "storyboard": "pfx_water_on_attack_crest_flash_storyboard.png",
+      "flat_files": {
+        "fbx": "trait_water_torrent_flow_vfx.fbx",
+        "flipbook": "trait_water_torrent_flow_flipbook.png",
+        "storyboard": "trait_water_torrent_flow_storyboard.png",
+        "preview_gif": "trait_water_torrent_flow_preview.gif",
+        "spec": "trait_water_torrent_flow_spec.json",
+        "manifest": "trait_water_torrent_flow_manifest.json",
+        "prompt": "trait_water_torrent_flow.prompt.md"
+      }
+    }
+  }
+}

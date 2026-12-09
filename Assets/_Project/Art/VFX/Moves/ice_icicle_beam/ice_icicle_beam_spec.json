@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_icicle_beam",
+  "version": "v3",
+  "name_zh": "冰冰柱光束",
+  "name_en": "Ice Icicle Beam",
+  "archetype": "ranged_line_heavy",
+  "element": "ice",
+  "shape": "3_focus_conduit_rings_6_floating_icicles_dual_freeze_beam_iceblade_collar_yang_starburst",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 85,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 conduit hex rings, 6 floating icicles, dual freeze beam layers, iceblade collar, yang starburst)",
+    "palette_preset": "beam_cyan_frost_core_violet_prism"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Focus_Conduit_Ring_1",
+      "Focus_Conduit_Ring_2",
+      "Focus_Conduit_Ring_3",
+      "Floating_Icicle_1",
+      "Floating_Icicle_2",
+      "Floating_Icicle_3",
+      "Floating_Icicle_4",
+      "Floating_Icicle_5",
+      "Floating_Icicle_6",
+      "Freeze_Beam_Layer_1",
+      "Freeze_Beam_Layer_2",
+      "Beam_IceBlade_Collar",
+      "Yang_Beam_Starburst",
+      "Icicle_Impact_Shard_1",
+      "Icicle_Impact_Shard_2",
+      "Icicle_Impact_Shard_3"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_blade_rush",
+  "version": "v4",
+  "name_zh": "金刃奔襲",
+  "name_en": "Metal Blade Rush",
+  "archetype": "dash_line_melee",
+  "element": "metal",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1000
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Silver_Wing_Blade_1",
+      "Silver_Wing_Blade_2",
+      "X_Cross_Slash_1",
+      "X_Cross_Slash_2",
+      "Ground_Scrape_Line_1",
+      "Ground_Scrape_Line_2",
+      "Yang_X_Cross_Burst",
+      "Yang_Scissor_Ring",
+      "Blade_Gold_Spark_1",
+      "Blade_Gold_Spark_2",
+      "Blade_Gold_Spark_3",
+      "Blade_Gold_Spark_4",
+      "Blade_Gold_Spark_5",
+      "Blade_Gold_Spark_6",
+      "Blade_Gold_Spark_7",
+      "Blade_Gold_Spark_8"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "water_tsunami_charge",
+  "physical_folder": "water_tsunami_charge",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "water_tsunami_charge_vfx_01b_vfx_v5.fbx",
+    "script": "water_tsunami_charge_vfx_01b_vfx_v5.py",
+    "gif_preview": "water_tsunami_charge_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/water_tsunami_charge_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/water_tsunami_charge_spec_01b_vfx_v5.json",
+    "prompt": "water_tsunami_charge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 137584,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 137584,
+    "gif": 755166,
+    "storyboard": 529220
+  }
+}

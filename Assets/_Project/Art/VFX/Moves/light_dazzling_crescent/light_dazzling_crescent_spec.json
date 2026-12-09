@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_dazzling_crescent",
+  "version": "v4",
+  "name_zh": "光炫光新月",
+  "name_en": "Light Dazzling Crescent",
+  "archetype": "melee_sweep_debuff",
+  "element": "light",
+  "shape": "dual_staggered_crescent_scimitar_arcs_yin_shocks_peeling_shield_fragments",
+  "gameplay": {
+    "power": 45,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2600
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, dual staggered crescent arcs, yin shocks, 3 peeling defense-break fragments, glimmer shards)",
+    "palette_preset": "gold_edge_warm_halo_rose_break"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Crescent_Scimitar_Arc_1",
+      "Crescent_Scimitar_Arc_2",
+      "Crescent_Scimitar_Arc_3",
+      "Yin_Crescent_Shock_1",
+      "Yin_Crescent_Shock_2",
+      "Shield_Peel_Fragment_1",
+      "Shield_Peel_Fragment_2",
+      "Shield_Peel_Fragment_3",
+      "Crescent_Glimmer_1",
+      "Crescent_Glimmer_2",
+      "Crescent_Glimmer_3",
+      "Crescent_Glimmer_4",
+      "Crescent_Glimmer_5",
+      "Crescent_Glimmer_6",
+      "Crescent_Glimmer_7",
+      "Crescent_Glimmer_8"
+    ]
+  }
+}

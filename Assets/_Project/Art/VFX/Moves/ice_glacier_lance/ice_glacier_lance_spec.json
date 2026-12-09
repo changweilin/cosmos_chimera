@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_glacier_lance",
+  "version": "v3",
+  "name_zh": "冰川矛",
+  "name_en": "Glaciergrain Lance",
+  "archetype": "ranged_line_heavy",
+  "element": "ice",
+  "shape": "layered_glacier_lance_ground_ice_trench_flanking_walls_yang_cleave",
+  "gameplay": {
+    "power": 85,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5500
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, layered glacier lance, carved ground trench, 4 ice walls, yang cleave)",
+    "palette_preset": "glacier_blue_frost_edge_deep_ice"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Glacier_Lance_Core",
+      "Glacier_Strata_Wing_1",
+      "Glacier_Strata_Wing_2",
+      "Ground_Ice_Trench",
+      "Trench_Ice_Wall_1",
+      "Trench_Ice_Wall_2",
+      "Trench_Ice_Wall_3",
+      "Trench_Ice_Wall_4",
+      "Icebreaker_Shock_Ring",
+      "Yang_Cleave_Flash",
+      "Glacier_Chunk_1",
+      "Glacier_Chunk_2",
+      "Glacier_Chunk_3",
+      "Glacier_Chunk_4",
+      "Glacier_Chunk_5",
+      "Glacier_Chunk_6"
+    ]
+  }
+}

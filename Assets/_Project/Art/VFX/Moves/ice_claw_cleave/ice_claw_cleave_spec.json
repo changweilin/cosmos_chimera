@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_claw_cleave",
+  "version": "v3",
+  "name_zh": "冰爪劈斬",
+  "name_en": "Ice Claw Cleave",
+  "archetype": "melee_sweep_light",
+  "element": "ice",
+  "shape": "three_ice_claw_arcs_crescent_frost_wave_ice_fangs",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 diagonal ice claw arcs, crescent frost wave, 7 ice fang shards)",
+    "palette_preset": "ice_claw_cyan_frost_white_violet"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ice_Claw_Arc_1",
+      "Ice_Claw_Arc_2",
+      "Ice_Claw_Arc_3",
+      "Claw_Frost_Edge_1",
+      "Claw_Frost_Edge_2",
+      "Claw_Frost_Edge_3",
+      "Crescent_Frost_Wave",
+      "Cleave_Ground_Ring",
+      "Claw_Impact_Star",
+      "Ice_Fang_Shard_1",
+      "Ice_Fang_Shard_2",
+      "Ice_Fang_Shard_3",
+      "Ice_Fang_Shard_4",
+      "Ice_Fang_Shard_5",
+      "Ice_Fang_Shard_6",
+      "Ice_Fang_Shard_7"
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_longnight_lunge",
+  "version": "v1",
+  "name_zh": "長夜突",
+  "name_en": "Longnight Lunge",
+  "archetype": "dash",
+  "element": "shadow",
+  "shape": "line_mid",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 6.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2600,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v1 (2x-SSAA, 16 sculpted 3D parts, kinetic abyssal torpedo shell, afterimage wings, yin shockwave)",
+    "palette_preset": "longnight_indigo_void_violet"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "LaunchCompression_GroundRing",
+      "KineticAbyssal_TorpedoShell",
+      "AbyssalLance_InnerCore",
+      "ShadowAfterimageWing_1",
+      "ShadowAfterimageWing_2",
+      "ShadowAfterimageWing_3",
+      "ShadowAfterimageWing_4",
+      "SonicVoid_CompressionRing_1",
+      "SonicVoid_CompressionRing_2",
+      "YinShockwave_ImpactRing_1",
+      "YinShockwave_ImpactRing_2",
+      "YinImplosion_Starburst",
+      "GroundShadowDebris_1",
+      "GroundShadowDebris_2",
+      "GroundShadowDebris_3",
+      "GroundShadowDebris_4"
+    ]
+  }
+}

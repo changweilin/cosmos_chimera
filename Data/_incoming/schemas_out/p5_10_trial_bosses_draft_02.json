@@ -1,0 +1,2462 @@
+[
+  {
+    "id": "trial_metal_relay_cub",
+    "line_id": "line_trial_metal_reactor",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "machine",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_abiotic_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_metal_busbar_hound",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 70,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 88,
+      "speed": 48,
+      "yin_atk": 56,
+      "yang_atk": 64,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "metal_trial_laboratory_strike",
+    "trait": "trait_trial_laboratory_ward",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "繼電幼機",
+      "name_en": "Relaycub",
+      "primary_archetype": "液冷磁浮伺服器魔像",
+      "culture_motif": "工業時代差分機與高壓配電塔意象",
+      "trial_terrain": "laboratory",
+      "trial_terrain_zh": "機房",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_metal_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_metal_busbar_hound",
+    "line_id": "line_trial_metal_reactor",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "machine",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_abiotic_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_metal_turbine_warden",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 70,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 99,
+      "speed": 54,
+      "yin_atk": 63,
+      "yang_atk": 72,
+      "yin_def": 81,
+      "yang_def": 81
+    },
+    "signature_move": "metal_trial_laboratory_surge",
+    "trait": "trait_trial_laboratory_ward",
+    "field_utility": "immune_laboratory",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "匯流鋼犬",
+      "name_en": "Busbaround",
+      "primary_archetype": "液冷磁浮伺服器魔像",
+      "culture_motif": "工業時代差分機與高壓配電塔意象",
+      "trial_terrain": "laboratory",
+      "trial_terrain_zh": "機房",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_metal_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_metal_turbine_warden",
+    "line_id": "line_trial_metal_reactor",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "machine",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_abiotic_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 70,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 106,
+      "speed": 58,
+      "yin_atk": 67,
+      "yang_atk": 77,
+      "yin_def": 86,
+      "yang_def": 86
+    },
+    "signature_move": "metal_trial_laboratory_surge",
+    "trait": "trait_trial_laboratory_dominion",
+    "field_utility": "immune_laboratory",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "渦輪機房守衛",
+      "name_en": "Turbwarden",
+      "primary_archetype": "液冷磁浮伺服器魔像",
+      "culture_motif": "工業時代差分機與高壓配電塔意象",
+      "trial_terrain": "laboratory",
+      "trial_terrain_zh": "機房",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_metal_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_metal_core_sovereign",
+    "line_id": "line_trial_metal_reactor",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "machine",
+    "overload_of": "trial_metal_turbine_warden",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_abiotic_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 70,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 60,
+      "yin_atk": 71,
+      "yang_atk": 81,
+      "yin_def": 91,
+      "yang_def": 91
+    },
+    "signature_move": "metal_trial_laboratory_cataclysm",
+    "trait": "trait_trial_laboratory_dominion",
+    "field_utility": "immune_laboratory",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "超載核心機皇",
+      "name_en": "Coreveign",
+      "primary_archetype": "液冷磁浮伺服器魔像",
+      "culture_motif": "工業時代差分機與高壓配電塔意象",
+      "trial_terrain": "laboratory",
+      "trial_terrain_zh": "機房",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_metal_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wood_epiphyte_sprout",
+    "line_id": "line_trial_wood_canopy",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "plant",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_canopy_symbiote",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_wood_liana_stalker",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 120,
+      "fire": 70,
+      "earth": 120,
+      "ice": 70,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 68,
+      "yin_atk": 76,
+      "yang_atk": 56,
+      "yin_def": 64,
+      "yang_def": 64
+    },
+    "signature_move": "wood_trial_rainforest_strike",
+    "trait": "trait_trial_rainforest_ward",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "附生氣根芽",
+      "name_en": "Episprout",
+      "primary_archetype": "絞殺榕氣根樹冠獸",
+      "culture_motif": "熱帶雨林絞殺榕與瑪雅樹神柱意象",
+      "trial_terrain": "rainforest",
+      "trial_terrain_zh": "雨林",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wood_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wood_liana_stalker",
+    "line_id": "line_trial_wood_canopy",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "plant",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_canopy_symbiote",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_wood_banyan_titan",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 120,
+      "fire": 70,
+      "earth": 120,
+      "ice": 70,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 76,
+      "yin_atk": 86,
+      "yang_atk": 63,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "wood_trial_rainforest_surge",
+    "trait": "trait_trial_rainforest_ward",
+    "field_utility": "immune_rainforest",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "藤網林行者",
+      "name_en": "Lianalker",
+      "primary_archetype": "絞殺榕氣根樹冠獸",
+      "culture_motif": "熱帶雨林絞殺榕與瑪雅樹神柱意象",
+      "trial_terrain": "rainforest",
+      "trial_terrain_zh": "雨林",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wood_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wood_banyan_titan",
+    "line_id": "line_trial_wood_canopy",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "plant",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_canopy_symbiote",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 120,
+      "fire": 70,
+      "earth": 120,
+      "ice": 70,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 86,
+      "speed": 82,
+      "yin_atk": 91,
+      "yang_atk": 67,
+      "yin_def": 77,
+      "yang_def": 77
+    },
+    "signature_move": "wood_trial_rainforest_surge",
+    "trait": "trait_trial_rainforest_dominion",
+    "field_utility": "immune_rainforest",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "千根榕冠巨靈",
+      "name_en": "Banytitan",
+      "primary_archetype": "絞殺榕氣根樹冠獸",
+      "culture_motif": "熱帶雨林絞殺榕與瑪雅樹神柱意象",
+      "trial_terrain": "rainforest",
+      "trial_terrain_zh": "雨林",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wood_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wood_rainforest_monarch",
+    "line_id": "line_trial_wood_canopy",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "plant",
+    "overload_of": "trial_wood_banyan_titan",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_canopy_symbiote",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 120,
+      "fire": 70,
+      "earth": 120,
+      "ice": 70,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "wood": 125,
+      "water": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 89,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 71,
+      "yin_def": 81,
+      "yang_def": 81
+    },
+    "signature_move": "wood_trial_rainforest_cataclysm",
+    "trait": "trait_trial_rainforest_dominion",
+    "field_utility": "immune_rainforest",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載雨林樹皇",
+      "name_en": "Sylvanarch",
+      "primary_archetype": "絞殺榕氣根樹冠獸",
+      "culture_motif": "熱帶雨林絞殺榕與瑪雅樹神柱意象",
+      "trial_terrain": "rainforest",
+      "trial_terrain_zh": "雨林",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wood_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_water_vent_larva",
+    "line_id": "line_trial_water_abyss",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "cephalopod",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_abyssal_pelagic",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_water_bathyal_squid",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 120,
+      "fire": 100,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 70,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "water": 125,
+      "shadow": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 64,
+      "speed": 72,
+      "yin_atk": 80,
+      "yang_atk": 88,
+      "yin_def": 48,
+      "yang_def": 48
+    },
+    "signature_move": "water_trial_deep_sea_strike",
+    "trait": "trait_trial_deep_sea_ward",
+    "field_utility": "none",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "熱泉幼魷",
+      "name_en": "Ventlarva",
+      "primary_archetype": "深淵熱泉吸血烏賊",
+      "culture_motif": "北歐深海海怪克拉肯與熱液煙囪意象",
+      "trial_terrain": "deep_sea",
+      "trial_terrain_zh": "深海",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_water_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_water_bathyal_squid",
+    "line_id": "line_trial_water_abyss",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "cephalopod",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_abyssal_pelagic",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_water_trench_kraken",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 120,
+      "fire": 100,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 70,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "water": 125,
+      "shadow": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 81,
+      "yin_atk": 90,
+      "yang_atk": 99,
+      "yin_def": 54,
+      "yang_def": 54
+    },
+    "signature_move": "water_trial_deep_sea_surge",
+    "trait": "trait_trial_deep_sea_ward",
+    "field_utility": "immune_deep_sea",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "深層磷光魷",
+      "name_en": "Bathysquid",
+      "primary_archetype": "深淵熱泉吸血烏賊",
+      "culture_motif": "北歐深海海怪克拉肯與熱液煙囪意象",
+      "trial_terrain": "deep_sea",
+      "trial_terrain_zh": "深海",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_water_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_water_trench_kraken",
+    "line_id": "line_trial_water_abyss",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "cephalopod",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_abyssal_pelagic",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 120,
+      "fire": 100,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 70,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "water": 125,
+      "shadow": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 76,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 106,
+      "yin_def": 58,
+      "yang_def": 58
+    },
+    "signature_move": "water_trial_deep_sea_surge",
+    "trait": "trait_trial_deep_sea_dominion",
+    "field_utility": "immune_deep_sea",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "海溝高壓巨魷",
+      "name_en": "Trenchken",
+      "primary_archetype": "深淵熱泉吸血烏賊",
+      "culture_motif": "北歐深海海怪克拉肯與熱液煙囪意象",
+      "trial_terrain": "deep_sea",
+      "trial_terrain_zh": "深海",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_water_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_water_hadal_leviathan",
+    "line_id": "line_trial_water_abyss",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "cephalopod",
+    "overload_of": "trial_water_trench_kraken",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_abyssal_pelagic",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 120,
+      "fire": 100,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 70,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "water": 125,
+      "shadow": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 91,
+      "yin_atk": 101,
+      "yang_atk": 111,
+      "yin_def": 60,
+      "yang_def": 60
+    },
+    "signature_move": "water_trial_deep_sea_cataclysm",
+    "trait": "trait_trial_deep_sea_dominion",
+    "field_utility": "immune_deep_sea",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "超載超深淵魷皇",
+      "name_en": "Hadalken",
+      "primary_archetype": "深淵熱泉吸血烏賊",
+      "culture_motif": "北歐深海海怪克拉肯與熱液煙囪意象",
+      "trial_terrain": "deep_sea",
+      "trial_terrain_zh": "深海",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_water_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_fire_cinder_newt",
+    "line_id": "line_trial_fire_caldera",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "saurian",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_volcanic_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_fire_basalt_drake",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 120,
+      "water": 70,
+      "fire": 120,
+      "earth": 70,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 64,
+      "speed": 72,
+      "yin_atk": 80,
+      "yang_atk": 88,
+      "yin_def": 48,
+      "yang_def": 48
+    },
+    "signature_move": "fire_trial_volcano_strike",
+    "trait": "trait_trial_volcano_ward",
+    "field_utility": "none",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "熔渣幼蜥",
+      "name_en": "Cindernewt",
+      "primary_archetype": "玄武岩熔爐蠑螈龍",
+      "culture_motif": "夏威夷火山口熔岩河與鍛造火蜥蜴意象",
+      "trial_terrain": "volcano",
+      "trial_terrain_zh": "火山",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_fire_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_fire_basalt_drake",
+    "line_id": "line_trial_fire_caldera",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "saurian",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_volcanic_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_fire_caldera_wyrm",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 120,
+      "water": 70,
+      "fire": 120,
+      "earth": 70,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 81,
+      "yin_atk": 90,
+      "yang_atk": 99,
+      "yin_def": 54,
+      "yang_def": 54
+    },
+    "signature_move": "fire_trial_volcano_surge",
+    "trait": "trait_trial_volcano_ward",
+    "field_utility": "immune_volcano",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "玄武熔岩蜥",
+      "name_en": "Basaldrake",
+      "primary_archetype": "玄武岩熔爐蠑螈龍",
+      "culture_motif": "夏威夷火山口熔岩河與鍛造火蜥蜴意象",
+      "trial_terrain": "volcano",
+      "trial_terrain_zh": "火山",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_fire_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_fire_caldera_wyrm",
+    "line_id": "line_trial_fire_caldera",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "saurian",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_volcanic_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 120,
+      "water": 70,
+      "fire": 120,
+      "earth": 70,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 76,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 106,
+      "yin_def": 58,
+      "yang_def": 58
+    },
+    "signature_move": "fire_trial_volcano_surge",
+    "trait": "trait_trial_volcano_dominion",
+    "field_utility": "immune_volcano",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "火山口熔爐巨龍",
+      "name_en": "Caldewyrm",
+      "primary_archetype": "玄武岩熔爐蠑螈龍",
+      "culture_motif": "夏威夷火山口熔岩河與鍛造火蜥蜴意象",
+      "trial_terrain": "volcano",
+      "trial_terrain_zh": "火山",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_fire_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_fire_magma_emperor",
+    "line_id": "line_trial_fire_caldera",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "saurian",
+    "overload_of": "trial_fire_caldera_wyrm",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_volcanic_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 120,
+      "water": 70,
+      "fire": 120,
+      "earth": 70,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "earth": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 91,
+      "yin_atk": 101,
+      "yang_atk": 111,
+      "yin_def": 60,
+      "yang_def": 60
+    },
+    "signature_move": "fire_trial_volcano_cataclysm",
+    "trait": "trait_trial_volcano_dominion",
+    "field_utility": "immune_volcano",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "超載地幔熔龍皇",
+      "name_en": "Magmaperor",
+      "primary_archetype": "玄武岩熔爐蠑螈龍",
+      "culture_motif": "夏威夷火山口熔岩河與鍛造火蜥蜴意象",
+      "trial_terrain": "volcano",
+      "trial_terrain_zh": "火山",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_fire_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_earth_shale_mite",
+    "line_id": "line_trial_earth_geode",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "crustacean",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_subterranean_burrower",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_earth_vein_borer",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 70,
+      "fire": 100,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 75
+    },
+    "stats": {
+      "hp": 88,
+      "speed": 48,
+      "yin_atk": 56,
+      "yang_atk": 64,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "earth_trial_cave_strike",
+    "trait": "trait_trial_cave_ward",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "頁岩幼甲蟲",
+      "name_en": "Shalemite",
+      "primary_archetype": "地底紫晶簇鑽岩盲蝦",
+      "culture_motif": "中歐深坑礦道結晶洞與地底巨蟹意象",
+      "trial_terrain": "cave",
+      "trial_terrain_zh": "礦坑",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_earth_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_earth_vein_borer",
+    "line_id": "line_trial_earth_geode",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "crustacean",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_subterranean_burrower",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_earth_geode_colossus",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 70,
+      "fire": 100,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 75
+    },
+    "stats": {
+      "hp": 99,
+      "speed": 54,
+      "yin_atk": 63,
+      "yang_atk": 72,
+      "yin_def": 81,
+      "yang_def": 81
+    },
+    "signature_move": "earth_trial_cave_surge",
+    "trait": "trait_trial_cave_ward",
+    "field_utility": "immune_cave",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "礦脈鑽岩蟹",
+      "name_en": "Veinborer",
+      "primary_archetype": "地底紫晶簇鑽岩盲蝦",
+      "culture_motif": "中歐深坑礦道結晶洞與地底巨蟹意象",
+      "trial_terrain": "cave",
+      "trial_terrain_zh": "礦坑",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_earth_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_earth_geode_colossus",
+    "line_id": "line_trial_earth_geode",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "crustacean",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_subterranean_burrower",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 70,
+      "fire": 100,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 75
+    },
+    "stats": {
+      "hp": 106,
+      "speed": 58,
+      "yin_atk": 67,
+      "yang_atk": 77,
+      "yin_def": 86,
+      "yang_def": 86
+    },
+    "signature_move": "earth_trial_cave_surge",
+    "trait": "trait_trial_cave_dominion",
+    "field_utility": "immune_cave",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "晶洞岩壁巨螯",
+      "name_en": "Geodoloss",
+      "primary_archetype": "地底紫晶簇鑽岩盲蝦",
+      "culture_motif": "中歐深坑礦道結晶洞與地底巨蟹意象",
+      "trial_terrain": "cave",
+      "trial_terrain_zh": "礦坑",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_earth_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_earth_strata_sovereign",
+    "line_id": "line_trial_earth_geode",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "crustacean",
+    "overload_of": "trial_earth_geode_colossus",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_subterranean_burrower",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 70,
+      "fire": 100,
+      "earth": 120,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 100,
+      "fire": 75
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 60,
+      "yin_atk": 71,
+      "yang_atk": 81,
+      "yin_def": 91,
+      "yang_def": 91
+    },
+    "signature_move": "earth_trial_cave_cataclysm",
+    "trait": "trait_trial_cave_dominion",
+    "field_utility": "immune_cave",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "超載地層晶皇",
+      "name_en": "Strataveign",
+      "primary_archetype": "地底紫晶簇鑽岩盲蝦",
+      "culture_motif": "中歐深坑礦道結晶洞與地底巨蟹意象",
+      "trial_terrain": "cave",
+      "trial_terrain_zh": "礦坑",
+      "planet_tier": "dwarf_planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_earth_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_ice_floe_pup",
+    "line_id": "line_trial_ice_glacier",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_polar_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_ice_tusk_breaker",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 70,
+      "wood": 100,
+      "water": 120,
+      "fire": 70,
+      "earth": 100,
+      "ice": 120,
+      "wind": 120,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "ice": 125,
+      "water": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 88,
+      "speed": 48,
+      "yin_atk": 56,
+      "yang_atk": 64,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "ice_trial_ice_cap_strike",
+    "trait": "trait_trial_ice_cap_ward",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "浮冰幼海象",
+      "name_en": "Floepup",
+      "primary_archetype": "冰棚極光角海象巨獸",
+      "culture_motif": "北極因紐特冰原海象神與冰山斷裂意象",
+      "trial_terrain": "ice_cap",
+      "trial_terrain_zh": "冰棚",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_ice_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_ice_tusk_breaker",
+    "line_id": "line_trial_ice_glacier",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_polar_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_ice_shelf_behemoth",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 70,
+      "wood": 100,
+      "water": 120,
+      "fire": 70,
+      "earth": 100,
+      "ice": 120,
+      "wind": 120,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "ice": 125,
+      "water": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 99,
+      "speed": 54,
+      "yin_atk": 63,
+      "yang_atk": 72,
+      "yin_def": 81,
+      "yang_def": 81
+    },
+    "signature_move": "ice_trial_ice_cap_surge",
+    "trait": "trait_trial_ice_cap_ward",
+    "field_utility": "immune_ice_cap",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "破冰長牙獸",
+      "name_en": "Tuskbreak",
+      "primary_archetype": "冰棚極光角海象巨獸",
+      "culture_motif": "北極因紐特冰原海象神與冰山斷裂意象",
+      "trial_terrain": "ice_cap",
+      "trial_terrain_zh": "冰棚",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_ice_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_ice_shelf_behemoth",
+    "line_id": "line_trial_ice_glacier",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_polar_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 70,
+      "wood": 100,
+      "water": 120,
+      "fire": 70,
+      "earth": 100,
+      "ice": 120,
+      "wind": 120,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "ice": 125,
+      "water": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 106,
+      "speed": 58,
+      "yin_atk": 67,
+      "yang_atk": 77,
+      "yin_def": 86,
+      "yang_def": 86
+    },
+    "signature_move": "ice_trial_ice_cap_surge",
+    "trait": "trait_trial_ice_cap_dominion",
+    "field_utility": "immune_ice_cap",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "冰棚極凍巨象",
+      "name_en": "Shelfhemoth",
+      "primary_archetype": "冰棚極光角海象巨獸",
+      "culture_motif": "北極因紐特冰原海象神與冰山斷裂意象",
+      "trial_terrain": "ice_cap",
+      "trial_terrain_zh": "冰棚",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_ice_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_ice_cryo_sovereign",
+    "line_id": "line_trial_ice_glacier",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "overload_of": "trial_ice_shelf_behemoth",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_polar_apex",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 70,
+      "wood": 100,
+      "water": 120,
+      "fire": 70,
+      "earth": 100,
+      "ice": 120,
+      "wind": 120,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "ice": 125,
+      "water": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 60,
+      "yin_atk": 71,
+      "yang_atk": 81,
+      "yin_def": 91,
+      "yang_def": 91
+    },
+    "signature_move": "ice_trial_ice_cap_cataclysm",
+    "trait": "trait_trial_ice_cap_dominion",
+    "field_utility": "immune_ice_cap",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "超載永凍冰棚皇",
+      "name_en": "Cryoveign",
+      "primary_archetype": "冰棚極光角海象巨獸",
+      "culture_motif": "北極因紐特冰原海象神與冰山斷裂意象",
+      "trial_terrain": "ice_cap",
+      "trial_terrain_zh": "冰棚",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_ice_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_thunder_spark_chime",
+    "line_id": "line_trial_thunder_spire",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_high_altitude_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_thunder_coil_bell",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "thunder": 125,
+      "metal": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 68,
+      "yin_atk": 76,
+      "yang_atk": 56,
+      "yin_def": 64,
+      "yang_def": 64
+    },
+    "signature_move": "thunder_trial_tower_strike",
+    "trait": "trait_trial_tower_ward",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "電弧小風鈴",
+      "name_en": "Sparkchime",
+      "primary_archetype": "特斯拉避雷針鐘樓靈",
+      "culture_motif": "近現代高壓輸電尖塔與雷鼓鐘樓意象",
+      "trial_terrain": "tower",
+      "trial_terrain_zh": "高塔",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_thunder_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_thunder_coil_bell",
+    "line_id": "line_trial_thunder_spire",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_high_altitude_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_thunder_spire_conductor",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "thunder": 125,
+      "metal": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 76,
+      "yin_atk": 86,
+      "yang_atk": 63,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "thunder_trial_tower_surge",
+    "trait": "trait_trial_tower_ward",
+    "field_utility": "immune_tower",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "線圈雷鐘靈",
+      "name_en": "Coilbell",
+      "primary_archetype": "特斯拉避雷針鐘樓靈",
+      "culture_motif": "近現代高壓輸電尖塔與雷鼓鐘樓意象",
+      "trial_terrain": "tower",
+      "trial_terrain_zh": "高塔",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_thunder_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_thunder_spire_conductor",
+    "line_id": "line_trial_thunder_spire",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_high_altitude_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "thunder": 125,
+      "metal": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 86,
+      "speed": 82,
+      "yin_atk": 91,
+      "yang_atk": 67,
+      "yin_def": 77,
+      "yang_def": 77
+    },
+    "signature_move": "thunder_trial_tower_surge",
+    "trait": "trait_trial_tower_dominion",
+    "field_utility": "immune_tower",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "避雷尖塔主宰",
+      "name_en": "Spireduct",
+      "primary_archetype": "特斯拉避雷針鐘樓靈",
+      "culture_motif": "近現代高壓輸電尖塔與雷鼓鐘樓意象",
+      "trial_terrain": "tower",
+      "trial_terrain_zh": "高塔",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_thunder_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_thunder_tesla_archon",
+    "line_id": "line_trial_thunder_spire",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "overload_of": "trial_thunder_spire_conductor",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_high_altitude_conduit",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "thunder": 125,
+      "metal": 100,
+      "wind": 75
+    },
+    "stats": {
+      "hp": 89,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 71,
+      "yin_def": 81,
+      "yang_def": 81
+    },
+    "signature_move": "thunder_trial_tower_cataclysm",
+    "trait": "trait_trial_tower_dominion",
+    "field_utility": "immune_tower",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載千兆雷塔皇",
+      "name_en": "Teslarchon",
+      "primary_archetype": "特斯拉避雷針鐘樓靈",
+      "culture_motif": "近現代高壓輸電尖塔與雷鼓鐘樓意象",
+      "trial_terrain": "tower",
+      "trial_terrain_zh": "高塔",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_thunder_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wind_vane_chick",
+    "line_id": "line_trial_wind_orbital",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_stratosphere_soarer",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_wind_jet_glider",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 70,
+      "wind": 120,
+      "thunder": 120,
+      "light": 120,
+      "shadow": 100
+    },
+    "mastery": {
+      "wind": 125,
+      "light": 100,
+      "thunder": 75
+    },
+    "stats": {
+      "hp": 64,
+      "speed": 72,
+      "yin_atk": 80,
+      "yang_atk": 88,
+      "yin_def": 48,
+      "yang_def": 48
+    },
+    "signature_move": "wind_trial_space_strike",
+    "trait": "trait_trial_space_ward",
+    "field_utility": "none",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "風標幼信天翁",
+      "name_en": "Vanechick",
+      "primary_archetype": "太陽帆軌道信天翁",
+      "culture_motif": "太空電梯太陽帆與高空滑翔信天翁意象",
+      "trial_terrain": "space",
+      "trial_terrain_zh": "太空設施",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wind_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wind_jet_glider",
+    "line_id": "line_trial_wind_orbital",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_stratosphere_soarer",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_wind_orbital_albatross",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 70,
+      "wind": 120,
+      "thunder": 120,
+      "light": 120,
+      "shadow": 100
+    },
+    "mastery": {
+      "wind": 125,
+      "light": 100,
+      "thunder": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 81,
+      "yin_atk": 90,
+      "yang_atk": 99,
+      "yin_def": 54,
+      "yang_def": 54
+    },
+    "signature_move": "wind_trial_space_surge",
+    "trait": "trait_trial_space_ward",
+    "field_utility": "immune_space",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "噴流翼信天翁",
+      "name_en": "Jetglider",
+      "primary_archetype": "太陽帆軌道信天翁",
+      "culture_motif": "太空電梯太陽帆與高空滑翔信天翁意象",
+      "trial_terrain": "space",
+      "trial_terrain_zh": "太空設施",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wind_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wind_orbital_albatross",
+    "line_id": "line_trial_wind_orbital",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_stratosphere_soarer",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 70,
+      "wind": 120,
+      "thunder": 120,
+      "light": 120,
+      "shadow": 100
+    },
+    "mastery": {
+      "wind": 125,
+      "light": 100,
+      "thunder": 75
+    },
+    "stats": {
+      "hp": 76,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 106,
+      "yin_def": 58,
+      "yang_def": 58
+    },
+    "signature_move": "wind_trial_space_surge",
+    "trait": "trait_trial_space_dominion",
+    "field_utility": "immune_space",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "星軌太陽帆巨鷗",
+      "name_en": "Orbitalba",
+      "primary_archetype": "太陽帆軌道信天翁",
+      "culture_motif": "太空電梯太陽帆與高空滑翔信天翁意象",
+      "trial_terrain": "space",
+      "trial_terrain_zh": "太空設施",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wind_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_wind_exosphere_seraph",
+    "line_id": "line_trial_wind_orbital",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "overload_of": "trial_wind_orbital_albatross",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_stratosphere_soarer",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 70,
+      "wind": 120,
+      "thunder": 120,
+      "light": 120,
+      "shadow": 100
+    },
+    "mastery": {
+      "wind": 125,
+      "light": 100,
+      "thunder": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 91,
+      "yin_atk": 101,
+      "yang_atk": 111,
+      "yin_def": 60,
+      "yang_def": 60
+    },
+    "signature_move": "wind_trial_space_cataclysm",
+    "trait": "trait_trial_space_dominion",
+    "field_utility": "immune_space",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "超載外氣層帆皇",
+      "name_en": "Exoseraph",
+      "primary_archetype": "太陽帆軌道信天翁",
+      "culture_motif": "太空電梯太陽帆與高空滑翔信天翁意象",
+      "trial_terrain": "space",
+      "trial_terrain_zh": "太空設施",
+      "planet_tier": "planet",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_wind_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_shadow_key_wisp",
+    "line_id": "line_trial_shadow_maze",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "spirit",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_nocturnal_labyrinth",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_shadow_corridor_hound",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 70,
+      "earth": 120,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "earth": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 64,
+      "speed": 72,
+      "yin_atk": 80,
+      "yang_atk": 88,
+      "yin_def": 48,
+      "yang_def": 48
+    },
+    "signature_move": "shadow_trial_labyrinth_strike",
+    "trait": "trait_trial_labyrinth_ward",
+    "field_utility": "none",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "迷鎖幼影靈",
+      "name_en": "Keywisp",
+      "primary_archetype": "無盡迴廊影鏡牛頭靈",
+      "culture_motif": "克里特克諾索斯迷宮與鏡廳暗影意象",
+      "trial_terrain": "labyrinth",
+      "trial_terrain_zh": "迷宮",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_shadow_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_shadow_corridor_hound",
+    "line_id": "line_trial_shadow_maze",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "spirit",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_nocturnal_labyrinth",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_shadow_labyrinth_warden",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 70,
+      "earth": 120,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "earth": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 81,
+      "yin_atk": 90,
+      "yang_atk": 99,
+      "yin_def": 54,
+      "yang_def": 54
+    },
+    "signature_move": "shadow_trial_labyrinth_surge",
+    "trait": "trait_trial_labyrinth_ward",
+    "field_utility": "immune_labyrinth",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "迴廊折影獸",
+      "name_en": "Corrihound",
+      "primary_archetype": "無盡迴廊影鏡牛頭靈",
+      "culture_motif": "克里特克諾索斯迷宮與鏡廳暗影意象",
+      "trial_terrain": "labyrinth",
+      "trial_terrain_zh": "迷宮",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_shadow_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_shadow_labyrinth_warden",
+    "line_id": "line_trial_shadow_maze",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "spirit",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_nocturnal_labyrinth",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 70,
+      "earth": 120,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "earth": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 76,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 106,
+      "yin_def": 58,
+      "yang_def": 58
+    },
+    "signature_move": "shadow_trial_labyrinth_surge",
+    "trait": "trait_trial_labyrinth_dominion",
+    "field_utility": "immune_labyrinth",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "迷宮鏡影守主",
+      "name_en": "Labywarden",
+      "primary_archetype": "無盡迴廊影鏡牛頭靈",
+      "culture_motif": "克里特克諾索斯迷宮與鏡廳暗影意象",
+      "trial_terrain": "labyrinth",
+      "trial_terrain_zh": "迷宮",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_shadow_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_shadow_umbral_minotaur",
+    "line_id": "line_trial_shadow_maze",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "spirit",
+    "overload_of": "trial_shadow_labyrinth_warden",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_nocturnal_labyrinth",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 100,
+      "water": 100,
+      "fire": 70,
+      "earth": 120,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "earth": 100,
+      "ice": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 91,
+      "yin_atk": 101,
+      "yang_atk": 111,
+      "yin_def": 60,
+      "yang_def": 60
+    },
+    "signature_move": "shadow_trial_labyrinth_cataclysm",
+    "trait": "trait_trial_labyrinth_dominion",
+    "field_utility": "immune_labyrinth",
+    "affix_category": "weapon",
+    "concept": {
+      "name_zh": "超載永夜迷宮皇",
+      "name_en": "Umbrataur",
+      "primary_archetype": "無盡迴廊影鏡牛頭靈",
+      "culture_motif": "克里特克諾索斯迷宮與鏡廳暗影意象",
+      "trial_terrain": "labyrinth",
+      "trial_terrain_zh": "迷宮",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_shadow_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_light_prism_acolyte",
+    "line_id": "line_trial_light_sanctum",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "humanoid",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_radiant_sanctum",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_light_sundial_keeper",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 100,
+      "light": 120,
+      "shadow": 70
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 68,
+      "yin_atk": 76,
+      "yang_atk": 56,
+      "yin_def": 64,
+      "yang_def": 64
+    },
+    "signature_move": "light_trial_temple_strike",
+    "trait": "trait_trial_temple_ward",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "稜鏡幼侍偶",
+      "name_en": "Prismolyte",
+      "primary_archetype": "日晷金輪聖殿司祭偶",
+      "culture_motif": "太陽神殿日晷儀與星象稜鏡聖柱意象",
+      "trial_terrain": "temple",
+      "trial_terrain_zh": "神廟",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_light_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_light_sundial_keeper",
+    "line_id": "line_trial_light_sanctum",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "humanoid",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_radiant_sanctum",
+        "weight": 10
+      }
+    ],
+    "evolves_to": "trial_light_sanctum_arbiter",
+    "evolution": {
+      "level": 40,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 2,
+          "qty": 4
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 100,
+      "light": 120,
+      "shadow": 70
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 76,
+      "yin_atk": 86,
+      "yang_atk": 63,
+      "yin_def": 72,
+      "yang_def": 72
+    },
+    "signature_move": "light_trial_temple_surge",
+    "trait": "trait_trial_temple_ward",
+    "field_utility": "immune_temple",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "日晷守殿偶",
+      "name_en": "Dialkeeper",
+      "primary_archetype": "日晷金輪聖殿司祭偶",
+      "culture_motif": "太陽神殿日晷儀與星象稜鏡聖柱意象",
+      "trial_terrain": "temple",
+      "trial_terrain_zh": "神廟",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_light_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_light_sanctum_arbiter",
+    "line_id": "line_trial_light_sanctum",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "humanoid",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_radiant_sanctum",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 100,
+      "light": 120,
+      "shadow": 70
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 86,
+      "speed": 82,
+      "yin_atk": 91,
+      "yang_atk": 67,
+      "yin_def": 77,
+      "yang_def": 77
+    },
+    "signature_move": "light_trial_temple_surge",
+    "trait": "trait_trial_temple_dominion",
+    "field_utility": "immune_temple",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "永晝神殿裁決者",
+      "name_en": "Sanctbiter",
+      "primary_archetype": "日晷金輪聖殿司祭偶",
+      "culture_motif": "太陽神殿日晷儀與星象稜鏡聖柱意象",
+      "trial_terrain": "temple",
+      "trial_terrain_zh": "神廟",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_light_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  },
+  {
+    "id": "trial_light_solstice_archon",
+    "line_id": "line_trial_light_sanctum",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "humanoid",
+    "overload_of": "trial_light_sanctum_arbiter",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_radiant_sanctum",
+        "weight": 10
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 100,
+      "fire": 100,
+      "earth": 70,
+      "ice": 100,
+      "wind": 120,
+      "thunder": 100,
+      "light": 120,
+      "shadow": 70
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 100,
+      "metal": 75
+    },
+    "stats": {
+      "hp": 89,
+      "speed": 86,
+      "yin_atk": 96,
+      "yang_atk": 71,
+      "yin_def": 81,
+      "yang_def": 81
+    },
+    "signature_move": "light_trial_temple_cataclysm",
+    "trait": "trait_trial_temple_dominion",
+    "field_utility": "immune_temple",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載至日神殿皇",
+      "name_en": "Solstarchon",
+      "primary_archetype": "日晷金輪聖殿司祭偶",
+      "culture_motif": "太陽神殿日晷儀與星象稜鏡聖柱意象",
+      "trial_terrain": "temple",
+      "trial_terrain_zh": "神廟",
+      "planet_tier": "supergiant",
+      "legacy_line_resolution": "取代舊版 ch_trial_boss_light_line（AUD-09 明確邊界：舊版封存或降轉一般線，P5-10 正式試煉 BOSS 採本新線）",
+      "balance_note": "草稿待平衡驗證（三池份數守恆已依 creatures.md 精確配平）"
+    }
+  }
+]

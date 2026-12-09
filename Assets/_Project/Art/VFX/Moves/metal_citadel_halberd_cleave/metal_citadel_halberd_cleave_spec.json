@@ -1,0 +1,147 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_citadel_halberd_cleave",
+  "version": "v9",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 金屬性專精獨有主動技（v8.2.1 零共用骨架重構 v8）",
+  "name_zh": "城塞重戟斬",
+  "name_en": "Citadel Halberd Cleave",
+  "element": "metal",
+  "sub_element": "clockwork_siege",
+  "polarity": "yang",
+  "shape": "melee_sweep",
+  "motif_signature": "雙層城塞重戟主軸（2）＋八方攻城液壓支臂（8）＋雙層五齒輪機械扇（10）（v2.2.4 去6文化法陣，零共用模板）",
+  "gameplay": {
+    "power": 197,
+    "accuracy": 92,
+    "base_range_m": 2.4,
+    "windup_ms": 400,
+    "cooldown_ms": 4200,
+    "status_fx": "self_cost_hp_6pct_heavy_cleave"
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.28,
+      "tint_hex": "#101218"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.6,
+      "shake_frame": 25,
+      "shake_amplitude": 0.3,
+      "shake_duration_ms": 150
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 75,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "formation_type": "八方攻城液壓重戟陣（2＋8＋10）",
+    "formation_structure": "城塞重戟主軸（2）＋八方攻城液壓臂（8）＋十齒輪雙層機械扇（5＋5）",
+    "layer_counts": [
+      2,
+      8,
+      10
+    ],
+    "avoids_uniform_6": true,
+    "gate_u_preserved": true,
+    "has_formation": true,
+    "formation_category": "cultural",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "fan",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v9 (2x-SSAA, 23 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_metal_citadel_hydraulic_halberd_v8",
+    "palette_hex": [
+      "#F4F8FC",
+      "#B8C6D6",
+      "#ECBA48",
+      "#5A6270",
+      "#1E222C"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "CitadelHalberd_1",
+      "CitadelHalberd_2",
+      "HydraulicPiston_1",
+      "HydraulicPiston_2",
+      "HydraulicPiston_3",
+      "HydraulicPiston_4",
+      "HydraulicPiston_5",
+      "HydraulicPiston_6",
+      "HydraulicPiston_7",
+      "HydraulicPiston_8",
+      "ClockworkGearSector_1",
+      "ClockworkGearSector_2",
+      "ClockworkGearSector_3",
+      "ClockworkGearSector_4",
+      "ClockworkGearSector_5",
+      "ClockworkGearSector_6",
+      "ClockworkGearSector_7",
+      "ClockworkGearSector_8",
+      "ClockworkGearSector_9",
+      "ClockworkGearSector_10",
+      "Fused_HalberdCleave_SlashArc",
+      "Fused_CitadelImpact_ShockRing",
+      "Fused_OverdriveCost_CitadelCrest"
+    ]
+  }
+}

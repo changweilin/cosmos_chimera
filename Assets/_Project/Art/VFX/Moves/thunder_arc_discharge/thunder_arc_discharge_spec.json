@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_arc_discharge",
+  "version": "v3",
+  "name_zh": "雷弧放電",
+  "name_en": "Thunder Arc Discharge",
+  "archetype": "ranged_cone_mid",
+  "element": "thunder",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2800
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Electrode_Pole_1",
+      "Electrode_Pole_2",
+      "Arc_Curtain_Ribbon_1",
+      "Arc_Curtain_Ribbon_2",
+      "Arc_Curtain_Ribbon_3",
+      "Arc_Curtain_Ribbon_4",
+      "Arc_Curtain_Ribbon_5",
+      "Arc_Curtain_Ribbon_6",
+      "Yin_Paralysis_Ring_1",
+      "Yin_Paralysis_Ring_2",
+      "Fan_Arc_Rib_1",
+      "Fan_Arc_Rib_2",
+      "Fan_Arc_Rib_3",
+      "Fan_Arc_Rib_4",
+      "Fan_Arc_Rib_5",
+      "Fan_Arc_Rib_6"
+    ]
+  }
+}

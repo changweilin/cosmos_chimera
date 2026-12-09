@@ -1,0 +1,57 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_stellar_nova",
+  "version": "v5",
+  "name_zh": "光星光新星",
+  "name_en": "Light Stellar Nova",
+  "archetype": "burst_aoe",
+  "element": "light",
+  "shape": "target_burst",
+  "gameplay": {
+    "power": 110,
+    "accuracy": 75,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 8400,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 17 sculpted parts, constellation dome, singularity implosion, 16-ray supernova)",
+    "palette_preset": "celestial_starblue_gold_indigo"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "StarDome_GroundProjectionRing",
+      "GravitySingularity_Core",
+      "ConstellationStar_1",
+      "ConstellationStar_2",
+      "ConstellationStar_3",
+      "ConstellationStar_4",
+      "ConstellationStar_5",
+      "ConstellationStar_6",
+      "ConstellationLink_1",
+      "ConstellationLink_2",
+      "ConstellationLink_3",
+      "ConstellationLink_4",
+      "ConstellationLink_5",
+      "ConstellationLink_6",
+      "Supernova_EjectaStarburst",
+      "NebulaShockwave_Ring_1",
+      "NebulaShockwave_Ring_2"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_typhoon_spire",
+  "version": "v3",
+  "name_zh": "風颱風尖塔",
+  "name_en": "Wind Typhoon Spire",
+  "archetype": "ranged_line_heavy",
+  "element": "wind",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Typhoon_Spire_Col_1",
+      "Typhoon_Spire_Col_2",
+      "Typhoon_Spire_Col_3",
+      "Spire_Cloud_Base_1",
+      "Spire_Cloud_Base_2",
+      "Spire_Cloud_Base_3",
+      "Spire_Spiral_Band_1_1",
+      "Spire_Spiral_Band_1_2",
+      "Spire_Spiral_Band_2_1",
+      "Spire_Spiral_Band_2_2",
+      "Spire_Spiral_Band_3_1",
+      "Spire_Spiral_Band_3_2",
+      "Pressure_Line_Track",
+      "Yin_Spire_Shock_1",
+      "Yin_Spire_Shock_2",
+      "Yin_Spire_Core"
+    ]
+  }
+}

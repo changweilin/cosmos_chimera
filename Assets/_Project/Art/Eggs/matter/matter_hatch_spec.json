@@ -1,0 +1,293 @@
+{
+  "schema": "cosmimera-egg-hatch-spec/1",
+  "body_plan": "matter",
+  "group": "non_living",
+  "group_zh": "非生物",
+  "name_zh": "物質形",
+  "coordinate_system": {
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "meters",
+    "pivot": "bottom_center",
+    "pivot_min_y_m": 0.0
+  },
+  "egg_dimensions_m": [
+    0.6163,
+    0.72,
+    0.5476
+  ],
+  "egg_height_m": 0.72,
+  "size_scaling_rule": {
+    "formula": "clamp(juvenile_curled_bbox_height * 1.15, 0.35, 1.60)",
+    "boss_egg_scale_multiplier": 1.3,
+    "boss_egg_extra_breach_duration_s": 1.0,
+    "boss_egg_outer_ring_ornament": true
+  },
+  "socket_egg_core": {
+    "node_name": "Socket_EggCore",
+    "local_offset_m": [
+      -0.003,
+      0.371,
+      0.0007
+    ],
+    "alignment_rule": "Juvenile creature hatch_emerge curled center aligns to Socket_EggCore"
+  },
+  "shell_structure": {
+    "summary": "晶洞原石——外表粗糙岩殼，內含晶簇與核心晶（含微重力浮石）",
+    "opening_mechanism": "geode_layer_peel",
+    "opening_mechanism_zh": "岩殼一層層剝落 → 露出晶核 → 碎晶向核心吸回重組成身形",
+    "fragment_count": 12,
+    "structural_nodes": [
+      "Geode_Base_Rock",
+      "Inner_Crystal_Cluster",
+      "Core_Crystal_Shard",
+      "Rock_Crust_Layer_01",
+      "Rock_Crust_Layer_02",
+      "Rock_Crust_Layer_03",
+      "Rock_Crust_Layer_04",
+      "Rock_Crust_Layer_05",
+      "Rock_Crust_Layer_06",
+      "Rock_Crust_Layer_07",
+      "Rock_Crust_Layer_08",
+      "Orbit_Pebble_01",
+      "Orbit_Pebble_02",
+      "Orbit_Pebble_03",
+      "Orbit_Pebble_04"
+    ],
+    "deterministic_seed_rule": "IncubatingEgg.InstanceId -> Pcg32 (no UnityEngine.Random; fragments non-networked, no collider)"
+  },
+  "incubation_stages": {
+    "stage_0_33": {
+      "progress_range": [
+        0.0,
+        0.33
+      ],
+      "common_behavior": "靜置，殼面紋路暗",
+      "body_plan_omen": null
+    },
+    "stage_34_66": {
+      "progress_range": [
+        0.34,
+        0.66
+      ],
+      "common_behavior": "紋路漸亮，每 20–40 s 輕晃一次",
+      "body_plan_omen": "岩殼縫隙發光"
+    },
+    "stage_67_99": {
+      "progress_range": [
+        0.67,
+        0.99
+      ],
+      "common_behavior": "內部剪影透光、心跳脈動、偶發音效",
+      "body_plan_omen": "周圍小石子緩慢浮起繞行（微重力異常）"
+    },
+    "stage_100": {
+      "progress_range": [
+        1.0,
+        1.0
+      ],
+      "common_behavior": "持續發光、晃動加劇；靠近按互動鍵開始破蛋",
+      "body_plan_omen": "就緒待孵化"
+    }
+  },
+  "hatch_timeline": {
+    "total_duration_s": 10.0,
+    "fps": 30,
+    "total_frames": 300,
+    "skippable_from_beat": 2,
+    "first_time_per_body_plan_unskippable": true,
+    "skip_target_frame": 299,
+    "gravity_direction_rule": "Fragments fall along -PlanetFrame.LocalUp",
+    "beats": [
+      {
+        "beat": 1,
+        "id": "stir",
+        "name_zh": "胎動",
+        "time_s": [
+          0.0,
+          1.5
+        ],
+        "frames": [
+          0,
+          45
+        ],
+        "skippable": false,
+        "camera": "Push in toward egg",
+        "action": "蛋大幅搖晃、親代器皿紋率先亮起（提示副手類別）",
+        "crack_progress_range": [
+          0.0,
+          0.12
+        ]
+      },
+      {
+        "beat": 2,
+        "id": "first_crack",
+        "name_zh": "初裂",
+        "time_s": [
+          1.5,
+          3.0
+        ],
+        "frames": [
+          45,
+          90
+        ],
+        "skippable": true,
+        "camera": "Tight framing on front +Z seam",
+        "action": "第一道裂縫／接縫展開，主屬性色光透出",
+        "crack_progress_range": [
+          0.12,
+          0.48
+        ]
+      },
+      {
+        "beat": 3,
+        "id": "breach_signature",
+        "name_zh": "破口",
+        "time_s": [
+          3.0,
+          5.0
+        ],
+        "frames": [
+          90,
+          150
+        ],
+        "boss_extra_duration_s": 1.0,
+        "skippable": true,
+        "camera": "Hold focus on signature reveal part",
+        "action": "上層粗糙岩殼沿晶脈層剝脫落，中央核心晶與晶簇率先顯露",
+        "signature_reveal": "核心晶",
+        "crack_progress_range": [
+          0.48,
+          0.85
+        ],
+        "creature_clip_event": "ev_spawn_fx@0"
+      },
+      {
+        "beat": 4,
+        "id": "emerge",
+        "name_zh": "脫殼",
+        "time_s": [
+          5.0,
+          7.5
+        ],
+        "frames": [
+          150,
+          225
+        ],
+        "skippable": true,
+        "camera": "Pull back slightly to frame full juvenile body",
+        "action": "8 塊岩殼分層剝離，碎晶向核心吸回重組身形（星核系碎屑吸成環繞環）",
+        "crack_progress_range": [
+          0.85,
+          1.0
+        ],
+        "creature_clip_event": "ev_spawn_fx@185"
+      },
+      {
+        "beat": 5,
+        "id": "first_cry",
+        "name_zh": "初啼",
+        "time_s": [
+          7.5,
+          10.0
+        ],
+        "frames": [
+          225,
+          300
+        ],
+        "skippable": true,
+        "camera": "Hero angle facing juvenile creature; display species name card UI",
+        "action": "晶體共鳴「叮」一聲、懸浮自轉一圈",
+        "transitions_to": "idle",
+        "crack_progress_range": [
+          1.0,
+          1.0
+        ],
+        "creature_clip_event": "ev_end_lock@299"
+      }
+    ]
+  },
+  "signature_reveal": "核心晶",
+  "first_cry": "晶體共鳴「叮」一聲、懸浮自轉一圈",
+  "residual_shell": {
+    "behavior": "剖開的半邊晶洞（演出後保留 3.0 s 再淡出）",
+    "linger_duration_s": 3.0,
+    "fade_out_mode": "alpha_dissolve"
+  },
+  "shader_params": {
+    "base_albedo_neutral_hex": "#E6E8EC",
+    "element_orthogonal": true,
+    "supported_elements": [
+      "metal",
+      "wood",
+      "water",
+      "fire",
+      "earth",
+      "ice",
+      "wind",
+      "thunder",
+      "light",
+      "shadow"
+    ],
+    "crack_mask": {
+      "texture": "matter_crack_mask.png",
+      "resolution": [
+        1024,
+        1024
+      ],
+      "property_name": "_CrackProgress",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "emission_color_property": "_ElementCrackColor",
+      "emission_intensity_range": [
+        0.0,
+        4.5
+      ],
+      "pattern_style": "matter_geode_fracture"
+    },
+    "vessel_patterns": {
+      "pre_glow_beat": 1,
+      "pre_glow_time_s": [
+        0.2,
+        1.5
+      ],
+      "talisman_card": {
+        "name_zh": "符籙卡片",
+        "shader_keyword": "_VESSEL_TALISMAN_CARD",
+        "visual": "殼面朱砂符紋刻線",
+        "params": {
+          "_VesselPatternWeight": 1.0,
+          "_VesselLineColor": [
+            0.86,
+            0.2,
+            0.16,
+            1.0
+          ],
+          "_VesselGlowIntensity": 2.4
+        }
+      },
+      "glass_bead": {
+        "name_zh": "琉璃珠",
+        "shader_keyword": "_VESSEL_GLASS_BEAD",
+        "visual": "琉璃釉半透明外層",
+        "params": {
+          "_VesselPatternWeight": 1.0,
+          "_VesselGlazeFresnel": 2.8,
+          "_VesselGlazeSmoothness": 0.92
+        }
+      },
+      "magic_cube": {
+        "name_zh": "魔術方塊",
+        "shader_keyword": "_VESSEL_MAGIC_CUBE",
+        "visual": "方格嵌片拼接線",
+        "params": {
+          "_VesselPatternWeight": 1.0,
+          "_VesselGridDensity": 6.0,
+          "_VesselSeamGlow": 2.2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_glint_jab",
+  "version": "v4",
+  "name_zh": "光微光刺拳",
+  "name_en": "Light Glint Jab",
+  "archetype": "melee_front_light",
+  "element": "light",
+  "gameplay": {
+    "power": 30,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 900
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Cross_Glint_Star",
+      "Jab_Thrust_Cone",
+      "Yang_Jab_Ring",
+      "Yang_Impact_Spark",
+      "Jab_Air_Ring_1",
+      "Jab_Air_Ring_2",
+      "Short_Light_Needle_1",
+      "Short_Light_Needle_2",
+      "Short_Light_Needle_3",
+      "Short_Light_Needle_4",
+      "Short_Light_Needle_5",
+      "Short_Light_Needle_6",
+      "Short_Light_Needle_7",
+      "Short_Light_Needle_8",
+      "Short_Light_Needle_9",
+      "Short_Light_Needle_10"
+    ]
+  }
+}

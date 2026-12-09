@@ -1,0 +1,91 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v1",
+  "subject_id": "wind_monsoon_domain",
+  "version": "v1",
+  "name_zh": "風季風領域",
+  "name_en": "Wind Monsoon Domain",
+  "archetype": "seasonal_monsoon_cloud_torii_sanctuary",
+  "element": "wind",
+  "shape": "field",
+  "movement": "none",
+  "origin": "target",
+  "polarity": "none",
+  "tier": "support",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 700,
+    "cooldown_ms": 11000,
+    "debuff": "range_down_15pct_3s"
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v1 (bespoke sculpted aerodynamic/feathered/musical/vortex wind meshes, 3-band cel shading, Fresnel wind rim glow, crisp deep-teal ink outline, dual-pass gale bloom, bespoke runic ground decals, shaped leaf/feather/note/shard particles & status signifiers)",
+    "palette_preset": "monsoon_azure",
+    "palette_rgb": {
+      "core": [
+        240,
+        252,
+        255
+      ],
+      "primary": [
+        76,
+        206,
+        228
+      ],
+      "accent": [
+        156,
+        238,
+        250
+      ],
+      "deep_wind": [
+        26,
+        78,
+        118
+      ],
+      "wind_mist": [
+        204,
+        236,
+        250
+      ],
+      "gale_gold": [
+        138,
+        244,
+        208
+      ],
+      "sky_cyan": [
+        96,
+        198,
+        255
+      ],
+      "outline": [
+        12,
+        26,
+        48
+      ]
+    },
+    "particle_kind": "rain_mist",
+    "ground_decal": "monsoon_compass",
+    "status_fx": "range_down"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "VFX_MonsoonSanctuaryPillars",
+      "VFX_MonsoonBindingPulseRing"
+    ],
+    "note": "Scale multiplier adapts to caster body size (XS=0.7x, S=0.85x, M=1.0x, L=1.25x, XL=1.55x)."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_void_well",
+  "version": "v3",
+  "name_zh": "影虛空井",
+  "name_en": "Shadow Void Well",
+  "archetype": "burst_target_heavy",
+  "element": "shadow",
+  "gameplay": {
+    "power": 85,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 5500
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Void_Well_Mouth",
+      "Well_Cyan_Dial",
+      "Antigravity_Void_Pillar",
+      "Antigravity_Core_Beam",
+      "Yin_Upward_Ring_1",
+      "Yin_Upward_Ring_2",
+      "Yin_Upward_Ring_3",
+      "Yin_Upward_Ring_4",
+      "Antigrav_Rubble_1",
+      "Antigrav_Rubble_2",
+      "Antigrav_Rubble_3",
+      "Antigrav_Rubble_4",
+      "Antigrav_Rubble_5",
+      "Antigrav_Rubble_6",
+      "Antigrav_Rubble_7",
+      "Antigrav_Rubble_8"
+    ]
+  }
+}

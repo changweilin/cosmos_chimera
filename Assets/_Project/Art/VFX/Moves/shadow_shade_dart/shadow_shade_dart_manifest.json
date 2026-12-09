@@ -1,0 +1,37 @@
+{
+  "subject_id": "shadow_shade_dart",
+  "physical_folder": "shadow_shade_dart",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "spec_revision": "v2.4.0",
+  "status": "ready_for_game_sync",
+  "deliverables": {
+    "fbx": "shadow_shade_dart_vfx.fbx",
+    "gif_preview": "shadow_shade_dart_preview.gif",
+    "script": "shadow_shade_dart_vfx.py",
+    "storyboard": "shadow_shade_dart_storyboard.png",
+    "spec": "shadow_shade_dart_spec.json",
+    "prompt": "shadow_shade_dart.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "unity_z_aligned": true,
+    "footer_bytes": 169,
+    "size_bytes": 103820,
+    "mesh_count": 16
+  },
+  "qa_metrics": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 101.4,
+    "gif_kb": 442.6
+  },
+  "sync_revision": "T1-05_fbx74_patch_20261208",
+  "file_sizes_bytes": {
+    "fbx": 103820,
+    "gif": 453246
+  }
+}

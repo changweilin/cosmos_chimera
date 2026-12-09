@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_boulder_roll",
+  "version": "v3",
+  "name_zh": "土巨岩滾擊",
+  "name_en": "Earth Boulder Roll",
+  "archetype": "ranged_line_mid",
+  "element": "earth",
+  "shape": "granite_boulder_dual_mill_gear_rings_wheel_ruts_yin_thud_cleaved_chunks",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3200
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, granite boulder core, dual mill-gear rings, wheel ruts, 2 yin thud rings, 8 cleaved chunks)",
+    "palette_preset": "granite_wheel_mud_crust_roll_ochre"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Granite_Boulder_Core",
+      "Boulder_Mill_Ring_1",
+      "Boulder_Mill_Ring_2",
+      "Boulder_Rut_Track_1",
+      "Boulder_Rut_Track_2",
+      "Yin_Boulder_Thud_1",
+      "Yin_Boulder_Thud_2",
+      "Launch_Dust_Skirt",
+      "Cleaved_Boulder_Chunk_1",
+      "Cleaved_Boulder_Chunk_2",
+      "Cleaved_Boulder_Chunk_3",
+      "Cleaved_Boulder_Chunk_4",
+      "Cleaved_Boulder_Chunk_5",
+      "Cleaved_Boulder_Chunk_6",
+      "Cleaved_Boulder_Chunk_7",
+      "Cleaved_Boulder_Chunk_8"
+    ]
+  }
+}

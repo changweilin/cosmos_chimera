@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_shard_flurry",
+  "version": "v3",
+  "name_zh": "霜晶扇",
+  "name_en": "Rimeglass Fan",
+  "archetype": "ranged_cone_light",
+  "element": "ice",
+  "shape": "semicircular_rimeglass_fan_3wave_diamond_shard_volley",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1100
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, folding fan base, 9 diamond rimeglass darts in 3 waves)",
+    "palette_preset": "rimeglass_blue_facet_lavender"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Rimeglass_Fan_BaseArc",
+      "Rimeglass_Dart_1",
+      "Rimeglass_Dart_2",
+      "Rimeglass_Dart_3",
+      "Rimeglass_Dart_4",
+      "Rimeglass_Dart_5",
+      "Rimeglass_Dart_6",
+      "Rimeglass_Dart_7",
+      "Rimeglass_Dart_8",
+      "Rimeglass_Dart_9",
+      "Fan_WindTear_Trail_1",
+      "Fan_WindTear_Trail_2",
+      "Fan_WindTear_Trail_3",
+      "Fan_Shock_Arc_1",
+      "Fan_Shock_Arc_2",
+      "Rimeglass_Impact_Star"
+    ]
+  }
+}

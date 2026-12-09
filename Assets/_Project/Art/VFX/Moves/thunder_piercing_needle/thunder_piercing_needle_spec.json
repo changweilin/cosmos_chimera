@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_piercing_needle",
+  "version": "v5",
+  "name_zh": "雷貫穿針",
+  "name_en": "Thunder Piercing Needle",
+  "archetype": "ranged_line_medium",
+  "element": "thunder",
+  "shape": "5x_faceted_lightning_needles_slanted_ground_impalement_electric_lock_chains",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2600
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 5 physical faceted needles, slanted ground impalement, 3 electric lock chains)",
+    "palette_preset": "mint_needle_gold_indigo_lock"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Lightning_Needle_1",
+      "Lightning_Needle_2",
+      "Lightning_Needle_3",
+      "Lightning_Needle_4",
+      "Lightning_Needle_5",
+      "Electric_Lock_Chain_1",
+      "Electric_Lock_Chain_2",
+      "Electric_Lock_Chain_3",
+      "Needle_Sonic_Ring_1",
+      "Needle_Sonic_Ring_2",
+      "Yang_Needle_Starburst",
+      "Metal_Spark_Shard_1",
+      "Metal_Spark_Shard_2",
+      "Metal_Spark_Shard_3",
+      "Metal_Spark_Shard_4",
+      "Metal_Spark_Shard_5"
+    ]
+  }
+}

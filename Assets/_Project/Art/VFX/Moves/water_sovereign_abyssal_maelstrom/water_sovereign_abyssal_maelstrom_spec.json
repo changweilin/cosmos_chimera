@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_sovereign_abyssal_maelstrom",
+  "version": "v2",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_water_kunpeng（北冥玄潮鯤鵬 · 水／影雙 125 · ★3 神獸獨有奧義 v2.2.1 零共用骨架）",
+  "name_zh": "北冥蝕月玄潮漩",
+  "name_en": "Sovereign Abyssal Maelstrom",
+  "element": "water",
+  "sub_element": "shadow",
+  "polarity": "yin",
+  "shape": "melee_burst",
+  "motif_signature": "四片北冥巨鯤雙葉尾鰭翻湧＋八道下收式深淵漏斗渦流肋帶＋六道傾斜蝕月渾天儀弧（零平面圓環／零震波環／零星芒）",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 92,
+    "base_range_m": 22.0,
+    "windup_ms": 650,
+    "cooldown_ms": 5200,
+    "status_fx": "eclipse_65"
+  },
+  "skeleton_alignment": {
+    "action": "atk_cast",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Target",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 42,
+      "alpha": 0.3,
+      "tint_hex": "#060818"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.4,
+      "shake_frame": 25,
+      "shake_amplitude": 0.24,
+      "shake_duration_ms": 140
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 40
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v2 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "sovereign_kunpeng_fluke_funnel_v2",
+    "palette_hex": [
+      "#DCE8F8",
+      "#26C6DA",
+      "#7C4DFF",
+      "#1A3A6E",
+      "#100E28"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "KunpengFluke_1",
+      "KunpengFluke_2",
+      "KunpengFluke_3",
+      "KunpengFluke_4",
+      "AbyssalFunnelRib_1",
+      "AbyssalFunnelRib_2",
+      "AbyssalFunnelRib_3",
+      "AbyssalFunnelRib_4",
+      "AbyssalFunnelRib_5",
+      "AbyssalFunnelRib_6",
+      "AbyssalFunnelRib_7",
+      "AbyssalFunnelRib_8",
+      "EclipseAstrolabeArc_1",
+      "EclipseAstrolabeArc_2",
+      "EclipseAstrolabeArc_3",
+      "EclipseAstrolabeArc_4",
+      "EclipseAstrolabeArc_5",
+      "EclipseAstrolabeArc_6"
+    ]
+  }
+}

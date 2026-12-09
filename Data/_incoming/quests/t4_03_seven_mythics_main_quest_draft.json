@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-03",
+  "spec_ref": "lobby-meta.md#神獸劇情",
+  "generated_at": "2026-12-08",
+  "encounter_lifecycle_contract": "探索期顯示 form3（成年）→ 進戰切換 form4（超載）→ 擊倒後原地褪形為 BOSS 蛋規格之神獸蛋（投擲任一器皿 100% 收服並銘刻 vessel）→ 孵化自 LV1 form1（幼年）育成",
+  "acts": [
+    {
+      "act_id": "mythic_act_01",
+      "creature_line_id": "line_mythic_wind_pterosaur",
+      "title_zh": "風神獸·疾風翼皇",
+      "theme_en": "Wind — Swift as the Gale",
+      "location_zh": "北半球高空風暴極點",
+      "unlock_condition": "clear_first_run_mother_planet",
+      "synopsis_zh": "其疾如風：在氣流撕裂的雲頂裂谷中現身，探索期以成年翼龍姿態盤旋，進戰展開超載風暴翼膜。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達北半球高空風暴極點，遠方出現散發異象光暈的風神獸·疾風翼皇（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    },
+    {
+      "act_id": "mythic_act_02",
+      "creature_line_id": "line_mythic_wood_sauropod",
+      "title_zh": "林神獸·森岳巨靈",
+      "theme_en": "Wood — Tranquil as the Forest",
+      "location_zh": "古林深處巨樹聖域",
+      "unlock_condition": "clear_first_run_mother_planet",
+      "synopsis_zh": "其徐如林：如山脈般靜謐佇立於千年古森，踏步即令萬木生息，進戰解放超載古林穹蓋。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達古林深處巨樹聖域，遠方出現散發異象光暈的林神獸·森岳巨靈（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    },
+    {
+      "act_id": "mythic_act_03",
+      "creature_line_id": "line_mythic_fire_tyrannosaur",
+      "title_zh": "火神獸·焚原霸龍",
+      "theme_en": "Fire — Fierce as the Blaze",
+      "location_zh": "活火山熔岩環形山",
+      "unlock_condition": "clear_first_run_mother_planet",
+      "synopsis_zh": "侵掠如火：熔岩裂谷的焚世暴君，咆哮引動火山灰與炎浪，超載態化為太陽日冕巨龍。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達活火山熔岩環形山，遠方出現散發異象光暈的火神獸·焚原霸龍（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    },
+    {
+      "act_id": "mythic_act_04",
+      "creature_line_id": "line_mythic_earth_triceratops",
+      "title_zh": "山神獸·玄岳鎮世皇",
+      "theme_en": "Earth — Immovable as the Mountain",
+      "location_zh": "板塊交界玄岩高原",
+      "unlock_condition": "clear_first_run_mother_planet",
+      "synopsis_zh": "不動如山：鎮守地殼斷層的玄岩三角龍，任何衝擊皆如蚍蜉撼樹，超載態展開三層地殼聖盾。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達板塊交界玄岩高原，遠方出現散發異象光暈的山神獸·玄岳鎮世皇（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    },
+    {
+      "act_id": "mythic_act_05",
+      "creature_line_id": "line_mythic_thunder_garuda",
+      "title_zh": "雷神獸·天雷金翅鵬",
+      "theme_en": "Thunder — Moving as a Thunderbolt",
+      "location_zh": "雷雲常駐高塔極頂",
+      "unlock_condition": "clear_first_run_mother_planet",
+      "synopsis_zh": "動如雷震：於萬丈雷雲中俯衝的金翅巨鵬，羽翼交擊即成千兆落雷網。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達雷雲常駐高塔極頂，遠方出現散發異象光暈的雷神獸·天雷金翅鵬（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    },
+    {
+      "act_id": "mythic_act_06",
+      "creature_line_id": "line_mythic_water_kunpeng",
+      "title_zh": "陰神獸·幽溟鯤鵬",
+      "theme_en": "Water/Shadow — Unfathomable as the Yin",
+      "location_zh": "極夜深海星淵",
+      "unlock_condition": "clear_first_run_mother_planet",
+      "synopsis_zh": "難知如陰：潛行於永夜洋流與深海幻霧中的巨鯤，超載態破水化鵬、遮天蔽日。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達極夜深海星淵，遠方出現散發異象光暈的陰神獸·幽溟鯤鵬（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    },
+    {
+      "act_id": "mythic_act_07",
+      "creature_line_id": "line_mythic_wood_bamboo_codex",
+      "title_zh": "第七神獸·孫子兵法竹簡",
+      "theme_en": "Seventh Mythic — The Art of War",
+      "location_zh": "觀測站隱藏星軌·兵法玄壇",
+      "unlock_condition": "all_six_mythic_beasts_registered",
+      "synopsis_zh": "集風林火山雷陰六勢之大成，於集齊六神獸認可後顯現；探索期如懸浮古簡書卷，進戰超載展開「奇正萬簡陣」。",
+      "key_beats": [
+        {
+          "beat": "discovery",
+          "form": "form3_adult",
+          "cue_zh": "抵達觀測站隱藏星軌·兵法玄壇，遠方出現散發異象光暈的第七神獸·孫子兵法竹簡（成年型態）。"
+        },
+        {
+          "beat": "combat_shift",
+          "form": "form4_overload",
+          "cue_zh": "戰鬥圈展開，神獸瞬間共鳴星海能量切換為超載型態，頂部出現 66%/33% 階段大血條。"
+        },
+        {
+          "beat": "egg_crystallize",
+          "form": "boss_mythic_egg",
+          "cue_zh": "擊倒後神獸化為光羽收束為神獸蛋，投擲任一收服器皿必定成功（100%），依器皿賦予副手職能與 3★ 詞綴。"
+        }
+      ]
+    }
+  ],
+  "ng_plus_roaming_note": "二周目起，已登錄之神獸可於超巨星與母星極點展開組隊漫遊與高難度再戰挑戰。"
+}

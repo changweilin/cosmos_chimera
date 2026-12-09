@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_verdant_infusion",
+  "version": "v5",
+  "name_zh": "木翠綠灌注",
+  "name_en": "Wood Verdant Infusion",
+  "archetype": "support_ally_haste",
+  "element": "wood",
+  "shape": "emerald_sap_sprout_chronodial",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 200,
+    "cooldown_ms": 9000,
+    "status_fx": "all_cd_-15pct_8s"
+  },
+  "skeleton_alignment": {
+    "action": "sup_ally",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3 liquid emerald sap streams, leaf-vein rings, spinning sprout chrono-dial)",
+    "palette_preset": "emerald_sap_aqua_chrono_gold"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Origin_Sap_DropletOrb",
+      "Emerald_Sap_Stream_01",
+      "Emerald_Sap_Stream_02",
+      "Emerald_Sap_Stream_03",
+      "LeafVein_CapillaryRing_01",
+      "LeafVein_CapillaryRing_02",
+      "Sprout_ChronoDial_Frame",
+      "Chrono_Sprout_Hand_01",
+      "Chrono_Sprout_Hand_02",
+      "Infusion_Chrono_Starburst",
+      "Ascending_SapDroplet_01",
+      "Ascending_SapDroplet_02",
+      "Ascending_SapDroplet_03",
+      "Ascending_SapDroplet_04",
+      "Ascending_SapDroplet_05",
+      "Ascending_SapDroplet_06"
+    ]
+  }
+}

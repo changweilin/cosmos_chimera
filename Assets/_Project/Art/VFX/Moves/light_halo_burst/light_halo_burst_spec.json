@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_halo_burst",
+  "version": "v5",
+  "name_zh": "光光環爆發",
+  "name_en": "Light Halo Burst",
+  "archetype": "burst_target",
+  "element": "light",
+  "shape": "triple_tilted_angelic_halos",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 4400
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 3 tilted spiked golden angelic halos, coaxial slam, giant 4-pointed sacred cross starburst, 6 stained-glass prism shards)",
+    "palette_preset": "angelic_gold_cathedral_rose"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Sacred_CrossSeal",
+      "Angelic_Spiked_Halo_Outer",
+      "Angelic_Spiked_Halo_Mid",
+      "Angelic_Spiked_Halo_Inner",
+      "Inner_Halo_RuneRing_01",
+      "Inner_Halo_RuneRing_02",
+      "Inner_Halo_RuneRing_03",
+      "Sacred_Cross_Starburst",
+      "Judgment_Wave_01",
+      "Judgment_Wave_02",
+      "StainedGlass_Prism_01",
+      "StainedGlass_Prism_02",
+      "StainedGlass_Prism_03",
+      "StainedGlass_Prism_04",
+      "StainedGlass_Prism_05",
+      "StainedGlass_Prism_06"
+    ]
+  }
+}

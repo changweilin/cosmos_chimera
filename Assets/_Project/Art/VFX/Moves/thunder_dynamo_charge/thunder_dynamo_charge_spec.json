@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_dynamo_charge",
+  "version": "v5",
+  "name_zh": "雷電機衝鋒",
+  "name_en": "Thunder Dynamo Charge",
+  "archetype": "dash_ranged_heavy",
+  "element": "thunder",
+  "shape": "dual_copper_rotor_gears_flux_tunnel_brush_sparks",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 7800
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, dual counter-rotating copper rotor gears, 3 flux torus rings, bipolar coils, brush sparks)",
+    "palette_preset": "copper_amber_sparks_flux_cyan"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Polarity_Hex_Rune",
+      "Dynamo_Rotor_Gear_1",
+      "Dynamo_Rotor_Gear_2",
+      "Magnetic_Flux_Ring_1",
+      "Magnetic_Flux_Ring_2",
+      "Magnetic_Flux_Ring_3",
+      "Bipolar_Coil_Arc_1",
+      "Bipolar_Coil_Arc_2",
+      "Dynamo_Maglev_Prow",
+      "Overload_Short_Star",
+      "Brush_Spark_Shard_1",
+      "Brush_Spark_Shard_2",
+      "Brush_Spark_Shard_3",
+      "Brush_Spark_Shard_4",
+      "Brush_Spark_Shard_5",
+      "Brush_Spark_Shard_6"
+    ]
+  }
+}

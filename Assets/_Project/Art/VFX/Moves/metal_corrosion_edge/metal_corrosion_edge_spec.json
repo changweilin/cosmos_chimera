@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_corrosion_edge",
+  "version": "v4",
+  "name_zh": "金腐蝕刃",
+  "name_en": "Metal Corrosion Edge",
+  "archetype": "melee_front_light",
+  "element": "metal",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2200
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Corroded_Cleaver_Arc",
+      "Verdigris_Mist_Fan",
+      "Serrated_Rust_Tooth_1",
+      "Serrated_Rust_Tooth_2",
+      "Serrated_Rust_Tooth_3",
+      "Serrated_Rust_Tooth_4",
+      "Yang_Acid_Starburst",
+      "Corrosion_Debuff_Mark",
+      "Acid_Mist_Ring_1",
+      "Acid_Mist_Ring_2",
+      "Rust_Scale_Flake_1",
+      "Rust_Scale_Flake_2",
+      "Rust_Scale_Flake_3",
+      "Rust_Scale_Flake_4",
+      "Rust_Scale_Flake_5",
+      "Rust_Scale_Flake_6"
+    ]
+  }
+}

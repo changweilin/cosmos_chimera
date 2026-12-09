@@ -1,0 +1,56 @@
+{
+  "subject_id": "light_wheatfield_foxfire",
+  "physical_folder": "light_wheatfield_foxfire",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "spec_revision": "v2.3.1",
+  "status": "qa_passed",
+  "created_date": "2026-12-07",
+  "deliverables": {
+    "fbx": "light_wheatfield_foxfire_vfx_01b_vfx_v3.fbx",
+    "script": "light_wheatfield_foxfire_vfx_01b_vfx_v3.py",
+    "gif_preview": "light_wheatfield_foxfire_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/light_wheatfield_foxfire_storyboard_01b_vfx_v3.png",
+    "bright_qa_peak": "_01b_vfx/light_wheatfield_foxfire_bright_qa_peak_v3.png",
+    "spec": "_01b_vfx/light_wheatfield_foxfire_spec_01b_vfx_v3.json",
+    "prompt": "light_wheatfield_foxfire_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 227088,
+    "total_vertices": 3197,
+    "total_faces": 5892,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 19,
+      "Geometry": 18,
+      "AnimationCurveNode": 54,
+      "AnimationCurve": 162,
+      "Connections": 326
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 45.3,
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "file_sizes_bytes": {
+    "fbx": 227088,
+    "gif": 836028,
+    "storyboard": 585756,
+    "bright_qa_peak": 122101
+  }
+}

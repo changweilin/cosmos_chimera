@@ -1,0 +1,143 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_sovereign_canopy_domain",
+  "version": "v4",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_wood_sauropod（森穹古皇 · 木／副水 · ★3 神獸獨有奧義 v3.2.1 零共用骨架）",
+  "name_zh": "森穹聖樹領域",
+  "name_en": "Sovereign Canopy Domain",
+  "element": "wood",
+  "sub_element": "water",
+  "polarity": "yin",
+  "shape": "field",
+  "motif_signature": "五行拱門巨木板根爪（5）＋三層寶塔古松傘蓋華蓋（3）＋北斗七星垂吊靈珀花燈莢（7）（v2.2.4 去6文化法陣，零圓環／零震波環／零星芒）",
+  "gameplay": {
+    "power": 8,
+    "accuracy": 95,
+    "base_range_m": 13.0,
+    "windup_ms": 700,
+    "cooldown_ms": 8000,
+    "status_fx": "field_5s_toxin_35"
+  },
+  "skeleton_alignment": {
+    "action": "atk_cast",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Center",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 42,
+      "alpha": 0.26,
+      "tint_hex": "#05170F"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -4.8,
+      "shake_frame": 25,
+      "shake_amplitude": 0.2,
+      "shake_duration_ms": 130
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 40
+    }
+  },
+  "formation_audit": {
+    "version": "v2.3.0",
+    "formation_type": "五行三元北斗多層聖樹法陣",
+    "formation_structure": "五行聖根（5）＋三層寶塔樹冠（3）＋北斗七星吊燈（7）",
+    "layer_counts": [
+      5,
+      3,
+      7
+    ],
+    "avoids_uniform_6": true,
+    "gate_u_preserved": true,
+    "has_formation": true,
+    "formation_category": "cultural",
+    "scientific_principle": null,
+    "symbolic_motif_type": null,
+    "avoids_monotonous_uniform_array": true
+  },
+  "uniqueness_audit": {
+    "gate_u_version": "v2.3.0",
+    "tier_threshold_pct": 80.0,
+    "has_formation": true,
+    "global_min_dissimilarity_pct": 100.0,
+    "anti_reskin_verified": true,
+    "zero_overlap_primitives_preserved": true,
+    "weights": {
+      "motif_signature": 0.3,
+      "silhouette_geometry": 0.25,
+      "motion_trajectory": 0.2,
+      "formation_selection": 0.15,
+      "impact_status": 0.1,
+      "palette_material": 0.0
+    }
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "targeting_mode": "aoe",
+    "aoe_shape_checked": true,
+    "aoe_shape": "sphere",
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v4 (2x-SSAA, 19 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "sovereign_sauropod_cathedral_canopy_v3",
+    "palette_hex": [
+      "#E8FFF4",
+      "#38D498",
+      "#167A42",
+      "#F0D25C",
+      "#08301C"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "CathedralButtressRoot_1",
+      "CathedralButtressRoot_2",
+      "CathedralButtressRoot_3",
+      "CathedralButtressRoot_4",
+      "CathedralButtressRoot_5",
+      "AncientCanopyBough_1",
+      "AncientCanopyBough_2",
+      "AncientCanopyBough_3",
+      "SpiritLanternPod_1",
+      "SpiritLanternPod_2",
+      "SpiritLanternPod_3",
+      "SpiritLanternPod_4",
+      "SpiritLanternPod_5",
+      "SpiritLanternPod_6",
+      "SpiritLanternPod_7",
+      "Fused_CanopyDomain_WaveRing_1",
+      "Fused_CanopyDomain_WaveRing_2",
+      "Fused_Toxin35_SporeSpiral",
+      "Fused_SovereignCanopy_CrestHalo"
+    ]
+  }
+}

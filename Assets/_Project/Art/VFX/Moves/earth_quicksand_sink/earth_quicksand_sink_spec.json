@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_quicksand_sink",
+  "version": "v3",
+  "name_zh": "土流沙陷落",
+  "name_en": "Earth Quicksand Sink",
+  "archetype": "field_deploy_debuff",
+  "element": "earth",
+  "shape": "3_ccw_quicksand_spirals_3_funnel_tiers_yin_suction_shocks_2_stone_gear_locks",
+  "gameplay": {
+    "power": 12,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 700,
+    "cooldown_ms": 13500
+  },
+  "skeleton_alignment": {
+    "action": "field_deploy",
+    "frames": 48,
+    "events": [
+      "ev_spawn_fx@28"
+    ],
+    "sockets": [
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 CCW quicksand spirals, 3 funnel tiers, 2 yin suction shocks, 2 stone gear CD locks, dust plumes)",
+    "palette_preset": "golden_sand_sink_umber_stone_gear"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Quicksand_Spiral_Arm_1",
+      "Quicksand_Spiral_Arm_2",
+      "Quicksand_Spiral_Arm_3",
+      "Funnel_Sand_Tier_1",
+      "Funnel_Sand_Tier_2",
+      "Funnel_Sand_Tier_3",
+      "Yin_Suction_Shock_1",
+      "Yin_Suction_Shock_2",
+      "Cooldown_Stone_Gear_1",
+      "Cooldown_Stone_Gear_2",
+      "Quicksand_Dust_Plume_1",
+      "Quicksand_Dust_Plume_2",
+      "Quicksand_Dust_Plume_3",
+      "Quicksand_Dust_Plume_4",
+      "Quicksand_Dust_Plume_5",
+      "Quicksand_Dust_Plume_6"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_void_step",
+  "version": "v3",
+  "name_zh": "影虛空踏步",
+  "name_en": "Shadow Void Step",
+  "archetype": "dash_line_melee",
+  "element": "shadow",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2400
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Void_Portal_Frame_1",
+      "Void_Portal_Frame_2",
+      "Gravity_Shadow_Boot",
+      "Void_Drop_Column",
+      "Space_Fold_Bridge",
+      "Yin_Stomp_Quake_1",
+      "Yin_Stomp_Quake_2",
+      "Yin_Stomp_Quake_3",
+      "Yin_Crater_Core",
+      "Void_Crack_Shard_1",
+      "Void_Crack_Shard_2",
+      "Void_Crack_Shard_3",
+      "Void_Crack_Shard_4",
+      "Void_Crack_Shard_5",
+      "Void_Crack_Shard_6",
+      "Void_Crack_Shard_7"
+    ]
+  }
+}

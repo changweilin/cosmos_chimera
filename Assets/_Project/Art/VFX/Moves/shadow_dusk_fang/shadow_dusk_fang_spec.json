@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_dusk_fang",
+  "version": "v3",
+  "name_zh": "影暮色牙",
+  "name_en": "Shadow Dusk Fang",
+  "archetype": "melee_front_light",
+  "element": "shadow",
+  "gameplay": {
+    "power": 35,
+    "accuracy": 100,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 1000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Dusk_Beast_Jaw_1",
+      "Dusk_Beast_Jaw_2",
+      "Dusk_Canine_Fang_1",
+      "Dusk_Canine_Fang_2",
+      "Dusk_Canine_Fang_3",
+      "Dusk_Canine_Fang_4",
+      "Dusk_Canine_Fang_5",
+      "Dusk_Canine_Fang_6",
+      "Yang_Diagonal_Tear_Arc",
+      "Yang_Bite_Flash",
+      "Yang_Dusk_Cut_Ring",
+      "Dusk_Fang_Chip_1",
+      "Dusk_Fang_Chip_2",
+      "Dusk_Fang_Chip_3",
+      "Dusk_Fang_Chip_4",
+      "Dusk_Fang_Chip_5"
+    ]
+  }
+}

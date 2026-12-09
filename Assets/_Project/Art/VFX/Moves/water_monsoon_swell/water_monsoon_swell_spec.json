@@ -1,0 +1,101 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_monsoon_swell",
+  "version": "v6",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "★3 水屬性高階獨有主動技（v2.2.1 反換皮重構 · 零共用骨架）",
+  "name_zh": "季風怒濤",
+  "name_en": "Monsoon Swell",
+  "element": "water",
+  "sub_element": "monsoon",
+  "polarity": "yin",
+  "shape": "melee_burst",
+  "motif_signature": "五層非對稱立體捲浪水牆＋六組浪尖白沫卷＋雙柱不對稱季風水龍捲（全程禁用圓環、震波環與星芒）",
+  "gameplay": {
+    "power": 126,
+    "accuracy": 86,
+    "base_range_m": 22.0,
+    "windup_ms": 800,
+    "cooldown_ms": 5600,
+    "status_fx": "monsoon_breaker_crush"
+  },
+  "skeleton_alignment": {
+    "action": "atk_cast",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Target",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 40,
+      "alpha": 0.26,
+      "tint_hex": "#05121F"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -5.2,
+      "shake_frame": 25,
+      "shake_amplitude": 0.25,
+      "shake_duration_ms": 140
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 70,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v6 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "star3_water_asymmetric_tsunami_wall",
+    "palette_hex": [
+      "#E0F8FF",
+      "#7EE8F8",
+      "#1888B8",
+      "#0A4A7A",
+      "#06243A"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "TsunamiWaveWall_1",
+      "TsunamiWaveWall_2",
+      "TsunamiWaveWall_3",
+      "TsunamiWaveWall_4",
+      "TsunamiWaveWall_5",
+      "WhitecapFoamClaw_1",
+      "WhitecapFoamClaw_2",
+      "WhitecapFoamClaw_3",
+      "WhitecapFoamClaw_4",
+      "WhitecapFoamClaw_5",
+      "WhitecapFoamClaw_6",
+      "WhitecapFoamClaw_7",
+      "WhitecapFoamClaw_8",
+      "MonsoonWaterspout_1",
+      "MonsoonWaterspout_2",
+      "MonsoonWaterspout_3",
+      "MonsoonWaterspout_4",
+      "MonsoonWaterspout_5"
+    ]
+  }
+}

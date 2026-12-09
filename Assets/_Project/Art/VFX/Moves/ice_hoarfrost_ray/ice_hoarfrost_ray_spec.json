@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_hoarfrost_ray",
+  "version": "v3",
+  "name_zh": "冰白霜射線",
+  "name_en": "Ice Hoarfrost Ray",
+  "archetype": "ranged_line_mid",
+  "element": "ice",
+  "shape": "micro_frost_prism_ring_slim_chromatic_ray_concentric_ripples",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 95,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 2500
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 6 frost prism needles, slim optical ray, chromatic helix, 3 yin ripples)",
+    "palette_preset": "hoarfrost_white_prism_blue_chromatic_lavender"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Frost_Prism_Needle_1",
+      "Frost_Prism_Needle_2",
+      "Frost_Prism_Needle_3",
+      "Frost_Prism_Needle_4",
+      "Frost_Prism_Needle_5",
+      "Frost_Prism_Needle_6",
+      "Prism_Focal_Core",
+      "Hoarfrost_Slim_Ray",
+      "Chromatic_Dispersion_Helix",
+      "Suspended_FrostRing_1",
+      "Suspended_FrostRing_2",
+      "Suspended_FrostRing_3",
+      "Yin_Crystal_Ripple_1",
+      "Yin_Crystal_Ripple_2",
+      "Yin_Crystal_Ripple_3",
+      "Hoarfrost_Impact_Star"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "metal_flechette_beam",
+  "physical_folder": "metal_flechette_beam",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "metal_flechette_beam_vfx_01b_vfx_v4.fbx",
+    "script": "metal_flechette_beam_vfx_01b_vfx_v4.py",
+    "gif_preview": "metal_flechette_beam_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/metal_flechette_beam_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/metal_flechette_beam_spec_01b_vfx_v4.json",
+    "prompt": "metal_flechette_beam.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 120176,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 120176,
+    "gif": 638449,
+    "storyboard": 313162
+  }
+}

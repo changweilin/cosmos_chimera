@@ -1,0 +1,58 @@
+{
+  "subject_id": "wood_sovereign_canopy_domain",
+  "physical_folder": "wood_sovereign_canopy_domain",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "wood_sovereign_canopy_domain_vfx_01b_vfx_v4.fbx",
+    "script": "wood_sovereign_canopy_domain_vfx_01b_vfx_v4.py",
+    "gif_preview": "wood_sovereign_canopy_domain_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/wood_sovereign_canopy_domain_storyboard_01b_vfx_v4.png",
+    "bright_qa_peak": "_01b_vfx/wood_sovereign_canopy_domain_bright_qa_peak_v4.png",
+    "spec": "_01b_vfx/wood_sovereign_canopy_domain_spec_01b_vfx_v4.json",
+    "prompt": "wood_sovereign_canopy_domain_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 156480,
+    "total_vertices": 1607,
+    "total_faces": 3116,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 20,
+      "Geometry": 19,
+      "AnimationCurveNode": 57,
+      "AnimationCurve": 171,
+      "Connections": 344
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 37.79,
+    "max_whiteout_pixel_pct": 0.002,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 19
+  },
+  "file_sizes_bytes": {
+    "fbx": 156480,
+    "gif": 811789,
+    "storyboard": 555179,
+    "bright_qa_peak": 133305
+  }
+}

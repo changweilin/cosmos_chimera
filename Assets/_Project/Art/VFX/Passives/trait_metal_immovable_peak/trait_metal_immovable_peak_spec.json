@@ -1,0 +1,88 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2_3_1",
+  "subject_id": "trait_metal_immovable_peak",
+  "version": "v5",
+  "tier": "star3_signature",
+  "name_zh": "不動玄峰",
+  "name_en": "Immovable Peak",
+  "element": "metal",
+  "polarity": "passive",
+  "formation_audit": {
+    "version": "v2.3.1",
+    "formation_type": "3+4+5 三足鼎鎮四門五岳陣（三鼎耳＋四方鐘壁＋五岳錨樁）",
+    "ground_polygon_sides": 4,
+    "layer_counts": [
+      3,
+      4,
+      5
+    ],
+    "avoids_uniform_6": true
+  },
+  "passive_boundaries": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "non_overlapping": true,
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "speed_lines": 0.0,
+    "camera_shake_amplitude": 0.0,
+    "env_dim_alpha": 0.0,
+    "particle_count": 8,
+    "loop": false,
+    "cooldown_ms": 2000,
+    "max_concurrent_per_unit": 1,
+    "fullscreen": false
+  },
+  "logic_and_color_audit": {
+    "version": "v2.3.1",
+    "bright_backdrop_qa": "PASS",
+    "max_whiteout_pixel_pct": 0.0,
+    "overexposure_guard": "PASS"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "BronzeTripodEar_1",
+      "BronzeTripodEar_2",
+      "BronzeTripodEar_3",
+      "BronzeBellWall_1",
+      "BronzeBellWall_2",
+      "BronzeBellWall_3",
+      "BronzeBellWall_4",
+      "IronAnchorStake_1",
+      "IronAnchorStake_2",
+      "IronAnchorStake_3",
+      "IronAnchorStake_4",
+      "IronAnchorStake_5"
+    ],
+    "fbx74_footer_valid": true,
+    "unity_axis": "+Y up, +Z forward, meters"
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "pipeline_spec": "cosmimera-art-task/1",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "cooldown_ms": 2000,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_defend",
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_base": "pfx_metal_on_defend_totem_sigil",
+      "flipbook": "pfx_metal_on_defend_totem_sigil_flipbook.png",
+      "storyboard": "pfx_metal_on_defend_totem_sigil_storyboard.png",
+      "peak": "pfx_metal_on_defend_totem_sigil_peak.png",
+      "source_flat_flipbook": "trait_metal_immovable_peak_flipbook.png",
+      "source_flat_storyboard": "trait_metal_immovable_peak_storyboard.png"
+    }
+  }
+}

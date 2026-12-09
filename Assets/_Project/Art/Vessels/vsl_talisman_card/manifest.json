@@ -1,0 +1,16 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "subject_id": "vsl_talisman_card",
+  "batch": "T2-03-batch-1-basic",
+  "date": "2026-12-08",
+  "files": [
+    "images/vsl_talisman_card_icon.png",
+    "images/vsl_talisman_card_turnaround.png",
+    "vfx/vsl_talisman_card_storyboard.png",
+    "concept.json",
+    "vfx/vsl_talisman_card_vfx_spec.json",
+    "models/vsl_talisman_card.glb"
+  ],
+  "missing": []
+}

@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=T2-01-batch-b body_plan=cephalopod date=2026-12-08]",
+  "task_id": "t2-01-egg-cephalopod",
+  "task_type": "creature-egg",
+  "subject_id": "cephalopod_egg",
+  "batch": "T2-01-batch-b-invertebrate-growth",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
+  "date": "2026-12-08",
+  "files": [
+    {
+      "path": "cephalopod_egg.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 76420
+    },
+    {
+      "path": "cephalopod_crack_mask.png",
+      "kind": "texture",
+      "level": "L1",
+      "size_bytes": 124582
+    },
+    {
+      "path": "cephalopod_preview.png",
+      "kind": "turnaround",
+      "level": "L1",
+      "size_bytes": 339848
+    },
+    {
+      "path": "cephalopod_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 6921
+    }
+  ],
+  "missing": [],
+  "notes": "GLB validated: 3000 tris, 0.677m height, Socket_EggCore=[0.0, 0.34, 0.0], 10 pre-sliced fragments."
+}

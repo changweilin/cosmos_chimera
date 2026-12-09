@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_magnet_strike",
+  "version": "v4",
+  "name_zh": "金磁石擊",
+  "name_en": "Metal Magnet Strike",
+  "archetype": "melee_front_light",
+  "element": "metal",
+  "gameplay": {
+    "power": 45,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2600
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_front",
+    "frames": 26,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Horseshoe_Magnet_Arch",
+      "Magnet_Pole_N",
+      "Magnet_Pole_S",
+      "Magnetic_Field_Loop_1",
+      "Magnetic_Field_Loop_2",
+      "Iron_Fist_Cluster_1",
+      "Iron_Fist_Cluster_2",
+      "Iron_Fist_Cluster_3",
+      "Yin_Magnetic_Shock",
+      "Slow_Shackle_Coil",
+      "Iron_Filing_Shard_1",
+      "Iron_Filing_Shard_2",
+      "Iron_Filing_Shard_3",
+      "Iron_Filing_Shard_4",
+      "Iron_Filing_Shard_5",
+      "Iron_Filing_Shard_6"
+    ]
+  }
+}

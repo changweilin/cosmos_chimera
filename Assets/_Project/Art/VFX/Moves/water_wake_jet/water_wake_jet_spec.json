@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_wake_jet",
+  "version": "v5",
+  "name_zh": "水尾浪噴射",
+  "name_en": "Water Wake Jet",
+  "archetype": "ranged_line",
+  "element": "water",
+  "shape": "line_light",
+  "gameplay": {
+    "power": 38,
+    "accuracy": 100,
+    "base_range_m": 10.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1350,
+    "status_fx": "none"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 15 sculpted parts, hydrofoil jet, symmetric V-wake ribbons, bubble rings)",
+    "palette_preset": "azure_hydrofoil_teal_foam"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "HydrofoilJet_Arrowhead",
+      "HydrofoilWing_1",
+      "HydrofoilWing_2",
+      "SymmetricVWake_Ribbon_1",
+      "SymmetricVWake_Ribbon_2",
+      "BubblePropulsion_Ring_1",
+      "BubblePropulsion_Ring_2",
+      "BubblePropulsion_Ring_3",
+      "HydroPressure_ImpactRing_1",
+      "HydroPressure_ImpactRing_2",
+      "WakeJet_SplashStarburst",
+      "WakeDropletShard_1",
+      "WakeDropletShard_2",
+      "WakeDropletShard_3",
+      "WakeDropletShard_4"
+    ]
+  }
+}

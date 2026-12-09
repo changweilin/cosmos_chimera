@@ -1,0 +1,106 @@
+{
+  "subject_id": "trait_thunder_static_overload",
+  "physical_folder": "trait_thunder_static_overload",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_non6_mythic_passive",
+  "deliverables": {
+    "prompt": "trait_thunder_static_overload.prompt.md",
+    "fbx": "trait_thunder_static_overload_vfx.fbx",
+    "gif_preview": "trait_thunder_static_overload_preview.gif",
+    "storyboard": "trait_thunder_static_overload_storyboard.png",
+    "bright_qa_peak": "_01b_vfx/trait_thunder_static_overload_bright_qa_peak_v5.png",
+    "spec": "trait_thunder_static_overload_spec.json",
+    "manifest": "trait_thunder_static_overload_manifest.json",
+    "flipbook": "trait_thunder_static_overload_flipbook.png"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 92236,
+    "total_vertices": 600,
+    "total_faces": 1036,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 13,
+      "Geometry": 12,
+      "AnimationCurveNode": 36,
+      "AnimationCurve": 108,
+      "Connections": 218
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "qa_telemetry": {
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "layer_counts": [
+      3,
+      4,
+      5
+    ],
+    "avoids_uniform_6": true,
+    "mesh_parts_count": 12,
+    "max_whiteout_pixel_pct": 0.0,
+    "bright_backdrop_qa": "PASS"
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_thunder_static_overload",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_thunder_static_overload.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_static_overload_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_static_overload_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_static_overload_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_static_overload_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_thunder_static_overload_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_thunder_static_overload_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

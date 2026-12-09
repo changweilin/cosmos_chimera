@@ -1,0 +1,70 @@
+{
+  "vessel_id": "vsl_glass_bead",
+  "timeline_events": [
+    "ev_charge",
+    "ev_release",
+    "ev_impact",
+    "ev_capture_shake",
+    "ev_capture_success",
+    "ev_capture_fail"
+  ],
+  "charge_vfx": {
+    "socket": "Socket_VFX_Core",
+    "inner_star_scale_curve": [
+      1.0,
+      1.45
+    ],
+    "glow_color_hex": "#FFE680",
+    "pulse_hz": 2.6
+  },
+  "flight_trail": {
+    "type": "stardust_ribbon_and_sparkles",
+    "socket": "Socket_VFX_Core",
+    "ribbon_width_m": 0.11,
+    "ribbon_lifetime_s": 0.36,
+    "color_gradient_hex": [
+      "#FFE680",
+      "#66E0FF",
+      "#2A6D9B00"
+    ],
+    "sparkle_spawn_rate_per_sec": 42,
+    "spin_speed_deg_per_sec": 540
+  },
+  "impact_ring": {
+    "type": "split_filigree_absorption_vortex",
+    "expand_radius_m": 1.45,
+    "expand_duration_s": 0.25,
+    "vortex_color_hex": "#66E0FF",
+    "core_beam_hex": "#FFE680",
+    "absorption_pull_duration_s": 0.6
+  },
+  "capture_success_particles": {
+    "burst_count": 56,
+    "lock_rings": 3,
+    "colors_hex": [
+      "#FFE680",
+      "#66E0FF",
+      "#FFFFFF"
+    ],
+    "shockwave_radius_m": 1.2
+  },
+  "capture_fail_particles": {
+    "burst_count": 36,
+    "rebound_velocity_mps": 4.8,
+    "spark_colors_hex": [
+      "#66E0FF",
+      "#D9A74A",
+      "#FF8C66"
+    ],
+    "dissolve_duration_s": 0.42
+  },
+  "audio_hooks": {
+    "charge": "sfx_vsl_glass_bead_hum",
+    "release": "sfx_vsl_glass_bead_throw",
+    "flight_loop": "sfx_vsl_glass_bead_shimmer_loop",
+    "impact": "sfx_vsl_glass_bead_ring_split",
+    "shake": "sfx_vsl_glass_bead_chime_wobble",
+    "success": "sfx_vsl_glass_bead_crystal_lock",
+    "fail": "sfx_vsl_glass_bead_bounce_clink"
+  }
+}

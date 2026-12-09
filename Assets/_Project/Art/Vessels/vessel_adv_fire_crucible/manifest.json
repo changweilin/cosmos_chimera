@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_type": "capture-vessel",
+  "task_id": "T2-03",
+  "batch": "Batch 2 (P3-33 Tier 1)",
+  "date": "2026-12-08",
+  "subject_id": "vessel_adv_fire_crucible",
+  "stem": "vsl_adv_fire_crucible",
+  "name_zh": "火·熔爐坩堝",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "files": [
+    "images/vsl_adv_fire_crucible_icon.png",
+    "images/vsl_adv_fire_crucible_turnaround.png",
+    "vfx/vsl_adv_fire_crucible_storyboard.png",
+    "concept.json",
+    "vfx/vsl_adv_fire_crucible_vfx_spec.json",
+    "models/vsl_adv_fire_crucible.glb"
+  ],
+  "missing": [],
+  "glb_verification": {
+    "valid_glb2": true,
+    "triangles": 2684,
+    "dimensions_m": [
+      0.1741,
+      0.144,
+      0.1488
+    ],
+    "max_dim_m": 0.1741,
+    "pivot_offset_m": 0.0,
+    "sockets": [
+      "Socket_Throw",
+      "Socket_VFX_Core"
+    ],
+    "materials": 4,
+    "file_bytes": 55948
+  }
+}

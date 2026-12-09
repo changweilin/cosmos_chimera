@@ -1,0 +1,89 @@
+{
+  "subject_id": "trait_shadow_smoke_veil",
+  "physical_folder": "trait_shadow_smoke_veil",
+  "pipeline_step": "01b_vfx",
+  "version": "v1",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "trait_shadow_smoke_veil_vfx.fbx",
+    "gif_preview": "trait_shadow_smoke_veil_preview.gif",
+    "storyboard": "trait_shadow_smoke_veil_storyboard.png",
+    "flipbook": "trait_shadow_smoke_veil_flipbook.png",
+    "spec": "trait_shadow_smoke_veil_spec.json",
+    "prompt": "trait_shadow_smoke_veil.prompt.md",
+    "manifest": "trait_shadow_smoke_veil_manifest.json"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 75196,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 11,
+      "Geometry": 10,
+      "Material": 10,
+      "AnimationCurveNode": 30,
+      "AnimationCurve": 90,
+      "Connections": 182
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_20261208": true
+  },
+  "file_sizes_bytes": {
+    "fbx": 75029,
+    "gif": 783376,
+    "storyboard": 223958,
+    "flipbook": 427233
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_id": "t2-02-20261208-trait_shadow_smoke_veil",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge/t2-02-batch-c",
+  "files": [
+    {
+      "path": "trait_shadow_smoke_veil.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_smoke_veil_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_smoke_veil_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_smoke_veil_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_smoke_veil_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_shadow_smoke_veil_vfx.fbx",
+      "kind": "vfx_fbx",
+      "level": "L2"
+    }
+  ],
+  "missing": [],
+  "notes": "T2-02 Batch C passive-vfx audit: FBX 7.4 163B footer validated, passive_vfx spec & 1024x1024 4x4 RGBA flipbook verified (2026-12-08)."
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "wind_jetstream_glide",
+  "physical_folder": "wind_jetstream_glide",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wind_jetstream_glide_vfx_01b_vfx_v3.fbx",
+    "script": "wind_jetstream_glide_vfx_01b_vfx_v3.py",
+    "gif_preview": "wind_jetstream_glide_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/wind_jetstream_glide_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/wind_jetstream_glide_spec_01b_vfx_v3.json",
+    "prompt": "wind_jetstream_glide.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 132816,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 132816,
+    "gif": 732621,
+    "storyboard": 337521
+  }
+}

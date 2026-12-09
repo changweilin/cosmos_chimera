@@ -1,0 +1,45 @@
+{
+  "subject_id": "wood_spore_scatter",
+  "physical_folder": "wood_spore_scatter",
+  "pipeline_step": "01b_vfx",
+  "version": "v4",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wood_spore_scatter_vfx_01b_vfx_v4.fbx",
+    "script": "wood_spore_scatter_vfx_01b_vfx_v4.py",
+    "gif_preview": "wood_spore_scatter_preview_01b_vfx_v4.gif",
+    "storyboard": "_01b_vfx/wood_spore_scatter_storyboard_01b_vfx_v4.png",
+    "spec": "_01b_vfx/wood_spore_scatter_spec_01b_vfx_v4.json",
+    "prompt": "wood_spore_scatter.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 129488,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 129488,
+    "gif": 588338,
+    "storyboard": 321371
+  }
+}

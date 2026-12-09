@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_radiant_benediction",
+  "version": "v5",
+  "name_zh": "光燦光祝福",
+  "name_en": "Light Radiant Benediction",
+  "archetype": "support_ally_heal",
+  "element": "light",
+  "shape": "seraphic_wings_life_crosses",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 200,
+    "cooldown_ms": 15000,
+    "status_fx": "heal_max_hp_35pct"
+  },
+  "skeleton_alignment": {
+    "action": "sup_ally",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, 10 layered seraphic wing feathers, lotus halo, sakura vortex, 4 ascending 3D life crosses)",
+    "palette_preset": "seraphic_honey_sakura_vitality"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Lotus_HealHalo",
+      "Seraphic_Feather_L_01",
+      "Seraphic_Feather_L_02",
+      "Seraphic_Feather_L_03",
+      "Seraphic_Feather_L_04",
+      "Seraphic_Feather_L_05",
+      "Seraphic_Feather_R_01",
+      "Seraphic_Feather_R_02",
+      "Seraphic_Feather_R_03",
+      "Seraphic_Feather_R_04",
+      "Seraphic_Feather_R_05",
+      "Sakura_Petal_VortexRing",
+      "Glowing_LifeCross_01",
+      "Glowing_LifeCross_02",
+      "Glowing_LifeCross_03",
+      "Glowing_LifeCross_04"
+    ]
+  }
+}

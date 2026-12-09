@@ -1,0 +1,58 @@
+{
+  "subject_id": "light_solar_array_lance",
+  "physical_folder": "light_solar_array_lance",
+  "pipeline_step": "01b_vfx",
+  "version": "v8",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "light_solar_array_lance_vfx_01b_vfx_v8.fbx",
+    "script": "light_solar_array_lance_vfx_01b_vfx_v8.py",
+    "gif_preview": "light_solar_array_lance_preview_01b_vfx_v8.gif",
+    "storyboard": "_01b_vfx/light_solar_array_lance_storyboard_01b_vfx_v8.png",
+    "bright_qa_peak": "_01b_vfx/light_solar_array_lance_bright_qa_peak_v8.png",
+    "spec": "_01b_vfx/light_solar_array_lance_spec_01b_vfx_v8.json",
+    "prompt": "light_solar_array_lance_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 121808,
+    "total_vertices": 510,
+    "total_faces": 956,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 18,
+      "Geometry": 17,
+      "AnimationCurveNode": 51,
+      "AnimationCurve": 153,
+      "Connections": 308
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 52.13,
+    "max_whiteout_pixel_pct": 0.132,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 17
+  },
+  "file_sizes_bytes": {
+    "fbx": 121808,
+    "gif": 621348,
+    "storyboard": 496555,
+    "bright_qa_peak": 115293
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_squall_vortex",
+  "version": "v5",
+  "name_zh": "風狂風渦旋",
+  "name_en": "Wind Squall Vortex",
+  "archetype": "target_burst_mid",
+  "element": "wind",
+  "shape": "gear_low_pressure_eye_violent_funnel_tornado_debris",
+  "gameplay": {
+    "power": 75,
+    "accuracy": 85,
+    "base_range_m": 12.0,
+    "windup_ms": 600,
+    "cooldown_ms": 4200
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx",
+      "ev_hit"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, gear low-pressure eye, 4-ribbon funnel tornado, orbiting rocks & leaves)",
+    "palette_preset": "squall_teal_dark_vortex_sand_dust"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "LowPressure_Gear_Eye",
+      "Ground_Dust_Ring",
+      "Funnel_Tornado_Shear_1",
+      "Funnel_Tornado_Shear_2",
+      "Funnel_Tornado_Shear_3",
+      "Funnel_Tornado_Shear_4",
+      "Funnel_Upper_Crown",
+      "Vortex_Rupture_Star",
+      "Vortex_Rock_1",
+      "Vortex_Rock_2",
+      "Vortex_Rock_3",
+      "Vortex_Rock_4",
+      "Swirling_Leaf_1",
+      "Swirling_Leaf_2",
+      "Swirling_Leaf_3",
+      "Swirling_Leaf_4"
+    ]
+  }
+}

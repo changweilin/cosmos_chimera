@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_mirror_glint",
+  "version": "v3",
+  "name_zh": "鏡閃",
+  "name_en": "Mirrorflash",
+  "archetype": "ranged_line",
+  "element": "light",
+  "shape": "line_light",
+  "gameplay": {
+    "power": 38,
+    "accuracy": 100,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 1500,
+    "status_fx": "evasion_-10pct_3s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 15 sculpted parts, 3 hex prisms, Z-beam, anti-overexposure bronze outlines)",
+    "palette_preset": "amber_gold_rose_prism"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "CasterGround_ProjectionRing",
+      "HexPrismMirror_Main",
+      "HexPrismMirror_Left",
+      "HexPrismMirror_Right",
+      "FocusGlint_CoreOrb",
+      "MirrorBeam_Seg1",
+      "MirrorBeam_Seg2",
+      "MirrorBeam_Seg3",
+      "BounceGlint_Star_1",
+      "BounceGlint_Star_2",
+      "BlindingPrism_ImpactStar",
+      "TargetYinShock_Ring_1",
+      "TargetYinShock_Ring_2",
+      "CrosshairLock_Ring",
+      "CrosshairLock_Reticle"
+    ]
+  }
+}

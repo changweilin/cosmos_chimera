@@ -1,0 +1,45 @@
+{
+  "subject_id": "ice_permafrost_surge",
+  "physical_folder": "ice_permafrost_surge",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "ice_permafrost_surge_vfx_01b_vfx_v3.fbx",
+    "script": "ice_permafrost_surge_vfx_01b_vfx_v3.py",
+    "gif_preview": "ice_permafrost_surge_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/ice_permafrost_surge_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/ice_permafrost_surge_spec_01b_vfx_v3.json",
+    "prompt": "ice_permafrost_surge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 114096,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 114096,
+    "gif": 775979,
+    "storyboard": 407413
+  }
+}

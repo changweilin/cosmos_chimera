@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_dynamo_charge",
+  "physical_folder": "thunder_dynamo_charge",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_dynamo_charge_vfx_01b_vfx_v5.fbx",
+    "script": "thunder_dynamo_charge_vfx_01b_vfx_v5.py",
+    "gif_preview": "thunder_dynamo_charge_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/thunder_dynamo_charge_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/thunder_dynamo_charge_spec_01b_vfx_v5.json",
+    "prompt": "thunder_dynamo_charge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 128752,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 128752,
+    "gif": 809318,
+    "storyboard": 506417
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=t2-05-landmarks-20261208 batch=world_props/landmarks]",
+  "task_id": "t2-05-landmarks-20261208",
+  "task_type": "world-props-landmarks",
+  "subject_id": "landmarks",
+  "produced_by": "Cosmos Chimera Track 02 T2-05 Procedural Cel-Landmark Pipeline",
+  "created_at": "2026-12-08",
+  "files": [
+    {
+      "path": "landmark_star_observatory.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 2768,
+      "bytes": 577732,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_ancient_stargates.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 2312,
+      "bytes": 528488,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_sun_temple_altar.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 2560,
+      "bytes": 555280,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_world_banyan_pillar.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 1994,
+      "bytes": 494168,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_glacial_citadel_spire.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 2048,
+      "bytes": 500024,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_leyline_obelisk.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 1768,
+      "bytes": 469744,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_skyship_wreckage.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 1796,
+      "bytes": 472784,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmark_outpost_campfire_arch.glb",
+      "kind": "model",
+      "level": "L2",
+      "format": "glb",
+      "triangles": 2116,
+      "bytes": 507332,
+      "socket_nodes": [
+        "Socket_Landmark_FX"
+      ]
+    },
+    {
+      "path": "landmarks_trim_sheet_2048.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 5541061
+    },
+    {
+      "path": "landmarks_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "width": 2400,
+      "height": 1960,
+      "bytes": 462123
+    },
+    {
+      "path": "landmarks_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "bytes": 9736
+    }
+  ],
+  "missing": [],
+  "notes": "8 planet wonder landmarks (1,200-4,800 tris each, Unity +Y/+Z/m ground-center pivot, Socket_Landmark_FX verified) sharing 2048x2048 Japanese cel/watercolor trim sheet."
+}

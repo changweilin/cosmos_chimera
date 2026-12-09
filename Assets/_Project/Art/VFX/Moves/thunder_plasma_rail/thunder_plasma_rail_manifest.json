@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_plasma_rail",
+  "physical_folder": "thunder_plasma_rail",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_plasma_rail_vfx_01b_vfx_v3.fbx",
+    "script": "thunder_plasma_rail_vfx_01b_vfx_v3.py",
+    "gif_preview": "thunder_plasma_rail_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/thunder_plasma_rail_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/thunder_plasma_rail_spec_01b_vfx_v3.json",
+    "prompt": "thunder_plasma_rail.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 121184,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 121184,
+    "gif": 741618,
+    "storyboard": 346484
+  }
+}

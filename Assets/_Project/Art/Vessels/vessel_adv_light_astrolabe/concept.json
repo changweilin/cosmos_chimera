@@ -1,0 +1,89 @@
+{
+  "id": "vessel_adv_light_astrolabe",
+  "stem": "vsl_adv_light_astrolabe",
+  "name_zh": "光·星盤儀",
+  "name_en": "Celestial Light Astrolabe",
+  "batch": "T2-03 Batch 4 (P3-33)",
+  "date": "2026-12-08",
+  "tier": 3,
+  "capture_bonus_pct": 45,
+  "enchantment_recipe": {
+    "elements": {
+      "light": 2,
+      "wind": 1
+    },
+    "formula_label": "光2＋風1",
+    "material_imagery": "多層同心旋轉鎏金與古銅金天球星盤環，環面蝕刻星座刻度並綴以風羽雕飾與微型齒輪，核心懸浮暖白聖光晶體；以星軌球殼與輕盈氣流封存目標。"
+  },
+  "palette": {
+    "primary_hex": "#E6B84C",
+    "secondary_hex": "#B8862D",
+    "accent_hex": "#F7E3A8",
+    "emissive_hex": "#FFFBEB",
+    "outline_hex": "#3B2608"
+  },
+  "style_notes": "日系賽璐璐 2–3 階明暗、深褐金清晰描邊，32px 縮圖以明亮金色多環天球剪影與中央暖白聖光核確保高辨識度。",
+  "ergonomics_and_rig": {
+    "hand_scale_m": 0.17,
+    "pivot": "center_origin_0_0_0",
+    "grip_style": "五指輕托外層子午線金環下極點，蓄力時內層星盤環各自加速反向公轉。",
+    "rotation_axes": {
+      "meridian_outer_ring": {
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "idle_deg_per_sec": 24,
+        "throw_deg_per_sec": 600
+      },
+      "equatorial_ring": {
+        "axis": [
+          0.3,
+          0.9,
+          0.2
+        ],
+        "idle_deg_per_sec": -48,
+        "throw_deg_per_sec": -780
+      },
+      "ecliptic_inner_ring": {
+        "axis": [
+          -0.5,
+          0.7,
+          0.5
+        ],
+        "idle_deg_per_sec": 64,
+        "throw_deg_per_sec": 900
+      },
+      "holy_core": {
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "idle_deg_per_sec": 45,
+        "bob_amplitude_m": 0.003
+      }
+    },
+    "socket_throw_alignment": {
+      "socket_name": "Socket_Throw",
+      "local_position_m": [
+        0.0,
+        -0.082,
+        -0.02
+      ],
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "notes": "對位訓練師右手握持點於下極尖針內側，於 ev_release 瞬間沿 +Z 軸順風勢旋出滑翔軌跡。"
+    },
+    "socket_vfx_core": {
+      "socket_name": "Socket_VFX_Core",
+      "local_position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "notes": "聖光星軌拖尾、天球展開光罩與星辰鎖定光環之中心發射原點。"
+    }
+  }
+}

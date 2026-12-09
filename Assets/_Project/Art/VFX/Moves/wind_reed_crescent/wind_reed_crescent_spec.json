@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_reed_crescent",
+  "version": "v3",
+  "name_zh": "風蘆笛新月",
+  "name_en": "Wind Reed Crescent",
+  "archetype": "ranged_line_long",
+  "element": "wind",
+  "gameplay": {
+    "power": 76,
+    "accuracy": 94,
+    "base_range_m": 20.0,
+    "windup_ms": 450,
+    "cooldown_ms": 4600
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Reed_Crescent_Blade_Main",
+      "Crescent_Cloud_Edge",
+      "Crescent_Spin_Halo",
+      "Reed_S_Wake_1",
+      "Reed_S_Wake_2",
+      "Yin_Inner_Wave_1",
+      "Yin_Inner_Wave_2",
+      "Yin_Concave_Ripple",
+      "Debuff_Reticle_Crown",
+      "Debuff_Reticle_Orbit",
+      "Mint_Reed_Leaf_1",
+      "Mint_Reed_Leaf_2",
+      "Mint_Reed_Leaf_3",
+      "Mint_Reed_Leaf_4",
+      "Mint_Reed_Leaf_5",
+      "Mint_Reed_Leaf_6"
+    ]
+  }
+}

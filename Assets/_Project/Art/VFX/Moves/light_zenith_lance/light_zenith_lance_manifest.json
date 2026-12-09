@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_zenith_lance",
+  "physical_folder": "light_zenith_lance",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_zenith_lance_vfx_01b_vfx_v5.fbx",
+    "script": "light_zenith_lance_vfx_01b_vfx_v5.py",
+    "gif_preview": "light_zenith_lance_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/light_zenith_lance_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/light_zenith_lance_spec_01b_vfx_v5.json",
+    "prompt": "light_zenith_lance.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 130288,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 130288,
+    "gif": 917368,
+    "storyboard": 557132
+  }
+}

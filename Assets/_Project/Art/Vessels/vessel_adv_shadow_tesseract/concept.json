@@ -1,0 +1,80 @@
+{
+  "id": "vessel_adv_shadow_tesseract",
+  "stem": "vsl_adv_shadow_tesseract",
+  "name_zh": "影·暗影超立方",
+  "name_en": "Shadow Obsidian Tesseract",
+  "batch": "T2-03 Batch 4 (P3-33)",
+  "date": "2026-12-08",
+  "tier": 3,
+  "capture_bonus_pct": 45,
+  "enchantment_recipe": {
+    "elements": {
+      "shadow": 2,
+      "earth": 1
+    },
+    "formula_label": "影2＋土1",
+    "material_imagery": "雙層嵌套暗紫黑曜石切角框架，內嵌蝕刻空間符文與能量支架，中央懸浮高純度紫光符核晶體；兼具黑曜岩的沉重結界質感與暗影空間折疊封鎖特性。"
+  },
+  "palette": {
+    "primary_hex": "#1E172A",
+    "secondary_hex": "#322446",
+    "accent_hex": "#A855F7",
+    "emissive_hex": "#E879F9",
+    "outline_hex": "#0B0712"
+  },
+  "style_notes": "日系賽璐璐 2–3 階明暗、深色清晰描邊，32px 縮圖以暗黑曜立方輪廓搭配高對比紫光符核保持極高辨識度。",
+  "ergonomics_and_rig": {
+    "hand_scale_m": 0.16,
+    "pivot": "center_origin_0_0_0",
+    "grip_style": "掌心托握下緣切角護框，拇指與食指輕扣側邊黑曜稜柱蓄力。",
+    "rotation_axes": {
+      "outer_cube": {
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "idle_deg_per_sec": 18,
+        "throw_deg_per_sec": 540
+      },
+      "inner_cube": {
+        "axis": [
+          1.0,
+          0.6,
+          0.4
+        ],
+        "idle_deg_per_sec": -36,
+        "throw_deg_per_sec": -720
+      },
+      "rune_core": {
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "idle_deg_per_sec": 72,
+        "bob_amplitude_m": 0.004
+      }
+    },
+    "socket_throw_alignment": {
+      "socket_name": "Socket_Throw",
+      "local_position_m": [
+        0.0,
+        -0.078,
+        -0.022
+      ],
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "notes": "對位訓練師右手掌心投擲掛點，蓄力時外框微幅張開，於 ev_release 瞬間沿 +Z 軸切線高速自旋擲出。"
+    },
+    "socket_vfx_core": {
+      "socket_name": "Socket_VFX_Core",
+      "local_position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "notes": "空間折疊光幕、符文拖尾與收服鎖定光陣之中心發射原點。"
+    }
+  }
+}

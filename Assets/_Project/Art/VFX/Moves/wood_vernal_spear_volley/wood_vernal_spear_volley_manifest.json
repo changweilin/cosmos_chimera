@@ -1,0 +1,58 @@
+{
+  "subject_id": "wood_vernal_spear_volley",
+  "physical_folder": "wood_vernal_spear_volley",
+  "pipeline_step": "01b_vfx",
+  "version": "v9",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "wood_vernal_spear_volley_vfx_01b_vfx_v9.fbx",
+    "script": "wood_vernal_spear_volley_vfx_01b_vfx_v9.py",
+    "gif_preview": "wood_vernal_spear_volley_preview_01b_vfx_v9.gif",
+    "storyboard": "_01b_vfx/wood_vernal_spear_volley_storyboard_01b_vfx_v9.png",
+    "bright_qa_peak": "_01b_vfx/wood_vernal_spear_volley_bright_qa_peak_v9.png",
+    "spec": "_01b_vfx/wood_vernal_spear_volley_spec_01b_vfx_v9.json",
+    "prompt": "wood_vernal_spear_volley_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 173248,
+    "total_vertices": 2196,
+    "total_faces": 4132,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 23,
+      "Geometry": 22,
+      "AnimationCurveNode": 66,
+      "AnimationCurve": 198,
+      "Connections": 398
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 44.98,
+    "max_whiteout_pixel_pct": 0.001,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 22
+  },
+  "file_sizes_bytes": {
+    "fbx": 173248,
+    "gif": 710575,
+    "storyboard": 515898,
+    "bright_qa_peak": 123894
+  }
+}

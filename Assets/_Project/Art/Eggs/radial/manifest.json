@@ -1,0 +1,38 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task_id=T2-01-batch-b body_plan=radial date=2026-12-08]",
+  "task_id": "t2-01-egg-radial",
+  "task_type": "creature-egg",
+  "subject_id": "radial_egg",
+  "batch": "T2-01-batch-b-invertebrate-growth",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
+  "date": "2026-12-08",
+  "files": [
+    {
+      "path": "radial_egg.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 60648
+    },
+    {
+      "path": "radial_crack_mask.png",
+      "kind": "texture",
+      "level": "L1",
+      "size_bytes": 105692
+    },
+    {
+      "path": "radial_preview.png",
+      "kind": "turnaround",
+      "level": "L1",
+      "size_bytes": 337027
+    },
+    {
+      "path": "radial_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 6843
+    }
+  ],
+  "missing": [],
+  "notes": "GLB validated: 2300 tris, 0.540m height, Socket_EggCore=[0.0, 0.27, 0.0], 10 pre-sliced fragments."
+}

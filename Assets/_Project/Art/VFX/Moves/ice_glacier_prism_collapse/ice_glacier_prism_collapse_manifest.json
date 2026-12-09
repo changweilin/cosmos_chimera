@@ -1,0 +1,58 @@
+{
+  "subject_id": "ice_glacier_prism_collapse",
+  "physical_folder": "ice_glacier_prism_collapse",
+  "pipeline_step": "01b_vfx",
+  "version": "v9",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_v231_formation_fusion",
+  "deliverables": {
+    "fbx": "ice_glacier_prism_collapse_vfx_01b_vfx_v9.fbx",
+    "script": "ice_glacier_prism_collapse_vfx_01b_vfx_v9.py",
+    "gif_preview": "ice_glacier_prism_collapse_preview_01b_vfx_v9.gif",
+    "storyboard": "_01b_vfx/ice_glacier_prism_collapse_storyboard_01b_vfx_v9.png",
+    "bright_qa_peak": "_01b_vfx/ice_glacier_prism_collapse_bright_qa_peak_v9.png",
+    "spec": "_01b_vfx/ice_glacier_prism_collapse_spec_01b_vfx_v9.json",
+    "prompt": "ice_glacier_prism_collapse_v2_3_1.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 163184,
+    "total_vertices": 768,
+    "total_faces": 1480,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "qa_telemetry": {
+    "max_frame_mean_luma": 39.34,
+    "max_whiteout_pixel_pct": 0.009,
+    "overexposure_guard": "PASS",
+    "bright_backdrop_qa": "PASS",
+    "mesh_parts_count": 16
+  },
+  "file_sizes_bytes": {
+    "fbx": 163184,
+    "gif": 761999,
+    "storyboard": 521715,
+    "bright_qa_peak": 106795
+  }
+}

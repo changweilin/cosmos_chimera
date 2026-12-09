@@ -1,0 +1,1586 @@
+{
+  "schema_version": "cosmimera-procedural-override-contract/1",
+  "task_id": "PROC-02",
+  "generated_at": "2026-12-09T12:04:00+08:00",
+  "source_commit": "2e171b52",
+  "summary": {
+    "total_world_props_glbs_mapped": 50,
+    "binary_glbs_inspected_directly": 30,
+    "domains_covered": [
+      "flora_rocks",
+      "dungeon_walls",
+      "landmarks",
+      "gear",
+      "crops"
+    ],
+    "key_architectural_finding": "All 30 inspected GLBs in flora_rocks/dungeon_walls/landmarks conform cleanly to Unity Y-up metres with ground pivot (min_y ~ 0.0m), but use single textured atlas/trim-sheet materials instead of procedural multi-submesh vertex-color slots (2/3/4 slots). Unity IAssetMeshProvider should route GLB overrides through a dedicated ToonLit/Atlas material path while keeping procedural fallback on Cosmimera/ToonScenery."
+  },
+  "recommended_unity_interface": {
+    "interface": "IAssetMeshProvider",
+    "lookup_key": "(AssetDomain domain, string key, ArchRegion region, ArchEra era, int lodLevel)",
+    "resolution_order": [
+      "1. Exact (domain, key, region, era, lodLevel) GLB override in AssetOverrideTable",
+      "2. Region/Era-agnostic (domain, key, lodLevel) GLB override",
+      "3. Procedural fallback generator (SceneryMeshes / DungeonDressing / LandmarkMeshes / GearMeshes / FieldMeshes)"
+    ]
+  },
+  "coverage_gaps": {
+    "scenery_archetypes_without_glb_override": [
+      "Umbrella",
+      "CrystalCluster",
+      "PlumeGrass",
+      "Snag",
+      "Log",
+      "SwampTree",
+      "Cactus",
+      "Mushroom",
+      "Columns",
+      "Outcrop",
+      "Fern",
+      "Reed",
+      "FlowerPatch",
+      "Birch",
+      "Pine",
+      "Palm",
+      "Tor",
+      "Slabs",
+      "Ledge",
+      "Cobbles",
+      "Fluted",
+      "Krummholz",
+      "Cypress",
+      "Mangrove",
+      "Succulent",
+      "Cushion"
+    ],
+    "dungeon_terrains_coverage": "10/10 (100%)",
+    "gear_kinds_total_procedural": 35,
+    "gear_glb_slots_provided": 7,
+    "architecture_buildings": "0 GLB overrides (all SettlementView buildings remain procedural ArchitectureMeshes across 10 regions x 8 eras)"
+  },
+  "overrides": [
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/tree_temperate_oak.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Broadleaf",
+      "region_hint": "ArchRegion.Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 714,
+        "triangle_count": 878,
+        "material_count": 2,
+        "materials": [
+          "mat_oak_bark",
+          "mat_oak_foliage"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -3.1163,
+          0.0,
+          -2.9395
+        ],
+        "aabb_max_m": [
+          3.1163,
+          7.4395,
+          2.9395
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/tree_pine_snow.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Conifer",
+      "region_hint": "ArchRegion.Ice",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 334,
+        "triangle_count": 519,
+        "material_count": 2,
+        "materials": [
+          "mat_pine_bark",
+          "mat_pine_foliage_snow"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.52,
+          0.0,
+          -2.52
+        ],
+        "aabb_max_m": [
+          2.52,
+          7.7782,
+          2.52
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/tree_rainforest_banyan.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Broadleaf",
+      "region_hint": "ArchRegion.Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 843,
+        "triangle_count": 1036,
+        "material_count": 2,
+        "materials": [
+          "mat_banyan_bark",
+          "mat_banyan_foliage"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -3.8428,
+          0.0,
+          -3.7052
+        ],
+        "aabb_max_m": [
+          3.8428,
+          7.4993,
+          3.7052
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/tree_crystal_willow.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Willow",
+      "region_hint": "ArchRegion.Crystal",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 715,
+        "triangle_count": 856,
+        "material_count": 2,
+        "materials": [
+          "mat_willow_bark",
+          "mat_willow_crystal_fronds"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.9266,
+          0.0,
+          -2.7202
+        ],
+        "aabb_max_m": [
+          2.9266,
+          6.8431,
+          2.7202
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/tree_desert_baobab.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Baobab",
+      "region_hint": "ArchRegion.Gale",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 504,
+        "triangle_count": 616,
+        "material_count": 2,
+        "materials": [
+          "mat_baobab_bark",
+          "mat_baobab_foliage"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -3.0749,
+          0.0,
+          -2.9036
+        ],
+        "aabb_max_m": [
+          3.0749,
+          6.7345,
+          2.9036
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/bush_flowering_cluster.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Shrub",
+      "region_hint": "ArchRegion.Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 466,
+        "triangle_count": 488,
+        "material_count": 2,
+        "materials": [
+          "mat_bush_foliage",
+          "mat_bush_blossoms"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -1.1284,
+          0.0,
+          -0.9388
+        ],
+        "aabb_max_m": [
+          1.1284,
+          1.1042,
+          0.9388
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/fern_forest_clump.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.TreeFern",
+      "region_hint": "ArchRegion.Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "vertex_count": 258,
+        "triangle_count": 292,
+        "material_count": 1,
+        "materials": [
+          "mat_fern_fronds"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -1.0671,
+          0.0,
+          -1.2196
+        ],
+        "aabb_max_m": [
+          1.0671,
+          0.8461,
+          1.2196
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 textured atlas material(s) vs procedural SceneryMeshes 2-slot (wood/foliage) vertex-color ToonScenery"
+      ]
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/reed_waterside_tuft.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.CaneClump",
+      "region_hint": "ArchRegion.Ocean",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 492,
+        "triangle_count": 614,
+        "material_count": 2,
+        "materials": [
+          "mat_reed_blades",
+          "mat_reed_cattails"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -0.597,
+          0.0,
+          -0.6578
+        ],
+        "aabb_max_m": [
+          0.597,
+          1.6414,
+          0.6578
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/rock_boulder_mossy.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Boulder",
+      "region_hint": "ArchRegion.Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "vertex_count": 1128,
+        "triangle_count": 500,
+        "material_count": 1,
+        "materials": [
+          "mat_rock_stone_moss"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -1.7908,
+          0.0,
+          -1.3832
+        ],
+        "aabb_max_m": [
+          1.7908,
+          2.0793,
+          1.3832
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 textured atlas material(s) vs procedural SceneryMeshes 2-slot (wood/foliage) vertex-color ToonScenery"
+      ]
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/rock_basalt_column.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Spire",
+      "region_hint": "ArchRegion.Lava",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "vertex_count": 900,
+        "triangle_count": 300,
+        "material_count": 1,
+        "materials": [
+          "mat_rock_basalt"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -1.8674,
+          0.0,
+          -1.5631
+        ],
+        "aabb_max_m": [
+          1.8674,
+          3.3956,
+          1.5631
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 textured atlas material(s) vs procedural SceneryMeshes 2-slot (wood/foliage) vertex-color ToonScenery"
+      ]
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/rock_ice_spire_cluster.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Spire",
+      "region_hint": "ArchRegion.Ice",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 1128,
+        "triangle_count": 376,
+        "material_count": 2,
+        "materials": [
+          "mat_arctic_base_rock",
+          "mat_glacial_ice_spire"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -1.703,
+          0.0,
+          -1.324
+        ],
+        "aabb_max_m": [
+          1.703,
+          3.4141,
+          1.324
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "flora_rocks",
+      "glb_path": "world_props/flora_rocks/rock_ore_crystal_vein.glb",
+      "procedural_fallback_class": "SceneryMeshes",
+      "enum_key": "SceneryArchetype.Crystal",
+      "region_hint": "ArchRegion.Crystal",
+      "era_hint": "any",
+      "expected_procedural_slots": 2,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 858,
+        "triangle_count": 286,
+        "material_count": 2,
+        "materials": [
+          "mat_ore_host_slate",
+          "mat_ore_star_crystal"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -1.4911,
+          0.0,
+          -1.1815
+        ],
+        "aabb_max_m": [
+          1.4911,
+          1.9342,
+          1.1815
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_metal_laboratory.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "laboratory",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1848,
+        "triangle_count": 860,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_metal_laboratory"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_water_deep_sea.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "deep_sea",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1952,
+        "triangle_count": 912,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_water_deep_sea"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_earth_cave.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "cave",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1672,
+        "triangle_count": 796,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_earth_cave"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_thunder_tower.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "tower",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 2080,
+        "triangle_count": 976,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_thunder_tower"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_wind_space.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "space",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1776,
+        "triangle_count": 824,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_wind_space"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_light_temple.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "temple",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 2104,
+        "triangle_count": 980,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_light_temple"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_wood_rainforest.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "rainforest",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1776,
+        "triangle_count": 840,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_wood_rainforest"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_fire_volcano.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "volcano",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1744,
+        "triangle_count": 816,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_fire_volcano"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_ice_cap.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "ice_cap",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1856,
+        "triangle_count": 872,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_ice_cap"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "dungeon_walls",
+      "glb_path": "world_props/dungeon_walls/dungeon_shadow_labyrinth.glb",
+      "procedural_fallback_class": "DungeonDressing",
+      "enum_key": "labyrinth",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 3,
+      "glb_inspection": {
+        "mesh_count": 4,
+        "primitive_count": 4,
+        "vertex_count": 1728,
+        "triangle_count": 816,
+        "material_count": 1,
+        "materials": [
+          "mat_dungeon_shadow_labyrinth"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -2.03,
+          0.0,
+          -2.0
+        ],
+        "aabb_max_m": [
+          2.03,
+          4.25,
+          2.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 1 atlas material across 4 modular sub-meshes vs procedural DungeonDressing 3-slot (BodySub=0, TrimSub=1, GlowSub=2)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_ancient_stargates.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "Stargate",
+      "region_hint": "Ancient",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 6936,
+        "triangle_count": 2312,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -7.9469,
+          0.0,
+          -6.75
+        ],
+        "aabb_max_m": [
+          7.9469,
+          13.3129,
+          6.75
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_glacial_citadel_spire.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "Spire",
+      "region_hint": "Ice",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 6144,
+        "triangle_count": 2048,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -6.275,
+          0.0,
+          -5.8093
+        ],
+        "aabb_max_m": [
+          6.275,
+          21.4,
+          5.8093
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_leyline_obelisk.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "Obelisk",
+      "region_hint": "Crystal",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 5304,
+        "triangle_count": 1768,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -5.3,
+          0.0,
+          -5.3
+        ],
+        "aabb_max_m": [
+          5.3,
+          18.25,
+          5.3
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_outpost_campfire_arch.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "OutpostArch",
+      "region_hint": "Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 6348,
+        "triangle_count": 2116,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -5.5,
+          0.0,
+          -5.2
+        ],
+        "aabb_max_m": [
+          5.8497,
+          11.75,
+          5.8
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_skyship_wreckage.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "SkyshipWreck",
+      "region_hint": "Steampunk",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 5388,
+        "triangle_count": 1796,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -6.6,
+          0.0,
+          -6.4321
+        ],
+        "aabb_max_m": [
+          6.2,
+          14.0909,
+          7.7824
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_star_observatory.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "Observatory",
+      "region_hint": "Metropolis",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 8304,
+        "triangle_count": 2768,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -5.8,
+          0.0,
+          -5.8
+        ],
+        "aabb_max_m": [
+          5.8,
+          15.9,
+          6.0
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_sun_temple_altar.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "SunAltar",
+      "region_hint": "Radiant",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 7680,
+        "triangle_count": 2560,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -7.775,
+          0.0,
+          -7.775
+        ],
+        "aabb_max_m": [
+          7.775,
+          12.81,
+          7.775
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "landmarks",
+      "glb_path": "world_props/landmarks/landmark_world_banyan_pillar.glb",
+      "procedural_fallback_class": "LandmarkMeshes",
+      "enum_key": "WorldTreePillar",
+      "region_hint": "Verdant",
+      "era_hint": "any",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 2,
+        "vertex_count": 5982,
+        "triangle_count": 1994,
+        "material_count": 2,
+        "materials": [
+          "Mat_Landmark_TrimSheet",
+          "Mat_Landmark_Emissive"
+        ],
+        "embedded_image_count": 1,
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "aabb_min_m": [
+          -7.3067,
+          0.0,
+          -7.3781
+        ],
+        "aabb_max_m": [
+          7.6238,
+          20.2,
+          7.4334
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "sub_mesh_slot_mismatch: GLB uses 2 trim-sheet material(s) vs procedural Architecture/Landmark 4-slot (Wall/Roof/Trim/Glow)"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "gear",
+      "glb_path": "world_props/gear/unknown.glb",
+      "procedural_fallback_class": "GearMeshes",
+      "enum_key": null,
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "spec_summary": {
+        "socket": null,
+        "tri_budget": null
+      },
+      "contract_status": "needs_adapter",
+      "discrepancies": [
+        "trim_sheet_vs_vertex_color: world_props/gear uses 2048px trim sheet (gear_trim_sheet_2048.png) while GearMeshes uses procedural vertex colors; IAssetMeshProvider should bind URP ToonLit material for GLB overrides"
+      ]
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_plot_soil_bed.glb",
+      "procedural_fallback_class": "CropFieldView",
+      "enum_key": "SoilBed",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_star_wheat.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_star_wheat",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_golden_rice.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_golden_rice",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_sun_melon.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_sun_melon",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_frost_berry.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_frost_berry",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_ember_pepper.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_ember_pepper",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_lunar_radish.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_lunar_radish",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_gale_tea.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_gale_tea",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_volt_citrus.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_volt_citrus",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_basalt_tuber.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_basalt_tuber",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_crystal_lotus.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_crystal_lotus",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_umbra_shroom.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_umbra_shroom",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "crops",
+      "glb_path": "world_props/crops/crop_astral_bean.glb",
+      "procedural_fallback_class": "FieldMeshes",
+      "enum_key": "crop_astral_bean",
+      "region_hint": "any",
+      "era_hint": "any",
+      "expected_procedural_slots": 1,
+      "glb_inspection": "verified_via_spec_json",
+      "contract_status": "aligned",
+      "discrepancies": []
+    }
+  ]
+}

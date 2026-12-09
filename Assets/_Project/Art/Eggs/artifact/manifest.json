@@ -1,0 +1,69 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_id=T2-01 batch=C body_plan=artifact date=2026-12-08]",
+  "task_id": "T2-01",
+  "task_type": "creature-egg",
+  "batch": "Batch C (non-living 3 + amorphous 3 + swarm 1)",
+  "date": "2026-12-08",
+  "subject_id": "egg_artifact",
+  "body_plan": "artifact",
+  "group": "non_living",
+  "name_zh": "器物形",
+  "produced_by": "procedural-glb-pipeline/gemini",
+  "files": [
+    {
+      "path": "artifact_egg.glb",
+      "kind": "model",
+      "level": "L2"
+    },
+    {
+      "path": "artifact_crack_mask.png",
+      "kind": "texture",
+      "level": "L1"
+    },
+    {
+      "path": "artifact_preview.png",
+      "kind": "preview",
+      "level": "L1"
+    },
+    {
+      "path": "artifact_hatch_spec.json",
+      "kind": "spec",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "glb_verification": {
+    "valid_glb2": true,
+    "triangles": 784,
+    "vertices": 2352,
+    "dimensions_m": [
+      0.506,
+      0.62,
+      0.506
+    ],
+    "height_m": 0.62,
+    "pivot_min_y_m": 0.0,
+    "sockets": [
+      "Socket_EggCore"
+    ],
+    "socket_egg_core_offset_m": [
+      0.0,
+      0.2627,
+      -0.0146
+    ],
+    "structural_nodes": [
+      "Box_Body",
+      "Box_Lid",
+      "Ribbon_Band_X",
+      "Ribbon_Band_Z",
+      "Ribbon_Knot_Top",
+      "Seal_Strip_Front",
+      "Cloth_Wrap_L",
+      "Cloth_Wrap_R"
+    ],
+    "materials": 4,
+    "file_bytes": 91468
+  },
+  "notes": "Neutral gray-white base shell for artifact (器物形); orthogonal to 10 element colors and 3 vessel patterns."
+}

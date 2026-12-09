@@ -1,0 +1,85 @@
+{
+  "schema": "cosmos_chimera.trait_vfx_spec.v2",
+  "subject_id": "trait_ice_glacial_patience",
+  "version": "v1",
+  "name_zh": "冰冰川耐心",
+  "name_en": "Ice Glacial Patience",
+  "element": "ice",
+  "type": "passive_trait_vfx",
+  "star": "★1",
+  "tier": "star1_subtle",
+  "prompt_style": "aura_ring",
+  "trigger_timing": "on_heal_or_threshold",
+  "effect_summary": "招式射程／範圍 +15%",
+  "motif_signature": "古冰川時輪日晷（十二刻紋冰晶星盤＋緩慢推移的層疊冰棚年輪與冷冽指針）",
+  "combat_constraints": {
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "duration_ms": 650,
+    "loop": false,
+    "non_overlapping": true,
+    "retrigger_policy": "ignore_while_active",
+    "min_interval_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "cooldown_ms": 1500
+  },
+  "sockets": {
+    "player": [
+      "Socket_Head_FX",
+      "Socket_Ground_FX"
+    ],
+    "creature": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cryo Cel-Shaded 3D v4 (2x-SSAA bespoke sculpted multi-part geometry, 3-band anime cel shading, Fresnel rim glow, crisp dark-ink silhouette outline, dual-pass selective bloom & shaped cryo particles)",
+    "palette_preset": "deep_glacial_teal_sundial"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 0.65,
+    "mesh_parts": [
+      "VFX_GlacialPatience_Strata_1",
+      "VFX_GlacialPatience_Strata_2",
+      "VFX_GlacialPatience_Strata_3",
+      "VFX_GlacialPatience_SundialTicks",
+      "VFX_GlacialPatience_GnomonNeedle",
+      "VFX_GlacialPatience_Crystal_1",
+      "VFX_GlacialPatience_Crystal_2",
+      "VFX_GlacialPatience_Crystal_3",
+      "VFX_GlacialPatience_Crystal_4"
+    ],
+    "fbx74_footer_valid": true,
+    "unity_axis": "+Y up, +Z forward, meters"
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "pipeline_spec": "cosmimera-art-task/1",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "low_occlusion": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_threshold",
+    "pfx_naming": {
+      "prefix": "pfx_",
+      "canonical_base": "pfx_ice_on_threshold_aura_ring",
+      "flipbook": "pfx_ice_on_threshold_aura_ring_flipbook.png",
+      "storyboard": "pfx_ice_on_threshold_aura_ring_storyboard.png",
+      "peak": "pfx_ice_on_threshold_aura_ring_peak.png",
+      "source_flat_flipbook": "trait_ice_glacial_patience_flipbook.png",
+      "source_flat_storyboard": "trait_ice_glacial_patience_storyboard.png"
+    }
+  }
+}

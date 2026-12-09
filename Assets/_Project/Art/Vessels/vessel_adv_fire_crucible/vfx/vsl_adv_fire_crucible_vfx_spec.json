@@ -1,0 +1,82 @@
+{
+  "schema_version": "cosmimera-vessel-vfx/1.0",
+  "subject_id": "vessel_adv_fire_crucible",
+  "stem": "vsl_adv_fire_crucible",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "timeline_events": [
+    {
+      "phase": 1,
+      "event": "Socket_Throw_Charge",
+      "label_zh": "握持蓄力"
+    },
+    {
+      "phase": 2,
+      "event": "ev_release",
+      "label_zh": "投擲飛行拖尾"
+    },
+    {
+      "phase": 3,
+      "event": "ev_impact_deploy",
+      "label_zh": "命中展開收束光陣"
+    },
+    {
+      "phase": 4,
+      "event": "ev_capture_resolve",
+      "label_zh": "捕獲鎖定／彈開"
+    }
+  ],
+  "emitters": {
+    "charge_socket": "Socket_Throw",
+    "core_socket": "Socket_VFX_Core"
+  },
+  "parameters": {
+    "charge": {
+      "color_hex": "#FF6B1A",
+      "secondary_hex": "#FFE45E",
+      "ember_count": 26,
+      "pulse_hz": 3.8,
+      "duration_s": 0.5
+    },
+    "flight_trail": {
+      "ribbon_color_hex": "#FF5500",
+      "core_color_hex": "#FFE45E",
+      "width_m": 0.17,
+      "lifetime_s": 0.38,
+      "ember_rate_per_s": 80,
+      "ash_rate_per_s": 28
+    },
+    "impact_deploy": {
+      "pattern": "inward_ember_magma_vortex",
+      "spiral_streams": 5,
+      "radius_m": 1.48,
+      "expand_s": 0.24,
+      "hold_s": 0.88,
+      "collapse_s": 0.28,
+      "primary_hex": "#FF6B1A",
+      "accent_hex": "#FFD000"
+    },
+    "capture_success": {
+      "burst_particles": 56,
+      "burst_color_hex": "#FFD000",
+      "steam_wisps": 12,
+      "flash_intensity": 2.6,
+      "duration_s": 0.65
+    },
+    "capture_fail": {
+      "burst_particles": 46,
+      "spark_color_hex": "#FB923C",
+      "ash_color_hex": "#44403C",
+      "rebound_impulse": 4.5,
+      "duration_s": 0.52
+    },
+    "sfx_keys": {
+      "charge": "sfx_vsl_adv_fire_crucible_ignite",
+      "release": "sfx_vsl_adv_fire_crucible_throw",
+      "impact": "sfx_vsl_adv_fire_crucible_vortex_roar",
+      "success": "sfx_vsl_adv_fire_crucible_forge_seal",
+      "fail": "sfx_vsl_adv_fire_crucible_clang_bounce"
+    }
+  },
+  "storyboard_reference": "vfx/vsl_adv_fire_crucible_storyboard.png"
+}

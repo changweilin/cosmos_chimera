@@ -1,0 +1,45 @@
+{
+  "subject_id": "water_wake_jet",
+  "physical_folder": "water_wake_jet",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "water_wake_jet_vfx_01b_vfx_v5.fbx",
+    "script": "water_wake_jet_vfx_01b_vfx_v5.py",
+    "gif_preview": "water_wake_jet_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/water_wake_jet_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/water_wake_jet_spec_01b_vfx_v5.json",
+    "prompt": "water_wake_jet.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 131392,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 16,
+      "Geometry": 15,
+      "AnimationCurveNode": 45,
+      "AnimationCurve": 135,
+      "Connections": 272
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 131392,
+    "gif": 815327,
+    "storyboard": 462801
+  }
+}

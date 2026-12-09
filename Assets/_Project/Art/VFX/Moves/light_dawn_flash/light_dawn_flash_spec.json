@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "light_dawn_flash",
+  "version": "v4",
+  "name_zh": "光曙光閃",
+  "name_en": "Light Dawn Flash",
+  "archetype": "melee_burst_mid",
+  "element": "light",
+  "gameplay": {
+    "power": 50,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2000
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Horizon_Slit_Line",
+      "Flat_Dawn_Disc_Ring",
+      "Morning_Rose_Halo",
+      "Dawn_Sun_Starburst",
+      "Yin_Dawn_Shock_1",
+      "Yin_Dawn_Shock_2",
+      "Morning_Ray_1",
+      "Morning_Ray_2",
+      "Morning_Ray_3",
+      "Morning_Ray_4",
+      "Morning_Ray_5",
+      "Morning_Ray_6",
+      "Morning_Ray_7",
+      "Morning_Ray_8",
+      "Morning_Ray_9",
+      "Morning_Ray_10"
+    ]
+  }
+}

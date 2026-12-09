@@ -1,0 +1,82 @@
+{
+  "schema_version": "cosmimera-vessel-vfx/1.0",
+  "subject_id": "vessel_adv_metal_capacitor",
+  "stem": "vsl_adv_metal_capacitor",
+  "tier": 1,
+  "capture_bonus": 0.25,
+  "timeline_events": [
+    {
+      "phase": 1,
+      "event": "Socket_Throw_Charge",
+      "label_zh": "握持蓄力"
+    },
+    {
+      "phase": 2,
+      "event": "ev_release",
+      "label_zh": "投擲飛行拖尾"
+    },
+    {
+      "phase": 3,
+      "event": "ev_impact_deploy",
+      "label_zh": "命中展開收束光陣"
+    },
+    {
+      "phase": 4,
+      "event": "ev_capture_resolve",
+      "label_zh": "捕獲鎖定／彈開"
+    }
+  ],
+  "emitters": {
+    "charge_socket": "Socket_Throw",
+    "core_socket": "Socket_VFX_Core"
+  },
+  "parameters": {
+    "charge": {
+      "color_hex": "#4DE8FF",
+      "secondary_hex": "#FFE866",
+      "arc_count": 6,
+      "pulse_hz": 4.5,
+      "duration_s": 0.45
+    },
+    "flight_trail": {
+      "ribbon_color_hex": "#5CEEFF",
+      "core_color_hex": "#FFF4A3",
+      "width_m": 0.14,
+      "lifetime_s": 0.35,
+      "spark_rate_per_s": 65,
+      "ion_ring_interval_m": 0.45
+    },
+    "impact_deploy": {
+      "pattern": "concentric_electromagnetic_rings",
+      "ring_count": 3,
+      "radius_m": 1.35,
+      "expand_s": 0.22,
+      "hold_s": 0.85,
+      "collapse_s": 0.28,
+      "primary_hex": "#4DE8FF",
+      "accent_hex": "#FFE866"
+    },
+    "capture_success": {
+      "burst_particles": 48,
+      "burst_color_hex": "#FFE866",
+      "lock_ring_color_hex": "#4DE8FF",
+      "flash_intensity": 2.4,
+      "duration_s": 0.65
+    },
+    "capture_fail": {
+      "burst_particles": 36,
+      "spark_color_hex": "#FF4D4D",
+      "smoke_color_hex": "#64748B",
+      "rebound_impulse": 4.2,
+      "duration_s": 0.5
+    },
+    "sfx_keys": {
+      "charge": "sfx_vsl_adv_metal_capacitor_charge",
+      "release": "sfx_vsl_adv_metal_capacitor_throw",
+      "impact": "sfx_vsl_adv_metal_capacitor_ring_deploy",
+      "success": "sfx_vsl_adv_metal_capacitor_lock_chime",
+      "fail": "sfx_vsl_adv_metal_capacitor_short_bounce"
+    }
+  },
+  "storyboard_reference": "vfx/vsl_adv_metal_capacitor_storyboard.png"
+}

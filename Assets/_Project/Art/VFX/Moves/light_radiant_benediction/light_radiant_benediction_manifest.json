@@ -1,0 +1,45 @@
+{
+  "subject_id": "light_radiant_benediction",
+  "physical_folder": "light_radiant_benediction",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "light_radiant_benediction_vfx_01b_vfx_v5.fbx",
+    "script": "light_radiant_benediction_vfx_01b_vfx_v5.py",
+    "gif_preview": "light_radiant_benediction_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/light_radiant_benediction_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/light_radiant_benediction_spec_01b_vfx_v5.json",
+    "prompt": "light_radiant_benediction.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 134000,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 134000,
+    "gif": 823557,
+    "storyboard": 564978
+  }
+}

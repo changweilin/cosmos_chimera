@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_amplifying_spark",
+  "version": "v5",
+  "name_zh": "雷增幅火花",
+  "name_en": "Thunder Amplifying Spark",
+  "archetype": "support_ally_buff",
+  "element": "thunder",
+  "shape": "pinpoint_relay_3axis_gyro_antenna_radar",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 12.0,
+    "windup_ms": 200,
+    "cooldown_ms": 8500,
+    "buff": "range/aoe +25% 8s"
+  },
+  "skeleton_alignment": {
+    "action": "sup_ally",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, hex coil, relay arc, 3-axis gyro rings, 4 tuning-fork pylons, radar)",
+    "palette_preset": "ion_cyan_amp_gold_telemetry_purple"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Caster_Hex_Coil",
+      "Charge_Pulse_Core",
+      "Pinpoint_Relay_Arc",
+      "Gyro_Ring_Outer",
+      "Gyro_Ring_Mid",
+      "Gyro_Ring_Inner",
+      "TuningFork_Pylon_1",
+      "TuningFork_Pylon_2",
+      "TuningFork_Pylon_3",
+      "TuningFork_Pylon_4",
+      "Radar_Expand_Ring_1",
+      "Radar_Expand_Ring_2",
+      "Range_Buff_Chevron_1",
+      "Range_Buff_Chevron_2",
+      "Range_Buff_Chevron_3",
+      "Range_Buff_Chevron_4"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "earth_monolith_quarry",
+  "version": "v3",
+  "name_zh": "土巨碑採石",
+  "name_en": "Earth Monolith Quarry",
+  "archetype": "melee_burst_heavy_target",
+  "element": "earth",
+  "gameplay": {
+    "power": 105,
+    "accuracy": 80,
+    "base_range_m": 24.0,
+    "windup_ms": 600,
+    "cooldown_ms": 7800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Quarry_Grid_Frame",
+      "Central_Master_Monolith",
+      "Outer_Quarry_Pillar_1",
+      "Outer_Quarry_Pillar_2",
+      "Outer_Quarry_Pillar_3",
+      "Outer_Quarry_Pillar_4",
+      "Outer_Quarry_Pillar_5",
+      "Yin_Quarry_Shock_1",
+      "Yin_Quarry_Shock_2",
+      "Quarry_Cube_Debris_1",
+      "Quarry_Cube_Debris_2",
+      "Quarry_Cube_Debris_3",
+      "Quarry_Cube_Debris_4",
+      "Quarry_Cube_Debris_5",
+      "Quarry_Cube_Debris_6",
+      "Quarry_Cube_Debris_7"
+    ]
+  }
+}

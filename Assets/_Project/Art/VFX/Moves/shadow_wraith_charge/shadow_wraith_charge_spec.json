@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "shadow_wraith_charge",
+  "version": "v3",
+  "name_zh": "影幽魂衝鋒",
+  "name_en": "Shadow Wraith Charge",
+  "archetype": "dash_line_heavy",
+  "element": "shadow",
+  "gameplay": {
+    "power": 85,
+    "accuracy": 85,
+    "base_range_m": 24.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5500
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Hooded_Wraith_1",
+      "Hooded_Wraith_2",
+      "Hooded_Wraith_3",
+      "Soul_Fire_Cloak_Trail_1",
+      "Soul_Fire_Cloak_Trail_2",
+      "Soul_Fire_Cloak_Trail_3",
+      "Yin_Soul_Pressure_1",
+      "Yin_Soul_Pressure_2",
+      "Yin_Soul_Pressure_3",
+      "Yin_Wraith_Core",
+      "Wraith_Shred_Ember_1",
+      "Wraith_Shred_Ember_2",
+      "Wraith_Shred_Ember_3",
+      "Wraith_Shred_Ember_4",
+      "Wraith_Shred_Ember_5",
+      "Wraith_Shred_Ember_6"
+    ]
+  }
+}

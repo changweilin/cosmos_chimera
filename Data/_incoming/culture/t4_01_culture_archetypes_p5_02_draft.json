@@ -1,0 +1,3661 @@
+{
+  "schema_version": "1.0",
+  "task_id": "T4-01",
+  "spec_ref": "P5-02",
+  "generated_at": "2026-12-08",
+  "guidelines": "依 creature-concept-pipeline.md：取象徵物／配色／姿態／傳說意象，不直接以神祇或人物真名命名宙獸；仍在信仰中之神聖意象標記 sensitivity: review 供人工審核。",
+  "summary": {
+    "total_regions": 11,
+    "total_archetypes": 165,
+    "min_per_region": 15,
+    "region_counts": {
+      "east_asia": 15,
+      "south_asia": 15,
+      "southeast_asia": 15,
+      "middle_east_north_africa": 15,
+      "sub_saharan_africa": 15,
+      "europe": 15,
+      "americas": 15,
+      "oceania": 15,
+      "central_asia": 15,
+      "polar": 15,
+      "cosmopolis_future": 15
+    },
+    "sensitivity_counts": {
+      "ok": 157,
+      "review": 8
+    }
+  },
+  "archetypes": [
+    {
+      "id": "cul_east_asia_qilin_scales",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "麒麟鱗甲與瑞雲",
+      "name_en": "Qilin Scales & Auspicious Clouds",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "獨角鹿身",
+        "青金鱗甲",
+        "踏雲不傷草"
+      ],
+      "suggested_elements": [
+        "light",
+        "wood"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "吉祥瑞獸意象，安全可用",
+      "source": "《禮記·禮運》與東亞祥瑞圖譜"
+    },
+    {
+      "id": "cul_east_asia_bai_ze_scroll",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "白澤萬靈圖錄",
+      "name_en": "Bai Ze Bestiary",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "多目雪獅",
+        "懸浮古卷",
+        "洞悉萬獸語"
+      ],
+      "suggested_elements": [
+        "light",
+        "wind"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "古典百科瑞獸意象",
+      "source": "《抱朴子》與《雲笈七籤》"
+    },
+    {
+      "id": "cul_east_asia_jingwei_pebble",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "精衛銜石填海",
+      "name_en": "Jingwei Stone-Bearer",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "白喙赤足小鳥",
+        "銜木石晶粒",
+        "逆浪振翅"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "堅毅神話鳥類意象",
+      "source": "《山海經·北山經》"
+    },
+    {
+      "id": "cul_east_asia_fenghuang_plume",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "鳳凰五色尾羽",
+      "name_en": "Fenghuang Five-Hue Plumes",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "梧桐枝棲",
+        "五彩尾翎",
+        "和鳴音律環"
+      ],
+      "suggested_elements": [
+        "fire",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "古典鳥王意象",
+      "source": "《山海經·南山經》"
+    },
+    {
+      "id": "cul_east_asia_tengu_leaf_fan",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "天狗羽扇與木屐",
+      "name_en": "Tengu Feather Fan",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "八角楓葉羽扇",
+        "山岳旋風",
+        "赤漆高齒屐紋"
+      ],
+      "suggested_elements": [
+        "wind",
+        "wood"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "避開宗教神格，取山林風術器物意象",
+      "source": "日本修驗道民間傳說與江戶繪卷"
+    },
+    {
+      "id": "cul_east_asia_tanuki_tea_kettle",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "文福茶釜狸",
+      "name_en": "Bunbuku Chagama Kettle",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "鑄鐵茶釜背甲",
+        "蓬鬆條紋尾",
+        "炭火茶香煙"
+      ],
+      "suggested_elements": [
+        "fire",
+        "metal"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "民間器物變形童話",
+      "source": "日本民間故事《文福茶釜》"
+    },
+    {
+      "id": "cul_east_asia_haetae_fire_ward",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "獬豸鎮火石獅",
+      "name_en": "Haetae Fire-Warding Lion",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "捲毛鈴鐺項圈",
+        "玄岩鱗甲",
+        "吞火吐霧"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "韓國宮廷鎮火石雕意象",
+      "source": "朝鮮王朝景福宮獬豸石像與《異物志》"
+    },
+    {
+      "id": "cul_east_asia_dokkabi_club",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "鬼怪青火木棒",
+      "name_en": "Dokkaebi Hearth Imp",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "青色鬼火燈",
+        "鑲釘橡木棒紋",
+        "摔角腰帶"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "fire"
+      ],
+      "suggested_body_plan": "humanoid",
+      "sensitivity": "ok",
+      "sensitivity_note": "韓國民間頑皮精怪意象",
+      "source": "韓國口傳民間故事《三國遺事》"
+    },
+    {
+      "id": "cul_east_asia_celadon_crane",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "青瓷鑲嵌雲鶴",
+      "name_en": "Celadon Inlaid Crane",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "冰裂釉青瓷羽",
+        "黑白鑲嵌雲紋",
+        "細長瓷頸"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "高麗青瓷工藝意象",
+      "source": "高麗時代鑲嵌青瓷梅瓶紋飾"
+    },
+    {
+      "id": "cul_east_asia_origami_tsuru",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "千羽摺紙鶴",
+      "name_en": "Origami Thousand Cranes",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "多面摺紙稜線",
+        "和紙金箔紋",
+        "成群滑翔"
+      ],
+      "suggested_elements": [
+        "wind",
+        "light"
+      ],
+      "suggested_body_plan": "swarm",
+      "sensitivity": "ok",
+      "sensitivity_note": "傳統摺紙工藝意象",
+      "source": "江戶時代《秘傳千羽鶴折形》"
+    },
+    {
+      "id": "cul_east_asia_armillary_bronze",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "渾天儀青銅星環",
+      "name_en": "Bronze Armillary Sphere",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "赤道黃道銅環",
+        "水運齒輪軸",
+        "星宿刻度"
+      ],
+      "suggested_elements": [
+        "metal",
+        "light"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "古代天文儀器意象",
+      "source": "東漢張衡《渾天儀圖注》"
+    },
+    {
+      "id": "cul_east_asia_kintsugi_vessel",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "金繼修補陶靈",
+      "name_en": "Kintsugi Gold-Seam Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "黑陶碎裂肌理",
+        "生漆金粉接縫",
+        "重組聚散"
+      ],
+      "suggested_elements": [
+        "earth",
+        "metal"
+      ],
+      "suggested_body_plan": "matter",
+      "sensitivity": "ok",
+      "sensitivity_note": "日本金繼修復美學",
+      "source": "室町時代茶道金繼工藝"
+    },
+    {
+      "id": "cul_east_asia_koi_waterfall",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "鯉躍龍門逆瀑",
+      "name_en": "Dragon-Gate Waterfall Koi",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "錦紅金白鱗",
+        "逆流激水弧",
+        "化龍初鬚"
+      ],
+      "suggested_elements": [
+        "water",
+        "thunder"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "經典奮進傳說",
+      "source": "《三秦記》龍門典故"
+    },
+    {
+      "id": "cul_east_asia_tsukumogami_lantern",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "紙燈籠付喪神",
+      "name_en": "Chochin Paper Lantern",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "竹骨摺疊燈身",
+        "暖橘燭火核",
+        "飄蕩流蘇"
+      ],
+      "suggested_elements": [
+        "fire",
+        "shadow"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "器物百年生靈意象",
+      "source": "日本室町時代《百鬼夜行繪卷》"
+    },
+    {
+      "id": "cul_east_asia_four_symbols_turtle",
+      "region_id": "east_asia",
+      "region_zh": "東亞文化圈",
+      "region_en": "East Asia",
+      "name_zh": "玄武蛇龜星宿",
+      "name_en": "Xuanwu Tortoise-Serpent",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "玄黑重甲龜殼",
+        "盤繞水蛇尾",
+        "北方七宿星紋"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "天文星宿四象意象",
+      "source": "《史記·天官書》四象星宿"
+    },
+    {
+      "id": "cul_south_asia_makara_river_beast",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "摩羯河海瑞獸",
+      "name_en": "Makara River Chimera",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "象鼻捲吻",
+        "鱷鱗魚尾",
+        "蓮瓣捲雲紋"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "建築雕飾瑞獸意象",
+      "source": "古印度建築門楣摩羯浮雕"
+    },
+    {
+      "id": "cul_south_asia_yali_pillar_lion",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "雅利石柱獅獸",
+      "name_en": "Yali Temple-Pillar Beast",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "石雕獅身象鼻",
+        "騰躍柱頭姿",
+        "雙耳飾環"
+      ],
+      "suggested_elements": [
+        "earth",
+        "metal"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "南印度石柱雕刻意象",
+      "source": "南印度達羅毗荼石柱建築藝術"
+    },
+    {
+      "id": "cul_south_asia_garuda_sun_wings",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "金翅鳥日輪羽翼",
+      "name_en": "Garuda Solar Pinions",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "赤金雙翼",
+        "蛇紋克星爪",
+        "烈風尾羽"
+      ],
+      "suggested_elements": [
+        "wind",
+        "fire"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "review",
+      "sensitivity_note": "具現行宗教信仰關聯，須僅取金翅猛禽與日輪羽翼意象、不可用神祇真名",
+      "source": "古印度史詩《摩訶婆羅多》神話鳥意象"
+    },
+    {
+      "id": "cul_south_asia_naga_jewel_hood",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "那伽寶珠冠蛇",
+      "name_en": "Naga Jewel-Crowned Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "多扇展開頸兜",
+        "額前夜明珠",
+        "蓮池水霧"
+      ],
+      "suggested_elements": [
+        "water",
+        "shadow"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "review",
+      "sensitivity_note": "具民間信仰關聯，僅取寶珠水蛇生物輪廓",
+      "source": "南亞水澤蛇靈傳說"
+    },
+    {
+      "id": "cul_south_asia_airavata_cloud_tusk",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "四牙雲象意象",
+      "name_en": "Four-Tusked Cloud Elephant",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "雪白象身",
+        "四對雷雲象牙",
+        "虹彩鞍毯"
+      ],
+      "suggested_elements": [
+        "thunder",
+        "water"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "已採用於新御三家星線，保留為雲象神話考據基準",
+      "source": "古印度雷雨雲象傳說"
+    },
+    {
+      "id": "cul_south_asia_hamsa_lotus_swan",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "漢薩蓮花天鵝",
+      "name_en": "Hamsa Lotus Swan",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "純白長頸天鵝",
+        "銜珍珠蓮花",
+        "清濁分流波紋"
+      ],
+      "suggested_elements": [
+        "light",
+        "water"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "智慧與純淨象徵鳥類",
+      "source": "梵文文學與古典壁畫天鵝紋樣"
+    },
+    {
+      "id": "cul_south_asia_stepwell_geometry",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "階梯井對稱石階",
+      "name_en": "Chand Baori Stepwell Geometry",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "倒金字塔對稱石階",
+        "蓄水清潭核",
+        "砂岩幾何光影"
+      ],
+      "suggested_elements": [
+        "earth",
+        "water"
+      ],
+      "suggested_body_plan": "matter",
+      "sensitivity": "ok",
+      "sensitivity_note": "古印度水利建築奇觀",
+      "source": "拉賈斯坦邦階梯井建築群"
+    },
+    {
+      "id": "cul_south_asia_damascus_wootz_steel",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "烏茲水波鋼刃紋",
+      "name_en": "Wootz Watered Steel",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "層疊銀灰波浪紋",
+        "高韌性鍛造甲",
+        "星點碳晶"
+      ],
+      "suggested_elements": [
+        "metal",
+        "fire"
+      ],
+      "suggested_body_plan": "machine",
+      "sensitivity": "ok",
+      "sensitivity_note": "古印度冶金工藝",
+      "source": "南印度烏茲鋼鍛造史料"
+    },
+    {
+      "id": "cul_south_asia_rangoli_sand_mandala",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "藍果麗彩砂星紋",
+      "name_en": "Rangoli Colored Sand Pattern",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "對稱幾何花瓣",
+        "懸浮彩砂微粒",
+        "節慶迎賓光環"
+      ],
+      "suggested_elements": [
+        "light",
+        "earth"
+      ],
+      "suggested_body_plan": "radial",
+      "sensitivity": "ok",
+      "sensitivity_note": "民間節慶彩砂藝術",
+      "source": "印度各地藍果麗地面彩繪傳統"
+    },
+    {
+      "id": "cul_south_asia_banyan_aerial_roots",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "古榕氣根柱林",
+      "name_en": "Sacred Banyan Aerial Roots",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "垂墜氣根成柱",
+        "寬廣樹冠庇蔭",
+        "露珠螢光葉"
+      ],
+      "suggested_elements": [
+        "wood",
+        "earth"
+      ],
+      "suggested_body_plan": "plant",
+      "sensitivity": "ok",
+      "sensitivity_note": "南亞大榕樹生態與聚落意象",
+      "source": "南亞自然博物與民間樹蔭聚落文化"
+    },
+    {
+      "id": "cul_south_asia_monsoon_peacock",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "季風開屏雨孔雀",
+      "name_en": "Monsoon Rain Peacock",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "藍綠眼紋尾屏",
+        "雷雨前起舞",
+        "水珠折射光"
+      ],
+      "suggested_elements": [
+        "water",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "季風報雨鳥類意象",
+      "source": "印度古典詩歌《雲使》"
+    },
+    {
+      "id": "cul_south_asia_chaturanga_automaton",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "恰圖蘭加四軍棋偶",
+      "name_en": "Chaturanga Four-Division Automaton",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "象牙與檀木雕紋",
+        "戰車騎象輪轉",
+        "棋盤格底座"
+      ],
+      "suggested_elements": [
+        "metal",
+        "earth"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "古代象棋原型文化",
+      "source": "笈多王朝時期恰圖蘭加棋史料"
+    },
+    {
+      "id": "cul_south_asia_jantar_mantar_dial",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "簡塔曼塔巨型日晷",
+      "name_en": "Jantar Mantar Giant Sundial",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "弧形大理石刻度",
+        "赤道日影指針",
+        "星象角度環"
+      ],
+      "suggested_elements": [
+        "light",
+        "earth"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "18 世紀天文觀測建築",
+      "source": "齋浦爾簡塔曼塔天文台"
+    },
+    {
+      "id": "cul_south_asia_spice_caravan_camel",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "香料商隊彩鞍駝",
+      "name_en": "Spice Caravan Decorated Camel",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "番紅花與薑黃色流蘇",
+        "銅鈴駝鈴網",
+        "沙漠耐熱蹄"
+      ],
+      "suggested_elements": [
+        "earth",
+        "fire"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "塔爾沙漠商旅裝飾文化",
+      "source": "拉賈斯坦邦沙漠市集與商隊工藝"
+    },
+    {
+      "id": "cul_south_asia_sitar_resonance_gourd",
+      "region_id": "south_asia",
+      "region_zh": "南亞文化圈",
+      "region_en": "South Asia",
+      "name_zh": "西塔琴共鳴葫蘆靈",
+      "name_en": "Sitar Resonance Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "彩繪葫蘆共鳴箱",
+        "多弦泛音波紋",
+        "孔雀羽裝飾"
+      ],
+      "suggested_elements": [
+        "wind",
+        "light"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "南亞古典弦樂器工藝",
+      "source": "印度斯坦古典樂器工藝史"
+    },
+    {
+      "id": "cul_southeast_asia_barong_leaf_mask",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "巴龍葉編獅面",
+      "name_en": "Barong Leaf-Woven Lion",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "金漆彩羽鬃毛",
+        "木雕開顎獅面",
+        "銅鏡護胸片"
+      ],
+      "suggested_elements": [
+        "wood",
+        "light"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "review",
+      "sensitivity_note": "峇里島傳統儀典角色，僅取木雕彩羽與保護林間意象，避開儀式神聖細節",
+      "source": "峇里島傳統舞劇巴龍工藝"
+    },
+    {
+      "id": "cul_southeast_asia_wayang_shadow_puppet",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "瓦揚皮影鏤空靈",
+      "name_en": "Wayang Leather Shadow",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "鏤空牛皮雕花",
+        "金箔與墨影雙面",
+        "竹籤操偶關節"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "light"
+      ],
+      "suggested_body_plan": "spirit",
+      "sensitivity": "ok",
+      "sensitivity_note": "UNESCO 非遺皮影戲工藝",
+      "source": "爪哇與峇里島 Wayang Kulit 傳統"
+    },
+    {
+      "id": "cul_southeast_asia_merlion_sea_guardian",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "魚尾獅海港守衛",
+      "name_en": "Sea-Tail Harbor Lion",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "獅首噴泉水弧",
+        "海浪魚鱗下半身",
+        "珊瑚礁基座"
+      ],
+      "suggested_elements": [
+        "water",
+        "light"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "海港守護雕像意象",
+      "source": "新加坡河口海港文化象徵"
+    },
+    {
+      "id": "cul_southeast_asia_bakunawa_eclipse_eel",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "巴庫納瓦蝕月海龍",
+      "name_en": "Bakunawa Eclipse Sea-Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "銀白鱗片巨鰻",
+        "雙翼膜鰭",
+        "吞吐七月光環"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "water"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "菲律賓月蝕神話海蛇",
+      "source": "菲律賓維薩亞斯群島民間神話"
+    },
+    {
+      "id": "cul_southeast_asia_sarimanok_ribbon_fowl",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "薩里馬諾克彩帶錦雞",
+      "name_en": "Sarimanok Ribbon Bird",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "幾何彩紋長尾羽",
+        "喙銜銀鱗小魚",
+        "華麗冠羽"
+      ],
+      "suggested_elements": [
+        "wind",
+        "water"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "民答那峨吉祥鳥工藝",
+      "source": "菲律賓馬拉瑙族傳統木雕紋樣"
+    },
+    {
+      "id": "cul_southeast_asia_naga_mekong_fireball",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "湄公河光球水龍",
+      "name_en": "Mekong Fireball River-Serpent",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "翠綠河鱗",
+        "吐出上升橘紅光球",
+        "江霧漩渦"
+      ],
+      "suggested_elements": [
+        "water",
+        "fire"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "湄公河自然現象與水蛇傳說",
+      "source": "寮國與泰國湄公河流域民間傳說"
+    },
+    {
+      "id": "cul_southeast_asia_batik_wax_moth",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "蠟染繁花夜蛾",
+      "name_en": "Batik Wax-Resist Moth",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "靛藍與赭褐蠟染紋",
+        "對稱蔓藤翅面",
+        "融蠟金線邊"
+      ],
+      "suggested_elements": [
+        "wood",
+        "shadow"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "印尼蠟染布藝美學",
+      "source": "爪哇 Batik 蠟染織布工藝"
+    },
+    {
+      "id": "cul_southeast_asia_kris_wavy_crest",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "克里斯波浪鋼脊獸",
+      "name_en": "Kris-Wave Crested Beast",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "波浪鍛紋背脊",
+        "花梨木紋護甲",
+        "層疊隕鐵光澤"
+      ],
+      "suggested_elements": [
+        "metal",
+        "shadow"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "僅取波浪鍛造紋理作背脊，不作手持武器",
+      "source": "馬來群島波浪鍛鐵工藝"
+    },
+    {
+      "id": "cul_southeast_asia_angkor_banyan_stone",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "古寺巨樹纏石像",
+      "name_en": "Root-Clasped Sandstone Relic",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "青苔砂岩四面雕",
+        "銀白絲棉樹根纏繞",
+        "林隙丁達爾光"
+      ],
+      "suggested_elements": [
+        "wood",
+        "earth"
+      ],
+      "suggested_body_plan": "matter",
+      "sensitivity": "ok",
+      "sensitivity_note": "高棉古蹟與雨林共生美學",
+      "source": "柬埔寨吳哥遺址塔普倫寺地景"
+    },
+    {
+      "id": "cul_southeast_asia_bamboo_outrigger_crab",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "竹架舷外浮舟蟹",
+      "name_en": "Outrigger Bamboo Crab",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "雙側竹竿浮筒螯",
+        "椰纖編織背帆",
+        "踏浪滑行"
+      ],
+      "suggested_elements": [
+        "water",
+        "wind"
+      ],
+      "suggested_body_plan": "crustacean",
+      "sensitivity": "ok",
+      "sensitivity_note": "東南亞傳統舷外浮舟航海工藝",
+      "source": "馬來與菲律賓群島傳統航船"
+    },
+    {
+      "id": "cul_southeast_asia_water_puppet_lotus",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "水上木偶蓮花靈",
+      "name_en": "Water-Puppet Lotus Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "紅金漆木關節",
+        "水面漣漪波紋",
+        "粉蓮瓣裙擺"
+      ],
+      "suggested_elements": [
+        "water",
+        "wood"
+      ],
+      "suggested_body_plan": "humanoid",
+      "sensitivity": "ok",
+      "sensitivity_note": "越南水上木偶戲工藝",
+      "source": "越南紅河三角洲水上木偶傳統"
+    },
+    {
+      "id": "cul_southeast_asia_komodo_volcanic_lizard",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "群島火山巨蜥",
+      "name_en": "Archipelago Volcanic Monitor",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "黑褐火山岩鱗",
+        "分叉毒霧長舌",
+        "厚實尾槌"
+      ],
+      "suggested_elements": [
+        "fire",
+        "wood"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "巽他群島原生巨蜥生態意象",
+      "source": "印尼小巽他群島自然博物"
+    },
+    {
+      "id": "cul_southeast_asia_lantern_hoi_an_jelly",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "會安絲綢花燈水母",
+      "name_en": "Silk-Lantern Floating Jelly",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "菱形彩綢燈籠傘",
+        "竹條骨架發光",
+        "夜河倒影觸鬚"
+      ],
+      "suggested_elements": [
+        "light",
+        "water"
+      ],
+      "suggested_body_plan": "radial",
+      "sensitivity": "ok",
+      "sensitivity_note": "越南會安古鎮絲燈工藝",
+      "source": "越南中部會安手工絲綢燈籠"
+    },
+    {
+      "id": "cul_southeast_asia_rafflesia_spore_beast",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "大王花雨林孢子獸",
+      "name_en": "Rafflesia Canopy Bloom",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "五瓣猩紅斑點巨花",
+        "花粉霧氣噴口",
+        "藤蔓步足"
+      ],
+      "suggested_elements": [
+        "wood",
+        "earth"
+      ],
+      "suggested_body_plan": "plant",
+      "sensitivity": "ok",
+      "sensitivity_note": "婆羅洲雨林巨花生態意象",
+      "source": "婆羅洲與蘇門答臘雨林植物誌"
+    },
+    {
+      "id": "cul_southeast_asia_gamelan_bronze_chime",
+      "region_id": "southeast_asia",
+      "region_zh": "東南亞文化圈",
+      "region_en": "Southeast Asia",
+      "name_zh": "甘美蘭青銅編鐘靈",
+      "name_en": "Gamelan Bronze Chime Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "懸掛青銅圓鑼",
+        "雕花紅木琴架",
+        "音波漣漪環"
+      ],
+      "suggested_elements": [
+        "metal",
+        "wind"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "印尼青銅打擊樂團工藝",
+      "source": "爪哇與峇里島甘美蘭樂器文化"
+    },
+    {
+      "id": "cul_middle_east_north_africa_simurgh_peacock_griffin",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "西穆爾格羽翼神鳥",
+      "name_en": "Simurgh Ancient Winged Bird",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "三十種鳥羽色彩",
+        "犬首或鳳冠輪廓",
+        "棲於萬種生命樹"
+      ],
+      "suggested_elements": [
+        "wind",
+        "light"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "波斯古典文學神鳥",
+      "source": "菲爾多西《列王紀》與阿塔爾《百鳥朝鳳》"
+    },
+    {
+      "id": "cul_middle_east_north_africa_lamassu_winged_bull",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "拉瑪蘇翼牛門衛",
+      "name_en": "Lamassu Winged Guardian",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "浮雕羽翼公牛身",
+        "捲曲石雕鬚紋",
+        "五足錯視步態"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wind"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "美索不達米亞宮門浮雕",
+      "source": "亞述王宮門衛浮雕文物"
+    },
+    {
+      "id": "cul_middle_east_north_africa_scarab_khepri_sun",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "聖甲蟲滾日星核",
+      "name_en": "Solar Scarab Roller",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "青金石與黃金鞘翅",
+        "雙前足推滾日輪",
+        "幾何翼脈"
+      ],
+      "suggested_elements": [
+        "light",
+        "earth"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "古埃及日出與重生象徵",
+      "source": "古埃及太陽甲蟲護符工藝"
+    },
+    {
+      "id": "cul_middle_east_north_africa_ouroboros_desert_ring",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "銜尾蛇永恆星環",
+      "name_en": "Ouroboros Eternal Serpent",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "首尾相銜金鱗蛇",
+        "星砂流動紋",
+        "循環光輪"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "light"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "已採用於新御三家月線，保留為古埃及考據基準",
+      "source": "古埃及《冥界之書》與亞歷山大港煉金圖譜"
+    },
+    {
+      "id": "cul_middle_east_north_africa_astrolabe_brass_owl",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "黃銅星盤夜梟",
+      "name_en": "Brass Astrolabe Owl",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "鏤空黃銅星網羽翼",
+        "雙眼為赤道刻度盤",
+        "星圖導航"
+      ],
+      "suggested_elements": [
+        "metal",
+        "light"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "黃金時代天文儀器工藝",
+      "source": "阿拔斯王朝與安達盧斯黃銅星盤"
+    },
+    {
+      "id": "cul_middle_east_north_africa_roc_desert_cloudbird",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "大鵬洛克巨羽鳥",
+      "name_en": "Roc Cloud-Shadow Bird",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "遮蔽沙丘的巨翼",
+        "爪握晶岩巨石",
+        "熱氣流羽尾"
+      ],
+      "suggested_elements": [
+        "wind",
+        "earth"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "經典航海冒險神話巨鳥",
+      "source": "《一千零一夜》辛巴達航海故事"
+    },
+    {
+      "id": "cul_middle_east_north_africa_marid_tidal_lamp",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "海洋精靈銅燈煙靈",
+      "name_en": "Tidal Brass-Lamp Spirit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "雕花波斯銅燈底座",
+        "海藍半透明煙身",
+        "漩渦腕環"
+      ],
+      "suggested_elements": [
+        "water",
+        "wind"
+      ],
+      "suggested_body_plan": "fluid",
+      "sensitivity": "ok",
+      "sensitivity_note": "民間故事器物精靈意象",
+      "source": "《一千零一夜》民間傳說"
+    },
+    {
+      "id": "cul_middle_east_north_africa_sphinx_riddle_sand",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "獅身沙岩謎語守衛",
+      "name_en": "Sandstone Riddle Guardian",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "風蝕層理砂岩獅身",
+        "條紋頭巾紋理",
+        "沙漏瞳光"
+      ],
+      "suggested_elements": [
+        "earth",
+        "light"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "古埃及沙漠巨像意象",
+      "source": "吉薩高原砂岩雕像文物"
+    },
+    {
+      "id": "cul_middle_east_north_africa_muqarnas_crystal_hive",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "蜂窩穹頂幾何晶體",
+      "name_en": "Muqarnas Vault Crystal",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "層疊鐘乳石幾何拱",
+        "藍釉磁磚折射",
+        "對稱星芒核"
+      ],
+      "suggested_elements": [
+        "light",
+        "earth"
+      ],
+      "suggested_body_plan": "matter",
+      "sensitivity": "ok",
+      "sensitivity_note": "伊斯蘭建築幾何美學，純建築構造無宗教文字",
+      "source": "波斯與格拉納達阿爾罕布拉宮穹頂建築"
+    },
+    {
+      "id": "cul_middle_east_north_africa_qanat_oasis_salamander",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "坎兒井綠洲水蠑",
+      "name_en": "Qanat Oasis Salamander",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "地底暗渠清流尾",
+        "陶管紋背甲",
+        "綠洲椰棗花斑"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "amphibian",
+      "sensitivity": "ok",
+      "sensitivity_note": "波斯古代地下水利工程",
+      "source": "伊朗高原坎兒井水利文化遺產"
+    },
+    {
+      "id": "cul_middle_east_north_africa_mushhushshu_glazed_dragon",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "穆什胡什琉璃磚龍",
+      "name_en": "Glazed-Brick Horned Dragon",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "鈷藍與金黃琉璃磚鱗",
+        "細長蛇頸鷹爪",
+        "雙角冠飾"
+      ],
+      "suggested_elements": [
+        "earth",
+        "thunder"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "巴比倫伊什塔爾城門浮雕",
+      "source": "新巴比倫王國伊什塔爾門琉璃磚浮雕"
+    },
+    {
+      "id": "cul_middle_east_north_africa_fennec_dune_whisper",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "沙丘耳廓風聽狐",
+      "name_en": "Dune-Ear Whisper Fox",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "超大扇形感溫耳",
+        "沙金蓬鬆尾",
+        "沙浪潛行"
+      ],
+      "suggested_elements": [
+        "light",
+        "wind"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "已採用於新御三家日線主原型，保留考據基準",
+      "source": "撒哈拉沙漠生態與民間故事"
+    },
+    {
+      "id": "cul_middle_east_north_africa_sand_clock_al_jazari",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "水力象鐘自動偶",
+      "name_en": "Al-Jazari Water-Clock Automaton",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "黃銅浮球水力計時",
+        "彩繪木象背塔",
+        "報時銅鳥"
+      ],
+      "suggested_elements": [
+        "metal",
+        "water"
+      ],
+      "suggested_body_plan": "machine",
+      "sensitivity": "ok",
+      "sensitivity_note": "13 世紀自動機械工程奇蹟",
+      "source": "賈扎里《精巧機械裝置知識之書》"
+    },
+    {
+      "id": "cul_middle_east_north_africa_cedar_mountain_stag",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "雪松高山岩鹿",
+      "name_en": "Cedar-Crown Mountain Stag",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "平展如雪松枝的巨角",
+        "青銅松果紋",
+        "高山晨霧披肩"
+      ],
+      "suggested_elements": [
+        "wood",
+        "ice"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "黎凡特高山古雪松林意象",
+      "source": "地中海東岸古雪松林史料"
+    },
+    {
+      "id": "cul_middle_east_north_africa_papyrus_river_ibis",
+      "region_id": "middle_east_north_africa",
+      "region_zh": "西亞與北非文化圈",
+      "region_en": "Middle East & North Africa",
+      "name_zh": "紙莎草河岸䴉鳥",
+      "name_en": "Papyrus Reed Ibis",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "彎月長喙",
+        "紙莎草編織翼紋",
+        "墨水滴尾羽"
+      ],
+      "suggested_elements": [
+        "water",
+        "wood"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "尼羅河流域書寫文化與濕地鳥類",
+      "source": "古埃及紙莎草造紙工藝與濕地生態"
+    },
+    {
+      "id": "cul_sub_saharan_africa_anansi_gold_weaver",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "阿南西金絲故事蛛",
+      "name_en": "Anansi Story-Weaver Spider",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "八足織出星光金網",
+        "肯特布幾何腹紋",
+        "故事光球"
+      ],
+      "suggested_elements": [
+        "light",
+        "wood"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "西非阿坎族機智寓言主角",
+      "source": "西非加納阿坎族口傳故事"
+    },
+    {
+      "id": "cul_sub_saharan_africa_baobab_upside_colossus",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "猴麵包樹倒根巨靈",
+      "name_en": "Baobab Sky-Root Colossus",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "粗壯蓄水瓶狀樹幹",
+        "如根鬚朝天的樹冠",
+        "星空果實"
+      ],
+      "suggested_elements": [
+        "wood",
+        "water"
+      ],
+      "suggested_body_plan": "plant",
+      "sensitivity": "ok",
+      "sensitivity_note": "非洲草原生命之樹生態與傳說",
+      "source": "馬達加斯加與薩赫勒草原口傳故事"
+    },
+    {
+      "id": "cul_sub_saharan_africa_impundulu_lightning_bird",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "雷雲閃電翼鳥",
+      "name_en": "Impundulu Storm-Wing Bird",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "黑白分明巨翼",
+        "赤紅閃電喙爪",
+        "振翅召雷"
+      ],
+      "suggested_elements": [
+        "thunder",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "南非科薩與祖魯族雷鳥傳說",
+      "source": "南部非洲民間雷雨鳥傳說"
+    },
+    {
+      "id": "cul_sub_saharan_africa_mami_wata_mirror_serpent",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "鏡浪水靈海蟒",
+      "name_en": "Mirror-Tide River Serpent",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "貝殼與珊瑚鱗環",
+        "水面折射鏡光",
+        "潮汐長尾"
+      ],
+      "suggested_elements": [
+        "water",
+        "light"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "review",
+      "sensitivity_note": "部分西非社群具現行水靈信仰，僅取珊瑚鏡浪海蛇自然意象",
+      "source": "西非與中非沿岸水域傳說"
+    },
+    {
+      "id": "cul_sub_saharan_africa_great_zimbabwe_soapstone_bird",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "皂石雕鷹碑靈",
+      "name_en": "Soapstone Pillar Bird",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "溫潤青灰皂石雕紋",
+        "幾何齒紋底座",
+        "雙翼合攏柱形"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "大辛巴威石城國家文物意象",
+      "source": "大辛巴威遺址皂石鳥雕"
+    },
+    {
+      "id": "cul_sub_saharan_africa_kente_loom_beetle",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "肯特織布彩甲蟲",
+      "name_en": "Kente Loom Beetle",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "金紅綠黑幾何織帶翅",
+        "梭子形前角",
+        "絲線尾跡"
+      ],
+      "suggested_elements": [
+        "wood",
+        "fire"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "西非阿散蒂肯特織布工藝",
+      "source": "加納阿散蒂族 Kente 織布傳統"
+    },
+    {
+      "id": "cul_sub_saharan_africa_sankofa_turnback_bird",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "桑科法回望銜卵鳥",
+      "name_en": "Sankofa Look-Back Bird",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "足朝前而首回望",
+        "喙銜發光時間卵",
+        "阿丁克拉幾何金紋"
+      ],
+      "suggested_elements": [
+        "light",
+        "earth"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "「回顧過去以啟迪未來」哲學符號",
+      "source": "西非阿坎族 Adinkra 符號系統"
+    },
+    {
+      "id": "cul_sub_saharan_africa_mbira_thumb_cicada",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "拇指琴共鳴蟬靈",
+      "name_en": "Mbira Resonance Cicada",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "金屬彈片音鍵背甲",
+        "葫蘆共鳴腹腔",
+        "清脆音粒光波"
+      ],
+      "suggested_elements": [
+        "metal",
+        "wind"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "南部非洲拇指琴樂器工藝",
+      "source": "辛巴威紹納族 Mbira 傳統樂器"
+    },
+    {
+      "id": "cul_sub_saharan_africa_kongamato_rift_pterosaur",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "裂谷赤翼古翼龍",
+      "name_en": "Rift-Valley Crimson Glider",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "赤褐革質寬翼",
+        "無羽長喙剪影",
+        "沼澤熱氣流"
+      ],
+      "suggested_elements": [
+        "wind",
+        "shadow"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "中非沼澤神秘生物傳說",
+      "source": "尚比亞與剛果盆地口傳奇聞"
+    },
+    {
+      "id": "cul_sub_saharan_africa_benin_bronze_leopard",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "青銅鑄豹守衛",
+      "name_en": "Cast-Bronze Palace Leopard",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "精細黃銅鑄造斑點",
+        "修長伏擊身形",
+        "銅綠光澤"
+      ],
+      "suggested_elements": [
+        "metal",
+        "earth"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "西非古代失蠟青銅鑄造工藝",
+      "source": "西非古典青銅雕塑藝術史"
+    },
+    {
+      "id": "cul_sub_saharan_africa_grootslang_gem_cavern",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "寶石礦窟巨象蟒",
+      "name_en": "Gem-Cavern Elephant-Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "象首長牙與巨蟒身",
+        "背嵌未琢鑽石原礦",
+        "岩穴迴響"
+      ],
+      "suggested_elements": [
+        "earth",
+        "shadow"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "南非理查茲灣礦洞傳說",
+      "source": "南部非洲洞穴寶石巨獸傳說"
+    },
+    {
+      "id": "cul_sub_saharan_africa_dogon_sirius_star_moth",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "星軌天文蛾",
+      "name_en": "Sirius-Orbit Star Moth",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "雙星軌道圖騰翅",
+        "土黃與深靛彩繪",
+        "懸浮星塵"
+      ],
+      "suggested_elements": [
+        "light",
+        "shadow"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "西非天文觀測與木雕幾何紋樣",
+      "source": "馬利懸崖聚落天文與藝術史料"
+    },
+    {
+      "id": "cul_sub_saharan_africa_pangolin_iron_scale",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "鐵鱗捲球穿山甲",
+      "name_en": "Iron-Scale Rolling Pangolin",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "層疊菱形黑鐵鱗片",
+        "蜷縮成防禦巨球",
+        "長爪掘礦"
+      ],
+      "suggested_elements": [
+        "metal",
+        "earth"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "中非與西非森林穿山甲吉祥意象",
+      "source": "非洲雨林與草原生態博物"
+    },
+    {
+      "id": "cul_sub_saharan_africa_djembe_thunder_ram",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "金貝鼓雷角羊",
+      "name_en": "Djembe-Drum Thunder Ram",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "雕刻木鼓身與羊皮紋",
+        "螺旋雷紋雙角",
+        "節拍衝擊波"
+      ],
+      "suggested_elements": [
+        "thunder",
+        "wood"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "西非手鼓音樂文化",
+      "source": "馬利與幾內亞曼丁哥族 Djembe 鼓工藝"
+    },
+    {
+      "id": "cul_sub_saharan_africa_kilimanjaro_glacier_crane",
+      "region_id": "sub_saharan_africa",
+      "region_zh": "撒哈拉以南非洲文化圈",
+      "region_en": "Sub-Saharan Africa",
+      "name_zh": "赤道雪峰冠鶴",
+      "name_en": "Equatorial Snow-Peak Crane",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "金絲放射狀羽冠",
+        "冰晶翼尖",
+        "高山雲海滑翔"
+      ],
+      "suggested_elements": [
+        "ice",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "東非灰冠鶴與赤道冰峰地景意象",
+      "source": "東非大裂谷與吉力馬札羅自然地景"
+    },
+    {
+      "id": "cul_europe_lindworm_bridge_drake",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "林德蟲雙足古龍",
+      "name_en": "Lindworm Two-Legged Drake",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "雙前爪無後肢長蛇身",
+        "青苔石橋鱗甲",
+        "盤踞山谷"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wood"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "中歐與北歐雙足龍傳說",
+      "source": "阿爾卑斯與斯堪地那維亞民間傳說"
+    },
+    {
+      "id": "cul_europe_selkie_seal_cloak",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "塞爾基海豹披風靈",
+      "name_en": "Selkie Seal-Skin Spirit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "銀灰流線海豹毛皮",
+        "可褪去的水光披肩",
+        "月潮歌聲"
+      ],
+      "suggested_elements": [
+        "water",
+        "ice"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "蘇格蘭與愛爾蘭海豹精靈傳說",
+      "source": "凱爾特北海島嶼口傳民謠"
+    },
+    {
+      "id": "cul_europe_automaton_clockwork_swan",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "發條銀天鵝自動偶",
+      "name_en": "Clockwork Silver Swan",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "拋光銀片羽毛",
+        "外露黃銅齒輪頸",
+        "玻璃波紋底座"
+      ],
+      "suggested_elements": [
+        "metal",
+        "water"
+      ],
+      "suggested_body_plan": "machine",
+      "sensitivity": "ok",
+      "sensitivity_note": "18 世紀歐洲精密鐘錶自動偶",
+      "source": "英國鮑斯博物館銀天鵝自動機"
+    },
+    {
+      "id": "cul_europe_cockatrice_prism_rooster",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "石化雞蛇獸",
+      "name_en": "Cockatrice Crest-Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "赤紅雞冠與蝙蝠膜翼",
+        "盤捲毒蛇尾",
+        "凝視石化光線"
+      ],
+      "suggested_elements": [
+        "earth",
+        "shadow"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "中世紀動物誌奇幻生物",
+      "source": "歐洲中世紀 Bestiary 動物誌"
+    },
+    {
+      "id": "cul_europe_will_o_wisp_bog_lantern",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "沼澤鬼火磷光靈",
+      "name_en": "Bog-Marsh Will-o-Wisp",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "青藍漂浮磷火球",
+        "泥炭苔蘚微粒",
+        "迷途微光軌跡"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "fire"
+      ],
+      "suggested_body_plan": "spirit",
+      "sensitivity": "ok",
+      "sensitivity_note": "不列顛與北歐沼澤光靈傳說",
+      "source": "歐洲沼澤民間傳說"
+    },
+    {
+      "id": "cul_europe_stained_glass_seraph_moth",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "彩繪玻璃花窗蛾",
+      "name_en": "Stained-Glass Rose-Window Moth",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "鉛線勾邊彩繪琉璃翅",
+        "透射七彩光束",
+        "玫瑰窗幾何紋"
+      ],
+      "suggested_elements": [
+        "light",
+        "metal"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "哥德式玫瑰花窗工藝美學",
+      "source": "中世紀歐洲彩繪玻璃工藝"
+    },
+    {
+      "id": "cul_europe_tarasque_spiked_shell",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "塔拉斯克棘甲巨獸",
+      "name_en": "Tarasque Spiked-Shell Beast",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "六足帶刺龜甲",
+        "獅首與蠍尾",
+        "河岸巨獸"
+      ],
+      "suggested_elements": [
+        "earth",
+        "water"
+      ],
+      "suggested_body_plan": "crustacean",
+      "sensitivity": "ok",
+      "sensitivity_note": "法國普羅旺斯河怪傳說",
+      "source": "法國塔拉斯孔民間節慶傳說"
+    },
+    {
+      "id": "cul_europe_alchemical_homunculus_flask",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "煉金燒瓶流質靈",
+      "name_en": "Alchemical Flask Homunculus",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "吹製硼矽玻璃外殼",
+        "發光水銀與金液核",
+        "黃銅刻度環"
+      ],
+      "suggested_elements": [
+        "metal",
+        "water"
+      ],
+      "suggested_body_plan": "fluid",
+      "sensitivity": "ok",
+      "sensitivity_note": "文藝復興自然哲學器具意象",
+      "source": "歐洲文藝復興煉金術儀器圖譜"
+    },
+    {
+      "id": "cul_europe_leshy_bark_warden",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "列什林木樹皮靈",
+      "name_en": "Leshy Forest-Bark Warden",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "隨林木伸縮身形",
+        "白樺樹皮披風與松針鬚",
+        "苔蘚鹿角"
+      ],
+      "suggested_elements": [
+        "wood",
+        "earth"
+      ],
+      "suggested_body_plan": "humanoid",
+      "sensitivity": "ok",
+      "sensitivity_note": "斯拉夫森林守護精靈",
+      "source": "東歐斯拉夫民間森林傳說"
+    },
+    {
+      "id": "cul_europe_firebird_zhar_ptitsa",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "火鳥金燼尾羽",
+      "name_en": "Zhar-Ptitsa Ember-Feather Bird",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "單根羽毛如炬照明",
+        "紅金漸層尾翎",
+        "夜林流光"
+      ],
+      "suggested_elements": [
+        "fire",
+        "light"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "斯拉夫童話火鳥意象",
+      "source": "俄羅斯民間童話《火鳥》"
+    },
+    {
+      "id": "cul_europe_pegasus_constellation_colt",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "天馬星雲翼駒",
+      "name_en": "Star-Cloud Winged Steed",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "雲霧白翼",
+        "蹄踏湧出清泉",
+        "星圖輪廓"
+      ],
+      "suggested_elements": [
+        "wind",
+        "water"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "古典希臘星宿天馬意象",
+      "source": "古希臘星座神話"
+    },
+    {
+      "id": "cul_europe_golem_prague_clay",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "布拉格陶土銘文偶",
+      "name_en": "Prague Clay-Rune Automaton",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "厚重河泥燒陶身軀",
+        "額前可替換符文石板",
+        "守護聚落"
+      ],
+      "suggested_elements": [
+        "earth",
+        "metal"
+      ],
+      "suggested_body_plan": "humanoid",
+      "sensitivity": "review",
+      "sensitivity_note": "源自猶太民間傳說，避開宗教聖名文字，僅取陶土守護偶與符文石板意象",
+      "source": "中歐布拉格民間傳說"
+    },
+    {
+      "id": "cul_europe_nautilus_renaissance_cup",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "鸚鵡螺金銀器海靈",
+      "name_en": "Gilded Nautilus Shell Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "螺旋珍珠母貝殼",
+        "鎏金支架觸腕",
+        "螺旋對數紋"
+      ],
+      "suggested_elements": [
+        "water",
+        "metal"
+      ],
+      "suggested_body_plan": "mollusk",
+      "sensitivity": "ok",
+      "sensitivity_note": "文藝復興珍奇櫃鸚鵡螺工藝",
+      "source": "歐洲文藝復興珍奇櫃工藝品"
+    },
+    {
+      "id": "cul_europe_kraken_fjord_tentacle",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "峽灣冰海巨章",
+      "name_en": "Fjord-Depth Tentacle Beast",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "暗藍發光吸盤觸手",
+        "船骸木甲偽裝",
+        "漩渦暗流"
+      ],
+      "suggested_elements": [
+        "water",
+        "shadow"
+      ],
+      "suggested_body_plan": "cephalopod",
+      "sensitivity": "ok",
+      "sensitivity_note": "北歐挪威海怪傳說",
+      "source": "18 世紀北歐博物誌與航海傳說"
+    },
+    {
+      "id": "cul_europe_amber_baltic_cicada",
+      "region_id": "europe",
+      "region_zh": "歐洲文化圈",
+      "region_en": "Europe",
+      "name_zh": "波羅的海琥珀古蟲",
+      "name_en": "Baltic Amber Fossil-Insect",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "半透明蜜金琥珀甲殼",
+        "內封遠古松針光影",
+        "靜電微芒"
+      ],
+      "suggested_elements": [
+        "earth",
+        "thunder"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "波羅的海天然琥珀地質文化",
+      "source": "北歐琥珀之路史料"
+    },
+    {
+      "id": "cul_americas_quetzalcoatl_feathered_wind",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "羽蛇彩羽清風龍",
+      "name_en": "Feathered-Plume Wind Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "翠綠長尾鳳尾綠咬鵑羽",
+        "盤旋氣流蛇身",
+        "玉石項環"
+      ],
+      "suggested_elements": [
+        "wind",
+        "wood"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "中美洲羽蛇藝術圖騰意象",
+      "source": "特奧蒂瓦坎與中美洲古文明浮雕"
+    },
+    {
+      "id": "cul_americas_axolotl_chinampa_spirit",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "浮園蠑螈水精靈",
+      "name_en": "Chinampa Axolotl Spirit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "粉金羽毛狀外鰓",
+        "透明水草尾鰭",
+        "再生光粒"
+      ],
+      "suggested_elements": [
+        "water",
+        "light"
+      ],
+      "suggested_body_plan": "amphibian",
+      "sensitivity": "ok",
+      "sensitivity_note": "墨西哥湖泊蠑螈生態與傳說",
+      "source": "中美洲霍奇米爾科湖泊生態文化"
+    },
+    {
+      "id": "cul_americas_thunderbird_pacific_cedar",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "雷鳥雪松雲翼",
+      "name_en": "Pacific Cedar Storm-Bird",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "紅黑幾何展翼圖騰",
+        "雙眼閃電光芒",
+        "振翅起雷雨"
+      ],
+      "suggested_elements": [
+        "thunder",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "review",
+      "sensitivity_note": "北美原住民神聖圖騰，須避開特定部族神聖柱紋，僅取雷雲巨禽幾何剪影",
+      "source": "太平洋西北岸民間雷鳥傳說"
+    },
+    {
+      "id": "cul_americas_amaro_andes_chimera",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "安地斯雙翼雲蛇",
+      "name_en": "Andean Mountain Cloud-Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "駱馬首與美洲豹斑",
+        "雙翼穿行雲霧梯田",
+        "彩虹水氣尾"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "安地斯高地神話奇獸",
+      "source": "印加與安地斯山脈口傳神話"
+    },
+    {
+      "id": "cul_americas_quipu_knotted_spider",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "奇普結繩記數蛛",
+      "name_en": "Quipu Knotted-Cord Spider",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "彩染羊駝毛結繩足",
+        "算數結點懸墜",
+        "編織資訊網"
+      ],
+      "suggested_elements": [
+        "wood",
+        "light"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "安地斯結繩記事系統",
+      "source": "印加帝國 Quipu 結繩文化"
+    },
+    {
+      "id": "cul_americas_condor_canyon_glider",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "峽谷安地斯神鷹",
+      "name_en": "Canyon Thermal Condor",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "雪白頸羽環",
+        "寬大指狀翼尖",
+        "熱氣流無聲盤旋"
+      ],
+      "suggested_elements": [
+        "wind",
+        "earth"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "安地斯高空猛禽生態意象",
+      "source": "南美洲安地斯山脈生態文化"
+    },
+    {
+      "id": "cul_americas_boitata_marsh_fire_snake",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "博伊塔塔護林火蛇",
+      "name_en": "Boitata Forest-Guard Fire-Serpent",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "雙眼如火炬的夜行蛇",
+        "藍橘流火鱗紋",
+        "守護雨林免遭盜火"
+      ],
+      "suggested_elements": [
+        "fire",
+        "wood"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "巴西圖皮族護林神話火蛇",
+      "source": "巴西民間護林傳說 Boitatá"
+    },
+    {
+      "id": "cul_americas_jackalope_mesa_hare",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "鹿角荒漠野兔",
+      "name_en": "Mesa Antlered Jackrabbit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "叉角短耳跳躍兔",
+        "仙人掌花飾",
+        "沙塵疾奔"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wind"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "北美西部民間奇趣傳說",
+      "source": "北美大平原口傳民間奇譚"
+    },
+    {
+      "id": "cul_americas_monarch_migration_swarm",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "帝王蝶遷徙星群",
+      "name_en": "Monarch Migration Swarm",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "橘黑鑲白點翅群",
+        "成千蝶翼聚成巨鳥剪影",
+        "秋風導航"
+      ],
+      "suggested_elements": [
+        "wind",
+        "fire"
+      ],
+      "suggested_body_plan": "swarm",
+      "sensitivity": "ok",
+      "sensitivity_note": "北美至墨西哥越冬遷徙奇觀",
+      "source": "墨西哥米卻肯州帝王蝶生態保護區"
+    },
+    {
+      "id": "cul_americas_obsidian_mirror_jaguar",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "黑曜石鏡面美洲豹",
+      "name_en": "Obsidian-Mirror Night Jaguar",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "磨光黑曜石斑點",
+        "星夜倒影眼眸",
+        "無聲林間潛行"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "earth"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "中美洲黑曜石工藝與夜豹意象",
+      "source": "中美洲古文明黑曜石工藝史"
+    },
+    {
+      "id": "cul_americas_hummingbird_nectar_dart",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "太陽蜂鳥霓虹羽",
+      "name_en": "Iridescent Nectar Hummingbird",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "金屬綠與寶石紅結構色",
+        "八字懸停振翅",
+        "長喙採集星露"
+      ],
+      "suggested_elements": [
+        "light",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "美洲原生蜂鳥與生命力傳說",
+      "source": "美洲各地民間蜂鳥傳說"
+    },
+    {
+      "id": "cul_americas_turquoise_mosaic_turtle",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "綠松石鑲嵌陸龜",
+      "name_en": "Turquoise-Mosaic Mesa Tortoise",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "綠松石與貝殼拼貼甲",
+        "耐旱岩丘步態",
+        "日光折射鱗"
+      ],
+      "suggested_elements": [
+        "earth",
+        "water"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "美國西南部綠松石鑲嵌工藝",
+      "source": "北美西南部傳統寶石鑲嵌藝術"
+    },
+    {
+      "id": "cul_americas_cenote_limestone_jelly",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "天然井石灰岩光水母",
+      "name_en": "Cenote Cavern-Light Jelly",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "洞穴天窗藍光傘蓋",
+        "鐘乳石晶鬚",
+        "清澈地下河漂浮"
+      ],
+      "suggested_elements": [
+        "water",
+        "light"
+      ],
+      "suggested_body_plan": "radial",
+      "sensitivity": "ok",
+      "sensitivity_note": "猶加敦半島天然井地景意象",
+      "source": "墨西哥猶加敦半島喀斯特地貌"
+    },
+    {
+      "id": "cul_americas_cacao_pod_spirit",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "可可果莢豐收精",
+      "name_en": "Cacao-Pod Harvest Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "稜紋金褐果莢殼",
+        "香氣濃郁可可豆核",
+        "葉冠小精靈"
+      ],
+      "suggested_elements": [
+        "wood",
+        "earth"
+      ],
+      "suggested_body_plan": "plant",
+      "sensitivity": "ok",
+      "sensitivity_note": "中美洲可可豆與熱飲文化",
+      "source": "奧爾梅克與瑪雅可可種植史"
+    },
+    {
+      "id": "cul_americas_nazca_geoglyph_heron",
+      "region_id": "americas",
+      "region_zh": "美洲文化圈",
+      "region_en": "Americas",
+      "name_zh": "納斯卡地畫白線鷺",
+      "name_en": "Geoglyph Chalk-Line Heron",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "一筆畫連續白石線輪廓",
+        "懸浮於紅褐荒漠上方",
+        "幾何翅膀"
+      ],
+      "suggested_elements": [
+        "earth",
+        "light"
+      ],
+      "suggested_body_plan": "spirit",
+      "sensitivity": "ok",
+      "sensitivity_note": "秘魯納斯卡巨型地畫美學",
+      "source": "秘魯納斯卡高原考古地景"
+    },
+    {
+      "id": "cul_oceania_taniwha_tide_guardian",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "塔尼法海灣巨水獸",
+      "name_en": "Taniwha Harbor-Tide Guardian",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "螺旋海浪紋背鰭",
+        "守護海峽暗礁",
+        "磷光尾浪"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "review",
+      "sensitivity_note": "毛利文化具精神意涵，僅取螺旋海浪紋與護礁水獸意象，保持莊重呈現",
+      "source": "紐西蘭毛利口傳海灣守護傳說"
+    },
+    {
+      "id": "cul_oceania_rainbow_serpent_billabong",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "彩虹蛇水潭回聲",
+      "name_en": "Billabong Prism-Water Serpent",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "水汽折射七彩鱗光",
+        "蜿蜒刻畫河道",
+        "雨季喚水"
+      ],
+      "suggested_elements": [
+        "water",
+        "light"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "review",
+      "sensitivity_note": "澳洲原住民夢創時代核心象徵，僅取雨後水潭稜鏡彩虹蛇意象並標記審核",
+      "source": "澳洲大陸水域彩虹傳說"
+    },
+    {
+      "id": "cul_oceania_bunyip_reed_amphibian",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "本耶普蘆葦沼澤獸",
+      "name_en": "Bunyip Reed-Marsh Beast",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "水草披肩與海象長牙",
+        "深沉水底低鳴",
+        "夜霧浮現"
+      ],
+      "suggested_elements": [
+        "water",
+        "shadow"
+      ],
+      "suggested_body_plan": "amphibian",
+      "sensitivity": "ok",
+      "sensitivity_note": "澳洲內陸沼澤民間傳說",
+      "source": "澳洲東南流域口傳奇獸"
+    },
+    {
+      "id": "cul_oceania_stick_chart_ray",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "航海木條星圖鰩",
+      "name_en": "Stick-Chart Navigator Ray",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "椰葉梗交叉網格翼",
+        "貝殼標記島嶼節點",
+        "感知洋流湧浪"
+      ],
+      "suggested_elements": [
+        "water",
+        "wind"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "馬紹爾群島傳統湧浪海圖工藝",
+      "source": "密克羅尼西亞馬紹爾群島航海海圖"
+    },
+    {
+      "id": "cul_oceania_double_hull_waka_whale",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "雙體獨木舟星海鯨",
+      "name_en": "Double-Hull Star-Voyager Whale",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "雙體木舟翼鰭",
+        "三角編織風帆背鰭",
+        "星盤引航"
+      ],
+      "suggested_elements": [
+        "water",
+        "wind"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "波里尼西亞遠洋雙體舟航海文化",
+      "source": "南島語族遠洋星象航海史"
+    },
+    {
+      "id": "cul_oceania_platypus_electro_sense",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "電感鴨嘴溪流獸",
+      "name_en": "Electro-Sense Creek Platypus",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "鴨喙狀電場感測吻",
+        "水獺尾與蹼足",
+        "水底微電光波"
+      ],
+      "suggested_elements": [
+        "water",
+        "thunder"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "澳洲特有單孔目生態奇觀",
+      "source": "澳洲東部淡水溪流生態誌"
+    },
+    {
+      "id": "cul_oceania_kiwi_nocturnal_fern",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "夜行銀蕨無翼鳥",
+      "name_en": "Nocturnal Silver-Fern Bird",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "圓滾無翼毛羽身",
+        "長喙探土嗅覺",
+        "銀蕨嫩芽捲紋"
+      ],
+      "suggested_elements": [
+        "wood",
+        "shadow"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "紐西蘭夜行鳥與銀蕨自然意象",
+      "source": "紐西蘭原生生態博物"
+    },
+    {
+      "id": "cul_oceania_coral_atoll_crown",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "環礁珊瑚群體靈",
+      "name_en": "Atoll Coral-Colony Spirit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "分支螢光鹿角珊瑚",
+        "環狀潟湖光圈",
+        "共生魚群繞行"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "radial",
+      "sensitivity": "ok",
+      "sensitivity_note": "太平洋大堡礁與環礁生態",
+      "source": "南太平洋珊瑚環礁海洋生態"
+    },
+    {
+      "id": "cul_oceania_volcanic_basalt_crab",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "玄武岩熔岸巨蟹",
+      "name_en": "Basalt-Coast Lava Crab",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "黑亮火山玻璃甲殼",
+        "橘紅熔岩縫隙",
+        "耐高溫岩螯"
+      ],
+      "suggested_elements": [
+        "fire",
+        "earth"
+      ],
+      "suggested_body_plan": "crustacean",
+      "sensitivity": "ok",
+      "sensitivity_note": "夏威夷與太平洋火山島海岸生態",
+      "source": "太平洋火山島鏈地質景觀"
+    },
+    {
+      "id": "cul_oceania_boomerang_wind_falcon",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "迴旋木翼風隼",
+      "name_en": "Returning-Wing Wind Falcon",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "弧形硬木翼型輪廓",
+        "迴旋氣流軌跡",
+        "紅土彩點紋"
+      ],
+      "suggested_elements": [
+        "wind",
+        "wood"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "澳洲空氣動力學迴旋工具意象",
+      "source": "澳洲傳統木工空氣動力設計"
+    },
+    {
+      "id": "cul_oceania_nautilus_pacific_chamber",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "太平洋氣室鸚鵡螺",
+      "name_en": "Chambered Reef Nautilus",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "棕白虎紋螺旋殼",
+        "浮力氣室調節",
+        "數十柔韌觸腕"
+      ],
+      "suggested_elements": [
+        "water",
+        "earth"
+      ],
+      "suggested_body_plan": "mollusk",
+      "sensitivity": "ok",
+      "sensitivity_note": "南太平洋深礁活化石生態",
+      "source": "西南太平洋海洋生物誌"
+    },
+    {
+      "id": "cul_oceania_tapa_barkcloth_moth",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "樹皮布幾何紋蛾",
+      "name_en": "Tapa Barkcloth Moth",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "桑樹皮壓紋米白翅",
+        "炭黑赭紅幾何印紋",
+        "輕柔拍翅"
+      ],
+      "suggested_elements": [
+        "wood",
+        "earth"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "波里尼西亞樹皮布工藝",
+      "source": "東加、薩摩亞與斐濟 Tapa 工藝"
+    },
+    {
+      "id": "cul_oceania_lyrebird_echo_mimic",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "琴鳥百音幻羽鳥",
+      "name_en": "Lyrebird Echo-Plume",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "豎琴狀展開尾羽",
+        "精準擬聲音波環",
+        "林間霧靄"
+      ],
+      "suggested_elements": [
+        "wind",
+        "light"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "澳洲琴鳥擬聲生態奇觀",
+      "source": "澳洲東南溫帶雨林鳥類誌"
+    },
+    {
+      "id": "cul_oceania_pounamu_jade_gecko",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "綠玉軟玉守宮",
+      "name_en": "Jade-Scale Forest Gecko",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "半透明墨綠玉石鱗",
+        "吸盤攀岩四足",
+        "溫潤光澤"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wood"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "紐西蘭軟玉地質與綠守宮生態",
+      "source": "紐西蘭南島玉石工藝與自然史"
+    },
+    {
+      "id": "cul_oceania_coconut_crab_shell_vault",
+      "region_id": "oceania",
+      "region_zh": "大洋洲文化圈",
+      "region_en": "Oceania",
+      "name_zh": "椰子蟹巨螯堡壘",
+      "name_en": "Coconut-Breaker Reef Crab",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "寶藍與橘紅厚重甲",
+        "可夾碎硬果的巨螯",
+        "棕櫚葉偽裝"
+      ],
+      "suggested_elements": [
+        "earth",
+        "water"
+      ],
+      "suggested_body_plan": "crustacean",
+      "sensitivity": "ok",
+      "sensitivity_note": "太平洋熱帶島嶼最大陸生節肢動物",
+      "source": "印度洋—太平洋島嶼生態誌"
+    },
+    {
+      "id": "cul_central_asia_tulpar_steppe_winged_horse",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "圖爾帕草原飛馬",
+      "name_en": "Tulpar Steppe Winged Steed",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "日行千里駿馬",
+        "唯有疾馳才展開的風翼",
+        "青銅馬鞍紋"
+      ],
+      "suggested_elements": [
+        "wind",
+        "earth"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "哈薩克與突厥草原神話飛馬",
+      "source": "中亞草原史詩與民間傳說"
+    },
+    {
+      "id": "cul_central_asia_golden_eagle_falconer",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "阿爾泰獵金雕",
+      "name_en": "Altai Steppe Golden Eagle",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "深棕金頸寬翼",
+        "皮質流蘇腳環紋",
+        "高空俯衝風壓"
+      ],
+      "suggested_elements": [
+        "wind",
+        "metal"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "中亞傳統馴鷹狩獵文化",
+      "source": "哈薩克與吉爾吉斯馴鷹文化"
+    },
+    {
+      "id": "cul_central_asia_yurt_lattice_tortoise",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "穹廬木格行營龜",
+      "name_en": "Yurt-Lattice Nomad Tortoise",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "白色毛氈穹頂殼",
+        "交叉紅木格柵壁",
+        "天窗透星光"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wood"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "游牧民族氈房建築智慧",
+      "source": "蒙古與哈薩克草原游牧建築"
+    },
+    {
+      "id": "cul_central_asia_morin_khuur_horse_spirit",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "馬頭琴草原音靈",
+      "name_en": "Horsehead-Fiddle Wind Spirit",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "雕木馬首琴頭",
+        "雙弦風聲共鳴",
+        "飄逸馬尾弓"
+      ],
+      "suggested_elements": [
+        "wind",
+        "light"
+      ],
+      "suggested_body_plan": "artifact",
+      "sensitivity": "ok",
+      "sensitivity_note": "UNESCO 非遺蒙古馬頭琴",
+      "source": "蒙古族傳統弦樂器文化"
+    },
+    {
+      "id": "cul_central_asia_snow_leopard_pamir",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "帕米爾雪峰雪豹",
+      "name_en": "Pamir Frost-Peak Snow Leopard",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "煙灰黑斑厚毛",
+        "超長平衡雪尾",
+        "無聲躍岩"
+      ],
+      "suggested_elements": [
+        "ice",
+        "shadow"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "天山與帕米爾高原頂級掠食者",
+      "source": "中亞高山生態博物"
+    },
+    {
+      "id": "cul_central_asia_samarkand_tile_beetle",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "撒馬爾罕藍磚甲蟲",
+      "name_en": "Samarkand Azure-Tile Beetle",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "鈷藍與松石綠釉面甲",
+        "幾何星形拼花",
+        "金色線條邊"
+      ],
+      "suggested_elements": [
+        "earth",
+        "light"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "絲路綠洲城邦釉面磚建築美學",
+      "source": "烏茲別克撒馬爾罕歷史建築"
+    },
+    {
+      "id": "cul_central_asia_bactrian_dune_camel",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "雙峰絲路雪漠駝",
+      "name_en": "Bactrian Frost-Dune Camel",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "耐寒耐熱雙峰絨毛",
+        "繫滿絲綢貨物袋",
+        "寬掌踏沙雪"
+      ],
+      "suggested_elements": [
+        "earth",
+        "ice"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "戈壁與絲路古道雙峰駱駝",
+      "source": "絲綢之路商旅史料"
+    },
+    {
+      "id": "cul_central_asia_scythian_gold_stag",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "斯基泰黃金躍鹿",
+      "name_en": "Scythian Golden Leaping Stag",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "流線捲曲黃金巨角",
+        "足尖併攏騰空姿",
+        "純金浮雕肌理"
+      ],
+      "suggested_elements": [
+        "metal",
+        "light"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "歐亞草原古代黃金動物風格藝術",
+      "source": "斯基泰與薩卡游牧黃金文物"
+    },
+    {
+      "id": "cul_central_asia_almas_highland_yeti",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "阿爾泰岩洞雪猿",
+      "name_en": "Highland Frost-Cave Strider",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "厚實灰白長毛",
+        "巨岩雪痕腳印",
+        "高山迷霧隱身"
+      ],
+      "suggested_elements": [
+        "ice",
+        "earth"
+      ],
+      "suggested_body_plan": "humanoid",
+      "sensitivity": "ok",
+      "sensitivity_note": "中亞高山民間神祕生物傳說",
+      "source": "阿爾泰與天山地區民間傳說"
+    },
+    {
+      "id": "cul_central_asia_felt_shyrdak_ram",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "毛氈彩紋盤角羊",
+      "name_en": "Shyrdak Felt-Horned Argali",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "巨大螺旋盤羊角",
+        "紅藍拼布毛氈披肩",
+        "對稱山巒紋"
+      ],
+      "suggested_elements": [
+        "earth",
+        "wood"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "吉爾吉斯毛氈地毯工藝與盤羊生態",
+      "source": "吉爾吉斯 Shyrdak 非遺毛氈工藝"
+    },
+    {
+      "id": "cul_central_asia_fergana_sweat_steed",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "汗血赤焰天馬",
+      "name_en": "Fergana Crimson-Mane Steed",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "赤銅光澤修長馬身",
+        "奔馳時散發熱霧紅光",
+        "高昂馬頸"
+      ],
+      "suggested_elements": [
+        "fire",
+        "wind"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "費爾干納盆地名馬史料傳說",
+      "source": "《史記·大宛列傳》西域天馬記載"
+    },
+    {
+      "id": "cul_central_asia_aral_salt_crustacean",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "鹽湖結晶背殼蟹",
+      "name_en": "Salt-Flat Crystal Crab",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "立方體白鹽晶簇背甲",
+        "折射烈日鹽光",
+        "耐旱潛沙"
+      ],
+      "suggested_elements": [
+        "earth",
+        "water"
+      ],
+      "suggested_body_plan": "crustacean",
+      "sensitivity": "ok",
+      "sensitivity_note": "中亞內陸鹽湖地質地貌意象",
+      "source": "中亞內陸鹹水湖與鹽沼生態"
+    },
+    {
+      "id": "cul_central_asia_dombra_steppe_cricket",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "冬不拉琴弦草原蟋",
+      "name_en": "Dombra-String Steppe Cricket",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "梨形木質共鳴背",
+        "雙弦節拍彈奏",
+        "疾風躍動"
+      ],
+      "suggested_elements": [
+        "wind",
+        "wood"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "哈薩克傳統彈撥樂器工藝",
+      "source": "哈薩克冬不拉音樂文化"
+    },
+    {
+      "id": "cul_central_asia_karakum_gas_salamander",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "卡拉庫姆星火沙蜥",
+      "name_en": "Karakum Ember-Crater Lizard",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "炭黑岩鱗與橘紅裂紋",
+        "沙漠燃坑熱氣流",
+        "夜視金眸"
+      ],
+      "suggested_elements": [
+        "fire",
+        "earth"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "中亞沙漠地質火坑奇觀意象",
+      "source": "土庫曼卡拉庫姆沙漠地貌"
+    },
+    {
+      "id": "cul_central_asia_silk_cocoon_caravan_moth",
+      "region_id": "central_asia",
+      "region_zh": "中亞草原文化圈",
+      "region_en": "Central Asia",
+      "name_zh": "絲路金繭長尾蛾",
+      "name_en": "Silk-Road Golden-Cocoon Moth",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "流光絲綢長尾翼",
+        "吐出堅韌金絲繭",
+        "星夜商道引路"
+      ],
+      "suggested_elements": [
+        "wood",
+        "light"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "絲綢之路養蠶與織絲交流史",
+      "source": "絲綢之路文化交流史料"
+    },
+    {
+      "id": "cul_polar_narwhal_aurora_spire",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "極光螺旋牙一角鯨",
+      "name_en": "Aurora-Spire Narwhal",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "左旋象牙長角",
+        "折射極光冰藍光暈",
+        "破冰潛游"
+      ],
+      "suggested_elements": [
+        "ice",
+        "light"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "北極海特有鯨類生態意象",
+      "source": "格陵蘭與北極海域海洋生態"
+    },
+    {
+      "id": "cul_polar_qalupalik_ice_floe_spirit",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "冰縫低鳴海靈",
+      "name_en": "Ice-Crack Tide Spirit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "海藻與冰晶長袍",
+        "浮冰裂縫敲擊聲",
+        "警惕冰面薄弱處"
+      ],
+      "suggested_elements": [
+        "ice",
+        "water"
+      ],
+      "suggested_body_plan": "humanoid",
+      "sensitivity": "ok",
+      "sensitivity_note": "因紐特警示冰面安全的民間故事",
+      "source": "北極因紐特口傳民間故事"
+    },
+    {
+      "id": "cul_polar_amarok_solitary_frostwolf",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "阿瑪洛克孤行雪狼",
+      "name_en": "Solitary Tundra Frost-Wolf",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "銀白厚毛巨狼",
+        "獨行於永夜雪原",
+        "冰霧吐息"
+      ],
+      "suggested_elements": [
+        "ice",
+        "shadow"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "北極孤狼神話意象",
+      "source": "格陵蘭與北極圈民間狼傳說"
+    },
+    {
+      "id": "cul_polar_snowy_owl_midnight_sun",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "永晝雪原白鴞",
+      "name_en": "Midnight-Sun Snowy Owl",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "純白綴墨點羽衣",
+        "無聲滑翔寬翼",
+        "金黃銳利雙瞳"
+      ],
+      "suggested_elements": [
+        "ice",
+        "wind"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "北極苔原猛禽生態",
+      "source": "環北極苔原鳥類誌"
+    },
+    {
+      "id": "cul_polar_aurora_fox_revontulet",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "極光火狐尾掃雪",
+      "name_en": "Revontulet Aurora-Tail Fox",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "白狐奔跑尾尖掃過雪嶺",
+        "迸發翡翠與紫紅極光火花",
+        "夜空星塵尾跡"
+      ],
+      "suggested_elements": [
+        "ice",
+        "light"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "芬蘭拉普蘭極光起源傳說",
+      "source": "芬蘭薩米與拉普蘭民間傳說 Revontulet"
+    },
+    {
+      "id": "cul_polar_walrus_glacier_breaker",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "冰棚破冰長牙海象",
+      "name_en": "Glacier-Breaker Tusk Walrus",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "雙長象牙破開海冰",
+        "厚實霜甲與鬚紋",
+        "冰崖巨影"
+      ],
+      "suggested_elements": [
+        "ice",
+        "water"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "北極海象與浮冰生態",
+      "source": "白令海與北極圈海洋博物"
+    },
+    {
+      "id": "cul_polar_kayak_bone_frame_otter",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "骨框皮艇海獺靈",
+      "name_en": "Kayak-Frame Sea Otter",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "流線漂木與獸骨框架",
+        "防水海豹皮流線腹",
+        "靈巧划水尾"
+      ],
+      "suggested_elements": [
+        "water",
+        "ice"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "因紐特單人皮艇極地造船工藝",
+      "source": "北極原住民傳統 Kayak 工藝史"
+    },
+    {
+      "id": "cul_polar_inukshuk_cairn_golem",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "因努伊特石堆路標偶",
+      "name_en": "Inukshuk Wayfinder Cairn",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "無砂漿疊砌人形扁石",
+        "暴風雪中發光指引核心",
+        "穩固抗風"
+      ],
+      "suggested_elements": [
+        "earth",
+        "ice"
+      ],
+      "suggested_body_plan": "matter",
+      "sensitivity": "ok",
+      "sensitivity_note": "北極苔原堆石路標文化",
+      "source": "加拿大北極地區 Inukshuk 路標傳統"
+    },
+    {
+      "id": "cul_polar_emperor_penguin_huddle",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "帝企鵝抗風冰盾群",
+      "name_en": "Emperor-Huddle Frost Swarm",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "黑背金頸流線羽",
+        "輪轉圍成圓陣抗暴雪",
+        "腹滑冰面"
+      ],
+      "suggested_elements": [
+        "ice",
+        "water"
+      ],
+      "suggested_body_plan": "swarm",
+      "sensitivity": "ok",
+      "sensitivity_note": "南極冬季育雛群體生態",
+      "source": "南極洲羅斯海生態紀錄"
+    },
+    {
+      "id": "cul_polar_icebreaker_crystal_beetle",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "破冰船首晶甲蟲",
+      "name_en": "Icebreaker-Prow Crystal Beetle",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "楔形強化鋼冰前胸",
+        "推開浮冰層",
+        "壓電藍光縫"
+      ],
+      "suggested_elements": [
+        "metal",
+        "ice"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "極地科考破冰船結構意象",
+      "source": "現代極地探險工程史"
+    },
+    {
+      "id": "cul_polar_reindeer_sami_bell_stag",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "極地雪橇鈴馴鹿",
+      "name_en": "Tundra Sled-Bell Reindeer",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "寬大踏雪蹄",
+        "絨毛分叉巨角掛銅鈴",
+        "拉曳星光雪橇"
+      ],
+      "suggested_elements": [
+        "ice",
+        "wood"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "薩米與涅涅茨族馴鹿游牧文化",
+      "source": "北歐與西伯利亞極地游牧史"
+    },
+    {
+      "id": "cul_polar_permafrost_mammoth_relic",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "永凍層琥珀猛瑪",
+      "name_en": "Permafrost Ivory Mammoth",
+      "category": "myth_creature",
+      "motif_keywords": [
+        "彎曲冰晶長牙",
+        "覆蓋霜花的紅褐長毛",
+        "踏地起凍震"
+      ],
+      "suggested_elements": [
+        "ice",
+        "earth"
+      ],
+      "suggested_body_plan": "beast",
+      "sensitivity": "ok",
+      "sensitivity_note": "西伯利亞永凍土古生物奇觀",
+      "source": "北極圈更新世古生物地質史"
+    },
+    {
+      "id": "cul_polar_glacial_blue_jelly",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "冰海幽靈獅鬃水母",
+      "name_en": "Arctic Lion-Mane Sea-Jelly",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "冰藍半透明傘蓋",
+        "數十公尺發光細絲觸手",
+        "冰層下幽遊"
+      ],
+      "suggested_elements": [
+        "ice",
+        "water"
+      ],
+      "suggested_body_plan": "radial",
+      "sensitivity": "ok",
+      "sensitivity_note": "北極深冷海域巨型水母生態",
+      "source": "北冰洋深海生物誌"
+    },
+    {
+      "id": "cul_polar_polar_observatory_dome",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "極點永夜觀測球機",
+      "name_en": "Polar-Night Observatory Core",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "測地線多面體白銀圓頂",
+        "追星雷射與氣象風標",
+        "抗極寒隔熱層"
+      ],
+      "suggested_elements": [
+        "metal",
+        "light"
+      ],
+      "suggested_body_plan": "machine",
+      "sensitivity": "ok",
+      "sensitivity_note": "南極與北極天文氣象觀測站意象",
+      "source": "阿蒙森-史考特極地科考站建築"
+    },
+    {
+      "id": "cul_polar_lichen_frost_fungus",
+      "region_id": "polar",
+      "region_zh": "極地文化圈",
+      "region_en": "Polar",
+      "name_zh": "極地地衣耐寒菌靈",
+      "name_en": "Tundra Frost-Lichen Spirit",
+      "category": "folklore_spirit",
+      "motif_keywords": [
+        "螢光黃綠葉狀地衣傘",
+        "於零下岩面緩慢蔓延",
+        "釋放抗凍孢子"
+      ],
+      "suggested_elements": [
+        "wood",
+        "ice"
+      ],
+      "suggested_body_plan": "fungus",
+      "sensitivity": "ok",
+      "sensitivity_note": "極地先驅植物與共生菌生態",
+      "source": "環北極與南極無冰區生態誌"
+    },
+    {
+      "id": "cul_cosmopolis_future_orbital_solar_sail_manta",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "太陽帆軌道巨魟",
+      "name_en": "Orbital Solar-Sail Manta",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "超薄鍍金聚醯亞胺薄膜翼",
+        "捕捉光子微壓滑翔",
+        "星際無聲推進"
+      ],
+      "suggested_elements": [
+        "light",
+        "wind"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "現代航太太陽帆推進技術美學",
+      "source": "航太工程太陽帆飛行器設計"
+    },
+    {
+      "id": "cul_cosmopolis_future_cyber_neon_koi_holo",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "全息霓虹資訊錦鯉",
+      "name_en": "Holographic Neon-Data Koi",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "半透明光纖線框魚身",
+        "游經處浮現數據波紋",
+        "青紅霓虹尾鰭"
+      ],
+      "suggested_elements": [
+        "thunder",
+        "water"
+      ],
+      "suggested_body_plan": "fish",
+      "sensitivity": "ok",
+      "sensitivity_note": "當代都市光雕與全息投影美學",
+      "source": "世界都市數位公共藝術"
+    },
+    {
+      "id": "cul_cosmopolis_future_maglev_serpent_train",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "磁浮流線列車蛇",
+      "name_en": "Maglev Streamline Serpent",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "空氣力學子彈頭首",
+        "無接觸超導藍光軌",
+        "多節流暢過彎"
+      ],
+      "suggested_elements": [
+        "metal",
+        "thunder"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "現代超導磁浮高速軌道工藝",
+      "source": "當代高速鐵道工程美學"
+    },
+    {
+      "id": "cul_cosmopolis_future_dyson_swarm_bee",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "戴森環採光蜂群",
+      "name_en": "Dyson-Swarm Collector Bees",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "六角光伏鏡片翅",
+        "環繞恆星微核排列",
+        "同步微波回傳"
+      ],
+      "suggested_elements": [
+        "light",
+        "metal"
+      ],
+      "suggested_body_plan": "swarm",
+      "sensitivity": "ok",
+      "sensitivity_note": "天文物理戴森球構想意象",
+      "source": "弗里曼·戴森 1960 年恆星能源假說"
+    },
+    {
+      "id": "cul_cosmopolis_future_vinyl_turntable_crab",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "黑膠唱盤節拍蟹",
+      "name_en": "Vinyl-Turntable Beat Crab",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "黑膠唱片旋轉背甲",
+        "唱針形雙螯",
+        "律動聲波光環"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "thunder"
+      ],
+      "suggested_body_plan": "crustacean",
+      "sensitivity": "ok",
+      "sensitivity_note": "當代都市音樂與唱盤文化",
+      "source": "20 世紀類比音響工藝文化"
+    },
+    {
+      "id": "cul_cosmopolis_future_stained_fiber_optic_jelly",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "光纖海底電纜水母",
+      "name_en": "Fiber-Optic Abyssal Jelly",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "萬千發光玻璃纖維觸手",
+        "深海資料脈衝閃爍",
+        "透明耐壓傘"
+      ],
+      "suggested_elements": [
+        "light",
+        "water"
+      ],
+      "suggested_body_plan": "radial",
+      "sensitivity": "ok",
+      "sensitivity_note": "跨洋海底光纖通訊意象",
+      "source": "現代全球海底光纜工程"
+    },
+    {
+      "id": "cul_cosmopolis_future_geodesic_biodome_turtle",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "生態穹頂太空龜",
+      "name_en": "Geodesic Biodome Tortoise",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "三角玻璃網格生態穹頂甲",
+        "甲內自給微型森林",
+        "緩行開拓荒星"
+      ],
+      "suggested_elements": [
+        "wood",
+        "metal"
+      ],
+      "suggested_body_plan": "saurian",
+      "sensitivity": "ok",
+      "sensitivity_note": "巴克敏斯特·富勒測地線穹頂生態學",
+      "source": "太空農業生態圈設計構想"
+    },
+    {
+      "id": "cul_cosmopolis_future_origami_james_webb_moth",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "折疊金鏡望遠鏡蛾",
+      "name_en": "Hex-Mirror Space-Telescope Moth",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "十八片鍍金六角反射鏡翅",
+        "多層銀色隔熱膜腹",
+        "深空紅外凝視"
+      ],
+      "suggested_elements": [
+        "light",
+        "metal"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "太空望遠鏡展開結構美學",
+      "source": "現代深空紅外望遠鏡工程"
+    },
+    {
+      "id": "cul_cosmopolis_future_ferrofluid_magnetic_slime",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "磁流體尖刺液滴靈",
+      "name_en": "Ferrofluid Magnetic Spike-Slime",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "鏡面漆黑液態金屬",
+        "隨磁場立起對稱幾何尖峰",
+        "虹彩油膜反光"
+      ],
+      "suggested_elements": [
+        "metal",
+        "shadow"
+      ],
+      "suggested_body_plan": "fluid",
+      "sensitivity": "ok",
+      "sensitivity_note": "奈米磁流體物理現象美學",
+      "source": "現代材料科學磁流體藝術"
+    },
+    {
+      "id": "cul_cosmopolis_future_solarpunk_windmill_crane",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "太陽龐克風車紙鶴機",
+      "name_en": "Solarpunk Wind-Turbine Crane",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "潔白三葉風力翼",
+        "攀附常春藤與太陽能葉脈",
+        "潔淨氣流"
+      ],
+      "suggested_elements": [
+        "wind",
+        "wood"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "太陽龐克永續生態美學",
+      "source": "當代 Solarpunk 永續建築設計思潮"
+    },
+    {
+      "id": "cul_cosmopolis_future_server_rack_monolith_owl",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "液冷機櫃夜巡梟",
+      "name_en": "Liquid-Cooled Server Owl",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "規整散熱鰭片羽甲",
+        "翠綠狀態指示燈雙瞳",
+        "靜音氣流"
+      ],
+      "suggested_elements": [
+        "metal",
+        "ice"
+      ],
+      "suggested_body_plan": "avian",
+      "sensitivity": "ok",
+      "sensitivity_note": "資料中心與液冷硬體工業設計",
+      "source": "現代高效能運算機房架構"
+    },
+    {
+      "id": "cul_cosmopolis_future_quantum_qubit_cube_spirit",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "量子疊加態光方靈",
+      "name_en": "Quantum Superposition Cube",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "懸浮超導金環與干涉光點",
+        "同時呈現多相位殘影",
+        "零度冷卻霧"
+      ],
+      "suggested_elements": [
+        "ice",
+        "thunder"
+      ],
+      "suggested_body_plan": "amorphous",
+      "sensitivity": "ok",
+      "sensitivity_note": "量子計算超導干涉儀意象",
+      "source": "當代低溫量子處理器美學"
+    },
+    {
+      "id": "cul_cosmopolis_future_cassette_tape_moth",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "卡帶磁帶復古蛾",
+      "name_en": "Retro-Cassette Ribbon Moth",
+      "category": "historical_craft",
+      "motif_keywords": [
+        "透明壓克力雙軸胸甲",
+        "棕黑磁帶飄帶尾",
+        "溫暖類比雜訊光"
+      ],
+      "suggested_elements": [
+        "shadow",
+        "metal"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "復古合成波與卡式錄音帶工藝",
+      "source": "1980 年代隨身聽與類比媒體文化"
+    },
+    {
+      "id": "cul_cosmopolis_future_plasma_tokamak_ring_eel",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "托卡馬克環流電漿鰻",
+      "name_en": "Tokamak Plasma-Torus Eel",
+      "category": "celestial_symbol",
+      "motif_keywords": [
+        "環形磁場約束紫紅電漿身",
+        "高速環繞核心加速",
+        "高能聚變光環"
+      ],
+      "suggested_elements": [
+        "fire",
+        "thunder"
+      ],
+      "suggested_body_plan": "serpent",
+      "sensitivity": "ok",
+      "sensitivity_note": "核融合磁約束環形裝置意象",
+      "source": "現代受控核融合托卡馬克裝置"
+    },
+    {
+      "id": "cul_cosmopolis_future_space_elevator_tether_spider",
+      "region_id": "cosmopolis_future",
+      "region_zh": "世界都市與星際未來文化圈",
+      "region_en": "Cosmopolis & Interstellar Future",
+      "name_zh": "太空電梯碳纖攀爬蛛",
+      "name_en": "Orbital-Tether Carbon Spider",
+      "category": "architectural_relic",
+      "motif_keywords": [
+        "碳奈米管絲線直貫天際",
+        "六足雷射供電攀爬器",
+        "平流層雲霧"
+      ],
+      "suggested_elements": [
+        "metal",
+        "wind"
+      ],
+      "suggested_body_plan": "insect",
+      "sensitivity": "ok",
+      "sensitivity_note": "太空電梯近地軌道構想",
+      "source": "太空電梯工程與科幻概念史"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "fire_magma_wave",
+  "version": "v4",
+  "name_zh": "火岩漿波",
+  "name_en": "Fire Magma Wave",
+  "archetype": "melee_sweep_mid",
+  "element": "fire",
+  "gameplay": {
+    "power": 60,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2600
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_sweep",
+    "frames": 30,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Magma_Wall_Core",
+      "Basalt_Crust_Shell",
+      "Lava_Crest_Bubble_1",
+      "Lava_Crest_Bubble_2",
+      "Lava_Crest_Bubble_3",
+      "Magma_Crest_Streak",
+      "Yin_Magma_Shock_1",
+      "Yin_Magma_Shock_2",
+      "Yin_Magma_Shock_3",
+      "Yin_Pressure_Core",
+      "Magma_Chunk_1",
+      "Magma_Chunk_2",
+      "Magma_Chunk_3",
+      "Magma_Chunk_4",
+      "Magma_Chunk_5",
+      "Magma_Chunk_6"
+    ]
+  }
+}

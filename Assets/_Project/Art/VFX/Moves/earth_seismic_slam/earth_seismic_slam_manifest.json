@@ -1,0 +1,45 @@
+{
+  "subject_id": "earth_seismic_slam",
+  "physical_folder": "earth_seismic_slam",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "earth_seismic_slam_vfx_01b_vfx_v5.fbx",
+    "script": "earth_seismic_slam_vfx_01b_vfx_v5.py",
+    "gif_preview": "earth_seismic_slam_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/earth_seismic_slam_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/earth_seismic_slam_spec_01b_vfx_v5.json",
+    "prompt": "earth_seismic_slam.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 122704,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 122704,
+    "gif": 785696,
+    "storyboard": 530115
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wind_ballistic_focus",
+  "version": "v3",
+  "name_zh": "風彈道專注",
+  "name_en": "Wind Ballistic Focus",
+  "archetype": "support_self",
+  "element": "wind",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 0.0,
+    "windup_ms": 200,
+    "cooldown_ms": 3800
+  },
+  "skeleton_alignment": {
+    "action": "sup_self",
+    "frames": 36,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Core_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Vernier_Gauge_Ring_1",
+      "Vernier_Gauge_Ring_2",
+      "Vernier_Gauge_Ring_3",
+      "Ballistic_Reticle_1",
+      "Ballistic_Reticle_2",
+      "Laminar_Flow_Duct_1",
+      "Laminar_Flow_Duct_2",
+      "Laminar_Flow_Duct_3",
+      "Laminar_Flow_Duct_4",
+      "Stack_Gauge_Bar_1",
+      "Stack_Gauge_Bar_2",
+      "Stack_Gauge_Bar_3",
+      "Stack_Gauge_Bar_4",
+      "Mint_Aero_Bubble_1",
+      "Mint_Aero_Bubble_2",
+      "Mint_Aero_Bubble_3"
+    ]
+  }
+}

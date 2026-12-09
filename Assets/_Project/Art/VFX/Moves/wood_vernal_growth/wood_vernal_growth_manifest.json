@@ -1,0 +1,45 @@
+{
+  "subject_id": "wood_vernal_growth",
+  "physical_folder": "wood_vernal_growth",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "wood_vernal_growth_vfx_01b_vfx_v5.fbx",
+    "script": "wood_vernal_growth_vfx_01b_vfx_v5.py",
+    "gif_preview": "wood_vernal_growth_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/wood_vernal_growth_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/wood_vernal_growth_spec_01b_vfx_v5.json",
+    "prompt": "wood_vernal_growth.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 137904,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 137904,
+    "gif": 815561,
+    "storyboard": 544809
+  }
+}

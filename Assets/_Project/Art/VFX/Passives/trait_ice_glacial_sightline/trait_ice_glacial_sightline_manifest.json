@@ -1,0 +1,122 @@
+{
+  "subject_id": "trait_ice_glacial_sightline",
+  "physical_folder": "trait_ice_glacial_sightline",
+  "pipeline_step": "01b_vfx",
+  "version": "v6",
+  "tier": "star3_signature",
+  "created_date": "2026-12-07",
+  "status": "qa_passed_t2_02_passive_vfx",
+  "deliverables": {
+    "prompt": "trait_ice_glacial_sightline.prompt.md",
+    "fbx": "trait_ice_glacial_sightline_vfx.fbx",
+    "gif_preview": "trait_ice_glacial_sightline_preview.gif",
+    "storyboard": "trait_ice_glacial_sightline_storyboard.png",
+    "flipbook": "trait_ice_glacial_sightline_flipbook.png",
+    "spec": "trait_ice_glacial_sightline_spec.json",
+    "manifest": "trait_ice_glacial_sightline_manifest.json",
+    "bright_qa_peak": "trait_ice_glacial_sightline_bright_qa_peak.png"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 78220,
+    "total_vertices": 278,
+    "total_faces": 480,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 5,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 12,
+      "Geometry": 11,
+      "AnimationCurveNode": 33,
+      "AnimationCurve": 99,
+      "Connections": 200
+    },
+    "footer_version": 7400,
+    "footer_zero_block_ok": true,
+    "footer_magic_ok": true,
+    "patched_t2_02": true
+  },
+  "qa_telemetry": {
+    "duration_ms": 650,
+    "hit_stop_ms": 0,
+    "layer_counts": [
+      6,
+      3,
+      2
+    ],
+    "avoids_uniform_6": true,
+    "mesh_parts_count": 11,
+    "max_whiteout_pixel_pct": 0.0,
+    "bright_backdrop_qa": "PASS"
+  },
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 task_type=passive-vfx subject_id=trait_ice_glacial_sightline batch=T2-02-B date=2026-12-08]",
+  "task_id": "t2-02-b-trait_ice_glacial_sightline",
+  "task_type": "passive-vfx",
+  "produced_by": "cosmos_chimera_forge_t2_02_batch_b",
+  "updated_date": "2026-12-08",
+  "files": [
+    {
+      "path": "trait_ice_glacial_sightline.prompt.md",
+      "kind": "prompt",
+      "level": "L1"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_vfx.fbx",
+      "kind": "vfx_mesh_fbx",
+      "level": "L2"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_preview.gif",
+      "kind": "preview_gif",
+      "level": "L1"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_storyboard.png",
+      "kind": "storyboard",
+      "level": "L1"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_bright_qa_peak.png",
+      "kind": "qa_peak",
+      "level": "L1"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_flipbook.png",
+      "kind": "flipbook",
+      "level": "L1"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_spec.json",
+      "kind": "vfx_spec",
+      "level": "L1"
+    },
+    {
+      "path": "trait_ice_glacial_sightline_manifest.json",
+      "kind": "manifest",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "pfx_naming": {
+    "prefix": "pfx_",
+    "canonical_base": "pfx_ice_on_attack_prism_sight",
+    "flipbook": "pfx_ice_on_attack_prism_sight_flipbook.png",
+    "storyboard": "pfx_ice_on_attack_prism_sight_storyboard.png",
+    "peak": "pfx_ice_on_attack_prism_sight_peak.png",
+    "source_flat_flipbook": "trait_ice_glacial_sightline_flipbook.png",
+    "source_flat_storyboard": "trait_ice_glacial_sightline_storyboard.png"
+  },
+  "notes": "T2-02 Batch B verified: FBX 7.4 footer validated, passive_vfx spec & 1024x1024 RGBA flipbook complete."
+}

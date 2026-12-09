@@ -1,0 +1,181 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "T2-05 world_props/crops/ (12 planet crops + modular soil bed replacement pack)",
+  "task_id": "t2-05-crops-20261208",
+  "task_type": "world-props-crops",
+  "subject_id": "crops",
+  "produced_by": "gemini-cosmos-chimera-t2-05-crops-builder",
+  "files": [
+    {
+      "path": "crop_star_wheat.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 516,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_golden_rice.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 624,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_sun_melon.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 402,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_frost_berry.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 748,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_ember_pepper.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 386,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_lunar_radish.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 326,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_gale_tea.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 576,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_volt_citrus.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 664,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_basalt_tuber.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 352,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_crystal_lotus.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 276,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_umbra_shroom.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 300,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_astral_bean.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 470,
+      "stage_nodes": [
+        "Stage_Sprout",
+        "Stage_Growing",
+        "Stage_Mature"
+      ]
+    },
+    {
+      "path": "crop_plot_soil_bed.glb",
+      "kind": "model",
+      "level": "L2",
+      "tris": 432
+    },
+    {
+      "path": "crops_atlas_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "crops_soil_tile_1024.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "crops_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "width": 2400,
+      "height": 1760
+    },
+    {
+      "path": "crops_spec.json",
+      "kind": "spec",
+      "level": "L1"
+    },
+    {
+      "path": "manifest.json",
+      "kind": "manifest",
+      "level": "L1"
+    }
+  ],
+  "missing": [],
+  "notes": "12 planet crops (each with Stage_Sprout/Stage_Growing/Stage_Mature child nodes, 200-1,200 tris, Unity +Y/+Z/meters ground pivot, wind weights in TEXCOORD_1) + modular crop_plot_soil_bed.glb + 1024x1024 cel/watercolor atlas & seamless soil tile (no black outlines on ground crops)."
+}

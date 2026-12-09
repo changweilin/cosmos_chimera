@@ -1,0 +1,897 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-08",
+  "purpose": "解決 AUD-06（6 種資料夾前綴混用）與 AUD-09（舊版 ch_trial_boss_* vs P5-10 新試煉 BOSS 邊界）之標準查表",
+  "total_drive_folders": 111,
+  "legacy_trial_boss_policy": "既有 10 條 ch_trial_boss_*_line 標記為 legacy_trial_boss，由 P5-10 新線（line_trial_*）正式承接地形試煉 BOSS 角色；舊線保留為一般野生／紀念線或於後續封存。",
+  "mappings": [
+    {
+      "drive_folder": "ch_1st_batch_aqua_slime",
+      "canonical_game_line_id": "1st_batch_aqua_slime",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "water",
+      "name_zh": "靈澤凝膠史萊姆",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_chrono_beetle",
+      "canonical_game_line_id": "1st_batch_chrono_beetle",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "metal",
+      "name_zh": "懷錶犀角金龜",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_earth_golem",
+      "canonical_game_line_id": "1st_batch_earth_golem",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "earth",
+      "name_zh": "陶泥厚岩偶",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_fire_wisp",
+      "canonical_game_line_id": "1st_batch_fire_wisp",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "fire",
+      "name_zh": "熾焰火灶靈",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_frostblade_penguin",
+      "canonical_game_line_id": "1st_batch_frostblade_penguin",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "ice",
+      "name_zh": "冰刀企鵝",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_ice_snowman",
+      "canonical_game_line_id": "1st_batch_ice_snowman",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "ice",
+      "name_zh": "霜魄冰晶雪人",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_ink_stele",
+      "canonical_game_line_id": "1st_batch_ink_stele",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "shadow",
+      "name_zh": "墨影碑帖",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_light_khepri",
+      "canonical_game_line_id": "1st_batch_light_khepri",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "light",
+      "name_zh": "阿頓曦光聖甲蟲",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_metal_vault",
+      "canonical_game_line_id": "1st_batch_metal_vault",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "metal",
+      "name_zh": "模組折疊集裝機兵",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_shadow_eye",
+      "canonical_game_line_id": "1st_batch_shadow_eye",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "shadow",
+      "name_zh": "幽影虛空瞳",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_solmane_lion",
+      "canonical_game_line_id": "1st_batch_solmane_lion",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "fire",
+      "name_zh": "火鬃聖獅",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_thunder_drone",
+      "canonical_game_line_id": "1st_batch_thunder_drone",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "thunder",
+      "name_zh": "超導電容巡航無人機",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_verdant_aquila",
+      "canonical_game_line_id": "1st_batch_verdant_aquila",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "wood",
+      "name_zh": "葉冠鷲",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_wind_bird",
+      "canonical_game_line_id": "1st_batch_wind_bird",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "wind",
+      "name_zh": "氣旋羽雲雀",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_1st_batch_wood_puppet",
+      "canonical_game_line_id": "1st_batch_wood_puppet",
+      "prefix_group": "ch_1st_batch_*",
+      "element": "wood",
+      "name_zh": "機巧靈木偶",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_earth_jadeantelope",
+      "canonical_game_line_id": "line_earth_jadeantelope",
+      "prefix_group": "ch_line_*",
+      "element": "earth",
+      "name_zh": "玉角小羚 → 翠玉青羚 → 金鑲玉巨羚 → 超載崑崙玉皇羚",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_earth_milkyak",
+      "canonical_game_line_id": "line_earth_milkyak",
+      "prefix_group": "ch_line_*",
+      "element": "earth",
+      "name_zh": "奶球小犢 → 花鈴犛牛 → 豐饒花犛牛 → 超載聖乳神牛",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_earth_petrifiedelk",
+      "canonical_game_line_id": "line_earth_petrifiedelk",
+      "prefix_group": "ch_line_*",
+      "element": "earth",
+      "name_zh": "木芽小鹿 → 石木牡鹿 → 古木巨麋 → 超載萬年神麋",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_earth_slagarmadillo",
+      "canonical_game_line_id": "line_earth_slagarmadillo",
+      "prefix_group": "ch_line_*",
+      "element": "earth",
+      "name_zh": "礫石小犰 → 岩錘犰狳 → 重甲礦犰 → 超載泰坦鍛犰",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_fire_blazelion",
+      "canonical_game_line_id": "line_fire_blazelion",
+      "prefix_group": "ch_line_*",
+      "element": "fire",
+      "name_zh": "燼角羔 → 燼角羱 → 熔岩羱羊 → 焰角岩殿羱",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_fire_hearthhen",
+      "canonical_game_line_id": "line_fire_hearthhen",
+      "prefix_group": "ch_line_*",
+      "element": "fire",
+      "name_zh": "暖絨小雞 → 溫巢花雉 → 晨曦暖鳳 → 超載日輪母鳳",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_ice_crystalermine",
+      "canonical_game_line_id": "line_ice_crystalermine",
+      "prefix_group": "ch_line_*",
+      "element": "ice",
+      "name_zh": "雪球小鼬 → 冰鑽白鼬 → 極光晶貂 → 超載永凍冰晶皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_ice_frostbeast",
+      "canonical_game_line_id": "line_ice_frostbeast",
+      "prefix_group": "ch_line_*",
+      "element": "ice",
+      "name_zh": "冰牙小魔 → 霜鎖獵魔 → 霜獄冰牙鎖魔 → 超載永凍鎖域魔皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_ice_skateray",
+      "canonical_game_line_id": "line_ice_skateray",
+      "prefix_group": "ch_line_*",
+      "element": "ice",
+      "name_zh": "雪片小鰩 → 冰刃滑鰩 → 霜翼巨鰩 → 超載極光冰鰩",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_light_prismtailor",
+      "canonical_game_line_id": "line_light_prismtailor",
+      "prefix_group": "ch_line_*",
+      "element": "light",
+      "name_zh": "光線蠶 → 稜鏡蝶 → 耀錦天蛾 → 聖紋光翼",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_light_runecat",
+      "canonical_game_line_id": "line_light_runecat",
+      "prefix_group": "ch_line_*",
+      "element": "light",
+      "name_zh": "金紋小貓 → 銘文靈貓 → 聖環獅貓 → 超載太陽法典貓",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_metal_anvilram",
+      "canonical_game_line_id": "line_metal_anvilram",
+      "prefix_group": "ch_line_*",
+      "element": "metal",
+      "name_zh": "鐵錘羔羊 → 鍛角公羊 → 聖砧巨羊 → 超載天鍛神羊",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_metal_gearclock",
+      "canonical_game_line_id": "line_metal_gearclock",
+      "prefix_group": "ch_line_*",
+      "element": "metal",
+      "name_zh": "漏輪雛 → 漏輪衛 → 漏輪巨象",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_metal_radarhound",
+      "canonical_game_line_id": "line_metal_radarhound",
+      "prefix_group": "ch_line_*",
+      "element": "metal",
+      "name_zh": "銅鈴幼犬 → 聲納獵犬 → 金盤巨獵犬 → 超載天星偵查神犬",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_shadow_ironsteed",
+      "canonical_game_line_id": "line_shadow_ironsteed",
+      "prefix_group": "ch_line_*",
+      "element": "shadow",
+      "name_zh": "玄鐵幽貂熊",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_thunder_arcforge",
+      "canonical_game_line_id": "line_thunder_arcforge",
+      "prefix_group": "ch_line_*",
+      "element": "thunder",
+      "name_zh": "弧火雀 → 磁電鶚 → 電弧鍛鷹 → 雷漿蒼隼",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_thunder_arclynx",
+      "canonical_game_line_id": "line_thunder_arclynx",
+      "prefix_group": "ch_line_*",
+      "element": "thunder",
+      "name_zh": "電spark幼貓 → 瞬步電猞 → 雷影瞬豹 → 超載雷閃皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_thunder_beaconowl",
+      "canonical_game_line_id": "line_thunder_beaconowl",
+      "prefix_group": "ch_line_*",
+      "element": "thunder",
+      "name_zh": "銅燈雛梟 → 信標鴞 → 烽塔巨梟 → 超載天塔神梟",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_thunder_redburrower",
+      "canonical_game_line_id": "line_thunder_redburrower",
+      "prefix_group": "ch_line_*",
+      "element": "thunder",
+      "name_zh": "電蹼小沙蠑 → 磁滑沙蠑獸 → 赤電磁浮沙蠑龍 → 超載雷漠磁軌巨龍",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_water_auroraturtle",
+      "canonical_game_line_id": "line_water_auroraturtle",
+      "prefix_group": "ch_line_*",
+      "element": "water",
+      "name_zh": "汐泡小龜 → 避雷汐龜 → 極光穹頂龜 → 超載天幕玄武",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_water_marblingkoi",
+      "canonical_game_line_id": "line_water_marblingkoi",
+      "prefix_group": "ch_line_*",
+      "element": "water",
+      "name_zh": "墨點小鯉 → 拓彩錦鯉 → 流彩龍鯉 → 超載滄溟彩龍",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_water_whalemaelstrom",
+      "canonical_game_line_id": "line_water_whalemaelstrom",
+      "prefix_group": "ch_line_*",
+      "element": "water",
+      "name_zh": "鹽晶小海龍 → 潛淵鹽晶龍 → 深淵鹽晶海龍 → 超載海溝漩渦龍皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wind_crossbowhawk",
+      "canonical_game_line_id": "line_wind_crossbowhawk",
+      "prefix_group": "ch_line_*",
+      "element": "wind",
+      "name_zh": "矢羽幼隼 → 弦翼隼 → 霹靂弩鷹 → 超載天箭雷隼",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wind_fluteglider",
+      "canonical_game_line_id": "line_wind_fluteglider",
+      "prefix_group": "ch_line_*",
+      "element": "wind",
+      "name_zh": "探空小浮環 → 平流層採樣梭 → 星軌磁浮採樣梭 → 超載近地軌道浮空站",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wind_lyrebird",
+      "canonical_game_line_id": "line_wind_lyrebird",
+      "prefix_group": "ch_line_*",
+      "element": "wind",
+      "name_zh": "竹笛雛鳥 → 木管琴鳥 → 天琴巨鳥 → 超載蒼穹交響鳥",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wind_mistwing",
+      "canonical_game_line_id": "line_wind_mistwing",
+      "prefix_group": "ch_line_*",
+      "element": "wind",
+      "name_zh": "霧翼信天翁",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wind_silksparrow",
+      "canonical_game_line_id": "line_wind_silksparrow",
+      "prefix_group": "ch_line_*",
+      "element": "wind",
+      "name_zh": "風向小風車 → 彩帶風車軸 → 旋風緞帶風車 → 超載天織百葉風車塔",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wood_dyeslug",
+      "canonical_game_line_id": "line_wood_dyeslug",
+      "prefix_group": "ch_line_*",
+      "element": "wood",
+      "name_zh": "色滴小蝓 → 染花海蝓 → 萬彩染龍蝓 → 超載虹彩森神蝓",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_ice_frostwolf",
+      "canonical_game_line_id": "line_ice_frostwolf",
+      "prefix_group": "ch_line_*",
+      "element": "ice",
+      "name_zh": "夜痕仔 → 夜痕狼 → 夜痕霜狼 → 夜痕蝕月狼",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_wind_skyhoof",
+      "canonical_game_line_id": "line_wind_skyhoof",
+      "prefix_group": "ch_line_*",
+      "element": "wind",
+      "name_zh": "星蹄駒 → 星蹄騏 → 星蹄天驥 → 星蹄雷皇驥",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_light_mirraheron",
+      "canonical_game_line_id": "line_light_mirraheron",
+      "prefix_group": "ch_line_*",
+      "element": "light",
+      "name_zh": "鏡芽雀 → 鏡羽鷺 → 鏡環天鷺 → 鏡冕天鷺",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_trial_boss_earth_line",
+      "canonical_game_line_id": "trial_boss_earth_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "earth",
+      "name_zh": "晶洞岩甲巨蠍（魔幻怪物）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_fire_line",
+      "canonical_game_line_id": "trial_boss_fire_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "fire",
+      "name_zh": "灰燼鍛爐皇蛾（魔幻怪物）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_ice_line",
+      "canonical_game_line_id": "trial_boss_ice_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "ice",
+      "name_zh": "永凍萬花筒冰鏡聖物（超自然物件）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_light_line",
+      "canonical_game_line_id": "trial_boss_light_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "light",
+      "name_zh": "穹頂管風琴光翼天使（魔幻構裝×超自然樂器）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_metal_line",
+      "canonical_game_line_id": "trial_boss_metal_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "metal",
+      "name_zh": "賽博奈米液金螳螂機甲（賽博機械）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_shadow_line",
+      "canonical_game_line_id": "trial_boss_shadow_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "shadow",
+      "name_zh": "裂隙黑曜骨蝠魔（魔幻怪物）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_thunder_line",
+      "canonical_game_line_id": "trial_boss_thunder_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "thunder",
+      "name_zh": "賽博電磁軌道迅猛龍（賽博機械）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_water_line",
+      "canonical_game_line_id": "trial_boss_water_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "water",
+      "name_zh": "滄溟珊瑚殼巨蟹（魔幻怪物）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_wind_line",
+      "canonical_game_line_id": "trial_boss_wind_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "wind",
+      "name_zh": "平流層氣旋巨魟（魔幻怪物）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "ch_trial_boss_wood_line",
+      "canonical_game_line_id": "trial_boss_wood_line",
+      "prefix_group": "ch_trial_boss_* (legacy)",
+      "element": "wood",
+      "name_zh": "青苔幼龜 → 翠波石塔龜（四型態）",
+      "is_legacy_trial_boss": true
+    },
+    {
+      "drive_folder": "line_earth_gildedgolem",
+      "canonical_game_line_id": "line_earth_gildedgolem",
+      "prefix_group": "line_*",
+      "element": "earth",
+      "name_zh": "淘金小匣 → 扇灰金篩盒 → 淘金扇翼聖櫃機 → 超載聚寶金扇巨櫃",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_earth_pillarbeast",
+      "canonical_game_line_id": "line_earth_pillarbeast",
+      "prefix_group": "line_*",
+      "element": "earth",
+      "name_zh": "石墩小柱 → 廊柱石錘 → 神殿千柱機 → 超載穹柱巨構",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_earth_trapspider",
+      "canonical_game_line_id": "line_earth_trapspider",
+      "prefix_group": "line_*",
+      "element": "earth",
+      "name_zh": "沙坑小蟻獅 → 齒顎陷坑獸 → 岩蓋蟻獅怪 → 超載千陷沙淵魔",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_earth_trial_boss",
+      "canonical_game_line_id": "line_earth_trial_boss",
+      "prefix_group": "line_*",
+      "element": "earth",
+      "name_zh": "赤岩礦窟晶魔",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_fire_baobabhearth",
+      "canonical_game_line_id": "line_fire_baobabhearth",
+      "prefix_group": "line_*",
+      "element": "fire",
+      "name_zh": "炭芽小樹精 → 暖火樹精 → 營火古木精 → 超載聖火營帳樹神",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_fire_bellowsboar",
+      "canonical_game_line_id": "line_fire_bellowsboar",
+      "prefix_group": "line_*",
+      "element": "fire",
+      "name_zh": "皮囊小風箱 → 雙翼鼓風機 → 鍛火風箱車 → 超載煉獄鼓風巨機",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_fire_kilnnewt",
+      "canonical_game_line_id": "line_fire_kilnnewt",
+      "prefix_group": "line_*",
+      "element": "fire",
+      "name_zh": "釉火小蠑 → 窯變赤蠑 → 曜變天目火蠑龍 → 超載煉窯星釉炎龍",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_ice_chimejelly",
+      "canonical_game_line_id": "line_ice_chimejelly",
+      "prefix_group": "line_*",
+      "element": "ice",
+      "name_zh": "冰鈴小水母 → 風鈴霜傘 → 琉璃冰鈴海月 → 超載極夜萬鈴冰母皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_ice_driftvessel",
+      "canonical_game_line_id": "line_ice_driftvessel",
+      "prefix_group": "line_*",
+      "element": "ice",
+      "name_zh": "冰窖小橇 → 鹽霧急凍車 → 極地急凍冰庫雪橇 → 超載永凍保鮮方舟",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_ice_trial_boss",
+      "canonical_game_line_id": "line_ice_trial_boss",
+      "prefix_group": "line_*",
+      "element": "ice",
+      "name_zh": "永凍六分冰淵巨怪",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_light_foilprism",
+      "canonical_game_line_id": "line_light_foilprism",
+      "prefix_group": "line_*",
+      "element": "light",
+      "name_zh": "金箔小染缽 → 星塵染缸車 → 星輝金箔染印機 → 超載聖光萬彩織染台",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_light_gempeacock",
+      "canonical_game_line_id": "line_light_gempeacock",
+      "prefix_group": "line_*",
+      "element": "light",
+      "name_zh": "小聚光透鏡 → 晶輪琢磨機 → 聚光寶石琢玉儀 → 超載萬象鑽光琢玉台",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_light_sundialcrane",
+      "canonical_game_line_id": "line_light_sundialcrane",
+      "prefix_group": "line_*",
+      "element": "light",
+      "name_zh": "曜晷雛鶴 → 銅針日晷鶴 → 曦輪星晷仙鶴 → 超載天穹日晷神鶴",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_light_trial_boss",
+      "canonical_game_line_id": "line_light_trial_boss",
+      "prefix_group": "line_*",
+      "element": "light",
+      "name_zh": "玉印香爐天頂光槍儀",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_metal_abacuscrab",
+      "canonical_game_line_id": "line_metal_abacuscrab",
+      "prefix_group": "line_*",
+      "element": "metal",
+      "name_zh": "算珠小寄居 → 銅框算盤蟹 → 紫檀金算巨蟹 → 超載萬籌天算霸蟹",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_metal_citadelbull",
+      "canonical_game_line_id": "line_metal_citadelbull",
+      "prefix_group": "line_*",
+      "element": "metal",
+      "name_zh": "小銅蒸缽 → 齒輪石臼蒸籠 → 青銅磁旋蒸磨廚機 → 超載千層磁力御膳機",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_shadow_magpie",
+      "canonical_game_line_id": "line_shadow_magpie",
+      "prefix_group": "line_*",
+      "element": "shadow",
+      "name_zh": "小影手精 → 探囊影魅 → 千手影賊幻魅 → 超載萬影竊晶魔君",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_shadow_needlebat",
+      "canonical_game_line_id": "line_shadow_needlebat",
+      "prefix_group": "line_*",
+      "element": "shadow",
+      "name_zh": "線軸小針插 → 剪影縫衣機 → 黑絨裁縫人台 → 超載幽幕針車巨構",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_shadow_shroomtapir",
+      "canonical_game_line_id": "line_shadow_shroomtapir",
+      "prefix_group": "line_*",
+      "element": "shadow",
+      "name_zh": "孢子小菌精 → 螢傘掘菇精 → 幽谷螢傘菌精 → 超載深淵萬菌母靈",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_shadow_silkspinner",
+      "canonical_game_line_id": "line_shadow_silkspinner",
+      "prefix_group": "line_*",
+      "element": "shadow",
+      "name_zh": "小紡錘 → 腳踏紡車 → 幽綾絲紡機 → 超載冥紗星軸輪",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_thunder_kotoeel",
+      "canonical_game_line_id": "line_thunder_kotoeel",
+      "prefix_group": "line_*",
+      "element": "thunder",
+      "name_zh": "弦電小鰻 → 雷箏電鰻 → 鳴弦紫電龍鰻 → 超載天雷十三弦海龍",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_thunder_trial_boss",
+      "canonical_game_line_id": "line_thunder_trial_boss",
+      "prefix_group": "line_*",
+      "element": "thunder",
+      "name_zh": "方尖高壓磁塔機構",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_water_netpelican",
+      "canonical_game_line_id": "line_water_netpelican",
+      "prefix_group": "line_*",
+      "element": "water",
+      "name_zh": "浮標小網兜 → 吊網絞盤浮筒 → 潮汐打撈巨網機 → 超載滄海漁網浮台",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_water_tidecraft",
+      "canonical_game_line_id": "line_water_tidecraft",
+      "prefix_group": "line_*",
+      "element": "water",
+      "name_zh": "垂釣小筏 → 雙體釣魚艇 → 蟹爪帆垂釣雙體船 → 超載滄海馭潮釣艦",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_water_trial_boss",
+      "canonical_game_line_id": "line_water_trial_boss",
+      "prefix_group": "line_*",
+      "element": "water",
+      "name_zh": "滄溟珊瑚水母皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wind_skyswift",
+      "canonical_game_line_id": "line_wind_skyswift",
+      "prefix_group": "line_*",
+      "element": "wind",
+      "name_zh": "歸航紙箭翼 → 羅盤測風機 → 歸航羅盤滑翔箭翼 → 超載穹頂返航母翼",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wind_smokekestrel",
+      "canonical_game_line_id": "line_wind_smokekestrel",
+      "prefix_group": "line_*",
+      "element": "wind",
+      "name_zh": "小炭燻烘囊 → 旋風燻乾浮球 → 焚風燻爐烘乾浮囊 → 超載天火燻焙飛艇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wind_trial_boss",
+      "canonical_game_line_id": "line_wind_trial_boss",
+      "prefix_group": "line_*",
+      "element": "wind",
+      "name_zh": "三渦輪平流風洞星艦",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wood_crownvine",
+      "canonical_game_line_id": "line_wood_crownvine",
+      "prefix_group": "line_*",
+      "element": "wood",
+      "name_zh": "小木鐮輪 → 脫穀手推車 → 原木鐮輪收割脫穀機 → 超載豐饒萬穗收割巨機",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wood_kegbadger",
+      "canonical_game_line_id": "line_wood_kegbadger",
+      "prefix_group": "line_*",
+      "element": "wood",
+      "name_zh": "木塞小酒壺 → 鐵箍橡木桶 → 陳釀酒桶壓榨機 → 超載瓊漿釀造巨桶",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wood_loomweaver",
+      "canonical_game_line_id": "line_wood_loomweaver",
+      "prefix_group": "line_*",
+      "element": "wood",
+      "name_zh": "小木織框 → 雙梭手織機 → 經緯提花織布機 → 超載森織巨型織機",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wood_tailormantis",
+      "canonical_game_line_id": "line_wood_tailormantis",
+      "prefix_group": "line_*",
+      "element": "wood",
+      "name_zh": "小裁布剪 → 彈簧花剪機 → 翠刃園藝大剪 → 超載萬華裁切機甲",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wood_vinecrest",
+      "canonical_game_line_id": "line_wood_vinecrest",
+      "prefix_group": "line_*",
+      "element": "wood",
+      "name_zh": "漿果小藤球 → 滾果荊棘精 → 漿果荊棘球精 → 超載豐果森滾巨靈",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_earth_triceratops",
+      "canonical_game_line_id": "line_mythic_earth_triceratops",
+      "prefix_group": "line_mythic_*",
+      "element": "earth",
+      "name_zh": "磐石幼角龍 → 岳盾岩角龍 → 玄岳磐岩三角龍 → 超載玄岳鎮世皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_fire_tyrannosaur",
+      "canonical_game_line_id": "line_mythic_fire_tyrannosaur",
+      "prefix_group": "line_mythic_*",
+      "element": "fire",
+      "name_zh": "炎燼幼霸龍 → 熔脊炎霸龍 → 焚天赤炎暴龍 → 超載焚天炎皇龍",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_thunder_garuda",
+      "canonical_game_line_id": "line_mythic_thunder_garuda",
+      "prefix_group": "line_mythic_*",
+      "element": "thunder",
+      "name_zh": "金翅雷雛 → 耀輪金鵬 → 大鵬金翅鳥 → 超載天陽金鵬皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_water_kunpeng",
+      "canonical_game_line_id": "line_mythic_water_kunpeng",
+      "prefix_group": "line_mythic_*",
+      "element": "water",
+      "name_zh": "玄潮幼鯤 → 冥翼巨鯤 → 北冥玄潮鯤鵬 → 超載冥淵蝕月鯤鵬",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_wind_pterosaur",
+      "canonical_game_line_id": "line_mythic_wind_pterosaur",
+      "prefix_group": "line_mythic_*",
+      "element": "wind",
+      "name_zh": "巽風雛翼 → 巽風掠翼 → 巽穹翼皇 → 超載巽穹極皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_wood_bamboo_codex",
+      "canonical_game_line_id": "line_mythic_wood_bamboo_codex",
+      "prefix_group": "line_mythic_*",
+      "element": "wood",
+      "name_zh": "初策靈簡 → 奇正兵卷 → 孫子兵法簡皇 → 超載萬法兵策皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_mythic_wood_sauropod",
+      "canonical_game_line_id": "line_mythic_wood_sauropod",
+      "prefix_group": "line_mythic_*",
+      "element": "wood",
+      "name_zh": "森脈幼龍 → 森華冠龍 → 森穹古皇 → 超載森穹聖樹皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_earth_anvil_ankylosaur",
+      "canonical_game_line_id": "line_earth_anvil_ankylosaur",
+      "prefix_group": "line_*",
+      "element": "earth",
+      "name_zh": "石錘幼甲龍 → 岩砧甲龍 → 玄鐵鍛砧甲龍 → 超載鍛城巨甲龍",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_fire_magma_hornbill",
+      "canonical_game_line_id": "line_fire_magma_hornbill",
+      "prefix_group": "line_*",
+      "element": "fire",
+      "name_zh": "炭喙小犀鳥 → 岩盔炎犀鳥 → 黑曜熔盔巨犀鳥 → 超載燼岳巨喙皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_ice_prism_narwhal",
+      "canonical_game_line_id": "line_ice_prism_narwhal",
+      "prefix_group": "line_*",
+      "element": "ice",
+      "name_zh": "冰芽小鯨 → 霜稜獨角鯨 → 極淵稜晶一角鯨 → 超載萬華冰淵鯨",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_light_solar_peacock",
+      "canonical_game_line_id": "line_light_solar_peacock",
+      "prefix_group": "line_*",
+      "element": "light",
+      "name_zh": "曦羽雛孔雀 → 日冕翠孔雀 → 耀陽金屏綠孔雀 → 超載熾陽金輪雀",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_metal_gyro_hummingbird",
+      "canonical_game_line_id": "line_metal_gyro_hummingbird",
+      "prefix_group": "line_*",
+      "element": "metal",
+      "name_zh": "針喙小蜂鳥 → 磁翼陀螺鳥 → 同軸磁軌蜂鳥 → 超載音障星蜂鳥",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_metal_halberd_pangolin",
+      "canonical_game_line_id": "line_metal_halberd_pangolin",
+      "prefix_group": "line_*",
+      "element": "metal",
+      "name_zh": "鋼鱗幼穿山 → 戟尾鐵山甲 → 玄鋼戟甲穿山皇 → 超載蒼壁戟皇甲",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_shadow_abyss_nautilus",
+      "canonical_game_line_id": "line_shadow_abyss_nautilus",
+      "prefix_group": "line_*",
+      "element": "shadow",
+      "name_zh": "墨殼小螺 → 幽紋旋螺 → 冥淵珠螺皇 → 超載星潮冥螺",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_thunder_aurora_lynx",
+      "canonical_game_line_id": "line_thunder_aurora_lynx",
+      "prefix_group": "line_*",
+      "element": "thunder",
+      "name_zh": "電耳小猞猁 → 霜電雪猞猁 → 極光電刃猞猁 → 超載蒼穹極光猁",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_water_lotus_manatee",
+      "canonical_game_line_id": "line_water_lotus_manatee",
+      "prefix_group": "line_*",
+      "element": "water",
+      "name_zh": "荷芽小海牛 → 蓮苞瀾海牛 → 翠蓮溫瀾海牛 → 超載碧漪蓮皇牛",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wind_frigate_glider",
+      "canonical_game_line_id": "line_wind_frigate_glider",
+      "prefix_group": "line_*",
+      "element": "wind",
+      "name_zh": "緋囊雛軍艦 → 剪風掠海鳥 → 平流音爆軍艦鳥 → 超載極空裂風皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "line_wood_bamboo_okapi",
+      "canonical_game_line_id": "line_wood_bamboo_okapi",
+      "prefix_group": "line_*",
+      "element": "wood",
+      "name_zh": "竹芽幼加狓 → 青節霍加狓 → 翠槍穿雲霍加狓 → 超載蒼篁神槍狓",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_starter_sun_line",
+      "canonical_game_line_id": "starter_sun_line",
+      "prefix_group": "ch_starter_*",
+      "element": "light",
+      "name_zh": "麥耳幼狐 → 三穗玫狐 → 六芒玫靈狐 → 超載九瓣陽玫狐",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_starter_moon_line",
+      "canonical_game_line_id": "starter_moon_line",
+      "prefix_group": "ch_starter_*",
+      "element": "shadow",
+      "name_zh": "影砂幼蟒 → 透月幻蟒 → 銜尾幽宙蟒 → 超載永夜銜尾皇",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_starter_star_line",
+      "canonical_game_line_id": "starter_star_line",
+      "prefix_group": "ch_starter_*",
+      "element": "thunder",
+      "name_zh": "帽耳電象 → 雙牙雲象 → 四牙星穹象 → 超載天雷星舟象",
+      "is_legacy_trial_boss": false
+    },
+    {
+      "drive_folder": "ch_line_fire_runepanda",
+      "canonical_game_line_id": "line_fire_runepanda",
+      "prefix_group": "ch_line_*",
+      "element": "fire",
+      "name_zh": "墨爪小熊貓 → 朱符赤熊貓 → 炎篆筆尾熊貓 → 超載焚天筆聖",
+      "is_legacy_trial_boss": false
+    }
+  ]
+}

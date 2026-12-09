@@ -1,0 +1,45 @@
+{
+  "vessel_id": "vsl_magic_cube",
+  "display_name_zh": "基礎·魔術方塊",
+  "display_name_en": "Basic Magic Cube",
+  "tier": "basic",
+  "silhouette_description": "3×3×3 幾何結構之古金色雕花框魔術方塊，八角附有金屬護角雕飾，六面各嵌 9 塊斜切多面體方塊，呈青碧晶石與暖金琥珀交錯棋盤格排列，接縫透出高亮度青藍能量光。",
+  "palette": {
+    "primary_hex": "#26B8C4",
+    "secondary_hex": "#C9973E",
+    "amber_tile_hex": "#E8BE52",
+    "outline_hex": "#2A1F14",
+    "emissive_hex": "#62F0F5",
+    "emissive_secondary_hex": "#FFF0A8"
+  },
+  "scale_and_orientation": {
+    "coordinate_system": "Unity (+Y up, +Z forward, meters)",
+    "dimensions_m": {
+      "width_x": 0.162,
+      "height_y": 0.162,
+      "depth_z": 0.162
+    },
+    "pivot": "cube_center (0, 0, 0)",
+    "grip_style": "單手五指扣握方塊下角與側棱，蓄力時中層魔方格微幅錯位旋轉",
+    "flight_spin_axis": "對角軸 (1, 1, 0.5) 翻滾自旋（620 deg/s），伴隨幾何能量殘影"
+  },
+  "sockets": {
+    "Socket_Throw": {
+      "local_position": [
+        0.0,
+        -0.075,
+        0.0
+      ],
+      "alignment_note": "位於方塊底面中心，對齊角色右手 `Hand_R_ThrowSocket`，便於蓄力轉動與拋擲起手。"
+    },
+    "Socket_VFX_Core": {
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_note": "位於魔方幾何中心，綁定發光接縫脈衝、六面展開全息力場網格與鎖定環。"
+    }
+  },
+  "reference_ui_icon_drive_id": "1EHMdheMFLY104zVZ6QQ6GPRFEz4-Th3M"
+}

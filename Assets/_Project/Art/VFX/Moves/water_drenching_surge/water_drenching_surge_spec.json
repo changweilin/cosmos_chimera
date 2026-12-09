@@ -1,0 +1,55 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "water_drenching_surge",
+  "version": "v3",
+  "name_zh": "水浸潤湧動",
+  "name_en": "Water Drenching Surge",
+  "archetype": "ranged_cone_medium",
+  "element": "water",
+  "shape": "sluice_gate_water_curtain_3layer_flood_fan_yin_shockwave_res_soften",
+  "gameplay": {
+    "power": 55,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3400,
+    "debuff": "water_res_-20_7s"
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Front"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, sluice water curtain, 3 flood layers, yin shockwaves, water-res soften sigil)",
+    "palette_preset": "cobalt_flood_curtain_cyan_lake_teal"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Sluice_Water_Curtain",
+      "Flood_Surge_Layer_1",
+      "Flood_Surge_Layer_2",
+      "Flood_Surge_Layer_3",
+      "Yin_Flood_Shockwave_1",
+      "Yin_Flood_Shockwave_2",
+      "Water_Res_Soften_Sigil",
+      "Soak_Droplet_1",
+      "Soak_Droplet_2",
+      "Soak_Droplet_3",
+      "Soak_Droplet_4",
+      "Soak_Droplet_5",
+      "Soak_Droplet_6",
+      "Soak_Droplet_7",
+      "Soak_Droplet_8",
+      "Soak_Droplet_9"
+    ]
+  }
+}

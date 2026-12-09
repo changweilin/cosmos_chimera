@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_galloping_discharge",
+  "physical_folder": "thunder_galloping_discharge",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_galloping_discharge_vfx_01b_vfx_v5.fbx",
+    "script": "thunder_galloping_discharge_vfx_01b_vfx_v5.py",
+    "gif_preview": "thunder_galloping_discharge_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/thunder_galloping_discharge_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/thunder_galloping_discharge_spec_01b_vfx_v5.json",
+    "prompt": "thunder_galloping_discharge.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 128544,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 128544,
+    "gif": 747753,
+    "storyboard": 437839
+  }
+}

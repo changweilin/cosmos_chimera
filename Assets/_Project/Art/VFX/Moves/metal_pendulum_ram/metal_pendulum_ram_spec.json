@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_pendulum_ram",
+  "version": "v4",
+  "name_zh": "金鐘擺撞錘",
+  "name_en": "Metal Pendulum Ram",
+  "archetype": "dash_line_long",
+  "element": "metal",
+  "gameplay": {
+    "power": 108,
+    "accuracy": 88,
+    "base_range_m": 18.0,
+    "windup_ms": 450,
+    "cooldown_ms": 8200
+  },
+  "skeleton_alignment": {
+    "action": "atk_dash",
+    "frames": 28,
+    "events": [
+      "ev_hit",
+      "ev_end_lock"
+    ],
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Bronze_Pendulum_Head",
+      "Pendulum_Chain_Link_1",
+      "Pendulum_Chain_Link_2",
+      "Pendulum_Chain_Link_3",
+      "Pendulum_Swing_Arc",
+      "Yin_Bell_Toll_Wave_1",
+      "Yin_Bell_Toll_Wave_2",
+      "Yin_Bell_Toll_Wave_3",
+      "Armor_Shatter_Debuff",
+      "Bronze_Armor_Shard_1",
+      "Bronze_Armor_Shard_2",
+      "Bronze_Armor_Shard_3",
+      "Bronze_Armor_Shard_4",
+      "Bronze_Armor_Shard_5",
+      "Bronze_Armor_Shard_6",
+      "Bronze_Armor_Shard_7"
+    ]
+  }
+}

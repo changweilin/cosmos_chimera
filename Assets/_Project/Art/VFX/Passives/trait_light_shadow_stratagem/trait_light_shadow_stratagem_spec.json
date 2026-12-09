@@ -1,0 +1,136 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "trait_light_shadow_stratagem",
+  "version": "v2",
+  "tier": "star3_signature",
+  "rarity_tier": "star_3_epic_ultimate",
+  "owner_lineage": "line_mythic_wood_bamboo_codex（孫子兵法簡皇 · 光／副影 · ★3 神獸獨有被動特性 v2.2.1）",
+  "name_zh": "光影奇正",
+  "name_en": "Light-Shadow Stratagem",
+  "element": "light",
+  "sub_element": "shadow",
+  "polarity": "passive",
+  "shape": "aura_buff",
+  "motif_signature": "八片垂掛光影竹簡書頁＋雙枚陰陽太極勾玉＋八座兵法沙盤棋柱（零圓環／零震波環／零星芒）",
+  "gameplay": {
+    "power": 0,
+    "accuracy": 100,
+    "base_range_m": 3.4,
+    "windup_ms": 250,
+    "cooldown_ms": 0,
+    "status_fx": "passive_stratagem_yin_yang_shift"
+  },
+  "skeleton_alignment": {
+    "action": "passive_aura",
+    "frames": 25,
+    "events": [
+      "ev_aura_pulse"
+    ],
+    "sockets": [
+      "Socket_Root",
+      "Socket_Ground_FX"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 10,
+      "end_frame": 38,
+      "alpha": 0.22,
+      "tint_hex": "#0C0A18"
+    },
+    "camera": {
+      "fov_punch_start_frame": 12,
+      "fov_delta_deg": -3.2,
+      "shake_frame": 25,
+      "shake_amplitude": 0.1,
+      "shake_duration_ms": 90
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 23,
+      "duck_ms": 55,
+      "impact_boom_frame": 25,
+      "afterglow_frame": 39
+    }
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Mythic Epic Cel-Shaded 3D v2 (2x-SSAA, 18 sculpted 3D parts, 2-frame hit-stop, anti-overexposure soft-shoulder tone curve, bright-backdrop verified)",
+    "palette_preset": "trait_bamboo_codex_taiji_scrolls_v2",
+    "palette_hex": [
+      "#FFF8E0",
+      "#F6D45C",
+      "#8E6CE8",
+      "#2B243E",
+      "#181426"
+    ]
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts": [
+      "BambooScrollSlat_1",
+      "BambooScrollSlat_2",
+      "BambooScrollSlat_3",
+      "BambooScrollSlat_4",
+      "BambooScrollSlat_5",
+      "BambooScrollSlat_6",
+      "BambooScrollSlat_7",
+      "BambooScrollSlat_8",
+      "TaijiCommaLobe_1",
+      "TaijiCommaLobe_2",
+      "TacticalChessPin_1",
+      "TacticalChessPin_2",
+      "TacticalChessPin_3",
+      "TacticalChessPin_4",
+      "TacticalChessPin_5",
+      "TacticalChessPin_6",
+      "TacticalChessPin_7",
+      "TacticalChessPin_8"
+    ]
+  },
+  "passive_vfx": {
+    "spec_ref": "combat-feel.md#被動技效果視覺提示",
+    "visual_only": true,
+    "affects_combat_rules": false,
+    "duration_ms": 650,
+    "loop": false,
+    "fullscreen": false,
+    "non_overlapping": true,
+    "cooldown_ms": 1500,
+    "max_concurrent_per_unit": 1,
+    "retrigger_policy": "ignore_while_active",
+    "hit_stop_ms": 0,
+    "camera_shake_amplitude": 0.0,
+    "impact_moment": "on_attack_cast",
+    "pfx_naming": {
+      "pattern": "pfx_<element>_<impact_moment>_<style>_<phase>.png",
+      "flipbook": "pfx_light_on_attack_cast_eclipse_seal_flipbook.png",
+      "storyboard": "pfx_light_on_attack_cast_eclipse_seal_storyboard.png",
+      "flat_folder_files": {
+        "fbx": "trait_light_shadow_stratagem_vfx.fbx",
+        "flipbook": "trait_light_shadow_stratagem_flipbook.png",
+        "storyboard": "trait_light_shadow_stratagem_storyboard.png",
+        "preview_gif": "trait_light_shadow_stratagem_preview.gif"
+      }
+    },
+    "flipbook_spec": {
+      "layout": "4x4",
+      "frames": 16,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "alpha_transparent": true,
+      "loop": false
+    }
+  }
+}

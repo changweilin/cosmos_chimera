@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "wood_bloom_detonation",
+  "version": "v4",
+  "name_zh": "木綻放引爆",
+  "name_en": "Wood Bloom Detonation",
+  "archetype": "burst_target_heavy",
+  "element": "wood",
+  "gameplay": {
+    "power": 102,
+    "accuracy": 88,
+    "base_range_m": 4.5,
+    "windup_ms": 600,
+    "cooldown_ms": 7800
+  },
+  "skeleton_alignment": {
+    "action": "atk_burst_target",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Target_Ground"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Giant_Luminous_Bud_Core",
+      "Petal_Warning_Array",
+      "Bloom_Outer_Petal_1",
+      "Bloom_Outer_Petal_2",
+      "Bloom_Outer_Petal_3",
+      "Bloom_Outer_Petal_4",
+      "Bloom_Outer_Petal_5",
+      "Bloom_Outer_Petal_6",
+      "Yin_Pollen_Shock_1",
+      "Yin_Pollen_Shock_2",
+      "Toxic_Pollen_Puff_1",
+      "Toxic_Pollen_Puff_2",
+      "Toxic_Pollen_Puff_3",
+      "Toxic_Pollen_Puff_4",
+      "Toxic_Pollen_Puff_5",
+      "Toxic_Pollen_Puff_6"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_penumbra_spike",
+  "physical_folder": "shadow_penumbra_spike",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_penumbra_spike_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_penumbra_spike_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_penumbra_spike_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_penumbra_spike_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/shadow_penumbra_spike_spec_01b_vfx_v3.json",
+    "prompt": "shadow_penumbra_spike.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 99552,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 99552,
+    "gif": 646484,
+    "storyboard": 298507
+  }
+}

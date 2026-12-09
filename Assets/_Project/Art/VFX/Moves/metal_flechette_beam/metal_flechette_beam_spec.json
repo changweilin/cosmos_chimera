@@ -1,0 +1,52 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "metal_flechette_beam",
+  "version": "v4",
+  "name_zh": "金鏢片光束",
+  "name_en": "Metal Flechette Beam",
+  "archetype": "ranged_line_mid",
+  "element": "metal",
+  "gameplay": {
+    "power": 70,
+    "accuracy": 90,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 3600
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_line",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v4 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, zero overexposure)"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Flechette_Needle_Chain_Core",
+      "Steel_Needle_Stream_1",
+      "Steel_Needle_Stream_2",
+      "Magnetic_Array_Ring_1",
+      "Magnetic_Array_Ring_2",
+      "Magnetic_Array_Ring_3",
+      "Sonic_Cut_Chevron",
+      "Yang_Needle_Starburst",
+      "Steel_Flechette_1",
+      "Steel_Flechette_2",
+      "Steel_Flechette_3",
+      "Steel_Flechette_4",
+      "Steel_Flechette_5",
+      "Steel_Flechette_6",
+      "Steel_Flechette_7",
+      "Steel_Flechette_8"
+    ]
+  }
+}

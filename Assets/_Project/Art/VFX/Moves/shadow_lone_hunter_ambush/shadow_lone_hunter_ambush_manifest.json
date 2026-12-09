@@ -1,0 +1,45 @@
+{
+  "subject_id": "shadow_lone_hunter_ambush",
+  "physical_folder": "shadow_lone_hunter_ambush",
+  "pipeline_step": "01b_vfx",
+  "version": "v3",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "shadow_lone_hunter_ambush_vfx_01b_vfx_v3.fbx",
+    "script": "shadow_lone_hunter_ambush_vfx_01b_vfx_v3.py",
+    "gif_preview": "shadow_lone_hunter_ambush_preview_01b_vfx_v3.gif",
+    "storyboard": "_01b_vfx/shadow_lone_hunter_ambush_storyboard_01b_vfx_v3.png",
+    "spec": "_01b_vfx/shadow_lone_hunter_ambush_spec_01b_vfx_v3.json",
+    "prompt": "shadow_lone_hunter_ambush.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 127376,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 127376,
+    "gif": 713116,
+    "storyboard": 340983
+  }
+}

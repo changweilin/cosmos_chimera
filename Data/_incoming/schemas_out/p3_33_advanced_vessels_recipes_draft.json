@@ -1,0 +1,242 @@
+[
+  {
+    "id": "recipe_vessel_adv_metal_capacitor",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "mat_metal_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_thunder_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_metal_capacitor",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_wood_amberpod",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "mat_wood_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_water_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_wood_amberpod",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_water_bathyorb",
+    "utility": "craft_dye_water",
+    "costs": [
+      {
+        "item": "mat_water_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_shadow_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_water_bathyorb",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_fire_crucible",
+    "utility": "craft_smelt_fire",
+    "costs": [
+      {
+        "item": "mat_fire_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_earth_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_fire_crucible",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_earth_geodecube",
+    "utility": "craft_jewelcraft_earth",
+    "costs": [
+      {
+        "item": "mat_earth_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_metal_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_earth_geodecube",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_ice_cryoprism",
+    "utility": "craft_jewelcraft_ice",
+    "costs": [
+      {
+        "item": "mat_ice_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_water_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_ice_cryoprism",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_thunder_coilcard",
+    "utility": "craft_smelt_thunder",
+    "costs": [
+      {
+        "item": "mat_thunder_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_metal_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_thunder_coilcard",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_wind_gyrosail",
+    "utility": "craft_weave_wind",
+    "costs": [
+      {
+        "item": "mat_wind_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_light_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_wind_gyrosail",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_shadow_tesseract",
+    "utility": "craft_enchant_shadow",
+    "costs": [
+      {
+        "item": "mat_shadow_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_earth_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_shadow_tesseract",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "recipe_vessel_adv_light_astrolabe",
+    "utility": "craft_enchant_light",
+    "costs": [
+      {
+        "item": "mat_light_tier2",
+        "quantity": 3
+      },
+      {
+        "item": "mat_wind_tier1",
+        "quantity": 5
+      },
+      {
+        "item": "vessel_base_frame",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "vessel_adv_light_astrolabe",
+        "quantity": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_header": "[COSMIMERA-TASK spec=cosmimera-art-task/1 track=02 task=T2-05 batch=world_props/gear date=2026-12-08]",
+  "task_id": "t2-05-gear-20261208",
+  "task_type": "world-props-gear",
+  "subject_id": "gear",
+  "produced_by": "gemini-procedural-3d-pipeline",
+  "files": [
+    {
+      "path": "gear_main_hand_blade.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "main_hand",
+      "socket": "Socket_HandR_Prop",
+      "tris": 684,
+      "size_bytes": 596188
+    },
+    {
+      "path": "gear_off_hand_buckler.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "off_hand",
+      "socket": "Socket_HandL_Prop",
+      "tris": 1084,
+      "size_bytes": 610112
+    },
+    {
+      "path": "gear_head_explorer_helm.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "head",
+      "socket": "Socket_Head_Armor",
+      "tris": 1216,
+      "size_bytes": 610748
+    },
+    {
+      "path": "gear_upper_tunic_mantle.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "upper",
+      "socket": "Socket_Back_Pack",
+      "tris": 876,
+      "size_bytes": 603236
+    },
+    {
+      "path": "gear_hands_gauntlet_pair.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "hands",
+      "socket": "Socket_Hands_Armor",
+      "tris": 1208,
+      "size_bytes": 611956
+    },
+    {
+      "path": "gear_lower_greaves_pair.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "lower",
+      "socket": "Lower_Feet_Root",
+      "tris": 1512,
+      "size_bytes": 620864
+    },
+    {
+      "path": "gear_accessory_astrolabe_charm.glb",
+      "kind": "model",
+      "level": "L2",
+      "slot_id": "accessory",
+      "socket": "Socket_Head_FX",
+      "tris": 1088,
+      "size_bytes": 605648
+    },
+    {
+      "path": "gear_trim_sheet_2048.png",
+      "kind": "texture",
+      "level": "L1",
+      "width": 2048,
+      "height": 2048,
+      "size_bytes": 1056745
+    },
+    {
+      "path": "gear_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "width": 2048,
+      "height": 1280,
+      "size_bytes": 608688
+    },
+    {
+      "path": "gear_spec.json",
+      "kind": "spec",
+      "level": "L1",
+      "size_bytes": 10560
+    }
+  ],
+  "missing": [],
+  "notes": "Complete 7-slot character equipment replacement pack for world_props/gear/. All 7 GLBs verified glTF 2.0 (684-1,512 tris, Unity +Y up/+Z forward), sharing 2048x2048 cel-shaded trim sheet (kind: texture). Steam Deck 800p/30-40fps budget compliant."
+}

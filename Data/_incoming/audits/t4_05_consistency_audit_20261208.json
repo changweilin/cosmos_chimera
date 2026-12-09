@@ -1,0 +1,184 @@
+{
+  "audit_id": "t4_05_consistency_audit_20261208",
+  "task_id": "T4-05",
+  "spec_ref": "P5-08",
+  "audit_date": "2026-12-08",
+  "baseline_commit": "2e171b52",
+  "sources_scanned": [
+    "Cosmos Chimera Forge — 全目錄 107 宙獸四型態 3D 模型六維評分總表 (110 rows)",
+    "creatures/_designed_prompts/_creature_feature_lookup_table.json (111 items)",
+    "Cosmos Chimera Forge — 全目錄 341 招式 3D 動畫六維評分總表 (347 rows)",
+    "moves/audit_v2_4_0_full_catalog_acceptance.xlsx (357 rows)",
+    "moves/_designed_prompts/_move_feature_lookup_table.json (235 items)",
+    "moves/README_AGENT_INDEX.md (361 directories: 247 active + 114 trait_*)",
+    "GAME_SYNC_HANDOFF.md"
+  ],
+  "summary": {
+    "duplicate_ids_in_creatures_scorecard": 0,
+    "duplicate_ids_in_moves_scorecard": 0,
+    "duplicate_ids_in_moves_audit_v240": 0,
+    "duplicate_primary_archetypes_in_creature_lookup": 0,
+    "total_issues_flagged": 11,
+    "severity_counts": {
+      "high": 4,
+      "medium": 5,
+      "low": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "AUD-01",
+      "category": "count_and_coverage_mismatch",
+      "severity": "high",
+      "scope": "moves",
+      "title": "招式總數四源不一致（341 / 347 / 357 / 361）且 10 招 ★3 漏寫入主評分表",
+      "details": "招式評分總表檔名寫 341 招、明細實為 347 招；audit_v2_4_0 驗收表為 357 招；moves/README_AGENT_INDEX.md 實體目錄為 361 個（247 主動＋114 trait_*）。",
+      "affected_ids": [
+        "earth_sovereign_tectonic_bastion",
+        "thunder_sovereign_garuda_dive",
+        "wind_stratosphere_skyrend",
+        "wood_sovereign_canopy_domain",
+        "trait_earth_molten_rampage",
+        "trait_light_zenith_thunder",
+        "trait_metal_immovable_peak",
+        "trait_shadow_unfathomable_abyss",
+        "trait_thunder_swift_squall",
+        "trait_water_verdant_tide"
+      ],
+      "recommended_action": "將上述 10 招 ★3 補入《招式評分總表》並對齊 361 目錄差異（4 個未納管目錄），同時更新試算表標題。"
+    },
+    {
+      "id": "AUD-02",
+      "category": "count_and_coverage_mismatch",
+      "severity": "high",
+      "scope": "moves",
+      "title": "9 招現役主動技（含全部 6 招新御三家專屬技）未登錄 _move_feature_lookup_table.json，另 1 招為孤立 ID",
+      "details": "新御三家 6 招與 3 招神獸 ★3 漏登錄視覺特徵檢索表，導致 Gate U 跨元素防換皮比對缺口；同時 wind_monsoon_domain 僅存於檢索表（235 筆），不在 347 評分表與 357 驗收表內。",
+      "affected_ids": [
+        "light_wheatfield_foxfire",
+        "light_nine_rose_helios",
+        "shadow_boa_devour",
+        "shadow_ouroboros_eclipse",
+        "thunder_b612_starfall",
+        "thunder_airavata_astral_storm",
+        "earth_sovereign_tectonic_bastion",
+        "thunder_sovereign_garuda_dive",
+        "wood_sovereign_canopy_domain",
+        "wind_monsoon_domain"
+      ],
+      "recommended_action": "補登錄 9 招主動技（及視需要納入 114 個 trait_*）至 _move_feature_lookup_table.json，並核實 wind_monsoon_domain 是否已退役或更名。"
+    },
+    {
+      "id": "AUD-03",
+      "category": "retired_id_residue",
+      "severity": "high",
+      "scope": "creatures_and_characters",
+      "title": "已退役 ID line_fire_runefox 仍殘留於根目錄舊報表與角色任務 Prompt",
+      "details": "creatures/ 根目錄尚存 2026-12-01 舊報表 creatures_full_scores_sorted.csv 與 creatures_remediation_queue.json 含 line_fire_runefox；角色任務檔 chr_quest_craft_enchant_fire.prompt.md 亦引用 line_fire_runefox。",
+      "affected_ids": [
+        "line_fire_runefox",
+        "ch_line_fire_runefox"
+      ],
+      "recommended_action": "將兩份舊報表移往 cosmos_chimera_forge backup/creatures/；將 chr_quest_craft_enchant_fire.prompt.md 內引用改為 ch_line_fire_runepanda。"
+    },
+    {
+      "id": "AUD-04",
+      "category": "naming_inconsistency",
+      "severity": "high",
+      "scope": "moves",
+      "title": "audit_v2_4_0_full_catalog_acceptance.xlsx 新增 10 招屬性欄誤填中文",
+      "details": "347 筆舊招屬性欄皆為英文小寫（earth/thunder/wind/wood 等），12/07 新增之 10 招 ★3 填成中文（木、風、土、雷、金、影、水、光），會破壞自動化屬性分組與腳本解析。",
+      "affected_ids": [
+        "wood_sovereign_canopy_domain",
+        "wind_stratosphere_skyrend",
+        "earth_sovereign_tectonic_bastion",
+        "thunder_sovereign_garuda_dive",
+        "trait_earth_molten_rampage",
+        "trait_thunder_swift_squall",
+        "trait_metal_immovable_peak",
+        "trait_shadow_unfathomable_abyss",
+        "trait_water_verdant_tide",
+        "trait_light_zenith_thunder"
+      ],
+      "recommended_action": "統一改為小寫英文 enum（wood/wind/earth/thunder/metal/shadow/water/light）。"
+    },
+    {
+      "id": "AUD-05",
+      "category": "count_and_coverage_mismatch",
+      "severity": "medium",
+      "scope": "creatures",
+      "title": "孤立宙獸 ID line_shadow_needlebat 僅存於特徵檢索表（111 筆 vs 評分總表 110 隻）",
+      "details": "_creature_feature_lookup_table.json 收錄 111 筆，較評分總表（110 隻）多出 line_shadow_needlebat。",
+      "affected_ids": [
+        "line_shadow_needlebat"
+      ],
+      "recommended_action": "確認 line_shadow_needlebat 為待建新線或已廢棄草稿，若已廢棄則自檢索表移除並歸檔。"
+    },
+    {
+      "id": "AUD-06",
+      "category": "naming_inconsistency",
+      "severity": "medium",
+      "scope": "creatures",
+      "title": "110 條宙獸實體目錄存在 6 種前綴混用（ch_line_* 與 line_* 並存）",
+      "details": "分佈為 ch_line_* (32)、line_* 無 ch_ (43)、line_mythic_* 無 ch_ (7)、ch_1st_batch_* (15)、ch_trial_boss_* (10)、ch_starter_* (3)。",
+      "affected_ids": [],
+      "recommended_action": "維持遊戲內穩定 ID 與實體資料夾名對照表（依 FILE_NAMING_CONTRACT.md），或於 T4-04 產出標準 folder_to_game_id 映射 JSON 供匯入腳本查表。"
+    },
+    {
+      "id": "AUD-07",
+      "category": "status_contradiction",
+      "severity": "medium",
+      "scope": "creatures",
+      "title": "ch_line_fire_runepanda 於檢索表仍標記「待製作（已建規格書）」",
+      "details": "GAME_SYNC_HANDOFF.md 記載 ch_line_fire_runepanda 已完成 v8 85.8 分 A·P3 並完成 P2-23 實機接線，但 _creature_feature_lookup_table.json 狀態尚未更新。",
+      "affected_ids": [
+        "ch_line_fire_runepanda"
+      ],
+      "recommended_action": "更新 _creature_feature_lookup_table.json 狀態為「已完成（視覺實檢通過）」並補實景特徵。"
+    },
+    {
+      "id": "AUD-08",
+      "category": "status_contradiction",
+      "severity": "medium",
+      "scope": "moves",
+      "title": "wind_stratosphere_skyrend 於評分總表備註與 v2.4.0 驗收表狀態矛盾",
+      "details": "《招式評分總表》儀表板仍註記「僅含 prompt.md，尚未完成 GIF / FBX 渲染」，但 audit_v2_4_0 已記錄完成 v4（143.5 KB FBX / 712.9 KB GIF，第一關全 PASS）。",
+      "affected_ids": [
+        "wind_stratosphere_skyrend"
+      ],
+      "recommended_action": "移除評分總表儀表板過期警語，並將該招納入評分明細。"
+    },
+    {
+      "id": "AUD-09",
+      "category": "spec_ambiguity",
+      "severity": "medium",
+      "scope": "creatures",
+      "title": "既有 10 條 ch_trial_boss_*（舊版試煉王）與 P5-10 新試煉 BOSS 10 線邊界待明確區分",
+      "details": "評分總表已有 10 條 ch_trial_boss_*（標註「舊版試煉王」），須避免與 T1-04 / T4-04 依 trainer-battles.md 重建之 P5-10 試煉 BOSS 10 線（少年起持 immune_<地形>）混用。",
+      "affected_ids": [
+        "ch_trial_boss_*"
+      ],
+      "recommended_action": "於 T4-04 draft-02 明確定義 10 條新試煉 BOSS 線之正式 ID 與舊線去留（替換或降轉）。"
+    },
+    {
+      "id": "AUD-10",
+      "category": "metadata_outdated",
+      "severity": "low",
+      "scope": "creatures_and_moves",
+      "title": "兩份 Google Sheet 評分總表標題數字皆落後實際明細",
+      "details": "宙獸總表標題寫「107 宙獸」（實際 110）；招式總表標題寫「341 招式」（實際 347，且 v2.4.0 驗收表為 357）。",
+      "affected_ids": [],
+      "recommended_action": "更新兩份總表標題，避免自動化 Agent 誤判全目錄母數。"
+    },
+    {
+      "id": "AUD-11",
+      "category": "naming_inconsistency",
+      "severity": "low",
+      "scope": "creatures_and_moves",
+      "title": "評分總表保留 v1–v9 版本欄與扁平化檔名契約（無 _vN）需註明語意區隔",
+      "details": "2026-12-07 實體檔名已移除 _vN 詞綴，但評分總表仍記錄版本欄供追蹤迭代；建議欄名改註「內部迭代版次（檔名不帶 _vN）」。",
+      "affected_ids": [],
+      "recommended_action": "於兩份評分總表表頭加註說明，避免 Agent 產出帶 _vN 詞綴的違規檔名。"
+    }
+  ]
+}

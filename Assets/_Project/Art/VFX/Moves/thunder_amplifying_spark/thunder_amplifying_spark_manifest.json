@@ -1,0 +1,45 @@
+{
+  "subject_id": "thunder_amplifying_spark",
+  "physical_folder": "thunder_amplifying_spark",
+  "pipeline_step": "01b_vfx",
+  "version": "v5",
+  "status": "qa_passed",
+  "deliverables": {
+    "fbx": "thunder_amplifying_spark_vfx_01b_vfx_v5.fbx",
+    "script": "thunder_amplifying_spark_vfx_01b_vfx_v5.py",
+    "gif_preview": "thunder_amplifying_spark_preview_01b_vfx_v5.gif",
+    "storyboard": "_01b_vfx/thunder_amplifying_spark_storyboard_01b_vfx_v5.png",
+    "spec": "_01b_vfx/thunder_amplifying_spark_spec_01b_vfx_v5.json",
+    "prompt": "thunder_amplifying_spark.prompt.md"
+  },
+  "fbx_verification": {
+    "valid": true,
+    "version": 7400,
+    "size_bytes": 122160,
+    "top_nodes": [
+      "FBXHeaderExtension",
+      "GlobalSettings",
+      "Documents",
+      "References",
+      "Definitions",
+      "Objects",
+      "Connections",
+      "Takes"
+    ],
+    "counts": {
+      "Material": 4,
+      "AnimationStack": 1,
+      "AnimationLayer": 1,
+      "Model": 17,
+      "Geometry": 16,
+      "AnimationCurveNode": 48,
+      "AnimationCurve": 144,
+      "Connections": 290
+    }
+  },
+  "file_sizes_bytes": {
+    "fbx": 122160,
+    "gif": 755078,
+    "storyboard": 382694
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "ice_permafrost_surge",
+  "version": "v3",
+  "name_zh": "冰永凍湧動",
+  "name_en": "Ice Permafrost Surge",
+  "archetype": "melee_burst_medium",
+  "element": "ice",
+  "shape": "caster_ground_fissure_3layer_jagged_permafrost_waves_6_radial_ice_ridges",
+  "gameplay": {
+    "power": 65,
+    "accuracy": 95,
+    "base_range_m": 2.0,
+    "windup_ms": 300,
+    "cooldown_ms": 2800
+  },
+  "skeleton_alignment": {
+    "action": "atk_melee_burst",
+    "frames": 34,
+    "events": [
+      "ev_spawn_fx@16",
+      "ev_hit@18"
+    ],
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_Ground_FX"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v3 (2x-SSAA, 16 sculpted parts, 3 jagged permafrost waves, 6 radial ice ridges, yang starburst)",
+    "palette_preset": "surge_cyan_wave_crest_perma_soil_violet"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Ground_Fissure_Hex",
+      "Permafrost_Wave_1",
+      "Permafrost_Wave_2",
+      "Permafrost_Wave_3",
+      "Frozen_Ridge_Spike_1",
+      "Frozen_Ridge_Spike_2",
+      "Frozen_Ridge_Spike_3",
+      "Frozen_Ridge_Spike_4",
+      "Frozen_Ridge_Spike_5",
+      "Frozen_Ridge_Spike_6",
+      "Yang_Surge_Starburst",
+      "Permafrost_Chunk_1",
+      "Permafrost_Chunk_2",
+      "Permafrost_Chunk_3",
+      "Permafrost_Chunk_4",
+      "Permafrost_Chunk_5"
+    ]
+  }
+}

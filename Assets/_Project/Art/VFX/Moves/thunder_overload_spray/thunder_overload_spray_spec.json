@@ -1,0 +1,54 @@
+{
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
+  "subject_id": "thunder_overload_spray",
+  "version": "v5",
+  "name_zh": "雷超載噴灑",
+  "name_en": "Thunder Overload Spray",
+  "archetype": "ranged_cone_heavy",
+  "element": "thunder",
+  "shape": "overload_capacitor_105deg_magenta_plasma_mist_gold_sparks",
+  "gameplay": {
+    "power": 80,
+    "accuracy": 85,
+    "base_range_m": 12.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5000
+  },
+  "skeleton_alignment": {
+    "action": "atk_ranged_cone",
+    "frames": 30,
+    "events": [
+      "ev_spawn_fx"
+    ],
+    "sockets": [
+      "Socket_Mouth"
+    ]
+  },
+  "visual_style": {
+    "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, overload capacitor, 3-layer magenta plasma mist, gold spark shower)",
+    "palette_preset": "overload_magenta_plasma_violet_gold_sparks"
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "fps": 30,
+    "duration_sec": 1.8,
+    "mesh_parts": [
+      "Overload_Capacitor_Core",
+      "Capacitor_Crack_Ring",
+      "Plasma_Mist_Spray_1",
+      "Plasma_Mist_Spray_2",
+      "Plasma_Mist_Spray_3",
+      "Micro_Static_Crackle_1",
+      "Micro_Static_Crackle_2",
+      "Micro_Static_Crackle_3",
+      "Yin_InnerShock_Ring_1",
+      "Yin_InnerShock_Ring_2",
+      "Overload_Burst_Star",
+      "Capacitor_Gold_Spark_1",
+      "Capacitor_Gold_Spark_2",
+      "Capacitor_Gold_Spark_3",
+      "Capacitor_Gold_Spark_4",
+      "Capacitor_Gold_Spark_5"
+    ]
+  }
+}
