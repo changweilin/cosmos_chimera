@@ -1,0 +1,1022 @@
+{
+  "schema_version": "cosmimera-procedural-streams-deps-audit/1",
+  "task_id": "PROC-04",
+  "generated_at": "2026-12-09T12:07:00+08:00",
+  "source_commit": "2e171b52",
+  "summary": {
+    "total_cs_files_scanned": 76,
+    "non_pcg_random_violations": 35,
+    "pcg32_instantiation_sites": 57,
+    "named_stream_constants_found": 9,
+    "exact_stream_constant_collisions": 0,
+    "files_coupled_to_scenery_meshdata": 13,
+    "append_only_stable_enums": 16,
+    "recommended_snapshot_test_entrypoints": 26
+  },
+  "non_pcg_random_violations": [
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 4,
+      "code": "using Random = UnityEngine.Random;"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 43,
+      "code": "/// Side effects: activates or creates pooled primitives; uses UnityEngine.Random (presentation stream)."
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 57,
+      "code": "float a = (i + Random.value * 0.6f) / BurstShards * math.PI * 2f;"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 58,
+      "code": "float lift = Random.Range(-0.2f, 0.9f);"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 62,
+      "code": "Spawn(center + dir * (radiusM * 0.3f), dir * Random.Range(3f, 6.5f) * math.max(0.7f, radiusM),"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 63,
+      "code": "up, worldPos, c, math.max(0.08f, radiusM * Random.Range(0.12f, 0.22f)),"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 64,
+      "code": "Random.Range(0.55f, 0.9f), gravity: 2f, drag: 3.2f, bounces: false, landSfx: false);"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 72,
+      "code": "/// Side effects: activates or creates pooled primitives; uses UnityEngine.Random (presentation stream)."
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 84,
+      "code": "float phase = Random.value * math.PI * 2f;"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 87,
+      "code": "float a = phase + i / (float)n * math.PI * 2f + Random.Range(-0.3f, 0.3f);"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 89,
+      "code": "float3 vel = side * Random.Range(1.6f, 3.2f) + up * Random.Range(4.5f, 6f);"
+    },
+    {
+      "file": "CombatFeedback.Debris.cs",
+      "line": 193,
+      "code": "slot.Spin = Random.Range(240f, 720f);"
+    },
+    {
+      "file": "LightningView.cs",
+      "line": 17,
+      "code": "/// strikes), so a local System.Random is enough; clients may see different bolts."
+    },
+    {
+      "file": "LightningView.cs",
+      "line": 34,
+      "code": "private readonly System.Random _random;"
+    },
+    {
+      "file": "LightningView.cs",
+      "line": 64,
+      "code": "_random = new System.Random(seed);"
+    },
+    {
+      "file": "QuakeView.cs",
+      "line": 201,
+      "code": "var random = new System.Random(unchecked((int)(s.Key * 31 + index++)));"
+    },
+    {
+      "file": "QuakeView.cs",
+      "line": 288,
+      "code": "private Mesh Ribbon(in QuakeCrack crack, in PlanetConfig planet, Func<float3, float> groundAltitude, System.Random random)"
+    },
+    {
+      "file": "QuakeView.cs",
+      "line": 343,
+      "code": "float2 o = UnityEngine.Random.insideUnitCircle * 14f;"
+    },
+    {
+      "file": "QuakeView.cs",
+      "line": 344,
+      "code": "emit.position = player + frame.East * o.x + frame.North * o.y + up * UnityEngine.Random.Range(0f, 0.6f);"
+    },
+    {
+      "file": "QuakeView.cs",
+      "line": 345,
+      "code": "emit.velocity = up * UnityEngine.Random.Range(0.8f, 2.4f) + (float3)(UnityEngine.Random.insideUnitSphere * 0.6f);"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 154,
+      "code": "float rise = (3f + 8f * height) * UnityEngine.Random.Range(0.5f, 1f);"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 155,
+      "code": "float3 side = math.cross(up, back) * UnityEngine.Random.Range(-1.6f, 1.6f);"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 156,
+      "code": "float3 v = up * rise + back * UnityEngine.Random.Range(0.3f, 2.2f) + side + downwind * (1f + 5f * sea) * UnityEngine.Random.value;"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 157,
+      "code": "emit.position = at + side * 0.8f + up * UnityEngine.Random.Range(0f, 0.4f);"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 159,
+      "code": "emit.startSize = UnityEngine.Random.Range(0.35f, 1.3f) * (0.6f + height);"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 176,
+      "code": "float2 offset = UnityEngine.Random.insideUnitCircle * SpindriftReachM;"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 184,
+      "code": "emit.velocity = downwind * (4f + 9f * sea) * UnityEngine.Random.Range(0.6f, 1f) + up * UnityEngine.Random.Range(0.6f, 2.4f);"
+    },
+    {
+      "file": "SeaSprayView.cs",
+      "line": 185,
+      "code": "emit.startSize = UnityEngine.Random.Range(0.25f, 0.9f);"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 184,
+      "code": "_breath = BreathIntervalS * UnityEngine.Random.Range(0.8f, 1.2f);"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 185,
+      "code": "Emit(_bubbles, player + up * 1.6f, up * 0.6f, 6 + UnityEngine.Random.Range(0, 6), 0.15f, 0.6f);"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 193,
+      "code": "emit.position = eye + (float3)(UnityEngine.Random.insideUnitSphere * 10f);"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 194,
+      "code": "emit.velocity = up * UnityEngine.Random.Range(-0.03f, 0.05f);"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 205,
+      "code": "float2 spot = UnityEngine.Random.insideUnitCircle * 12f;"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 246,
+      "code": "emit.position = at + (float3)(UnityEngine.Random.insideUnitSphere * spread);"
+    },
+    {
+      "file": "UnderwaterView.cs",
+      "line": 247,
+      "code": "emit.velocity = velocity * UnityEngine.Random.Range(0.6f, 1.2f) + (float3)(UnityEngine.Random.insideUnitSphere * jitter);"
+    }
+  ],
+  "stream_constant_collisions": {},
+  "named_stream_constants": [
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 385,
+      "name": "Salt",
+      "raw_value": "0xA2C417EC7",
+      "hex_64": "0x0000000A2C417EC7"
+    },
+    {
+      "file": "DungeonCulture.cs",
+      "line": 23,
+      "name": "Salt",
+      "raw_value": "0xD06C0171",
+      "hex_64": "0x00000000D06C0171"
+    },
+    {
+      "file": "GrassField.cs",
+      "line": 59,
+      "name": "Stream",
+      "raw_value": "0x62A55",
+      "hex_64": "0x0000000000062A55"
+    },
+    {
+      "file": "GrassField.cs",
+      "line": 60,
+      "name": "NearStream",
+      "raw_value": "0x6E4A",
+      "hex_64": "0x0000000000006E4A"
+    },
+    {
+      "file": "LandmarkMeshes.cs",
+      "line": 89,
+      "name": "Salt",
+      "raw_value": "0x1A4D3A2C5",
+      "hex_64": "0x00000001A4D3A2C5"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 365,
+      "name": "Salt",
+      "raw_value": "0x4E50C3A11",
+      "hex_64": "0x00000004E50C3A11"
+    },
+    {
+      "file": "PropMeshes.cs",
+      "line": 47,
+      "name": "Salt",
+      "raw_value": "0x9E0B5A11",
+      "hex_64": "0x000000009E0B5A11"
+    },
+    {
+      "file": "SceneryMeshes.cs",
+      "line": 134,
+      "name": "Salt",
+      "raw_value": "0x5CE7E12D",
+      "hex_64": "0x000000005CE7E12D"
+    },
+    {
+      "file": "StarField.cs",
+      "line": 28,
+      "name": "Stream",
+      "raw_value": "0x57A25",
+      "hex_64": "0x0000000000057A25"
+    }
+  ],
+  "pcg32_instantiations": [
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 511,
+      "code": "var rng = new Pcg32(Salt ^ seed, 0x455241ul);"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 595,
+      "code": "var rng = new Pcg32(Salt ^ seed, 0x534554ul + (ulong)settlementIndex);"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 643,
+      "code": "var third = new Pcg32(Salt ^ seed, 0x544552ul + (ulong)settlementIndex);"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 939,
+      "code": "var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Kind << 16) | ((ulong)spec.Region << 8) | (ulong)spec.Era);"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 1068,
+      "code": "var coin = new Pcg32(Salt ^ spec.Seed, 0x544552ul);"
+    },
+    {
+      "file": "DungeonCulture.cs",
+      "line": 102,
+      "code": "var rng = new Pcg32(Salt ^ seed, Fnv(terrainId));"
+    },
+    {
+      "file": "DungeonDressing.Decor.cs",
+      "line": 78,
+      "code": "var rng = new Pcg32(k.Seed ^ (hash * 0x9E3779B97F4A7C15ul), 0x4445434Ful);"
+    },
+    {
+      "file": "DungeonDressing.Props.cs",
+      "line": 164,
+      "code": "var rng = new Pcg32(k.Seed ^ (hash * 0xC2B2AE3D27D4EB4Ful), 0x464F4F54ul);"
+    },
+    {
+      "file": "DungeonDressing.cs",
+      "line": 682,
+      "code": "var rng = new Pcg32(hash, 0x44524553UL);"
+    },
+    {
+      "file": "FieldSpecimen.cs",
+      "line": 91,
+      "code": "var common = new Pcg32(seed, 0xC017u);"
+    },
+    {
+      "file": "FieldSpecimen.cs",
+      "line": 100,
+      "code": "var local = new Pcg32(seed ^ 0xC017ul, (ulong)road.FromRegion);"
+    },
+    {
+      "file": "FieldSpecimen.cs",
+      "line": 106,
+      "code": "var rng = new Pcg32(seed ^ 0xA917ul, (ulong)(3 * r + family));"
+    },
+    {
+      "file": "FieldSpecimen.cs",
+      "line": 134,
+      "code": "var pick = new Pcg32(seed ^ 0x100Ful, (ulong)r);"
+    },
+    {
+      "file": "GearLooks.cs",
+      "line": 403,
+      "code": "var rng = new Pcg32(seed, Stream ^ (ulong)kind);"
+    },
+    {
+      "file": "GearMeshes.cs",
+      "line": 590,
+      "code": "Rng = new Pcg32(seed ^ (ulong)math.asuint(spec.Length) ^ ((ulong)math.asuint(spec.Damage) << 32), (ulong)spec.Kind);"
+    },
+    {
+      "file": "GearMeshes.cs",
+      "line": 591,
+      "code": "MotifRng = new Pcg32(seed ^ ((ulong)math.asuint(spec.MotifDensity) << 16) ^ math.asuint(spec.Curvature), MotifSalt);"
+    },
+    {
+      "file": "GrassField.cs",
+      "line": 361,
+      "code": "var rng = new Pcg32(_seed ^ Stream, (ulong)key);"
+    },
+    {
+      "file": "GrassField.cs",
+      "line": 421,
+      "code": "var rng = new Pcg32(_seed ^ NearStream, (ulong)key);"
+    },
+    {
+      "file": "GrassField.cs",
+      "line": 551,
+      "code": "var rng = new Pcg32(state, Stream);"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 161,
+      "code": "var rng = new Pcg32(HashId(id), 0x44495348UL);"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 676,
+      "code": "var rng = new Pcg32(HashId(eggId), 0x45474721UL);"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 714,
+      "code": "var rng = new Pcg32(seed == 0 ? 1UL : seed, 0x48415256UL);"
+    },
+    {
+      "file": "LandmarkMeshes.cs",
+      "line": 141,
+      "code": "var rng = new Pcg32(Salt ^ seed, 0x4C4D4Bul + (ulong)styleIndex);"
+    },
+    {
+      "file": "LandmarkMeshes.cs",
+      "line": 208,
+      "code": "var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Kind << 16) | ((ulong)spec.Variant << 8) | (ulong)spec.Era);"
+    },
+    {
+      "file": "NpcMeshes.Bones.cs",
+      "line": 37,
+      "code": "var v = new Pcg32(Salt ^ spec.Seed, 0x534B454Cul);"
+    },
+    {
+      "file": "NpcMeshes.Bones.cs",
+      "line": 335,
+      "code": "var tv = new Pcg32(Salt ^ spec.Seed, 0x534B5452ul);"
+    },
+    {
+      "file": "NpcMeshes.Bones.cs",
+      "line": 743,
+      "code": "var tv = new Pcg32(Salt ^ spec.Seed, 0x534B4844ul);"
+    },
+    {
+      "file": "NpcMeshes.Carry.cs",
+      "line": 38,
+      "code": "var rng = new Pcg32(spec.Seed ^ CarrySalt, (ulong)spec.Role);"
+    },
+    {
+      "file": "NpcMeshes.Crab.cs",
+      "line": 155,
+      "code": "var tv = new Pcg32(Salt ^ spec.Seed, 0x43524142ul);"
+    },
+    {
+      "file": "NpcMeshes.Dress.cs",
+      "line": 866,
+      "code": "private static bool BrimOverGoggles(in NpcSpec spec) => new Pcg32(Salt ^ spec.Seed, 0x48415450ul).NextUInt(3) != 0;"
+    },
+    {
+      "file": "NpcMeshes.Head.cs",
+      "line": 21,
+      "code": "var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);"
+    },
+    {
+      "file": "NpcMeshes.Head.cs",
+      "line": 1262,
+      "code": "var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);"
+    },
+    {
+      "file": "NpcMeshes.Head.cs",
+      "line": 1270,
+      "code": "var hv = new Pcg32(Salt ^ spec.Seed, 0x48454144ul);"
+    },
+    {
+      "file": "NpcMeshes.HeadFeatures.cs",
+      "line": 145,
+      "code": "var bv = new Pcg32(Salt ^ seed, 0x42454152ul);"
+    },
+    {
+      "file": "NpcMeshes.HeadFeatures.cs",
+      "line": 353,
+      "code": "spec.Race == NpcRace.Zombie && new Pcg32(Salt ^ spec.Seed, 0x42414C44ul).NextUInt(2) == 0;"
+    },
+    {
+      "file": "NpcMeshes.HeadFeatures.cs",
+      "line": 379,
+      "code": "var hv = new Pcg32(Salt ^ spec.Seed, 0x48414952ul);"
+    },
+    {
+      "file": "NpcMeshes.Look.cs",
+      "line": 398,
+      "code": "var rng = new Pcg32(seed, 0x43554C54ul);"
+    },
+    {
+      "file": "NpcMeshes.WorldRaces.cs",
+      "line": 47,
+      "code": "var rng = new Pcg32(Salt ^ spec.Seed, 0x4C494748ul);"
+    },
+    {
+      "file": "NpcMeshes.WorldRaces.cs",
+      "line": 74,
+      "code": "var rng = new Pcg32(Salt ^ spec.Seed, 0x43484153ul);"
+    },
+    {
+      "file": "NpcMeshes.WorldRaces.cs",
+      "line": 522,
+      "code": "var pv = new Pcg32(Salt ^ spec.Seed, 0x574F524Cul);"
+    },
+    {
+      "file": "NpcMeshes.WorldRaces.cs",
+      "line": 565,
+      "code": "var av = new Pcg32(Salt ^ spec.Seed, 0x41555442ul);"
+    },
+    {
+      "file": "NpcMeshes.WorldRaces.cs",
+      "line": 930,
+      "code": "var tv = new Pcg32(Salt ^ spec.Seed, 0x54524150ul);"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 407,
+      "code": "var coin = new Pcg32(Salt ^ resident.Seed, 0x544552ul);"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 414,
+      "code": "var mixer = new Pcg32(Salt ^ key, 0x43554Cul);"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 438,
+      "code": "var rng = new Pcg32(trainer.Seed ^ planetSeed, 'T');"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 463,
+      "code": "var rng = new Pcg32(lookSeed, 0x54524Dul);"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 486,
+      "code": "var rng = new Pcg32(lookSeed, 0x535459ul);"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 528,
+      "code": "var rng = new Pcg32(Salt ^ seed, 0x484552ul);"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 692,
+      "code": "var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);"
+    },
+    {
+      "file": "ObjectLooks.cs",
+      "line": 223,
+      "code": "var rng = new Pcg32(seed, Stream ^ (ulong)function);"
+    },
+    {
+      "file": "Pcg32.cs",
+      "line": 8,
+      "code": "/// default(Pcg32) / new Pcg32() / zeroed array slots are invalid (all-zero state never advances, so"
+    },
+    {
+      "file": "PropMeshes.cs",
+      "line": 79,
+      "code": "var rng = new Pcg32(Salt ^ ((ulong)shape << 32), (ulong)variant);"
+    },
+    {
+      "file": "SceneryMeshes.cs",
+      "line": 196,
+      "code": "var rng = new Pcg32(Salt ^ ((ulong)archetype << 32), (ulong)variant);"
+    },
+    {
+      "file": "SettlementProps.cs",
+      "line": 93,
+      "code": "var rng = new Pcg32(p.Seed, 'F');"
+    },
+    {
+      "file": "SkyMoon.cs",
+      "line": 149,
+      "code": "var rng = new Pcg32(seed, MoonStream);"
+    },
+    {
+      "file": "StarField.cs",
+      "line": 130,
+      "code": "var rng = new Pcg32(seed, Stream);"
+    },
+    {
+      "file": "StrokeTexture.cs",
+      "line": 87,
+      "code": "var rng = new Pcg32(0xC05311E2A57201ul, stream);"
+    }
+  ],
+  "scenery_meshdata_dependencies": [
+    {
+      "file": "PropMeshes.cs",
+      "reference_count": 16,
+      "sample_callsites": [
+        {
+          "line": 80,
+          "code": "var data = new SceneryMeshes.MeshData();"
+        },
+        {
+          "line": 113,
+          "code": "private static void Lump(SceneryMeshes.MeshData data, float3 radii, int detail, int cuts, float keepMin, float veins,"
+        },
+        {
+          "line": 146,
+          "code": "var part = new SceneryMeshes.Part();"
+        },
+        {
+          "line": 168,
+          "code": "private static void BuildGem(SceneryMeshes.MeshData data, ref Pcg32 rng)"
+        },
+        {
+          "line": 189,
+          "code": "var part = new SceneryMeshes.Part();"
+        },
+        {
+          "line": 212,
+          "code": "private static void BuildWisp(SceneryMeshes.MeshData data)"
+        },
+        {
+          "line": 214,
+          "code": "var part = new SceneryMeshes.Part();"
+        },
+        {
+          "line": 244,
+          "code": "private static void BuildChest(SceneryMeshes.MeshData data, ref Pcg32 rng)"
+        }
+      ]
+    },
+    {
+      "file": "DungeonDressing.cs",
+      "reference_count": 9,
+      "sample_callsites": [
+        {
+          "line": 718,
+          "code": "private SceneryMeshes.Part[] _parts = NewParts();"
+        },
+        {
+          "line": 761,
+          "code": "SceneryMeshes.Part part = _parts[sub];"
+        },
+        {
+          "line": 792,
+          "code": "SceneryMeshes.Part part = _parts[sub];"
+        },
+        {
+          "line": 825,
+          "code": "SceneryMeshes.Part part = _parts[BodySub];"
+        },
+        {
+          "line": 843,
+          "code": "private static void Quad(SceneryMeshes.Part part, int a, int b, int c, int d, float3 inside)"
+        },
+        {
+          "line": 864,
+          "code": "var data = new SceneryMeshes.MeshData(SubCount);"
+        },
+        {
+          "line": 875,
+          "code": "private static SceneryMeshes.Part[] NewParts()"
+        },
+        {
+          "line": 877,
+          "code": "var parts = new SceneryMeshes.Part[SubCount];"
+        }
+      ]
+    },
+    {
+      "file": "GearMeshes.cs",
+      "reference_count": 6,
+      "sample_callsites": [
+        {
+          "line": 176,
+          "code": "var data = new SceneryMeshes.MeshData();"
+        },
+        {
+          "line": 181,
+          "code": "internal static SceneryMeshes.Part BuildPart(GearLookSpec spec)"
+        },
+        {
+          "line": 325,
+          "code": "var part = new SceneryMeshes.Part();"
+        },
+        {
+          "line": 413,
+          "code": "var data = new SceneryMeshes.MeshData();"
+        },
+        {
+          "line": 418,
+          "code": "private static void AddSegmentBox(SceneryMeshes.Part part, float3 a, float3 b, float radius, Color col)"
+        },
+        {
+          "line": 570,
+          "code": "public readonly SceneryMeshes.Part Part = new SceneryMeshes.Part();"
+        }
+      ]
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "reference_count": 2,
+      "sample_callsites": [
+        {
+          "line": 987,
+          "code": "var data = new SceneryMeshes.MeshData(SubMeshCount);"
+        },
+        {
+          "line": 2948,
+          "code": "public readonly SceneryMeshes.Part Part = new SceneryMeshes.Part();"
+        }
+      ]
+    },
+    {
+      "file": "FieldMeshes.cs",
+      "reference_count": 2,
+      "sample_callsites": [
+        {
+          "line": 9,
+          "code": "private readonly SceneryMeshes.Part _part = new SceneryMeshes.Part();"
+        },
+        {
+          "line": 131,
+          "code": "var data = new SceneryMeshes.MeshData();"
+        }
+      ]
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "reference_count": 2,
+      "sample_callsites": [
+        {
+          "line": 781,
+          "code": "var data = new SceneryMeshes.MeshData();"
+        },
+        {
+          "line": 788,
+          "code": "public readonly SceneryMeshes.Part Part = new SceneryMeshes.Part();"
+        }
+      ]
+    },
+    {
+      "file": "ArchitectureMeshes.Walls.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 56,
+          "code": "var data = new SceneryMeshes.MeshData(SubMeshCount);"
+        }
+      ]
+    },
+    {
+      "file": "LandmarkMeshes.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 264,
+          "code": "var data = new SceneryMeshes.MeshData(ArchitectureMeshes.SubMeshCount);"
+        }
+      ]
+    },
+    {
+      "file": "NpcMeshes.Carry.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 184,
+          "code": "private static void Append(SceneryMeshes.Part into, float4x4 m, List<Vector3> pos, List<Color> col, List<int> tris, float2 tag)"
+        }
+      ]
+    },
+    {
+      "file": "NpcMeshes.Primitives.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 62,
+          "code": "public readonly SceneryMeshes.Part Part = new SceneryMeshes.Part();"
+        }
+      ]
+    },
+    {
+      "file": "NpcMeshes.Trade.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 221,
+          "code": "SceneryMeshes.Part src = GearMeshes.BuildPart(look);"
+        }
+      ]
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 718,
+          "code": "var data = new SceneryMeshes.MeshData(SubMeshCount);"
+        }
+      ]
+    },
+    {
+      "file": "SettlementView.cs",
+      "reference_count": 1,
+      "sample_callsites": [
+        {
+          "line": 441,
+          "code": "var data = new SceneryMeshes.MeshData(2);"
+        }
+      ]
+    }
+  ],
+  "append_only_stable_enums": [
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 13,
+      "enum_name": "ArchRegion",
+      "contract_note": "Regional building tradition (地區): materials, roof shape and palette, one per planet type.</summary> Pre: none. Post: stable values (they seed the mesh streams). Side effects: none.</remarks>"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 52,
+      "enum_name": "ArchEra",
+      "contract_note": "Building era (時間): one per planet, drawn from the seed; ruins and the lair are always Ancient.</summary> Pre: none. Post: stable values (they seed the mesh streams). Side effects: none.</remarks>"
+    },
+    {
+      "file": "DungeonDressing.Props.cs",
+      "line": 12,
+      "enum_name": "DungeonPropKind",
+      "contract_note": "What a destructible dungeon prop at a wall foot is.</summary> Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "FarSceneryMeshes.cs",
+      "line": 9,
+      "enum_name": "FarShape",
+      "contract_note": "Low-polygon silhouette a scatter item is drawn with beyond the near field.</summary> Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "GearLooks.cs",
+      "line": 13,
+      "enum_name": "GearKind",
+      "contract_note": "What a gear item is (器物類別): the 25 weapon types of crafting.md, shields, garments and ornaments.</summary> REQ: docs/design/gear-looks.md#部件槽. Pre: none. Post: stable values (they seed the look stream); append only. Side effects: none.</rem"
+    },
+    {
+      "file": "GearLooks.cs",
+      "line": 55,
+      "enum_name": "GearFamily",
+      "contract_note": "Part layout shared by placeholder meshes and the hand-made part library.</summary> REQ: docs/design/gear-looks.md#部件槽. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "GearLooks.cs",
+      "line": 69,
+      "enum_name": "GearContext",
+      "contract_note": "What the item is used for (用途情境): drives silhouette sharpness and ornament density.</summary> REQ: docs/design/gear-looks.md#功能用途情境. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "ObjectCatalog.cs",
+      "line": 16,
+      "enum_name": "ObjectFunction",
+      "contract_note": " /// What an everyday object is for (功能槽). Every era draws its own functional equivalent of the same slot, so a /// primal camp still has a \"communicator\" (a signal drum) and a future city still has a \"hoe\" (a powered tiller).   /// REQ: do"
+    },
+    {
+      "file": "ObjectCatalog.cs",
+      "line": 54,
+      "enum_name": "ObjectGroup",
+      "contract_note": "Catalogue grouping (目錄分組): drives ornament baseline and which sites stock the object.</summary> REQ: everyday-objects-catalog.md. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "ObjectCatalog.cs",
+      "line": 62,
+      "enum_name": "ObjectFamily",
+      "contract_note": "Part layout shared by every part kit (forge-baked bases now, hand-made parts later).</summary> REQ: everyday-objects.md#部件槽. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "ObjectCatalog.cs",
+      "line": 70,
+      "enum_name": "ObjectSlotAxis",
+      "contract_note": "The look axis a part slot's base shapes are ordered by (Q-A44).</summary> REQ: everyday-objects.md#部件槽. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "ObjectCatalog.cs",
+      "line": 98,
+      "enum_name": "ObjectSite",
+      "contract_note": "Kind of settlement spot that is dressed with objects (擺設點).</summary> REQ: everyday-objects.md#擺設點. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "ObjectLooks.cs",
+      "line": 11,
+      "enum_name": "Anachronism",
+      "contract_note": "How an object's technology relates to the style it is drawn in (時代錯置).</summary> REQ: docs/design/everyday-objects.md#時代錯置. Pre: none. Post: stable values. Side effects: none.</remarks>"
+    },
+    {
+      "file": "PropMeshes.cs",
+      "line": 11,
+      "enum_name": "PropShape",
+      "contract_note": "Silhouette family of a small procedural prop.</summary> Pre: none. Post: stable values (they seed the mesh streams). Side effects: none.</remarks>"
+    },
+    {
+      "file": "SceneryMeshes.cs",
+      "line": 12,
+      "enum_name": "SceneryArchetype",
+      "contract_note": "Silhouette family of a procedural scenery mesh.</summary> Pre: none. Post: stable values (they seed the mesh streams). Side effects: none.</remarks>"
+    },
+    {
+      "file": "SkyMoon.cs",
+      "line": 9,
+      "enum_name": "SkyBody",
+      "contract_note": "Which body hangs in this planet's sky (Q-V17).</summary> Pre: none. Post: stable values (the sky shader reads them as a float). Side effects: none.</remarks>"
+    }
+  ],
+  "recommended_snapshot_regression_entrypoints": [
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 755,
+      "method": "PaletteFor",
+      "signature": "public static ArchPalette PaletteFor(ArchRegion region, ArchEra era, BuildingKind kind)"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 890,
+      "method": "PaletteFor",
+      "signature": "public static ArchPalette PaletteFor(ArchRegion region, ArchEra era, BuildingKind kind, in ArchMix mix)"
+    },
+    {
+      "file": "ArchitectureMeshes.cs",
+      "line": 937,
+      "method": "Build",
+      "signature": "public static Mesh Build(in ArchSpec spec)"
+    },
+    {
+      "file": "CropFieldView.cs",
+      "line": 223,
+      "method": "Build",
+      "signature": "public static Mesh Build(CropKind kind)"
+    },
+    {
+      "file": "DungeonDressing.Props.cs",
+      "line": 316,
+      "method": "BuildRubble",
+      "signature": "public static Mesh BuildRubble()"
+    },
+    {
+      "file": "DungeonDressing.cs",
+      "line": 72,
+      "method": "PaletteFor",
+      "signature": "public static Palette PaletteFor(string terrainId) => terrainId switch"
+    },
+    {
+      "file": "DungeonDressing.cs",
+      "line": 92,
+      "method": "PaletteFor",
+      "signature": "public static Palette PaletteFor(string terrainId, in DungeonCulture culture)"
+    },
+    {
+      "file": "DungeonDressing.cs",
+      "line": 124,
+      "method": "BuildWalls",
+      "signature": "public static List<Mesh> BuildWalls(RoomDungeonGeometry geometry, string terrainId, in DungeonCulture culture,"
+    },
+    {
+      "file": "DungeonDressing.cs",
+      "line": 161,
+      "method": "BuildLamp",
+      "signature": "public static Mesh BuildLamp(string terrainId, out float lightHeightM)"
+    },
+    {
+      "file": "GearLooks.cs",
+      "line": 398,
+      "method": "Sample",
+      "signature": "public static GearLookSpec Sample(GearKind kind, GearContext context, ArchRegion region, ArchEra era, in ArchMix mix, ulong seed)"
+    },
+    {
+      "file": "GearMeshes.cs",
+      "line": 173,
+      "method": "Build",
+      "signature": "public static Mesh Build(GearLookSpec spec)"
+    },
+    {
+      "file": "GearMeshes.cs",
+      "line": 323,
+      "method": "BuildBlockShield",
+      "signature": "public static Mesh BuildBlockShield(in BlockShieldSpec spec)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 48,
+      "method": "BuildVessel",
+      "signature": "public static Mesh BuildVessel(VesselKind kind, Element? accentElement = null, int tier = 1)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 141,
+      "method": "BuildDish",
+      "signature": "public static Mesh BuildDish(FoodItemSpec food)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 154,
+      "method": "BuildDish",
+      "signature": "public static Mesh BuildDish(CookingMethod? method, DishTheme theme, Element element, int tier, string id)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 321,
+      "method": "BuildIngredient",
+      "signature": "public static Mesh BuildIngredient(IngredientSpec ingredient)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 477,
+      "method": "BuildCraftItem",
+      "signature": "public static Mesh BuildCraftItem(CraftItem item, ItemLook? look = null)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 640,
+      "method": "BuildElementalMaterial",
+      "signature": "public static Mesh BuildElementalMaterial(MaterialKey key)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 673,
+      "method": "BuildEgg",
+      "signature": "public static Mesh BuildEgg(string eggId, bool ready, Element? element = null)"
+    },
+    {
+      "file": "ItemMeshes.cs",
+      "line": 711,
+      "method": "BuildHarvestBundle",
+      "signature": "public static Mesh BuildHarvestBundle(ulong seed)"
+    },
+    {
+      "file": "LandmarkMeshes.cs",
+      "line": 161,
+      "method": "PaletteFor",
+      "signature": "public static ArchPalette PaletteFor(in LandmarkSpec spec)"
+    },
+    {
+      "file": "LandmarkMeshes.cs",
+      "line": 206,
+      "method": "Build",
+      "signature": "public static Mesh Build(in LandmarkSpec spec)"
+    },
+    {
+      "file": "NpcMeshes.cs",
+      "line": 666,
+      "method": "Build",
+      "signature": "public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);"
+    },
+    {
+      "file": "ObjectLooks.cs",
+      "line": 219,
+      "method": "Sample",
+      "signature": "public static ObjectLookSpec Sample(ObjectFunction function, ArchRegion region, ArchEra era, in ArchMix mix, ulong seed)"
+    },
+    {
+      "file": "PropMeshes.cs",
+      "line": 76,
+      "method": "Build",
+      "signature": "public static Mesh Build(PropShape shape, int variant)"
+    },
+    {
+      "file": "SceneryMeshes.cs",
+      "line": 193,
+      "method": "Build",
+      "signature": "public static Mesh Build(SceneryArchetype archetype, int variant)"
+    }
+  ]
+}
