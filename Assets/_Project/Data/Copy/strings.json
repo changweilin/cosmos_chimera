@@ -2934,6 +2934,301 @@
     "en": "Interstellar Warp Pioneer",
     "ja": "星間ワープ開拓者"
   },
+  "ui.trainer.prof.blk_grunt_vanguard": {
+    "zh-TW": "黑洞黨動員兵",
+    "en": "Black Hole Mobilizer",
+    "ja": "ブラックホール党動員兵"
+  },
+  "ui.trainer.prof.blk_grunt_scout": {
+    "zh-TW": "黑洞黨監察員",
+    "en": "Black Hole Watcher",
+    "ja": "ブラックホール党監察員"
+  },
+  "ui.trainer.prof.blk_grunt_tech": {
+    "zh-TW": "黑洞黨校訂員",
+    "en": "Black Hole Reviser",
+    "ja": "ブラックホール党校訂員"
+  },
+  "ui.trainer.prof.blk_grunt_enforcer": {
+    "zh-TW": "黑洞黨矯正官",
+    "en": "Black Hole Corrector",
+    "ja": "ブラックホール党矯正官"
+  },
+  "ui.trainer.prof.amt_metal": {
+    "zh-TW": "鋼鑄角鬥士",
+    "en": "Steel Gladiator",
+    "ja": "鋼鉄グラディエーター"
+  },
+  "ui.trainer.prof.amt_wood": {
+    "zh-TW": "翠林武者",
+    "en": "Verdant Martialist",
+    "ja": "翠林武者"
+  },
+  "ui.trainer.prof.amt_water": {
+    "zh-TW": "潮汐行者",
+    "en": "Tidal Strider",
+    "ja": "潮汐の旅人"
+  },
+  "ui.trainer.prof.amt_fire": {
+    "zh-TW": "熾焰拳手",
+    "en": "Blaze Pugilist",
+    "ja": "熾焔ボクサー"
+  },
+  "ui.trainer.prof.amt_earth": {
+    "zh-TW": "磐岩鬥士",
+    "en": "Bedrock Brawler",
+    "ja": "磐岩ファイター"
+  },
+  "ui.trainer.prof.amt_ice": {
+    "zh-TW": "霜刃劍客",
+    "en": "Frostblade Duelist",
+    "ja": "霜刃剣士"
+  },
+  "ui.trainer.prof.amt_wind": {
+    "zh-TW": "疾風遊俠",
+    "en": "Gale Ranger",
+    "ja": "疾風レンジャー"
+  },
+  "ui.trainer.prof.amt_thunder": {
+    "zh-TW": "雷霆戰士",
+    "en": "Thunder Warrior",
+    "ja": "雷霆戦士"
+  },
+  "ui.trainer.prof.amt_light": {
+    "zh-TW": "晨曦使者",
+    "en": "Dawn Herald",
+    "ja": "暁の使者"
+  },
+  "ui.trainer.prof.amt_shadow": {
+    "zh-TW": "幽影刺客",
+    "en": "Shadow Assassin",
+    "ja": "幽影アサシン"
+  },
+  "ui.trainer.prof.amt_metal_wood": {
+    "zh-TW": "鐵木巧匠",
+    "en": "Metal-Wood Battler",
+    "ja": "金木バトラー"
+  },
+  "ui.trainer.prof.amt_metal_water": {
+    "zh-TW": "淬刃浪人",
+    "en": "Metal-Water Battler",
+    "ja": "金水バトラー"
+  },
+  "ui.trainer.prof.amt_metal_fire": {
+    "zh-TW": "鍛爐戰匠",
+    "en": "Metal-Fire Battler",
+    "ja": "金火バトラー"
+  },
+  "ui.trainer.prof.amt_metal_earth": {
+    "zh-TW": "重裝甲士",
+    "en": "Metal-Earth Battler",
+    "ja": "金土バトラー"
+  },
+  "ui.trainer.prof.amt_metal_ice": {
+    "zh-TW": "寒鋼守衛",
+    "en": "Metal-Ice Battler",
+    "ja": "金氷バトラー"
+  },
+  "ui.trainer.prof.amt_metal_wind": {
+    "zh-TW": "機翼游擊",
+    "en": "Metal-Wind Battler",
+    "ja": "金風バトラー"
+  },
+  "ui.trainer.prof.amt_metal_thunder": {
+    "zh-TW": "電磁騎士",
+    "en": "Metal-Thunder Battler",
+    "ja": "金雷バトラー"
+  },
+  "ui.trainer.prof.amt_metal_light": {
+    "zh-TW": "聖銀衛士",
+    "en": "Metal-Light Battler",
+    "ja": "金光バトラー"
+  },
+  "ui.trainer.prof.amt_metal_shadow": {
+    "zh-TW": "暗鋼獵手",
+    "en": "Metal-Shadow Battler",
+    "ja": "金影バトラー"
+  },
+  "ui.trainer.prof.amt_wood_water": {
+    "zh-TW": "澤林遊士",
+    "en": "Wood-Water Battler",
+    "ja": "木水バトラー"
+  },
+  "ui.trainer.prof.amt_wood_fire": {
+    "zh-TW": "焚林行者",
+    "en": "Wood-Fire Battler",
+    "ja": "木火バトラー"
+  },
+  "ui.trainer.prof.amt_wood_earth": {
+    "zh-TW": "盤根行者",
+    "en": "Wood-Earth Battler",
+    "ja": "木土バトラー"
+  },
+  "ui.trainer.prof.amt_wood_ice": {
+    "zh-TW": "霜林獵人",
+    "en": "Wood-Ice Battler",
+    "ja": "木氷バトラー"
+  },
+  "ui.trainer.prof.amt_wood_wind": {
+    "zh-TW": "風語斥候",
+    "en": "Wood-Wind Battler",
+    "ja": "木風バトラー"
+  },
+  "ui.trainer.prof.amt_wood_thunder": {
+    "zh-TW": "雷木術士",
+    "en": "Wood-Thunder Battler",
+    "ja": "木雷バトラー"
+  },
+  "ui.trainer.prof.amt_wood_light": {
+    "zh-TW": "森光詩人",
+    "en": "Wood-Light Battler",
+    "ja": "木光バトラー"
+  },
+  "ui.trainer.prof.amt_wood_shadow": {
+    "zh-TW": "幽林伏兵",
+    "en": "Wood-Shadow Battler",
+    "ja": "木影バトラー"
+  },
+  "ui.trainer.prof.amt_water_fire": {
+    "zh-TW": "蒸騰鬥士",
+    "en": "Water-Fire Battler",
+    "ja": "水火バトラー"
+  },
+  "ui.trainer.prof.amt_water_earth": {
+    "zh-TW": "泥沼角力",
+    "en": "Water-Earth Battler",
+    "ja": "水土バトラー"
+  },
+  "ui.trainer.prof.amt_water_ice": {
+    "zh-TW": "冰海潛者",
+    "en": "Water-Ice Battler",
+    "ja": "水氷バトラー"
+  },
+  "ui.trainer.prof.amt_water_wind": {
+    "zh-TW": "浪風水手",
+    "en": "Water-Wind Battler",
+    "ja": "水風バトラー"
+  },
+  "ui.trainer.prof.amt_water_thunder": {
+    "zh-TW": "風暴舵手",
+    "en": "Water-Thunder Battler",
+    "ja": "水雷バトラー"
+  },
+  "ui.trainer.prof.amt_water_light": {
+    "zh-TW": "聖泉行者",
+    "en": "Water-Light Battler",
+    "ja": "水光バトラー"
+  },
+  "ui.trainer.prof.amt_water_shadow": {
+    "zh-TW": "深淵潛行",
+    "en": "Water-Shadow Battler",
+    "ja": "水影バトラー"
+  },
+  "ui.trainer.prof.amt_fire_earth": {
+    "zh-TW": "熔岩重拳",
+    "en": "Fire-Earth Battler",
+    "ja": "火土バトラー"
+  },
+  "ui.trainer.prof.amt_fire_ice": {
+    "zh-TW": "冰焰奇術",
+    "en": "Fire-Ice Battler",
+    "ja": "火氷バトラー"
+  },
+  "ui.trainer.prof.amt_fire_wind": {
+    "zh-TW": "烈風突擊",
+    "en": "Fire-Wind Battler",
+    "ja": "火風バトラー"
+  },
+  "ui.trainer.prof.amt_fire_thunder": {
+    "zh-TW": "爆雷狂戰",
+    "en": "Fire-Thunder Battler",
+    "ja": "火雷バトラー"
+  },
+  "ui.trainer.prof.amt_fire_light": {
+    "zh-TW": "陽炎聖徒",
+    "en": "Fire-Light Battler",
+    "ja": "火光バトラー"
+  },
+  "ui.trainer.prof.amt_fire_shadow": {
+    "zh-TW": "劫火暗衛",
+    "en": "Fire-Shadow Battler",
+    "ja": "火影バトラー"
+  },
+  "ui.trainer.prof.amt_earth_ice": {
+    "zh-TW": "凍土守望",
+    "en": "Earth-Ice Battler",
+    "ja": "土氷バトラー"
+  },
+  "ui.trainer.prof.amt_earth_wind": {
+    "zh-TW": "沙塵行者",
+    "en": "Earth-Wind Battler",
+    "ja": "土風バトラー"
+  },
+  "ui.trainer.prof.amt_earth_thunder": {
+    "zh-TW": "磁暴重盾",
+    "en": "Earth-Thunder Battler",
+    "ja": "土雷バトラー"
+  },
+  "ui.trainer.prof.amt_earth_light": {
+    "zh-TW": "金石守衛",
+    "en": "Earth-Light Battler",
+    "ja": "土光バトラー"
+  },
+  "ui.trainer.prof.amt_earth_shadow": {
+    "zh-TW": "地穴潛探",
+    "en": "Earth-Shadow Battler",
+    "ja": "土影バトラー"
+  },
+  "ui.trainer.prof.amt_ice_wind": {
+    "zh-TW": "寒嵐劍舞",
+    "en": "Ice-Wind Battler",
+    "ja": "氷風バトラー"
+  },
+  "ui.trainer.prof.amt_ice_thunder": {
+    "zh-TW": "極光獵手",
+    "en": "Ice-Thunder Battler",
+    "ja": "氷雷バトラー"
+  },
+  "ui.trainer.prof.amt_ice_light": {
+    "zh-TW": "冰晶使徒",
+    "en": "Ice-Light Battler",
+    "ja": "氷光バトラー"
+  },
+  "ui.trainer.prof.amt_ice_shadow": {
+    "zh-TW": "永夜霜衛",
+    "en": "Ice-Shadow Battler",
+    "ja": "氷影バトラー"
+  },
+  "ui.trainer.prof.amt_wind_thunder": {
+    "zh-TW": "疾雷游擊",
+    "en": "Wind-Thunder Battler",
+    "ja": "風雷バトラー"
+  },
+  "ui.trainer.prof.amt_wind_light": {
+    "zh-TW": "天穹舞者",
+    "en": "Wind-Light Battler",
+    "ja": "風光バトラー"
+  },
+  "ui.trainer.prof.amt_wind_shadow": {
+    "zh-TW": "夜風影客",
+    "en": "Wind-Shadow Battler",
+    "ja": "風影バトラー"
+  },
+  "ui.trainer.prof.amt_thunder_light": {
+    "zh-TW": "閃耀雷騎",
+    "en": "Thunder-Light Battler",
+    "ja": "雷光バトラー"
+  },
+  "ui.trainer.prof.amt_thunder_shadow": {
+    "zh-TW": "黑雷術士",
+    "en": "Thunder-Shadow Battler",
+    "ja": "雷影バトラー"
+  },
+  "ui.trainer.prof.amt_light_shadow": {
+    "zh-TW": "暮光雙刃",
+    "en": "Light-Shadow Battler",
+    "ja": "光影バトラー"
+  },
   "ui.trainer.duty.duty_road_courier": {
     "zh-TW": "古道驛傳",
     "en": "Road Courier",

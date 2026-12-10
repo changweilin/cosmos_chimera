@@ -332,6 +332,18 @@ namespace Cosmimera.Bootstrap.Demo
         // What a region is known for wearing, whatever the era.
         private static void Signature(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float fit)
         {
+            if (spec.OutfitKind == TrainerOutfitKind.BlackHoleGrunt)
+            {
+                DrawBlackHoleUniform(b, glow, r, look, fit);
+                return;
+            }
+
+            if (spec.OutfitKind == TrainerOutfitKind.AmateurBattler)
+            {
+                DrawAmateurBattlerGear(b, r, look, fit);
+                return;
+            }
+
             float h = r.H, hr = r.HeadR;
             switch (look.PieceRegion)
             {
@@ -563,6 +575,56 @@ namespace Cosmimera.Bootstrap.Demo
                 default:
                     return PlanetHat.None;
             }
+        }
+
+        private static void DrawBlackHoleUniform(Fig b, Fig glow, in Rig r, in Look look, float fit)
+        {
+            float h = r.H;
+            float3 front = new float3(0f, 0f, r.TrunkZ * fit * 1.06f);
+            // High tactical collar + short dark villain cape
+            b.Hoop(r.Neck + new float3(0f, 0.01f * h, 0f), r.HeadR * 0.82f, 0.028f * h, look.Cloth2);
+            Cape(b, r, look.Cloth, look.Cloth2, 0.55f, false);
+            // Angular shoulder pauldrons with accent trim
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
+                b.Ball(sh + new float3(s * 0.02f * h, 0.015f * h, 0f),
+                    new float3(0.065f, 0.038f, 0.06f) * h, look.Cloth2, 8, 4);
+                b.Hoop(sh + new float3(s * 0.02f * h, 0.005f * h, 0f), 0.055f * h, 0.009f * h, look.Accent);
+            }
+
+            // Chest Black Hole emblem: void sphere + glowing accretion ring
+            float3 emblem = r.Chest + front + new float3(0f, -0.01f * h, 0.012f * h);
+            b.Ball(emblem, new float3(0.034f, 0.034f, 0.016f) * h, Hex(0x09070F), 10, 5);
+            glow.Hoop(emblem, 0.044f * h, 0.007f * h, look.Accent);
+            // Totalitarian uniform armband on left upper arm
+            b.Tube(math.lerp(r.ShoulderL, r.ElbowL, 0.28f), math.lerp(r.ShoulderL, r.ElbowL, 0.52f),
+                r.ArmR * 1.24f, r.ArmR * 1.22f, look.Accent, Shade(look.Accent, 0.85f), 7);
+            // Tactical utility belt
+            b.Hoop(math.lerp(r.Hip, r.Waist, 0.65f), r.TrunkX * 0.96f * fit, 0.026f * h, look.Leather, r.TrunkZ * 1.14f * fit);
+            b.Ball(math.lerp(r.Hip, r.Waist, 0.65f) + front, new float3(0.028f, 0.024f, 0.016f) * h, look.Accent, 8, 4);
+        }
+
+        private static void DrawAmateurBattlerGear(Fig b, in Rig r, in Look look, float fit)
+        {
+            float h = r.H;
+            // Diagonal elemental battle sash across torso
+            float3 sashTop = r.ShoulderR + new float3(-0.01f * h, 0.02f * h, r.TrunkZ * 0.45f);
+            float3 sashBot = r.HipL + new float3(0f, 0.04f * h, r.TrunkZ * 0.65f);
+            b.Tube(sashTop, sashBot, 0.038f * h, 0.034f * h, look.Accent, Shade(look.Accent, 0.85f), 6);
+            // Asymmetrical battle shoulder guard on left shoulder
+            b.Ball(r.ShoulderL + new float3(-0.02f * h, 0.015f * h, 0f),
+                new float3(0.055f, 0.034f, 0.052f) * h, look.Accent, 8, 4);
+            // Forearm bracers
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float3 el = s < 0 ? r.ElbowL : r.ElbowR;
+                float3 wr = s < 0 ? r.HandL : r.HandR;
+                b.Tube(math.lerp(el, wr, 0.35f), math.lerp(el, wr, 0.85f), r.ArmR * 1.18f, r.ArmR * 1.05f, look.Accent, Shade(look.Accent, 0.85f), 6);
+            }
+
+            // Martial waist belt
+            b.Hoop(math.lerp(r.Hip, r.Waist, 0.7f), r.TrunkX * 0.94f * fit, 0.024f * h, look.Accent, r.TrunkZ * 1.12f * fit);
         }
 
         private static void DrawPlanetHat(Fig b, Fig glow, PlanetHat hat, in Rig r, in Look look)
@@ -869,6 +931,16 @@ namespace Cosmimera.Bootstrap.Demo
         // a future visor and bare goggles leave the hair free.
         private static bool HeadwearCoversScalp(in NpcSpec spec, in Look look)
         {
+            if (spec.OutfitKind == TrainerOutfitKind.BlackHoleGrunt)
+            {
+                return !Crowned(spec.Race);
+            }
+
+            if (spec.OutfitKind == TrainerOutfitKind.AmateurBattler)
+            {
+                return false;
+            }
+
             if (!look.Hat || RoleHat(spec.Role) || Crowned(spec.Race))
             {
                 return false;
@@ -899,6 +971,31 @@ namespace Cosmimera.Bootstrap.Demo
             float hr = r.HeadR, h = r.H;
             float3 crown = c + new float3(0f, 0.55f * hr, -0.05f * hr);
             bool crowned = Crowned(spec.Race);
+            if (spec.OutfitKind == TrainerOutfitKind.BlackHoleGrunt)
+            {
+                if (!crowned)
+                {
+                    b.Ball(crown + new float3(0f, 0.16f * hr, 0.04f * hr), new float3(1.1f, 0.42f, 1.18f) * hr, look.Cloth, 10, 5);
+                    b.Ball(crown + new float3(0f, 0.04f * hr, 0.98f * hr), new float3(0.75f, 0.08f, 0.52f) * hr, look.Cloth2, 6, 3);
+                    b.Ball(crown + new float3(0f, 0.22f * hr, 1.05f * hr), new float3(0.14f, 0.14f, 0.06f) * hr, look.Accent, 8, 4);
+                }
+
+                // Glowing tactical visor slit across eyes so Black Hole grunts are unmistakable on every race.
+                float3 visorCenter = c + new float3(0f, 0.07f * hr, 0.96f * hr);
+                b.Slab(visorCenter + new float3(-0.55f * hr, 0f, 0f), visorCenter + new float3(0.55f * hr, 0f, 0f),
+                    0.15f * hr, 0.05f * hr, look.Metal);
+                glow.Slab(visorCenter + new float3(-0.46f * hr, 0f, 0.03f * hr), visorCenter + new float3(0.46f * hr, 0f, 0.03f * hr),
+                    0.07f * hr, 0.03f * hr, look.Glow);
+                return;
+            }
+
+            if (spec.OutfitKind == TrainerOutfitKind.AmateurBattler)
+            {
+                b.Hoop(c + new float3(0f, 0.36f * hr, 0f), hr * 1.02f, 0.014f * h, look.Accent);
+                b.Panel(c + new float3(0.75f * hr, 0.36f * hr, -0.35f * hr), c + new float3(0.95f * hr, 0.32f * hr, -0.65f * hr),
+                    c + new float3(1.1f * hr, 0.02f * hr, -1.35f * hr), look.Accent);
+                return;
+            }
             uint pick = rng.NextUInt(3);
             bool brim = !crowned && BrimOverGoggles(spec);
             PlanetHat planetHat = crowned ? PlanetHat.None : PlanetHatOf(look);

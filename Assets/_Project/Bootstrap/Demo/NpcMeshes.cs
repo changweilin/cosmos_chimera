@@ -8,6 +8,15 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
+    /// <summary>Distinguishes civilian attire from amateur battler and Black Hole Party uniforms.</summary>
+    /// <remarks>Pre: none. Post: defined values. Side effects: none.</remarks>
+    public enum TrainerOutfitKind
+    {
+        Civilian = 0,
+        AmateurBattler = 1,
+        BlackHoleGrunt = 2,
+    }
+
     /// <summary>Everything that decides one resident's mesh.</summary>
     /// <remarks>Pre: built by the constructor or <see cref="NpcMeshes.SpecFor"/>. Post: immutable. Side effects: none.</remarks>
     public readonly struct NpcSpec
@@ -20,7 +29,11 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public NpcSpec(NpcRace race, NpcRole role, NpcSex sex, float age01, float health01, float statureZ, float bulkZ,
             ArchRegion region, ArchEra era, ArchRegion borrowRegion, ArchEra borrowEra, float borrowShare, ulong seed, float textile01 = 0.5f,
-            ulong cultureSeed = 0ul, NpcHeritage heritage = default)
+            ulong cultureSeed = 0ul, NpcHeritage heritage = default,
+            TrainerOutfitKind outfitKind = TrainerOutfitKind.Civilian,
+            Cosmimera.GameData.Element primaryElement = Cosmimera.GameData.Element.Metal,
+            Cosmimera.GameData.Element secondaryElement = Cosmimera.GameData.Element.Metal,
+            bool hasSecondaryElement = false)
         {
             for (int i = 0; i < heritage.BloodLines; i++)
             {
@@ -52,6 +65,10 @@ namespace Cosmimera.Bootstrap.Demo
             BorrowEra = borrowEra;
             BorrowShare = borrowShare;
             Seed = seed;
+            OutfitKind = outfitKind;
+            PrimaryElement = primaryElement;
+            SecondaryElement = secondaryElement;
+            HasSecondaryElement = hasSecondaryElement;
         }
 
         /// <summary>Race.</summary>
@@ -117,6 +134,22 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Mixed ancestry and the family cultures the resident carries besides the settlement's.</summary>
         /// <remarks>Pre: none. Post: as constructed (default = pure blood, no family culture); no blood line repeats Race. Side effects: none.</remarks>
         public NpcHeritage Heritage { get; }
+
+        /// <summary>Whether this figure wears civilian clothes, amateur battler gear, or a Black Hole Party uniform.</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public TrainerOutfitKind OutfitKind { get; }
+
+        /// <summary>Primary element bias for amateur battler / grunt styling.</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public Cosmimera.GameData.Element PrimaryElement { get; }
+
+        /// <summary>Secondary element bias for dual-element amateur battler styling.</summary>
+        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
+        public Cosmimera.GameData.Element SecondaryElement { get; }
+
+        /// <summary>True when a dual-element amateur battler carries a distinct secondary element.</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public bool HasSecondaryElement { get; }
     }
 
     /// <summary>
@@ -447,9 +480,18 @@ namespace Cosmimera.Bootstrap.Demo
             float borrowShare = 0.1f + rng.NextFloat() * 0.2f;
             float textile01 = rng.NextFloat();
             ulong culture = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
+            TrainerProfessionSpec prof = TrainerPlanner.ProfessionSpecFor(trainer.ProfessionId);
+            TrainerOutfitKind outfit = prof.Origin == TrainerOriginKind.AmateurBattler
+                ? TrainerOutfitKind.AmateurBattler
+                : prof.Origin == TrainerOriginKind.VillainGrunt
+                    ? TrainerOutfitKind.BlackHoleGrunt
+                    : TrainerOutfitKind.Civilian;
+            Cosmimera.GameData.Element primary = prof.ElementBias.Count > 0 ? prof.ElementBias[0] : Cosmimera.GameData.Element.Metal;
+            Cosmimera.GameData.Element secondary = prof.ElementBias.Count > 1 ? prof.ElementBias[1] : primary;
+            bool hasSecondary = prof.ElementBias.Count > 1;
             return new NpcSpec(race, trainer.PropRole, sex, age01, health01, statureZ, bulkZ,
                 region, era, borrowRegion, borrowEra, borrowShare, trainer.Seed, textile01, culture,
-                HeritageFor(race, region, era, trainer.Seed));
+                HeritageFor(race, region, era, trainer.Seed), outfit, primary, secondary, hasSecondary);
         }
 
         /// <summary>Placeholder figure of a terrain trial master: the same on every planet.</summary>

@@ -20,7 +20,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump whenever outputs for the same inputs change.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 2;
 
         private const float SettlementMarginM = 2f;
         private const float BossClearanceM = 20f;
@@ -240,7 +240,7 @@ namespace Cosmimera.WorldGen
                 }),
         };
 
-        private static readonly TrainerProfessionSpec[] Professions =
+        private static readonly TrainerProfessionSpec[] BaseProfessions =
         {
             // 12 In-game professions
             new TrainerProfessionSpec("trv_rookie", "見習旅人", TrainerOriginKind.InGame, null, null,
@@ -343,7 +343,122 @@ namespace Cosmimera.WorldGen
             new TrainerProfessionSpec("cul_interstellar_warp_pioneer", "星際曲率開拓者", TrainerOriginKind.CultureTimeline, "interstellar", null,
                 new[] { Element.Thunder, Element.Light, Element.Shadow }, 750, TrainerFunction.Champion, NpcRole.Guard,
                 new[] { D(TrainerDutyId.FrontierTrailblazing, 2), D(TrainerDutyId.LeylineTuning, 2), D(TrainerDutyId.BountyHunting, 2) }, 5),
+
+            // 4 Black Hole Party grunt squads (1984-inspired totalitarian pillars with original cosmic naming)
+            new TrainerProfessionSpec("blk_grunt_vanguard", "黑洞黨動員兵", TrainerOriginKind.VillainGrunt, null, null,
+                new[] { Element.Shadow, Element.Metal }, 520, TrainerFunction.Pursuit, NpcRole.Guard,
+                new[] { D(TrainerDutyId.CircuitPatrol, 3), D(TrainerDutyId.RoadCourier, 2), D(TrainerDutyId.NightWatch, 2) }, 6),
+            new TrainerProfessionSpec("blk_grunt_scout", "黑洞黨監察員", TrainerOriginKind.VillainGrunt, null, null,
+                new[] { Element.Shadow, Element.Wind }, 500, TrainerFunction.Pursuit, NpcRole.Forager,
+                new[] { D(TrainerDutyId.FrontierTrailblazing, 3), D(TrainerDutyId.NightWatch, 2), D(TrainerDutyId.BountyHunting, 2) }, 6),
+            new TrainerProfessionSpec("blk_grunt_tech", "黑洞黨校訂員", TrainerOriginKind.VillainGrunt, null, null,
+                new[] { Element.Shadow, Element.Thunder }, 580, TrainerFunction.Warden, NpcRole.Scholar,
+                new[] { D(TrainerDutyId.RuinExcavation, 3), D(TrainerDutyId.LeylineTuning, 3), D(TrainerDutyId.ProspectMining, 1) }, 6),
+            new TrainerProfessionSpec("blk_grunt_enforcer", "黑洞黨矯正官", TrainerOriginKind.VillainGrunt, null, null,
+                new[] { Element.Shadow, Element.Fire }, 640, TrainerFunction.Champion, NpcRole.Guard,
+                new[] { D(TrainerDutyId.BountyHunting, 3), D(TrainerDutyId.MartialTraining, 2), D(TrainerDutyId.TrialWardenship, 2) }, 6),
         };
+
+        private static readonly string[] SingleAmateurNamesZh =
+        {
+            "鋼鑄角鬥士", "翠林武者", "潮汐行者", "熾焰拳手", "磐岩鬥士",
+            "霜刃劍客", "疾風遊俠", "雷霆戰士", "晨曦使者", "幽影刺客",
+        };
+
+        private static readonly string[] DualAmateurNamesZh =
+        {
+            // Metal + (Wood..Shadow) [9]
+            "鐵木巧匠", "淬刃浪人", "鍛爐戰匠", "重裝甲士", "寒鋼守衛", "機翼游擊", "電磁騎士", "聖銀衛士", "暗鋼獵手",
+            // Wood + (Water..Shadow) [8]
+            "澤林遊士", "焚林行者", "盤根行者", "霜林獵人", "風語斥候", "雷木術士", "森光詩人", "幽林伏兵",
+            // Water + (Fire..Shadow) [7]
+            "蒸騰鬥士", "泥沼角力", "冰海潛者", "浪風水手", "風暴舵手", "聖泉行者", "深淵潛行",
+            // Fire + (Earth..Shadow) [6]
+            "熔岩重拳", "冰焰奇術", "烈風突擊", "爆雷狂戰", "陽炎聖徒", "劫火暗衛",
+            // Earth + (Ice..Shadow) [5]
+            "凍土守望", "沙塵行者", "磁暴重盾", "金石守衛", "地穴潛探",
+            // Ice + (Wind..Shadow) [4]
+            "寒嵐劍舞", "極光獵手", "冰晶使徒", "永夜霜衛",
+            // Wind + (Thunder..Shadow) [3]
+            "疾雷游擊", "天穹舞者", "夜風影客",
+            // Thunder + (Light..Shadow) [2]
+            "閃耀雷騎", "黑雷術士",
+            // Light + Shadow [1]
+            "暮光雙刃",
+        };
+
+        private static readonly TrainerDutyId[] ElementPrimaryDuty =
+        {
+            TrainerDutyId.ProspectMining, TrainerDutyId.BotanicalForaging, TrainerDutyId.WatersideAngling,
+            TrainerDutyId.MartialTraining, TrainerDutyId.ProspectMining, TrainerDutyId.WatersideAngling,
+            TrainerDutyId.FrontierTrailblazing, TrainerDutyId.LeylineTuning, TrainerDutyId.ShrinePilgrimage,
+            TrainerDutyId.NightWatch,
+        };
+
+        private static readonly TrainerDutyId[] ElementSecondaryDuty =
+        {
+            TrainerDutyId.MartialTraining, TrainerDutyId.CircuitPatrol, TrainerDutyId.RoadCourier,
+            TrainerDutyId.ProspectMining, TrainerDutyId.FrontierTrailblazing, TrainerDutyId.NightWatch,
+            TrainerDutyId.RovingMinstrel, TrainerDutyId.BountyHunting, TrainerDutyId.LeylineTuning,
+            TrainerDutyId.RuinExcavation,
+        };
+
+        private static readonly NpcRole[] ElementPropRole =
+        {
+            NpcRole.Artisan, NpcRole.Forager, NpcRole.Fisher, NpcRole.Guard, NpcRole.Miner,
+            NpcRole.Forager, NpcRole.Performer, NpcRole.Scholar, NpcRole.Cleric, NpcRole.Guard,
+        };
+
+        private static readonly TrainerProfessionSpec[] Professions = BuildProfessions();
+
+        private static TrainerProfessionSpec[] BuildProfessions()
+        {
+            var list = new List<TrainerProfessionSpec>(BaseProfessions.Length + 55);
+            list.AddRange(BaseProfessions);
+
+            for (int i = 0; i < 10; i++)
+            {
+                var elem = (Element)i;
+                string key = elem.ToString().ToLowerInvariant();
+                list.Add(new TrainerProfessionSpec(
+                    "amt_" + key, SingleAmateurNamesZh[i], TrainerOriginKind.AmateurBattler, null, null,
+                    new[] { elem }, 450, TrainerFunction.Sparring, ElementPropRole[i],
+                    new[] { D(ElementPrimaryDuty[i], 3), D(ElementSecondaryDuty[i], 2) }, 2));
+            }
+
+            int dualIdx = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                var a = (Element)i;
+                string ka = a.ToString().ToLowerInvariant();
+                for (int j = i + 1; j < 10; j++)
+                {
+                    var b = (Element)j;
+                    string kb = b.ToString().ToLowerInvariant();
+                    var duties = new List<TrainerProfessionDuty>(3) { D(ElementPrimaryDuty[i], 3) };
+                    if (ElementPrimaryDuty[j] != ElementPrimaryDuty[i])
+                    {
+                        duties.Add(D(ElementPrimaryDuty[j], 3));
+                    }
+                    else
+                    {
+                        duties.Add(D(ElementSecondaryDuty[j], 2));
+                    }
+
+                    if (ElementPrimaryDuty[i] != TrainerDutyId.MartialTraining &&
+                        ElementPrimaryDuty[j] != TrainerDutyId.MartialTraining)
+                    {
+                        duties.Add(D(TrainerDutyId.MartialTraining, 1));
+                    }
+
+                    list.Add(new TrainerProfessionSpec(
+                        "amt_" + ka + "_" + kb, DualAmateurNamesZh[dualIdx++], TrainerOriginKind.AmateurBattler, null, null,
+                        new[] { a, b }, 550, TrainerFunction.Sparring, ElementPropRole[i], duties.ToArray(), 2));
+                }
+            }
+
+            return list.ToArray();
+        }
 
         private static readonly IReadOnlyList<TrainerDutySpec> ReadOnlyDuties = Array.AsReadOnly(Duties);
         private static readonly IReadOnlyList<TrainerProfessionSpec> ReadOnlyProfessions = Array.AsReadOnly(Professions);
@@ -352,8 +467,8 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: 14 entries in TrainerDutyId order. Side effects: none.</remarks>
         public static IReadOnlyList<TrainerDutySpec> AllDuties => ReadOnlyDuties;
 
-        /// <summary>All 32 trainer profession specifications across in-game, planet-era and cultural timelines.</summary>
-        /// <remarks>Pre: none. Post: 32 entries. Side effects: none.</remarks>
+        /// <summary>All 91 trainer profession specifications across in-game, planet-era, cultural, amateur-battler and Black Hole Party grunt roles.</summary>
+        /// <remarks>Pre: none. Post: 91 entries. Side effects: none.</remarks>
         public static IReadOnlyList<TrainerProfessionSpec> AllProfessions => ReadOnlyProfessions;
 
         /// <summary>Active challenge distance in mm for <paramref name="function"/> (1:1 with creature <see cref="Habit"/>).</summary>

@@ -300,6 +300,38 @@ namespace Cosmimera.Bootstrap.Demo
                     : math.lerp(0.5f, 0.92f, rng.NextFloat());
                 l.Piece = rng.NextFloat() < 0.7f;
                 l.Hat = rng.NextFloat() < culture.HatOdds;
+                if (spec.OutfitKind == TrainerOutfitKind.BlackHoleGrunt)
+                {
+                    l.Cloth = Hex(0x161320);
+                    l.Cloth2 = Hex(0x2E1A47);
+                    l.Accent = spec.SecondaryElement == Cosmimera.GameData.Element.Wind ||
+                               spec.SecondaryElement == Cosmimera.GameData.Element.Thunder
+                        ? Hex(0xC83E8E)
+                        : Hex(0xE0A82E);
+                    l.Leather = Hex(0x1B1824);
+                    l.Metal = Hex(0x2D283A);
+                    l.Glow = Hex(0xD848FF);
+                    l.Cut = spec.SecondaryElement == Cosmimera.GameData.Element.Fire ? Cut.Coat : Cut.Vest;
+                    l.Skirt = false;
+                    l.Piece = true;
+                    l.Hat = true;
+                }
+                else if (spec.OutfitKind == TrainerOutfitKind.AmateurBattler)
+                {
+                    Color pri = ElementOutfitColor(spec.PrimaryElement);
+                    Color sec = spec.HasSecondaryElement
+                        ? ElementOutfitColor(spec.SecondaryElement)
+                        : Shade(pri, 0.72f);
+                    l.Cloth = Color.Lerp(Hex(0x232732), pri, 0.58f);
+                    l.Cloth2 = Hex(0x1F222B);
+                    l.Accent = spec.HasSecondaryElement ? sec : Color.Lerp(pri, Color.white, 0.25f);
+                    l.Leather = Hex(0x302624);
+                    l.Metal = Hex(0xAAB4C4);
+                    l.Glow = pri;
+                    l.Cut = l.Cut == Cut.Robe || l.Cut == Cut.Dress || l.Cut == Cut.Wrap ? Cut.Vest : l.Cut;
+                    l.Skirt = false;
+                    l.Piece = true;
+                }
                 l.HairStyle = PickHair(spec, culture, grey, ref rng);
                 (l.Muscle, l.Fat) = Physique(spec, traits, young, ageless, ref rng);
                 // Beards follow the blood that grows them (a half-dwarf elf may well wear one); fur and scales grow none.
@@ -322,6 +354,21 @@ namespace Cosmimera.Bootstrap.Demo
                 l.Bandaged = spec.Health01 < 0.45f && spec.Race != NpcRace.Skeleton && spec.Race != NpcRace.Automaton;
                 return l;
             }
+
+            private static Color ElementOutfitColor(Cosmimera.GameData.Element e) => e switch
+            {
+                Cosmimera.GameData.Element.Metal => Hex(0x8EA2B8),
+                Cosmimera.GameData.Element.Wood => Hex(0x3CA85C),
+                Cosmimera.GameData.Element.Water => Hex(0x2B8CD8),
+                Cosmimera.GameData.Element.Fire => Hex(0xE2542D),
+                Cosmimera.GameData.Element.Earth => Hex(0xC28A42),
+                Cosmimera.GameData.Element.Ice => Hex(0x6ED4E8),
+                Cosmimera.GameData.Element.Wind => Hex(0x4EC99B),
+                Cosmimera.GameData.Element.Thunder => Hex(0xE5BE2E),
+                Cosmimera.GameData.Element.Light => Hex(0xF2DC7A),
+                Cosmimera.GameData.Element.Shadow => Hex(0x7B46B8),
+                _ => Hex(0x8EA2B8),
+            };
         }
 
         private static Color RaceHairTone(NpcRace race, int hairPick, ref Pcg32 rng) => race switch

@@ -71,10 +71,10 @@ namespace Cosmimera.WorldGen.Tests
             d.y >= 0.35f ? "forest" : d.y <= -0.35f ? "volcano" : d.x >= 0f ? "river_valley" : "slate_cliffs";
 
         [Test]
-        public void Duties_and_professions_cover_all_24_landforms_and_three_origins()
+        public void Duties_and_professions_cover_all_24_landforms_and_five_origins()
         {
             Assert.That(TrainerPlanner.AllDuties.Count, Is.EqualTo(14));
-            Assert.That(TrainerPlanner.AllProfessions.Count, Is.EqualTo(32));
+            Assert.That(TrainerPlanner.AllProfessions.Count, Is.EqualTo(91));
 
             var coveredByDuties = new HashSet<string>(StringComparer.Ordinal);
             foreach (TrainerDutySpec d in TrainerPlanner.AllDuties)
@@ -107,12 +107,41 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(origins, Is.EquivalentTo(new[]
             {
                 TrainerOriginKind.InGame, TrainerOriginKind.PlanetEra, TrainerOriginKind.CultureTimeline,
+                TrainerOriginKind.AmateurBattler, TrainerOriginKind.VillainGrunt,
             }));
             foreach (string kind in LandformSynth.Kinds)
             {
                 Assert.That(coveredByDuties.Contains(kind), Is.True, "missing duty coverage for " + kind);
                 Assert.That(coveredByProfessions.Contains(kind), Is.True, "missing profession coverage for " + kind);
             }
+        }
+
+        [Test]
+        public void Amateur_battlers_cover_all_single_and_dual_elements_and_black_hole_grunts_exist()
+        {
+            int singleCount = 0;
+            int dualCount = 0;
+            int gruntCount = 0;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (TrainerProfessionSpec p in TrainerPlanner.AllProfessions)
+            {
+                Assert.That(ids.Add(p.Id), Is.True, "duplicate profession id: " + p.Id);
+                if (p.Origin == TrainerOriginKind.AmateurBattler)
+                {
+                    if (p.ElementBias.Count == 1) singleCount++;
+                    else if (p.ElementBias.Count == 2) dualCount++;
+                    else Assert.Fail("unexpected element count for amateur battler: " + p.Id);
+                }
+                else if (p.Origin == TrainerOriginKind.VillainGrunt)
+                {
+                    gruntCount++;
+                    Assert.That(p.Id.StartsWith("blk_grunt_", StringComparison.Ordinal), Is.True);
+                }
+            }
+
+            Assert.That(singleCount, Is.EqualTo(10));
+            Assert.That(dualCount, Is.EqualTo(45));
+            Assert.That(gruntCount, Is.EqualTo(4));
         }
 
         [Test]

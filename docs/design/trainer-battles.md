@@ -91,8 +91,12 @@
 #### 職業體系（遊戲內職業＋地區×時代職業）
 每位訓練家的職業來源涵蓋三軸，並各自提供候選職務與權重（所有地貌聯集須涵蓋全部 24 種地貌標籤）：
 1. **遊戲內職業**：上表 10 種戰鬥旅人（`trv_*`）、地形試煉主、十屬性生活技能導師、探索者／研究員／孵蛋師／行商。
-2. **星球地區（6 類）× 聚落時代（8 時代）職業**：`era_primitive_totem_hunter`（原始圖騰獵師）、`era_agrarian_field_warden`（農耕巡田武者）、`era_mercantile_caravan_guard`（商貿護隊鏢師）、`era_industrial_rail_inspector`（工業鐵道巡檢）、`era_steampunk_airship_navigator`（蒸汽飛艇領航）、`era_future_orbital_ranger`（未來星軌巡航）、`era_wasteland_salvage_hunter`（廢土拾荒獵人）、`era_ancient_relic_keeper`（遠古遺蹟守衛）。
-3. **跨文化地區（12 地區）× 文化時間線（15 時代）職業**（對應 `catalog.js`）：東亞符劍修者（`cul_east_asia_talisman_swordsman`）、南亞氣脈苦行者（`cul_south_asia_prana_ascetic`）、東南亞季風領航者（`cul_southeast_asia_monsoon_wayfinder`）、西亞星盤學者（`cul_middle_east_astrolabe_scholar`）、非洲太陽能地脈師（`cul_africa_solarpunk_geomancer`）、歐洲高奇幻魔導騎士（`cul_europe_high_fantasy_mage_knight`）、美洲峽谷空騎手（`cul_americas_canyon_sky_rider`）、大洋洲星象航海師（`cul_oceania_star_navigator`）、中亞草原獵鷹師（`cul_central_asia_steppe_falconer`）、極地極光雪橇斥候（`cul_polar_aurora_sled_scout`）、世界都市賽博駭客（`cul_cosmopolis_cyber_netrunner`）、星際曲率開拓者（`cul_interstellar_warp_pioneer`）。
+2. **素人戰鬥家（`AmateurBattler`，共 55 種）**：十屬性單屬性專精各 1（`amt_<elem>`，10 種）＋ 雙屬性組合各 1（`amt_<elemA>_<elemB>`，45 種）；同樣使用多種族程序化生成，但服裝改採屬性鮮明配色、斜肩戰帶、頭帶與護腕，與平民顯著區隔。
+3. **反派組織「黑洞黨」（`VillainGrunt`，參考寶可夢系列反派結構與《1984》極權監控／星史改寫／常態動員／配給統制精神，全程採原創宇宙隱喻命名）**：
+   - **普通隊員（程序化隨機生成）**：`blk_grunt_vanguard`（動員兵）、`blk_grunt_scout`（監察員）、`blk_grunt_tech`（校訂員）、`blk_grunt_enforcer`（矯正官）；維持多種族池，但強制穿戴玄黑／深紫羅蘭／吸積金制服、左臂制服臂章、胸前全視黑洞雙環徽記、短披肩、戰術鴨舌帽與發光戰術護目鏡，與平民完全區隔。
+   - **領導與主席（完整角色設計路線，`../cosmos_chimera_forge/Drive/characters/`）**：1 名主席（`chr_blackhole_chairman_nihilus` 赫利俄斯·諾克斯，全黨無所不在的最高象徵）＋ 4 名統領（恆戰動員統領 `chr_blackhole_leader_vanguard` 薩拉·莫雷蒂、暗域監察統領 `chr_blackhole_leader_scout` 白夜·蒼、星史校訂統領 `chr_blackhole_leader_tech` 伊芙琳·科瓦奇、重力矯正統領 `chr_blackhole_leader_enforcer` 巴爾巴·恩古）。
+4. **星球地區（6 類）× 聚落時代（8 時代）職業**：`era_primitive_totem_hunter`（原始圖騰獵師）、`era_agrarian_field_warden`（農耕巡田武者）、`era_mercantile_caravan_guard`（商貿護隊鏢師）、`era_industrial_rail_inspector`（工業鐵道巡檢）、`era_steampunk_airship_navigator`（蒸汽飛艇領航）、`era_future_orbital_ranger`（未來星軌巡航）、`era_wasteland_salvage_hunter`（廢土拾荒獵人）、`era_ancient_relic_keeper`（遠古遺蹟守衛）。
+5. **跨文化地區（12 地區）× 文化時間線（15 時代）職業**（對應 `catalog.js`）：東亞符劍修者（`cul_east_asia_talisman_swordsman`）、南亞氣脈苦行者（`cul_south_asia_prana_ascetic`）、東南亞季風領航者（`cul_southeast_asia_monsoon_wayfinder`）、西亞星盤學者（`cul_middle_east_astrolabe_scholar`）、非洲太陽能地脈師（`cul_africa_solarpunk_geomancer`）、歐洲高奇幻魔導騎士（`cul_europe_high_fantasy_mage_knight`）、美洲峽谷空騎手（`cul_americas_canyon_sky_rider`）、大洋洲星象航海師（`cul_oceania_star_navigator`）、中亞草原獵鷹師（`cul_central_asia_steppe_falconer`）、極地極光雪橇斥候（`cul_polar_aurora_sled_scout`）、世界都市賽博駭客（`cul_cosmopolis_cyber_netrunner`）、星際曲率開拓者（`cul_interstellar_warp_pioneer`）。
 
 - **生成順序**：依出生點地貌篩選職業候選職務 → 依權重抽定個體職務 → 自該職務的 `function_weights` 抽職能 → 兩層 Irwin–Hall 常態抽出個體遊蕩平均參數；**同職務不同職業的活動區不可重疊**（競爭排斥，重疊時環狀移位）。
 - **城內外邊界**：訓練家與野生宙獸只生成並活動於有人居住的聚落（部落／小鎮／都市／城邦／村落）範圍之外；生成避開聚落範圍，遊蕩與戰鬥移動皆不會進入城內。

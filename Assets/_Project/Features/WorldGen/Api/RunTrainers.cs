@@ -47,6 +47,8 @@ namespace Cosmimera.WorldGen
         InGame = 0,
         PlanetEra = 1,
         CultureTimeline = 2,
+        AmateurBattler = 3,
+        VillainGrunt = 4,
     }
 
     /// <summary>Weighted trainer function candidate belonging to a <see cref="TrainerDutySpec"/>.</summary>
@@ -205,7 +207,7 @@ namespace Cosmimera.WorldGen
             Weight = weight;
         }
 
-        /// <summary>Profession id (trv_*, era_* or cul_*).</summary>
+        /// <summary>Profession id (trv_*, era_*, cul_*, amt_* or blk_*).</summary>
         /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
         public string Id { get; }
 
