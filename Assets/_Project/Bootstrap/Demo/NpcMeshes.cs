@@ -470,7 +470,9 @@ namespace Cosmimera.Bootstrap.Demo
                 "region and era must be defined");
             var rng = new Pcg32(trainer.Seed ^ planetSeed, 'T');
             var race = (NpcRace)rng.NextUInt((uint)RaceCount);
-            var sex = (NpcSex)rng.NextUInt(2);
+            var drawnSex = (NpcSex)rng.NextUInt(2);
+            TrainerProfessionSpec prof = TrainerPlanner.ProfessionSpecFor(trainer.ProfessionId);
+            NpcSex sex = prof.FixedSex ?? drawnSex;
             float age01 = 0.22f + rng.NextFloat() * 0.50f;
             float health01 = 0.75f + rng.NextFloat() * 0.25f;
             float statureZ = (rng.NextFloat() * 2f - 1f) * 1.5f;
@@ -480,7 +482,6 @@ namespace Cosmimera.Bootstrap.Demo
             float borrowShare = 0.1f + rng.NextFloat() * 0.2f;
             float textile01 = rng.NextFloat();
             ulong culture = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
-            TrainerProfessionSpec prof = TrainerPlanner.ProfessionSpecFor(trainer.ProfessionId);
             TrainerOutfitKind outfit = prof.Origin == TrainerOriginKind.AmateurBattler
                 ? TrainerOutfitKind.AmateurBattler
                 : prof.Origin == TrainerOriginKind.VillainGrunt

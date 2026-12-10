@@ -2934,26 +2934,6 @@
     "en": "Interstellar Warp Pioneer",
     "ja": "星間ワープ開拓者"
   },
-  "ui.trainer.prof.blk_grunt_vanguard": {
-    "zh-TW": "黑洞黨動員兵",
-    "en": "Black Hole Mobilizer",
-    "ja": "ブラックホール党動員兵"
-  },
-  "ui.trainer.prof.blk_grunt_scout": {
-    "zh-TW": "黑洞黨監察員",
-    "en": "Black Hole Watcher",
-    "ja": "ブラックホール党監察員"
-  },
-  "ui.trainer.prof.blk_grunt_tech": {
-    "zh-TW": "黑洞黨校訂員",
-    "en": "Black Hole Reviser",
-    "ja": "ブラックホール党校訂員"
-  },
-  "ui.trainer.prof.blk_grunt_enforcer": {
-    "zh-TW": "黑洞黨矯正官",
-    "en": "Black Hole Corrector",
-    "ja": "ブラックホール党矯正官"
-  },
   "ui.trainer.prof.amt_metal": {
     "zh-TW": "鋼鑄角鬥士",
     "en": "Steel Gladiator",
@@ -3228,6 +3208,231 @@
     "zh-TW": "暮光雙刃",
     "en": "Light-Shadow Battler",
     "ja": "光影バトラー"
+  },
+  "ui.trainer.prof.amt_freestyle_duelist": {
+    "zh-TW": "自由流決鬥者",
+    "en": "Freestyle Duelist",
+    "ja": "フリースタイル決闘者"
+  },
+  "ui.trainer.prof.amt_wandering_challenger": {
+    "zh-TW": "流浪挑戰者",
+    "en": "Wandering Challenger",
+    "ja": "放浪の挑戦者"
+  },
+  "ui.trainer.prof.amt_arena_prospect": {
+    "zh-TW": "競技場新星",
+    "en": "Arena Prospect",
+    "ja": "アリーナのホープ"
+  },
+  "ui.trainer.prof.amt_wild_tactician": {
+    "zh-TW": "荒野戰術師",
+    "en": "Wild Tactician",
+    "ja": "荒野の戦術家"
+  },
+  "ui.trainer.prof.amt_street_champion": {
+    "zh-TW": "街頭百戰手",
+    "en": "Street Champion",
+    "ja": "ストリートチャンピオン"
+  },
+  "ui.trainer.prof.blk_vanguard_metal": {
+    "zh-TW": "黑洞黨金系動員兵",
+    "en": "Black Hole Metal Mobilizer",
+    "ja": "ブラックホール党金系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_wood": {
+    "zh-TW": "黑洞黨木系動員兵",
+    "en": "Black Hole Wood Mobilizer",
+    "ja": "ブラックホール党木系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_water": {
+    "zh-TW": "黑洞黨水系動員兵",
+    "en": "Black Hole Water Mobilizer",
+    "ja": "ブラックホール党水系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_fire": {
+    "zh-TW": "黑洞黨火系動員兵",
+    "en": "Black Hole Fire Mobilizer",
+    "ja": "ブラックホール党火系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_earth": {
+    "zh-TW": "黑洞黨土系動員兵",
+    "en": "Black Hole Earth Mobilizer",
+    "ja": "ブラックホール党土系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_ice": {
+    "zh-TW": "黑洞黨冰系動員兵",
+    "en": "Black Hole Ice Mobilizer",
+    "ja": "ブラックホール党氷系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_wind": {
+    "zh-TW": "黑洞黨風系動員兵",
+    "en": "Black Hole Wind Mobilizer",
+    "ja": "ブラックホール党風系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_thunder": {
+    "zh-TW": "黑洞黨雷系動員兵",
+    "en": "Black Hole Thunder Mobilizer",
+    "ja": "ブラックホール党雷系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_light": {
+    "zh-TW": "黑洞黨光系動員兵",
+    "en": "Black Hole Light Mobilizer",
+    "ja": "ブラックホール党光系動員兵"
+  },
+  "ui.trainer.prof.blk_vanguard_shadow": {
+    "zh-TW": "黑洞黨影系動員兵",
+    "en": "Black Hole Shadow Mobilizer",
+    "ja": "ブラックホール党影系動員兵"
+  },
+  "ui.trainer.prof.blk_scout_metal": {
+    "zh-TW": "黑洞黨金系監察員",
+    "en": "Black Hole Metal Watcher",
+    "ja": "ブラックホール党金系監察員"
+  },
+  "ui.trainer.prof.blk_scout_wood": {
+    "zh-TW": "黑洞黨木系監察員",
+    "en": "Black Hole Wood Watcher",
+    "ja": "ブラックホール党木系監察員"
+  },
+  "ui.trainer.prof.blk_scout_water": {
+    "zh-TW": "黑洞黨水系監察員",
+    "en": "Black Hole Water Watcher",
+    "ja": "ブラックホール党水系監察員"
+  },
+  "ui.trainer.prof.blk_scout_fire": {
+    "zh-TW": "黑洞黨火系監察員",
+    "en": "Black Hole Fire Watcher",
+    "ja": "ブラックホール党火系監察員"
+  },
+  "ui.trainer.prof.blk_scout_earth": {
+    "zh-TW": "黑洞黨土系監察員",
+    "en": "Black Hole Earth Watcher",
+    "ja": "ブラックホール党土系監察員"
+  },
+  "ui.trainer.prof.blk_scout_ice": {
+    "zh-TW": "黑洞黨冰系監察員",
+    "en": "Black Hole Ice Watcher",
+    "ja": "ブラックホール党氷系監察員"
+  },
+  "ui.trainer.prof.blk_scout_wind": {
+    "zh-TW": "黑洞黨風系監察員",
+    "en": "Black Hole Wind Watcher",
+    "ja": "ブラックホール党風系監察員"
+  },
+  "ui.trainer.prof.blk_scout_thunder": {
+    "zh-TW": "黑洞黨雷系監察員",
+    "en": "Black Hole Thunder Watcher",
+    "ja": "ブラックホール党雷系監察員"
+  },
+  "ui.trainer.prof.blk_scout_light": {
+    "zh-TW": "黑洞黨光系監察員",
+    "en": "Black Hole Light Watcher",
+    "ja": "ブラックホール党光系監察員"
+  },
+  "ui.trainer.prof.blk_scout_shadow": {
+    "zh-TW": "黑洞黨影系監察員",
+    "en": "Black Hole Shadow Watcher",
+    "ja": "ブラックホール党影系監察員"
+  },
+  "ui.trainer.prof.blk_tech_metal": {
+    "zh-TW": "黑洞黨金系校訂員",
+    "en": "Black Hole Metal Reviser",
+    "ja": "ブラックホール党金系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_wood": {
+    "zh-TW": "黑洞黨木系校訂員",
+    "en": "Black Hole Wood Reviser",
+    "ja": "ブラックホール党木系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_water": {
+    "zh-TW": "黑洞黨水系校訂員",
+    "en": "Black Hole Water Reviser",
+    "ja": "ブラックホール党水系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_fire": {
+    "zh-TW": "黑洞黨火系校訂員",
+    "en": "Black Hole Fire Reviser",
+    "ja": "ブラックホール党火系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_earth": {
+    "zh-TW": "黑洞黨土系校訂員",
+    "en": "Black Hole Earth Reviser",
+    "ja": "ブラックホール党土系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_ice": {
+    "zh-TW": "黑洞黨冰系校訂員",
+    "en": "Black Hole Ice Reviser",
+    "ja": "ブラックホール党氷系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_wind": {
+    "zh-TW": "黑洞黨風系校訂員",
+    "en": "Black Hole Wind Reviser",
+    "ja": "ブラックホール党風系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_thunder": {
+    "zh-TW": "黑洞黨雷系校訂員",
+    "en": "Black Hole Thunder Reviser",
+    "ja": "ブラックホール党雷系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_light": {
+    "zh-TW": "黑洞黨光系校訂員",
+    "en": "Black Hole Light Reviser",
+    "ja": "ブラックホール党光系校訂員"
+  },
+  "ui.trainer.prof.blk_tech_shadow": {
+    "zh-TW": "黑洞黨影系校訂員",
+    "en": "Black Hole Shadow Reviser",
+    "ja": "ブラックホール党影系校訂員"
+  },
+  "ui.trainer.prof.blk_enforcer_metal": {
+    "zh-TW": "黑洞黨金系矯正官",
+    "en": "Black Hole Metal Corrector",
+    "ja": "ブラックホール党金系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_wood": {
+    "zh-TW": "黑洞黨木系矯正官",
+    "en": "Black Hole Wood Corrector",
+    "ja": "ブラックホール党木系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_water": {
+    "zh-TW": "黑洞黨水系矯正官",
+    "en": "Black Hole Water Corrector",
+    "ja": "ブラックホール党水系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_fire": {
+    "zh-TW": "黑洞黨火系矯正官",
+    "en": "Black Hole Fire Corrector",
+    "ja": "ブラックホール党火系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_earth": {
+    "zh-TW": "黑洞黨土系矯正官",
+    "en": "Black Hole Earth Corrector",
+    "ja": "ブラックホール党土系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_ice": {
+    "zh-TW": "黑洞黨冰系矯正官",
+    "en": "Black Hole Ice Corrector",
+    "ja": "ブラックホール党氷系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_wind": {
+    "zh-TW": "黑洞黨風系矯正官",
+    "en": "Black Hole Wind Corrector",
+    "ja": "ブラックホール党風系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_thunder": {
+    "zh-TW": "黑洞黨雷系矯正官",
+    "en": "Black Hole Thunder Corrector",
+    "ja": "ブラックホール党雷系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_light": {
+    "zh-TW": "黑洞黨光系矯正官",
+    "en": "Black Hole Light Corrector",
+    "ja": "ブラックホール党光系矯正官"
+  },
+  "ui.trainer.prof.blk_enforcer_shadow": {
+    "zh-TW": "黑洞黨影系矯正官",
+    "en": "Black Hole Shadow Corrector",
+    "ja": "ブラックホール党影系矯正官"
   },
   "ui.trainer.duty.duty_road_courier": {
     "zh-TW": "古道驛傳",

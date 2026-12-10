@@ -74,7 +74,7 @@ namespace Cosmimera.WorldGen.Tests
         public void Duties_and_professions_cover_all_24_landforms_and_five_origins()
         {
             Assert.That(TrainerPlanner.AllDuties.Count, Is.EqualTo(14));
-            Assert.That(TrainerPlanner.AllProfessions.Count, Is.EqualTo(91));
+            Assert.That(TrainerPlanner.AllProfessions.Count, Is.EqualTo(132));
 
             var coveredByDuties = new HashSet<string>(StringComparer.Ordinal);
             foreach (TrainerDutySpec d in TrainerPlanner.AllDuties)
@@ -117,31 +117,69 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
-        public void Amateur_battlers_cover_all_single_and_dual_elements_and_black_hole_grunts_exist()
+        public void Amateur_battlers_and_black_hole_grunts_have_exact_counts_and_half_male_half_female()
         {
             int singleCount = 0;
             int dualCount = 0;
-            int gruntCount = 0;
+            int unrestrictedCount = 0;
+            int amtMale = 0;
+            int amtFemale = 0;
+
+            var blkDeptCounts = new Dictionary<string, (int male, int female)>(StringComparer.Ordinal);
+            var blkElemCounts = new Dictionary<Element, (int male, int female)>();
             var ids = new HashSet<string>(StringComparer.Ordinal);
+
             foreach (TrainerProfessionSpec p in TrainerPlanner.AllProfessions)
             {
                 Assert.That(ids.Add(p.Id), Is.True, "duplicate profession id: " + p.Id);
                 if (p.Origin == TrainerOriginKind.AmateurBattler)
                 {
-                    if (p.ElementBias.Count == 1) singleCount++;
+                    Assert.That(p.FixedSex.HasValue, Is.True, "amateur battler missing FixedSex: " + p.Id);
+                    if (p.FixedSex.Value == NpcSex.Male) amtMale++;
+                    else amtFemale++;
+
+                    if (p.ElementBias.Count == 0) unrestrictedCount++;
+                    else if (p.ElementBias.Count == 1) singleCount++;
                     else if (p.ElementBias.Count == 2) dualCount++;
                     else Assert.Fail("unexpected element count for amateur battler: " + p.Id);
                 }
                 else if (p.Origin == TrainerOriginKind.VillainGrunt)
                 {
-                    gruntCount++;
-                    Assert.That(p.Id.StartsWith("blk_grunt_", StringComparison.Ordinal), Is.True);
+                    Assert.That(p.FixedSex.HasValue, Is.True, "black hole grunt missing FixedSex: " + p.Id);
+                    Assert.That(p.ElementBias.Count, Is.EqualTo(1), "black hole grunt must have 1 element: " + p.Id);
+                    string[] parts = p.Id.Split('_');
+                    Assert.That(parts.Length, Is.EqualTo(3));
+                    string dept = parts[1];
+                    Element elem = p.ElementBias[0];
+                    bool isMale = p.FixedSex.Value == NpcSex.Male;
+
+                    blkDeptCounts.TryGetValue(dept, out var dc);
+                    blkDeptCounts[dept] = isMale ? (dc.male + 1, dc.female) : (dc.male, dc.female + 1);
+
+                    blkElemCounts.TryGetValue(elem, out var ec);
+                    blkElemCounts[elem] = isMale ? (ec.male + 1, ec.female) : (ec.male, ec.female + 1);
                 }
             }
 
             Assert.That(singleCount, Is.EqualTo(10));
             Assert.That(dualCount, Is.EqualTo(45));
-            Assert.That(gruntCount, Is.EqualTo(4));
+            Assert.That(unrestrictedCount, Is.EqualTo(5));
+            Assert.That(amtMale, Is.EqualTo(30));
+            Assert.That(amtFemale, Is.EqualTo(30));
+
+            Assert.That(blkDeptCounts.Count, Is.EqualTo(4));
+            foreach (var kv in blkDeptCounts)
+            {
+                Assert.That(kv.Value.male, Is.EqualTo(5), "dept male count: " + kv.Key);
+                Assert.That(kv.Value.female, Is.EqualTo(5), "dept female count: " + kv.Key);
+            }
+
+            Assert.That(blkElemCounts.Count, Is.EqualTo(10));
+            foreach (var kv in blkElemCounts)
+            {
+                Assert.That(kv.Value.male, Is.EqualTo(2), "element male count: " + kv.Key);
+                Assert.That(kv.Value.female, Is.EqualTo(2), "element female count: " + kv.Key);
+            }
         }
 
         [Test]

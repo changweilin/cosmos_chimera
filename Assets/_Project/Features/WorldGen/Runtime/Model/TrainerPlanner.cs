@@ -343,20 +343,6 @@ namespace Cosmimera.WorldGen
             new TrainerProfessionSpec("cul_interstellar_warp_pioneer", "星際曲率開拓者", TrainerOriginKind.CultureTimeline, "interstellar", null,
                 new[] { Element.Thunder, Element.Light, Element.Shadow }, 750, TrainerFunction.Champion, NpcRole.Guard,
                 new[] { D(TrainerDutyId.FrontierTrailblazing, 2), D(TrainerDutyId.LeylineTuning, 2), D(TrainerDutyId.BountyHunting, 2) }, 5),
-
-            // 4 Black Hole Party grunt squads (1984-inspired totalitarian pillars with original cosmic naming)
-            new TrainerProfessionSpec("blk_grunt_vanguard", "黑洞黨動員兵", TrainerOriginKind.VillainGrunt, null, null,
-                new[] { Element.Shadow, Element.Metal }, 520, TrainerFunction.Pursuit, NpcRole.Guard,
-                new[] { D(TrainerDutyId.CircuitPatrol, 3), D(TrainerDutyId.RoadCourier, 2), D(TrainerDutyId.NightWatch, 2) }, 6),
-            new TrainerProfessionSpec("blk_grunt_scout", "黑洞黨監察員", TrainerOriginKind.VillainGrunt, null, null,
-                new[] { Element.Shadow, Element.Wind }, 500, TrainerFunction.Pursuit, NpcRole.Forager,
-                new[] { D(TrainerDutyId.FrontierTrailblazing, 3), D(TrainerDutyId.NightWatch, 2), D(TrainerDutyId.BountyHunting, 2) }, 6),
-            new TrainerProfessionSpec("blk_grunt_tech", "黑洞黨校訂員", TrainerOriginKind.VillainGrunt, null, null,
-                new[] { Element.Shadow, Element.Thunder }, 580, TrainerFunction.Warden, NpcRole.Scholar,
-                new[] { D(TrainerDutyId.RuinExcavation, 3), D(TrainerDutyId.LeylineTuning, 3), D(TrainerDutyId.ProspectMining, 1) }, 6),
-            new TrainerProfessionSpec("blk_grunt_enforcer", "黑洞黨矯正官", TrainerOriginKind.VillainGrunt, null, null,
-                new[] { Element.Shadow, Element.Fire }, 640, TrainerFunction.Champion, NpcRole.Guard,
-                new[] { D(TrainerDutyId.BountyHunting, 3), D(TrainerDutyId.MartialTraining, 2), D(TrainerDutyId.TrialWardenship, 2) }, 6),
         };
 
         private static readonly string[] SingleAmateurNamesZh =
@@ -409,23 +395,48 @@ namespace Cosmimera.WorldGen
             NpcRole.Forager, NpcRole.Performer, NpcRole.Scholar, NpcRole.Cleric, NpcRole.Guard,
         };
 
+        private static readonly string[] ElementZh =
+        {
+            "金", "木", "水", "火", "土", "冰", "風", "雷", "光", "影",
+        };
+
+        private static readonly (string id, string nameZh, NpcSex sex)[] UnrestrictedAmateurSpecs =
+        {
+            ("amt_freestyle_duelist", "自由流決鬥者", NpcSex.Female),
+            ("amt_wandering_challenger", "流浪挑戰者", NpcSex.Male),
+            ("amt_arena_prospect", "競技場新星", NpcSex.Female),
+            ("amt_wild_tactician", "荒野戰術師", NpcSex.Male),
+            ("amt_street_champion", "街頭百戰手", NpcSex.Female),
+        };
+
+        private static readonly (string deptKey, string deptZh, int strength, TrainerFunction fn, NpcRole role, TrainerDutyId d1, TrainerDutyId d2)[] BlackHoleDepartments =
+        {
+            ("vanguard", "動員兵", 520, TrainerFunction.Pursuit, NpcRole.Guard, TrainerDutyId.CircuitPatrol, TrainerDutyId.RoadCourier),
+            ("scout", "監察員", 500, TrainerFunction.Pursuit, NpcRole.Forager, TrainerDutyId.FrontierTrailblazing, TrainerDutyId.NightWatch),
+            ("tech", "校訂員", 580, TrainerFunction.Warden, NpcRole.Scholar, TrainerDutyId.RuinExcavation, TrainerDutyId.LeylineTuning),
+            ("enforcer", "矯正官", 640, TrainerFunction.Champion, NpcRole.Guard, TrainerDutyId.BountyHunting, TrainerDutyId.MartialTraining),
+        };
+
         private static readonly TrainerProfessionSpec[] Professions = BuildProfessions();
 
         private static TrainerProfessionSpec[] BuildProfessions()
         {
-            var list = new List<TrainerProfessionSpec>(BaseProfessions.Length + 55);
+            var list = new List<TrainerProfessionSpec>(BaseProfessions.Length + 60 + 40);
             list.AddRange(BaseProfessions);
 
+            // 10 single-element amateur battlers (5 Male, 5 Female)
             for (int i = 0; i < 10; i++)
             {
                 var elem = (Element)i;
                 string key = elem.ToString().ToLowerInvariant();
+                NpcSex sex = i % 2 == 0 ? NpcSex.Male : NpcSex.Female;
                 list.Add(new TrainerProfessionSpec(
                     "amt_" + key, SingleAmateurNamesZh[i], TrainerOriginKind.AmateurBattler, null, null,
                     new[] { elem }, 450, TrainerFunction.Sparring, ElementPropRole[i],
-                    new[] { D(ElementPrimaryDuty[i], 3), D(ElementSecondaryDuty[i], 2) }, 2));
+                    new[] { D(ElementPrimaryDuty[i], 3), D(ElementSecondaryDuty[i], 2) }, 2, sex));
             }
 
+            // 45 dual-element amateur battlers (23 Male, 22 Female)
             int dualIdx = 0;
             for (int i = 0; i < 10; i++)
             {
@@ -451,9 +462,43 @@ namespace Cosmimera.WorldGen
                         duties.Add(D(TrainerDutyId.MartialTraining, 1));
                     }
 
+                    NpcSex sex = dualIdx % 2 == 0 ? NpcSex.Male : NpcSex.Female;
                     list.Add(new TrainerProfessionSpec(
                         "amt_" + ka + "_" + kb, DualAmateurNamesZh[dualIdx++], TrainerOriginKind.AmateurBattler, null, null,
-                        new[] { a, b }, 550, TrainerFunction.Sparring, ElementPropRole[i], duties.ToArray(), 2));
+                        new[] { a, b }, 550, TrainerFunction.Sparring, ElementPropRole[i], duties.ToArray(), 2, sex));
+                }
+            }
+
+            // 5 element-unrestricted amateur battlers (2 Male, 3 Female -> 60 amateur battlers = 30M / 30F)
+            for (int i = 0; i < UnrestrictedAmateurSpecs.Length; i++)
+            {
+                var u = UnrestrictedAmateurSpecs[i];
+                list.Add(new TrainerProfessionSpec(
+                    u.id, u.nameZh, TrainerOriginKind.AmateurBattler, null, null,
+                    Array.Empty<Element>(), 500, TrainerFunction.Sparring, NpcRole.Guard,
+                    new[] { D(TrainerDutyId.MartialTraining, 3), D(TrainerDutyId.RoadCourier, 2), D(TrainerDutyId.RovingMinstrel, 1) },
+                    2, u.sex));
+            }
+
+            // 40 Black Hole Party grunts: 4 departments x 10 elements (5M/5F per dept, 2M/2F per element -> 20M / 20F)
+            for (int d = 0; d < BlackHoleDepartments.Length; d++)
+            {
+                var dept = BlackHoleDepartments[d];
+                for (int e = 0; e < 10; e++)
+                {
+                    var elem = (Element)e;
+                    string ek = elem.ToString().ToLowerInvariant();
+                    NpcSex sex = (d + e) % 2 == 0 ? NpcSex.Male : NpcSex.Female;
+                    var duties = new List<TrainerProfessionDuty>(3) { D(dept.d1, 3), D(dept.d2, 2) };
+                    if (ElementPrimaryDuty[e] != dept.d1 && ElementPrimaryDuty[e] != dept.d2)
+                    {
+                        duties.Add(D(ElementPrimaryDuty[e], 1));
+                    }
+
+                    list.Add(new TrainerProfessionSpec(
+                        "blk_" + dept.deptKey + "_" + ek, "黑洞黨" + ElementZh[e] + "系" + dept.deptZh,
+                        TrainerOriginKind.VillainGrunt, null, null,
+                        new[] { elem }, dept.strength, dept.fn, dept.role, duties.ToArray(), 1, sex));
                 }
             }
 
@@ -467,8 +512,8 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: 14 entries in TrainerDutyId order. Side effects: none.</remarks>
         public static IReadOnlyList<TrainerDutySpec> AllDuties => ReadOnlyDuties;
 
-        /// <summary>All 91 trainer profession specifications across in-game, planet-era, cultural, amateur-battler and Black Hole Party grunt roles.</summary>
-        /// <remarks>Pre: none. Post: 91 entries. Side effects: none.</remarks>
+        /// <summary>All 132 trainer profession specifications (32 base + 60 amateur battlers + 40 Black Hole Party grunts).</summary>
+        /// <remarks>Pre: none. Post: 132 entries. Side effects: none.</remarks>
         public static IReadOnlyList<TrainerProfessionSpec> AllProfessions => ReadOnlyProfessions;
 
         /// <summary>Active challenge distance in mm for <paramref name="function"/> (1:1 with creature <see cref="Habit"/>).</summary>

@@ -192,7 +192,7 @@ namespace Cosmimera.WorldGen
     {
         internal TrainerProfessionSpec(string id, string nameZh, TrainerOriginKind origin, string cultureRegion,
             string timelineTag, IReadOnlyList<Element> elementBias, int strengthPermille, TrainerFunction defaultFunction,
-            NpcRole propRole, IReadOnlyList<TrainerProfessionDuty> candidateDuties, int weight)
+            NpcRole propRole, IReadOnlyList<TrainerProfessionDuty> candidateDuties, int weight, NpcSex? fixedSex = null)
         {
             Id = id;
             NameZh = nameZh;
@@ -205,6 +205,7 @@ namespace Cosmimera.WorldGen
             PropRole = propRole;
             CandidateDuties = candidateDuties;
             Weight = weight;
+            FixedSex = fixedSex;
         }
 
         /// <summary>Profession id (trv_*, era_*, cul_*, amt_* or blk_*).</summary>
@@ -250,6 +251,10 @@ namespace Cosmimera.WorldGen
         /// <summary>Base planet draw weight.</summary>
         /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
         public int Weight { get; }
+
+        /// <summary>Optional fixed sex for balanced rosters; null draws randomly.</summary>
+        /// <remarks>Pre: none. Post: null or defined NpcSex. Side effects: none.</remarks>
+        public NpcSex? FixedSex { get; }
     }
 
     /// <summary>One creature slot in a wandering trainer's team.</summary>
