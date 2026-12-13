@@ -2936,27 +2936,11 @@ namespace Cosmimera.Save
             PlayerExp = exp;
         }
 
-        /// <summary>Writes atomically to <paramref name="path"/> (temp file + replace, so a crash never leaves half a save).</summary>
+        /// <summary>Writes atomically to <paramref name="path"/> (flush-to-disk temp file + replace + rotating backups).</summary>
         /// <remarks>Pre: path non-empty; directory writable. Post: Load(path) equals this. Side effects: writes files.</remarks>
         public void Write(string path)
         {
-            Contract.Requires(!string.IsNullOrEmpty(path), "path must not be empty");
-            string dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
-
-            string tmp = path + ".tmp";
-            File.WriteAllText(tmp, ToJson());
-            if (File.Exists(path))
-            {
-                File.Replace(tmp, path, null);
-            }
-            else
-            {
-                File.Move(tmp, path);
-            }
+            SaveSlotStore.WriteAtomicWithBackup(this, path);
         }
 
         private static LookDto ToDto(ItemLook look) => new LookDto
