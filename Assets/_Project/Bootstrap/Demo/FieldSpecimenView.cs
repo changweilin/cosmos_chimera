@@ -23,6 +23,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<(Transform root, Transform part, Vector3 axis, float speed, bool wing, int phase)> _motion
             = new List<(Transform, Transform, Vector3, float, bool, int)>();
+        private readonly List<BoxCollider> _movingSolidColliders = new List<BoxCollider>();
         private Material _material;
         private Material[] _objectMaterials;
         private Mesh _plinthMesh;
@@ -84,6 +85,10 @@ namespace Cosmimera.Bootstrap.Demo
                     var collider = root.AddComponent<BoxCollider>();
                     collider.center = bounds.center;
                     collider.size = bounds.size;
+                    if (item.Form >= FieldForm.Wagon && item.Form <= FieldForm.SteamCar)
+                    {
+                        _movingSolidColliders.Add(collider);
+                    }
                 }
             }
             Sync(0);
@@ -178,6 +183,10 @@ namespace Cosmimera.Bootstrap.Demo
                 var collider = root.AddComponent<BoxCollider>();
                 collider.center = bounds.center;
                 collider.size = bounds.size;
+                if (item.Form >= FieldForm.Wagon && item.Form <= FieldForm.SteamCar)
+                {
+                    _movingSolidColliders.Add(collider);
+                }
             }
 
 
@@ -469,6 +478,71 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal GameObject Root(int index) => _roots[index];
         internal GameObject TrackOf(int index) => _tracks.TryGetValue(index, out var track) ? track : null;
+
+
+        /// <summary>
+        /// Slides <paramref name="bodyTransform"/> laterally along the planet tangent plane if a moving solid vehicle
+        /// overlaps <paramref name="bodyCollider"/> (P3-17: vehicles never trap the player or creatures).
+        /// </summary>
+        /// <remarks>
+        /// Pre: bodyTransform and bodyCollider non-null; called after Sync.
+        /// Post: returns true iff at least one vehicle overlap was resolved; body is moved only along the local sphere tangent.
+        /// Side effects: may adjust bodyTransform.position and its Rigidbody position (if present).
+        /// </remarks>
+        internal bool ResolveBodyOverlap(Transform bodyTransform, Collider bodyCollider)
+        {
+            if (bodyTransform == null || bodyCollider == null || _movingSolidColliders.Count == 0)
+            {
+                return false;
+            }
+
+            bool moved = false;
+            Vector3 bodyPos = bodyTransform.position;
+            Quaternion bodyRot = bodyTransform.rotation;
+            for (int i = 0; i < _movingSolidColliders.Count; i++)
+            {
+                BoxCollider col = _movingSolidColliders[i];
+                if (col == null || !col.enabled || !col.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                Transform ct = col.transform;
+                if ((ct.position - bodyPos).sqrMagnitude > 144f)
+                {
+                    continue;
+                }
+
+                if (Physics.ComputePenetration(bodyCollider, bodyPos, bodyRot,
+                    col, ct.position, ct.rotation, out Vector3 sepDir, out float sepDist) && sepDist > 0.001f)
+                {
+                    Vector3 up = bodyPos.sqrMagnitude > 1e-6f ? bodyPos.normalized : ct.up;
+                    Vector3 tangent = sepDir - Vector3.Dot(sepDir, up) * up;
+                    if (tangent.sqrMagnitude < 1e-4f)
+                    {
+                        tangent = Vector3.Cross(up, ct.forward);
+                    }
+
+                    if (tangent.sqrMagnitude > 1e-6f)
+                    {
+                        bodyPos += tangent.normalized * (sepDist + 0.06f);
+                        moved = true;
+                    }
+                }
+            }
+
+            if (moved)
+            {
+                bodyTransform.position = bodyPos;
+                Rigidbody rb = bodyTransform.GetComponent<Rigidbody>();
+                if (rb != null && !rb.isKinematic)
+                {
+                    rb.position = bodyPos;
+                }
+            }
+
+            return moved;
+        }
 
 
         internal void Sync(long nowMs) => Sync(nowMs, float3.zero, float.PositiveInfinity);

@@ -6373,5 +6373,30 @@
     "zh-TW": "廢土拼裝",
     "en": "Wasteland",
     "ja": "廃土"
+  },
+  "ui.object.treasure_chest": {
+    "zh-TW": "寶箱",
+    "en": "Treasure Chest",
+    "ja": "宝箱"
+  },
+  "ui.season.spring": {
+    "zh-TW": "春",
+    "en": "Spring",
+    "ja": "春"
+  },
+  "ui.season.summer": {
+    "zh-TW": "夏",
+    "en": "Summer",
+    "ja": "夏"
+  },
+  "ui.season.autumn": {
+    "zh-TW": "秋",
+    "en": "Autumn",
+    "ja": "秋"
+  },
+  "ui.season.winter": {
+    "zh-TW": "冬",
+    "en": "Winter",
+    "ja": "冬"
   }
 }

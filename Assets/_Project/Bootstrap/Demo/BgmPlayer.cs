@@ -21,6 +21,8 @@ namespace Cosmimera.Bootstrap.Demo
         private float _fadeTimer;
         private bool _isFading;
         private float _masterVolume = 0.6f;
+        private bool _tense;
+        private float _tensionPitch = 1f;
 
         /// <summary>Active singleton player instance.</summary>
         /// <remarks>Pre: none. Post: valid instance or null. Side effects: none.</remarks>
@@ -93,8 +95,23 @@ namespace Cosmimera.Bootstrap.Demo
             _isFading = true;
         }
 
+        /// <summary>Tightens or relaxes BGM tension (P3-30 elite/boss room approach).</summary>
+        /// <remarks>Pre: none. Post: target tension updated; pitch smoothly shifts toward 1.05 when tense or 1.0 when calm. Side effects: modulates AudioSource pitch in Update.</remarks>
+        public void SetTension(bool tense)
+        {
+            _tense = tense;
+        }
+
         private void Update()
         {
+            float targetPitch = _tense ? 1.05f : 1f;
+            if (!Mathf.Approximately(_tensionPitch, targetPitch))
+            {
+                _tensionPitch = Mathf.MoveTowards(_tensionPitch, targetPitch, Time.unscaledDeltaTime * 0.15f);
+                if (_sourceA != null) _sourceA.pitch = _tensionPitch;
+                if (_sourceB != null) _sourceB.pitch = _tensionPitch;
+            }
+
             if (!_isFading)
             {
                 return;

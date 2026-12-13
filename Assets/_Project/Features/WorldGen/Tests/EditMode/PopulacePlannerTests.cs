@@ -787,5 +787,32 @@ namespace Cosmimera.WorldGen.Tests
                 }
             }
         }
+
+        [Test]
+        public void TriggerFlee_marks_resident_fleeing_and_expires_after_duration()
+        {
+            RunPopulace people = Make(12345UL).people;
+            Assert.That(people.Residents.Count, Is.GreaterThan(0));
+
+            int idx = 0;
+            float3 threat = people.CurrentDirection(idx);
+            Assert.That(people.IsFleeing(idx, 1000), Is.False);
+
+            people.TriggerFlee(idx, threat, 1000);
+            Assert.That(people.IsFleeing(idx, 1000), Is.True);
+            Assert.That(people.IsFleeing(idx, 1000 + RunPopulace.FleeDurationMs - 1), Is.True);
+            Assert.That(people.IsFleeing(idx, 1000 + RunPopulace.FleeDurationMs), Is.False);
+
+            for (long t = 1050; t <= 3000; t += 50)
+            {
+                people.Step(t, 50);
+            }
+
+            Assert.That(math.length(people.CurrentDirection(idx)), Is.EqualTo(1f).Within(1e-4f));
+            Assert.Throws<ContractException>(() => people.TriggerFlee(-1, threat, 1000));
+            Assert.Throws<ContractException>(() => people.TriggerFlee(idx, float3.zero, 1000));
+            Assert.Throws<ContractException>(() => people.TriggerFlee(idx, threat, -1));
+            Assert.Throws<ContractException>(() => people.IsFleeing(-1, 1000));
+        }
     }
 }

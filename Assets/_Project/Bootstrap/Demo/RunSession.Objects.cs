@@ -59,7 +59,23 @@ namespace Cosmimera.Bootstrap.Demo
                     // ShatterObject already threw the debris and dropped the collider; fold the drawn stretch away.
                     _settlementView?.RemoveWall((int)(ev.ObjectId - WorldObjects.WallIdBase));
                 }
-                else if (WorldObjects.IsDungeonProp(ev.ObjectId) || WorldObjects.IsSettlementProp(ev.ObjectId))
+                else if (WorldObjects.IsDungeonProp(ev.ObjectId))
+                {
+                    // REQ: P3-07, Q-W3 — breaking a RoomDungeon treasure chest rolls tiered elite loot drops.
+                    if (_trial != null && _trial.TreasurePropIds.Remove(ev.ObjectId))
+                    {
+                        int rolls = 1 + _trial.Tier;
+                        for (int i = 0; i < rolls; i++)
+                        {
+                            if (_drops.TryRoll(SpawnRole.Elite, _plan.Elements.Elements, _plan.Elements.Percents, ref _materialRng, out MaterialStack drop))
+                            {
+                                _outcome.Materials.Add(drop);
+                                Toast(_copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key)));
+                            }
+                        }
+                    }
+                }
+                else if (WorldObjects.IsSettlementProp(ev.ObjectId))
                 {
                     // ShatterObject already replaced the drawn prop with debris; nothing else stands on it.
                 }

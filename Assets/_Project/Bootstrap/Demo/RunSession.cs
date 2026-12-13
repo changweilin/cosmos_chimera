@@ -785,6 +785,12 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _proHudMode;
         private int _region = -1;
         private bool _started;
+        private Season? _planetSeason;
+
+        /// <summary>Active season of this planet, or null on non-seasonal planets (lava/ice_crystal/metal; P3-26).</summary>
+        /// <remarks>Pre: none. Post: deterministic from seed and planet type. Side effects: none.</remarks>
+        public Season? PlanetSeason => _planetSeason;
+
         private bool _ended;
         private long _bossDownAtMs = -1;
         private long _abandonArmedUntilMs = -1;
@@ -1169,8 +1175,9 @@ namespace Cosmimera.Bootstrap.Demo
             _gearMaterial ??= CreatureGearAttachments.CreateGearMaterial(scenery?.Props ?? Shader.Find("Cosmimera/ToonScenery"), toonShader);
             _handMaterial ??= CreatureGearAttachments.CreateHandMaterial(toonShader);
             float relief = height.MaxAbsHeight + config.Radius * PlanetTemplates.AmplitudeFractionOfRadius * 0.5f;
-            // REQ: planet-world.md#季節 — one season per planet, from the seed, for the whole run.
-            Season season = setup.Season ?? Seasons.For(setup.Seed);
+            // REQ: planet-world.md#季節 — one season per vegetated planet, from the seed, for the whole run.
+            _planetSeason = setup.Season ?? Seasons.ForPlanet(setup.Seed, setup.PlanetType.Id);
+            Season season = _planetSeason ?? Season.Summer;
             if (terrainShader != null)
             {
                 _terrainMaterial = PlanetLook.TerrainMaterial(terrainShader, setup.PlanetType.Id, config, relief, season);
@@ -1779,6 +1786,10 @@ namespace Cosmimera.Bootstrap.Demo
             _worldObjects?.StepField(_nowMs);
             float3 player = PlayerPosition();
             _fieldView?.Sync(_nowMs, player, 180f);
+            if (_fieldView != null && _rig.Character != null)
+            {
+                _fieldView.ResolveBodyOverlap(_rig.Character.transform, _rig.Character.GetComponent<Collider>());
+            }
             _cropView?.Sync(player);
             UpdateEnvironment(player);
             TrackWalk(player);
@@ -2054,6 +2065,7 @@ namespace Cosmimera.Bootstrap.Demo
                         if (nearRes >= 0)
                         {
                             _populaceView.TriggerResidentAction(nearRes, NpcAction.HitReact);
+                            _populace?.TriggerFlee(nearRes, _rig.Config.ToDirection(_encounter.Units[ev.TargetId].Position), _nowMs);
                         }
                     }
                 }
@@ -2260,6 +2272,20 @@ namespace Cosmimera.Bootstrap.Demo
                     string msg = _copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key));
                     // One toast slot: keep the boss knock-out line visible instead of overwriting it.
                     Toast(role == SpawnRole.Boss ? _copy.Ui("ui.hud.knocked_out") + "  " + msg : msg);
+                }
+
+                // REQ: P3-07 — dungeon elites with affix_bounty grant an additional drop roll on KO.
+                if (_trial != null && _trial.BountyUnits.Remove(unitId) &&
+                    _drops.TryRoll(role, _plan.Elements.Elements, _plan.Elements.Percents, ref _materialRng,
+                        _utilityModifiers.DropRateBonusPercent + _foodBuffs.GetDropRateBonusPercent(_nowMs),
+                        math.max(1, _utilityModifiers.PickupMultiplier), out MaterialStack bonusDrop))
+                {
+                    _outcome.Materials.Add(bonusDrop);
+                    if (dungeonFx)
+                    {
+                        _feedback.ShowLootSpray(u.Position, u.Forward, koUp, u.BodyRadiusM, 2 + bonusDrop.Qty,
+                            new Color(1f, 0.85f, 0.35f));
+                    }
                 }
             }
         }

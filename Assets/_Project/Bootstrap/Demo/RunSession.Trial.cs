@@ -74,6 +74,10 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly HashSet<int> InteriorUnits = new HashSet<int>();
             /// <summary>Localized affix line shown over each affixed elite (combat-feel.md#地城氛圍 菁英詞綴名牌).</summary>
             public readonly Dictionary<int, string> EliteAffixPlates = new Dictionary<int, string>();
+            /// <summary>Dungeon prop ids corresponding to breakable treasure chests (P3-07, Q-W3).</summary>
+            public readonly HashSet<long> TreasurePropIds = new HashSet<long>();
+            /// <summary>Dungeon elite unit ids with <c>affix_bounty</c> for bonus drop rolls on KO (P3-07).</summary>
+            public readonly HashSet<int> BountyUnits = new HashSet<int>();
             /// <summary>Rooms already entered this visit; only a first entry plays the narrowing beat.</summary>
             public readonly HashSet<int> VisitedRooms = new HashSet<int>();
             public readonly HashSet<int> FinalUnits = new HashSet<int>();
@@ -101,6 +105,7 @@ namespace Cosmimera.Bootstrap.Demo
         private TrialRun _trial;
         private readonly List<TrialRun> _lobbyTrials = new List<TrialRun>();
         private DungeonAtmosphere _dungeonMood;
+        private DungeonAudioDirector _dungeonAudio;
         private RoomDungeonGeometry _mazeGeometry;
         private PlanetWalls _mazeWalls;
 
@@ -239,6 +244,8 @@ namespace Cosmimera.Bootstrap.Demo
                     d => _surface.GroundAltitude(d) - _mazeWalls.View.Height(math.normalize(d)));
                 _dungeonMood = gameObject.AddComponent<DungeonAtmosphere>();
                 _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(spec.Id));
+                _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
+                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood);
             }
         }
 
@@ -513,13 +520,15 @@ namespace Cosmimera.Bootstrap.Demo
                 _dungeonMood?.SetInside(_trial.Geometry.Contains(dir));
             }
 
-            // REQ: combat-feel.md#地城氛圍 節奏 — 推門 → 遇敵: the first step into each room narrows the view briefly.
+            // REQ: combat-feel.md#地城氛圍 節奏 — 推門 → 遇敵: the first step into each room narrows the view briefly
+            // and fires the P3-30 elite/boss room approach sting + BGM tension shift.
             if (_dungeonMood != null && _dungeonMood.Weight > 0f)
             {
                 int room = _trial.Geometry.RoomAt(dir);
                 if (room >= 0 && _trial.VisitedRooms.Add(room) && _trial.VisitedRooms.Count > 1)
                 {
                     _dungeonMood.NarrowView();
+                    _dungeonAudio?.OnRoomEntered(_trial.Geometry.Dungeon.Rooms[room].Role);
                 }
             }
 
@@ -644,6 +653,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     _trial.Progress.Talk();
+                    _outcome.Codex.Record(CodexEvent.Dialogue, _trial.Spec.TrialMasterId);
                     SyncTrialSeals();
                     _characterAnimDriver?.TriggerTalkGesture();
                     _trial.MasterStride?.TriggerAction(NpcAction.TalkGesture);
@@ -706,6 +716,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_trial.Progress.Mode == DungeonBossMode.StoryTrial && _trial.Progress.Talk())
             {
+                _outcome.Codex.Record(CodexEvent.Dialogue, _trial.Spec.TrialMasterId);
                 _characterAnimDriver?.TriggerTalkGesture();
                 _trial.MasterStride?.TriggerAction(NpcAction.TalkGesture);
                 Toast(TrialLine("ui.trial.talk"));
@@ -830,6 +841,8 @@ namespace Cosmimera.Bootstrap.Demo
                 BuildDungeonDressing(_trial.InteriorRoot.transform, _ => 0f);
                 _dungeonMood = gameObject.AddComponent<DungeonAtmosphere>();
                 _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(_trial.Spec.Id));
+                _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
+                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood);
                 Mesh lamp = null;
                 float lightHeight = 3f;
                 Material[] mats = null;
@@ -887,6 +900,14 @@ namespace Cosmimera.Bootstrap.Demo
         private void AttachTrialProps()
         {
             _trial.Props = DungeonDressing.PlanProps(_trial.Geometry, _trial.Spec.Id, TrialCulture(), ObjectKitTable.Shared);
+            _trial.TreasurePropIds.Clear();
+            List<DungeonProp> chests = DungeonDressing.PlanTreasureChests(_trial.Geometry);
+            for (int c = 0; c < chests.Count; c++)
+            {
+                _trial.TreasurePropIds.Add(WorldObjects.DungeonPropIdBase + _trial.Props.Count);
+                _trial.Props.Add(chests[c]);
+            }
+
             _trial.PropRoots = new GameObject[_trial.Props.Count];
             if (_worldObjects == null)
             {
@@ -908,6 +929,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void BuildTrialPropViews(Transform parent, System.Func<float3, float> floor, Material[] mats)
         {
             Mesh rubble = null;
+            Mesh chest = null;
             // Objects share ObjectMeshes' two scenery materials; the toon fallback (no props shader) draws only rubble.
             Material[] objectMats = _trial.SealShaderIsProps ? ObjectMeshes.CreateMaterials(_trial.SealShader) : null;
             if (objectMats != null) _trial.Owned.AddRange(objectMats);
@@ -924,9 +946,14 @@ namespace Cosmimera.Bootstrap.Demo
                     rubble = DungeonDressing.BuildRubble();
                     _trial.Owned.Add(rubble);
                 }
+                else if (p.Kind == DungeonPropKind.TreasureChest && chest == null)
+                {
+                    chest = DungeonDressing.BuildTreasureChest();
+                    _trial.Owned.Add(chest);
+                }
 
                 GameObject go = DungeonDressing.BuildPropView(p, _trial.Geometry, _rig.Config, floor, parent, rubble, mats,
-                    ObjectKitTable.Shared, objectMats, _trial.Owned);
+                    ObjectKitTable.Shared, objectMats, _trial.Owned, chest);
                 _trial.PropRoots[i] = go;
             }
         }
@@ -1143,13 +1170,21 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 at = _trial.Geometry.SpawnPoint(r, k + 1);
                     int level = _progression.WildLevel(D0Difficulty, _trial.Tier, spawnRole);
                     WildIndividual ind = WildIndividual.Draw(def, habitat, WildIndividual.KeyFor(_setup.Seed, key++));
-                    EncounterUnit u = _encounter.AddWild(def, null, at, level, ind);
+                    EncounterUnit u = spawnRole == SpawnRole.Elite
+                        ? _encounter.AddElite(def, null, at, level, ind)
+                        : _encounter.AddWild(def, null, at, level, ind);
                     _wild[u.Id] = new WildInfo { Spawn = -1, TreasureRegion = _trial.Region, Level = level };
                     _trial.InteriorUnits.Add(u.Id);
                     CreateView(u, spawnRole);
                     IReadOnlyList<string> affixes = dungeon.Rooms[r].Affixes;
                     if (spawnRole == SpawnRole.Elite && affixes.Count > 0)
                     {
+                        _encounter.ApplyDungeonAffixes(u.Id, affixes);
+                        if (DungeonAffixEffects.HasBounty(affixes))
+                        {
+                            _trial.BountyUnits.Add(u.Id);
+                        }
+
                         var plate = new System.Text.StringBuilder();
                         for (int a = 0; a < affixes.Count; a++)
                         {
@@ -1423,6 +1458,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _trial.MasterStride?.SetPoseMode(NpcPoseMode.Defeated);
                 _trial.MasterStride?.TriggerAction(NpcAction.Defeat);
                 TrialVictory v = victory.Value;
+                _outcome.Codex.Record(CodexEvent.CharacterQuest, _trial.Spec.TrialMasterId);
                 if (v.FirstWin)
                 {
                     _outcome.CompletedTrials.Add(v.BadgeTerrainId);

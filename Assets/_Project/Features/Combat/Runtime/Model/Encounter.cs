@@ -1986,6 +1986,23 @@ namespace Cosmimera.Combat
             return u;
         }
 
+        /// <summary>Applies dungeon elite affix modifiers to a non-boss unit (P3-07).</summary>
+        /// <remarks>
+        /// Pre: unitId is a valid unit index; !unit.IsBoss; affixIds != null.
+        /// Post: resolved affix effects are installed on the unit's phase-effect layer; returns count applied.
+        /// Side effects: mutates the unit's Combatant.Effects phase layer.
+        /// </remarks>
+        public int ApplyDungeonAffixes(int unitId, IReadOnlyList<string> affixIds)
+        {
+            Contract.Requires(unitId >= 0 && unitId < _units.Count, "invalid unitId");
+            Contract.Requires(affixIds != null, "affixIds must not be null");
+            EncounterUnit u = _units[unitId];
+            Contract.Requires(!u.IsBoss, "boss phase effects are reserved for enrage");
+            IReadOnlyList<EffectSpec> effects = DungeonAffixEffects.EffectsFor(affixIds);
+            u.Combatant.Book.SetPhaseEffects(effects);
+            return effects.Count;
+        }
+
         // REQ: planet-world.md#自然生物 — only plain wild units start injured. Bosses (AddBoss), trial bosses and trainer
         // creatures never reach here, and generation never marks an elite injured (RunEcology).
         private static void ApplyInjury(EncounterUnit u)

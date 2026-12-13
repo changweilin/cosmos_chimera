@@ -737,9 +737,16 @@ namespace Cosmimera.Bootstrap.Demo
                 ? _copy.Ui("ui.weather.controlled").Replace("{seconds}",
                     Math.Ceiling(pinned / 1000d).ToString(System.Globalization.CultureInfo.InvariantCulture))
                 : _copy.Ui("ui.weather.natural");
-            return _copy.Ui("ui.weather.status").Replace("{weather}", weather)
+            string status = _copy.Ui("ui.weather.status").Replace("{weather}", weather)
                 .Replace("{phase}", _copy.Ui("ui.phase." + _weather.PhaseAt(direction, _nowMs).ToString().ToLowerInvariant()))
                 .Replace("{source}", source);
+            if (_planetSeason.HasValue)
+            {
+                string seasonLabel = _copy.Ui("ui.season." + _planetSeason.Value.ToString().ToLowerInvariant());
+                return seasonLabel + " · " + status;
+            }
+
+            return status;
         }
 
         private string WeatherGroundText()

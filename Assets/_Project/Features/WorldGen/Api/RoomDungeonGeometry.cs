@@ -432,6 +432,15 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: local finite. Post: unit length; LocalToDirection(0) == Anchor. Side effects: none.</remarks>
         public float3 LocalToDirection(float2 local) => Direction(local);
 
+        /// <summary>Centre of room <paramref name="room"/> on the tangent plane (metres).</summary>
+        /// <remarks>Pre: 0 &lt;= room &lt; Dungeon.Rooms.Count. Post: LocalToDirection(result) == RoomCenter(room). Side effects: none.</remarks>
+        public float2 RoomCenterLocal(int room)
+        {
+            Contract.Requires(room >= 0 && room < Dungeon.Rooms.Count, "room out of range");
+            DungeonRoom r = Dungeon.Rooms[room];
+            return CellLocal(Dungeon, r.X, r.Y);
+        }
+
         /// <summary>Arena ring centre on the tangent plane (the boss room centre).</summary>
         /// <remarks>Pre: none. Post: LocalToDirection(result) == RoomCenter(BossRoom). Side effects: none.</remarks>
         public float2 ArenaCenterLocal

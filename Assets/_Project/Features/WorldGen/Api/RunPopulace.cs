@@ -494,7 +494,17 @@ namespace Cosmimera.WorldGen
             public int LegSpeedPermille;
             public int SlideSide;
             public Pcg32 Rng;
+            public long FleeUntilMs;
+            public float3 FleeFromDir;
         }
+
+        /// <summary>Duration a resident flees after a nearby combat hit (ms, P3-18).</summary>
+        /// <remarks>Pre: none. Post: constant == 5000. Side effects: none.</remarks>
+        public const int FleeDurationMs = 5000;
+
+        /// <summary>Flee speed in permille of base walk speed (P3-18).</summary>
+        /// <remarks>Pre: none. Post: constant == 1650. Side effects: none.</remarks>
+        public const int FleeSpeedPermille = 1650;
 
         private enum MoveResult
         {
@@ -641,6 +651,33 @@ namespace Cosmimera.WorldGen
             return false;
         }
 
+        /// <summary>Triggers a resident to flee away from <paramref name="threatDirection"/> for <see cref="FleeDurationMs"/> (P3-18, characters.md#路人-npc).</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= index &lt; Residents.Count; threatDirection finite and non-zero; nowMs &gt;= 0.
+        /// Post: <see cref="IsFleeing"/> is true until nowMs + FleeDurationMs; resident abandons any active wander target.
+        /// Side effects: mutates resident flee state.
+        /// </remarks>
+        public void TriggerFlee(int index, float3 threatDirection, long nowMs)
+        {
+            Contract.Requires(index >= 0 && index < _residents.Length, "resident index out of range");
+            Contract.Requires(math.all(math.isfinite(threatDirection)) && math.lengthsq(threatDirection) > 0f,
+                "threatDirection must be finite and non-zero");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            ref ResidentWander w = ref _wander[index];
+            w.FleeFromDir = math.normalize(threatDirection);
+            w.FleeUntilMs = nowMs + FleeDurationMs;
+            w.HasTarget = false;
+        }
+
+        /// <summary>Whether resident <paramref name="index"/> is currently fleeing at <paramref name="nowMs"/> (P3-18).</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Residents.Count; nowMs &gt;= 0. Post: pure. Side effects: none.</remarks>
+        public bool IsFleeing(int index, long nowMs)
+        {
+            Contract.Requires(index >= 0 && index < _residents.Length, "resident index out of range");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            return nowMs < _wander[index].FleeUntilMs;
+        }
+
         private void StepResident(int index, long nowMs, int dtMs)
         {
             RunResident r = _residents[index];
@@ -652,6 +689,15 @@ namespace Cosmimera.WorldGen
             NpcDutySpec spec = PopulacePlanner.DutySpecFor(r.Duty);
             float capM = r.WanderRadiusMm * 0.001f;
             ref ResidentWander w = ref _wander[index];
+            if (nowMs < w.FleeUntilMs)
+            {
+                float3 up = _currentDirections[index];
+                float3 away = Tangent(up, up - w.FleeFromDir, _currentFacings[index]);
+                float arc = 10f / _radius;
+                float3 fleeTarget = math.normalize(up * math.cos(arc) + away * math.sin(arc));
+                Steer(index, r.Settlement, fleeTarget, FleeSpeedPermille, dtMs);
+                return;
+            }
             if ((spec.Mode == WanderMode.Shuttle || spec.Mode == WanderMode.Loop) && w.Route == null)
             {
                 BuildRoute(index, in r, capM);

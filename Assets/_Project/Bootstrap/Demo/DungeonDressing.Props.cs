@@ -19,6 +19,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>A heap of fallen blocks under a damaged wall face.</summary>
         Rubble = 1,
+
+
+        /// <summary>A breakable treasure chest in a <see cref="DungeonRoomRole.Treasure"/> room (P3-07, Q-W3).</summary>
+        TreasureChest = 2,
     }
 
 
@@ -83,11 +87,17 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         /// <summary>UI copy key (target HUD line, Data/Copy/strings.json).</summary>
-        public string NameKey => Kind == DungeonPropKind.Rubble ? RubbleNameKey : SettlementProps.NameKeyOf(Look.Function);
+        public string NameKey => Kind == DungeonPropKind.Rubble ? RubbleNameKey
+            : Kind == DungeonPropKind.TreasureChest ? TreasureChestNameKey
+            : SettlementProps.NameKeyOf(Look.Function);
 
 
         /// <summary>UI copy key of rubble.</summary>
         public const string RubbleNameKey = "ui.object.dungeon_rubble";
+
+
+        /// <summary>UI copy key of a dungeon treasure chest (P3-07, Q-W3).</summary>
+        public const string TreasureChestNameKey = "ui.object.treasure_chest";
 
 
         /// <summary>Rule-layer body of rubble at scale 1: hit/block radius, height, volume, substance.</summary>
@@ -296,23 +306,53 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
+        /// <summary>Plans one breakable treasure chest at the centre of every <see cref="DungeonRoomRole.Treasure"/> room (P3-07, Q-W3).</summary>
+        /// <remarks>
+        /// Pre: geometry non-null.
+        /// Post: one TreasureChest prop per Treasure room, facing north, radius 0.9 m, height 0.9 m, wood substance, 800 L.
+        /// Side effects: allocates the returned list.
+        /// </remarks>
+        public static List<DungeonProp> PlanTreasureChests(RoomDungeonGeometry geometry)
+        {
+            Contract.Requires(geometry != null, "geometry must not be null");
+            var chests = new List<DungeonProp>();
+            RoomDungeon dungeon = geometry.Dungeon;
+            for (int r = 0; r < dungeon.Rooms.Count; r++)
+            {
+                if (dungeon.Rooms[r].Role != DungeonRoomRole.Treasure)
+                {
+                    continue;
+                }
+
+                float2 center = geometry.RoomCenterLocal(r);
+                chests.Add(new DungeonProp(DungeonPropKind.TreasureChest, center, new float2(0f, 1f), 0f, 1f, null,
+                    0.9f, 0.9f, 800, "wood"));
+            }
+
+            return chests;
+        }
+
+
         /// <summary>Draws one planned prop: a root on the floor facing out of its wall, the mesh, and a box collider on its body.</summary>
         /// <remarks>
-        /// Pre: prop from PlanProps on geometry with this kit; config valid; floorAltitude non-null; rubbleMesh from
-        ///      BuildRubble with dressingMaterials; objectMaterials from ObjectMeshes.CreateMaterials (null skips object meshes).
+        /// Pre: prop from PlanProps or PlanTreasureChests on geometry with this kit; config valid; floorAltitude non-null;
+        ///      rubbleMesh from BuildRubble with dressingMaterials; objectMaterials from ObjectMeshes.CreateMaterials (null skips object meshes).
         /// Post: a root at the prop's foot, +Y the local up, its front out of the wall turned by Yaw; one BoxCollider as tall
         ///       as HeightM and as wide as the rule-layer body; an object's mesh is added to owned.
         /// Side effects: creates GameObjects and possibly a Mesh.
         /// </remarks>
         public static GameObject BuildPropView(in DungeonProp p, RoomDungeonGeometry geometry, in Cosmimera.Planet.PlanetConfig config,
             System.Func<float3, float> floorAltitude, Transform parent, Mesh rubbleMesh, Material[] dressingMaterials,
-            ObjectKitTable kit, Material[] objectMaterials, List<Object> owned)
+            ObjectKitTable kit, Material[] objectMaterials, List<Object> owned, Mesh chestMesh = null)
         {
             float3 up = geometry.LocalToDirection(p.Local);
             float3 ahead = geometry.LocalToDirection(p.Local + p.Facing) - up;
             float3 facing = math.normalizesafe(ahead - up * math.dot(ahead, up), Cosmimera.Planet.PlanetFrame.FromUp(up).North);
             Quaternion turn = Quaternion.AngleAxis(math.degrees(p.Yaw), (Vector3)up);
-            var go = new GameObject(p.Kind == DungeonPropKind.Rubble ? "DungeonProp_Rubble" : "DungeonProp_" + p.Look.Function);
+            string goName = p.Kind == DungeonPropKind.Rubble ? "DungeonProp_Rubble"
+                : p.Kind == DungeonPropKind.TreasureChest ? "DungeonProp_TreasureChest"
+                : "DungeonProp_" + p.Look.Function;
+            var go = new GameObject(goName);
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation((Vector3)config.ToWorld(up, floorAltitude(up)),
                 turn * Quaternion.LookRotation((Vector3)facing, (Vector3)up));
@@ -322,6 +362,10 @@ namespace Cosmimera.Bootstrap.Demo
             if (p.Kind == DungeonPropKind.Rubble)
             {
                 mesh = rubbleMesh;
+            }
+            else if (p.Kind == DungeonPropKind.TreasureChest)
+            {
+                mesh = chestMesh;
             }
             else if (objectMaterials != null && ObjectMeshes.TryBuild(p.Look, kit, out mesh))
             {
@@ -491,6 +535,40 @@ namespace Cosmimera.Bootstrap.Demo
                 mesh.UploadMeshData(true);
             }
 
+
+            return mesh;
+        }
+
+
+        /// <summary>Mesh of a stylized beveled treasure chest at scale 1 (y up, origin on the floor, P3-07).</summary>
+        /// <remarks>
+        /// Pre: none. Post: SubCount sub-meshes (body / trim / glow) sized for a 0.9 m chest footprint.
+        /// Side effects: allocates a Mesh (the caller owns it).
+        /// </remarks>
+        public static Mesh BuildTreasureChest()
+        {
+            var s = new Sculptor("DungeonProp_TreasureChest", l => l);
+            float3 x = new float3(1f, 0f, 0f), y = new float3(0f, 1f, 0f), z = new float3(0f, 0f, 1f);
+            Color wood = Rgb(0.56f, 0.34f, 0.16f);
+            Color woodLid = Rgb(0.64f, 0.40f, 0.19f);
+            Color gold = Rgb(0.98f, 0.80f, 0.24f);
+            Color glow = Rgb(1.00f, 0.92f, 0.45f);
+
+            // Lower chest box + beveled domed lid.
+            s.Box(BodySub, new float3(0f, 0.28f, 0f), x, y, z, new float3(0.62f, 0.28f, 0.42f), 0.96f, 0.96f, wood);
+            s.Box(BodySub, new float3(0f, 0.68f, 0f), x, y, z, new float3(0.64f, 0.14f, 0.44f), 0.82f, 0.82f, woodLid);
+            // Gold trim bands and corner reinforcement.
+            s.Box(TrimSub, new float3(0f, 0.54f, 0f), x, y, z, new float3(0.66f, 0.04f, 0.46f), 1f, 1f, gold);
+            s.Box(TrimSub, new float3(-0.36f, 0.46f, 0f), x, y, z, new float3(0.06f, 0.40f, 0.47f), 0.94f, 0.94f, gold);
+            s.Box(TrimSub, new float3(0.36f, 0.46f, 0f), x, y, z, new float3(0.06f, 0.40f, 0.47f), 0.94f, 0.94f, gold);
+            // Glowing lock clasp on front (+z).
+            s.Box(GlowSub, new float3(0f, 0.54f, 0.47f), x, y, z, new float3(0.10f, 0.12f, 0.04f), 0.88f, 0.88f, glow);
+
+            Mesh mesh = s.Finish()[0];
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
 
             return mesh;
         }
