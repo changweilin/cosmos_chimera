@@ -623,6 +623,50 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            foreach (EquippedItem worn in _runEquipment.Snapshot())
+            {
+                if (worn.Owner != 0 || worn.Durability >= worn.MaxDurability) continue;
+                string wornSlot = worn.Slot;
+                string wornId = worn.Item;
+                bool hasGear = _craftCatalog.TryGetItem(wornId, out CraftItem wornItem);
+                bool isWeapon = hasGear && wornItem.Equipment != null && wornItem.Equipment.IsWeapon;
+                bool discount = CraftingExpansionRules.HasRepairDiscountUtility(isWeapon, _utilities);
+                IReadOnlyList<CraftStack> recipeCosts = ShopAndRepairRules.FindRecipeCosts(_craftCatalog, wornId);
+                List<CraftStack> repairCosts = ShopAndRepairRules.ComputeRepairCosts(recipeCosts, worn.Durability, worn.MaxDurability, discount);
+                var costLabels = new List<string>(repairCosts.Count);
+                foreach (CraftStack c in repairCosts)
+                {
+                    costLabels.Add($"{_copy.Ui(c.Id)} {_craftInventory.Count(c.Id)}/{c.Quantity}");
+                }
+                string repairDesc = $"耐久 {worn.Durability}/{worn.MaxDurability}" +
+                    (costLabels.Count > 0 ? " · 需求：" + string.Join("、", costLabels) : string.Empty);
+                _serviceOverlay.AddVisualActionCard(
+                    $"【修理】{_copy.Ui(wornId)}",
+                    repairDesc,
+                    hasGear ? Thumbnails().GetCraftItem(wornItem, worn.Look) : null,
+                    worn.IsBroken ? "已損壞" : "可修理",
+                    worn.IsBroken ? "badge-err" : "badge-info",
+                    (_copy.Ui("ui.craft.repair"), () =>
+                    {
+                        LobbySave candidate = _setup.Services.Save.Clone();
+                        SyncBagIntoCandidate(candidate);
+                        candidate.Equipment.Restore(_runEquipment.Snapshot());
+                        if (ShopAndRepairRules.TryRepairEquippedSlot(candidate.Equipment, 0, wornSlot,
+                                candidate.CraftStock, _craftCatalog, discount) &&
+                            CommitNpcSave(candidate, out _))
+                        {
+                            _runEquipment.Restore(candidate.Equipment.Snapshot());
+                            RefreshRunEquipmentModifiers();
+                            _npcFeedback = _copy.Ui("ui.craft.repair_ok");
+                        }
+                        else
+                        {
+                            _npcFeedback = _copy.Ui("ui.craft.repair_failed");
+                        }
+                        OpenMainWorldNpcOverlay(placement);
+                    }, true, false));
+            }
+
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }
 

@@ -396,6 +396,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return CommitStatus.WriteFailed;
             }
             if (outcome.CraftStock != null && outcome.CraftLooks != null) candidate.CraftStock.RestoreLooks(outcome.CraftLooks);
+            if (outcome.Equipment != null) candidate.Equipment.Restore(outcome.Equipment);
             if (!TryWrite(candidate, path, out error))
             {
                 return CommitStatus.WriteFailed;

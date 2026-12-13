@@ -85,6 +85,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>REQ: gear-looks.md#外觀與數值. Pre: consistent with CraftStock. Post: replaces lobby looks at settlement. Side effects: none.</remarks>
         public IReadOnlyList<ItemLookList> CraftLooks;
 
+        /// <summary>Final equipped items (preserving durability wear and field repairs/enchants); null for legacy outcomes.</summary>
+        /// <remarks>REQ: crafting.md#製造擴充 (D0-U4). Pre: valid EquippedItem entries. Post: replaces lobby equipment at settlement. Side effects: none.</remarks>
+        public IReadOnlyList<EquippedItem> Equipment;
+
         /// <summary>Per-profession trainer battles completed during this run (dropped on abandon at settlement).</summary>
         /// <remarks>REQ: docs/design/trainer-battles.md#職業圖鑑. Pre: none. Post: valid snake_case keys and counts &gt;= 1. Side effects: none.</remarks>
         public readonly Dictionary<string, int> TrainerBattles = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -2029,9 +2033,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (ev.Kind == EncounterEventKind.Hit)
                 {
+                    if (ev.SourceId == Encounter.PlayerCharacterId && ev.Amount > 0)
+                    {
+                        DegradePlayerWeaponOnHit();
+                    }
                     if (ev.TargetId == Encounter.PlayerCharacterId && ev.Amount > 0)
                     {
                         _characterAnimDriver?.TriggerHitReact();
+                        DegradePlayerArmorOnHit();
                     }
                     else if (ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count && _populaceView != null)
                     {
@@ -2041,6 +2050,11 @@ namespace Cosmimera.Bootstrap.Demo
                             _populaceView.TriggerResidentAction(nearRes, NpcAction.HitReact);
                         }
                     }
+                }
+                else if ((ev.Kind == EncounterEventKind.Blocked || ev.Kind == EncounterEventKind.PerfectBlock) &&
+                         ev.TargetId == Encounter.PlayerCharacterId)
+                {
+                    DegradePlayerShieldOnBlock();
                 }
                 else if (ev.Kind == EncounterEventKind.GuardBroken && ev.TargetId == Encounter.PlayerCharacterId)
                 {
@@ -3569,6 +3583,7 @@ namespace Cosmimera.Bootstrap.Demo
             _outcome.NewRiftRefreshEpoch = _riftRefreshEpoch;
             _outcome.CraftStock = _craftInventory.Snapshot();
             _outcome.CraftLooks = _craftInventory.LookSnapshot();
+            _outcome.Equipment = _runEquipment.Snapshot();
             _onEnd(_outcome);
         }
 

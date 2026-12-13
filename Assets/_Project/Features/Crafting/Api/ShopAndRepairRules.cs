@@ -312,5 +312,40 @@ namespace Cosmimera.Crafting
             newGold = currentGold + quantity * unitPriceGold;
             return true;
         }
+
+        /// <summary>Finds the first recipe in <paramref name="catalog"/> that crafts <paramref name="itemId"/>, or empty if none.</summary>
+        /// <remarks>Pre: catalog != null; itemId != null. Post: non-null read-only list. Side effects: none.</remarks>
+        public static IReadOnlyList<CraftStack> FindRecipeCosts(CraftCatalog catalog, string itemId)
+        {
+            Contract.Requires(catalog != null && itemId != null, "catalog and itemId required");
+            for (int i = 0; i < catalog.Recipes.Count; i++)
+            {
+                CraftRecipe r = catalog.Recipes[i];
+                for (int g = 0; g < r.Gains.Count; g++)
+                {
+                    if (r.Gains[g].Id == itemId) return r.Costs;
+                }
+            }
+            return Array.Empty<CraftStack>();
+        }
+
+        /// <summary>Repairs the equipped item in (<paramref name="owner"/>, <paramref name="slot"/>) atomically from <paramref name="stock"/>.</summary>
+        /// <remarks>
+        /// Pre: loadout, stock, catalog non-null; owner &gt;= 0; EquipmentSlots.IsValid(slot).
+        /// Post: returns true and restores durability to MaxDurability when entry exists and materials suffice (or already full); false leaves both unchanged.
+        /// Side effects: mutates stock and loadout on success.
+        /// </remarks>
+        public static bool TryRepairEquippedSlot(EquipmentLoadout loadout, int owner, string slot,
+            CraftInventory stock, CraftCatalog catalog, bool hasRepairUtility)
+        {
+            Contract.Requires(loadout != null && stock != null && catalog != null, "loadout, stock and catalog required");
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot), "valid owner and slot required");
+            if (!loadout.TryGetEntry(owner, slot, out EquippedItem entry)) return false;
+            if (entry.Durability >= entry.MaxDurability) return true;
+            IReadOnlyList<CraftStack> recipeCosts = FindRecipeCosts(catalog, entry.Item);
+            List<CraftStack> costs = ComputeRepairCosts(recipeCosts, entry.Durability, entry.MaxDurability, hasRepairUtility);
+            if (costs.Count > 0 && !stock.TryExchange(costs, Array.Empty<CraftStack>())) return false;
+            return loadout.RepairSlot(owner, slot);
+        }
     }
 }

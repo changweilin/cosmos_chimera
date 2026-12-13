@@ -929,5 +929,73 @@ namespace Cosmimera.Crafting
 
             return result;
         }
+
+        /// <summary>Returns the primary and legacy-fallback enchant medium item ids for <paramref name="kind"/> and <paramref name="tier"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#製造擴充 — weapons use edge sigils, armor uses ward sigils, accessories use magic stone;
+        /// legacy shared craft_sigil_stone_t1..t3 stays accepted as fallback.
+        /// Pre: kind and tier defined. Post: primary non-empty; fallback non-empty for non-accessory, null for accessory. Side effects: none.
+        /// </remarks>
+        public static (string Primary, string LegacyFallback) EnchantMediumIdsFor(EquipmentKind kind, CraftMaterialTier tier)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(EquipmentKind), kind), "invalid EquipmentKind");
+            Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
+            if (kind == EquipmentKind.Accessory) return ("craft_magic_stone", null);
+            int t = (int)tier;
+            bool isWeapon = kind == EquipmentKind.OneHanded || kind == EquipmentKind.TwoHanded;
+            return (isWeapon ? $"craft_edge_sigil_t{t}" : $"craft_ward_sigil_t{t}", $"craft_sigil_stone_t{t}");
+        }
+
+        /// <summary>
+        /// Atomically consumes one matching enchant medium from <paramref name="stock"/> and overwrites independent enchant slot
+        /// <paramref name="slotIndex"/> on the item equipped in (<paramref name="owner"/>, <paramref name="slot"/>).
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#製造擴充.
+        /// Pre: loadout, stock, catalog, utilities non-null; owner &gt;= 0; EquipmentSlots.IsValid(slot); slotIndex &gt;= 0; primaryElement defined.
+        /// Post: true iff skill qualified, slotIndex valid for item kind, and 1 medium consumed; false leaves stock and loadout unchanged.
+        /// Side effects: mutates stock and loadout on success.
+        /// </remarks>
+        public static bool TryEnchantEquippedSlot(EquipmentLoadout loadout, int owner, string slot, int slotIndex,
+            CraftInventory stock, CraftCatalog catalog, IReadOnlyCollection<FieldUtility> utilities,
+            ulong seed, Element primaryElement)
+        {
+            Contract.Requires(loadout != null && stock != null && catalog != null && utilities != null, "valid arguments required");
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot) && slotIndex >= 0, "valid owner, slot and slotIndex required");
+            Contract.Requires(Enum.IsDefined(typeof(Element), primaryElement), "invalid primaryElement");
+            if (!SatisfiesSkill(utilities, FieldUtility.CraftEnchantLight)) return false;
+            if (!loadout.TryGetEntry(owner, slot, out EquippedItem entry)) return false;
+            if (!catalog.TryGetItem(entry.Item, out CraftItem item) || item.Equipment == null) return false;
+            EquipmentSpec spec = item.Equipment;
+            int maxSlots = EnchantSlotCountFor(spec.Kind);
+            if (slotIndex >= maxSlots) return false;
+
+            (string primaryMedium, string fallbackMedium) = EnchantMediumIdsFor(spec.Kind, item.Tier);
+            string mediumToConsume = stock.Count(primaryMedium) > 0
+                ? primaryMedium
+                : (fallbackMedium != null && stock.Count(fallbackMedium) > 0 ? fallbackMedium : null);
+            if (mediumToConsume == null) return false;
+
+            IReadOnlyList<EffectSpec> rolled;
+            Element? floor = null;
+            if (spec.IsWeapon)
+            {
+                rolled = new[] { RollWeaponEnchant(seed, item.Tier, spec.Weapon.Element, spec.Kind == EquipmentKind.TwoHanded, slotIndex) };
+            }
+            else if (spec.Kind == EquipmentKind.Accessory)
+            {
+                AccessoryEnchantResult acc = RollAccessoryEnchant(seed, slotIndex, primaryElement, item.Tier);
+                rolled = acc.Effects;
+                floor = acc.ElementFloor100;
+            }
+            else
+            {
+                rolled = new[] { RollArmorEnchant(seed, item.Tier, slotIndex) };
+            }
+
+            if (!stock.TryExchange(new[] { new CraftStack(mediumToConsume, 1) }, Array.Empty<CraftStack>()))
+                return false;
+            return loadout.TryEnchantSlot(owner, slot, slotIndex, rolled, floor);
+        }
     }
 }

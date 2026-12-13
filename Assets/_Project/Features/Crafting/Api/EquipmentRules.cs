@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 
 namespace Cosmimera.Crafting
 {
@@ -11,11 +12,12 @@ namespace Cosmimera.Crafting
     public readonly struct EquipmentModifiers
     {
         internal EquipmentModifiers(int hp, int speed, int roll, int yinDefence, int yangDefence, List<EffectSpec> effects,
-            in WeaponLoadout weapons, bool handsValid)
+            in WeaponLoadout weapons, bool handsValid, List<Element> floorElements = null)
         {
             PlayerHpPercent = hp; PlayerSpeedPercent = speed; PlayerRollPercent = roll; CreatureEffects = effects.AsReadOnly();
             PlayerYinDefence = yinDefence; PlayerYangDefence = yangDefence;
             Weapons = weapons; HandsValid = handsValid;
+            FloorElements = floorElements == null ? Array.AsReadOnly(Array.Empty<Element>()) : floorElements.AsReadOnly();
         }
         /// <summary>Combined player maximum HP bonus.</summary>
         /// <remarks>Pre: none. Post: 0..600 (six non-weapon slots × 100). Side effects: none.</remarks>
@@ -41,6 +43,9 @@ namespace Cosmimera.Crafting
         /// <summary>False when the held hands no longer match the wearer's grips (e.g. after evolving); those hands then give nothing.</summary>
         /// <remarks>Pre: none. Post: false when the held pair permits no grip (e.g. a two-handed main hand with any off-hand item), even for the player. Side effects: none.</remarks>
         public bool HandsValid { get; }
+        /// <summary>Elements whose mastery is floored at 100% by accessory elemental enchants.</summary>
+        /// <remarks>Pre: constructed modifiers. Post: immutable non-null list. Side effects: none.</remarks>
+        public IReadOnlyList<Element> FloorElements { get; }
     }
 
     /// <summary>Resolves saved equipment against current definitions while retaining retired ids in the loadout.</summary>
@@ -93,7 +98,7 @@ namespace Cosmimera.Crafting
             Contract.Requires(owner >= 0 && entries != null && catalog != null && wearerGrips != null && tuning != null,
                 "valid owner, entries, catalog, grips and tuning required");
             var slots = new HashSet<string>(StringComparer.Ordinal);
-            var known = new List<(string Slot, EquipmentSpec Spec)>();
+            var known = new List<(string Slot, EquipmentSpec Spec, EquippedItem Entry)>();
             EquipmentSpec main = null, off = null;
             foreach (EquippedItem entry in entries)
             {
@@ -105,7 +110,9 @@ namespace Cosmimera.Crafting
                 // A data update can move a saved item to another slot or wearer; throwing here would lock both the
                 // paper-doll page (no way to unequip) and departure, so it is treated like a retired id instead.
                 if (spec == null || !spec.Fits(entry.Slot) || !spec.Allows(owner)) continue;
-                known.Add((entry.Slot, spec));
+                // REQ: docs/design/crafting.md#製造擴充 — broken items keep their slot with zero bonuses until repaired.
+                if (entry.IsBroken) continue;
+                known.Add((entry.Slot, spec, entry));
                 if (entry.Slot == EquipmentSlots.MainHand) main = spec;
                 else if (entry.Slot == EquipmentSlots.OffHand) off = spec;
             }
@@ -114,19 +121,33 @@ namespace Cosmimera.Crafting
             bool handsValid = required == null || Allowed(required, wearerGrips);
             int hp = 0, speed = 0, roll = 0, yinDef = 0, yangDef = 0;
             var effects = new List<EffectSpec>();
-            foreach ((string slot, EquipmentSpec spec) in known)
+            var floorElements = new List<Element>();
+            foreach ((string slot, EquipmentSpec spec, EquippedItem entry) in known)
             {
                 bool hand = slot == EquipmentSlots.MainHand || slot == EquipmentSlots.OffHand;
                 if (hand && !handsValid) continue;
                 hp += spec.PlayerHpPercent; speed += spec.PlayerSpeedPercent; roll += spec.PlayerRollPercent;
                 yinDef += spec.PlayerYinDefence; yangDef += spec.PlayerYangDefence;
-                if (owner == 0) effects.AddRange(spec.CreatureEffects);
+                if (owner == 0)
+                {
+                    effects.AddRange(spec.CreatureEffects);
+                    if (entry.Enchants != null)
+                    {
+                        for (int i = 0; i < entry.Enchants.Count; i++)
+                        {
+                            EquippedEnchantSlot enchant = entry.Enchants[i];
+                            if (enchant.Effects != null) effects.AddRange(enchant.Effects);
+                            if (enchant.FloorElement.HasValue && !floorElements.Contains(enchant.FloorElement.Value))
+                                floorElements.Add(enchant.FloorElement.Value);
+                        }
+                    }
+                }
             }
             if (effects.Count > EffectBook.MaxEquipmentEffects)
                 throw new InvalidDataException($"Combined equipment has more than {EffectBook.MaxEquipmentEffects} effects");
             WeaponLoadout weapons = owner != 0 || !handsValid ? default : BuildWeapons(main, off, tuning);
             return new EquipmentModifiers(hp, Math.Max(-90, speed), Math.Max(-90, roll), yinDef, yangDef, effects, weapons,
-                handsValid);
+                handsValid, floorElements);
         }
 
         private static WeaponLoadout BuildWeapons(EquipmentSpec main, EquipmentSpec off, GripTuning tuning)

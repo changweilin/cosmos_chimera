@@ -1510,7 +1510,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _craftInventory.CopyFrom(save.CraftStock);
-            _setup.Equipment = save.Equipment.Snapshot();
+            _runEquipment.Restore(save.Equipment.Snapshot());
+            _setup.Equipment = _runEquipment.Snapshot();
             _setup.Owned = new List<OwnedCreature>(save.Owned);
             _playerEquipment = EquipmentRules.Collect(0, _setup.Equipment ?? Array.Empty<EquippedItem>(), _craftCatalog,
                 EquipmentRules.PlayerGrips, _balance.Grips);

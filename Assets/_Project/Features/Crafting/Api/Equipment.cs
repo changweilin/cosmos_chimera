@@ -85,27 +85,126 @@ namespace Cosmimera.Crafting
         Accessory,
     }
 
+    /// <summary>One independent enchant slot persisted on an equipped item (armor 0..1, weapon 0..3, accessory 0..7).</summary>
+    /// <remarks>Pre: valid slotIndex and non-null effects. Post: immutable. Side effects: none.</remarks>
+    public readonly struct EquippedEnchantSlot
+    {
+        /// <summary>Creates one persisted enchant slot.</summary>
+        /// <remarks>Pre: 0 &lt;= slotIndex &lt; CraftingExpansionRules.MaxEnchantSlots; effects non-null. Post: copies effects into an immutable list. Side effects: allocates.</remarks>
+        public EquippedEnchantSlot(int slotIndex, IReadOnlyList<EffectSpec> effects, Element? floorElement = null)
+        {
+            Contract.Requires(slotIndex >= 0 && slotIndex < CraftingExpansionRules.MaxEnchantSlots, "slotIndex out of range");
+            Contract.Requires(effects != null, "effects required");
+            Contract.Requires(floorElement == null || Enum.IsDefined(typeof(Element), floorElement.Value), "invalid floorElement");
+            SlotIndex = slotIndex;
+            FloorElement = floorElement;
+            var copy = new EffectSpec[effects.Count];
+            for (int i = 0; i < effects.Count; i++) copy[i] = effects[i];
+            Effects = Array.AsReadOnly(copy);
+        }
+
+        /// <summary>Zero-based enchant slot index.</summary>
+        /// <remarks>Pre: none. Post: 0..MaxEnchantSlots-1. Side effects: none.</remarks>
+        public int SlotIndex { get; }
+        /// <summary>Affixes rolled into this slot (1 for weapon/armor/elemental accessory; 3 for resist accessory).</summary>
+        /// <remarks>Pre: constructed entry. Post: immutable non-null list. Side effects: none.</remarks>
+        public IReadOnlyList<EffectSpec> Effects { get; }
+        /// <summary>Optional 100% elemental mastery floor granted by an accessory elemental enchant.</summary>
+        /// <remarks>Pre: none. Post: null or defined Element. Side effects: none.</remarks>
+        public Element? FloorElement { get; }
+
+        /// <summary>Creates an enchant slot from persistence-safe <see cref="CreatureAffixEffect"/> entries.</summary>
+        /// <remarks>Pre: valid slotIndex; effects non-null. Post: immutable slot with matching EffectSpecs. Side effects: allocates.</remarks>
+        public static EquippedEnchantSlot FromAffixEffects(int slotIndex, IReadOnlyList<CreatureAffixEffect> effects, Element? floorElement = null)
+        {
+            Contract.Requires(effects != null, "effects required");
+            var specs = new EffectSpec[effects.Count];
+            for (int i = 0; i < effects.Count; i++)
+            {
+                CreatureAffixEffect e = effects[i];
+                specs[i] = new EffectSpec(e.Type, e.AnyElement, e.Element, e.Delta, 0, 1);
+            }
+            return new EquippedEnchantSlot(slotIndex, specs, floorElement);
+        }
+
+        /// <summary>Exports this slot's effects as persistence-safe <see cref="CreatureAffixEffect"/> entries.</summary>
+        /// <remarks>Pre: constructed slot. Post: non-null array of valid CreatureAffixEffect entries. Side effects: allocates.</remarks>
+        public CreatureAffixEffect[] ToAffixEffects()
+        {
+            if (Effects == null || Effects.Count == 0) return Array.Empty<CreatureAffixEffect>();
+            var list = new List<CreatureAffixEffect>(Effects.Count);
+            for (int i = 0; i < Effects.Count; i++)
+            {
+                EffectSpec e = Effects[i];
+                if (CreatureAffixEffect.IsValid(e.Type, e.AnyElement, e.Element, e.Delta))
+                    list.Add(new CreatureAffixEffect(e.Type, e.AnyElement, e.Element, e.Delta));
+            }
+            return list.ToArray();
+        }
+    }
+
     /// <summary>One persistent equipment slot; owner zero is the player, other owners are owned-creature instance ids.</summary>
     /// <remarks>Pre: valid owner, slot and item. Post: immutable. Side effects: none.</remarks>
     public readonly struct EquippedItem
     {
+        /// <summary>Default maximum durability when an equipment item is newly equipped or migrated from save v1–v28.</summary>
+        /// <remarks>Pre: none. Post: constant 100. Side effects: none.</remarks>
+        public const int DefaultMaxDurability = 100;
+
+        private static readonly IReadOnlyList<EquippedEnchantSlot> EmptyEnchants = Array.AsReadOnly(Array.Empty<EquippedEnchantSlot>());
+
         /// <summary>Creates a saved equipment assignment.</summary>
-        /// <remarks>Pre: owner nonnegative; EquipmentSlots.IsValid(slot); item valid id. Post: arguments retained. Side effects: none.</remarks>
+        /// <remarks>Pre: owner nonnegative; EquipmentSlots.IsValid(slot); item valid id. Post: arguments retained, full durability, no enchants. Side effects: none.</remarks>
         public EquippedItem(int owner, string slot, string item)
+            : this(owner, slot, item, ItemLook.Default(item, 0), DefaultMaxDurability, DefaultMaxDurability, null)
         {
-            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot) && CraftInventory.ValidId(item), "invalid equipment assignment");
-            Owner = owner; Slot = slot; Item = item; Look = ItemLook.Default(item, 0);
         }
 
         /// <summary>Creates a saved equipment assignment for one concrete copy.</summary>
         /// <remarks>
         /// REQ: docs/design/gear-looks.md#外觀與數值.
-        /// Pre: as the three-argument constructor; look constructed. Post: arguments retained. Side effects: none.
+        /// Pre: as the three-argument constructor; look constructed. Post: arguments retained, full durability, no enchants. Side effects: none.
         /// </remarks>
-        public EquippedItem(int owner, string slot, string item, ItemLook look) : this(owner, slot, item)
+        public EquippedItem(int owner, string slot, string item, ItemLook look)
+            : this(owner, slot, item, look, DefaultMaxDurability, DefaultMaxDurability, null)
         {
+        }
+
+        /// <summary>Creates a saved equipment assignment with explicit durability and independent enchant slots (D0-U4).</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#製造擴充.
+        /// Pre: owner nonnegative; EquipmentSlots.IsValid(slot); item valid id; look constructed; maxDurability >= 1; 0 &lt;= durability &lt;= maxDurability.
+        /// Post: immutable assignment with sorted unique enchant slots. Side effects: allocates if enchants non-empty.
+        /// </remarks>
+        public EquippedItem(int owner, string slot, string item, ItemLook look, int durability, int maxDurability,
+            IReadOnlyList<EquippedEnchantSlot> enchants = null)
+        {
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot) && CraftInventory.ValidId(item), "invalid equipment assignment");
             Contract.Requires(CraftInventory.ValidId(look.Origin.PlanetTypeId), "look must be constructed");
+            Contract.Requires(maxDurability >= 1, "maxDurability must be >= 1");
+            Contract.Requires(durability >= 0 && durability <= maxDurability, "durability out of range");
+            Owner = owner;
+            Slot = slot;
+            Item = item;
             Look = look;
+            Durability = durability;
+            MaxDurability = maxDurability;
+            if (enchants == null || enchants.Count == 0)
+            {
+                Enchants = EmptyEnchants;
+            }
+            else
+            {
+                var list = new List<EquippedEnchantSlot>(enchants.Count);
+                var seen = new HashSet<int>();
+                for (int i = 0; i < enchants.Count; i++)
+                {
+                    Contract.Requires(seen.Add(enchants[i].SlotIndex), "duplicate enchant slot index");
+                    list.Add(enchants[i]);
+                }
+                list.Sort((a, b) => a.SlotIndex.CompareTo(b.SlotIndex));
+                Enchants = list.AsReadOnly();
+            }
         }
         /// <summary>Player zero or owned-creature instance id.</summary>
         /// <remarks>Pre: none. Post: nonnegative. Side effects: none.</remarks>
@@ -119,6 +218,49 @@ namespace Cosmimera.Crafting
         /// <summary>Look of the equipped copy (ItemLook.Default(Item, 0) for assignments saved before looks existed).</summary>
         /// <remarks>Pre: constructed entry. Post: constructed look. Side effects: none.</remarks>
         public ItemLook Look { get; }
+        /// <summary>Current durability (0..MaxDurability); 0 means broken (slot kept, bonuses disabled until repaired).</summary>
+        /// <remarks>Pre: constructed entry. Post: 0..MaxDurability. Side effects: none.</remarks>
+        public int Durability { get; }
+        /// <summary>Maximum durability (&gt;= 1).</summary>
+        /// <remarks>Pre: constructed entry. Post: &gt;= 1. Side effects: none.</remarks>
+        public int MaxDurability { get; }
+        /// <summary>Whether durability has reached zero (bonuses disabled until repaired).</summary>
+        /// <remarks>Pre: constructed entry. Post: true iff Durability == 0 and MaxDurability &gt; 0. Side effects: none.</remarks>
+        public bool IsBroken => MaxDurability > 0 && Durability <= 0;
+        /// <summary>Independent enchant slots stored on this equipped copy.</summary>
+        /// <remarks>Pre: constructed entry. Post: non-null immutable list sorted by SlotIndex. Side effects: none.</remarks>
+        public IReadOnlyList<EquippedEnchantSlot> Enchants { get; }
+
+        /// <summary>Returns a copy with durability set to <paramref name="durability"/> clamped to 0..MaxDurability.</summary>
+        /// <remarks>Pre: constructed entry. Post: Durability clamped to 0..MaxDurability. Side effects: none.</remarks>
+        public EquippedItem WithDurability(int durability)
+        {
+            int max = MaxDurability > 0 ? MaxDurability : DefaultMaxDurability;
+            int clamped = durability < 0 ? 0 : (durability > max ? max : durability);
+            return new EquippedItem(Owner, Slot, Item, Look, clamped, max, Enchants);
+        }
+
+        /// <summary>Returns a copy with only enchant slot <paramref name="slotIndex"/> overwritten.</summary>
+        /// <remarks>Pre: constructed entry; 0 &lt;= slotIndex &lt; MaxEnchantSlots; effects non-null. Post: other enchant slots untouched. Side effects: allocates.</remarks>
+        public EquippedItem WithEnchant(int slotIndex, IReadOnlyList<EffectSpec> effects, Element? floorElement = null)
+        {
+            Contract.Requires(slotIndex >= 0 && slotIndex < CraftingExpansionRules.MaxEnchantSlots, "slotIndex out of range");
+            Contract.Requires(effects != null, "effects required");
+            var next = new List<EquippedEnchantSlot>((Enchants?.Count ?? 0) + 1);
+            if (Enchants != null)
+            {
+                for (int i = 0; i < Enchants.Count; i++)
+                {
+                    if (Enchants[i].SlotIndex != slotIndex) next.Add(Enchants[i]);
+                }
+            }
+            if (effects.Count > 0 || floorElement.HasValue)
+            {
+                next.Add(new EquippedEnchantSlot(slotIndex, effects, floorElement));
+            }
+            int max = MaxDurability > 0 ? MaxDurability : DefaultMaxDurability;
+            return new EquippedItem(Owner, Slot, Item, Look, Durability, max, next);
+        }
     }
 
     /// <summary>Equipment bonuses supplied by crafting data.</summary>
@@ -492,6 +634,45 @@ namespace Cosmimera.Crafting
             EquippedItem e0 = _entries[index];
             if (!inventory.TryMoveCopies(null, 0, new[] { new ItemCopy(e0.Item, e0.Look) }, out _)) return false;
             _entries.RemoveAt(index); return true;
+        }
+
+        /// <summary>Reduces durability of the item equipped in (<paramref name="owner"/>, <paramref name="slot"/>) by <paramref name="amount"/>.</summary>
+        /// <remarks>Pre: owner nonnegative; slot valid; amount >= 0. Post: true iff an entry existed and its durability decreased; clamped at 0. Side effects: mutates entry.</remarks>
+        public bool DegradeSlot(int owner, string slot, int amount)
+        {
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot) && amount >= 0, "valid arguments required");
+            if (amount == 0) return false;
+            int index = _entries.FindIndex(e => e.Owner == owner && e.Slot == slot);
+            if (index < 0) return false;
+            EquippedItem current = _entries[index];
+            if (current.Durability <= 0) return false;
+            _entries[index] = current.WithDurability(current.Durability - amount);
+            return true;
+        }
+
+        /// <summary>Restores the item equipped in (<paramref name="owner"/>, <paramref name="slot"/>) to full durability.</summary>
+        /// <remarks>Pre: owner nonnegative; slot valid. Post: true iff an entry existed. Side effects: mutates entry.</remarks>
+        public bool RepairSlot(int owner, string slot)
+        {
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot), "valid arguments required");
+            int index = _entries.FindIndex(e => e.Owner == owner && e.Slot == slot);
+            if (index < 0) return false;
+            EquippedItem current = _entries[index];
+            _entries[index] = current.WithDurability(current.MaxDurability);
+            return true;
+        }
+
+        /// <summary>Overwrites one independent enchant slot on the item equipped in (<paramref name="owner"/>, <paramref name="slot"/>).</summary>
+        /// <remarks>Pre: owner nonnegative; slot valid; 0 &lt;= slotIndex &lt; MaxEnchantSlots; effects non-null. Post: true iff an entry existed; other enchant slots untouched. Side effects: mutates entry.</remarks>
+        public bool TryEnchantSlot(int owner, string slot, int slotIndex, IReadOnlyList<EffectSpec> effects, Element? floorElement = null)
+        {
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot), "valid owner and slot required");
+            Contract.Requires(slotIndex >= 0 && slotIndex < CraftingExpansionRules.MaxEnchantSlots, "slotIndex out of range");
+            Contract.Requires(effects != null, "effects required");
+            int index = _entries.FindIndex(e => e.Owner == owner && e.Slot == slot);
+            if (index < 0) return false;
+            _entries[index] = _entries[index].WithEnchant(slotIndex, effects, floorElement);
+            return true;
         }
 
         private EquippedItem EntryIn(int owner, string slot) => _entries.Find(e => e.Owner == owner && e.Slot == slot);

@@ -164,7 +164,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (ev.TargetId == Encounter.PlayerCharacterId)
                 {
-                    _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor, HitTier.Light, false);
+                    _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor,
+                        ev.IsCritical ? HitTier.Medium : HitTier.Light, false, ev.IsCritical);
                     _hitFeel?.PlayPlayerHit();
                     return;
                 }
@@ -175,8 +176,12 @@ namespace Cosmimera.Bootstrap.Demo
                 bool knockedOut = dst.Combatant.IsFainted;
                 HitTier tier = HitFeel.Classify(_hitFeel != null ? _hitFeel.Tuning : HitFeelTuning.Default, ev.Amount,
                     dst.Combatant.MaxHp, resist, knockedOut);
+                if (ev.IsCritical && tier < HitTier.Heavy)
+                {
+                    tier = tier == HitTier.Light ? HitTier.Medium : HitTier.Heavy;
+                }
                 _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor, tier,
-                    HitFeel.IsWeakness(resist, ev.Amount));
+                    HitFeel.IsWeakness(resist, ev.Amount), ev.IsCritical);
                 AddFeelTarget(ev.SourceId, ev.Slot, ev.TargetId, tier, (src != null && src.IsBoss) || dst.IsBoss,
                     math.distance(targetPos, playerPos));
                 if (knockedOut && dst.Side == EncounterSide.Wild)

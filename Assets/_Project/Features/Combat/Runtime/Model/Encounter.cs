@@ -47,13 +47,14 @@ namespace Cosmimera.Combat
     /// <remarks>Pre: produced by <see cref="Encounter.Tick"/>. Post: immutable. Side effects: none.</remarks>
     public readonly struct EncounterEvent
     {
-        internal EncounterEvent(EncounterEventKind kind, int sourceId, int targetId, int slot, int amount)
+        internal EncounterEvent(EncounterEventKind kind, int sourceId, int targetId, int slot, int amount, bool isCritical = false)
         {
             Kind = kind;
             SourceId = sourceId;
             TargetId = targetId;
             Slot = slot;
             Amount = amount;
+            IsCritical = isCritical;
         }
 
         /// <summary>Event kind.</summary>
@@ -78,6 +79,10 @@ namespace Cosmimera.Combat
         /// <summary>Damage (Hit), heal (Support) or 0.</summary>
         /// <remarks>Pre: none. Post: >= 0. Side effects: none.</remarks>
         public int Amount { get; }
+
+        /// <summary>Whether a landed <see cref="EncounterEventKind.Hit"/> was a critical hit (D0-S1).</summary>
+        /// <remarks>Pre: none. Post: true only for critical hits. Side effects: none.</remarks>
+        public bool IsCritical { get; }
     }
 
     /// <summary>Snapshot of an active ground field for presentation (VFX, HUD) only.</summary>
@@ -4260,7 +4265,7 @@ namespace Cosmimera.Combat
                 UpdateBossStage(t);
                 // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
                 _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss, casterId, t.Id, slot,
-                    r.Damage));
+                    r.Damage, hit && r.Critical));
                 if (hit)
                 {
                     RecordChemistryDirectHit(t.Id);
@@ -4486,17 +4491,25 @@ namespace Cosmimera.Combat
                 int raw = DamageModel.Compute(ctx.EffectivePower, ctx.MasteryPercent, DamageModel.NeutralStat,
                     ctx.Attack, defence);
                 raw = CastContext.ScaleDamage(raw, ctx.DamageScalePermille);
+                bool playerCrit = false;
                 if (HitResolver.RollCrit(ctx.CritRatePermille, ref _rng))
                 {
+                    playerCrit = true;
                     raw = DamageModel.ApplyCrit(raw, ctx.CritDamagePercent);
                 }
 
                 dealt = _player.ApplyDamage(raw, nowMs);
+                // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
+                _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, PlayerCharacterId, slot, dealt, playerCrit));
+                if (_player.IsDowned)
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, casterId, PlayerCharacterId, slot, 0));
+                }
+                return;
             }
 
             // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
-            _events.Add(new EncounterEvent(outcome == HitOutcome.Hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
-                casterId, PlayerCharacterId, slot, dealt));
+            _events.Add(new EncounterEvent(EncounterEventKind.Miss, casterId, PlayerCharacterId, slot, dealt));
             if (_player.IsDowned)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, casterId, PlayerCharacterId, slot, 0));

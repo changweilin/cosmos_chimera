@@ -53,9 +53,11 @@ namespace Cosmimera.Crafting
     public sealed class CraftItem
     {
         internal CraftItem(string id, string category, string[] sources, FieldUtility utility, int quantity, string season,
-            string gatherTool, int captureBonusPercent, EquipmentSpec equipment, CraftCaptureSpec capture = null)
+            string gatherTool, int captureBonusPercent, EquipmentSpec equipment, CraftCaptureSpec capture = null,
+            CraftMaterialTier tier = CraftMaterialTier.Tier1)
         { Id = id; Category = category; Sources = Array.AsReadOnly(sources); Utility = utility; Quantity = quantity;
-            Season = season; GatherTool = gatherTool; CaptureBonusPercent = captureBonusPercent; Equipment = equipment; Capture = capture; }
+            Season = season; GatherTool = gatherTool; CaptureBonusPercent = captureBonusPercent; Equipment = equipment;
+            Capture = capture; Tier = tier; }
 
         /// <summary>Stable item id.</summary>
         /// <remarks>Pre: none. Post: valid snake_case id. Side effects: none.</remarks>
@@ -87,6 +89,9 @@ namespace Cosmimera.Crafting
         /// <summary>Optional tiered/advanced capture vessel specification, or null.</summary>
         /// <remarks>Pre: none. Post: non-null only when category == "capture". Side effects: none.</remarks>
         public CraftCaptureSpec Capture { get; }
+        /// <summary>Material or equipment tier (1★/2★/3★; defaults to Tier1 when omitted).</summary>
+        /// <remarks>Pre: none. Post: defined <see cref="CraftMaterialTier"/>. Side effects: none.</remarks>
+        public CraftMaterialTier Tier { get; }
     }
 
     /// <summary>One atomic crafting recipe.</summary>
@@ -157,7 +162,14 @@ namespace Cosmimera.Crafting
                 Check((category == "equipment") == (equipment != null), "equipment data must match category");
                 CraftCaptureSpec capture = item["capture"] == null ? null : ParseCapture(item["capture"]);
                 Check(capture == null || category == "capture", "capture spec requires capture category");
-                var spec = new CraftItem(id, category, sources.ToArray(), utility, Positive(item["quantity"]), season, tool, bonus, equipment, capture);
+                CraftMaterialTier tier = CraftMaterialTier.Tier1;
+                if (item["tier"] != null)
+                {
+                    int rawTier = Positive(item["tier"]);
+                    Check(rawTier >= 1 && rawTier <= 3, "tier must be 1..3");
+                    tier = (CraftMaterialTier)rawTier;
+                }
+                var spec = new CraftItem(id, category, sources.ToArray(), utility, Positive(item["quantity"]), season, tool, bonus, equipment, capture, tier);
                 _items.Add(id, spec);
                 _orderedItems.Add(spec);
             }

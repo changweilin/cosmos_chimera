@@ -23,6 +23,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private Action _onEquipmentChanged;
         private FieldLoadoutUiContext _fieldLoadoutContext;
+        private ulong _enchantCounter;
 
         internal void DrawEquipmentInMenu(
             AdventurePanel ui,
@@ -128,7 +129,98 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_equipmentOwner == 0)
             {
+                DrawFashionAndDyeSection(ui);
                 DrawNgPlusCosmeticsSection(ui);
+            }
+        }
+
+        private void DrawFashionAndDyeSection(AdventurePanel ui)
+        {
+            ui.Heading(_copy.Ui("ui.craft.fashion_title"));
+            string curUpper = string.IsNullOrEmpty(_save.ActiveUpperFashionId)
+                ? _copy.Ui("ui.paperdoll.empty_slot")
+                : _copy.Ui(_save.ActiveUpperFashionId) + (string.IsNullOrEmpty(_save.ActiveUpperDyeId) ? "" : " [" + _copy.Ui(_save.ActiveUpperDyeId) + "]");
+            string curLower = string.IsNullOrEmpty(_save.ActiveLowerFashionId)
+                ? _copy.Ui("ui.paperdoll.empty_slot")
+                : _copy.Ui(_save.ActiveLowerFashionId) + (string.IsNullOrEmpty(_save.ActiveLowerDyeId) ? "" : " [" + _copy.Ui(_save.ActiveLowerDyeId) + "]");
+            ui.Label(_copy.Ui("ui.craft.slot.upper") + "：" + curUpper + "  |  " + _copy.Ui("ui.craft.slot.lower") + "：" + curLower);
+
+            bool hasAnyFashion = false;
+            foreach (CraftItem item in CraftCatalog.Items)
+            {
+                if (item.Category != "fashion" || _save.CraftStock.Count(item.Id) <= 0) continue;
+                hasAnyFashion = true;
+                bool isLower = item.Id.Contains("trousers") || item.Id.Contains("skirt");
+                ui.BeginRow();
+                ui.Label(_copy.Ui(item.Id) + " ×" + _save.CraftStock.Count(item.Id));
+                if (ui.Button(isLower ? _copy.Ui("ui.craft.slot.lower") : _copy.Ui("ui.craft.slot.upper")))
+                {
+                    LobbySave candidate = _save.Clone();
+                    if (isLower)
+                        candidate.SetFashionOverlay(candidate.ActiveUpperFashionId, candidate.ActiveUpperDyeId, item.Id, candidate.ActiveLowerDyeId);
+                    else
+                        candidate.SetFashionOverlay(item.Id, candidate.ActiveUpperDyeId, candidate.ActiveLowerFashionId, candidate.ActiveLowerDyeId);
+                    if (CommitLobby(candidate)) _onEquipmentChanged?.Invoke();
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+                ui.EndRow();
+            }
+
+            if (!string.IsNullOrEmpty(_save.ActiveUpperFashionId) || !string.IsNullOrEmpty(_save.ActiveLowerFashionId))
+            {
+                ui.BeginRow();
+                if (!string.IsNullOrEmpty(_save.ActiveUpperFashionId) && ui.Button(_copy.Ui("ui.craft.fashion_clear") + "(" + _copy.Ui("ui.craft.slot.upper") + ")"))
+                {
+                    LobbySave candidate = _save.Clone();
+                    candidate.SetFashionOverlay(string.Empty, string.Empty, candidate.ActiveLowerFashionId, candidate.ActiveLowerDyeId);
+                    if (CommitLobby(candidate)) _onEquipmentChanged?.Invoke();
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+                if (!string.IsNullOrEmpty(_save.ActiveLowerFashionId) && ui.Button(_copy.Ui("ui.craft.fashion_clear") + "(" + _copy.Ui("ui.craft.slot.lower") + ")"))
+                {
+                    LobbySave candidate = _save.Clone();
+                    candidate.SetFashionOverlay(candidate.ActiveUpperFashionId, candidate.ActiveUpperDyeId, string.Empty, string.Empty);
+                    if (CommitLobby(candidate)) _onEquipmentChanged?.Invoke();
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+                ui.EndRow();
+
+                foreach (CraftItem dye in CraftCatalog.Items)
+                {
+                    if (!dye.Id.StartsWith("craft_dye", StringComparison.Ordinal) || _save.CraftStock.Count(dye.Id) <= 0) continue;
+                    ui.BeginRow();
+                    ui.Label(_copy.Ui(dye.Id) + " ×" + _save.CraftStock.Count(dye.Id));
+                    if (!string.IsNullOrEmpty(_save.ActiveUpperFashionId) && ui.Button(_copy.Ui("ui.craft.slot.upper")))
+                    {
+                        LobbySave candidate = _save.Clone();
+                        if (candidate.CraftStock.TryExchange(new[] { new CraftStack(dye.Id, 1) }, Array.Empty<CraftStack>()))
+                        {
+                            candidate.SetFashionOverlay(candidate.ActiveUpperFashionId, dye.Id, candidate.ActiveLowerFashionId, candidate.ActiveLowerDyeId);
+                            if (CommitLobby(candidate)) _onEquipmentChanged?.Invoke();
+                        }
+                        ui.EndRow();
+                        GUIUtility.ExitGUI();
+                    }
+                    if (!string.IsNullOrEmpty(_save.ActiveLowerFashionId) && ui.Button(_copy.Ui("ui.craft.slot.lower")))
+                    {
+                        LobbySave candidate = _save.Clone();
+                        if (candidate.CraftStock.TryExchange(new[] { new CraftStack(dye.Id, 1) }, Array.Empty<CraftStack>()))
+                        {
+                            candidate.SetFashionOverlay(candidate.ActiveUpperFashionId, candidate.ActiveUpperDyeId, candidate.ActiveLowerFashionId, dye.Id);
+                            if (CommitLobby(candidate)) _onEquipmentChanged?.Invoke();
+                        }
+                        ui.EndRow();
+                        GUIUtility.ExitGUI();
+                    }
+                    ui.EndRow();
+                }
+            }
+            else if (!hasAnyFashion)
+            {
+                ui.Label(_copy.Ui("ui.paperdoll.none_available"));
             }
         }
 
@@ -506,13 +598,105 @@ namespace Cosmimera.Bootstrap.Demo
             if (!string.IsNullOrEmpty(equippedId))
             {
                 bool hasItem = CraftCatalog.TryGetItem(equippedId, out CraftItem item);
-                ItemLook? look = _save.Equipment.TryGetEntry(_equipmentOwner, slot, out EquippedItem eqEntry)
-                    ? eqEntry.Look : (ItemLook?)null;
+                bool hasEntry = _save.Equipment.TryGetEntry(_equipmentOwner, slot, out EquippedItem eqEntry);
+                ItemLook? look = hasEntry ? eqEntry.Look : (ItemLook?)null;
                 Texture2D eqThumb = hasItem ? LiveThumbnails.GetCraftItem(item, look) : null;
                 ui.BeginVisualCard(eqThumb, _copy.Ui("ui.craft.slot." + slot) + "：" + _copy.Ui(equippedId));
                 if (hasItem) CraftJournal.DrawGearStats(ui, _copy, item);
+                if (hasEntry)
+                {
+                    string durText = _copy.Ui("ui.craft.durability")
+                        .Replace("{cur}", eqEntry.Durability.ToString())
+                        .Replace("{max}", eqEntry.MaxDurability.ToString());
+                    if (eqEntry.IsBroken) durText += " " + _copy.Ui("ui.craft.broken");
+                    ui.Label(durText);
+                }
+
+                bool doRepair = false;
+                int enchantSlotToRoll = -1;
+                IReadOnlyCollection<FieldUtility> activeUtilities = CollectActiveLobbyUtilities();
+                if (hasEntry && eqEntry.Durability < eqEntry.MaxDurability)
+                {
+                    bool isWeapon = hasItem && item.Equipment != null && item.Equipment.IsWeapon;
+                    bool canFieldRepair = _fieldLoadoutContext == null ||
+                        CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Smith, activeUtilities);
+                    if (canFieldRepair && ui.Button(_copy.Ui("ui.craft.repair")))
+                    {
+                        doRepair = true;
+                    }
+                }
+
+                if (hasEntry && hasItem && item.Equipment != null)
+                {
+                    int slotCount = CraftingExpansionRules.EnchantSlotCountFor(item.Equipment.Kind);
+                    bool canEnchant = CraftingExpansionRules.SatisfiesSkill(activeUtilities, FieldUtility.CraftEnchantLight);
+                    (string primaryMedium, string fallbackMedium) = CraftingExpansionRules.EnchantMediumIdsFor(item.Equipment.Kind, item.Tier);
+                    bool hasMedium = _save.CraftStock.Count(primaryMedium) > 0 ||
+                        (fallbackMedium != null && _save.CraftStock.Count(fallbackMedium) > 0);
+                    ui.Label(_copy.Ui("ui.craft.enchant_section") + $" ({eqEntry.Enchants.Count}/{slotCount})");
+                    for (int s = 0; s < slotCount; s++)
+                    {
+                        string existingText = "—";
+                        for (int eIdx = 0; eIdx < eqEntry.Enchants.Count; eIdx++)
+                        {
+                            if (eqEntry.Enchants[eIdx].SlotIndex != s) continue;
+                            var parts = new List<string>(eqEntry.Enchants[eIdx].Effects.Count);
+                            foreach (Combat.EffectSpec ef in eqEntry.Enchants[eIdx].Effects)
+                            {
+                                parts.Add(_copy.Ui("ui.craft.effect." + ef.Type) + " " + ef.Delta.ToString("+0;-0;0"));
+                            }
+                            existingText = string.Join(", ", parts);
+                            break;
+                        }
+                        ui.BeginRow();
+                        ui.Label($"#{s + 1}: {existingText}");
+                        if (ui.Button(_copy.Ui("ui.craft.enchant_slot").Replace("{n}", (s + 1).ToString()), canEnchant && hasMedium))
+                        {
+                            enchantSlotToRoll = s;
+                        }
+                        ui.EndRow();
+                    }
+                }
+
                 bool uneq = ui.Button(_copy.Ui("ui.craft.unequip") + " (" + _copy.Ui("ui.craft.slot." + slot) + ")");
                 ui.EndCard();
+
+                if (doRepair)
+                {
+                    var candidate = _save.Clone();
+                    bool isWeapon = hasItem && item.Equipment != null && item.Equipment.IsWeapon;
+                    bool discount = CraftingExpansionRules.HasRepairDiscountUtility(isWeapon, activeUtilities);
+                    bool repaired = ShopAndRepairRules.TryRepairEquippedSlot(candidate.Equipment, _equipmentOwner, slot,
+                        candidate.CraftStock, CraftCatalog, discount);
+                    if (repaired && CommitLobby(candidate))
+                    {
+                        ui.Message = _copy.Ui("ui.craft.repair_ok");
+                        _onEquipmentChanged?.Invoke();
+                    }
+                    else
+                    {
+                        ui.Message = repaired ? _partyMsg : _copy.Ui("ui.craft.repair_failed");
+                    }
+                    GUIUtility.ExitGUI();
+                }
+                if (enchantSlotToRoll >= 0)
+                {
+                    var candidate = _save.Clone();
+                    Element primaryEl = PrimaryPartyElement();
+                    ulong seed = _save.LastPlanet.PlanetSeed ^ ((ulong)(uint)slot.GetHashCode() << 16) ^ (ulong)(++_enchantCounter);
+                    bool ok = CraftingExpansionRules.TryEnchantEquippedSlot(candidate.Equipment, _equipmentOwner, slot,
+                        enchantSlotToRoll, candidate.CraftStock, CraftCatalog, activeUtilities, seed, primaryEl);
+                    if (ok && CommitLobby(candidate))
+                    {
+                        ui.Message = _copy.Ui("ui.craft.enchant_ok").Replace("{n}", (enchantSlotToRoll + 1).ToString());
+                        _onEquipmentChanged?.Invoke();
+                    }
+                    else
+                    {
+                        ui.Message = ok ? _partyMsg : _copy.Ui("ui.craft.enchant_failed");
+                    }
+                    GUIUtility.ExitGUI();
+                }
                 if (uneq)
                 {
                     var candidate = _save.Clone();
@@ -533,6 +717,29 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 ui.Label(_copy.Ui("ui.craft.slot." + slot) + "：" + _copy.Ui("ui.paperdoll.empty_slot"));
             }
+        }
+
+        private IReadOnlyCollection<FieldUtility> CollectActiveLobbyUtilities()
+        {
+            var mains = new List<OwnedCreature>(_save.Party.Count);
+            var subs = new List<OwnedCreature>(_save.Partners.Count);
+            foreach (int id in _save.Party) mains.Add(_save.Get(id));
+            if (TryBuildPartners(out PartnerLoadout _))
+                foreach (PartnerPair pair in _save.Partners) subs.Add(_save.Get(pair.SubInstanceId));
+            return FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
+        }
+
+        private Element PrimaryPartyElement()
+        {
+            if (_save.Party.Count > 0)
+            {
+                OwnedCreature lead = _save.Get(_save.Party[0]);
+                if (_database != null && _database.TryGet(lead.SpeciesId, out CreatureDef def) && def.Mastery.Count > 0)
+                {
+                    return def.Mastery[0].Element;
+                }
+            }
+            return Element.Metal;
         }
 
         private void DrawWearerBonusSummary(AdventurePanel ui, IReadOnlyCollection<GripMode> grips)

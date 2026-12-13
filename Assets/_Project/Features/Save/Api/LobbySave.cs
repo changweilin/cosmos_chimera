@@ -98,13 +98,15 @@ namespace Cosmimera.Save
     /// Version 28 (combat.md#角色追隨者與雙打, P2-24): adds active character follower configuration
     /// (<c>follower_character_id</c>, <c>follower_loadout_mode</c>, <c>follower_custom_creature_id</c>,
     /// <c>follower_custom_equipment</c>); formats 1–27 load with <see cref="CharacterFollowerConfig.Empty"/>.
+    /// Version 29 (crafting.md#製造擴充, D0-U4): equipment entries add <c>durability</c>, <c>max_durability</c>,
+    /// and independent <c>enchants</c> slots; formats 1–28 load with full durability (100/100) and no enchants.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 28;
+        public const int FormatVersion = 29;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -942,6 +944,40 @@ namespace Cosmimera.Save
         /// <remarks>REQ: docs/design/crafting.md#製造擴充. Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
         public int Gold { get; private set; }
 
+        /// <summary>Optional active upper-body fashion item id (pure cosmetic overlay; empty = none).</summary>
+        /// <remarks>Pre: none. Post: non-null string. Side effects: none.</remarks>
+        public string ActiveUpperFashionId { get; private set; } = string.Empty;
+
+        /// <summary>Optional active dye item id for upper-body fashion (empty = undyed).</summary>
+        /// <remarks>Pre: none. Post: non-null string. Side effects: none.</remarks>
+        public string ActiveUpperDyeId { get; private set; } = string.Empty;
+
+        /// <summary>Optional active lower-body fashion item id (pure cosmetic overlay; empty = none).</summary>
+        /// <remarks>Pre: none. Post: non-null string. Side effects: none.</remarks>
+        public string ActiveLowerFashionId { get; private set; } = string.Empty;
+
+        /// <summary>Optional active dye item id for lower-body fashion (empty = undyed).</summary>
+        /// <remarks>Pre: none. Post: non-null string. Side effects: none.</remarks>
+        public string ActiveLowerDyeId { get; private set; } = string.Empty;
+
+        /// <summary>Updates the active pure-cosmetic fashion overlays and dye colors (D0-U4).</summary>
+        /// <remarks>Pre: non-empty ids must be valid snake_case ids. Post: dye cleared automatically if its slot has no fashion. Side effects: mutates this save.</remarks>
+        public void SetFashionOverlay(string upperFashionId, string upperDyeId, string lowerFashionId, string lowerDyeId)
+        {
+            string uf = upperFashionId ?? string.Empty;
+            string ud = string.IsNullOrEmpty(uf) ? string.Empty : (upperDyeId ?? string.Empty);
+            string lf = lowerFashionId ?? string.Empty;
+            string ld = string.IsNullOrEmpty(lf) ? string.Empty : (lowerDyeId ?? string.Empty);
+            Contract.Requires(uf.Length == 0 || CraftInventory.ValidId(uf), "invalid upperFashionId");
+            Contract.Requires(ud.Length == 0 || CraftInventory.ValidId(ud), "invalid upperDyeId");
+            Contract.Requires(lf.Length == 0 || CraftInventory.ValidId(lf), "invalid lowerFashionId");
+            Contract.Requires(ld.Length == 0 || CraftInventory.ValidId(ld), "invalid lowerDyeId");
+            ActiveUpperFashionId = uf;
+            ActiveUpperDyeId = ud;
+            ActiveLowerFashionId = lf;
+            ActiveLowerDyeId = ld;
+        }
+
         /// <summary>NG+ pure-cosmetic character appearance override (empty = default CharacterId).</summary>
         /// <remarks>REQ: docs/design/lobby-meta.md#進度保存. Pre: none. Post: non-null string. Side effects: none.</remarks>
         public string CosmeticCharacterId { get; private set; } = string.Empty;
@@ -1629,6 +1665,10 @@ namespace Cosmimera.Save
                 ActiveCheckpoint = ActiveCheckpoint?.Clone(),
                 Gold = Gold,
                 CosmeticCharacterId = CosmeticCharacterId,
+                ActiveUpperFashionId = ActiveUpperFashionId,
+                ActiveUpperDyeId = ActiveUpperDyeId,
+                ActiveLowerFashionId = ActiveLowerFashionId,
+                ActiveLowerDyeId = ActiveLowerDyeId,
                 CosmeticOutfitCharacterId = CosmeticOutfitCharacterId,
                 CosmeticAccessoryCharacterId = CosmeticAccessoryCharacterId,
             };
@@ -1928,6 +1968,10 @@ namespace Cosmimera.Save
                 active_checkpoint = ActiveCheckpoint != null ? ToCheckpointDto(ActiveCheckpoint) : null,
                 gold = Gold,
                 cosmetic_character_id = CosmeticCharacterId ?? string.Empty,
+                active_upper_fashion_id = ActiveUpperFashionId ?? string.Empty,
+                active_upper_dye_id = ActiveUpperDyeId ?? string.Empty,
+                active_lower_fashion_id = ActiveLowerFashionId ?? string.Empty,
+                active_lower_dye_id = ActiveLowerDyeId ?? string.Empty,
                 cosmetic_outfit_character_id = CosmeticOutfitCharacterId ?? string.Empty,
                 cosmetic_accessory_character_id = CosmeticAccessoryCharacterId ?? string.Empty,
                 cosmetic_favorites = ToCosmeticFavoriteDtos(_cosmeticFavorites),
@@ -2028,14 +2072,7 @@ namespace Cosmimera.Save
             dto.follower_custom_equipment = new EquipmentDto[ActiveFollower.CustomEquipment.Count];
             for (int i = 0; i < ActiveFollower.CustomEquipment.Count; i++)
             {
-                EquippedItem fe = ActiveFollower.CustomEquipment[i];
-                dto.follower_custom_equipment[i] = new EquipmentDto
-                {
-                    owner = fe.Owner,
-                    slot = fe.Slot,
-                    item = fe.Item,
-                    look = ToDto(fe.Look),
-                };
+                dto.follower_custom_equipment[i] = ToEquipmentDto(ActiveFollower.CustomEquipment[i]);
             }
             var presetDtos = new List<PresetDto>();
             for (int slot = 0; slot < MaxPresets; slot++)
@@ -2051,7 +2088,7 @@ namespace Cosmimera.Save
                 for (int i = 0; i < pd.partners.Length; i++)
                     pd.partners[i] = new PartnerDto { main = p.Partners[i].MainInstanceId, sub = p.Partners[i].SubInstanceId };
                 for (int i = 0; i < pd.equipment.Length; i++)
-                    pd.equipment[i] = new EquipmentDto { owner = p.Equipment[i].Owner, slot = p.Equipment[i].Slot, item = p.Equipment[i].Item, look = ToDto(p.Equipment[i].Look) };
+                    pd.equipment[i] = ToEquipmentDto(p.Equipment[i]);
                 for (int i = 0; i < pd.visuals.Length; i++)
                     pd.visuals[i] = new VisualDto { instance_id = p.Visuals[i].InstanceId, vessel = (int)p.Visuals[i].Vessel };
                 presetDtos.Add(pd);
@@ -2084,7 +2121,7 @@ namespace Cosmimera.Save
                 EquippedItem item = equipment[i];
                 if (item.Owner != 0)
                     throw new InvalidOperationException("Equipment owner must be 0 (player-only)");
-                dto.equipment[i] = new EquipmentDto { owner = item.Owner, slot = item.Slot, item = item.Item, look = ToDto(item.Look) };
+                dto.equipment[i] = ToEquipmentDto(item);
             }
             for (int i = 0; i < _eggs.Count; i++)
             {
@@ -2335,7 +2372,7 @@ namespace Cosmimera.Save
                     string slot = dto.version >= 9 ? item.slot : EquipmentSlots.MigrateLegacy(item.slot);
                     Check(EquipmentSlots.IsValid(slot), "invalid equipment slot");
                     Check(CraftInventory.ValidId(item.item) && slots.Add(item.owner + ":" + slot), "invalid or duplicate equipment entry");
-                    EquippedItem entry = EntryFromDto(dto.version, item.owner, slot, item.item, item.look);
+                    EquippedItem entry = EntryFromDto(dto.version, item, slot);
                     if (item.owner != 0)
                     {
                         Check(dto.version < 20, "creature equipment is disallowed in version 20+");
@@ -2396,7 +2433,7 @@ namespace Cosmimera.Save
                             Check(dto.version < 20, "preset creature equipment is disallowed in version 20+");
                             continue;
                         }
-                        gear.Add(EntryFromDto(dto.version, e.owner, e.slot, e.item, e.look));
+                        gear.Add(EntryFromDto(dto.version, e, e.slot));
                     }
 
                     var looks = new List<VisualChoice>();
@@ -2471,6 +2508,14 @@ namespace Cosmimera.Save
                 Check(dto.gold >= 0, "gold cannot be negative");
                 save.Gold = dto.gold;
                 save.CosmeticCharacterId = dto.cosmetic_character_id ?? string.Empty;
+                if (dto.version >= 29)
+                {
+                    save.SetFashionOverlay(
+                        dto.active_upper_fashion_id ?? string.Empty,
+                        dto.active_upper_dye_id ?? string.Empty,
+                        dto.active_lower_fashion_id ?? string.Empty,
+                        dto.active_lower_dye_id ?? string.Empty);
+                }
                 save.CosmeticOutfitCharacterId = dto.cosmetic_outfit_character_id ?? string.Empty;
                 save.CosmeticAccessoryCharacterId = dto.cosmetic_accessory_character_id ?? string.Empty;
                 foreach (CosmeticFavoriteDto cf in dto.cosmetic_favorites ?? Array.Empty<CosmeticFavoriteDto>())
@@ -2743,7 +2788,7 @@ namespace Cosmimera.Save
                 {
                     Check(eq != null && !string.IsNullOrEmpty(eq.slot) && !string.IsNullOrEmpty(eq.item),
                         "invalid follower custom equipment entry");
-                    fGear.Add(EntryFromDto(dto.version, eq.owner, eq.slot, eq.item, eq.look));
+                    fGear.Add(EntryFromDto(dto.version, eq, eq.slot));
                 }
 
                 save.ActiveFollower = new CharacterFollowerConfig(
@@ -2928,14 +2973,94 @@ namespace Cosmimera.Save
             return true;
         }
 
-        private static EquippedItem EntryFromDto(int version, int owner, string slot, string item, LookDto look)
+        private static EquipmentDto ToEquipmentDto(EquippedItem item)
         {
-            if (version >= 14 && look != null && !string.IsNullOrEmpty(look.planet))
+            EquippedEnchantDto[] enchantDtos = Array.Empty<EquippedEnchantDto>();
+            if (item.Enchants != null && item.Enchants.Count > 0)
             {
-                Check(TryFromDto(look, out ItemLook parsed), "invalid equipment look");
-                return new EquippedItem(owner, slot, item, parsed);
+                enchantDtos = new EquippedEnchantDto[item.Enchants.Count];
+                for (int i = 0; i < item.Enchants.Count; i++)
+                {
+                    EquippedEnchantSlot slot = item.Enchants[i];
+                    CreatureAffixEffect[] raw = slot.ToAffixEffects();
+                    var effDtos = new CreatureAffixEffectDto[raw.Length];
+                    for (int k = 0; k < raw.Length; k++)
+                    {
+                        effDtos[k] = new CreatureAffixEffectDto
+                        {
+                            type = (int)raw[k].Type,
+                            any_element = raw[k].AnyElement,
+                            element = (int)raw[k].Element,
+                            delta = raw[k].Delta,
+                        };
+                    }
+                    enchantDtos[i] = new EquippedEnchantDto
+                    {
+                        slot_index = slot.SlotIndex,
+                        floor_element = slot.FloorElement.HasValue ? (int)slot.FloorElement.Value + 1 : 0,
+                        effects = effDtos,
+                    };
+                }
             }
-            return new EquippedItem(owner, slot, item);
+            return new EquipmentDto
+            {
+                owner = item.Owner,
+                slot = item.Slot,
+                item = item.Item,
+                look = ToDto(item.Look),
+                durability = item.Durability,
+                max_durability = item.MaxDurability > 0 ? item.MaxDurability : EquippedItem.DefaultMaxDurability,
+                enchants = enchantDtos,
+            };
+        }
+
+        private static EquippedItem EntryFromDto(int version, EquipmentDto eq, string slot)
+        {
+            ItemLook look = ItemLook.Default(eq.item, 0);
+            if (version >= 14 && eq.look != null && !string.IsNullOrEmpty(eq.look.planet))
+            {
+                Check(TryFromDto(eq.look, out ItemLook parsed), "invalid equipment look");
+                look = parsed;
+            }
+            if (version < 29 || eq.max_durability <= 0)
+            {
+                return new EquippedItem(eq.owner, slot, eq.item, look);
+            }
+            Check(eq.durability >= 0 && eq.durability <= eq.max_durability, "equipment durability out of range");
+            List<EquippedEnchantSlot> enchants = null;
+            if (eq.enchants != null && eq.enchants.Length > 0)
+            {
+                enchants = new List<EquippedEnchantSlot>(eq.enchants.Length);
+                var seen = new HashSet<int>();
+                for (int i = 0; i < eq.enchants.Length; i++)
+                {
+                    EquippedEnchantDto ed = eq.enchants[i];
+                    Check(ed != null && ed.slot_index >= 0 && ed.slot_index < CraftingExpansionRules.MaxEnchantSlots &&
+                        seen.Add(ed.slot_index), "invalid or duplicate equipment enchant slot");
+                    Element? floor = null;
+                    if (ed.floor_element != 0)
+                    {
+                        int rawEl = ed.floor_element - 1;
+                        Check(Enum.IsDefined(typeof(Element), rawEl), "invalid equipment enchant floor element");
+                        floor = (Element)rawEl;
+                    }
+                    int count = ed.effects == null ? 0 : ed.effects.Length;
+                    var rawEffects = new CreatureAffixEffect[count];
+                    for (int k = 0; k < count; k++)
+                    {
+                        CreatureAffixEffectDto ce = ed.effects[k];
+                        Check(ce != null && Enum.IsDefined(typeof(EffectType), ce.type) && Enum.IsDefined(typeof(Element), ce.element),
+                            "equipment enchant effect has undefined enum");
+                        var et = (EffectType)ce.type;
+                        var el = (Element)ce.element;
+                        Check(CreatureAffixEffect.IsValid(et, ce.any_element, el, ce.delta),
+                            "equipment enchant effect out of range");
+                        rawEffects[k] = new CreatureAffixEffect(et, ce.any_element, el, ce.delta);
+                    }
+                    enchants.Add(EquippedEnchantSlot.FromAffixEffects(ed.slot_index, rawEffects, floor));
+                }
+            }
+            return new EquippedItem(eq.owner, slot, eq.item, look, eq.durability, eq.max_durability, enchants);
         }
 
 #pragma warning disable 0649, IDE1006
@@ -2972,6 +3097,10 @@ namespace Cosmimera.Save
             public CheckpointDto active_checkpoint;
             public int gold;
             public string cosmetic_character_id;
+            public string active_upper_fashion_id;
+            public string active_upper_dye_id;
+            public string active_lower_fashion_id;
+            public string active_lower_dye_id;
             public string cosmetic_outfit_character_id;
             public string cosmetic_accessory_character_id;
             public CosmeticFavoriteDto[] cosmetic_favorites;
@@ -3224,6 +3353,17 @@ namespace Cosmimera.Save
             public string slot;
             public string item;
             public LookDto look;
+            public int durability;
+            public int max_durability;
+            public EquippedEnchantDto[] enchants;
+        }
+
+        [Serializable] private sealed class EquippedEnchantDto
+        {
+            public int slot_index;
+            // Element + 1 so JsonUtility's default 0 reads as "null" rather than Metal.
+            public int floor_element;
+            public CreatureAffixEffectDto[] effects;
         }
 
         [Serializable] private sealed class CraftDto

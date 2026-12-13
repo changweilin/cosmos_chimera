@@ -130,7 +130,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: plays SFX and spawns pooled VFX.
         /// </remarks>
         public void ShowHit(float3 worldPos, float3 forward, float3 localUp, float radiusM, int amount, Color elementColor,
-            HitTier tier, bool weakness)
+            HitTier tier, bool weakness, bool critical = false)
         {
             if (_disposed)
             {
@@ -138,11 +138,15 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float3 textPos = worldPos + localUp * (radiusM + 0.5f);
-            bool big = tier >= HitTier.Heavy;
+            bool big = critical || tier >= HitTier.Heavy;
             if (amount > 0)
             {
-                Color col = weakness ? new Color(1f, 0.82f, 0.18f, 1f) : new Color(1f, 0.42f, 0.28f, 1f);
-                AddText(textPos, localUp, big ? $"-{amount}!" : $"-{amount}", col, big ? 1.05f : 0.85f, big);
+                Color col = critical
+                    ? new Color(1f, 0.92f, 0.25f, 1f)
+                    : (weakness ? new Color(1f, 0.82f, 0.18f, 1f) : new Color(1f, 0.42f, 0.28f, 1f));
+                string label = critical ? $"CRIT -{amount}!" : (big ? $"-{amount}!" : $"-{amount}");
+                float fontScale = critical ? 1.25f : (big ? 1.05f : 0.85f);
+                AddText(textPos, localUp, label, col, fontScale, big);
             }
 
             float scale = tier switch
@@ -152,9 +156,17 @@ namespace Cosmimera.Bootstrap.Demo
                 HitTier.Medium => 1.3f,
                 _ => 1f,
             };
+            if (critical) scale *= 1.25f;
             SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
                 Vector3.one * math.max(0.6f, radiusM * 1.4f) * scale,
                 new Color(elementColor.r, elementColor.g, elementColor.b, 0.55f), 0.22f, expand: true);
+            if (critical)
+            {
+                // Gold starburst ring marks a landed critical hit distinctly from elemental weakness (D0-S1).
+                SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * (radiusM * 0.55f), forward, localUp,
+                    new Vector3(math.max(0.9f, radiusM * 1.8f) * scale, 0.08f, math.max(0.9f, radiusM * 1.8f) * scale),
+                    new Color(1f, 0.90f, 0.22f, 0.72f), 0.26f, expand: true);
+            }
             if (tier >= HitTier.Medium)
             {
                 // White core flash: the "閃白" beat, read as impact rather than as the element tint.

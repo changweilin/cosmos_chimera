@@ -1093,7 +1093,7 @@ namespace Cosmimera.Combat
             CommitPlayerHp(hpUnit, nowMs);
             bool hit = r.Outcome == HitOutcome.Hit;
             _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
-                casterId, PlayerCharacterId, slot, r.Damage));
+                casterId, PlayerCharacterId, slot, r.Damage, hit && r.Critical));
             if (hit)
             {
                 if (r.AilmentResult.Reaction == AilmentReactionKind.SteamExtinguish)

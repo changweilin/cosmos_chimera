@@ -167,7 +167,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 2
   },
   {
     "id": "craft_copper_ingot",
@@ -175,7 +176,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 1
   },
   {
     "id": "craft_silver_ingot",
@@ -183,7 +185,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 3
   },
   {
     "id": "craft_gold_ingot",
@@ -191,7 +194,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 3
   },
   {
     "id": "craft_linen",
@@ -199,7 +203,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 1
   },
   {
     "id": "craft_cotton_cloth",
@@ -207,7 +212,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 2
   },
   {
     "id": "craft_silk",
@@ -215,7 +221,8 @@
     "sources": [],
     "utility": "none",
     "quantity": 1,
-    "season": "all"
+    "season": "all",
+    "tier": 3
   },
   {
     "id": "craft_dye",
@@ -315,7 +322,8 @@
           }
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "craft_down_coat",
@@ -341,7 +349,8 @@
           }
         }
       ]
-    }
+    },
+    "tier": 2
   },
   {
     "id": "craft_iron_blade",
@@ -366,7 +375,8 @@
         "speed_permille": 1000,
         "weapon_type": "sword_1h"
       }
-    }
+    },
+    "tier": 2
   },
   {
     "id": "craft_fist_katar",
@@ -689,7 +699,8 @@
           }
         }
       ]
-    }
+    },
+    "tier": 2
   },
   {
     "id": "craft_iron_helm",
@@ -859,7 +870,8 @@
           }
         }
       ]
-    }
+    },
+    "tier": 3
   },
   {
     "id": "raw_stardust",
@@ -944,6 +956,725 @@
     "id": "craft_adamant_ingot",
     "category": "processed",
     "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_sunwool_cloth",
+    "category": "processed",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_laminated_wood",
+    "category": "processed",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_charred_hardwood",
+    "category": "processed",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_mooncedar_wood",
+    "category": "processed",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_sunwheel_wood",
+    "category": "processed",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_dye_crimson",
+    "category": "processed",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_dye_azure",
+    "category": "processed",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_dye_emerald",
+    "category": "processed",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_dye_gold",
+    "category": "processed",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "raw_spirit_moss",
+    "category": "raw",
+    "tier": 1,
+    "sources": [
+      "bush",
+      "rock"
+    ],
+    "utility": "gather_essence",
+    "quantity": 2,
+    "season": "all"
+  },
+  {
+    "id": "raw_amber_resin",
+    "category": "raw",
+    "tier": 2,
+    "sources": [
+      "tree_broadleaf",
+      "tree_conifer"
+    ],
+    "utility": "gather_essence",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "raw_leyline_core",
+    "category": "raw",
+    "tier": 3,
+    "sources": [
+      "crystal",
+      "gem_geode"
+    ],
+    "utility": "gather_essence",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_edge_sigil_t1",
+    "category": "processed",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_edge_sigil_t2",
+    "category": "processed",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_edge_sigil_t3",
+    "category": "processed",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_ward_sigil_t1",
+    "category": "processed",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_ward_sigil_t2",
+    "category": "processed",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_ward_sigil_t3",
+    "category": "processed",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "craft_linen_trousers",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "lower",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 2,
+        "move_speed_percent": 3,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 10,
+        "yang_defense": 10
+      },
+      "creature_effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_iron_greaves",
+    "category": "equipment",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "lower",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 5,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 20,
+        "yang_defense": 20
+      },
+      "creature_effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_silk_skirt",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "lower",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 8,
+        "move_speed_percent": 5,
+        "roll_cooldown_percent": -5,
+        "yin_defense": 60,
+        "yang_defense": 0
+      },
+      "creature_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_sunwool_trousers",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "lower",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 10,
+        "move_speed_percent": 3,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 0,
+        "yang_defense": 60
+      },
+      "creature_effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_linen_hood",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "head",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 2,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": -2,
+        "yin_defense": 10,
+        "yang_defense": 10
+      },
+      "creature_effects": []
+    }
+  },
+  {
+    "id": "craft_mithril_helm",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "head",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 8,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 60,
+        "yang_defense": 0
+      },
+      "creature_effects": [
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_linen_gloves",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "hands",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 2,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": -2,
+        "yin_defense": 10,
+        "yang_defense": 10
+      },
+      "creature_effects": []
+    }
+  },
+  {
+    "id": "craft_adamant_gauntlets",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "hands",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 8,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 0,
+        "yang_defense": 60
+      },
+      "creature_effects": [
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_silk_robe",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "upper",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 10,
+        "move_speed_percent": 5,
+        "roll_cooldown_percent": -5,
+        "yin_defense": 60,
+        "yang_defense": 0
+      },
+      "creature_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_adamant_plate",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "upper",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 14,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 0,
+        "yang_defense": 60
+      },
+      "creature_effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_wood_round_shield",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "shield",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 2,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 10,
+        "yang_defense": 10
+      },
+      "creature_effects": []
+    }
+  },
+  {
+    "id": "craft_mooncedar_shield",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "shield",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 8,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0,
+        "yin_defense": 60,
+        "yang_defense": 0
+      },
+      "creature_effects": [
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "craft_bronze_sword",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 10,
+        "power_permille": 1000,
+        "speed_permille": 1000,
+        "range": "melee",
+        "polarity": "balanced",
+        "weapon_type": "sword_1h"
+      }
+    }
+  },
+  {
+    "id": "craft_laminated_longbow",
+    "category": "equipment",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 12,
+        "power_permille": 1000,
+        "speed_permille": 1000,
+        "range": "ranged",
+        "polarity": "balanced",
+        "weapon_type": "longbow"
+      }
+    }
+  },
+  {
+    "id": "craft_mithril_blade",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "one_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 6
+          }
+        }
+      ],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 24,
+        "power_permille": 1000,
+        "speed_permille": 1000,
+        "range": "melee",
+        "polarity": "yin",
+        "weapon_type": "sword_1h"
+      }
+    }
+  },
+  {
+    "id": "craft_adamant_greatsword",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 16
+          }
+        }
+      ],
+      "weapon": {
+        "element": "metal",
+        "element_mastery": 28,
+        "power_permille": 1200,
+        "speed_permille": 850,
+        "range": "melee",
+        "polarity": "yang",
+        "weapon_type": "greatsword"
+      }
+    }
+  },
+  {
+    "id": "craft_mooncedar_staff",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "delta": -8,
+            "element": "any"
+          }
+        }
+      ],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 28,
+        "power_permille": 1200,
+        "speed_permille": 850,
+        "range": "ranged",
+        "polarity": "yin",
+        "weapon_type": "magic_staff"
+      }
+    }
+  },
+  {
+    "id": "craft_sunwheel_longbow",
+    "category": "equipment",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "equipment": {
+      "kind": "two_handed",
+      "target": "player",
+      "player": {
+        "max_hp_percent": 0,
+        "move_speed_percent": 0,
+        "roll_cooldown_percent": 0
+      },
+      "creature_effects": [
+        {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": 10
+          }
+        }
+      ],
+      "weapon": {
+        "element": "wood",
+        "element_mastery": 28,
+        "power_permille": 1000,
+        "speed_permille": 1000,
+        "range": "ranged",
+        "polarity": "yang",
+        "weapon_type": "longbow"
+      }
+    }
+  },
+  {
+    "id": "fashion_traveler_coat",
+    "category": "fashion",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "fashion_starlight_robe",
+    "category": "fashion",
+    "tier": 2,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "fashion_ranger_trousers",
+    "category": "fashion",
+    "tier": 1,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all"
+  },
+  {
+    "id": "fashion_festival_skirt",
+    "category": "fashion",
+    "tier": 2,
     "sources": [],
     "utility": "none",
     "quantity": 1,

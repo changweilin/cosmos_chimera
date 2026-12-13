@@ -858,5 +858,814 @@
         "quantity": 1
       }
     ]
+  },
+  {
+    "id": "recipe_weave_sunwool",
+    "utility": "craft_weave_wood",
+    "costs": [
+      {
+        "item": "raw_down",
+        "quantity": 10
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_sunwool_cloth",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_wood_laminated",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 10
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_laminated_wood",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_wood_charred",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "raw_timber",
+        "quantity": 10
+      },
+      {
+        "item": "raw_coal",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_charred_hardwood",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_wood_mooncedar",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_charred_hardwood",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_mooncedar_wood",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_wood_sunwheel",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_charred_hardwood",
+        "quantity": 2
+      },
+      {
+        "item": "raw_gold_ore",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_sunwheel_wood",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_dye_crimson",
+    "utility": "craft_dye_wood",
+    "costs": [
+      {
+        "item": "raw_dye_plant",
+        "quantity": 2
+      },
+      {
+        "item": "raw_copper_ore",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_dye_crimson",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_dye_azure",
+    "utility": "craft_dye_wood",
+    "costs": [
+      {
+        "item": "raw_dye_plant",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_dye_azure",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_dye_emerald",
+    "utility": "craft_dye_wood",
+    "costs": [
+      {
+        "item": "raw_dye_plant",
+        "quantity": 2
+      },
+      {
+        "item": "raw_hemp",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_dye_emerald",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_dye_gold",
+    "utility": "craft_dye_wood",
+    "costs": [
+      {
+        "item": "raw_dye_plant",
+        "quantity": 2
+      },
+      {
+        "item": "raw_gold_ore",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_dye_gold",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_edge_sigil_t1",
+    "utility": "craft_jewelcraft_light",
+    "costs": [
+      {
+        "item": "raw_stardust",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_edge_sigil_t1",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_edge_sigil_t2",
+    "utility": "craft_jewelcraft_light",
+    "costs": [
+      {
+        "item": "raw_aether_core",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_edge_sigil_t2",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_edge_sigil_t3",
+    "utility": "craft_jewelcraft_light",
+    "costs": [
+      {
+        "item": "raw_astral_marrow",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 3
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_edge_sigil_t3",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_ward_sigil_t1",
+    "utility": "craft_jewelcraft_light",
+    "costs": [
+      {
+        "item": "raw_spirit_moss",
+        "quantity": 2
+      },
+      {
+        "item": "raw_stone",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_ward_sigil_t1",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_ward_sigil_t2",
+    "utility": "craft_jewelcraft_light",
+    "costs": [
+      {
+        "item": "raw_amber_resin",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_ward_sigil_t2",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_ward_sigil_t3",
+    "utility": "craft_jewelcraft_light",
+    "costs": [
+      {
+        "item": "raw_leyline_core",
+        "quantity": 2
+      },
+      {
+        "item": "raw_crystal",
+        "quantity": 2
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_ward_sigil_t3",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_linen_trousers",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_linen_trousers",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_iron_greaves",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 16
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_iron_greaves",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_silk_skirt",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 64
+      },
+      {
+        "item": "craft_cotton_cloth",
+        "quantity": 16
+      },
+      {
+        "item": "craft_silk",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_silk_skirt",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_sunwool_trousers",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 64
+      },
+      {
+        "item": "craft_cotton_cloth",
+        "quantity": 16
+      },
+      {
+        "item": "craft_sunwool_cloth",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_sunwool_trousers",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_linen_hood",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_linen_hood",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_mithril_helm",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 64
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 16
+      },
+      {
+        "item": "craft_mithril_ingot",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_mithril_helm",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_linen_gloves",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_linen_gloves",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_adamant_gauntlets",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 64
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 16
+      },
+      {
+        "item": "craft_adamant_ingot",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_adamant_gauntlets",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_silk_robe",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 64
+      },
+      {
+        "item": "craft_cotton_cloth",
+        "quantity": 16
+      },
+      {
+        "item": "craft_silk",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_silk_robe",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_adamant_plate",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 64
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 16
+      },
+      {
+        "item": "craft_adamant_ingot",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_adamant_plate",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_wood_round_shield",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_laminated_wood",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_wood_round_shield",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_mooncedar_shield",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_laminated_wood",
+        "quantity": 64
+      },
+      {
+        "item": "craft_charred_hardwood",
+        "quantity": 16
+      },
+      {
+        "item": "craft_mooncedar_wood",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_mooncedar_shield",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_bronze_sword",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_bronze_sword",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_laminated_longbow",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_laminated_wood",
+        "quantity": 8
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_laminated_longbow",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_mithril_blade",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 64
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 16
+      },
+      {
+        "item": "craft_mithril_ingot",
+        "quantity": 4
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_mithril_blade",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_adamant_greatsword",
+    "utility": "craft_smith_metal",
+    "costs": [
+      {
+        "item": "craft_copper_ingot",
+        "quantity": 128
+      },
+      {
+        "item": "craft_iron_ingot",
+        "quantity": 32
+      },
+      {
+        "item": "craft_adamant_ingot",
+        "quantity": 8
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_adamant_greatsword",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_mooncedar_staff",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_laminated_wood",
+        "quantity": 128
+      },
+      {
+        "item": "craft_charred_hardwood",
+        "quantity": 32
+      },
+      {
+        "item": "craft_mooncedar_wood",
+        "quantity": 8
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_mooncedar_staff",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_sunwheel_longbow",
+    "utility": "craft_carpentry_wood",
+    "costs": [
+      {
+        "item": "craft_laminated_wood",
+        "quantity": 128
+      },
+      {
+        "item": "craft_charred_hardwood",
+        "quantity": 32
+      },
+      {
+        "item": "craft_sunwheel_wood",
+        "quantity": 8
+      }
+    ],
+    "gains": [
+      {
+        "item": "craft_sunwheel_longbow",
+        "quantity": 1
+      }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_fashion_traveler_coat",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 2
+      },
+      {
+        "item": "craft_dye",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "fashion_traveler_coat",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_fashion_starlight_robe",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_cotton_cloth",
+        "quantity": 2
+      },
+      {
+        "item": "craft_dye_azure",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "fashion_starlight_robe",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_fashion_ranger_trousers",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_linen",
+        "quantity": 2
+      },
+      {
+        "item": "craft_dye_emerald",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "fashion_ranger_trousers",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
+  },
+  {
+    "id": "recipe_fashion_festival_skirt",
+    "utility": "craft_tailor_wood",
+    "costs": [
+      {
+        "item": "craft_cotton_cloth",
+        "quantity": 2
+      },
+      {
+        "item": "craft_dye_crimson",
+        "quantity": 1
+      }
+    ],
+    "gains": [
+      {
+        "item": "fashion_festival_skirt",
+        "quantity": 1
+      }
+    ],
+    "tools": [
+      "craft_needle"
+    ]
   }
 ]

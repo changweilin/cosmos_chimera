@@ -633,5 +633,265 @@
     "zh-TW": "無法完成自動隨機配裝（請確認持有宙獸或背包空間）",
     "en": "Unable to auto-randomize loadout (check owned creatures or bag capacity)",
     "ja": "自動ランダム編成に失敗しました（所持数やバッグ容量を確認してください）"
+  },
+  "craft_sunwool_cloth": {
+    "zh-TW": "熾陽絨",
+    "en": "Sunwool cloth",
+    "ja": "熾陽の羅紗"
+  },
+  "craft_laminated_wood": {
+    "zh-TW": "層壓複合木",
+    "en": "Laminated wood",
+    "ja": "積層複合木"
+  },
+  "craft_charred_hardwood": {
+    "zh-TW": "碳化硬木",
+    "en": "Charred hardwood",
+    "ja": "炭化硬木"
+  },
+  "craft_mooncedar_wood": {
+    "zh-TW": "月杉凝木",
+    "en": "Mooncedar timber",
+    "ja": "月杉凝木"
+  },
+  "craft_sunwheel_wood": {
+    "zh-TW": "日輪重木",
+    "en": "Sunwheel timber",
+    "ja": "日輪重木"
+  },
+  "craft_dye_crimson": {
+    "zh-TW": "緋紅染料",
+    "en": "Crimson dye",
+    "ja": "緋紅の染料"
+  },
+  "craft_dye_azure": {
+    "zh-TW": "蒼藍染料",
+    "en": "Azure dye",
+    "ja": "蒼藍の染料"
+  },
+  "craft_dye_emerald": {
+    "zh-TW": "翠綠染料",
+    "en": "Emerald dye",
+    "ja": "翠緑の染料"
+  },
+  "craft_dye_gold": {
+    "zh-TW": "燦金染料",
+    "en": "Gold dye",
+    "ja": "燦金の染料"
+  },
+  "raw_spirit_moss": {
+    "zh-TW": "靈苔微粒",
+    "en": "Spirit moss",
+    "ja": "霊苔の微粒"
+  },
+  "raw_amber_resin": {
+    "zh-TW": "琥珀靈脂",
+    "en": "Amber resin",
+    "ja": "琥珀の霊脂"
+  },
+  "raw_leyline_core": {
+    "zh-TW": "地脈心核",
+    "en": "Leyline core",
+    "ja": "地脈の心核"
+  },
+  "craft_edge_sigil_t1": {
+    "zh-TW": "初階銳鋒印石",
+    "en": "Lesser edge sigil",
+    "ja": "初級鋭鋒印石"
+  },
+  "craft_edge_sigil_t2": {
+    "zh-TW": "中階銳鋒印石",
+    "en": "Greater edge sigil",
+    "ja": "中級鋭鋒印石"
+  },
+  "craft_edge_sigil_t3": {
+    "zh-TW": "高階銳鋒印石",
+    "en": "Grand edge sigil",
+    "ja": "上級鋭鋒印石"
+  },
+  "craft_ward_sigil_t1": {
+    "zh-TW": "初階護紋印石",
+    "en": "Lesser ward sigil",
+    "ja": "初級護紋印石"
+  },
+  "craft_ward_sigil_t2": {
+    "zh-TW": "中階護紋印石",
+    "en": "Greater ward sigil",
+    "ja": "中級護紋印石"
+  },
+  "craft_ward_sigil_t3": {
+    "zh-TW": "高階護紋印石",
+    "en": "Grand ward sigil",
+    "ja": "上級護紋印石"
+  },
+  "craft_linen_trousers": {
+    "zh-TW": "麻布長褲",
+    "en": "Linen trousers",
+    "ja": "麻の長ズボン"
+  },
+  "craft_iron_greaves": {
+    "zh-TW": "不鏽鋼護脛",
+    "en": "Steel greaves",
+    "ja": "鋼のすね当て"
+  },
+  "craft_silk_skirt": {
+    "zh-TW": "穹綾戰裙",
+    "en": "Sky-silk skirt",
+    "ja": "穹綾の戦スカート"
+  },
+  "craft_sunwool_trousers": {
+    "zh-TW": "熾陽絨褲",
+    "en": "Sunwool trousers",
+    "ja": "熾陽絨のズボン"
+  },
+  "craft_linen_hood": {
+    "zh-TW": "布風帽",
+    "en": "Linen hood",
+    "ja": "麻のフード"
+  },
+  "craft_mithril_helm": {
+    "zh-TW": "秘銀戰盔",
+    "en": "Mithril helm",
+    "ja": "ミスリル兜"
+  },
+  "craft_linen_gloves": {
+    "zh-TW": "革布手套",
+    "en": "Linen gloves",
+    "ja": "布の手袋"
+  },
+  "craft_adamant_gauntlets": {
+    "zh-TW": "精金護手",
+    "en": "Adamant gauntlets",
+    "ja": "アダマント籠手"
+  },
+  "craft_silk_robe": {
+    "zh-TW": "穹綾長袍",
+    "en": "Sky-silk robe",
+    "ja": "穹綾のローブ"
+  },
+  "craft_adamant_plate": {
+    "zh-TW": "精金板甲",
+    "en": "Adamant plate",
+    "ja": "アダマント板甲"
+  },
+  "craft_wood_round_shield": {
+    "zh-TW": "木圓盾",
+    "en": "Wooden round shield",
+    "ja": "木の丸盾"
+  },
+  "craft_mooncedar_shield": {
+    "zh-TW": "月杉符紋盾",
+    "en": "Mooncedar rune shield",
+    "ja": "月杉の符紋盾"
+  },
+  "craft_bronze_sword": {
+    "zh-TW": "青銅單手劍",
+    "en": "Bronze sword",
+    "ja": "青銅の片手剣"
+  },
+  "craft_laminated_longbow": {
+    "zh-TW": "層壓長弓",
+    "en": "Laminated longbow",
+    "ja": "積層長弓"
+  },
+  "craft_mithril_blade": {
+    "zh-TW": "秘銀細劍",
+    "en": "Mithril blade",
+    "ja": "ミスリルの剣"
+  },
+  "craft_adamant_greatsword": {
+    "zh-TW": "精金大劍",
+    "en": "Adamant greatsword",
+    "ja": "アダマント大剣"
+  },
+  "craft_mooncedar_staff": {
+    "zh-TW": "月杉法杖",
+    "en": "Mooncedar staff",
+    "ja": "月杉の法杖"
+  },
+  "craft_sunwheel_longbow": {
+    "zh-TW": "日輪長弓",
+    "en": "Sunwheel longbow",
+    "ja": "日輪の長弓"
+  },
+  "fashion_traveler_coat": {
+    "zh-TW": "旅人外套（時裝）",
+    "en": "Traveler coat (Fashion)",
+    "ja": "旅人のコート（衣装）"
+  },
+  "fashion_starlight_robe": {
+    "zh-TW": "星光禮袍（時裝）",
+    "en": "Starlight robe (Fashion)",
+    "ja": "星光の礼服（衣装）"
+  },
+  "fashion_ranger_trousers": {
+    "zh-TW": "遊俠長褲（時裝）",
+    "en": "Ranger trousers (Fashion)",
+    "ja": "遊撃のズボン（衣装）"
+  },
+  "fashion_festival_skirt": {
+    "zh-TW": "祭典輕裙（時裝）",
+    "en": "Festival skirt (Fashion)",
+    "ja": "祭典の軽スカート（衣装）"
+  },
+  "ui.craft.durability": {
+    "zh-TW": "耐久 {cur}/{max}",
+    "en": "Durability {cur}/{max}",
+    "ja": "耐久 {cur}/{max}"
+  },
+  "ui.craft.broken": {
+    "zh-TW": "【已損壞・無加成】",
+    "en": "[Broken · No bonuses]",
+    "ja": "【破損・効果なし】"
+  },
+  "ui.craft.repair": {
+    "zh-TW": "修理",
+    "en": "Repair",
+    "ja": "修理"
+  },
+  "ui.craft.repair_ok": {
+    "zh-TW": "已修復裝備耐久！",
+    "en": "Equipment repaired!",
+    "ja": "装備の耐久を修理しました！"
+  },
+  "ui.craft.repair_failed": {
+    "zh-TW": "修理素材不足。",
+    "en": "Not enough materials to repair.",
+    "ja": "修理素材が不足しています。"
+  },
+  "ui.craft.enchant_section": {
+    "zh-TW": "獨立附魔槽",
+    "en": "Independent Enchant Slots",
+    "ja": "独立エンチャント枠"
+  },
+  "ui.craft.enchant_slot": {
+    "zh-TW": "附魔第 {n} 格",
+    "en": "Enchant Slot {n}",
+    "ja": "枠 {n} に付与"
+  },
+  "ui.craft.enchant_ok": {
+    "zh-TW": "已覆寫附魔槽 #{n}！",
+    "en": "Enchanted slot #{n}!",
+    "ja": "枠 #{n} にエンチャントしました！"
+  },
+  "ui.craft.enchant_failed": {
+    "zh-TW": "缺少附魔技能或對應印石／魔法石。",
+    "en": "Missing enchant skill or sigil/magic stone.",
+    "ja": "付与スキルまたは印石／魔法石が不足しています。"
+  },
+  "ui.craft.fashion_title": {
+    "zh-TW": "時裝與染色（純外觀）",
+    "en": "Fashion & Dye (Cosmetic)",
+    "ja": "衣装と染色（見た目のみ）"
+  },
+  "ui.craft.fashion_clear": {
+    "zh-TW": "卸下時裝",
+    "en": "Clear fashion",
+    "ja": "衣装を外す"
+  },
+  "ui.craft.dye_clear": {
+    "zh-TW": "清除染色",
+    "en": "Clear dye",
+    "ja": "染色を外す"
   }
 }

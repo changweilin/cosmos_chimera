@@ -15,6 +15,8 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private CraftCatalog _craftCatalog;
         private readonly CraftInventory _craftInventory = new CraftInventory();
+        private readonly EquipmentLoadout _runEquipment = new EquipmentLoadout();
+        private bool _dualWeaponDegradeOffHand;
         private readonly CraftGathering _craftGathering = new CraftGathering();
         private readonly List<GatheringNode> _gatheringNodes = new List<GatheringNode>();
         private readonly List<CraftStack> _craftYields = new List<CraftStack>();
@@ -47,6 +49,70 @@ namespace Cosmimera.Bootstrap.Demo
             if (_setup.CraftStock != null && !_craftInventory.TryExchange(Array.Empty<CraftStack>(), _setup.CraftStock))
                 throw new InvalidOperationException("Departure crafting stock exceeds capacity");
             if (_setup.CraftLooks != null) _craftInventory.RestoreLooks(_setup.CraftLooks);
+            _runEquipment.Restore(_setup.Equipment ?? Array.Empty<EquippedItem>());
+        }
+
+        private void RefreshRunEquipmentModifiers()
+        {
+            IReadOnlyList<EquippedItem> snap = _runEquipment.Snapshot();
+            _setup.Equipment = snap;
+            _playerEquipment = EquipmentRules.Collect(0, snap, _craftCatalog, EquipmentRules.PlayerGrips, _balance.Grips);
+            _playerWeaponTypeParam = MainHandWeaponTypeParam(snap);
+            _encounter?.SetPlayerEquipment(_playerEquipment.CreatureEffects, _playerEquipment.Weapons, _playerEquipment.PlayerHpPercent);
+        }
+
+        private void DegradePlayerWeaponOnHit()
+        {
+            bool degraded = false;
+            bool broke = false;
+            bool hasMain = _runEquipment.TryGetEntry(0, EquipmentSlots.MainHand, out EquippedItem mainEntry) &&
+                !mainEntry.IsBroken && _craftCatalog.TryGetItem(mainEntry.Item, out CraftItem mItem) &&
+                mItem.Equipment != null && mItem.Equipment.IsWeapon;
+            bool hasOff = _runEquipment.TryGetEntry(0, EquipmentSlots.OffHand, out EquippedItem offEntry) &&
+                !offEntry.IsBroken && _craftCatalog.TryGetItem(offEntry.Item, out CraftItem oItem) &&
+                oItem.Equipment != null && oItem.Equipment.IsWeapon;
+            string slot = hasMain && hasOff
+                ? (_dualWeaponDegradeOffHand ? EquipmentSlots.OffHand : EquipmentSlots.MainHand)
+                : (hasMain ? EquipmentSlots.MainHand : (hasOff ? EquipmentSlots.OffHand : null));
+            if (hasMain && hasOff) _dualWeaponDegradeOffHand = !_dualWeaponDegradeOffHand;
+            if (slot != null && _runEquipment.DegradeSlot(0, slot, 1))
+            {
+                degraded = true;
+                if (_runEquipment.TryGetEntry(0, slot, out EquippedItem after) && after.IsBroken) broke = true;
+            }
+            if (degraded) _setup.Equipment = _runEquipment.Snapshot();
+            if (broke) RefreshRunEquipmentModifiers();
+        }
+
+        private static readonly string[] ArmorDurabilitySlots =
+            { EquipmentSlots.Head, EquipmentSlots.Upper, EquipmentSlots.Hands, EquipmentSlots.Lower };
+
+        private void DegradePlayerArmorOnHit()
+        {
+            bool degraded = false;
+            bool broke = false;
+            for (int i = 0; i < ArmorDurabilitySlots.Length; i++)
+            {
+                string slot = ArmorDurabilitySlots[i];
+                if (_runEquipment.DegradeSlot(0, slot, 1))
+                {
+                    degraded = true;
+                    if (_runEquipment.TryGetEntry(0, slot, out EquippedItem after) && after.IsBroken) broke = true;
+                }
+            }
+            if (degraded) _setup.Equipment = _runEquipment.Snapshot();
+            if (broke) RefreshRunEquipmentModifiers();
+        }
+
+        private void DegradePlayerShieldOnBlock()
+        {
+            if (!_runEquipment.TryGetEntry(0, EquipmentSlots.OffHand, out EquippedItem offEntry) || offEntry.IsBroken) return;
+            if (!_craftCatalog.TryGetItem(offEntry.Item, out CraftItem item) || item.Equipment == null ||
+                item.Equipment.Kind != EquipmentKind.Shield) return;
+            if (!_runEquipment.DegradeSlot(0, EquipmentSlots.OffHand, 1)) return;
+            _setup.Equipment = _runEquipment.Snapshot();
+            if (_runEquipment.TryGetEntry(0, EquipmentSlots.OffHand, out EquippedItem after) && after.IsBroken)
+                RefreshRunEquipmentModifiers();
         }
 
         private void DrawFieldGathering(AdventurePanel ui)

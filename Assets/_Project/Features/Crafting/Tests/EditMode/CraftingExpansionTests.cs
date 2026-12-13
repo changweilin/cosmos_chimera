@@ -289,5 +289,55 @@ namespace Cosmimera.Crafting.Tests
         {
             Assert.Throws<Cosmimera.Core.Contracts.ContractException>(() => CraftingExpansionRules.WeaponTraitFor((WeaponType)99));
         }
+
+        [Test]
+        public void Broken_equipped_item_grants_zero_bonuses_until_repaired_and_enchants_survive_repair()
+        {
+            string itemsJson = "[" +
+                "{\"id\":\"raw_copper_ore\",\"category\":\"raw\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"}," +
+                "{\"id\":\"craft_edge_sigil_t1\",\"category\":\"processed\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"}," +
+                "{\"id\":\"craft_bronze_sword\",\"category\":\"equipment\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"," +
+                "\"equipment\":{\"kind\":\"one_handed\",\"target\":\"player\",\"player\":{\"max_hp_percent\":0,\"move_speed_percent\":0,\"roll_cooldown_percent\":0},\"creature_effects\":[]," +
+                "\"weapon\":{\"element\":\"metal\",\"element_mastery\":10,\"power_permille\":1000,\"speed_permille\":1000,\"range\":\"melee\",\"polarity\":\"balanced\",\"weapon_type\":\"sword_1h\"}}}" +
+                "]";
+            string recipesJson = "[" +
+                "{\"id\":\"recipe_bronze_sword\",\"utility\":\"craft_smith_metal\",\"costs\":[{\"item\":\"raw_copper_ore\",\"quantity\":4}],\"gains\":[{\"item\":\"craft_bronze_sword\",\"quantity\":1}],\"tools\":[]}" +
+                "]";
+            var catalog = new CraftCatalog(itemsJson, recipesJson);
+            var stock = new CraftInventory();
+            Assert.That(stock.TryExchange(new CraftStack[0], new[]
+            {
+                new CraftStack("craft_bronze_sword", 1),
+                new CraftStack("craft_edge_sigil_t1", 2),
+                new CraftStack("raw_copper_ore", 4),
+            }), Is.True);
+
+            var loadout = new EquipmentLoadout();
+            Assert.That(loadout.TryEquip(0, "craft_bronze_sword", EquipmentSlots.MainHand, EquipmentRules.PlayerGrips, catalog, stock), Is.True);
+
+            var utils = new[] { FieldUtility.CraftEnchantLight };
+            Assert.That(CraftingExpansionRules.TryEnchantEquippedSlot(loadout, 0, EquipmentSlots.MainHand, 0, stock, catalog, utils, 101UL, Element.Metal), Is.True);
+            Assert.That(CraftingExpansionRules.TryEnchantEquippedSlot(loadout, 0, EquipmentSlots.MainHand, 2, stock, catalog, utils, 202UL, Element.Metal), Is.True);
+            Assert.That(stock.Count("craft_edge_sigil_t1"), Is.EqualTo(0));
+
+            var tuning = new GripTuning(35, 25);
+            EquipmentModifiers beforeBreak = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
+            Assert.That(beforeBreak.Weapons.HandCount, Is.EqualTo(1));
+            Assert.That(beforeBreak.CreatureEffects.Count, Is.EqualTo(2));
+
+            Assert.That(loadout.DegradeSlot(0, EquipmentSlots.MainHand, EquippedItem.DefaultMaxDurability), Is.True);
+            Assert.That(loadout.TryGetEntry(0, EquipmentSlots.MainHand, out EquippedItem brokenEntry) && brokenEntry.IsBroken, Is.True);
+
+            EquipmentModifiers whileBroken = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
+            Assert.That(whileBroken.Weapons.HandCount, Is.EqualTo(0));
+            Assert.That(whileBroken.CreatureEffects.Count, Is.EqualTo(0));
+
+            Assert.That(ShopAndRepairRules.TryRepairEquippedSlot(loadout, 0, EquipmentSlots.MainHand, stock, catalog, hasRepairUtility: true), Is.True);
+            Assert.That(stock.Count("raw_copper_ore"), Is.EqualTo(3)); // 25% of 4 = 1
+
+            EquipmentModifiers afterRepair = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
+            Assert.That(afterRepair.Weapons.HandCount, Is.EqualTo(1));
+            Assert.That(afterRepair.CreatureEffects.Count, Is.EqualTo(2));
+        }
     }
 }
