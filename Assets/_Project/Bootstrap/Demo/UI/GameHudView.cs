@@ -51,6 +51,38 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
         }
 
+        internal readonly struct DualCharacterHpDisplay
+        {
+            internal readonly bool Visible;
+            internal readonly string LeadName;
+            internal readonly int LeadHp;
+            internal readonly int LeadMaxHp;
+            internal readonly string FollowerName;
+            internal readonly int FollowerHp;
+            internal readonly int FollowerMaxHp;
+            internal readonly int ReserveCount;
+
+            internal DualCharacterHpDisplay(
+                bool visible,
+                string leadName,
+                int leadHp,
+                int leadMaxHp,
+                string followerName,
+                int followerHp,
+                int followerMaxHp,
+                int reserveCount)
+            {
+                Visible = visible;
+                LeadName = leadName ?? string.Empty;
+                LeadHp = leadHp;
+                LeadMaxHp = leadMaxHp;
+                FollowerName = followerName ?? string.Empty;
+                FollowerHp = followerHp;
+                FollowerMaxHp = followerMaxHp;
+                ReserveCount = reserveCount;
+            }
+        }
+
         internal readonly struct PoolHpSegmentDisplay
         {
             internal readonly int Hp;
@@ -213,6 +245,12 @@ namespace Cosmimera.Bootstrap.Demo.UI
         private readonly VisualElement _playerHpSingleTrack;
         private readonly VisualElement _playerHpFill;
         private readonly VisualElement _playerHpSegmentedTrack;
+        private VisualElement _dualCharContainer;
+        private Label _dualLeadLabel;
+        private VisualElement _dualLeadHpFill;
+        private Label _dualFollowerLabel;
+        private VisualElement _dualFollowerHpFill;
+        private DualCharacterHpDisplay _dualCharState;
         private readonly VisualElement _statusBadgeRow;
         private readonly VisualElement _partyCompactRow;
         private readonly VisualElement _combatSkillPanel;
@@ -746,6 +784,113 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 ApplyHpColorClass(_poolHpSegments[i].fill, next.Hp, next.MaxHp);
                 _poolHpStates[i] = next;
             }
+        }
+
+        internal bool DualCharacterHpVisibleForTests => _dualCharState.Visible;
+        internal string DualLeadHpTextForTests => _dualLeadLabel != null ? _dualLeadLabel.text : string.Empty;
+        internal string DualFollowerHpTextForTests => _dualFollowerLabel != null ? _dualFollowerLabel.text : string.Empty;
+
+        /// <summary>Updates the independent dual-character HP bars for 2 vs 2 follower mode (P2-24).</summary>
+        internal void SetDualCharacterHp(in DualCharacterHpDisplay display)
+        {
+            if (!display.Visible)
+            {
+                if (_dualCharContainer != null)
+                {
+                    SetShown(_dualCharContainer, false);
+                }
+
+                _dualCharState = default;
+                return;
+            }
+
+            if (_playerCombatCard == null)
+            {
+                return;
+            }
+
+            if (_dualCharContainer == null)
+            {
+                BuildDualCharacterHpRows();
+            }
+
+            SetShown(_dualCharContainer, true);
+            if (_dualCharState.Visible &&
+                _dualCharState.LeadHp == display.LeadHp &&
+                _dualCharState.LeadMaxHp == display.LeadMaxHp &&
+                _dualCharState.FollowerHp == display.FollowerHp &&
+                _dualCharState.FollowerMaxHp == display.FollowerMaxHp &&
+                _dualCharState.ReserveCount == display.ReserveCount &&
+                string.Equals(_dualCharState.LeadName, display.LeadName, StringComparison.Ordinal) &&
+                string.Equals(_dualCharState.FollowerName, display.FollowerName, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _dualCharState = display;
+            string reserveSuffix = display.ReserveCount > 0 ? $" · 後備 {display.ReserveCount}" : string.Empty;
+            SetText(_dualLeadLabel, $"★ {display.LeadName} {display.LeadHp}/{display.LeadMaxHp}{reserveSuffix}");
+            float leadPct = display.LeadMaxHp > 0 ? Mathf.Clamp01((float)display.LeadHp / display.LeadMaxHp) * 100f : 0f;
+            _dualLeadHpFill.style.width = Length.Percent(leadPct);
+            ApplyHpColorClass(_dualLeadHpFill, display.LeadHp, display.LeadMaxHp);
+
+            SetText(_dualFollowerLabel, $"● {display.FollowerName} [AI] {display.FollowerHp}/{display.FollowerMaxHp}");
+            float folPct = display.FollowerMaxHp > 0 ? Mathf.Clamp01((float)display.FollowerHp / display.FollowerMaxHp) * 100f : 0f;
+            _dualFollowerHpFill.style.width = Length.Percent(folPct);
+            ApplyHpColorClass(_dualFollowerHpFill, display.FollowerHp, display.FollowerMaxHp);
+        }
+
+        private void BuildDualCharacterHpRows()
+        {
+            _dualCharContainer = new VisualElement { name = "dualCharacterHpBox", pickingMode = PickingMode.Ignore };
+            _dualCharContainer.style.flexDirection = FlexDirection.Column;
+            _dualCharContainer.style.marginTop = 4f;
+            _dualCharContainer.style.marginBottom = 2f;
+
+            CreateDualHpRow("dualLeadHpRow", out _dualLeadLabel, out _dualLeadHpFill, new Color(1f, 0.94f, 0.72f, 1f));
+            CreateDualHpRow("dualFollowerHpRow", out _dualFollowerLabel, out _dualFollowerHpFill, new Color(0.76f, 0.90f, 1f, 1f));
+
+            int insertIdx = _statusBadgeRow != null ? _playerCombatCard.IndexOf(_statusBadgeRow) : -1;
+            if (insertIdx >= 0)
+            {
+                _playerCombatCard.Insert(insertIdx, _dualCharContainer);
+            }
+            else
+            {
+                _playerCombatCard.Add(_dualCharContainer);
+            }
+        }
+
+        private void CreateDualHpRow(string rowName, out Label label, out VisualElement fill, Color textColor)
+        {
+            var row = new VisualElement { name = rowName, pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Column;
+            row.style.marginBottom = 3f;
+
+            label = new Label { pickingMode = PickingMode.Ignore };
+            label.style.fontSize = 11f;
+            label.style.color = textColor;
+            label.style.marginBottom = 2f;
+            label.style.unityFontStyleAndWeight = FontStyle.Bold;
+            row.Add(label);
+
+            var track = new VisualElement { pickingMode = PickingMode.Ignore };
+            track.style.height = 6f;
+            track.style.backgroundColor = new Color(0.08f, 0.11f, 0.16f, 0.85f);
+            track.style.borderTopLeftRadius = 3f;
+            track.style.borderTopRightRadius = 3f;
+            track.style.borderBottomLeftRadius = 3f;
+            track.style.borderBottomRightRadius = 3f;
+            track.style.overflow = Overflow.Hidden;
+
+            fill = new VisualElement { pickingMode = PickingMode.Ignore };
+            fill.style.height = Length.Percent(100f);
+            fill.style.width = Length.Percent(100f);
+            UiProceduralArt.ApplyBarSheen(fill);
+            track.Add(fill);
+            row.Add(track);
+
+            _dualCharContainer.Add(row);
         }
 
         /// <summary>Updates the horizontal food-buff / ailment / terrain-hazard badge strip under the HP bar.</summary>

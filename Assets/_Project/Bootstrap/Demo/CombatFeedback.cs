@@ -77,6 +77,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
         internal int ActiveMoveVfxCount => _moveVfx?.ActiveCount ?? 0;
 
+        /// <summary>Accessibility toggle for white impact flash on Medium+ hits (combat-feel.md).</summary>
+        /// <remarks>Pre: none. Post: defaults to true. Side effects: none.</remarks>
+        public bool HitFlashEnabled { get; set; } = true;
+
         /// <summary>Initializes audio clips, audio source, VFX shader lookup, and optional FBX move VFX player.</summary>
         /// <remarks>
         /// Pre: host != null on the main thread.
@@ -167,7 +171,7 @@ namespace Cosmimera.Bootstrap.Demo
                     new Vector3(math.max(0.9f, radiusM * 1.8f) * scale, 0.08f, math.max(0.9f, radiusM * 1.8f) * scale),
                     new Color(1f, 0.90f, 0.22f, 0.72f), 0.26f, expand: true);
             }
-            if (tier >= HitTier.Medium)
+            if (HitFlashEnabled && tier >= HitTier.Medium)
             {
                 // White core flash: the "閃白" beat, read as impact rather than as the element tint.
                 SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
@@ -570,6 +574,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _fieldRings.Clear();
+            DisposeWindupTelegraphs();
             _texts.Clear();
             _moveVfx?.Dispose();
             DisposeShards();

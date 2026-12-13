@@ -33,6 +33,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly HitstopLedger _ledger;
 
         private float _nowMs;
+        private float _shakeIntensity = 1f;
         private float _shakeM;
         private Vector3 _appliedOffset;
         private bool _offsetApplied;
@@ -63,6 +64,21 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
         public HitFeelTuning Tuning => _tuning;
 
+        /// <summary>Accessibility multiplier for camera shake amplitude (0 = off, 1 = full; combat-feel.md).</summary>
+        /// <remarks>Pre: none. Post: clamped to 0..1; setting 0 immediately clears active shake. Side effects: may zero active shake.</remarks>
+        public float ShakeIntensity
+        {
+            get => _shakeIntensity;
+            set
+            {
+                _shakeIntensity = Mathf.Clamp01(value);
+                if (_shakeIntensity <= 0f)
+                {
+                    _shakeM = 0f;
+                }
+            }
+        }
+
         /// <summary>Plays one cast's feedback: a single hitstop for the attacker and every hit target (highest tier wins).</summary>
         /// <remarks>
         /// Pre: not disposed; attackerId >= 0; targets non-null with ids >= 0 (player character excluded by the caller).
@@ -89,7 +105,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            _shakeM = Mathf.Max(_shakeM, _tuning.ShakeM(tier, boss, distanceToPlayerM));
+            _shakeM = Mathf.Max(_shakeM, _tuning.ShakeM(tier, boss, distanceToPlayerM) * _shakeIntensity);
             if (tier >= HitTier.Heavy && distanceToPlayerM < _tuning.ShakeFarM)
             {
                 Rumble(tier == HitTier.Knockout ? 0.8f : 0.5f);
@@ -109,7 +125,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Contract.Requires(meters >= 0f, "meters must be >= 0");
-            _shakeM = Mathf.Max(_shakeM, meters);
+            _shakeM = Mathf.Max(_shakeM, meters * _shakeIntensity);
             if (meters >= 0.06f)
             {
                 Rumble(Mathf.Min(0.7f, meters * 4f));

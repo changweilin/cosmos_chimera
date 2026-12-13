@@ -52,6 +52,13 @@ namespace Cosmimera.Bootstrap.Demo
         private int _hudPlayerMaxHp = int.MinValue;
         private long _hudPlayerRollCd = long.MinValue;
         private int _hudPlayerSelectedId = int.MinValue;
+        private bool _hudDualVisible;
+        private int _hudDualLeadHp = int.MinValue;
+        private int _hudDualLeadMaxHp = int.MinValue;
+        private int _hudDualFollowerHp = int.MinValue;
+        private int _hudDualFollowerMaxHp = int.MinValue;
+        private DualLeadRole _hudDualLeadRole = DualLeadRole.Primary;
+        private int _hudDualReserveCount = int.MinValue;
         private int _hudStatusFoodCount = -1;
         private int _hudStatusAilmentMask = -1;
         private int _hudStatusBleed = -1;
@@ -726,7 +733,82 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            SyncDualCharacterHud();
             SyncPlayerStatusBadgesHud();
+        }
+
+        private void SyncDualCharacterHud()
+        {
+            bool visible = _encounter != null && _encounter.HasCharacterFollower;
+            if (!visible)
+            {
+                if (_hudDualVisible)
+                {
+                    _hudDualVisible = false;
+                    _hud.SetDualCharacterHp(default);
+                }
+
+                return;
+            }
+
+            int leadHp = _encounter.LeadCharacterHp;
+            int leadMaxHp = _encounter.LeadCharacterMaxHp;
+            int folHp = _encounter.FollowerCharacterHp;
+            int folMaxHp = _encounter.FollowerCharacterMaxHp;
+            DualLeadRole role = _encounter.ActiveLeadRole;
+            int reserve = _encounter.DualAliveReserveCount;
+
+            if (_hudDualVisible &&
+                _hudDualLeadHp == leadHp &&
+                _hudDualLeadMaxHp == leadMaxHp &&
+                _hudDualFollowerHp == folHp &&
+                _hudDualFollowerMaxHp == folMaxHp &&
+                _hudDualLeadRole == role &&
+                _hudDualReserveCount == reserve)
+            {
+                return;
+            }
+
+            _hudDualVisible = true;
+            _hudDualLeadHp = leadHp;
+            _hudDualLeadMaxHp = leadMaxHp;
+            _hudDualFollowerHp = folHp;
+            _hudDualFollowerMaxHp = folMaxHp;
+            _hudDualLeadRole = role;
+            _hudDualReserveCount = reserve;
+
+            string primaryId = !string.IsNullOrEmpty(_setup.PlayerCharacterId) ? _setup.PlayerCharacterId : "ye_chengxi";
+            string primaryName = ResolveCharacterDisplayName(primaryId);
+            string followerName = ResolveCharacterDisplayName(_encounter.FollowerCharacterId);
+            string leadName = role == DualLeadRole.Follower ? followerName : primaryName;
+            string aiName = role == DualLeadRole.Follower ? primaryName : followerName;
+
+            _hud.SetDualCharacterHp(new GameHudView.DualCharacterHpDisplay(
+                visible: true,
+                leadName: leadName,
+                leadHp: leadHp,
+                leadMaxHp: leadMaxHp,
+                followerName: aiName,
+                followerHp: folHp,
+                followerMaxHp: folMaxHp,
+                reserveCount: reserve));
+        }
+
+        private string ResolveCharacterDisplayName(string characterId)
+        {
+            if (string.IsNullOrEmpty(characterId))
+            {
+                return "主角";
+            }
+
+            if (_setup.CharacterModels != null &&
+                _setup.CharacterModels.TryFind(characterId, out CharacterModelEntry entry) &&
+                !string.IsNullOrEmpty(entry.displayName))
+            {
+                return entry.displayName;
+            }
+
+            return characterId;
         }
 
         private void SyncPlayerStatusBadgesHud()

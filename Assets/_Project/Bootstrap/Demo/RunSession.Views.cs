@@ -11,6 +11,9 @@ namespace Cosmimera.Bootstrap.Demo
 {
     public sealed partial class RunSession
     {
+        private readonly List<CombatFeedback.WindupTelegraphSnapshot> _windupTelegraphBuffer =
+            new List<CombatFeedback.WindupTelegraphSnapshot>(8);
+
         private void CreateView(EncounterUnit u, SpawnRole role)
         {
             // REQ: art-asset-pipeline.md#佔位模型 — the factory is the model-replacement seam; D0 uses placeholders.
@@ -82,6 +85,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void SyncViews()
         {
+            _windupTelegraphBuffer.Clear();
             foreach (EncounterUnit u in _encounter.Units)
             {
                 if (!_views.TryGetValue(u.Id, out ICreatureView view))
@@ -164,7 +168,26 @@ namespace Cosmimera.Bootstrap.Demo
                         shield.SetActive(showShield);
                     }
                 }
+
+                // REQ: docs/design/combat-feel.md#BOSS-戰加強 (P2-16) — ground telegraph ring during hostile move windup.
+                if (u.Side == EncounterSide.Wild && !u.Combatant.IsFainted &&
+                    u.WindupSlot != EncounterUnit.NoWindup && u.WindupEndsAtMs > _nowMs)
+                {
+                    MoveDef windupMove = u.WindupSlot >= 0 && u.WindupSlot < u.Moves.Count ? u.MoveDefAt(u.WindupSlot) : null;
+                    float totalMs = windupMove != null && windupMove.WindupMs > 0
+                        ? (u.IsBoss ? windupMove.WindupMs * 1.5f : windupMove.WindupMs)
+                        : 300f;
+                    float progress = math.clamp(1f - (u.WindupEndsAtMs - _nowMs) / totalMs, 0f, 1f);
+                    float radiusM = windupMove != null
+                        ? math.clamp(windupMove.BaseRangeMm * 0.0005f, math.max(1.0f, u.BodyRadiusM * 1.2f), 8f)
+                        : math.max(1.2f, u.BodyRadiusM * 1.5f);
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        u.Position + up * 0.06f, up, radiusM, progress, u.IsBoss));
+                }
             }
+
+            _feedback?.SyncWindupTelegraphs(_windupTelegraphBuffer);
+            SyncCharacterFollowerView();
         }
 
         private void EnsureViewCacheCapacity(int unitId)

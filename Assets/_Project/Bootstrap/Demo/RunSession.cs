@@ -1582,6 +1582,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _team.SetPool(roster.GetRange(0, math.min(roster.Count, 4)));
                 _encounter.SetPlayerHpPool(_team.Pool);
                 ConfigureCharacterFollowerFormation();
+                ConfigureCharacterFollowerView(toonShader);
             }
             ConfigureJournal();
             ConfigureBeginnerQuest();
@@ -3839,6 +3840,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeTrial();
             DisposeLobbyGatekeepers();
             DisposeMainWorldNpcs();
+            DisposeCharacterFollowerView();
             DisposeStarRifts();
             DisposeHarvestPileViews();
             _localThumbnails?.Dispose();
