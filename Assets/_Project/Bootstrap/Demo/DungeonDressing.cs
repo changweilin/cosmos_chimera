@@ -122,7 +122,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: allocates Meshes.
         /// </remarks>
         public static List<Mesh> BuildWalls(RoomDungeonGeometry geometry, string terrainId, in DungeonCulture culture,
-            in PlanetConfig config, Func<float3, float> floorAltitude, float3 origin)
+            in PlanetConfig config, Func<float3, float> floorAltitude, float3 origin, bool includeWallRuns = true)
         {
             Contract.Requires(geometry != null && floorAltitude != null, "geometry and floorAltitude required");
             Contract.Requires(math.abs(config.Radius - geometry.Radius) < 1e-3f, "config radius must equal the geometry radius");
@@ -137,11 +137,14 @@ namespace Cosmimera.Bootstrap.Demo
             float2 corner0 = -0.5f * new float2(geometry.Dungeon.Width, geometry.Dungeon.Height) * cell;
             var pillars = new HashSet<long>();
             var dress = new Dress(style, culture, !HasCeiling(terrainId));
-            foreach (WallRun run in geometry.WallRuns)
+            if (includeWallRuns)
             {
-                WallPiece(sculpt, dress, run.From, run.To);
-                Pillar(sculpt, dress, run.From, run.To, corner0, cell, pillars);
-                Pillar(sculpt, dress, run.To, run.From, corner0, cell, pillars);
+                foreach (WallRun run in geometry.WallRuns)
+                {
+                    WallPiece(sculpt, dress, run.From, run.To);
+                    Pillar(sculpt, dress, run.From, run.To, corner0, cell, pillars);
+                    Pillar(sculpt, dress, run.To, run.From, corner0, cell, pillars);
+                }
             }
 
             Ring(sculpt, dress, geometry);
@@ -151,6 +154,183 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return sculpt.Finish();
+        }
+
+        /// <summary>
+        /// Instantiates modular GLB wall segments (<c>Wall_Straight_4m</c>) and corner pillars (<c>Corner_Pillar</c>)
+        /// for <paramref name="geometry"/> when <paramref name="assetOverrides"/> supplies a matching
+        /// <see cref="AssetDomain.DungeonWalls"/> kit (P1-16, PROC-02 adapter).
+        /// </summary>
+        /// <remarks>
+        /// Pre: geometry, floorAltitude and parent non-null; config.Radius == geometry.Radius.
+        /// Post: returns true and spawns visual-only modular GameObjects (zero colliders) under parent iff a kit with
+        ///       Wall_Straight_4m and Corner_Pillar nodes was resolved; returns false without side effects otherwise.
+        /// Side effects: instantiates GameObjects under parent and records them in owned when non-null.
+        /// </remarks>
+        public static bool TryInstantiateWallKit(RoomDungeonGeometry geometry, string terrainId, in PlanetConfig config,
+            Func<float3, float> floorAltitude, Transform parent, IAssetMeshProvider assetOverrides,
+            List<UnityEngine.Object> owned = null)
+        {
+            Contract.Requires(geometry != null && floorAltitude != null && parent != null,
+                "geometry, floorAltitude and parent required");
+            Contract.Requires(math.abs(config.Radius - geometry.Radius) < 1e-3f,
+                "config radius must equal the geometry radius");
+            if (assetOverrides == null || string.IsNullOrEmpty(terrainId) ||
+                !assetOverrides.TryResolve(AssetDomain.DungeonWalls, terrainId, AssetOverrideTable.AnyHint,
+                    AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) ||
+                ov.prefab == null)
+            {
+                return false;
+            }
+
+            Transform wallTemplate = FindChildByName(ov.prefab.transform, "Wall_Straight_4m");
+            Transform pillarTemplate = FindChildByName(ov.prefab.transform, "Corner_Pillar");
+            if (wallTemplate == null || pillarTemplate == null)
+            {
+                return false;
+            }
+
+            MeasureNodeBounds(wallTemplate, out float wallHeightM, out float wallLengthM, out float wallMinY);
+            MeasureNodeBounds(pillarTemplate, out float pillarHeightM, out _, out float pillarMinY);
+            float wallScaleY = wallHeightM > 0.001f ? PanelTopM / wallHeightM : 1f;
+            float pillarScaleY = pillarHeightM > 0.001f ? PanelTopM / pillarHeightM : 1f;
+            float baseLenM = wallLengthM > 0.001f ? wallLengthM : SegmentM;
+
+            var kitRoot = new GameObject("DungeonWallKit_" + terrainId);
+            kitRoot.transform.SetParent(parent, false);
+            owned?.Add(kitRoot);
+
+            float cell = geometry.Dungeon.CellSizeM;
+            float2 corner0 = -0.5f * new float2(geometry.Dungeon.Width, geometry.Dungeon.Height) * cell;
+            var placedPillars = new HashSet<long>();
+
+            foreach (WallRun run in geometry.WallRuns)
+            {
+                float2 delta = run.To - run.From;
+                float len = math.length(delta);
+                if (len < 0.5f)
+                {
+                    continue;
+                }
+
+                float2 along = delta / len;
+                float2 right = new float2(along.y, -along.x);
+                int steps = math.max(1, (int)math.round(len / SegmentM));
+                float segLen = len / steps;
+                float scaleX = segLen / baseLenM;
+
+                for (int s = 0; s < steps; s++)
+                {
+                    float2 mid = run.From + along * ((s + 0.5f) * segLen);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float2 pos2 = mid + right * (side * PanelFootHalfM);
+                        float2 outward = right * side;
+                        SpawnWallModule(wallTemplate, kitRoot.transform, geometry, config, floorAltitude,
+                            pos2, outward, new Vector3(scaleX, wallScaleY, 1f), wallMinY * wallScaleY);
+                    }
+                }
+
+                TrySpawnCornerPillar(pillarTemplate, kitRoot.transform, geometry, config, floorAltitude,
+                    run.From, along, corner0, cell, placedPillars, pillarScaleY, pillarMinY * pillarScaleY);
+                TrySpawnCornerPillar(pillarTemplate, kitRoot.transform, geometry, config, floorAltitude,
+                    run.To, -along, corner0, cell, placedPillars, pillarScaleY, pillarMinY * pillarScaleY);
+            }
+
+            return true;
+        }
+
+        private static void TrySpawnCornerPillar(Transform template, Transform parent, RoomDungeonGeometry geometry,
+            in PlanetConfig config, Func<float3, float> floorAltitude, float2 pt, float2 facing2,
+            float2 corner0, float cell, HashSet<long> placed, float scaleY, float minYScaled)
+        {
+            long key = ((long)(int)math.round((pt.x - corner0.x) / (cell * 0.5f)) << 32) ^
+                       (uint)(int)math.round((pt.y - corner0.y) / (cell * 0.5f));
+            if (!placed.Add(key))
+            {
+                return;
+            }
+
+            SpawnWallModule(template, parent, geometry, config, floorAltitude, pt, facing2,
+                new Vector3(1f, scaleY, 1f), minYScaled);
+        }
+
+        private static void SpawnWallModule(Transform template, Transform parent, RoomDungeonGeometry geometry,
+            in PlanetConfig config, Func<float3, float> floorAltitude, float2 localPos, float2 forward2,
+            Vector3 scale, float minYScaled)
+        {
+            float3 dir = geometry.LocalToDirection(localPos);
+            float3 fwdDir = geometry.LocalToDirection(localPos + forward2);
+            float3 tangentFwd = math.normalizesafe(fwdDir - dir * math.dot(fwdDir, dir), new float3(0f, 0f, 1f));
+            float3 world = config.ToWorld(dir, floorAltitude(dir) - minYScaled);
+
+            GameObject go = UnityEngine.Object.Instantiate(template.gameObject, parent, false);
+            go.SetActive(true);
+            go.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
+                Quaternion.LookRotation((Vector3)tangentFwd, (Vector3)dir));
+            go.transform.localScale = scale;
+
+            foreach (Collider c in go.GetComponentsInChildren<Collider>(true))
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(c);
+                else UnityEngine.Object.DestroyImmediate(c);
+            }
+
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            }
+        }
+
+        private static Transform FindChildByName(Transform root, string targetName)
+        {
+            if (string.Equals(root.name, targetName, StringComparison.OrdinalIgnoreCase))
+            {
+                return root;
+            }
+
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform hit = FindChildByName(root.GetChild(i), targetName);
+                if (hit != null) return hit;
+            }
+
+            return null;
+        }
+
+        private static void MeasureNodeBounds(Transform node, out float heightM, out float widthM, out float minY)
+        {
+            bool has = false;
+            Bounds combined = default;
+            foreach (MeshFilter mf in node.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                Bounds b = mf.sharedMesh.bounds;
+                if (!has)
+                {
+                    combined = b;
+                    has = true;
+                }
+                else
+                {
+                    combined.Encapsulate(b);
+                }
+            }
+
+            if (has)
+            {
+                heightM = Mathf.Max(0f, combined.size.y);
+                widthM = Mathf.Max(combined.size.x, combined.size.z);
+                minY = combined.min.y;
+            }
+            else
+            {
+                heightM = 0f;
+                widthM = 0f;
+                minY = 0f;
+            }
         }
 
         /// <summary>One room lamp in its own frame (y up, origin on the floor), and the height its light sits at.</summary>

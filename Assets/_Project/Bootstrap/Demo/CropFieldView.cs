@@ -46,7 +46,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: creates GameObjects, up to twelve meshes and two materials; calls groundAltitude.
         /// </remarks>
         internal void Configure(in PlanetConfig config, IReadOnlyList<RunCropField> fields, Func<float3, float> groundAltitude,
-            Shader sceneryShader)
+            Shader sceneryShader, IAssetMeshProvider assetOverrides = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(fields != null && groundAltitude != null && sceneryShader != null,
@@ -69,7 +69,13 @@ namespace Cosmimera.Bootstrap.Demo
                 fieldRoot.transform.SetParent(transform, false);
                 _fields.Add(fieldRoot);
                 _fieldCenters.Add(config.ToWorld(field.Direction, groundAltitude(field.Direction)));
-                Mesh mesh = MeshFor(field.Kind);
+                AssetOverrideEntry ov = default;
+                bool hasOverride = assetOverrides != null &&
+                    assetOverrides.TryResolve(AssetDomain.Crops, CropOverrideKey(field.Kind),
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out ov) &&
+                    ov.prefab != null;
+                Mesh mesh = hasOverride ? null : MeshFor(field.Kind);
+                float cropHeight = CropFields.HeightM(field.Kind);
                 bool orchard = field.Form == CropForm.Orchard;
                 points.Clear();
                 CropFields.Plants(field, config.Radius, points);
@@ -84,20 +90,27 @@ namespace Cosmimera.Bootstrap.Demo
                     float yaw = orchard ? (Hash((uint)(f * 131 + i)) % 360u) : 0f;
                     root.transform.SetPositionAndRotation((Vector3)world,
                         Quaternion.LookRotation((Vector3)facing, (Vector3)d) * Quaternion.Euler(0f, yaw, 0f));
-                    var body = new GameObject("Mesh");
-                    body.transform.SetParent(root.transform, false);
-                    body.AddComponent<MeshFilter>().sharedMesh = mesh;
-                    MeshRenderer renderer = body.AddComponent<MeshRenderer>();
-                    renderer.sharedMaterials = bodyMaterials;
-                    // PA-20: Strip probe & motion-vector overhead on repeated static crop renderers.
-                    renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                    renderer.lightProbeUsage = LightProbeUsage.Off;
-                    renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                    if (hasOverride)
+                    {
+                        AssetOverrideTable.InstantiateVisual(ov, root.transform, "Mesh", cropHeight, 0f, "Stage_Mature");
+                    }
+                    else
+                    {
+                        var body = new GameObject("Mesh");
+                        body.transform.SetParent(root.transform, false);
+                        body.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        MeshRenderer renderer = body.AddComponent<MeshRenderer>();
+                        renderer.sharedMaterials = bodyMaterials;
+                        // PA-20: Strip probe & motion-vector overhead on repeated static crop renderers.
+                        renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                        renderer.lightProbeUsage = LightProbeUsage.Off;
+                        renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                    }
                     if (orchard)
                     {
                         var trunk = root.AddComponent<CapsuleCollider>();
                         trunk.radius = 0.5f;
-                        trunk.height = CropFields.HeightM(field.Kind);
+                        trunk.height = cropHeight;
                         trunk.center = new Vector3(0f, 0.5f * trunk.height, 0f);
                     }
 
@@ -135,6 +148,23 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
+        private static string CropOverrideKey(CropKind kind) => kind switch
+        {
+            CropKind.Rice => "crop_golden_rice",
+            CropKind.Wheat => "crop_star_wheat",
+            CropKind.SugarCane => "crop_astral_bean",
+            CropKind.Maize => "crop_sun_melon",
+            CropKind.Tobacco => "crop_ember_pepper",
+            CropKind.Tea => "crop_gale_tea",
+            CropKind.Cacao => "crop_umbra_shroom",
+            CropKind.Coffee => "crop_basalt_tuber",
+            CropKind.Camphor => "crop_crystal_lotus",
+            CropKind.Grape => "crop_frost_berry",
+            CropKind.Apple => "crop_volt_citrus",
+            CropKind.Olive => "crop_lunar_radish",
+            _ => string.Empty,
+        };
 
         private Mesh MeshFor(CropKind kind)
         {

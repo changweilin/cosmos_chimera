@@ -275,6 +275,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public MoveVfxTable MoveVfx;
 
+        /// <summary>Optional imported WorldProps GLB override provider (P1-16); null uses procedural meshes.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public IAssetMeshProvider AssetOverrides;
+
         /// <summary>Optional URP VolumeProfile for post-processing during the run; null skips Volume setup.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public VolumeProfile VolumeProfile;
@@ -1291,7 +1295,8 @@ namespace Cosmimera.Bootstrap.Demo
                 settlements.transform.SetParent(transform, false);
                 _settlementView = settlements.AddComponent<SettlementView>();
                 _settlementView.Configure(config, _layout, surface.GroundAltitude, toonShader, scenery?.Props,
-                    setup.PlanetType.Id, setup.Seed, _plan, d => _terrainAt(d).Id, lobbyStyleOverride);
+                    setup.PlanetType.Id, setup.Seed, _plan, d => _terrainAt(d).Id, lobbyStyleOverride,
+                    setup.AssetOverrides);
                 Shader fieldShader = scenery?.Props ?? Shader.Find("Cosmimera/ToonScenery");
                 if (field != null && fieldShader != null)
                 {
@@ -1305,7 +1310,7 @@ namespace Cosmimera.Bootstrap.Demo
                 landmarkRoot.transform.SetParent(transform, false);
                 _landmarkView = landmarkRoot.AddComponent<LandmarkView>();
                 _landmarkView.Configure(config, landmarks, surface.GroundAltitude, toonShader, scenery?.Props,
-                    setup.PlanetType.Id, setup.Seed);
+                    setup.PlanetType.Id, setup.Seed, setup.AssetOverrides);
                 var populaceRoot = new GameObject("Populace");
                 populaceRoot.transform.SetParent(transform, false);
                 _populaceView = populaceRoot.AddComponent<PopulaceView>();
@@ -1337,7 +1342,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _scatterField = gameObject.AddComponent<ScatterField>();
                 _scatterField.Configure(config, scatter, setup.PlanetType.Id, PlayerPosition, toonShader,
                     objects != null ? objects.IsDestroyed : (System.Func<long, bool>)null, scenery?.Props, season,
-                    key => MineralGems.ElementFor(_plan.Seed, key, _plan.Elements));
+                    key => MineralGems.ElementFor(_plan.Seed, key, _plan.Elements), setup.AssetOverrides);
                 if (scenery?.Props != null)
                 {
                     // REQ: vision.md#美術投資 第 5 項 (P1-15) — tree and rock silhouettes past the near field. Ends

@@ -833,7 +833,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void UpdatePaperdollPreview(IReadOnlyList<PaperdollGear> gear)
         {
-            _paperdollPreview ??= new PaperdollPreview(_toonShader, _sceneryShader, _creatureModels);
+            _paperdollPreview ??= new PaperdollPreview(_toonShader, _sceneryShader, _creatureModels, _assetOverrides);
             if (_equipmentOwner == 0)
             {
                 CharacterModelEntry? entry = _characterModels != null && _selectedCharacterIndex >= 0

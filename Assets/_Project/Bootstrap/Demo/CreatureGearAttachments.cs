@@ -197,8 +197,23 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         internal static GameObject Mount(Transform modelRoot, Transform gearRoot, GearLookSpec spec, Material mat,
-            Vector3 at, Quaternion rotation, Vector3 scale, Transform follow, List<Mesh> ownedMeshes)
+            Vector3 at, Quaternion rotation, Vector3 scale, Transform follow, List<Mesh> ownedMeshes,
+            IAssetMeshProvider assetOverrides = null, string slotKey = null)
         {
+            if (assetOverrides != null && !string.IsNullOrEmpty(slotKey) &&
+                assetOverrides.TryResolve(AssetDomain.Gear, slotKey, AssetOverrideTable.AnyHint,
+                    AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) &&
+                ov.prefab != null)
+            {
+                float nominal = Mathf.Max(0.15f, GearMeshes.NominalLength(spec.Kind) * spec.Length);
+                GameObject overrideGo = AssetOverrideTable.InstantiateVisual(ov, gearRoot, "Gear_" + slotKey, nominal);
+                overrideGo.transform.position = at;
+                overrideGo.transform.rotation = modelRoot.rotation * rotation;
+                overrideGo.transform.localScale = Vector3.Scale(overrideGo.transform.localScale, WorldToLocal(gearRoot, scale));
+                if (follow != null) overrideGo.transform.SetParent(follow, true);
+                return overrideGo;
+            }
+
             Mesh mesh = GearMeshes.Build(spec);
             if (Application.isPlaying && mesh.isReadable)
             {

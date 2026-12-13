@@ -85,7 +85,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: creates GameObjects, meshes and materials; calls groundAltitude.
         /// </remarks>
         public void Configure(in PlanetConfig config, LandmarkLayout layout, Func<float3, float> groundAltitude, Shader shader,
-            Shader sceneryShader = null, string planetTypeId = null, ulong seed = 0)
+            Shader sceneryShader = null, string planetTypeId = null, ulong seed = 0, IAssetMeshProvider assetOverrides = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(layout != null && groundAltitude != null && shader != null,
@@ -123,36 +123,57 @@ namespace Cosmimera.Bootstrap.Demo
                 root.transform.SetParent(transform, false);
                 root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                     Quaternion.LookRotation((Vector3)landmark.Facing, (Vector3)landmark.Direction));
-                Mesh mesh = LandmarkMeshes.Build(spec);
                 bool isFloating = !landmark.Solid;
                 ulong landmarkSeed = seed ^ ((ulong)(uint)index * 0x9E3779B97F4A7C15UL) ^ ((ulong)landmark.Kind << 32);
-                GradeLandmarkSculpture(mesh, isFloating, landmarkSeed);
-                Bounds meshBounds = mesh.bounds;
-                // Runtime wonders use CapsuleCollider (never MeshCollider), so drop CPU mesh copies to save RAM.
-                if (Application.isPlaying)
+                string overrideKey = LandmarkOverrideKey(landmark.Kind);
+                float bodyHeight;
+                if (assetOverrides != null && !string.IsNullOrEmpty(overrideKey) &&
+                    assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, style.Region.ToString(),
+                        AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) &&
+                    ov.prefab != null)
                 {
-                    mesh.UploadMeshData(true);
+                    bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : math.max(8f, landmark.FootprintRadiusM * 2f);
+                    GameObject model = AssetOverrideTable.InstantiateVisual(ov, root.transform, "Model", bodyHeight,
+                        landmark.FootprintRadiusM);
+                    if (!landmark.Solid && landmark.AltitudeM >= HighAltitudeShadowCullM)
+                    {
+                        foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+                        {
+                            r.shadowCastingMode = ShadowCastingMode.Off;
+                        }
+                    }
                 }
-
-
-                _meshes.Add(mesh);
-                root.AddComponent<MeshFilter>().sharedMesh = mesh;
-                MeshRenderer meshRenderer = root.AddComponent<MeshRenderer>();
-                Material[] mats = MaterialsFor(spec, landmark, shader, sceneryShader, index, landmarkSeed);
-                meshRenderer.sharedMaterials = mats;
-                meshRenderer.lightProbeUsage = LightProbeUsage.Off;
-                meshRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                meshRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
-                if (!landmark.Solid && landmark.AltitudeM >= HighAltitudeShadowCullM)
+                else
                 {
-                    meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
-                }
+                    Mesh mesh = LandmarkMeshes.Build(spec);
+                    GradeLandmarkSculpture(mesh, isFloating, landmarkSeed);
+                    Bounds meshBounds = mesh.bounds;
+                    // Runtime wonders use CapsuleCollider (never MeshCollider), so drop CPU mesh copies to save RAM.
+                    if (Application.isPlaying)
+                    {
+                        mesh.UploadMeshData(true);
+                    }
 
 
-                float bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : meshBounds.size.y;
-                if (isFloating || bodyHeight >= HeroicCrownMinHeightM)
-                {
-                    AttachBeaconCrown(root, meshBounds, landmark.FootprintRadiusM, mats[ArchitectureMeshes.GlowSubMesh]);
+                    _meshes.Add(mesh);
+                    root.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    MeshRenderer meshRenderer = root.AddComponent<MeshRenderer>();
+                    Material[] mats = MaterialsFor(spec, landmark, shader, sceneryShader, index, landmarkSeed);
+                    meshRenderer.sharedMaterials = mats;
+                    meshRenderer.lightProbeUsage = LightProbeUsage.Off;
+                    meshRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                    meshRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                    if (!landmark.Solid && landmark.AltitudeM >= HighAltitudeShadowCullM)
+                    {
+                        meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                    }
+
+
+                    bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : meshBounds.size.y;
+                    if (isFloating || bodyHeight >= HeroicCrownMinHeightM)
+                    {
+                        AttachBeaconCrown(root, meshBounds, landmark.FootprintRadiusM, mats[ArchitectureMeshes.GlowSubMesh]);
+                    }
                 }
 
 
@@ -174,6 +195,19 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
+        private static string LandmarkOverrideKey(LandmarkKind kind) => kind switch
+        {
+            LandmarkKind.Tower => "Observatory",
+            LandmarkKind.Temple => "SunAltar",
+            LandmarkKind.DungeonGate => "Stargate",
+            LandmarkKind.GiantTree => "WorldTreePillar",
+            LandmarkKind.IceCastle => "Spire",
+            LandmarkKind.Labyrinth => "OutpostArch",
+            LandmarkKind.ComputeCenter => "Observatory",
+            LandmarkKind.MineShaft => "Obelisk",
+            _ => string.Empty,
+        };
 
         // PA-23-02: Zero-GC warm-gold night lamp beacon breathing for miniature temple/tower atmosphere.
         private void Update()

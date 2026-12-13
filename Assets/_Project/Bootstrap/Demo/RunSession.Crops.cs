@@ -60,7 +60,7 @@ namespace Cosmimera.Bootstrap.Demo
             var root = new GameObject("CropFields");
             root.transform.SetParent(transform, false);
             _cropView = root.AddComponent<CropFieldView>();
-            _cropView.Configure(config, _layout.CropFields, groundAltitude, sceneryShader);
+            _cropView.Configure(config, _layout.CropFields, groundAltitude, sceneryShader, _setup.AssetOverrides);
         }
 
         private int NearbyCropField()

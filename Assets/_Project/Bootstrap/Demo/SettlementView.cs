@@ -92,6 +92,7 @@ namespace Cosmimera.Bootstrap.Demo
         private ArchPlanetStyle[] _settlementStyles;
         private ArchMix[] _mixes;
         private ulong _seed;
+        private IAssetMeshProvider _assetOverrides;
 
 
         /// <summary>Road meshes built, one per RunLayout road.</summary>
@@ -125,7 +126,8 @@ namespace Cosmimera.Bootstrap.Demo
         public void Configure(in PlanetConfig config, RunLayout layout, Func<float3, float> groundAltitude, Shader shader,
             Shader sceneryShader = null, string planetTypeId = null, ulong seed = 0, RunPlan plan = null,
             Func<float3, string> terrainAt = null,
-            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null)
+            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null,
+            IAssetMeshProvider assetOverrides = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(layout != null && groundAltitude != null && shader != null,
@@ -135,6 +137,7 @@ namespace Cosmimera.Bootstrap.Demo
             _groundAltitude = groundAltitude;
             _shader = shader;
             _sceneryShader = sceneryShader;
+            _assetOverrides = assetOverrides;
             _style = ArchitectureMeshes.PlanetStyleFor(planetTypeId, seed);
             _seed = seed;
             _settlementStyles = new ArchPlanetStyle[layout.Settlements.Count];
@@ -792,22 +795,35 @@ namespace Cosmimera.Bootstrap.Demo
             // Golden-ratio stride: neighbouring lots get unrelated variation streams from one planet seed.
             var spec = new ArchSpec(b.Kind, settlementStyle.Tradition, era, b.WidthM, b.DepthM, b.Storeys, hi - lo + SinkM,
                 _seed ^ ((ulong)(index + 1) * 0x9E3779B97F4A7C15ul), _mixes[settlement.Index]);
-            Mesh mesh = ArchitectureMeshes.Build(spec);
             Vector3 body = ArchitectureMeshes.BodySize(spec);
-            // PA-23: Grounded cool indigo-violet base plinth AO + warm sunlit roof/ledge lift for 6-12 m diorama depth.
-            ApplyBuildingMiniatureContrast(mesh, body.y, hi - lo + SinkM);
-            if (Application.isPlaying)
+            string overrideKey = BuildingOverrideKey(b.Kind, index);
+            string eraHint = BuildingOverrideEraHint(era);
+            if (_assetOverrides != null && !string.IsNullOrEmpty(overrideKey) && !string.IsNullOrEmpty(eraHint) &&
+                _assetOverrides.TryResolveVariant(AssetDomain.Settlements, overrideKey, settlementStyle.Region.ToString(),
+                    eraHint, 0, (uint)index, out AssetOverrideEntry ov) &&
+                ov.prefab != null)
             {
-                mesh.UploadMeshData(true);
+                AssetOverrideTable.InstantiateVisual(ov, root.transform, "Model", body.y,
+                    math.min(b.WidthM, b.DepthM) * 0.55f);
             }
+            else
+            {
+                Mesh mesh = ArchitectureMeshes.Build(spec);
+                // PA-23: Grounded cool indigo-violet base plinth AO + warm sunlit roof/ledge lift for 6-12 m diorama depth.
+                ApplyBuildingMiniatureContrast(mesh, body.y, hi - lo + SinkM);
+                if (Application.isPlaying)
+                {
+                    mesh.UploadMeshData(true);
+                }
 
 
-            _meshes.Add(mesh);
-            root.AddComponent<MeshFilter>().sharedMesh = mesh;
-            MeshRenderer buildingRenderer = root.AddComponent<MeshRenderer>();
-            buildingRenderer.sharedMaterials = MaterialsFor(era, b.Kind, settlement.Index);
-            buildingRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            buildingRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                _meshes.Add(mesh);
+                root.AddComponent<MeshFilter>().sharedMesh = mesh;
+                MeshRenderer buildingRenderer = root.AddComponent<MeshRenderer>();
+                buildingRenderer.sharedMaterials = MaterialsFor(era, b.Kind, settlement.Index);
+                buildingRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                buildingRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            }
             // One box on the rule layer's footprint: the character stops where creatures do (planet-world.md#道路與建築);
             // roofs and porches overhang it without blocking.
             var box = root.AddComponent<BoxCollider>();
@@ -815,6 +831,28 @@ namespace Cosmimera.Bootstrap.Demo
             box.center = new Vector3(0f, body.y * 0.5f, 0f);
             return root;
         }
+
+        private static string BuildingOverrideEraHint(ArchEra era) => era switch
+        {
+            ArchEra.Agrarian or ArchEra.Mercantile => "Medieval",
+            _ => string.Empty,
+        };
+
+        private static string BuildingOverrideKey(BuildingKind kind, int index) => kind switch
+        {
+            BuildingKind.House => (index & 1) == 0 ? "CottageHouse" : "TavernInn",
+            BuildingKind.Hall => (index & 1) == 0 ? "GuildHall" : "MarketStall",
+            BuildingKind.Tower => (index % 3) switch
+            {
+                0 => "Watchtower",
+                1 => "AlchemyTower",
+                _ => "Windmill",
+            },
+            BuildingKind.Factory => "SmithyForge",
+            BuildingKind.Pillar => (index & 1) == 0 ? "AstralObelisk" : "ShrineWell",
+            BuildingKind.Tent => "MarketStall",
+            _ => string.Empty,
+        };
 
 
         private void BuildSkyDeck(RunLayout layout, RunSettlement s)

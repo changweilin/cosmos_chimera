@@ -859,7 +859,15 @@ namespace Cosmimera.Bootstrap.Demo
             Material[] mats = DressingMaterials(DungeonDressing.PaletteFor(id, culture));
             float3 anchor = _trial.Geometry.Anchor;
             float3 origin = _rig.Config.ToWorld(anchor, floor(anchor));
-            foreach (Mesh mesh in DungeonDressing.BuildWalls(_trial.Geometry, id, culture, _rig.Config, floor, origin))
+            bool usedWallKit = DungeonDressing.TryInstantiateWallKit(_trial.Geometry, id, _rig.Config, floor, parent,
+                _setup.AssetOverrides, _trial.Owned);
+            if (usedWallKit)
+            {
+                _trial.DressingMeshes++;
+            }
+
+            foreach (Mesh mesh in DungeonDressing.BuildWalls(_trial.Geometry, id, culture, _rig.Config, floor, origin,
+                includeWallRuns: !usedWallKit))
             {
                 _trial.Owned.Add(mesh);
                 var go = new GameObject("DungeonWalls");

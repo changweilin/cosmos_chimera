@@ -433,6 +433,8 @@ namespace Cosmimera.Bootstrap.Demo
         private Func<float3> _focus;
         private Shader _shader;
         private Shader _sceneryShader;
+        private IAssetMeshProvider _assetOverrides;
+        private string _regionHint = AssetOverrideTable.AnyHint;
         private readonly Dictionary<long, List<GameObject>> _live = new Dictionary<long, List<GameObject>>();
         private static readonly List<GameObject> EmptyCell = new List<GameObject>(0);
         private readonly HashSet<long> _wanted = new HashSet<long>();
@@ -495,12 +497,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void Configure(in PlanetConfig config, ScatterPlanner planner, string planetTypeId, Func<float3> focus,
             Shader shader, Func<long, bool> isDestroyed, Shader sceneryShader = null, Season season = Season.Summer,
-            Func<long, Element> gemElementOf = null)
+            Func<long, Element> gemElementOf = null, IAssetMeshProvider assetOverrides = null)
         {
             Contract.Requires(planner != null && focus != null && shader != null, "planner, focus and shader are required");
             Contract.Requires(season >= Season.Spring && season <= Season.Winter, "season must be defined");
             _config = config;
             _planner = planner;
+            _assetOverrides = assetOverrides;
+            _regionHint = ArchitectureMeshes.PlanetStyleFor(planetTypeId, 0).Region.ToString();
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
             theme = theme.In(season, PlanetLook.SnowColor(planetTypeId));
             _looks = new Look[planner.Kinds.Count];
@@ -713,6 +717,16 @@ namespace Cosmimera.Bootstrap.Demo
                 // REQ: destructibles.md#碰撞 — grass, ferns, reeds and flowers never block (ScatterItem.Blocks).
             }
 
+            if (_assetOverrides != null &&
+                _assetOverrides.TryResolveVariant(AssetDomain.FloraRocks, look.Archetype.ToString(), _regionHint,
+                    AssetOverrideTable.AnyHint, 0, hash, out AssetOverrideEntry ov) &&
+                ov.prefab != null)
+            {
+                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", size);
+                ApplyDeterministicTilt(parent, model.transform);
+                return;
+            }
+
             Mesh mesh = MeshFor(look.Archetype, hash);
             // Rocks keep the rule layer's size on every axis; everything that grows varies a little in girth.
             Vector3 scale = item.Shape == ScatterShape.Rock || item.Shape == ScatterShape.OreVein
@@ -771,6 +785,14 @@ namespace Cosmimera.Bootstrap.Demo
         {
             var go = new GameObject("Model");
             go.transform.SetParent(parent, false);
+            ApplyDeterministicTilt(parent, go.transform);
+            go.transform.localScale = scale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = materials;
+        }
+
+        private static void ApplyDeterministicTilt(Transform parent, Transform modelTransform)
+        {
             // PA-01 v2 (P2): Cross-platform deterministic Wang-hash visual-only tilt (±3°) from quantized position; colliders untouched.
             int3 q = (int3)math.round((float3)parent.position * 100f);
             uint h = (uint)(q.x * 73856093 ^ q.y * 19349663 ^ q.z * 83492791);
@@ -781,10 +803,7 @@ namespace Cosmimera.Bootstrap.Demo
             h ^= h >> 15;
             float tiltX = (((h & 0xFFu) / 255f) - 0.5f) * 6f;
             float tiltZ = ((((h >> 8) & 0xFFu) / 255f) - 0.5f) * 6f;
-            go.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
-            go.transform.localScale = scale;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            modelTransform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
         }
 
         private Mesh MeshFor(SceneryArchetype archetype, uint hash)

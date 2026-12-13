@@ -48,7 +48,9 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Shader _toonShader;
         private readonly Shader _sceneryShader;
         private readonly CreatureModelTable _creatureModels;
+        private readonly IAssetMeshProvider _assetOverrides;
         private readonly List<Mesh> _gearMeshes = new List<Mesh>();
+        private readonly List<GameObject> _gearObjects = new List<GameObject>();
         private readonly List<Material> _gearMaterials = new List<Material>();
         private readonly StringBuilder _keyBuilder = new StringBuilder();
         private readonly List<Material> _materials = new List<Material>();
@@ -68,11 +70,13 @@ namespace Cosmimera.Bootstrap.Demo
         internal Texture Texture => _rt;
         internal float Yaw => _yaw;
 
-        internal PaperdollPreview(Shader toonShader, Shader sceneryShader, CreatureModelTable creatureModels = null)
+        internal PaperdollPreview(Shader toonShader, Shader sceneryShader, CreatureModelTable creatureModels = null,
+            IAssetMeshProvider assetOverrides = null)
         {
             _toonShader = toonShader;
             _sceneryShader = sceneryShader;
             _creatureModels = creatureModels;
+            _assetOverrides = assetOverrides;
             _stageRoot = new GameObject("PaperdollStage");
             _stageRoot.hideFlags = HideFlags.DontSave;
             _stageRoot.transform.position = StageOrigin;
@@ -342,7 +346,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float outward = rig.HandR.x >= rig.Hips.x ? 1f : -1f;
                     // A katar is built in the glove frame (GearMeshes.BuildFistKatar), so it mounts like a glove.
                     Quaternion held = spec.Kind == GearKind.FistKatar ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(55f, 0f, -outward * 25f);
-                    Mount(spec, mat, rig.HandR, held, Vector3.one * rig.HandScale, rig.HandRBone);
+                    Mount(spec, mat, rig.HandR, held, Vector3.one * rig.HandScale, rig.HandRBone, gear.Slot);
                     break;
                 }
                 case EquipmentSlots.OffHand:
@@ -351,17 +355,17 @@ namespace Cosmimera.Bootstrap.Demo
                     float outward = rig.HandL.x >= rig.Hips.x ? 1f : -1f;
                     if (GearLooks.FamilyOf(spec.Kind) == GearFamily.Shield)
                         Mount(spec, mat, rig.HandL + new Vector3(outward * 0.06f, 0f, 0.04f) * rig.HandScale, Quaternion.Euler(0f, outward * 35f, 0f),
-                            Vector3.one * rig.HandScale, rig.HandLBone);
+                            Vector3.one * rig.HandScale, rig.HandLBone, gear.Slot);
                     else if (spec.Kind == GearKind.FistKatar)
-                        Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), Vector3.one * rig.HandScale, rig.HandLBone);
+                        Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), Vector3.one * rig.HandScale, rig.HandLBone, gear.Slot);
                     else
-                        Mount(spec, mat, rig.HandL, Quaternion.Euler(55f, 0f, -outward * 25f), Vector3.one * rig.HandScale, rig.HandLBone);
+                        Mount(spec, mat, rig.HandL, Quaternion.Euler(55f, 0f, -outward * 25f), Vector3.one * rig.HandScale, rig.HandLBone, gear.Slot);
                     break;
                 }
                 case EquipmentSlots.Head:
                 {
                     Mount(spec, mat, rig.Head + new Vector3(0f, 0.04f, 0f) * rig.HandScale, Quaternion.identity,
-                        Vector3.one * rig.HandScale, rig.HeadBone != null ? rig.HeadBone : rig.NeckBone);
+                        Vector3.one * rig.HandScale, rig.HeadBone != null ? rig.HeadBone : rig.NeckBone, gear.Slot);
                     break;
                 }
                 case EquipmentSlots.Upper:
@@ -369,25 +373,25 @@ namespace Cosmimera.Bootstrap.Demo
                     // Built from the waist (y 0) to the collar (y len) with 0.2·Width half-shoulders: stretched to this body.
                     float across = Mathf.Clamp(rig.ShoulderHalf / (0.2f * spec.Width), 0.3f, 3f);
                     Mount(spec, mat, rig.Hips, Quaternion.identity,
-                        new Vector3(across, Mathf.Max(0.2f, rig.Neck.y - rig.Hips.y) / len, across), rig.HipsBone);
+                        new Vector3(across, Mathf.Max(0.2f, rig.Neck.y - rig.Hips.y) / len, across), rig.HipsBone, gear.Slot);
                     break;
                 }
                 case EquipmentSlots.Hands:
                 {
                     Vector3 gloveScale = Vector3.one * rig.HandScale;
-                    Mount(spec, mat, rig.HandR, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandRBone);
-                    Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandLBone);
+                    Mount(spec, mat, rig.HandR, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandRBone, gear.Slot);
+                    Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandLBone, gear.Slot);
                     break;
                 }
                 case EquipmentSlots.Lower:
                 {
                     float across = Mathf.Clamp(rig.HipHalf / (0.17f * spec.Width), 0.3f, 3f);
                     Mount(spec, mat, rig.Ground, Quaternion.identity,
-                        new Vector3(across, Mathf.Max(0.2f, rig.Hips.y - rig.Ground.y) / len, across), rig.HipsBone);
+                        new Vector3(across, Mathf.Max(0.2f, rig.Hips.y - rig.Ground.y) / len, across), rig.HipsBone, gear.Slot);
                     break;
                 }
                 default:
-                    Mount(spec, mat, rig.Neck + new Vector3(0f, -0.06f, 0.1f), Quaternion.identity, Vector3.one, rig.NeckBone);
+                    Mount(spec, mat, rig.Neck + new Vector3(0f, -0.06f, 0.1f), Quaternion.identity, Vector3.one, rig.NeckBone, gear.Slot);
                     break;
             }
         }
@@ -403,11 +407,21 @@ namespace Cosmimera.Bootstrap.Demo
             return null;
         }
 
-        private void Mount(GearLookSpec spec, Material mat, Vector3 at, Quaternion rotation, Vector3 scale, Transform follow) =>
-            CreatureGearAttachments.Mount(_model.transform, _gearRoot, spec, mat, at, rotation, scale, follow, _gearMeshes);
+        private void Mount(GearLookSpec spec, Material mat, Vector3 at, Quaternion rotation, Vector3 scale, Transform follow,
+            string slotKey = null)
+        {
+            GameObject go = CreatureGearAttachments.Mount(_model.transform, _gearRoot, spec, mat, at, rotation, scale,
+                follow, _gearMeshes, _assetOverrides, slotKey);
+            if (go != null) _gearObjects.Add(go);
+        }
 
         private void ClearGear()
         {
+            for (int i = 0; i < _gearObjects.Count; i++)
+            {
+                if (_gearObjects[i] != null) DestroyObject(_gearObjects[i]);
+            }
+            _gearObjects.Clear();
             if (_gearRoot != null)
             {
                 DestroyObject(_gearRoot.gameObject);
