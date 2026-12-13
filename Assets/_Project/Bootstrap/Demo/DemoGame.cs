@@ -182,8 +182,9 @@ namespace Cosmimera.Bootstrap.Demo
             _bgm = bgmGo.AddComponent<BgmPlayer>();
             _bgm.Initialize(_bgmTable);
             _bgm.Play(BgmResolver.Town);
+            ApplyLoadedUserSettings();
 
-            StartGameDirectly();
+            StartInitialFlow();
         }
 
         private void StartGameDirectly()
@@ -224,7 +225,6 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void LoadData()
         {
-            RebuildCopy();
             _combatBalance = CombatBalance.FromJson(_balance.text);
             BalanceIntegerGuard.RequireIntegers(_balance.text, "materials", "progression");
             _progression = Progression.FromJson(_balance.text);
@@ -232,9 +232,8 @@ namespace Cosmimera.Bootstrap.Demo
             _weatherControlCooldownMs = BalanceIntegerGuard.ReadPositiveInteger(_balance.text,
                 "field_utilities", "weather_control_cooldown_ms");
             _env = EnvMaterials.FromJson(_envMaterials.text);
-            _savePath = Path.Combine(Application.persistentDataPath, "lobby.json");
-            _save = LobbySave.Load(_savePath, _progression,
-                id => _database.TryGet(id, out CreatureDef d) ? d.Stage : (CreatureStage?)null);
+            LoadUserSettingsAndActiveSlot();
+            RebuildCopy();
             if (LobbyTransactions.MigrateEcology(_save, id => _database.TryGet(id, out CreatureDef d) ? d : null,
                     _savePath, out LobbySave migrated, out System.Exception migrateError) == CommitStatus.Committed)
             {
@@ -344,6 +343,11 @@ namespace Cosmimera.Bootstrap.Demo
         private void CycleLanguage()
         {
             _language = _language == "zh-TW" ? "en" : _language == "en" ? "ja" : "zh-TW";
+            if (_settings != null)
+            {
+                _settings.SetLocale(_language);
+                SaveAndApplySettings();
+            }
             RebuildCopy();
             _partyMsg = string.Empty;
         }

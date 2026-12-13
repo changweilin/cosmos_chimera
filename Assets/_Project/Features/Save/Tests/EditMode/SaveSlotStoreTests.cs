@@ -127,5 +127,22 @@ namespace Cosmimera.Save.Tests
             Assert.Throws<ContractException>(() =>
                 SaveSlotStore.LoadWithRecovery(SaveSlotStore.SlotPath(_tempDir, 0), _progression, null, out _, out _));
         }
+
+        [Test]
+        public void SteamCloudLayout_UsesProtonSafeForwardSlashPaths()
+        {
+            Assert.AreEqual("saves/slot_0.json", SaveSlotStore.SteamCloudRelativeSlotPath(0));
+            Assert.AreEqual("saves/slot_2.json", SaveSlotStore.SteamCloudRelativeSlotPath(2));
+            Assert.Throws<ContractException>(() => SaveSlotStore.SteamCloudRelativeSlotPath(-1));
+            Assert.Throws<ContractException>(() => SaveSlotStore.SteamCloudRelativeSlotPath(SaveSlotStore.MaxSlots));
+            Assert.Contains(SaveSlotStore.SteamCloudSavePattern, SaveSlotStore.SteamCloudSyncPatterns);
+            Assert.Contains(SaveSlotStore.SteamCloudSettingsPattern, SaveSlotStore.SteamCloudSyncPatterns);
+            foreach (string pattern in SaveSlotStore.SteamCloudSyncPatterns)
+            {
+                Assert.IsFalse(pattern.Contains("\\"), "Steam Auto-Cloud patterns must use forward slashes.");
+                Assert.IsFalse(pattern.Contains(".bak"), "Transient backups must not be synced to Steam Cloud.");
+                Assert.IsFalse(pattern.Contains(".tmp"), "Temp files must not be synced to Steam Cloud.");
+            }
+        }
     }
 }

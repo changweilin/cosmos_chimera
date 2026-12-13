@@ -56,6 +56,24 @@ namespace Cosmimera.Bootstrap.Demo
         private float _stepAccumM;
         private float _nextDistantEchoS = 11f;
         private bool _tense;
+        private float _ambientVolumeScale = 1f;
+        private float _sfxVolumeScale = 1f;
+
+        /// <summary>User ambient audio bus multiplier in [0, 1] (P7-10).</summary>
+        /// <remarks>Pre: none. Post: clamped to [0, 1]. Side effects: none.</remarks>
+        public float AmbientVolumeScale
+        {
+            get => _ambientVolumeScale;
+            set => _ambientVolumeScale = Mathf.Clamp01(value);
+        }
+
+        /// <summary>User SFX audio bus multiplier in [0, 1] (P7-10).</summary>
+        /// <remarks>Pre: none. Post: clamped to [0, 1]. Side effects: none.</remarks>
+        public float SfxVolumeScale
+        {
+            get => _sfxVolumeScale;
+            set => _sfxVolumeScale = Mathf.Clamp01(value);
+        }
 
         /// <summary>Whether the dungeon ambient drone loop is currently audible.</summary>
         /// <remarks>Pre: none. Post: true iff drone source is playing with volume &gt; 0. Side effects: none.</remarks>
@@ -125,9 +143,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (role == DungeonRoomRole.Boss)
             {
-                if (_bossStingClip != null)
+                if (_bossStingClip != null && _sfxVolumeScale > 0.001f)
                 {
-                    _sfxSource.PlayOneShot(_bossStingClip, StingVolume);
+                    _sfxSource.PlayOneShot(_bossStingClip, StingVolume * _sfxVolumeScale);
                 }
 
                 BossStingCount++;
@@ -135,9 +153,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else if (role == DungeonRoomRole.Elite || role == DungeonRoomRole.Guard || role == DungeonRoomRole.Treasure)
             {
-                if (_eliteStingClip != null)
+                if (_eliteStingClip != null && _sfxVolumeScale > 0.001f)
                 {
-                    _sfxSource.PlayOneShot(_eliteStingClip, StingVolume);
+                    _sfxSource.PlayOneShot(_eliteStingClip, StingVolume * _sfxVolumeScale);
                 }
 
                 EliteStingCount++;
@@ -163,8 +181,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _reverb.enabled = audible;
             }
 
-            SyncLoop(_droneSource, DroneMaxVolume * w, audible);
-            SyncLoop(_windSource, WindMaxVolume * w, audible);
+            SyncLoop(_droneSource, DroneMaxVolume * w * _ambientVolumeScale, audible && _ambientVolumeScale > 0.001f);
+            SyncLoop(_windSource, WindMaxVolume * w * _ambientVolumeScale, audible && _ambientVolumeScale > 0.001f);
 
             if (!audible)
             {
@@ -183,9 +201,9 @@ namespace Cosmimera.Bootstrap.Demo
             if (_nextDistantEchoS <= 0f)
             {
                 _nextDistantEchoS = UnityEngine.Random.Range(DistantEchoMinS, DistantEchoMaxS);
-                if (_distantEchoClip != null && w > 0.4f)
+                if (_distantEchoClip != null && w > 0.4f && _ambientVolumeScale > 0.001f)
                 {
-                    _sfxSource.PlayOneShot(_distantEchoClip, DistantEchoVolume * w);
+                    _sfxSource.PlayOneShot(_distantEchoClip, DistantEchoVolume * w * _ambientVolumeScale);
                     DistantEchoCount++;
                 }
             }
@@ -201,9 +219,9 @@ namespace Cosmimera.Bootstrap.Demo
                     if (_stepAccumM >= FootstepStrideM)
                     {
                         _stepAccumM -= FootstepStrideM;
-                        if (_footstepEchoClip != null && w > 0.4f)
+                        if (_footstepEchoClip != null && w > 0.4f && _sfxVolumeScale > 0.001f)
                         {
-                            _sfxSource.PlayOneShot(_footstepEchoClip, FootstepEchoVolume * w);
+                            _sfxSource.PlayOneShot(_footstepEchoClip, FootstepEchoVolume * w * _sfxVolumeScale);
                             FootstepEchoCount++;
                         }
                     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Lobby;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -13,6 +14,26 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Dictionary<InputAction, string> _kbLabels = new Dictionary<InputAction, string>(16);
         private readonly Dictionary<InputAction, string> _padLabels = new Dictionary<InputAction, string>(16);
         private InputDevice _lastDevice;
+        private GamepadGlyphStyle _glyphStyle = GamepadGlyphStyle.Auto;
+
+        internal GamepadGlyphStyle GlyphStyle
+        {
+            get => _glyphStyle;
+            set
+            {
+                if (_glyphStyle != value)
+                {
+                    _glyphStyle = value;
+                    _padLabels.Clear();
+                }
+            }
+        }
+
+        internal void InvalidateCache()
+        {
+            _kbLabels.Clear();
+            _padLabels.Clear();
+        }
 
         internal InputHints(params InputActionMap[] maps)
         {
@@ -34,10 +55,37 @@ namespace Cosmimera.Bootstrap.Demo
             if (!cache.TryGetValue(action, out string label))
             {
                 label = action.GetBindingDisplayString(group: pad ? "Gamepad" : "Keyboard&Mouse");
+                if (pad && !string.IsNullOrEmpty(label))
+                {
+                    bool isDeck = SteamDeckCompliance.IsSteamDeckEnvironment(
+                        Environment.GetEnvironmentVariable("SteamDeck"),
+                        SystemInfo.operatingSystem,
+                        Screen.width,
+                        Screen.height);
+                    GamepadGlyphStyle resolved = GamepadGlyphResolver.Resolve(
+                        _glyphStyle,
+                        _lastDevice?.displayName ?? _lastDevice?.name,
+                        isDeck);
+                    label = RewriteGamepadFaceTokens(label, resolved);
+                }
                 cache[action] = label;
             }
 
             return label;
+        }
+
+        private static string RewriteGamepadFaceTokens(string raw, GamepadGlyphStyle style)
+        {
+            if (string.IsNullOrEmpty(raw)) return raw;
+            string south = GamepadGlyphResolver.FaceButtonLabel(style, 0);
+            string east = GamepadGlyphResolver.FaceButtonLabel(style, 1);
+            string west = GamepadGlyphResolver.FaceButtonLabel(style, 2);
+            string north = GamepadGlyphResolver.FaceButtonLabel(style, 3);
+            return raw
+                .Replace("Button South", south)
+                .Replace("Button East", east)
+                .Replace("Button West", west)
+                .Replace("Button North", north);
         }
 
         private void ReadInput(InputEventPtr input, InputDevice device)

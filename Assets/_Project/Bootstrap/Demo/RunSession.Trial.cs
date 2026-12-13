@@ -246,6 +246,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(spec.Id));
                 _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
                 _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood);
+                if (_setup.Services?.Settings != null)
+                {
+                    SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _dungeonAudio);
+                }
             }
         }
 
@@ -843,6 +847,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(_trial.Spec.Id));
                 _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
                 _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood);
+                if (_setup.Services?.Settings != null)
+                {
+                    SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _dungeonAudio);
+                }
                 Mesh lamp = null;
                 float lightHeight = 3f;
                 Material[] mats = null;

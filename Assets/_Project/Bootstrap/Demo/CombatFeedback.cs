@@ -81,6 +81,16 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: defaults to true. Side effects: none.</remarks>
         public bool HitFlashEnabled { get; set; } = true;
 
+        private float _sfxVolumeScale = 1f;
+
+        /// <summary>User SFX bus volume multiplier in [0, 1] (P7-10).</summary>
+        /// <remarks>Pre: none. Post: clamped to [0, 1]. Side effects: none.</remarks>
+        public float SfxVolumeScale
+        {
+            get => _sfxVolumeScale;
+            set => _sfxVolumeScale = Mathf.Clamp01(value);
+        }
+
         /// <summary>Initializes audio clips, audio source, VFX shader lookup, and optional FBX move VFX player.</summary>
         /// <remarks>
         /// Pre: host != null on the main thread.
@@ -848,9 +858,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Play(AudioClip clip, float volumeScale)
         {
-            if (_audio != null && clip != null)
+            if (_audio != null && clip != null && _sfxVolumeScale > 0.001f)
             {
-                _audio.PlayOneShot(clip, volumeScale);
+                _audio.PlayOneShot(clip, volumeScale * _sfxVolumeScale);
             }
         }
 
@@ -858,7 +868,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (clip != null)
             {
-                UnityEngine.Object.Destroy(clip);
+                if (Application.isPlaying) UnityEngine.Object.Destroy(clip);
+                else UnityEngine.Object.DestroyImmediate(clip);
             }
         }
 

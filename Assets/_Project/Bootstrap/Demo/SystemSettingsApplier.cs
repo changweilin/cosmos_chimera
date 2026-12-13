@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Lobby;
+using Cosmimera.Player;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -35,6 +37,73 @@ namespace Cosmimera.Bootstrap.Demo
             ApplyDisplay(settings, perfMonitor);
             ApplyAudio(settings, Application.isFocused);
             ApplyInputBindings(settings, inputActions);
+            UitkRuntimeHost.ApplyTextScale(settings.Accessibility.UiTextScalePercent);
+        }
+
+        /// <summary>Applies independent BGM, SFX, and Ambient audio bus volumes (P7-10).</summary>
+        /// <remarks>Pre: settings non-null. Post: non-null audio targets updated. Side effects: mutates audio bus scales.</remarks>
+        internal static void ApplyAudioBuses(
+            UserSettings settings,
+            BgmPlayer bgm = null,
+            CombatFeedback feedback = null,
+            DungeonAudioDirector dungeonAudio = null)
+        {
+            Contract.Requires(settings != null, "settings must not be null");
+            if (bgm != null)
+            {
+                bgm.SetVolumeScale(settings.BgmVolume);
+            }
+            if (feedback != null)
+            {
+                feedback.SfxVolumeScale = settings.SfxVolume;
+            }
+            if (dungeonAudio != null)
+            {
+                dungeonAudio.AmbientVolumeScale = settings.AmbientVolume;
+                dungeonAudio.SfxVolumeScale = settings.SfxVolume;
+            }
+        }
+
+        /// <summary>Applies FOV, look sensitivity, and axis inversion to the active player camera rig (P7-10).</summary>
+        /// <remarks>Pre: settings non-null. Post: camera rig / fallback camera updated. Side effects: mutates camera parameters.</remarks>
+        public static void ApplyCamera(
+            UserSettings settings,
+            PlayerCameraRig cameraRig,
+            Camera fallbackCamera = null)
+        {
+            Contract.Requires(settings != null, "settings must not be null");
+            if (cameraRig != null)
+            {
+                cameraRig.ApplyCameraSettings(
+                    settings.FieldOfViewDeg,
+                    settings.CameraSensitivity,
+                    settings.InvertCameraX,
+                    settings.InvertCameraY);
+            }
+            if (fallbackCamera != null)
+            {
+                fallbackCamera.fieldOfView = settings.FieldOfViewDeg;
+            }
+        }
+
+        /// <summary>Applies accessibility settings (shake intensity, hit flash, UI text scale; P7-10).</summary>
+        /// <remarks>Pre: settings non-null. Post: runtime accessibility targets updated. Side effects: mutates HitFeelDirector, CombatFeedback, PanelSettings.</remarks>
+        internal static void ApplyAccessibility(
+            UserSettings settings,
+            HitFeelDirector hitFeel = null,
+            CombatFeedback feedback = null)
+        {
+            Contract.Requires(settings != null, "settings must not be null");
+            AccessibilitySettings acc = settings.Accessibility;
+            if (hitFeel != null)
+            {
+                hitFeel.ShakeIntensity = acc.ShakeIntensity;
+            }
+            if (feedback != null)
+            {
+                feedback.HitFlashEnabled = acc.HitFlashEnabled;
+            }
+            UitkRuntimeHost.ApplyTextScale(acc.UiTextScalePercent);
         }
 
         /// <summary>Applies display mode, resolution, VSync, and FPS target.</summary>

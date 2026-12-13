@@ -98,6 +98,28 @@ namespace Cosmimera.Save
         /// <summary>Subdirectory under persistentDataPath matched by Steam Auto-Cloud (<c>saves/slot_*.json</c>).</summary>
         public const string SavesSubdir = "saves";
 
+        /// <summary>Canonical Steam Auto-Cloud wildcard for primary save slots (excludes <c>.tmp</c>, <c>.bak*</c>, <c>.corrupt</c>).</summary>
+        public const string SteamCloudSavePattern = "saves/slot_*.json";
+
+        /// <summary>Canonical Steam Auto-Cloud filename for persistent user settings.</summary>
+        public const string SteamCloudSettingsPattern = "settings.json";
+
+        /// <summary>Relative path patterns to register in Steamworks Auto-Cloud configuration (P4-14).</summary>
+        /// <remarks>Pre: none. Post: non-empty forward-slash patterns excluding transient backup/temp files. Side effects: none.</remarks>
+        public static readonly string[] SteamCloudSyncPatterns =
+        {
+            SteamCloudSavePattern,
+            SteamCloudSettingsPattern,
+        };
+
+        /// <summary>Returns the canonical Steam Auto-Cloud relative path for <paramref name="slotIndex"/> (always forward slashes).</summary>
+        /// <remarks>Pre: slotIndex in [0, MaxSlots). Post: forward-slash relative path matching <see cref="SteamCloudSavePattern"/>. Side effects: none.</remarks>
+        public static string SteamCloudRelativeSlotPath(int slotIndex)
+        {
+            Contract.Requires(slotIndex >= 0 && slotIndex < MaxSlots, "slotIndex out of range");
+            return $"{SavesSubdir}/slot_{slotIndex}.json";
+        }
+
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         /// <summary>Returns the canonical save file path for <paramref name="slotIndex"/> under <paramref name="rootDir"/>.</summary>

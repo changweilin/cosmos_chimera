@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "feature": "P4-14",
+  "description": "Steamworks Auto-Cloud configuration for Cosmimera multi-slot saves and user settings. Excludes .tmp, .bak1..3, and .corrupt files.",
+  "roots": [
+    {
+      "platform": "Windows",
+      "root": "WinAppDataLocalLow",
+      "subpath": "Cosmimera/Cosmimera",
+      "patterns": [
+        { "path": "saves", "pattern": "slot_*.json", "recursive": false },
+        { "path": ".", "pattern": "settings.json", "recursive": false }
+      ]
+    },
+    {
+      "platform": "Linux / SteamOS (Proton)",
+      "root": "LinuxXdgConfigHome",
+      "subpath": "unity3d/Cosmimera/Cosmimera",
+      "patterns": [
+        { "path": "saves", "pattern": "slot_*.json", "recursive": false },
+        { "path": ".", "pattern": "settings.json", "recursive": false }
+      ]
+    }
+  ],
+  "excluded_suffixes": [".tmp", ".bak1", ".bak2", ".bak3", ".corrupt"],
+  "max_slots": 3
+}

@@ -32,6 +32,9 @@ namespace Cosmimera.Player
         private float2 _pendingLook;
         private bool _configured;
         private float _defaultEyeHeight;
+        private float _sensitivityScale = 1f;
+        private bool _invertX;
+        private bool _invertY;
 
         /// <summary>True when the first-person camera is live.</summary>
         /// <remarks>Pre: none. Post: false after Configure. Side effects: none.</remarks>
@@ -147,8 +150,11 @@ namespace Cosmimera.Player
             Contract.Requires(math.abs(stick.x) <= 1.001f && math.abs(stick.y) <= 1.001f, "stick components must be in [-1, 1]");
             Contract.Requires(deltaTime >= 0f && deltaTime <= MaxLookDeltaTime, "deltaTime must be in [0, MaxLookDeltaTime]");
             RequireMultipliers();
-            float2 look = _pendingLook + (float2)pointerDelta * _sensitivityDegrees
-                + (float2)stick * (_gamepadDegreesPerSecond * deltaTime);
+            float2 delta = ((float2)pointerDelta * _sensitivityDegrees
+                + (float2)stick * (_gamepadDegreesPerSecond * deltaTime)) * _sensitivityScale;
+            if (_invertX) delta.x = -delta.x;
+            if (_invertY) delta.y = -delta.y;
+            float2 look = _pendingLook + delta;
             // Bound the queue (sol P1 r5 N8): finite inputs could still multiply/accumulate to ±Infinity and wedge
             // LateUpdate, which only clears the queue after Advance succeeds. Yaw is periodic, so the wrap is exact;
             // the pitch saturation is the documented Post, not a no-op (sol P1 r6 N10).
@@ -218,6 +224,35 @@ namespace Cosmimera.Player
         {
             Contract.Requires(_configured, "Configure has not been called");
             SetFirstPerson(!IsFirstPerson);
+        }
+
+        /// <summary>Applies user camera preferences (FOV, look sensitivity multiplier, axis inversion; P7-10).</summary>
+        /// <remarks>
+        /// Pre: fieldOfViewDeg in [55, 95]; sensitivityScale in [0.25, 3.0].
+        /// Post: look multiplier and inversion updated; third/first-person Cinemachine lenses updated when configured.
+        /// Side effects: mutates camera lens FOV and look multipliers.
+        /// </remarks>
+        public void ApplyCameraSettings(float fieldOfViewDeg, float sensitivityScale, bool invertX, bool invertY)
+        {
+            Contract.Requires(math.isfinite(fieldOfViewDeg) && fieldOfViewDeg >= 55f && fieldOfViewDeg <= 95f,
+                "fieldOfViewDeg must be in [55, 95]");
+            Contract.Requires(math.isfinite(sensitivityScale) && sensitivityScale >= 0.25f && sensitivityScale <= 3f,
+                "sensitivityScale must be in [0.25, 3.0]");
+            _sensitivityScale = sensitivityScale;
+            _invertX = invertX;
+            _invertY = invertY;
+            if (_thirdPerson != null)
+            {
+                LensSettings lens = _thirdPerson.Lens;
+                lens.FieldOfView = fieldOfViewDeg;
+                _thirdPerson.Lens = lens;
+            }
+            if (_firstPerson != null)
+            {
+                LensSettings lens = _firstPerson.Lens;
+                lens.FieldOfView = fieldOfViewDeg;
+                _firstPerson.Lens = lens;
+            }
         }
 
         // Transform.IsChildOf is reflexive, so this also rejects writer == any of the three.

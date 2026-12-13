@@ -137,6 +137,26 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
         public void OpenDevTestSaves() => _game.OpenDevTestSavesOverlay();
 
+        /// <summary>Current persistent user settings (P7-10).</summary>
+        /// <remarks>Pre: none. Post: non-null after DemoGame.LoadData. Side effects: none.</remarks>
+        public UserSettings Settings => _game.LiveSettings;
+
+        /// <summary>Shared InputActionAsset for runtime binding overrides (P7-10).</summary>
+        /// <remarks>Pre: none. Post: may be null in minimal scenes. Side effects: none.</remarks>
+        public UnityEngine.InputSystem.InputActionAsset InputActions => _game.LiveActions;
+
+        /// <summary>Persists <see cref="Settings"/> to disk and applies them across runtime subsystems (P7-10).</summary>
+        /// <remarks>Pre: none. Post: settings written and applied. Side effects: file I/O and Unity runtime state.</remarks>
+        public void SaveAndApplySettings() => _game.SaveAndApplySettings();
+
+        /// <summary>Opens the multi-slot save manager overlay (P4-14).</summary>
+        /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
+        public void OpenSaveSlots() => _game.OpenSaveSlotsOverlay();
+
+        /// <summary>Opens the title screen overlay (P7-10).</summary>
+        /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
+        public void OpenTitleScreen() => _game.OpenTitleOverlay();
+
         /// <summary>Toggles NG+ Homestead slot <paramref name="slotNumber"/> (2 or 3) and commits to disk.</summary>
         /// <remarks>Pre: slotNumber is 2 or 3. Post: returns true iff save commit succeeded. Side effects: file I/O.</remarks>
         public bool SetHomesteadSlotUnlocked(int slotNumber, bool unlocked, out string error)

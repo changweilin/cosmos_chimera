@@ -1620,6 +1620,10 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_rig.TrySpawn(_actions))
                 {
                     _started = true;
+                    if (_setup.Services?.Settings != null)
+                    {
+                        ApplyUserSettings(_setup.Services.Settings);
+                    }
                     ApplyResumeCheckpointIfAny();
                     SummonOpening();
                     UpdateBgm();

@@ -71,6 +71,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
             return doc;
         }
 
+        internal static void ApplyTextScale(int uiTextScalePercent)
+        {
+            PanelSettings ps = SharedPanelSettings();
+            if (ps == null) return;
+            int clamped = Mathf.Clamp(uiTextScalePercent, 100, 135);
+            ps.scale = clamped / 100f;
+        }
+
         internal static void DestroyDocument(UIDocument doc)
         {
             if (doc == null)

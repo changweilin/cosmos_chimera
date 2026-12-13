@@ -21,6 +21,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float _fadeTimer;
         private bool _isFading;
         private float _masterVolume = 0.6f;
+        private float _volumeScale = 1f;
         private bool _tense;
         private float _tensionPitch = 1f;
 
@@ -95,6 +96,21 @@ namespace Cosmimera.Bootstrap.Demo
             _isFading = true;
         }
 
+        /// <summary>Updates the user BGM bus volume multiplier in [0, 1] (P7-10).</summary>
+        /// <remarks>Pre: none. Post: active non-fading AudioSource volume reflects scale. Side effects: mutates AudioSource.volume.</remarks>
+        public void SetVolumeScale(float scale)
+        {
+            _volumeScale = Mathf.Clamp01(scale);
+            if (!_isFading)
+            {
+                AudioSource active = _usingA ? _sourceA : _sourceB;
+                if (active != null && active.isPlaying)
+                {
+                    active.volume = _masterVolume * _volumeScale;
+                }
+            }
+        }
+
         /// <summary>Tightens or relaxes BGM tension (P3-30 elite/boss room approach).</summary>
         /// <remarks>Pre: none. Post: target tension updated; pitch smoothly shifts toward 1.05 when tense or 1.0 when calm. Side effects: modulates AudioSource pitch in Update.</remarks>
         public void SetTension(bool tense)
@@ -123,9 +139,10 @@ namespace Cosmimera.Bootstrap.Demo
             AudioSource outgoing = _usingA ? _sourceB : _sourceA;
             AudioSource incoming = _usingA ? _sourceA : _sourceB;
 
+            float targetVol = _masterVolume * _volumeScale;
             if (outgoing != null && outgoing.isPlaying)
             {
-                outgoing.volume = Mathf.Lerp(_masterVolume, 0f, progress);
+                outgoing.volume = Mathf.Lerp(targetVol, 0f, progress);
                 if (progress >= 1f)
                 {
                     outgoing.Stop();
@@ -134,7 +151,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (incoming != null && incoming.isPlaying)
             {
-                incoming.volume = Mathf.Lerp(0f, _masterVolume, progress);
+                incoming.volume = Mathf.Lerp(0f, targetVol, progress);
             }
 
             if (progress >= 1f)

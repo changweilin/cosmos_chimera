@@ -22,6 +22,8 @@ namespace Cosmimera.Bootstrap.Demo
         private AdventurePanel _journal;
         private CodexPanel _codex;
         private QuestJournalView _questJournal;
+        private SystemSettingsPanel _systemSettingsPanel;
+        private float _lastUnstuckSec = -100f;
         private readonly HashSet<int> _codexEncountered = new HashSet<int>();
         private InputAction _journalAction;
         private InputAction _codexAction;
@@ -338,6 +340,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void CloseJournal()
         {
             if (_journal == null) return;
+            _systemSettingsPanel?.Dispose();
             _journal.Dispose();
             _journal = null;
             _characterAnimDriver?.SetBackpackOpen(false);
@@ -449,19 +452,108 @@ namespace Cosmimera.Bootstrap.Demo
                 });
         }
 
+        internal void ApplyUserSettings(UserSettings settings)
+        {
+            if (settings == null) return;
+            SystemSettingsApplier.ApplyCamera(settings, _rig?.CameraRig, _rig?.Camera);
+            SystemSettingsApplier.ApplyAccessibility(settings, _hitFeel, _feedback);
+            SystemSettingsApplier.ApplyAudioBuses(settings, BgmPlayer.Instance, _feedback, _dungeonAudio);
+            _proHudMode = settings.ProHudEnabled;
+            _hud?.SetProHud(_proHudMode);
+            if (_inputHints != null)
+            {
+                _inputHints.GlyphStyle = settings.GlyphStyle;
+                _inputHints.InvalidateCache();
+            }
+            _hudControlsGamepad = -1;
+            _hudJournalGamepad = -1;
+            _hudKeyPromptMode = int.MinValue;
+        }
+
+        internal bool TryEmergencyUnstuck(out string feedback)
+        {
+            if (_rig == null || _rig.Character == null)
+            {
+                feedback = "角色尚未生成，無法執行脫困。";
+                return false;
+            }
+
+            Rigidbody body = _rig.Character.GetComponent<Rigidbody>();
+            if (body == null)
+            {
+                feedback = "找不到角色物理剛體，無法執行脫困。";
+                return false;
+            }
+
+            bool inLockedDuel = _encounter != null &&
+                (_encounter.HasActiveTrainerBattle || HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0);
+
+            var anchors = new List<float3>(12);
+            if (_hasCampBeacon && math.lengthsq(_campBeaconDir) > 1e-6f)
+            {
+                anchors.Add(math.normalize(_campBeaconDir));
+            }
+            if (_layout?.Settlements != null)
+            {
+                for (int i = 0; i < _layout.Settlements.Count; i++)
+                {
+                    float3 c = _layout.Settlements[i].Center;
+                    if (math.lengthsq(c) > 1e-6f) anchors.Add(math.normalize(c));
+                }
+            }
+            anchors.Add(StartAnchorDirection());
+
+            float now = Time.unscaledTime;
+            bool ok = SystemSettingsApplier.TryExecuteUnstuck(
+                body,
+                anchors,
+                _rig.Config.Radius,
+                _groundAltitudeAt,
+                now,
+                ref _lastUnstuckSec,
+                inLockedDuel);
+
+            if (ok)
+            {
+                feedback = "已傳送至最近的安全地標！";
+                return true;
+            }
+
+            if (inLockedDuel)
+            {
+                feedback = "訓練家／BOSS 對戰鎖定中，無法使用緊急脫困。";
+                return false;
+            }
+
+            float waitSec = Mathf.Max(1f, Mathf.Ceil(SphericalUnstuckRules.CooldownSeconds - (now - _lastUnstuckSec)));
+            feedback = $"緊急脫困冷卻中，請於 {waitSec:0} 秒後再試。";
+            return false;
+        }
+
         private void DrawSystemTab(AdventurePanel ui)
         {
-            ui.Heading(_copy.Ui("ui.journal.tab.System"));
-            ui.DialogBox("冒險系統設定", "請選擇要切換的介面模式、語系、存檔操作或移動目的地。");
-            if (ui.Button("簡潔 HUD: " + (_proHudMode ? "開" : "關")))
-            {
-                _proHudMode = !_proHudMode;
-                _hud?.SetProHud(_proHudMode);
-                GUIUtility.ExitGUI();
-            }
-            if (_setup.Services != null)
-            {
-                if (ui.Button(_copy.Ui("ui.lobby.language") + ": " + _setup.Services.Language))
+            _systemSettingsPanel ??= new SystemSettingsPanel();
+            UserSettings settings = _setup.Services?.Settings;
+            bool canManualSave = _setup.Services != null && _setup.IsLobbyPlanet && (_team == null || !_team.InCombat);
+            bool canReturnMain = !_setup.IsLobbyPlanet && !_setup.IsBeginnerQuest;
+
+            _systemSettingsPanel.Draw(
+                ui,
+                _copy,
+                settings,
+                _setup.Services?.InputActions ?? _actions,
+                saveAndApply: () =>
+                {
+                    if (_setup.Services != null)
+                    {
+                        _setup.Services.SaveAndApplySettings();
+                    }
+                    else if (settings != null)
+                    {
+                        ApplyUserSettings(settings);
+                    }
+                },
+                onCycleLanguage: _setup.Services == null ? null : () =>
                 {
                     _copy = _setup.Services.CycleLanguage();
                     _hudControlsGamepad = -1;
@@ -475,46 +567,49 @@ namespace Cosmimera.Bootstrap.Demo
                     _cachedReadyDetail1 = _cachedReadyDetail2 = _cachedReadyDetail3 = _cachedReadyDetail4 = null;
                     CloseJournal();
                     OpenJournal(AdventurePanel.Page.System);
-                    return;
-                }
-
-                if (_setup.IsLobbyPlanet && (_team == null || !_team.InCombat))
+                },
+                onOpenSaveSlots: _setup.Services == null ? null : () =>
                 {
-                    if (ui.Button("手動存檔"))
-                    {
-                        LobbySave candidate = _setup.Services.Save.Clone();
-                        candidate.CraftStock.CopyFrom(_craftInventory);
-                        bool ok = _setup.Services.CommitSave(candidate, out string err) &&
-                                  TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
-                        ui.Message = ok ? "進度已儲存至主世界！" : (string.IsNullOrEmpty(err) ? "存檔失敗" : err);
-                        GUIUtility.ExitGUI();
-                    }
-                }
-
-                if (ui.Button("開發者測試存檔 (Dev F9)"))
+                    CloseJournal();
+                    _setup.Services.OpenSaveSlots();
+                },
+                onOpenTitle: _setup.Services == null ? null : () =>
+                {
+                    CloseJournal();
+                    _setup.Services.OpenTitleScreen();
+                },
+                onOpenDevSaves: _setup.Services == null ? null : () =>
                 {
                     CloseJournal();
                     _setup.Services.OpenDevTestSaves();
-                    return;
-                }
-            }
-
-            if (!_setup.IsLobbyPlanet && !_setup.IsBeginnerQuest)
-            {
-                if (ui.Button("返回主世界"))
+                },
+                onQuit: () =>
+                {
+                    if (_setup.Services != null) _setup.Services.QuitGame();
+                    else Application.Quit();
+                },
+                showManualSave: canManualSave,
+                onManualSave: () =>
+                {
+                    LobbySave candidate = _setup.Services.Save.Clone();
+                    candidate.CraftStock.CopyFrom(_craftInventory);
+                    bool ok = _setup.Services.CommitSave(candidate, out string err) &&
+                              TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
+                    ui.Message = ok ? "進度已儲存至主世界！" : (string.IsNullOrEmpty(err) ? "存檔失敗" : err);
+                },
+                showReturnToMainWorld: canReturnMain,
+                onReturnToMainWorld: () =>
                 {
                     CloseJournal();
                     _outcome.TravelToLobbyPlanet = true;
                     End(true, false);
-                    return;
-                }
-            }
-
-            if (ui.Button(_copy.Ui("ui.lobby.quit")))
-            {
-                if (_setup.Services != null) _setup.Services.QuitGame();
-                else Application.Quit();
-            }
+                },
+                showUnstuck: true,
+                onUnstuck: () =>
+                {
+                    TryEmergencyUnstuck(out string msg);
+                    return msg;
+                });
         }
 
         private void DrawItems(AdventurePanel ui)

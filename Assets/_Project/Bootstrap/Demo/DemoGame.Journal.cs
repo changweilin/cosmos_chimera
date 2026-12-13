@@ -15,6 +15,7 @@ namespace Cosmimera.Bootstrap.Demo
         private AdventurePanel _journal;
         private CodexPanel _codex;
         private QuestJournalView _questJournal;
+        private SystemSettingsPanel _systemSettingsPanel;
         private int _partnerMain;
 
         /// <summary>Persists the first successful conversation with a named encyclopedia character.</summary>
@@ -50,6 +51,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void CloseJournal()
         {
+            _systemSettingsPanel?.Dispose();
             _paperdollPreview?.Dispose();
             _paperdollPreview = null;
             _journal?.Dispose();
@@ -232,26 +234,41 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void DrawSystemMenuPage(AdventurePanel ui)
         {
-            ui.Heading(_copy.Ui("ui.journal.tab.System"));
-            ui.DialogBox("冒險系統設定", "請選擇要切換的語系、測試存檔工具或結束遊戲。");
-            if (ui.Button(_copy.Ui("ui.lobby.language") + ": " + _language))
-            {
-                CycleLanguage();
-                GUIUtility.ExitGUI();
-            }
-
-            if (ui.Button("開發者測試存檔 (Dev F9)"))
-            {
-                CloseJournal();
-                OpenDevTestSavesOverlay();
-                GUIUtility.ExitGUI();
-            }
-
-            if (ui.Button(_copy.Ui("ui.lobby.quit")))
-            {
-                Application.Quit();
-                GUIUtility.ExitGUI();
-            }
+            _systemSettingsPanel ??= new SystemSettingsPanel();
+            _systemSettingsPanel.Draw(
+                ui,
+                _copy,
+                _settings,
+                _actions,
+                SaveAndApplySettings,
+                onCycleLanguage: () =>
+                {
+                    CycleLanguage();
+                    GUIUtility.ExitGUI();
+                },
+                onOpenSaveSlots: () =>
+                {
+                    CloseJournal();
+                    OpenSaveSlotsOverlay();
+                    GUIUtility.ExitGUI();
+                },
+                onOpenTitle: () =>
+                {
+                    CloseJournal();
+                    OpenTitleOverlay();
+                    GUIUtility.ExitGUI();
+                },
+                onOpenDevSaves: () =>
+                {
+                    CloseJournal();
+                    OpenDevTestSavesOverlay();
+                    GUIUtility.ExitGUI();
+                },
+                onQuit: () =>
+                {
+                    Application.Quit();
+                    GUIUtility.ExitGUI();
+                });
         }
 
         internal void DrawPartnersInMenu(
