@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "domain": "settlements",
+  "folder": "world_props/settlements/",
+  "style_standard": "Clash Royale (Supercell) Sculpted Miniature PBR · Unity Y-Up Metres · min_y=0.0m",
+  "updated_at": "2026-12-10T09:56:00+08:00",
+  "asset_count": 12,
+  "assets": [
+    {
+      "wave": 1,
+      "filename": "settlement_guild_hall.glb",
+      "display_name": "Guild Hall",
+      "enum_key": "SettlementBuilding.GuildHall",
+      "drive_file_id": "1suIqCyI-Bh50NKFagqITP2CA2szOHq5c",
+      "triangle_count": 3660,
+      "vertex_count": 10980,
+      "size_bytes": 296708,
+      "dimensions_m": [
+        7.53,
+        6.28,
+        6.03
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        6.24,
+        1.465
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 1,
+      "filename": "settlement_watchtower.glb",
+      "display_name": "Watchtower",
+      "enum_key": "SettlementBuilding.Watchtower",
+      "drive_file_id": "1f5HzaqfqMj1l-V0psNZJ4TZFb_cDNCeo",
+      "triangle_count": 2992,
+      "vertex_count": 8976,
+      "size_bytes": 243104,
+      "dimensions_m": [
+        3.88,
+        7.86,
+        4.0
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        7.82,
+        -0.0599
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 1,
+      "filename": "settlement_smithy_forge.glb",
+      "display_name": "Smithy Forge",
+      "enum_key": "SettlementBuilding.SmithyForge",
+      "drive_file_id": "1CwTn0YcGYlPDEF_mgIlHQih9S71WorEA",
+      "triangle_count": 3030,
+      "vertex_count": 9090,
+      "size_bytes": 249228,
+      "dimensions_m": [
+        6.64,
+        5.24,
+        5.15
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        1.1273,
+        5.26,
+        -1.385
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 1,
+      "filename": "settlement_market_stall.glb",
+      "display_name": "Market Stall",
+      "enum_key": "SettlementBuilding.MarketStall",
+      "drive_file_id": "13ZFmCM91F3mEWXDuVmOLFwjxMt35r3NV",
+      "triangle_count": 3600,
+      "vertex_count": 10800,
+      "size_bytes": 426876,
+      "dimensions_m": [
+        4.2,
+        3.41,
+        3.02
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        2.02,
+        1.0174
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 1,
+      "filename": "settlement_cottage_house.glb",
+      "display_name": "Cottage House",
+      "enum_key": "SettlementBuilding.CottageHouse",
+      "drive_file_id": "1IInD7L9GLVU2mqku1t5WrJeU0DB6AKk0",
+      "triangle_count": 3632,
+      "vertex_count": 10896,
+      "size_bytes": 430476,
+      "dimensions_m": [
+        5.48,
+        4.81,
+        4.65
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        1.56,
+        4.82,
+        -0.84
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 1,
+      "filename": "settlement_shrine_well.glb",
+      "display_name": "Shrine Well",
+      "enum_key": "SettlementBuilding.ShrineWell",
+      "drive_file_id": "1PFaDT7KynUXIqG12VWReRdIQ85L6zwrv",
+      "triangle_count": 3456,
+      "vertex_count": 10368,
+      "size_bytes": 409608,
+      "dimensions_m": [
+        3.4,
+        4.02,
+        3.4
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        1.5,
+        0.0
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 2,
+      "filename": "settlement_gatehouse.glb",
+      "display_name": "Gatehouse",
+      "enum_key": "SettlementBuilding.Gatehouse",
+      "drive_file_id": "12-f-7GWv4xoHCFrf4voVGDoQLspbZ63I",
+      "triangle_count": 4092,
+      "vertex_count": 12160,
+      "size_bytes": 325996,
+      "dimensions_m": [
+        7.78,
+        6.79,
+        4.42
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        5.55,
+        1.5
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 2,
+      "filename": "settlement_tavern_inn.glb",
+      "display_name": "Tavern Inn",
+      "enum_key": "SettlementBuilding.TavernInn",
+      "drive_file_id": "1WDUCFpX_MQvfozC884R3N6u80N3YZrgt",
+      "triangle_count": 3090,
+      "vertex_count": 8376,
+      "size_bytes": 231404,
+      "dimensions_m": [
+        7.31,
+        6.41,
+        5.96
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        2.6875,
+        6.45,
+        -0.998
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 2,
+      "filename": "settlement_windmill_mill.glb",
+      "display_name": "Windmill",
+      "enum_key": "SettlementBuilding.Windmill",
+      "drive_file_id": "1iUvBIrnrS8wFLi1hASufZ9jUKsPQvZF5",
+      "triangle_count": 3192,
+      "vertex_count": 7006,
+      "size_bytes": 199116,
+      "dimensions_m": [
+        5.13,
+        8.64,
+        5.01
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        6.08,
+        2.5232
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 2,
+      "filename": "settlement_alchemy_tower.glb",
+      "display_name": "Alchemy Tower",
+      "enum_key": "SettlementBuilding.AlchemyTower",
+      "drive_file_id": "1jhNfqBQp7wOHc-KpFuquoX3lVcnGzkyM",
+      "triangle_count": 3904,
+      "vertex_count": 11414,
+      "size_bytes": 445380,
+      "dimensions_m": [
+        4.42,
+        8.5,
+        4.65
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        8.02,
+        -0.116
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 2,
+      "filename": "settlement_dock_pier.glb",
+      "display_name": "Dock Pier",
+      "enum_key": "SettlementBuilding.DockPier",
+      "drive_file_id": "1BfzR_yt-TYCBYBXs3ayUXwZc4nQh3AGn",
+      "triangle_count": 4072,
+      "vertex_count": 12216,
+      "size_bytes": 477700,
+      "dimensions_m": [
+        6.94,
+        4.36,
+        5.05
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        1.92,
+        4.28,
+        1.9025
+      ],
+      "status": "aligned"
+    },
+    {
+      "wave": 2,
+      "filename": "settlement_astral_obelisk.glb",
+      "display_name": "Astral Obelisk",
+      "enum_key": "SettlementBuilding.AstralObelisk",
+      "drive_file_id": "148BLTUEkY1R9Il9l2Ib7JDcatqu8jQBl",
+      "triangle_count": 3804,
+      "vertex_count": 11412,
+      "size_bytes": 440260,
+      "dimensions_m": [
+        4.14,
+        7.71,
+        4.14
+      ],
+      "pivot_bottom_y_m": 0.0,
+      "socket_building_fx": [
+        0.0,
+        7.1,
+        0.0
+      ],
+      "status": "aligned"
+    }
+  ],
+  "showcase_gifs": [
+    "settlements_6_clash_royale_showcase.gif",
+    "settlements_wave2_6_clash_royale_showcase.gif"
+  ]
+}

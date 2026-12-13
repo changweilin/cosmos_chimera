@@ -6,13 +6,13 @@
   "subject_id": "insect_egg",
   "batch": "T2-01-batch-b-invertebrate-growth",
   "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "files": [
     {
       "path": "insect_egg.glb",
       "kind": "model",
       "level": "L2",
-      "size_bytes": 58512
+      "size_bytes": 169540
     },
     {
       "path": "insect_crack_mask.png",
@@ -34,5 +34,5 @@
     }
   ],
   "missing": [],
-  "notes": "GLB validated: 2112 tris, 0.617m height, Socket_EggCore=[0.0, 0.3, 0.0], 12 pre-sliced fragments."
+  "notes": "GLB validated (upgraded 2026-12-10, Clash Royale miniature 3D relief sculpt): 3200 tris, 3886 verts, 169540 bytes, 0.621m height, Socket_EggCore=[0.0, 0.3, 0.0], 12 pre-sliced overlapping beveled chitin fragments with rivet keel ridges, recessed hexagonal honeycomb panels, and dorsal cap crown."
 }

@@ -4,14 +4,15 @@
   "generated_at": "2026-12-09T12:04:00+08:00",
   "source_commit": "2e171b52",
   "summary": {
-    "total_world_props_glbs_mapped": 50,
-    "binary_glbs_inspected_directly": 30,
+    "total_world_props_glbs_mapped": 62,
+    "binary_glbs_inspected_directly": 42,
     "domains_covered": [
       "flora_rocks",
       "dungeon_walls",
       "landmarks",
       "gear",
-      "crops"
+      "crops",
+      "settlements"
     ],
     "key_architectural_finding": "All 30 inspected GLBs in flora_rocks/dungeon_walls/landmarks conform cleanly to Unity Y-up metres with ground pivot (min_y ~ 0.0m), but use single textured atlas/trim-sheet materials instead of procedural multi-submesh vertex-color slots (2/3/4 slots). Unity IAssetMeshProvider should route GLB overrides through a dedicated ToonLit/Atlas material path while keeping procedural fallback on Cosmimera/ToonScenery."
   },
@@ -56,7 +57,7 @@
     "dungeon_terrains_coverage": "10/10 (100%)",
     "gear_kinds_total_procedural": 35,
     "gear_glb_slots_provided": 7,
-    "architecture_buildings": "0 GLB overrides (all SettlementView buildings remain procedural ArchitectureMeshes across 10 regions x 8 eras)"
+    "architecture_buildings": "12 Clash Royale miniature GLB overrides delivered in world_props/settlements/ (Wave 1: GuildHall, Watchtower, SmithyForge, MarketStall, CottageHouse, ShrineWell; Wave 2: Gatehouse, TavernInn, Windmill, AlchemyTower, DockPier, AstralObelisk); remaining regional/era SettlementView variants continue to fall back cleanly to procedural ArchitectureMeshes."
   },
   "overrides": [
     {
@@ -69,30 +70,33 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 714,
-        "triangle_count": 878,
-        "material_count": 2,
+        "primitive_count": 7,
+        "vertex_count": 6417,
+        "triangle_count": 2139,
+        "material_count": 7,
         "materials": [
-          "mat_oak_bark",
-          "mat_oak_foliage"
+          "oak_bark_warm",
+          "oak_bark_moss",
+          "oak_foliage_deep",
+          "oak_foliage_mid",
+          "oak_foliage_sun",
+          "moss_stone",
+          "acorn_mushroom_warm"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -3.1163,
+          -3.11,
           0.0,
-          -2.9395
+          -2.94
         ],
         "aabb_max_m": [
-          3.1163,
-          7.4395,
-          2.9395
+          3.11,
+          7.44,
+          2.94
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -110,20 +114,22 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 334,
-        "triangle_count": 519,
-        "material_count": 2,
+        "primitive_count": 6,
+        "vertex_count": 5448,
+        "triangle_count": 1816,
+        "material_count": 6,
         "materials": [
-          "mat_pine_bark",
-          "mat_pine_foliage_snow"
+          "pine_bark_red",
+          "pine_needles_deep",
+          "pine_needles_mid",
+          "snow_crisp",
+          "snow_glacial_blue",
+          "pinecone_cinnamon"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
           -2.52,
@@ -132,7 +138,7 @@
         ],
         "aabb_max_m": [
           2.52,
-          7.7782,
+          7.78,
           2.52
         ],
         "pivot_bottom_y_m": 0.0,
@@ -151,30 +157,33 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 843,
-        "triangle_count": 1036,
-        "material_count": 2,
+        "primitive_count": 7,
+        "vertex_count": 6786,
+        "triangle_count": 2262,
+        "material_count": 7,
         "materials": [
-          "mat_banyan_bark",
-          "mat_banyan_foliage"
+          "banyan_bark_fluted",
+          "banyan_aerial_root",
+          "jungle_canopy_teal",
+          "jungle_canopy_emerald",
+          "jungle_canopy_lime",
+          "moss_vine_green",
+          "orchid_coral_magenta"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -3.8428,
+          -3.845,
           0.0,
-          -3.7052
+          -3.705
         ],
         "aabb_max_m": [
-          3.8428,
-          7.4993,
-          3.7052
+          3.845,
+          7.5,
+          3.705
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -192,30 +201,32 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 715,
-        "triangle_count": 856,
-        "material_count": 2,
+        "primitive_count": 6,
+        "vertex_count": 6633,
+        "triangle_count": 2211,
+        "material_count": 6,
         "materials": [
-          "mat_willow_bark",
-          "mat_willow_crystal_fronds"
+          "mat_silver_lavender_bark",
+          "mat_amethyst_crystal",
+          "mat_indigo_canopy_deep",
+          "mat_teal_canopy_bright",
+          "mat_aqua_willow_frond",
+          "mat_starlight_tip"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.9266,
+          -2.91,
           0.0,
-          -2.7202
+          -2.71
         ],
         "aabb_max_m": [
-          2.9266,
-          6.8431,
-          2.7202
+          2.91,
+          6.82,
+          2.71
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -233,30 +244,33 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 504,
-        "triangle_count": 616,
-        "material_count": 2,
+        "primitive_count": 7,
+        "vertex_count": 5535,
+        "triangle_count": 1845,
+        "material_count": 7,
         "materials": [
           "mat_baobab_bark",
-          "mat_baobab_foliage"
+          "mat_baobab_bark_dark",
+          "mat_sandstone_rock",
+          "mat_savanna_olive_deep",
+          "mat_savanna_sage_bright",
+          "mat_savanna_gold_top",
+          "mat_baobab_gourd"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -3.0749,
+          -3.06,
           0.0,
-          -2.9036
+          -2.9
         ],
         "aabb_max_m": [
-          3.0749,
-          6.7345,
-          2.9036
+          3.06,
+          6.72,
+          2.9
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -274,30 +288,33 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 466,
-        "triangle_count": 488,
-        "material_count": 2,
+        "primitive_count": 7,
+        "vertex_count": 4155,
+        "triangle_count": 1385,
+        "material_count": 7,
         "materials": [
-          "mat_bush_foliage",
-          "mat_bush_blossoms"
+          "mat_foliage_forest",
+          "mat_foliage_meadow",
+          "mat_foliage_lime",
+          "mat_mossy_pebble",
+          "mat_blossom_pink",
+          "mat_blossom_coral",
+          "mat_blossom_gold"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -1.1284,
+          -1.125,
           0.0,
-          -0.9388
+          -0.94
         ],
         "aabb_max_m": [
-          1.1284,
-          1.1042,
-          0.9388
+          1.125,
+          1.1,
+          0.94
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -315,37 +332,39 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 1,
-        "vertex_count": 258,
-        "triangle_count": 292,
-        "material_count": 1,
+        "primitive_count": 7,
+        "vertex_count": 4404,
+        "triangle_count": 1468,
+        "material_count": 7,
         "materials": [
-          "mat_fern_fronds"
+          "mat_humus_soil",
+          "mat_fern_emerald",
+          "mat_fern_sunlit_lime",
+          "mat_fern_stem_olive",
+          "mat_woodland_pebble",
+          "mat_toadstool_red",
+          "mat_toadstool_cream"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -1.0671,
+          -1.07,
           0.0,
-          -1.2196
+          -1.21
         ],
         "aabb_max_m": [
-          1.0671,
-          0.8461,
-          1.2196
+          1.07,
+          0.86,
+          1.21
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
       },
-      "contract_status": "needs_adapter",
-      "discrepancies": [
-        "sub_mesh_slot_mismatch: GLB uses 1 textured atlas material(s) vs procedural SceneryMeshes 2-slot (wood/foliage) vertex-color ToonScenery"
-      ]
+      "contract_status": "aligned",
+      "discrepancies": []
     },
     {
       "domain": "flora_rocks",
@@ -357,30 +376,33 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 492,
-        "triangle_count": 614,
-        "material_count": 2,
+        "primitive_count": 7,
+        "vertex_count": 4938,
+        "triangle_count": 1646,
+        "material_count": 7,
         "materials": [
-          "mat_reed_blades",
-          "mat_reed_cattails"
+          "mat_river_mud",
+          "mat_river_pebble",
+          "mat_reed_marsh_green",
+          "mat_reed_olive_gold",
+          "mat_cattail_velvet",
+          "mat_cattail_spike",
+          "mat_lily_pad"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -0.597,
+          -0.6,
           0.0,
-          -0.6578
+          -0.66
         ],
         "aabb_max_m": [
-          0.597,
-          1.6414,
-          0.6578
+          0.6,
+          1.64,
+          0.66
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -398,37 +420,39 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 1,
-        "vertex_count": 1128,
-        "triangle_count": 500,
-        "material_count": 1,
+        "primitive_count": 7,
+        "vertex_count": 5160,
+        "triangle_count": 1720,
+        "material_count": 7,
         "materials": [
-          "mat_rock_stone_moss"
+          "mat_granite_main",
+          "mat_granite_dark",
+          "mat_granite_light",
+          "mat_moss_emerald",
+          "mat_moss_lime",
+          "mat_fern_sprout",
+          "mat_mushroom_cream"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -1.7908,
+          -1.79,
           0.0,
-          -1.3832
+          -1.38
         ],
         "aabb_max_m": [
-          1.7908,
-          2.0793,
-          1.3832
+          1.79,
+          2.08,
+          1.38
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
       },
-      "contract_status": "needs_adapter",
-      "discrepancies": [
-        "sub_mesh_slot_mismatch: GLB uses 1 textured atlas material(s) vs procedural SceneryMeshes 2-slot (wood/foliage) vertex-color ToonScenery"
-      ]
+      "contract_status": "aligned",
+      "discrepancies": []
     },
     {
       "domain": "flora_rocks",
@@ -440,37 +464,38 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 1,
-        "vertex_count": 900,
-        "triangle_count": 300,
-        "material_count": 1,
+        "primitive_count": 6,
+        "vertex_count": 5412,
+        "triangle_count": 1804,
+        "material_count": 6,
         "materials": [
-          "mat_rock_basalt"
+          "basalt_obsidian_core",
+          "basalt_indigo_bevel",
+          "basalt_cap_slate",
+          "basalt_scorched_crust",
+          "magma_lava_fissure",
+          "magma_amber_core"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -1.8674,
+          -1.86,
           0.0,
-          -1.5631
+          -1.56
         ],
         "aabb_max_m": [
-          1.8674,
-          3.3956,
-          1.5631
+          1.86,
+          3.4,
+          1.56
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
       },
-      "contract_status": "needs_adapter",
-      "discrepancies": [
-        "sub_mesh_slot_mismatch: GLB uses 1 textured atlas material(s) vs procedural SceneryMeshes 2-slot (wood/foliage) vertex-color ToonScenery"
-      ]
+      "contract_status": "aligned",
+      "discrepancies": []
     },
     {
       "domain": "flora_rocks",
@@ -482,30 +507,32 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 1128,
-        "triangle_count": 376,
-        "material_count": 2,
+        "primitive_count": 6,
+        "vertex_count": 4362,
+        "triangle_count": 1454,
+        "material_count": 6,
         "materials": [
-          "mat_arctic_base_rock",
-          "mat_glacial_ice_spire"
+          "arctic_bedrock_slate",
+          "arctic_bedrock_shadow",
+          "snowdrift_crisp_white",
+          "ice_glacier_cyan",
+          "ice_shadow_blue",
+          "ice_frost_highlight"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -1.703,
+          -1.7,
           0.0,
-          -1.324
+          -1.33
         ],
         "aabb_max_m": [
-          1.703,
-          3.4141,
-          1.324
+          1.7,
+          3.42,
+          1.33
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -523,30 +550,32 @@
       "expected_procedural_slots": 2,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 858,
-        "triangle_count": 286,
-        "material_count": 2,
+        "primitive_count": 6,
+        "vertex_count": 4926,
+        "triangle_count": 1642,
+        "material_count": 6,
         "materials": [
-          "mat_ore_host_slate",
-          "mat_ore_star_crystal"
+          "host_rock_indigo",
+          "host_rock_slate_bevel",
+          "ore_gold_bronze_vein",
+          "crystal_amethyst_body",
+          "crystal_magenta_tip",
+          "crystal_cyan_tip"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
-          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -1.4911,
+          -1.49,
           0.0,
-          -1.1815
+          -1.18
         ],
         "aabb_max_m": [
-          1.4911,
-          1.9342,
-          1.1815
+          1.49,
+          1.94,
+          1.18
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -564,28 +593,34 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1848,
-        "triangle_count": 860,
-        "material_count": 1,
+        "primitive_count": 24,
+        "vertex_count": 9916,
+        "triangle_count": 4436,
+        "material_count": 7,
         "materials": [
-          "mat_dungeon_metal_laboratory"
+          "Armored_Dark_Steel",
+          "Iron_Structural_Core",
+          "Brushed_Brass",
+          "Copper_Steam_Pipe",
+          "Gauge_Dial_Face",
+          "Arcane_Cyan_Glow",
+          "Arcane_Amber_Glow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -605,28 +640,31 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1952,
-        "triangle_count": 912,
-        "material_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 11568,
+        "triangle_count": 3856,
+        "material_count": 4,
         "materials": [
-          "mat_dungeon_water_deep_sea"
+          "Atlantean_Teal_Slate",
+          "Weathered_Atlantean_Brass",
+          "Bioluminescent_Cyan_Pearl",
+          "Deep_Sea_Coral"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -646,28 +684,31 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1672,
-        "triangle_count": 796,
-        "material_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 9900,
+        "triangle_count": 3300,
+        "material_count": 4,
         "materials": [
-          "mat_dungeon_earth_cave"
+          "Sandstone_Granite_Masonry",
+          "Dark_Oak_Timber",
+          "Mine_Iron_Brackets",
+          "Amber_Quartz_Crystal"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -687,28 +728,34 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 2080,
-        "triangle_count": 976,
-        "material_count": 1,
+        "primitive_count": 26,
+        "vertex_count": 13788,
+        "triangle_count": 4596,
+        "material_count": 7,
         "materials": [
-          "mat_dungeon_thunder_tower"
+          "slate_dark",
+          "slate_mid",
+          "copper",
+          "bronze",
+          "ceramic",
+          "arc_cyan",
+          "arc_gold"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -728,28 +775,33 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1776,
-        "triangle_count": 824,
-        "material_count": 1,
+        "primitive_count": 23,
+        "vertex_count": 12132,
+        "triangle_count": 4044,
+        "material_count": 6,
         "materials": [
-          "mat_dungeon_wind_space"
+          "alabaster",
+          "marble",
+          "indigo",
+          "silver",
+          "aether",
+          "star_gold"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -769,28 +821,33 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 2104,
-        "triangle_count": 980,
-        "material_count": 1,
+        "primitive_count": 24,
+        "vertex_count": 13344,
+        "triangle_count": 4448,
+        "material_count": 6,
         "materials": [
-          "mat_dungeon_light_temple"
+          "travertine",
+          "limestone",
+          "ivory",
+          "gold",
+          "gilt",
+          "solar_glow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -810,28 +867,33 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1776,
-        "triangle_count": 840,
-        "material_count": 1,
+        "primitive_count": 22,
+        "vertex_count": 10757,
+        "triangle_count": 3966,
+        "material_count": 6,
         "materials": [
-          "mat_dungeon_wood_rainforest"
+          "Mayan_Limestone",
+          "Limestone_Mortar",
+          "Emerald_Moss",
+          "Jungle_Root_Wood",
+          "Mayan_Gold_Jade",
+          "Firefly_Lantern_Glow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -851,28 +913,31 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1744,
-        "triangle_count": 816,
-        "material_count": 1,
+        "primitive_count": 14,
+        "vertex_count": 11922,
+        "triangle_count": 3974,
+        "material_count": 4,
         "materials": [
-          "mat_dungeon_fire_volcano"
+          "Volcanic_Obsidian_Stone",
+          "Forged_Dark_Iron",
+          "Magma_Ember_Glow",
+          "Volcanic_Flame_Gold"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -892,28 +957,33 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1856,
-        "triangle_count": 872,
-        "material_count": 1,
+        "primitive_count": 22,
+        "vertex_count": 12408,
+        "triangle_count": 4136,
+        "material_count": 6,
         "materials": [
-          "mat_dungeon_ice_cap"
+          "IceBrickGlacier",
+          "FrostWhiteTrim",
+          "GlacierDeepBase",
+          "FrostCrystalSpire",
+          "FrostIronBracket",
+          "FrostCoreRuneGlow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -933,28 +1003,32 @@
       "expected_procedural_slots": 3,
       "glb_inspection": {
         "mesh_count": 4,
-        "primitive_count": 4,
-        "vertex_count": 1728,
-        "triangle_count": 816,
-        "material_count": 1,
+        "primitive_count": 19,
+        "vertex_count": 10944,
+        "triangle_count": 3648,
+        "material_count": 5,
         "materials": [
-          "mat_dungeon_shadow_labyrinth"
+          "DarkObsidianMonolith",
+          "DeepPlumSlate",
+          "WroughtIronSpiked",
+          "GothicSlateTrim",
+          "AmethystVoidGlow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -2.03,
+          -2.0,
           0.0,
-          -2.0
+          -0.49
         ],
         "aabb_max_m": [
-          2.03,
+          10.0,
           4.25,
-          2.0
+          6.0
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -974,28 +1048,34 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 6936,
-        "triangle_count": 2312,
-        "material_count": 2,
+        "primitive_count": 8,
+        "vertex_count": 11628,
+        "triangle_count": 3876,
+        "material_count": 8,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "ancient_stone_light",
+          "ancient_stone_mid",
+          "ancient_stone_dark",
+          "brushed_bronze",
+          "dark_bronze",
+          "aether_cyan_glow",
+          "gold_fire_glow",
+          "moss_stone"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -7.9469,
+          -7.9,
           0.0,
           -6.75
         ],
         "aabb_max_m": [
-          7.9469,
-          13.3129,
+          7.9,
+          13.302,
           6.75
         ],
         "pivot_bottom_y_m": 0.0,
@@ -1016,29 +1096,35 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 6144,
-        "triangle_count": 2048,
-        "material_count": 2,
+        "primitive_count": 8,
+        "vertex_count": 12012,
+        "triangle_count": 4004,
+        "material_count": 8,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "citadel_slate",
+          "stone_trim_light",
+          "snow_cap",
+          "glacier_ice",
+          "frost_crystal",
+          "dark_steel",
+          "silver_trim",
+          "cryo_heart_glow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -6.275,
+          -6.24,
           0.0,
-          -5.8093
+          -5.752
         ],
         "aabb_max_m": [
-          6.275,
+          6.24,
           21.4,
-          5.8093
+          5.752
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -1058,19 +1144,23 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 5304,
-        "triangle_count": 1768,
-        "material_count": 2,
+        "primitive_count": 6,
+        "vertex_count": 12540,
+        "triangle_count": 4180,
+        "material_count": 6,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "mat_basalt_dark",
+          "mat_sandstone_warm",
+          "mat_stone_trim",
+          "mat_brass",
+          "mat_leyline_cyan",
+          "mat_leyline_gold"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
           -5.3,
@@ -1100,29 +1190,37 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 6348,
-        "triangle_count": 2116,
-        "material_count": 2,
+        "primitive_count": 10,
+        "vertex_count": 12618,
+        "triangle_count": 4206,
+        "material_count": 10,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "mat_stone_ashlar",
+          "mat_stone_dark",
+          "mat_slate_roof",
+          "mat_timber",
+          "mat_timber_light",
+          "mat_iron_dark",
+          "mat_brass",
+          "mat_banner_blue",
+          "mat_banner_crimson",
+          "mat_ember_glow"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -5.5,
+          -5.675,
           0.0,
-          -5.2
+          -5.5
         ],
         "aabb_max_m": [
-          5.8497,
+          5.675,
           11.75,
-          5.8
+          5.5
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -1142,29 +1240,38 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 5388,
-        "triangle_count": 1796,
-        "material_count": 2,
+        "primitive_count": 11,
+        "vertex_count": 6632,
+        "triangle_count": 4550,
+        "material_count": 11,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "crater_earth",
+          "crater_rock",
+          "dark_oak",
+          "oak_deck",
+          "brass_armor",
+          "ether_amber",
+          "ether_cyan",
+          "dark_iron",
+          "copper_pipe",
+          "sail_cream",
+          "sail_blue"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -6.6,
+          -6.2498,
           0.0,
-          -6.4321
+          -7.2859
         ],
         "aabb_max_m": [
-          6.2,
-          14.0909,
-          7.7824
+          6.5387,
+          14.0619,
+          6.8734
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -1184,29 +1291,36 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 8304,
-        "triangle_count": 2768,
-        "material_count": 2,
+        "primitive_count": 9,
+        "vertex_count": 5811,
+        "triangle_count": 4374,
+        "material_count": 9,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "slate_stone",
+          "cream_marble",
+          "brass_gold",
+          "window_glow",
+          "warm_stone",
+          "dark_oak",
+          "dark_iron",
+          "royal_blue",
+          "lens_cyan"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -5.8,
+          -5.802,
           0.0,
-          -5.8
+          -5.802
         ],
         "aabb_max_m": [
-          5.8,
+          5.802,
           15.9,
-          6.0
+          6.08
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -1226,29 +1340,35 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 7680,
-        "triangle_count": 2560,
-        "material_count": 2,
+        "primitive_count": 8,
+        "vertex_count": 12792,
+        "triangle_count": 4264,
+        "material_count": 8,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "mat_travertine",
+          "mat_sandstone",
+          "mat_sandstone_dark",
+          "mat_gold_polished",
+          "mat_bronze_accent",
+          "mat_turquoise_inlay",
+          "mat_flame_emissive",
+          "mat_flame_core"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -7.775,
+          -7.804,
           0.0,
-          -7.775
+          -7.804
         ],
         "aabb_max_m": [
-          7.775,
-          12.81,
-          7.775
+          7.804,
+          12.8,
+          7.804
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -1268,29 +1388,37 @@
       "expected_procedural_slots": 4,
       "glb_inspection": {
         "mesh_count": 1,
-        "primitive_count": 2,
-        "vertex_count": 5982,
-        "triangle_count": 1994,
-        "material_count": 2,
+        "primitive_count": 10,
+        "vertex_count": 11808,
+        "triangle_count": 3936,
+        "material_count": 10,
         "materials": [
-          "Mat_Landmark_TrimSheet",
-          "Mat_Landmark_Emissive"
+          "mat_stone_ancient",
+          "mat_stone_moss",
+          "mat_bark_dark",
+          "mat_bark_warm",
+          "mat_foliage_deep",
+          "mat_foliage_jade",
+          "mat_foliage_lime",
+          "mat_gold_ribbon",
+          "mat_lantern_emissive",
+          "mat_blossom_emissive"
         ],
-        "embedded_image_count": 1,
+        "embedded_image_count": 0,
         "attributes": [
+          "COLOR_0",
           "NORMAL",
-          "POSITION",
-          "TEXCOORD_0"
+          "POSITION"
         ],
         "aabb_min_m": [
-          -7.3067,
+          -7.6453,
           0.0,
-          -7.3781
+          -7.364
         ],
         "aabb_max_m": [
-          7.6238,
-          20.2,
-          7.4334
+          7.35,
+          20.2778,
+          7.51
         ],
         "pivot_bottom_y_m": 0.0,
         "pivot_at_ground_ok": true
@@ -1302,16 +1430,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_main_hand_blade.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "main_hand",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Socket_HandR_Prop",
+        "tri_budget": 684
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1320,16 +1448,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_off_hand_buckler.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "off_hand",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Socket_HandL_Prop",
+        "tri_budget": 1084
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1338,16 +1466,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_head_explorer_helm.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "head",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Socket_Head_Armor",
+        "tri_budget": 1216
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1356,16 +1484,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_upper_tunic_mantle.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "upper",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Socket_Back_Pack",
+        "tri_budget": 876
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1374,16 +1502,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_hands_gauntlet_pair.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "hands",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Socket_Hands_Armor",
+        "tri_budget": 1208
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1392,16 +1520,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_lower_greaves_pair.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "lower",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Lower_Feet_Root",
+        "tri_budget": 1512
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1410,16 +1538,16 @@
     },
     {
       "domain": "gear",
-      "glb_path": "world_props/gear/unknown.glb",
+      "glb_path": "world_props/gear/gear_accessory_astrolabe_charm.glb",
       "procedural_fallback_class": "GearMeshes",
-      "enum_key": null,
+      "enum_key": "accessory",
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
       "glb_inspection": "verified_via_spec_json",
       "spec_summary": {
-        "socket": null,
-        "tri_budget": null
+        "socket": "Socket_Head_FX",
+        "tri_budget": 1088
       },
       "contract_status": "needs_adapter",
       "discrepancies": [
@@ -1434,7 +1562,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 6,
+        "vertex_count": 2766,
+        "triangle_count": 922,
+        "material_count": 6,
+        "materials": [
+          "oak_timber_warm",
+          "oak_stake_dark",
+          "iron_peg_dark",
+          "soil_ridge_rich",
+          "soil_furrow_damp",
+          "garden_pebble"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.6,
+          0.0,
+          -0.6
+        ],
+        "aabb_max_m": [
+          0.6,
+          0.14,
+          0.6
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1446,7 +1605,37 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 9,
+        "vertex_count": 3240,
+        "triangle_count": 1080,
+        "material_count": 5,
+        "materials": [
+          "sprout_lime",
+          "stalk_emerald",
+          "ear_pale_gold",
+          "wheat_amber_gold",
+          "starlight_tip"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.46,
+          0.0,
+          -0.4489
+        ],
+        "aabb_max_m": [
+          0.46,
+          1.0,
+          0.4489
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1458,7 +1647,37 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 10,
+        "vertex_count": 3240,
+        "triangle_count": 1080,
+        "material_count": 5,
+        "materials": [
+          "rice_seedling_emerald",
+          "rice_leaf_jade",
+          "rice_culm_straw",
+          "rice_grain_honey",
+          "rice_grain_sunlit"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.5233,
+          0.0,
+          -0.525
+        ],
+        "aabb_max_m": [
+          0.5233,
+          0.8,
+          0.525
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1470,7 +1689,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 13,
+        "vertex_count": 3144,
+        "triangle_count": 1048,
+        "material_count": 6,
+        "materials": [
+          "melon_sprout_green",
+          "melon_vine_dark",
+          "melon_blossom_yellow",
+          "melon_rib_gold",
+          "melon_rib_amber",
+          "melon_stem_curly"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.46,
+          0.0,
+          -0.398
+        ],
+        "aabb_max_m": [
+          0.46,
+          0.41,
+          0.398
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1482,7 +1732,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 17,
+        "vertex_count": 3480,
+        "triangle_count": 1160,
+        "material_count": 6,
+        "materials": [
+          "FrostSoil",
+          "FrostWood",
+          "EvergreenTealLeaf",
+          "SilverFrostLeaf",
+          "FrostBerryCyan",
+          "SnowCapWhite"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.355,
+          0.0,
+          -0.3508
+        ],
+        "aabb_max_m": [
+          0.355,
+          0.62,
+          0.3508
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1494,7 +1775,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 16,
+        "vertex_count": 3516,
+        "triangle_count": 1172,
+        "material_count": 6,
+        "materials": [
+          "EmberSoil",
+          "WarmPepperStem",
+          "DarkJadeFoliage",
+          "OliveCrownLeaf",
+          "CrimsonPepperBody",
+          "MoltenOrangeTip"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.34,
+          0.0,
+          -0.3354
+        ],
+        "aabb_max_m": [
+          0.34,
+          0.72,
+          0.3354
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1506,7 +1818,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 15,
+        "vertex_count": 3054,
+        "triangle_count": 1018,
+        "material_count": 6,
+        "materials": [
+          "LunarSoil",
+          "RadishSilverMoon",
+          "RadishSoftViolet",
+          "EmeraldPlumeLeaf",
+          "JadeSilverLeaf",
+          "LunarRimGlow"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.3395,
+          0.0,
+          -0.34
+        ],
+        "aabb_max_m": [
+          0.3395,
+          0.46,
+          0.34
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1518,7 +1861,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 16,
+        "vertex_count": 3420,
+        "triangle_count": 1140,
+        "material_count": 6,
+        "materials": [
+          "GaleSoil",
+          "TeaWoodBark",
+          "DeepEmeraldTea",
+          "MintJadeTea",
+          "BreezeTipAqua",
+          "TeaBlossomCream"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.3,
+          0.0,
+          -0.2964
+        ],
+        "aabb_max_m": [
+          0.3,
+          0.55,
+          0.2964
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1530,7 +1904,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 16,
+        "vertex_count": 3408,
+        "triangle_count": 1136,
+        "material_count": 6,
+        "materials": [
+          "CitrusSoil",
+          "DarkCitrusBark",
+          "DeepEmeraldCrown",
+          "GlossyEmeraldLeaf",
+          "VoltCitrusGold",
+          "ElectricSparkYellow"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.3594,
+          0.0,
+          -0.36
+        ],
+        "aabb_max_m": [
+          0.3594,
+          1.01,
+          0.36
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1542,7 +1947,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 16,
+        "vertex_count": 3138,
+        "triangle_count": 1046,
+        "material_count": 6,
+        "materials": [
+          "VolcanicCharcoalSoil",
+          "DarkBasaltTuber",
+          "BasaltBronzeRidge",
+          "MoltenAmberFissure",
+          "BronzeOliveSprout",
+          "SageOliveLeaf"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.3398,
+          0.0,
+          -0.35
+        ],
+        "aabb_max_m": [
+          0.3398,
+          0.45,
+          0.35
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1554,7 +1990,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 18,
+        "vertex_count": 3312,
+        "triangle_count": 1104,
+        "material_count": 6,
+        "materials": [
+          "JadePadDark",
+          "EmeraldPadBright",
+          "IceCyanCrystal",
+          "AmethystPinkCrystal",
+          "GoldAquaStamenCore",
+          "MossyWaterBase"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.36,
+          0.0,
+          -0.351
+        ],
+        "aabb_max_m": [
+          0.36,
+          0.4,
+          0.351
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1566,7 +2033,38 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 18,
+        "vertex_count": 3111,
+        "triangle_count": 1037,
+        "material_count": 6,
+        "materials": [
+          "DarkTwilightMoss",
+          "IvoryVioletStem",
+          "VelvetIndigoCap",
+          "TwilightPlumRim",
+          "NeonVioletSpot",
+          "BiolumCyanGill"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.32,
+          0.0,
+          -0.2726
+        ],
+        "aabb_max_m": [
+          0.32,
+          0.65,
+          0.2726
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
       "contract_status": "aligned",
       "discrepancies": []
     },
@@ -1578,9 +2076,745 @@
       "region_hint": "any",
       "era_hint": "any",
       "expected_procedural_slots": 1,
-      "glb_inspection": "verified_via_spec_json",
+      "glb_inspection": {
+        "mesh_count": 3,
+        "primitive_count": 16,
+        "vertex_count": 3492,
+        "triangle_count": 1164,
+        "material_count": 6,
+        "materials": [
+          "RichGardenSoil",
+          "RusticTimberPole",
+          "DeepTealLeaf",
+          "EmeraldVine",
+          "StarryIndigoPod",
+          "AstralGoldSpeck"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -0.2096,
+          0.0,
+          -0.22
+        ],
+        "aabb_max_m": [
+          0.2096,
+          1.2,
+          0.22
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_guild_hall.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.GuildHall",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 14,
+        "vertex_count": 10980,
+        "triangle_count": 3660,
+        "material_count": 14,
+        "materials": [
+          "StoneBase",
+          "StoneLight",
+          "PlasterWarm",
+          "OakDark",
+          "RoofRoyalBlue",
+          "RoofRoyalBlueAlt",
+          "RoofTerracotta",
+          "BrushedBrass",
+          "RoofTerracottaAlt",
+          "EmissiveAmberGlass",
+          "CharcoalDark",
+          "ClothRoyalBlue",
+          "ClothGoldTrim",
+          "OakMid"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -3.7633,
+          0.0,
+          -3.015
+        ],
+        "aabb_max_m": [
+          3.7633,
+          6.285,
+          3.015
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          6.24,
+          1.465
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_watchtower.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.Watchtower",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 12,
+        "vertex_count": 8976,
+        "triangle_count": 2992,
+        "material_count": 12,
+        "materials": [
+          "StoneBase",
+          "StoneLight",
+          "StoneDark",
+          "OakDark",
+          "EmissiveAmberGlass",
+          "RoofSlate",
+          "RoofTerracotta",
+          "RoofTerracottaAlt",
+          "BrushedBrass",
+          "ForgedIron",
+          "ClothRoyalBlue",
+          "ClothGoldTrim"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -1.9401,
+          0.0,
+          -2.0001
+        ],
+        "aabb_max_m": [
+          1.9401,
+          7.86,
+          2.0001
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          7.82,
+          -0.0599
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_smithy_forge.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.SmithyForge",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 16,
+        "vertex_count": 9090,
+        "triangle_count": 3030,
+        "material_count": 16,
+        "materials": [
+          "StoneBase",
+          "StoneLight",
+          "PlasterWarm",
+          "OakDark",
+          "RoofSlate",
+          "RoofSlateAlt",
+          "ForgedIron",
+          "EmissiveAmberGlass",
+          "StoneDark",
+          "CharcoalDark",
+          "EmissiveForgeEmber",
+          "EmissiveForgeCore",
+          "OakMid",
+          "PolishedSteel",
+          "QuenchWater",
+          "BrushedBrass"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -3.3225,
+          0.0,
+          -2.575
+        ],
+        "aabb_max_m": [
+          3.3225,
+          5.24,
+          2.575
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          1.1273,
+          5.26,
+          -1.385
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_market_stall.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.MarketStall",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 10800,
+        "triangle_count": 3600,
+        "material_count": 25,
+        "materials": [
+          "stone_base",
+          "stone_light",
+          "stone_dark",
+          "timber_dark",
+          "timber_warm",
+          "timber_crate",
+          "plaster_cream",
+          "terracotta",
+          "terracotta_dk",
+          "cloth_cream",
+          "shutter_teal",
+          "shrine_tile",
+          "sack_linen",
+          "rope_hemp",
+          "foliage",
+          "flower_red",
+          "flower_gold",
+          "brass",
+          "iron",
+          "glow_lantern",
+          "glow_window",
+          "glow_cyan",
+          "glow_amber",
+          "star_water",
+          "star_gold"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -2.1,
+          0.0,
+          -1.5101
+        ],
+        "aabb_max_m": [
+          2.1,
+          3.41,
+          1.5101
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          2.02,
+          1.0174
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_cottage_house.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.CottageHouse",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 10896,
+        "triangle_count": 3632,
+        "material_count": 25,
+        "materials": [
+          "stone_base",
+          "stone_light",
+          "stone_dark",
+          "timber_dark",
+          "timber_warm",
+          "timber_crate",
+          "plaster_cream",
+          "terracotta",
+          "terracotta_dk",
+          "cloth_cream",
+          "shutter_teal",
+          "shrine_tile",
+          "sack_linen",
+          "rope_hemp",
+          "foliage",
+          "flower_red",
+          "flower_gold",
+          "brass",
+          "iron",
+          "glow_lantern",
+          "glow_window",
+          "glow_cyan",
+          "glow_amber",
+          "star_water",
+          "star_gold"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -2.74,
+          0.0,
+          -2.3237
+        ],
+        "aabb_max_m": [
+          2.74,
+          4.81,
+          2.3237
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          1.56,
+          4.82,
+          -0.84
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_shrine_well.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.ShrineWell",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 14,
+        "vertex_count": 10368,
+        "triangle_count": 3456,
+        "material_count": 25,
+        "materials": [
+          "stone_base",
+          "stone_light",
+          "stone_dark",
+          "timber_dark",
+          "timber_warm",
+          "timber_crate",
+          "plaster_cream",
+          "terracotta",
+          "terracotta_dk",
+          "cloth_cream",
+          "shutter_teal",
+          "shrine_tile",
+          "sack_linen",
+          "rope_hemp",
+          "foliage",
+          "flower_red",
+          "flower_gold",
+          "brass",
+          "iron",
+          "glow_lantern",
+          "glow_window",
+          "glow_cyan",
+          "glow_amber",
+          "star_water",
+          "star_gold"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -1.7,
+          0.0,
+          -1.7
+        ],
+        "aabb_max_m": [
+          1.7,
+          4.02,
+          1.7
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_gatehouse.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.Gatehouse",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 12,
+        "vertex_count": 12160,
+        "triangle_count": 4092,
+        "material_count": 12,
+        "materials": [
+          "banner_blue",
+          "brass_gold",
+          "fire_ember",
+          "fire_flame",
+          "iron_dark",
+          "oak_dark",
+          "oak_mid",
+          "recess_dark",
+          "stone_base",
+          "stone_dark",
+          "stone_light",
+          "stone_warm"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -3.89,
+          0.0,
+          -2.2112
+        ],
+        "aabb_max_m": [
+          3.89,
+          6.7852,
+          2.2112
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          5.55,
+          1.5
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_tavern_inn.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.TavernInn",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 8376,
+        "triangle_count": 3090,
+        "material_count": 15,
+        "materials": [
+          "brass_gold",
+          "foam_cream",
+          "iron_dark",
+          "oak_dark",
+          "oak_mid",
+          "oak_warm",
+          "plaster_cream",
+          "recess_dark",
+          "roof_burgundy",
+          "roof_terracotta",
+          "stone_base",
+          "stone_dark",
+          "stone_light",
+          "stone_warm",
+          "window_glow"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -3.6525,
+          0.0,
+          -2.982
+        ],
+        "aabb_max_m": [
+          3.6525,
+          6.41,
+          2.982
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          2.6875,
+          6.45,
+          -0.998
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_windmill_mill.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.Windmill",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 7006,
+        "triangle_count": 3192,
+        "material_count": 15,
+        "materials": [
+          "brass_gold",
+          "burlap",
+          "canvas_amber",
+          "canvas_cream",
+          "iron_dark",
+          "oak_dark",
+          "oak_mid",
+          "plaster_ochre",
+          "roof_slate",
+          "roof_terracotta",
+          "stone_base",
+          "stone_dark",
+          "stone_light",
+          "stone_warm",
+          "window_glow"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -2.5638,
+          0.0,
+          -2.5032
+        ],
+        "aabb_max_m": [
+          2.5638,
+          8.6438,
+          2.5032
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          6.08,
+          2.5232
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_alchemy_tower.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.AlchemyTower",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 12,
+        "vertex_count": 11414,
+        "triangle_count": 3904,
+        "material_count": 12,
+        "materials": [
+          "stone_wall",
+          "stone_dark",
+          "stone_trim",
+          "dark_oak",
+          "warm_wood",
+          "violet_tile",
+          "violet_tile_lt",
+          "brass",
+          "glow_cyan",
+          "glow_amethyst",
+          "glow_amber",
+          "glow_emerald"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -2.2081,
+          0.0,
+          -2.324
+        ],
+        "aabb_max_m": [
+          2.2081,
+          8.5048,
+          2.324
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          8.02,
+          -0.116
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_dock_pier.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.DockPier",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 15,
+        "vertex_count": 12216,
+        "triangle_count": 4072,
+        "material_count": 15,
+        "materials": [
+          "stone_wall",
+          "stone_dark",
+          "stone_cap",
+          "dark_oak",
+          "plank_a",
+          "plank_b",
+          "crate_wood",
+          "warm_wood",
+          "rope",
+          "iron",
+          "brass",
+          "water_plate",
+          "water_foam",
+          "fish_silver",
+          "glow_lantern"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -3.47,
+          0.0,
+          -2.5275
+        ],
+        "aabb_max_m": [
+          3.47,
+          4.36,
+          2.5275
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          1.92,
+          4.28,
+          1.9025
+        ]
+      },
+      "contract_status": "aligned",
+      "discrepancies": []
+    },
+    {
+      "domain": "settlements",
+      "glb_path": "world_props/settlements/settlement_astral_obelisk.glb",
+      "procedural_fallback_class": "ArchitectureMeshes",
+      "enum_key": "SettlementBuilding.AstralObelisk",
+      "region_hint": "any",
+      "era_hint": "Medieval/Fantasy",
+      "expected_procedural_slots": 4,
+      "glb_inspection": {
+        "mesh_count": 1,
+        "primitive_count": 7,
+        "vertex_count": 11412,
+        "triangle_count": 3804,
+        "material_count": 7,
+        "materials": [
+          "basalt",
+          "basalt_lt",
+          "marble",
+          "marble_warm",
+          "brass",
+          "glow_cyan",
+          "glow_gold"
+        ],
+        "embedded_image_count": 0,
+        "attributes": [
+          "COLOR_0",
+          "NORMAL",
+          "POSITION"
+        ],
+        "aabb_min_m": [
+          -2.07,
+          0.0,
+          -2.07
+        ],
+        "aabb_max_m": [
+          2.07,
+          7.7053,
+          2.07
+        ],
+        "pivot_bottom_y_m": 0.0,
+        "pivot_at_ground_ok": true,
+        "socket_building_fx": [
+          0.0,
+          7.1,
+          0.0
+        ]
+      },
       "contract_status": "aligned",
       "discrepancies": []
     }
-  ]
+  ],
+  "updated_at": "2026-12-10T11:21:00+08:00",
+  "sync_notes": "Completed 8/8 world_props/landmarks/ Clash Royale sculpted miniature PBR upgrade (Wave 2: skyship_wreckage, star_observatory, sun_temple_altar, world_banyan_pillar; 3,876-4,550 tris, <= 4,800 Steam Deck LOD0 budget)."
 }

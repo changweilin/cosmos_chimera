@@ -3,7 +3,7 @@
   "task_type": "capture-vessel",
   "task_id": "T2-03",
   "batch": "Batch 2 (P3-33 Tier 1)",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "subject_id": "vessel_adv_fire_crucible",
   "stem": "vsl_adv_fire_crucible",
   "name_zh": "火·熔爐坩堝",
@@ -20,7 +20,7 @@
   "missing": [],
   "glb_verification": {
     "valid_glb2": true,
-    "triangles": 2684,
+    "triangles": 3108,
     "dimensions_m": [
       0.1741,
       0.144,
@@ -32,7 +32,7 @@
       "Socket_Throw",
       "Socket_VFX_Core"
     ],
-    "materials": 4,
-    "file_bytes": 55948
+    "materials": 6,
+    "file_bytes": 141508
   }
 }

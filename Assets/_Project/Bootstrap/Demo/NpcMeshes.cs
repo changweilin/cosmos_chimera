@@ -8,15 +8,6 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
-    /// <summary>Distinguishes civilian attire from amateur battler and Black Hole Party uniforms.</summary>
-    /// <remarks>Pre: none. Post: defined values. Side effects: none.</remarks>
-    public enum TrainerOutfitKind
-    {
-        Civilian = 0,
-        AmateurBattler = 1,
-        BlackHoleGrunt = 2,
-    }
-
     /// <summary>Everything that decides one resident's mesh.</summary>
     /// <remarks>Pre: built by the constructor or <see cref="NpcMeshes.SpecFor"/>. Post: immutable. Side effects: none.</remarks>
     public readonly struct NpcSpec
@@ -29,11 +20,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public NpcSpec(NpcRace race, NpcRole role, NpcSex sex, float age01, float health01, float statureZ, float bulkZ,
             ArchRegion region, ArchEra era, ArchRegion borrowRegion, ArchEra borrowEra, float borrowShare, ulong seed, float textile01 = 0.5f,
-            ulong cultureSeed = 0ul, NpcHeritage heritage = default,
-            TrainerOutfitKind outfitKind = TrainerOutfitKind.Civilian,
-            Cosmimera.GameData.Element primaryElement = Cosmimera.GameData.Element.Metal,
-            Cosmimera.GameData.Element secondaryElement = Cosmimera.GameData.Element.Metal,
-            bool hasSecondaryElement = false)
+            ulong cultureSeed = 0ul, NpcHeritage heritage = default, NpcArchetype archetype = default)
         {
             for (int i = 0; i < heritage.BloodLines; i++)
             {
@@ -65,10 +52,7 @@ namespace Cosmimera.Bootstrap.Demo
             BorrowEra = borrowEra;
             BorrowShare = borrowShare;
             Seed = seed;
-            OutfitKind = outfitKind;
-            PrimaryElement = primaryElement;
-            SecondaryElement = secondaryElement;
-            HasSecondaryElement = hasSecondaryElement;
+            Archetype = archetype;
         }
 
         /// <summary>Race.</summary>
@@ -135,21 +119,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: as constructed (default = pure blood, no family culture); no blood line repeats Race. Side effects: none.</remarks>
         public NpcHeritage Heritage { get; }
 
-        /// <summary>Whether this figure wears civilian clothes, amateur battler gear, or a Black Hole Party uniform.</summary>
-        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
-        public TrainerOutfitKind OutfitKind { get; }
-
-        /// <summary>Primary element bias for amateur battler / grunt styling.</summary>
-        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
-        public Cosmimera.GameData.Element PrimaryElement { get; }
-
-        /// <summary>Secondary element bias for dual-element amateur battler styling.</summary>
-        /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
-        public Cosmimera.GameData.Element SecondaryElement { get; }
-
-        /// <summary>True when a dual-element amateur battler carries a distinct secondary element.</summary>
-        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
-        public bool HasSecondaryElement { get; }
+        /// <summary>Optional PA-25 procedural archetype (AmateurBattler / VillainGrunt); default == Civilian.</summary>
+        public NpcArchetype Archetype { get; }
     }
 
     /// <summary>
@@ -349,23 +320,24 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Widest the outline hull gets, metres (reached at OutlineWidthM / OutlinePerMetre from the camera).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
-        public const float OutlineWidthM = 0.006f;
+        // PA-16-05: Refined from 0.006f -> 0.0045f so ClashSculpt lighting stays clean without noisy inner black lines.
+        public const float OutlineWidthM = 0.0045f;
 
         /// <summary>Outline width per metre of camera distance, below the OutlineWidthM cap.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
-        // 0.00055 m/m: ~0.8 mm at a face 1.5 m away, ~3.3 mm at 6 m gameplay, reaching the 6 mm cap around 11 m; past
-        // 12 m ToonOutlined's distance fade thins it further so figures stay crisp without heavy black borders.
-        public const float OutlinePerMetre = 0.00055f;
+        // 0.00045 m/m: ~0.7 mm at 1.5 m close-up, ~2.7 mm at 6 m gameplay, reaching the 4.5 mm cap around 10 m; past
+        // 12 m ToonOutlined's distance fade thins it further with base-tinted ink so figures never crawl on 800p Deck.
+        public const float OutlinePerMetre = 0.00045f;
 
         /// <summary>How far the hull is pushed away from the camera, metres.</summary>
         /// <remarks>Pre: none. Post: constant ≥ 0. Side effects: none.</remarks>
         // Garments are thin shells over the body (sleeves, skirts, sashes): unpushed, an inner hull pokes through as
-        // dark streaks. Pushed back (2× max hull width), inner hulls fall behind the cloth while the silhouette still draws.
-        public const float OutlineDepthBiasM = 0.012f;
+        // dark streaks. Pushed back (~2.5× max hull width), inner hulls fall behind the cloth while the silhouette still draws.
+        public const float OutlineDepthBiasM = 0.011f;
 
-        /// <summary>Outline colour: ToonOutlined's default ink, so residents and creatures share one line.</summary>
+        /// <summary>Outline colour: warm deep plum-indigo ink blended with vertex base colour for ClashSculpt softness.</summary>
         /// <remarks>Pre: none. Post: same value every read. Side effects: none.</remarks>
-        public static readonly Color OutlineColor = new Color(0.08f, 0.06f, 0.1f, 1f);
+        public static readonly Color OutlineColor = new Color(0.11f, 0.08f, 0.14f, 1f);
 
         /// <summary>Gives a resident mesh a third sub-mesh that repeats the body for an inverted-hull outline.</summary>
         /// <remarks>
@@ -470,9 +442,7 @@ namespace Cosmimera.Bootstrap.Demo
                 "region and era must be defined");
             var rng = new Pcg32(trainer.Seed ^ planetSeed, 'T');
             var race = (NpcRace)rng.NextUInt((uint)RaceCount);
-            var drawnSex = (NpcSex)rng.NextUInt(2);
-            TrainerProfessionSpec prof = TrainerPlanner.ProfessionSpecFor(trainer.ProfessionId);
-            NpcSex sex = prof.FixedSex ?? drawnSex;
+            var sex = (NpcSex)rng.NextUInt(2);
             float age01 = 0.22f + rng.NextFloat() * 0.50f;
             float health01 = 0.75f + rng.NextFloat() * 0.25f;
             float statureZ = (rng.NextFloat() * 2f - 1f) * 1.5f;
@@ -482,17 +452,9 @@ namespace Cosmimera.Bootstrap.Demo
             float borrowShare = 0.1f + rng.NextFloat() * 0.2f;
             float textile01 = rng.NextFloat();
             ulong culture = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
-            TrainerOutfitKind outfit = prof.Origin == TrainerOriginKind.AmateurBattler
-                ? TrainerOutfitKind.AmateurBattler
-                : prof.Origin == TrainerOriginKind.VillainGrunt
-                    ? TrainerOutfitKind.BlackHoleGrunt
-                    : TrainerOutfitKind.Civilian;
-            Cosmimera.GameData.Element primary = prof.ElementBias.Count > 0 ? prof.ElementBias[0] : Cosmimera.GameData.Element.Metal;
-            Cosmimera.GameData.Element secondary = prof.ElementBias.Count > 1 ? prof.ElementBias[1] : primary;
-            bool hasSecondary = prof.ElementBias.Count > 1;
             return new NpcSpec(race, trainer.PropRole, sex, age01, health01, statureZ, bulkZ,
                 region, era, borrowRegion, borrowEra, borrowShare, trainer.Seed, textile01, culture,
-                HeritageFor(race, region, era, trainer.Seed), outfit, primary, secondary, hasSecondary);
+                HeritageFor(race, region, era, trainer.Seed));
         }
 
         /// <summary>Placeholder figure of a terrain trial master: the same on every planet.</summary>
@@ -691,7 +653,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Traits t = TraitsOf(spec);
             float grown = math.lerp(0.52f, 1f, math.smoothstep(0.03f, 0.25f, spec.Age01));
-            float sex = spec.Sex == NpcSex.Female ? 0.95f : 1f;
+            float sex = spec.Sex == NpcSex.Female ? (NpcHumanoidRetargeting.FemaleReferenceHeightM / NpcHumanoidRetargeting.MaleReferenceHeightM) : 1f;
             float old = 1f - 0.04f * math.smoothstep(0.6f, 0.9f, spec.Age01);
             return math.clamp(t.HeightM * grown * sex * old * (1f + 0.05f * spec.StatureZ), 0.5f, 2.7f);
         }
@@ -739,6 +701,7 @@ namespace Cosmimera.Bootstrap.Demo
             Look look = Look.Draw(spec, traits, ref rng);
             hasCane = look.Cane;
             Rig rig = Rig.Pose(spec, traits, look, ref rng);
+            ApplyProtagonistProportions(ref rig, spec);
             posed = rig;
             Flesh(body, glow, spec, traits, rig, look);
             body.Zone = ZoneHead;
@@ -746,24 +709,31 @@ namespace Cosmimera.Bootstrap.Demo
             Head(body, glow, spec, traits, rig, look, ref rng);
             body.Zone = ZoneDefault;
             glow.Zone = ZoneDefault;
-            if (Clothed(spec.Race))
+            if (Clothed(spec.Race) || spec.Archetype.IsCustom)
             {
                 Dress(body, glow, spec, rig, look, ref rng);
             }
 
+            // PA-25 rev 10: Unified Clash Royale focal silhouette sculpture pass across ALL 25 NpcRace values
+            // (runs for both clothed and bare/armored races such as Skeleton, Automaton, Crabfolk, Mantid).
+            ApplyClashRoyaleRaceSculpt(body, glow, spec, rig, look);
+
             Trade(body, glow, spec, rig, look, maxCarried);
             Ailments(body, spec, rig, look, ref rng);
 
-            float top = HeightM(spec) + 1.4f;
+            float standH = HeightM(spec);
+            float top = standH + 1.4f;
             Confine(body, top);
             Confine(glow, top);
+            GroundCrownShade(body, standH);
 
             var data = new SceneryMeshes.MeshData(SubMeshCount);
             data.Reserve(body.Part.T.Count + glow.Part.T.Count);
             data.EmitFaceted(body.Part, BodySubMesh, FacetCos, null);
             data.EmitFaceted(glow.Part, GlowSubMesh, FacetCos, null);
             emitted = data.EmittedVertexCount;
-            return data.ToMesh("Npc_" + spec.Race + "_" + spec.Role);
+            string meshName = spec.Archetype.IsCustom ? "Npc_" + spec.Archetype.ArchetypeId + "_" + spec.Race : "Npc_" + spec.Race + "_" + spec.Role;
+            return data.ToMesh(meshName);
         }
 
         // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — a machine and bare bones wear nothing, hats included; an
@@ -785,6 +755,50 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 fig.Part.P[i] = p;
+            }
+        }
+
+        // PA-25 rev 11: Final proportion guard calibrated to chr_protagonist_yeh_chengxi (~6.4-head ratio,
+        // shoulder/chest/waist/hip taper, and slender limb ratios already computed in Rig.Pose).
+        // Prevents extreme random BulkZ/age rolls from breaking waist-to-shoulder or head-to-body readability.
+        private static void ApplyProtagonistProportions(ref Rig rig, in NpcSpec spec)
+        {
+            bool child = spec.Age01 < 0.16f;
+            if (!child)
+            {
+                // Keep adult head-to-body within cohesive ~5.6-7.2 head hero envelope (centered on 6.4 heads)
+                float maxHeadR = rig.H * (spec.Race == NpcRace.Dwarf || spec.Race == NpcRace.Goblin || spec.Race == NpcRace.Starborn ? 0.105f : 0.088f);
+                if (rig.HeadR > maxHeadR)
+                {
+                    float oldHeadR = rig.HeadR;
+                    rig.HeadR = maxHeadR;
+                    rig.Head.y += (rig.HeadR - oldHeadR) * 0.50f;
+                }
+            }
+            // Guarantee crisp waist taper (waist never exceeds chest width even on sturdy builds)
+            rig.WaistX = math.min(rig.WaistX, rig.ChestX * 0.94f);
+            rig.AnkleRad = math.min(rig.AnkleRad, rig.CalfR * 0.82f);
+            rig.WristR = math.min(rig.WristR, rig.ForeR * 0.84f);
+        }
+
+        // PA-25 rev 10: Unified Clash Royale satin-cel warm-top / cool-shadow tonal bounce on the non-glow figure.
+        // Grounds boots/hems into crisp cool indigo shadow while lifting heads, crests, and pauldrons with warm golden bounce.
+        private static void GroundCrownShade(Fig fig, float standH)
+        {
+            float invH = 1f / math.max(0.5f, standH);
+            const float coolR = 0.14f, coolG = 0.17f, coolB = 0.28f;
+            const float warmR = 1.00f, warmG = 0.96f, warmB = 0.86f;
+            for (int i = 0; i < fig.Part.P.Count; i++)
+            {
+                float t = math.saturate(fig.Part.P[i].y * invH);
+                float val = math.lerp(0.90f, 1.06f, t);
+                float coolMix = (1f - t) * (1f - t) * 0.13f;
+                float warmMix = t * t * 0.09f;
+                Color c = fig.Part.C[i];
+                float r = math.lerp(math.lerp(c.r * val, coolR, coolMix), warmR, warmMix);
+                float g = math.lerp(math.lerp(c.g * val, coolG, coolMix), warmG, warmMix);
+                float b = math.lerp(math.lerp(c.b * val, coolB, coolMix), warmB, warmMix);
+                fig.Part.C[i] = new Color(math.saturate(r), math.saturate(g), math.saturate(b), c.a);
             }
         }
     }

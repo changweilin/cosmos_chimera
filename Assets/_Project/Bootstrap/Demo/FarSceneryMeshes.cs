@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using UnityEngine;
 
+
 namespace Cosmimera.Bootstrap.Demo
 {
     /// <summary>Low-polygon silhouette a scatter item is drawn with beyond the near field.</summary>
@@ -16,6 +17,7 @@ namespace Cosmimera.Bootstrap.Demo
         Snag = 3,
         Mushroom = 4,
 
+
         /// <summary>Upright column: cactus, basalt columns.</summary>
         Column = 5,
         Spire = 6,
@@ -23,8 +25,9 @@ namespace Cosmimera.Bootstrap.Demo
         Crystal = 8,
     }
 
+
     /// <summary>
-    /// Silhouette meshes of the far scenery layer (P1-15): 20–50 triangles per item, merged many to a mesh.
+    /// Silhouette meshes of the far scenery layer (P1-15): 20–55 triangles per item, merged many to a mesh.
     /// REQ: vision.md#美術投資 第 5 項 (遠景 LOD／impostor); phase-1.md P1-15 (90 m 外仍看得到樹與建築輪廓).
     /// </summary>
     /// <remarks>
@@ -32,6 +35,10 @@ namespace Cosmimera.Bootstrap.Demo
     /// often as from the side, and flat colour under fog needs no baked texture to read as the same tree.
     /// Proportions follow the rule layer's placeholder volumes (ScatterItem.VolumeL), like the near meshes do.
     /// Each shape is unit height (or unit width for boulders), standing on y = 0, +Y up.
+    /// PA-20: Clash Royale sculptural stepped silhouettes (ridges, spires, canopies), Wave 16–17 crease alignment
+    /// (FacetCos = 0.65f), and top-ridge warm sunlit vertex highlights (0 extra Shader Pass / VRAM).
+    /// Note: This class appends geometry into caller-owned buffers; runtime Mesh.UploadMeshData(true) is applied by
+    /// the caller when finalizing the merged Unity Mesh.
     /// Pre: main thread not required; shapes are built once. Post: pure. Side effects: none after type initialisation.
     /// </remarks>
     public static class FarSceneryMeshes
@@ -45,8 +52,12 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly List<int> Triangles = new List<int>();
         }
 
+
         private const int Sides = 5;
+        // Aligned with Wave 16–17 Clash Royale crease threshold (~49.5°): smooth sculpted blobs vs crisp stepped ridges.
+        private const float FacetCos = 0.65f;
         private static readonly Template[] Templates = BuildTemplates();
+
 
         /// <summary>Number of vertices <see cref="Append"/> adds for <paramref name="shape"/>.</summary>
         /// <remarks>Pre: shape is not None. Post: &gt; 0. Side effects: none.</remarks>
@@ -55,6 +66,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(shape > FarShape.None && (int)shape < Templates.Length, "shape must be a drawable far shape");
             return Templates[(int)shape].Positions.Count;
         }
+
 
         /// <summary>Appends one item's silhouette to mesh buffers.</summary>
         /// <remarks>
@@ -84,10 +96,37 @@ namespace Cosmimera.Bootstrap.Demo
                 normals.Add(rotation * Vector3.Scale(t.Normals[i], inverse).normalized);
                 byte paint = t.Paint[i];
                 Color c = paint == 0 ? accent : Color.Lerp(body, top, paint / 255f);
+                // PA-04 + PA-20: Zero-cost atmospheric depth, cool base AO, and Clash top-ridge warm sunlit highlight
+                float hNorm = Mathf.Clamp01(t.Positions[i].y);
+                float baseAo = Mathf.SmoothStep(0f, 0.34f, hNorm);
+                Color coolShadow = new Color(c.r * 0.74f, c.g * 0.80f, Mathf.Min(1f, c.b * 0.93f + 0.04f), 1f);
+                c = Color.Lerp(coolShadow, c, baseAo);
+                float ny = t.Normals[i].y;
+                if (ny > 0.1f)
+                {
+                    float sunLift = Mathf.Clamp01((ny - 0.1f) / 0.9f) * (0.14f + 0.10f * hNorm);
+                    c = Color.Lerp(c, new Color(Mathf.Min(1f, c.r * 1.14f + 0.05f), Mathf.Min(1f, c.g * 1.12f + 0.04f), Mathf.Min(1f, c.b * 1.04f + 0.01f), 1f), sunLift);
+                    // Top-ridge warm sunlight rim boost aligned with FacetCos (0.65f) for distant ridge/spire/canopy pop
+                    float ridgeMask = Mathf.SmoothStep(0.32f, FacetCos, ny) * Mathf.SmoothStep(0.42f, 0.92f, hNorm);
+                    if (ridgeMask > 0f)
+                    {
+                        float ridgeBoost = ridgeMask * 0.26f;
+                        c = Color.Lerp(c, new Color(
+                            Mathf.Min(1f, c.r * 1.22f + 0.09f),
+                            Mathf.Min(1f, c.g * 1.16f + 0.06f),
+                            Mathf.Min(1f, c.b * 1.02f + 0.01f), 1f), ridgeBoost);
+                    }
+                }
+                else if (ny < -0.1f)
+                {
+                    float underShade = Mathf.Clamp01((-ny - 0.1f) / 0.9f) * 0.24f;
+                    c = Color.Lerp(c, new Color(c.r * 0.72f, c.g * 0.78f, Mathf.Min(1f, c.b * 0.95f + 0.05f), 1f), underShade);
+                }
                 c.a = 1f;
                 colors.Add(c);
                 anchors.Add(origin);
             }
+
 
             foreach (int index in t.Triangles)
             {
@@ -95,60 +134,85 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         private static Template[] BuildTemplates()
         {
             var all = new Template[9];
 
-            // Trunk r 0.06, crown from 0.22 up: two stacked cones read as tiers from any angle.
+
+            // Sturdy trunk + three chunky stepped tiers: reads as a sculpted Clash conifer from any angle.
             var conifer = new Template();
-            Prism(conifer, 0.06f, 0.05f, 0f, 0.3f, 0);
-            Prism(conifer, 0.3f, 0f, 0.22f, 0.68f, 40);
-            Prism(conifer, 0.21f, 0f, 0.5f, 1f, 110);
+            Prism(conifer, 0.075f, 0.055f, 0f, 0.28f, 0);
+            Prism(conifer, 0.34f, 0.10f, 0.20f, 0.54f, 35);
+            Prism(conifer, 0.27f, 0.07f, 0.44f, 0.78f, 95);
+            Prism(conifer, 0.19f, 0f, 0.68f, 1f, 185);
             all[(int)FarShape.Conifer] = conifer;
 
-            // Trunk r 0.06 h 0.5; crown ellipsoid semi-axes 0.3, 0.275, 0.3 (ScatterItem.VolumeL).
+
+            // Sturdy trunk + terraced broadleaf canopy + sunlit upper crown tuft.
             var broadleaf = new Template();
-            Prism(broadleaf, 0.07f, 0.05f, 0f, 0.5f, 0);
-            Ellipsoid(broadleaf, 0.7f, 0.3f, 0.275f, 0.3f);
+            Prism(broadleaf, 0.085f, 0.06f, 0f, 0.5f, 0);
+            Ellipsoid(broadleaf, 0.68f, 0.33f, 0.26f, 0.33f, 0.09f);
+            Prism(broadleaf, 0.20f, 0f, 0.88f, 1f, 210);
             all[(int)FarShape.Broadleaf] = broadleaf;
 
+
+            // Sturdy trunk + wide terraced umbrella crown + crisp sunlit top ridge cap.
             var umbrella = new Template();
-            Prism(umbrella, 0.06f, 0.04f, 0f, 0.8f, 0);
-            Ellipsoid(umbrella, 0.86f, 0.46f, 0.13f, 0.46f);
+            Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
+            Ellipsoid(umbrella, 0.84f, 0.49f, 0.14f, 0.49f, 0.08f);
+            Prism(umbrella, 0.30f, 0f, 0.93f, 1f, 220);
             all[(int)FarShape.Umbrella] = umbrella;
 
+
+            // Chunky two-step weathered snag silhouette (paint = 0 preserves accent/wood colour).
             var snag = new Template();
-            Prism(snag, 0.07f, 0.025f, 0f, 1f, 0);
+            Prism(snag, 0.09f, 0.055f, 0f, 0.58f, 0);
+            Prism(snag, 0.055f, 0.02f, 0.56f, 1f, 0);
             all[(int)FarShape.Snag] = snag;
 
-            // Stalk r 0.08 h 0.7; cap ellipsoid semi-axes 0.35, 0.12, 0.35.
+
+            // Flared stalk base + chunky stalk + terraced mushroom cap.
             var mushroom = new Template();
-            Prism(mushroom, 0.08f, 0.07f, 0f, 0.74f, 0);
-            Ellipsoid(mushroom, 0.8f, 0.35f, 0.14f, 0.35f);
+            Prism(mushroom, 0.11f, 0.075f, 0f, 0.28f, 0);
+            Prism(mushroom, 0.075f, 0.068f, 0.26f, 0.74f, 0);
+            Ellipsoid(mushroom, 0.8f, 0.38f, 0.16f, 0.38f, 0.09f);
             all[(int)FarShape.Mushroom] = mushroom;
 
+
+            // Grounded pedestal + sturdy column shaft + 1-step beveled crown collar + sunlit apex.
             var column = new Template();
-            Prism(column, 0.14f, 0.12f, 0f, 0.95f, 30);
-            Prism(column, 0.12f, 0f, 0.95f, 1f, 150);
+            Prism(column, 0.18f, 0.145f, 0f, 0.22f, 20);
+            Prism(column, 0.145f, 0.125f, 0.22f, 0.88f, 45);
+            Prism(column, 0.14f, 0.105f, 0.88f, 0.96f, 140);
+            Prism(column, 0.105f, 0f, 0.96f, 1f, 225);
             all[(int)FarShape.Column] = column;
 
-            // Blunt cone r 0.22.
+
+            // Three-tier chunky stepped rock spire / distant mountain ridge peak.
             var spire = new Template();
-            Prism(spire, 0.22f, 0.07f, 0f, 0.92f, 20);
-            Prism(spire, 0.07f, 0f, 0.92f, 1f, 150);
+            Prism(spire, 0.28f, 0.18f, 0f, 0.36f, 20);
+            Prism(spire, 0.20f, 0.095f, 0.34f, 0.78f, 75);
+            Prism(spire, 0.11f, 0f, 0.76f, 1f, 215);
             all[(int)FarShape.Spire] = spire;
 
-            // Ellipsoid semi-axes 0.5, 0.325, 0.425, a third of it buried.
+
+            // Sculpted ridge boulder with terraced shoulders and a stepped upper crest.
             var boulder = new Template();
-            Ellipsoid(boulder, 0.22f, 0.5f, 0.325f, 0.425f);
+            Ellipsoid(boulder, 0.22f, 0.52f, 0.34f, 0.44f, 0.11f);
+            Prism(boulder, 0.32f, 0f, 0.44f, 0.57f, 205);
             all[(int)FarShape.Boulder] = boulder;
 
+
+            // Grounded crystal plinth + flared chunky crystal prism + crisp sunlit pyramid apex.
             var crystal = new Template();
-            Prism(crystal, 0.1f, 0.14f, 0f, 0.7f, 60);
-            Prism(crystal, 0.14f, 0f, 0.7f, 1f, 200);
+            Prism(crystal, 0.12f, 0.105f, 0f, 0.18f, 40);
+            Prism(crystal, 0.105f, 0.165f, 0.18f, 0.70f, 85);
+            Prism(crystal, 0.165f, 0f, 0.70f, 1f, 245);
             all[(int)FarShape.Crystal] = crystal;
             return all;
         }
+
 
         // Open frustum (a cone when r1 == 0) with flat-shaded sides: a facet per side keeps the silhouette crisp.
         private static void Prism(Template t, float r0, float r1, float y0, float y1, byte paint)
@@ -181,6 +245,7 @@ namespace Cosmimera.Bootstrap.Demo
                     corners = 4;
                 }
 
+
                 for (int k = 0; k < corners; k++)
                 {
                     t.Normals.Add(normal);
@@ -189,8 +254,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // Octahedron subdivided once (18 vertices, 32 triangles), smooth normals: a soft blob under the cel ramp.
-        private static void Ellipsoid(Template t, float centreY, float rx, float ry, float rz)
+
+        // Octahedron subdivided once (18 vertices, 32 triangles) with subtle Clash sculptural upper-crown terracing.
+        private static void Ellipsoid(Template t, float centreY, float rx, float ry, float rz, float terrace = 0.08f)
         {
             var unit = new List<Vector3>
             {
@@ -198,6 +264,7 @@ namespace Cosmimera.Bootstrap.Demo
             };
             var faces = new List<int>();
             var midpoints = new Dictionary<(int, int), int>();
+
 
             int Mid(int a, int b)
             {
@@ -209,8 +276,10 @@ namespace Cosmimera.Bootstrap.Demo
                     midpoints[key] = m;
                 }
 
+
                 return m;
             }
+
 
             for (int s = 0; s < 4; s++)
             {
@@ -223,14 +292,49 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+
             int first = t.Positions.Count;
             foreach (Vector3 u in unit)
             {
-                t.Positions.Add(new Vector3(u.x * rx, centreY + u.y * ry, u.z * rz));
-                t.Normals.Add(new Vector3(u.x / rx, u.y / ry, u.z / rz).normalized);
+                // Chunky Clash crown plateau: widen upper shoulder ring and gently flatten top cap for crisp sunlight catch.
+                float radialScale = 1f;
+                float yScale = 1f;
+                if (u.y > 0.5f && u.y < 0.95f)
+                {
+                    radialScale = 1f + terrace;
+                }
+                else if (u.y >= 0.95f)
+                {
+                    yScale = 1f - terrace * 0.45f;
+                }
+                else if (Mathf.Abs(u.y) < 0.1f)
+                {
+                    // Subtle alternating sculptural faceting around the equator without adding vertices.
+                    radialScale = Mathf.Abs(u.x) > 0.9f || Mathf.Abs(u.z) > 0.9f ? 1f + terrace * 0.35f : 1f - terrace * 0.25f;
+                }
+
+
+                t.Positions.Add(new Vector3(u.x * rx * radialScale, centreY + u.y * ry * yScale, u.z * rz * radialScale));
+                Vector3 n = new Vector3(u.x / rx, u.y / ry, u.z / rz).normalized;
+                // Lift upper-shoulder normals toward +Y above FacetCos so the terraced crown catches warm ridge sunlight.
+                if (u.y > 0.5f && n.y < FacetCos)
+                {
+                    n = Vector3.Lerp(n, Vector3.up, 0.35f).normalized;
+                }
+
+
+                t.Normals.Add(n);
                 // Sunlit top tone on upward faces, as the near meshes' accent mask does; never 0 (that means trunk).
-                t.Paint.Add((byte)(1 + Mathf.RoundToInt(Mathf.Clamp01(u.y) * 150f)));
+                float topShare = Mathf.Clamp01(u.y);
+                if (u.y > 0.5f)
+                {
+                    topShare = Mathf.Clamp01(topShare * 1.15f);
+                }
+
+
+                t.Paint.Add((byte)(1 + Mathf.RoundToInt(topShare * 175f)));
             }
+
 
             foreach (int index in faces)
             {

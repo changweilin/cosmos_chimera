@@ -8,6 +8,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+
 namespace Cosmimera.Bootstrap.Demo
 {
     /// <summary>
@@ -22,9 +23,15 @@ namespace Cosmimera.Bootstrap.Demo
     internal sealed class QuakeView
     {
         private const int RibbonPoints = 28;
+        private const int RibbonCols = 6;
         private const int RingPoints = 36;
         private const int MaxBombs = 16;
         private const float BombArcM = 12f;
+
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
+
 
         private sealed class Scar
         {
@@ -39,28 +46,35 @@ namespace Cosmimera.Bootstrap.Demo
             public bool Opened;
         }
 
+
         private readonly Transform _root;
         private readonly Material _lavaTemplate;
         private readonly Material _fireMote;
         private readonly Material _smokeMote;
         private readonly Material _ringMat;
         private readonly Material _bombMat;
+        private readonly Mesh _bombMesh;
+        private readonly int _bombColorPropId;
+        private readonly MaterialPropertyBlock _bombMpb = new MaterialPropertyBlock();
         private readonly List<Scar> _scars = new List<Scar>();
         private readonly ParticleSystem _dust;
         private readonly ParticleSystem _trail;
         private readonly LineRenderer[] _rings = new LineRenderer[MaxBombs];
         private readonly Transform[] _balls = new Transform[MaxBombs];
+        private readonly MeshRenderer[] _ballRenderers = new MeshRenderer[MaxBombs];
         private readonly float3[] _bombRingDir = new float3[MaxBombs];
         private readonly float3[] _bombFromDir = new float3[MaxBombs];
         private readonly float3[] _bombFromWorld = new float3[MaxBombs];
         private readonly float3[] _bombToWorld = new float3[MaxBombs];
         private readonly bool[] _bombCached = new bool[MaxBombs];
-        private readonly Vector3[] _ribbon = new Vector3[RibbonPoints * 2];
+        private readonly Vector3[] _ribbon = new Vector3[RibbonPoints * RibbonCols];
         private float _clock;
+
 
         /// <summary>Number of quakes with something drawn (for tests).</summary>
         /// <remarks>Pre: none. Post: ≥ 0. Side effects: none.</remarks>
         internal int ScarCount => _scars.Count;
+
 
         /// <summary>Creates the pools under <paramref name="parent"/>.</summary>
         /// <remarks>Pre: parent non-null. Post: nothing drawn. Side effects: GameObjects and materials.</remarks>
@@ -73,9 +87,13 @@ namespace Cosmimera.Bootstrap.Demo
             _fireMote = new Material(Resources.Load<Shader>("FireMote"));
             _smokeMote = new Material(Resources.Load<Shader>("WeatherMote"));
             _ringMat = new Material(Resources.Load<Shader>("LightningBolt"));
-            _bombMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.55f, 0.15f) };
-            _dust = Emitter("Foreshock dust", _root, _smokeMote, 300, 2.4f, new Color(0.55f, 0.48f, 0.4f, 0.5f), 0.4f, 1.4f);
-            _trail = Emitter("Bomb trails", _root, _smokeMote, 400, 2.2f, new Color(0.18f, 0.15f, 0.14f, 0.7f), 0.5f, 1.2f);
+            _bombMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.55f, 0.15f), enableInstancing = true };
+            _bombColorPropId = _bombMat.HasProperty(BaseColorId) ? BaseColorId : LegacyColorId;
+            _bombMesh = BuildVolcanicBombMesh();
+            _dust = Emitter("Foreshock dust", _root, _smokeMote, 300, 2.4f, new Color(0.55f, 0.48f, 0.4f, 0.5f), 0.4f, 1.4f,
+                new Color(1f, 0.94f, 0.84f), new Color(0.72f, 0.72f, 0.78f));
+            _trail = Emitter("Bomb trails", _root, _smokeMote, 400, 2.2f, new Color(0.22f, 0.17f, 0.15f, 0.72f), 0.5f, 1.2f,
+                new Color(1f, 0.76f, 0.52f), new Color(0.52f, 0.55f, 0.64f));
             for (int i = 0; i < MaxBombs; i++)
             {
                 var go = new GameObject("Bomb ring " + i);
@@ -86,19 +104,29 @@ namespace Cosmimera.Bootstrap.Demo
                 ring.loop = true;
                 ring.positionCount = RingPoints;
                 ring.alignment = LineAlignment.View;
+                // PA-21: Crisp 1-tier angular corners for sculpted Clash Royale impact telegraph rings.
+                ring.numCornerVertices = 0;
                 ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                ring.receiveShadows = false;
                 ring.enabled = false;
                 _rings[i] = ring;
-                GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Object.Destroy(ball.GetComponent<Collider>());
-                ball.name = "Bomb " + i;
+
+
+                // PA-21: Shared 1-tier beveled volcanic basalt boulder mesh (14V/24T vs 515V/768T Sphere).
+                var ball = new GameObject("Bomb " + i);
                 ball.transform.SetParent(_root, false);
-                ball.transform.localScale = Vector3.one * 0.9f;
-                ball.GetComponent<Renderer>().sharedMaterial = _bombMat;
+                ball.transform.localScale = Vector3.one * 0.95f;
+                ball.AddComponent<MeshFilter>().sharedMesh = _bombMesh;
+                var br = ball.AddComponent<MeshRenderer>();
+                br.sharedMaterial = _bombMat;
+                br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                br.receiveShadows = false;
                 ball.SetActive(false);
                 _balls[i] = ball.transform;
+                _ballRenderers[i] = br;
             }
         }
+
 
         /// <summary>Releases materials (GameObjects go with the parent).</summary>
         /// <remarks>Pre: none. Post: materials destroyed. Side effects: destroys assets.</remarks>
@@ -111,7 +139,9 @@ namespace Cosmimera.Bootstrap.Demo
             Object.Destroy(_smokeMote);
             Object.Destroy(_ringMat);
             Object.Destroy(_bombMat);
+            Object.Destroy(_bombMesh);
         }
+
 
         /// <summary>Draws the quakes and bombs for this frame and returns the camera shake they cause.</summary>
         /// <remarks>
@@ -139,8 +169,10 @@ namespace Cosmimera.Bootstrap.Demo
                     _scars.Add(scar);
                 }
 
+
                 scar.Quake = q;
             }
+
 
             for (int i = _scars.Count - 1; i >= 0; i--)
             {
@@ -153,6 +185,7 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+
                 float near = math.saturate(1f - NearestM(q, up, planet.Radius) / 160f);
                 if (nowMs < q.CrackMs)
                 {
@@ -163,20 +196,24 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+
                 if (!s.Opened)
                 {
                     Open(s, planet, groundAltitude);
                     if (nowMs - q.CrackMs < 600) shake = math.max(shake, near * 0.22f);
                 }
 
+
                 bool erupting = nowMs < q.EruptEndMs;
                 if (erupting) shake = math.max(shake, near * (nowMs - q.CrackMs < 600 ? 0.22f : 0.035f));
                 Animate(s, nowMs, erupting, darkness, planet, up);
             }
 
+
             DrawBombs(bombs, planet, groundAltitude, nowMs);
             return shake;
         }
+
 
         private Scar Find(long key)
         {
@@ -184,12 +221,14 @@ namespace Cosmimera.Bootstrap.Demo
             return null;
         }
 
+
         private static float NearestM(Quake q, float3 up, float radius)
         {
             float best = float.MaxValue;
             foreach (QuakeCrack c in q.Cracks) best = math.min(best, Encounter.CrackDistanceM(c, up, radius));
             return best;
         }
+
 
         private void Open(Scar s, in PlanetConfig planet, Func<float3, float> groundAltitude)
         {
@@ -210,9 +249,11 @@ namespace Cosmimera.Bootstrap.Demo
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 s.Objects.Add(go);
 
+
                 float3 mid = planet.ToWorld(crack.Center, groundAltitude(crack.Center));
                 Quaternion along = Quaternion.LookRotation((Vector3)crack.Along, (Vector3)crack.Center);
-                ParticleSystem jet = Emitter("Lava fountain", _root, _fireMote, 500, 1.8f, new Color(1f, 0.6f, 0.15f, 0.95f), 0.4f, 1.3f);
+                ParticleSystem jet = Emitter("Lava fountain", _root, _fireMote, 500, 1.8f, new Color(1f, 0.64f, 0.18f, 0.95f), 0.4f, 1.3f,
+                    new Color(1f, 0.96f, 0.66f), new Color(0.45f, 0.12f, 0.08f));
                 Place(jet, mid, along, crack.LengthM);
                 var jm = jet.main;
                 jm.startSpeed = new ParticleSystem.MinMaxCurve(9f, 20f);
@@ -225,7 +266,8 @@ namespace Cosmimera.Bootstrap.Demo
                 var jetEmission = jet.emission;
                 jetEmission.enabled = true;
                 jetEmission.rateOverTime = 4f * crack.LengthM;
-                ParticleSystem smoke = Emitter("Eruption smoke", _root, _smokeMote, 300, 7f, new Color(0.16f, 0.14f, 0.14f, 0.75f), 2f, 5f);
+                ParticleSystem smoke = Emitter("Eruption smoke", _root, _smokeMote, 300, 7f, new Color(0.18f, 0.15f, 0.15f, 0.75f), 2f, 5f,
+                    new Color(1f, 0.72f, 0.48f), new Color(0.56f, 0.60f, 0.70f));
                 Place(smoke, mid, along, crack.LengthM);
                 var sm = smoke.main;
                 sm.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4f);
@@ -238,6 +280,7 @@ namespace Cosmimera.Bootstrap.Demo
                 s.Objects.Add(jet.gameObject);
                 s.Objects.Add(smoke.gameObject);
 
+
                 var light = new GameObject("Lava glow").AddComponent<Light>();
                 light.transform.SetParent(_root, false);
                 light.transform.position = (Vector3)(mid + crack.Center * 2f);
@@ -249,6 +292,7 @@ namespace Cosmimera.Bootstrap.Demo
                 s.Objects.Add(light.gameObject);
             }
         }
+
 
         private void Animate(Scar s, long nowMs, bool erupting, float darkness, in PlanetConfig planet, float3 up)
         {
@@ -263,11 +307,13 @@ namespace Cosmimera.Bootstrap.Demo
                 m.SetFloat("_Heat", heat);
             }
 
+
             foreach (ParticleSystem jet in s.Jets)
             {
                 var e = jet.emission;
                 e.enabled = erupting;
             }
+
 
             foreach (ParticleSystem smoke in s.Smoke)
             {
@@ -275,6 +321,7 @@ namespace Cosmimera.Bootstrap.Demo
                 var e = smoke.emission;
                 e.rateMultiplier = erupting ? 1f : heat * 0.4f;
             }
+
 
             foreach (Light glow in s.Glows)
             {
@@ -285,13 +332,23 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         private Mesh Ribbon(in QuakeCrack crack, in PlanetConfig planet, Func<float3, float> groundAltitude, System.Random random)
         {
+            // PA-21: 6-column 1-tier beveled volcanic rock upheaval flanking a recessed white-hot molten core.
             float3 across = math.normalize(math.cross(crack.Center, crack.Along));
             float halfWidth = QuakeSchedule.LavaHalfWidthM;
             float wander = 0f;
-            var uvs = new Vector2[RibbonPoints * 2];
-            var normals = new Vector3[RibbonPoints * 2];
+            var uvs = new Vector2[RibbonPoints * RibbonCols];
+            var colors = new Color[RibbonPoints * RibbonCols];
+
+
+            // Cross-section profile (left-to-right): outer basalt skirt -> 1-tier sharp basalt ridge -> molten core trench -> mirror.
+            var basaltSkirt = new Color(0.11f, 0.13f, 0.19f, 1f);
+            var basaltRidge = new Color(0.24f, 0.27f, 0.36f, 1f);
+            var moltenCore = new Color(1.00f, 0.94f, 0.72f, 1f);
+
+
             for (int i = 0; i < RibbonPoints; i++)
             {
                 float t = i / (float)(RibbonPoints - 1);
@@ -299,37 +356,124 @@ namespace Cosmimera.Bootstrap.Demo
                 // The fissure zigzags a little either side of the rule-layer line.
                 wander = math.clamp(wander + ((float)random.NextDouble() - 0.5f) * 0.8f, -1f, 1f);
                 float taper = math.sqrt(math.max(0.05f, 1f - math.pow(math.abs(2f * t - 1f), 3f)));
-                for (int side = 0; side < 2; side++)
-                {
-                    float acrossM = wander + (side == 0 ? -halfWidth : halfWidth) * taper;
-                    float3 d = math.normalize(crack.Center + (crack.Along * alongM + across * acrossM) / planet.Radius);
-                    _ribbon[i * 2 + side] = planet.ToWorld(d, groundAltitude(d) + 0.12f);
-                    normals[i * 2 + side] = d;
-                    uvs[i * 2 + side] = new Vector2(t, side);
-                }
+                float endPinch = (i == 0 || i == RibbonPoints - 1) ? 0f : taper;
+                float leftSlabH = 0.04f + endPinch * (0.30f + 0.22f * (float)random.NextDouble());
+                float rightSlabH = 0.04f + endPinch * (0.30f + 0.22f * (float)random.NextDouble());
+                float jitterW = 0.94f + 0.14f * (float)random.NextDouble();
+
+
+                float w = halfWidth * taper * jitterW;
+                int row = i * RibbonCols;
+
+
+                SetRibbonVertex(row + 0, crack, planet, groundAltitude, across, alongM, wander - w * 1.12f, 0.04f, t, 0.00f, basaltSkirt, uvs, colors);
+                SetRibbonVertex(row + 1, crack, planet, groundAltitude, across, alongM, wander - w * 0.78f, leftSlabH, t, 0.18f, basaltRidge, uvs, colors);
+                SetRibbonVertex(row + 2, crack, planet, groundAltitude, across, alongM, wander - w * 0.36f, 0.10f, t, 0.36f, moltenCore, uvs, colors);
+                SetRibbonVertex(row + 3, crack, planet, groundAltitude, across, alongM, wander + w * 0.36f, 0.10f, t, 0.64f, moltenCore, uvs, colors);
+                SetRibbonVertex(row + 4, crack, planet, groundAltitude, across, alongM, wander + w * 0.78f, rightSlabH, t, 0.82f, basaltRidge, uvs, colors);
+                SetRibbonVertex(row + 5, crack, planet, groundAltitude, across, alongM, wander + w * 1.12f, 0.04f, t, 1.00f, basaltSkirt, uvs, colors);
             }
 
-            var indices = new int[(RibbonPoints - 1) * 6];
+
+            var indices = new int[(RibbonPoints - 1) * (RibbonCols - 1) * 6];
             int k = 0;
             for (int i = 0; i < RibbonPoints - 1; i++)
             {
-                int a = i * 2;
-                indices[k++] = a;
-                indices[k++] = a + 2;
-                indices[k++] = a + 1;
-                indices[k++] = a + 1;
-                indices[k++] = a + 2;
-                indices[k++] = a + 3;
+                int rowA = i * RibbonCols;
+                int rowB = (i + 1) * RibbonCols;
+                for (int c = 0; c < RibbonCols - 1; c++)
+                {
+                    int a = rowA + c;
+                    int b = rowB + c;
+                    indices[k++] = a;
+                    indices[k++] = b;
+                    indices[k++] = a + 1;
+                    indices[k++] = a + 1;
+                    indices[k++] = b;
+                    indices[k++] = b + 1;
+                }
             }
+
 
             var mesh = new Mesh { name = "LavaRibbon" };
             mesh.vertices = _ribbon;
-            mesh.normals = normals;
+            mesh.colors = colors;
             mesh.uv = uvs;
             mesh.triangles = indices;
+            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
             return mesh;
         }
+
+
+        private void SetRibbonVertex(int idx, in QuakeCrack crack, in PlanetConfig planet, Func<float3, float> groundAltitude,
+            float3 across, float alongM, float acrossM, float liftM, float u, float v, Color color, Vector2[] uvs, Color[] colors)
+        {
+            float3 d = math.normalize(crack.Center + (crack.Along * alongM + across * acrossM) / planet.Radius);
+            _ribbon[idx] = planet.ToWorld(d, groundAltitude(d) + liftM);
+            uvs[idx] = new Vector2(u, v);
+            colors[idx] = color;
+        }
+
+
+        private static Mesh BuildVolcanicBombMesh()
+        {
+            // PA-21: 14-vertex, 24-triangle 1-tier beveled volcanic basalt boulder with white-hot molten core facets.
+            var mesh = new Mesh { name = "VolcanicBombBoulder" };
+            mesh.vertices = new[]
+            {
+                new Vector3( 0.04f,  0.54f,  0.03f), // 0 top molten crown
+                new Vector3( 0.48f,  0.28f,  0.06f), // 1 upper bevel
+                new Vector3( 0.24f,  0.32f,  0.45f), // 2
+                new Vector3(-0.30f,  0.26f,  0.42f), // 3
+                new Vector3(-0.50f,  0.22f, -0.08f), // 4
+                new Vector3(-0.20f,  0.30f, -0.46f), // 5
+                new Vector3( 0.32f,  0.24f, -0.38f), // 6
+                new Vector3( 0.46f, -0.22f,  0.10f), // 7 lower bevel
+                new Vector3( 0.20f, -0.28f,  0.44f), // 8
+                new Vector3(-0.34f, -0.24f,  0.38f), // 9
+                new Vector3(-0.48f, -0.26f, -0.12f), // 10
+                new Vector3(-0.18f, -0.22f, -0.44f), // 11
+                new Vector3( 0.34f, -0.26f, -0.34f), // 12
+                new Vector3(-0.04f, -0.52f, -0.03f), // 13 bottom basalt keel
+            };
+            mesh.colors = new[]
+            {
+                new Color(1.00f, 0.97f, 0.80f, 1f), // white-hot magma crown
+                new Color(0.98f, 0.68f, 0.24f, 1f),
+                new Color(0.24f, 0.22f, 0.28f, 1f), // cool dark basalt crust facet
+                new Color(1.00f, 0.80f, 0.34f, 1f),
+                new Color(0.20f, 0.20f, 0.26f, 1f),
+                new Color(0.96f, 0.62f, 0.20f, 1f),
+                new Color(0.22f, 0.21f, 0.27f, 1f),
+                new Color(0.18f, 0.19f, 0.25f, 1f), // cool dark basalt belt
+                new Color(0.92f, 0.50f, 0.16f, 1f),
+                new Color(0.16f, 0.17f, 0.24f, 1f),
+                new Color(0.88f, 0.44f, 0.14f, 1f),
+                new Color(0.17f, 0.18f, 0.24f, 1f),
+                new Color(0.20f, 0.20f, 0.27f, 1f),
+                new Color(0.12f, 0.13f, 0.19f, 1f), // deep basalt shadow keel
+            };
+            mesh.triangles = new[]
+            {
+                0, 2, 1,   0, 3, 2,   0, 4, 3,   0, 5, 4,   0, 6, 5,   0, 1, 6,
+                1, 2, 8,   1, 8, 7,   2, 3, 9,   2, 9, 8,   3, 4, 10,  3, 10, 9,
+                4, 5, 11,  4, 11, 10, 5, 6, 12,  5, 12, 11, 6, 1, 7,   6, 7, 12,
+                13, 7, 8,  13, 8, 9,  13, 9, 10, 13, 10, 11, 13, 11, 12, 13, 12, 7,
+            };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+            return mesh;
+        }
+
 
         private void Dust(in PlanetConfig planet, float3 player, float3 up, float amount, float dt)
         {
@@ -347,6 +491,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         private void DrawBombs(IReadOnlyList<VolcanicBomb> bombs, in PlanetConfig planet, Func<float3, float> groundAltitude, long nowMs)
         {
             var emit = new ParticleSystem.EmitParams();
@@ -360,6 +505,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _bombCached[i] = false;
                     continue;
                 }
+
 
                 VolcanicBomb b = bombs[i];
                 if (!_bombCached[i] ||
@@ -375,27 +521,43 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int k = 0; k < RingPoints; k++)
                     {
                         float a = k * (2f * math.PI / RingPoints);
-                        float3 d = math.normalize(b.Direction + (frame.East * math.cos(a) + frame.North * math.sin(a)) * (QuakeSchedule.BombRadiusM / planet.Radius));
-                        _rings[i].SetPosition(k, planet.ToWorld(d, groundAltitude(d) + 0.15f));
+                        // PA-21: 12-point faceted volcanic crest modulation for crisp impact silhouette readability.
+                        float crest = (k % 3 == 0) ? 1.07f : 0.96f;
+                        float3 d = math.normalize(b.Direction + (frame.East * math.cos(a) + frame.North * math.sin(a)) * (QuakeSchedule.BombRadiusM * crest / planet.Radius));
+                        _rings[i].SetPosition(k, planet.ToWorld(d, groundAltitude(d) + 0.16f));
                     }
                 }
+
 
                 float p = math.saturate(1f - (b.LandsAtMs - nowMs) / (float)QuakeSchedule.BombWarningMs);
                 float3 lift = b.Direction * (4f * p * (1f - p) * BombArcM);
                 float3 at = math.lerp(_bombFromWorld[i], _bombToWorld[i], p) + lift;
                 _balls[i].position = at;
+                // PA-21: Chunky boulder tumble + MPB molten incandescence ramp (preserves GPU Instancing).
+                float spinAngle = (_clock * 210f + i * 53f);
+                _balls[i].rotation = Quaternion.Euler(spinAngle, spinAngle * 0.72f, spinAngle * 0.41f);
+                Color bombHue = Color.Lerp(new Color(0.95f, 0.42f, 0.12f, 1f), new Color(1.00f, 0.92f, 0.64f, 1f), p * p);
+                _bombMpb.SetColor(_bombColorPropId, bombHue);
+                _ballRenderers[i].SetPropertyBlock(_bombMpb);
+
+
                 emit.position = at;
                 emit.velocity = b.Direction * 0.3f;
                 _trail.Emit(emit, 1);
 
+
                 // Hotter and faster as the bomb comes down, like the lightning rings, but in fire colours.
                 float pulse = 0.55f + 0.45f * math.sin(_clock * math.lerp(8f, 30f, p));
-                var color = new Color(1f, 0.42f, 0.12f, math.lerp(0.3f, 0.95f, p) * pulse);
+                // PA-06-05 + PA-21: Progressive telegraph hue (ember red -> incandescent gold -> white-hot impact flash).
+                float impactFlash = math.saturate((p - 0.85f) / 0.15f);
+                var baseColor = new Color(1f, math.lerp(0.28f, 0.74f, p), math.lerp(0.08f, 0.20f, p), math.lerp(0.36f, 0.98f, p) * pulse);
+                var color = Color.Lerp(baseColor, new Color(1f, 0.96f, 0.78f, 1f), impactFlash * 0.75f);
                 _rings[i].startColor = color;
                 _rings[i].endColor = color;
-                _rings[i].widthMultiplier = math.lerp(0.14f, 0.26f, p);
+                _rings[i].widthMultiplier = math.lerp(0.18f, 0.36f, p);
             }
         }
+
 
         private static void Clear(Scar s)
         {
@@ -406,10 +568,12 @@ namespace Cosmimera.Bootstrap.Demo
                 if (go != null) Object.Destroy(go);
             }
 
+
             foreach (Material m in s.Materials) Object.Destroy(m);
             s.Objects.Clear();
             s.Materials.Clear();
         }
+
 
         private static void Place(ParticleSystem ps, float3 at, Quaternion rotation, float lengthM)
         {
@@ -426,6 +590,7 @@ namespace Cosmimera.Bootstrap.Demo
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * math.PI);
         }
 
+
         private static void SetForce(ParticleSystem ps, float3 f)
         {
             var force = ps.forceOverLifetime;
@@ -436,8 +601,9 @@ namespace Cosmimera.Bootstrap.Demo
             force.z = new ParticleSystem.MinMaxCurve(f.z);
         }
 
+
         private static ParticleSystem Emitter(string name, Transform parent, Material material, int max, float life, Color color,
-            float minSize, float maxSize)
+            float minSize, float maxSize, Color? startTint = null, Color? endTint = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -462,12 +628,13 @@ namespace Cosmimera.Bootstrap.Demo
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
             var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            g.SetKeys(new[] { new GradientColorKey(startTint ?? Color.white, 0f), new GradientColorKey(endTint ?? Color.white, 1f) },
                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.1f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0f, 1f) });
             fade.color = g;
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             ps.Play();
             return ps;
         }

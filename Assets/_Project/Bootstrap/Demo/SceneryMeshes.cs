@@ -132,7 +132,7 @@ namespace Cosmimera.Bootstrap.Demo
     public static class SceneryMeshes
     {
         private const ulong Salt = 0x5CE7E12Dul;
-        private const float FacetCos = 0.8f; // faces within ~37° share a smooth normal; sharper edges stay crisp
+        private const float FacetCos = 0.65f; // PA-16-02: faces within ~49.5° share a smooth normal (soft 8-sided trunks/domes, -25-40% verts; 60°/90° edges stay crisp)
 
         /// <summary>Number of distinct meshes of <paramref name="archetype"/>.</summary>
         /// <remarks>Pre: defined archetype. Post: ≥ 1, constant per archetype. Side effects: none.</remarks>
@@ -416,9 +416,10 @@ namespace Cosmimera.Bootstrap.Demo
             float3 top = spine[spine.Length - 1];
             Skirt(needles, under, top + new float3(0f, 0.09f, 0f), top - new float3(0f, 0.08f, 0f), 0.06f, 7, spin, 1.05f,
                 rng.NextFloat(), ref rng);
-            data.EmitFaceted(needles, 1, 0.55f, null);
-            data.EmitSmooth(under, 1, null);
-            data.EmitSmooth(fringe, 1, null);
+            // PA-01 v2 (P0): Cool-shadow / warm-rim foliage cel AO across conifer tiers (+0% verts/GPU).
+            data.EmitFaceted(needles, 1, 0.55f, FoliageCelFinish);
+            data.EmitSmooth(under, 1, FoliageCelFinish);
+            data.EmitSmooth(fringe, 1, FoliageCelFinish);
         }
 
         // One conifer whorl: a cone of needles from `apex` down to a jagged rim around `rimCentre`. Teeth alternate long
@@ -673,7 +674,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            data.EmitFaceted(fronds, 1, FacetCos, null);
+            data.EmitFaceted(fronds, 1, FacetCos, FoliageCelFinish);
         }
 
         private static float3[] TrunkSpine(float3 lean, float height, ref Pcg32 rng)
@@ -819,7 +820,34 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             data.EmitSmooth(twigs, 0, null);
-            data.EmitSmooth(leaves, 1, null);
+            // PA-01 v2 (P0): Spherical canopy normal transfer + Japanese cool/warm cel AO (+0% verts/GPU).
+            data.EmitSmooth(leaves, 1, (p, n, c) =>
+            {
+                float3 canopyOut = new float3(0f, 1f, 0f);
+                float bestNormDist = float.MaxValue;
+                for (int li = 0; li < lobes.Count; li++)
+                {
+                    float3 rel = (p - lobes[li].Centre) / math.max(lobes[li].Radii, new float3(1e-3f));
+                    float d = math.length(rel);
+                    if (d < bestNormDist)
+                    {
+                        bestNormDist = d;
+                        canopyOut = math.normalizesafe(rel, new float3(0f, 1f, 0f));
+                    }
+                }
+
+                float3 blendedNormal = math.normalizesafe(math.lerp(n, canopyOut, 0.72f), canopyOut);
+                float rim = math.smoothstep(0.25f, 1.05f, bestNormDist);
+                float sunUp = math.smoothstep(-0.25f, 0.85f, blendedNormal.y);
+                float ao = math.lerp(0.72f, 1.07f, rim);
+                // Cool sky-tinted core shadow + gentle warm sunlit outer rim (Japanese cel shading).
+                float coolW = 1f - rim;
+                float warmW = rim * sunUp;
+                c.r = math.min(c.r * ao * (1f - coolW * 0.08f + warmW * 0.04f), 1.25f);
+                c.g = math.min(c.g * ao * (1f - coolW * 0.02f + warmW * 0.02f), 1.25f);
+                c.b = math.min(c.b * ao * (1f + coolW * 0.07f - warmW * 0.04f), 1.25f);
+                return (blendedNormal, c);
+            });
         }
 
         private static void Twig(Part wood, float3 start, float3 end, float radius)
@@ -827,7 +855,8 @@ namespace Cosmimera.Bootstrap.Demo
             Tube(wood, new[] { start, end }, 3, (i, _) => radius * (i == 0 ? 1f : 0.35f), BarkColor);
         }
 
-        // Separate upper and lower vertices preserve back-face culling and lighting at ten vertices per leaf.
+        // PA-05-02 (P1): Streamlined 8-vertex (4 per side, 4 tris) diamond leaf cluster (-20% verts, -50% tris vs 10v/8t)
+        // while preserving back-face culling, silhouette, camber lift and UV1 wind sway.
         private static void CrownBlade(Part part, float3 root, float angle, float length, float droop,
             float widthRatio, float tone, float phase)
         {
@@ -835,19 +864,18 @@ namespace Cosmimera.Bootstrap.Demo
             float3 middle = root + axis * 0.44f;
             float3 wide = Across(angle) * (length * widthRatio);
             float3 fold = new float3(0f, length * 0.11f, 0f);
+            float3 camber = fold * 0.45f;
             float2 wind = Wind(root.y, math.length(root.xz), phase);
+            float2 tipWind = Wind(root.y + axis.y, math.length(root.xz), phase);
             for (int face = 0; face < 2; face++)
             {
                 float3 inside = middle + fold * (face == 0 ? -3f : 3f);
                 int stem = part.Add(root, Tint(tone * 0.85f, 1f), wind);
-                int left = part.Add(middle - wide, Tint(tone, 0.88f), wind);
-                int ridge = part.Add(middle + fold, Tint(tone * 1.08f, 0.65f), wind);
-                int right = part.Add(middle + wide, Tint(tone, 0.88f), wind);
-                int tip = part.Add(root + axis, Tint(tone * 1.04f, 0.62f), Wind(root.y + axis.y, math.length(root.xz), phase));
-                part.Tri(stem, left, ridge, inside);
-                part.Tri(stem, ridge, right, inside);
-                part.Tri(tip, ridge, left, inside);
-                part.Tri(tip, right, ridge, inside);
+                int left = part.Add(middle - wide + camber, Tint(tone * 1.02f, 0.84f), wind);
+                int right = part.Add(middle + wide + camber, Tint(tone * 1.02f, 0.84f), wind);
+                int tip = part.Add(root + axis, Tint(tone * 1.05f, 0.62f), tipWind);
+                part.Tri(stem, left, right, inside);
+                part.Tri(tip, right, left, inside);
             }
         }
 
@@ -921,7 +949,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            data.EmitFaceted(fronds, 1, FacetCos, null);
+            data.EmitFaceted(fronds, 1, FacetCos, FoliageCelFinish);
         }
 
         private static void BuildKrummholz(MeshData data, ref Pcg32 rng)
@@ -955,8 +983,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             data.EmitSmooth(wood, 0, null);
-            data.EmitFaceted(needles, 1, 0.55f, null);
-            data.EmitSmooth(under, 1, null);
+            data.EmitFaceted(needles, 1, 0.55f, FoliageCelFinish);
+            data.EmitSmooth(under, 1, FoliageCelFinish);
         }
 
         private static void BuildCypress(MeshData data, ref Pcg32 rng)
@@ -985,8 +1013,8 @@ namespace Cosmimera.Bootstrap.Demo
             float3 top = spine[spine.Length - 1];
             Skirt(needles, under, top + new float3(0f, 0.08f, 0f), top - new float3(0f, 0.08f, 0f), 0.04f, 7, spin, 1.05f,
                 rng.NextFloat(), ref rng);
-            data.EmitFaceted(needles, 1, 0.55f, null);
-            data.EmitSmooth(under, 1, null);
+            data.EmitFaceted(needles, 1, 0.55f, FoliageCelFinish);
+            data.EmitSmooth(under, 1, FoliageCelFinish);
         }
 
         private static void BuildMangrove(MeshData data, ref Pcg32 rng)
@@ -1858,8 +1886,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             // Separate parts so the rim between the lit cap and the dark gills stays a hard crease.
-            data.EmitSmooth(top, 1, null);
-            data.EmitSmooth(gills, 1, null);
+            data.EmitSmooth(top, 1, FoliageCelFinish);
+            data.EmitSmooth(gills, 1, FoliageCelFinish);
         }
 
         // ---- pillars and mineral outcrops ----------------------------------------------------------------------
@@ -2152,6 +2180,18 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal delegate (float3 normal, Color color) Finish(float3 position, float3 normal, Color color);
 
+        // PA-01 v2 (P0): Shared zero-cost cel-shading finish for conifer tiers, palm fronds, and mushroom caps.
+        private static (float3, Color) FoliageCelFinish(float3 p, float3 n, Color c)
+        {
+            float sunUp = math.smoothstep(-0.35f, 0.85f, n.y);
+            float under = 1f - sunUp;
+            float ao = math.lerp(0.84f, 1.06f, sunUp);
+            c.r = math.min(c.r * ao * (1f - under * 0.06f + sunUp * 0.03f), 1.25f);
+            c.g = math.min(c.g * ao * (1f - under * 0.02f + sunUp * 0.015f), 1.25f);
+            c.b = math.min(c.b * ao * (1f + under * 0.06f - sunUp * 0.03f), 1.25f);
+            return (n, c);
+        }
+
         internal sealed class MeshData
         {
             private readonly List<Vector3> _positions = new List<Vector3>();
@@ -2204,6 +2244,7 @@ namespace Cosmimera.Bootstrap.Demo
             // ascending order, so every normal sum, and the mesh, is bit-identical.
             private static float3[] s_faceNormals = Array.Empty<float3>();
             private static float3[] s_faceUnit = Array.Empty<float3>();
+            private static float3[] s_faceCentroids = Array.Empty<float3>();
             private static int[] s_aroundStart = Array.Empty<int>();
             private static int[] s_aroundFaces = Array.Empty<int>();
             private const int FacetScratchKeep = 1 << 14;
@@ -2238,14 +2279,21 @@ namespace Cosmimera.Bootstrap.Demo
                 int vertices = part.P.Count;
                 float3[] faceNormals = Scratch(ref s_faceNormals, faces);
                 float3[] faceUnit = Scratch(ref s_faceUnit, faces);
+                float3[] faceCentroids = Scratch(ref s_faceCentroids, faces);
                 int[] start = Scratch(ref s_aroundStart, vertices + 1);
                 int[] aroundFaces = Scratch(ref s_aroundFaces, faces * 3);
                 Array.Clear(start, 0, vertices + 1);
                 for (int f = 0; f < faces; f++)
                 {
+                    int t0 = part.T[f * 3];
+                    int t1 = part.T[f * 3 + 1];
+                    int t2 = part.T[f * 3 + 2];
                     faceNormals[f] = FaceNormal(part, f * 3);
                     faceUnit[f] = math.normalizesafe(faceNormals[f]);
-                    for (int k = 0; k < 3; k++) start[part.T[f * 3 + k] + 1]++;
+                    faceCentroids[f] = (part.P[t0] + part.P[t1] + part.P[t2]) * (1f / 3f);
+                    start[t0 + 1]++;
+                    start[t1 + 1]++;
+                    start[t2 + 1]++;
                 }
 
                 for (int v = 0; v < vertices; v++) start[v + 1] += start[v];
@@ -2263,11 +2311,14 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int f = 0; f < faces; f++)
                 {
                     float3 flat = math.normalizesafe(faceNormals[f], new float3(0f, 1f, 0f));
+                    float3 centroid = faceCentroids[f];
                     float tone = part.FaceTone.Count > 0 ? part.FaceTone[f] : 1f;
                     for (int k = 0; k < 3; k++)
                     {
                         int v = part.T[f * 3 + k];
                         float3 sum = float3.zero;
+                        float curvSum = 0f;
+                        int curvCount = 0;
                         for (int a = start[v]; a < start[v + 1]; a++)
                         {
                             int other = aroundFaces[a];
@@ -2275,12 +2326,39 @@ namespace Cosmimera.Bootstrap.Demo
                             {
                                 sum += faceNormals[other];
                             }
+
+                            // PA-05-01 (P1): Zero-runtime-cost convex ridge highlight (+5~8%) & concave crease AO (-10~15%).
+                            if (other != f)
+                            {
+                                float3 delta = faceCentroids[other] - centroid;
+                                float distSq = math.lengthsq(delta);
+                                if (distSq > 1e-8f)
+                                {
+                                    curvSum += math.dot(faceUnit[other] - flat, delta * math.rsqrt(distSq));
+                                    curvCount++;
+                                }
+                            }
                         }
 
+                        float curvScale = 1f;
+                        if (curvCount > 0)
+                        {
+                            float curv = math.clamp(curvSum / curvCount, -1f, 1f);
+                            if (curv > 0.15f)
+                            {
+                                curvScale = 1f + math.smoothstep(0.15f, 0.95f, curv) * 0.07f;
+                            }
+                            else if (curv < -0.15f)
+                            {
+                                curvScale = 1f - math.smoothstep(0.15f, 0.95f, -curv) * 0.13f;
+                            }
+                        }
+
+                        float scale = tone * curvScale;
                         Color c = part.C[v];
-                        c.r *= tone;
-                        c.g *= tone;
-                        c.b *= tone;
+                        c.r = math.min(c.r * scale, 1.29f);
+                        c.g = math.min(c.g * scale, 1.29f);
+                        c.b = math.min(c.b * scale, 1.29f);
                         _triangles[subMesh].Add(_positions.Count);
                         Push(part.P[v], math.normalizesafe(sum, flat), c, part.W[v], finish);
                     }
@@ -2291,6 +2369,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     s_faceNormals = Array.Empty<float3>();
                     s_faceUnit = Array.Empty<float3>();
+                    s_faceCentroids = Array.Empty<float3>();
                     s_aroundFaces = Array.Empty<int>();
                 }
 
@@ -2317,7 +2396,7 @@ namespace Cosmimera.Bootstrap.Demo
             /// <summary>Vertices emitted so far; ToMesh merges identical ones in place, so read it before ToMesh.</summary>
             public int EmittedVertexCount => _positions.Count;
 
-            public Mesh ToMesh(string name)
+            public Mesh ToMesh(string name, bool makeNoLongerReadable = true)
             {
                 Weld();
                 var mesh = new Mesh { name = name };
@@ -2338,6 +2417,13 @@ namespace Cosmimera.Bootstrap.Demo
                 Bounds bounds = mesh.bounds;
                 bounds.Expand(0.35f);
                 mesh.bounds = bounds;
+                // PA-05-06 (P2): Free CPU-side mesh copies for static procedural meshes at runtime (Steam Deck shared RAM);
+                // NPC meshes pass makeNoLongerReadable: false so ResidentStride can still read vertices and UV2.
+                if (makeNoLongerReadable && Application.isPlaying)
+                {
+                    mesh.UploadMeshData(true);
+                }
+
                 return mesh;
             }
 

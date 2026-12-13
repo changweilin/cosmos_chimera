@@ -126,19 +126,40 @@ namespace Cosmimera.Bootstrap.Demo
             return Finish();
         }
 
+        private const float FacetCos = 0.65f; // PA-17: Clash smooth-curve crease (~49.5 deg) for organic shells & curved field structures
+
         private Mesh Finish()
         {
             var data = new SceneryMeshes.MeshData();
-            data.EmitFaceted(_part, 0, 0.8f, (p, normal, color) =>
+            data.EmitFaceted(_part, 0, FacetCos, (p, normal, color) =>
             {
                 // Long strokes follow the body grain. Exposed ridges catch light; recessed undersides retain the base dye.
                 float grain = noise.snoise(p * P(9f, 3f, 2f) + _spec.Style * 0.032f);
                 float wash = math.saturate((grain - 0.12f) * 1.8f) * (_spec.Age * 0.00027f);
                 Color painted = Color.Lerp(color, _pale, wash);
                 float edge = math.saturate(grain * 3f + normal.y - 1.15f) * (_spec.Damage * 0.00046f);
-                return (normal, Color.Lerp(painted, _frame, edge));
+                Color outCol = Color.Lerp(painted, _frame, edge);
+                // PA-03 (P1) + PA-17: Ground-contact cool AO, sunlit upward lift & angled bevel catch (+0% cost).
+                float groundBand = math.smoothstep(-0.12f, 0.02f, p.y);
+                float contact = groundBand * (1f - math.smoothstep(0.02f, 0.42f, p.y));
+                float up = math.smoothstep(0.35f, 0.92f, normal.y);
+                float under = math.smoothstep(-0.20f, -0.85f, normal.y);
+                float bevel = math.smoothstep(0.18f, 0.72f, normal.y) * (1f - math.smoothstep(0.86f, 0.99f, normal.y));
+                float ao = (1f - contact * 0.17f - under * 0.12f) + up * 0.06f + bevel * 0.05f;
+                float cool = math.saturate(contact + under * 0.6f);
+                outCol.r = math.min(outCol.r * ao * (1f - cool * 0.04f + up * 0.03f + bevel * 0.028f), 1.25f);
+                outCol.g = math.min(outCol.g * ao * (1f - cool * 0.015f + up * 0.015f + bevel * 0.016f), 1.25f);
+                outCol.b = math.min(outCol.b * ao * (1f + cool * 0.05f - up * 0.025f - bevel * 0.014f), 1.25f);
+                return (normal, outCol);
             });
-            return data.ToMesh(_spec.Form.ToString());
+            Mesh mesh = data.ToMesh(_spec.Form.ToString());
+            // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
         }
 
         private static float3 P(float x, float y, float z) => new float3(x, y, z);

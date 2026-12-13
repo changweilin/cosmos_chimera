@@ -401,6 +401,9 @@ namespace Cosmimera.Bootstrap.Demo
             var m = new Material(shader);
             m.SetColor("_BaseColor", color);
             m.SetFloat("_OutlineWidth", outlineWidthM);
+            // PA-16-05: Base-coloured distance-thinned outline reduces inner dark noise on 800p Steam Deck.
+            m.SetColor("_OutlineColor", NpcMeshes.OutlineColor);
+            m.SetFloat("_OutlineFromBase", 1f);
             return m;
         }
 
@@ -427,6 +430,8 @@ namespace Cosmimera.Bootstrap.Demo
             m.SetFloat("_OutlineWidth", NpcMeshes.OutlineWidthM);
             m.SetFloat("_OutlineDepthBias", NpcMeshes.OutlineDepthBiasM);
             m.SetFloat("_OutlinePerMetre", NpcMeshes.OutlinePerMetre);
+            // PA-16-05: Enable base-tinted softened outline matching ClashSculpt & XML contract.
+            m.SetFloat("_OutlineFromBase", 1f);
             return m;
         }
 
@@ -498,13 +503,21 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(shader != null, "shader required");
             Contract.Requires(accentStrength >= 0f && accentStrength <= 1f && translucency >= 0f && translucency <= 1f &&
                               swayM >= 0f && glow >= 0f, "strengths in [0,1]; sway and glow >= 0");
-            var m = new Material(shader);
+            // PA-05-06 (P2): Enable GPU Instancing on Cosmimera/ToonScenery for ScatterField & SettlementView batching.
+            var m = new Material(shader) { enableInstancing = true };
             m.SetColor("_BaseColor", color);
             accent.a = accentStrength;
             m.SetColor("_Accent", accent);
             m.SetFloat("_Sway", swayM);
             m.SetFloat("_Translucency", translucency);
             m.SetFloat("_Glow", glow);
+            // PA-16-06: Zero-VRAM reuse of resident 256² StrokeTexture (G-channel streaks + R-channel dabs)
+            // on non-glowing architectural wood/stone and gear metal to break smooth vertex-colour plastic feel.
+            if (glow <= 0f)
+            {
+                float strokeW = swayM > 0f ? 0.04f : StrokeTexture.ArchStrokeStrength;
+                StrokeTexture.BindSharedStroke(m, strokeW, StrokeTexture.ArchStrokeScale, StrokeTexture.WoodMetalChannelWeights);
+            }
             return m;
         }
 

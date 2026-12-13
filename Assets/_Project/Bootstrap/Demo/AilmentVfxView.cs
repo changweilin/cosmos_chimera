@@ -41,6 +41,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Transform _root;
         private readonly Shader _unlitShader;
         private readonly Material _moteMat;
+        private readonly Mesh _crystalIceMesh;
+        private readonly Mesh _auraRingMesh;
         private readonly List<UnitSlot> _slots = new List<UnitSlot>(MaxUnitSlots);
         private readonly ParticleSystem _freezeShatter;
         private readonly HashSet<int> _seenIds = new HashSet<int>();
@@ -57,6 +59,8 @@ namespace Cosmimera.Bootstrap.Demo
             _unlitShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
             Shader mote = Resources.Load<Shader>("WeatherMote") ?? _unlitShader;
             _moteMat = new Material(mote);
+            _crystalIceMesh = BuildCrystalIceMesh();
+            _auraRingMesh = BuildAuraRingMesh();
 
             var shatterGo = new GameObject("UnitFreezeShatter");
             shatterGo.transform.SetParent(_root, false);
@@ -223,6 +227,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _slots.Clear();
+            if (_crystalIceMesh != null) Object.Destroy(_crystalIceMesh);
+            if (_auraRingMesh != null) Object.Destroy(_auraRingMesh);
             if (_moteMat != null) Object.Destroy(_moteMat);
             if (_root != null) Object.Destroy(_root.gameObject);
         }
@@ -266,24 +272,22 @@ namespace Cosmimera.Bootstrap.Demo
             var root = new GameObject("AilmentUnit_" + index);
             root.transform.SetParent(_root, false);
 
-            GameObject ice = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ice.name = "FreezeBlock";
+            // PA-18: Shared faceted hexagonal ice crystal encasement (replaces raw Cube primitive, zero extra Collider alloc/destroy).
+            var ice = new GameObject("FreezeBlock");
             ice.transform.SetParent(root.transform, false);
-            Collider iceCol = ice.GetComponent<Collider>();
-            if (iceCol != null) Object.Destroy(iceCol);
-            Material iceMat = CreateTranslucentMat(new Color(0.65f, 0.93f, 1f, 0.48f));
-            var iceMr = ice.GetComponent<Renderer>();
+            ice.AddComponent<MeshFilter>().sharedMesh = _crystalIceMesh;
+            Material iceMat = CreateTranslucentMat(new Color(0.68f, 0.94f, 1f, 0.50f));
+            var iceMr = ice.AddComponent<MeshRenderer>();
             iceMr.sharedMaterial = iceMat;
             iceMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ice.SetActive(false);
 
-            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ring.name = "AuraRing";
+            // PA-18: Shared hollow gradient aura ring (replaces solid Cylinder primitive, cleaner silhouette & fewer tris).
+            var ring = new GameObject("AuraRing");
             ring.transform.SetParent(root.transform, false);
-            Collider ringCol = ring.GetComponent<Collider>();
-            if (ringCol != null) Object.Destroy(ringCol);
-            Material auraMat = CreateTranslucentMat(new Color(1f, 1f, 1f, 0.45f));
-            var ringMr = ring.GetComponent<Renderer>();
+            ring.AddComponent<MeshFilter>().sharedMesh = _auraRingMesh;
+            Material auraMat = CreateTranslucentMat(new Color(1f, 1f, 1f, 0.48f));
+            var ringMr = ring.AddComponent<MeshRenderer>();
             ringMr.sharedMaterial = auraMat;
             ringMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
@@ -413,6 +417,113 @@ namespace Cosmimera.Bootstrap.Demo
             if (mat == null) return;
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
             else if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
+        }
+
+        // PA-18: Tapered 6-sided ice crystal prism with frost-white crown bevel & deep glacial base, shared across all slots.
+        private static Mesh BuildCrystalIceMesh()
+        {
+            const int sides = 6;
+            const float midR = 0.54f;
+            const float crownR = 0.30f;
+            const float footR = 0.44f;
+            var mesh = new Mesh { name = "AilmentCrystalIce" };
+            var verts = new Vector3[sides * 6 + 2];
+            int apex = sides * 6;
+            int baseCenter = apex + 1;
+            verts[apex] = new Vector3(0f, 0.62f, 0f);
+            verts[baseCenter] = new Vector3(0f, -0.50f, 0f);
+
+            var tris = new int[sides * 18];
+            var colors = new Color[verts.Length];
+            colors[apex] = new Color(1.00f, 1.00f, 1.00f, 1f);
+            colors[baseCenter] = new Color(0.54f, 0.78f, 0.98f, 1f);
+
+            int t = 0;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * (2f * Mathf.PI / sides);
+                float a1 = (i + 1) * (2f * Mathf.PI / sides);
+                float c0 = Mathf.Cos(a0), s0 = Mathf.Sin(a0);
+                float c1 = Mathf.Cos(a1), s1 = Mathf.Sin(a1);
+                float facet = (i & 1) == 0 ? 1.0f : 0.90f;
+
+                int vBase = i * 6;
+                verts[vBase + 0] = new Vector3(c0 * crownR, 0.42f, s0 * crownR);
+                verts[vBase + 1] = new Vector3(c1 * crownR, 0.42f, s1 * crownR);
+                verts[vBase + 2] = new Vector3(c0 * midR, 0.08f, s0 * midR);
+                verts[vBase + 3] = new Vector3(c1 * midR, 0.08f, s1 * midR);
+                verts[vBase + 4] = new Vector3(c0 * footR, -0.50f, s0 * footR);
+                verts[vBase + 5] = new Vector3(c1 * footR, -0.50f, s1 * footR);
+
+                colors[vBase + 0] = new Color(0.96f * facet, 1.00f, 1.00f, 1f);
+                colors[vBase + 1] = new Color(0.96f * facet, 1.00f, 1.00f, 1f);
+                colors[vBase + 2] = new Color(0.80f * facet, 0.95f * facet, 1.00f, 1f);
+                colors[vBase + 3] = new Color(0.80f * facet, 0.95f * facet, 1.00f, 1f);
+                colors[vBase + 4] = new Color(0.58f * facet, 0.80f * facet, 0.98f, 1f);
+                colors[vBase + 5] = new Color(0.58f * facet, 0.80f * facet, 0.98f, 1f);
+
+                tris[t++] = apex; tris[t++] = vBase + 1; tris[t++] = vBase + 0;
+                tris[t++] = vBase + 0; tris[t++] = vBase + 1; tris[t++] = vBase + 2;
+                tris[t++] = vBase + 1; tris[t++] = vBase + 3; tris[t++] = vBase + 2;
+                tris[t++] = vBase + 2; tris[t++] = vBase + 3; tris[t++] = vBase + 4;
+                tris[t++] = vBase + 3; tris[t++] = vBase + 5; tris[t++] = vBase + 4;
+                tris[t++] = baseCenter; tris[t++] = vBase + 4; tris[t++] = vBase + 5;
+            }
+
+            mesh.vertices = verts;
+            mesh.colors = colors;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
+        }
+
+        // PA-18: Hollow 16-segment aura ring with bright inner energy rim and soft outer edge, shared across all slots.
+        private static Mesh BuildAuraRingMesh()
+        {
+            const int segs = 16;
+            const float innerR = 0.35f;
+            const float outerR = 0.50f;
+            var mesh = new Mesh { name = "AilmentAuraRing" };
+            var verts = new Vector3[segs * 2];
+            var colors = new Color[verts.Length];
+            var tris = new int[segs * 6];
+
+            for (int i = 0; i < segs; i++)
+            {
+                float a = i * (2f * Mathf.PI / segs);
+                float c = Mathf.Cos(a), s = Mathf.Sin(a);
+                verts[i * 2 + 0] = new Vector3(c * innerR, 0.25f, s * innerR);
+                verts[i * 2 + 1] = new Vector3(c * outerR, -0.25f, s * outerR);
+                colors[i * 2 + 0] = new Color(1f, 1f, 1f, 0.95f);
+                colors[i * 2 + 1] = new Color(0.85f, 0.92f, 1f, 0.28f);
+
+                int next = (i + 1) % segs;
+                int t = i * 6;
+                tris[t + 0] = i * 2 + 0;
+                tris[t + 1] = next * 2 + 0;
+                tris[t + 2] = i * 2 + 1;
+                tris[t + 3] = next * 2 + 0;
+                tris[t + 4] = next * 2 + 1;
+                tris[t + 5] = i * 2 + 1;
+            }
+
+            mesh.vertices = verts;
+            mesh.colors = colors;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
         }
     }
 }

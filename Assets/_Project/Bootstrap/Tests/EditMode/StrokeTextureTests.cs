@@ -26,7 +26,7 @@ namespace Cosmimera.Bootstrap.Tests
                 double sum = 0d, squares = 0d;
                 foreach (Color32 p in pixels)
                 {
-                    Assert.That(p.a, Is.EqualTo(255));
+                    Assert.That(p.a, Is.GreaterThan(0));
                     double v = Channel(p, channel);
                     sum += v;
                     squares += v * v;

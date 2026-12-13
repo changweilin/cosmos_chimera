@@ -3,7 +3,7 @@
   "task_type": "capture-vessel",
   "task_id": "T2-03",
   "batch": "Batch 2 (P3-33 Tier 1)",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "subject_id": "vessel_adv_earth_geodecube",
   "stem": "vsl_adv_earth_geodecube",
   "name_zh": "土·晶洞方塊",
@@ -20,19 +20,21 @@
   "missing": [],
   "glb_verification": {
     "valid_glb2": true,
-    "triangles": 546,
+    "triangles": 2908,
     "dimensions_m": [
-      0.151,
-      0.158,
-      0.1395
+      0.1516,
+      0.1577,
+      0.1416
     ],
-    "max_dim_m": 0.158,
+    "max_dim_m": 0.1577,
     "pivot_offset_m": 0.0,
     "sockets": [
       "Socket_Throw",
       "Socket_VFX_Core"
     ],
-    "materials": 5,
-    "file_bytes": 27528
+    "materials": 7,
+    "file_bytes": 160652,
+    "style_tier": "clash_royale_miniature_sculpt_v2.2",
+    "upgraded_date": "2026-12-10"
   }
 }

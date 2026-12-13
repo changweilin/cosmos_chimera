@@ -49,6 +49,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Material _smoke;
         private readonly Material _scorch;
         private readonly Mesh _disc;
+        private readonly Mesh _charTrunkMesh;
         private readonly Slot[] _slots = new Slot[MaxFires];
         private readonly List<Scar> _scars = new List<Scar>();
         private readonly ParticleSystem _blast;
@@ -67,6 +68,7 @@ namespace Cosmimera.Bootstrap.Demo
             _smoke = new Material(Resources.Load<Shader>("WeatherMote"));
             _scorch = new Material(Resources.Load<Shader>("WeatherMote"));
             _disc = DiscMesh();
+            _charTrunkMesh = CharTrunkMesh();
             for (int i = 0; i < MaxFires; i++) _slots[i] = NewSlot(i);
             _blast = Burst("Blast fireball", _flame, 60, new Color(1f, 0.85f, 0.45f), new Color(1f, 0.25f, 0.05f), 2.4f, 9f, 0.7f);
             _blastSmoke = Burst("Blast smoke", _smoke, 30, new Color(0.12f, 0.1f, 0.1f, 0.85f), new Color(0.2f, 0.18f, 0.17f, 0.7f),
@@ -81,6 +83,7 @@ namespace Cosmimera.Bootstrap.Demo
             Object.Destroy(_smoke);
             Object.Destroy(_scorch);
             Object.Destroy(_disc);
+            if (_charTrunkMesh != null) Object.Destroy(_charTrunkMesh);
             if (_char != null) Object.Destroy(_char);
         }
 
@@ -146,13 +149,13 @@ namespace Cosmimera.Bootstrap.Demo
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (kind == FireKind.Crown)
             {
-                // REQ: destructibles.md#延燒 樹冠火 — a blackened trunk stays standing.
-                GameObject trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                Object.Destroy(trunk.GetComponent<Collider>());
+                // PA-19: Shared tapered splintered charred-trunk mesh (replaces Cylinder primitive & Collider destroy).
+                var trunk = new GameObject("CharredTrunk");
                 trunk.transform.SetParent(go.transform, false);
                 trunk.transform.localScale = new Vector3(0.22f / r, 1.3f, 0.22f / r);
                 trunk.transform.localPosition = new Vector3(0f, 1.3f, 0f);
-                trunk.GetComponent<MeshRenderer>().sharedMaterial = CharMaterial();
+                trunk.AddComponent<MeshFilter>().sharedMesh = _charTrunkMesh;
+                trunk.AddComponent<MeshRenderer>().sharedMaterial = CharMaterial();
             }
 
             _scars.Add(new Scar { Go = go, Until = _clock + ScarSeconds });
@@ -373,28 +376,83 @@ namespace Cosmimera.Bootstrap.Demo
         private static Mesh DiscMesh()
         {
             const int n = 20;
-            var vertices = new Vector3[n + 1];
-            var colors = new Color[n + 1];
-            var uvs = new Vector2[n + 1];
-            var triangles = new int[n * 3];
+            // PA-19: Two-ring scorch disc (deep charcoal core -> warm ash ring -> ragged feathered outer edge) + UploadMeshData.
+            var vertices = new Vector3[n * 2 + 1];
+            var colors = new Color[n * 2 + 1];
+            var uvs = new Vector2[n * 2 + 1];
+            var triangles = new int[n * 9];
             vertices[0] = Vector3.zero;
-            colors[0] = new Color(0.05f, 0.04f, 0.035f, 0.85f);
+            colors[0] = new Color(0.04f, 0.035f, 0.03f, 0.92f);
             uvs[0] = new Vector2(0.5f, 0.5f);
             for (int i = 0; i < n; i++)
             {
                 float a = i * 2f * Mathf.PI / n;
-                // A ragged edge: burnt ground never ends in a perfect circle.
                 float r = 1f + 0.18f * Mathf.Sin(a * 3f) + 0.1f * Mathf.Sin(a * 7f + 1.3f);
-                vertices[i + 1] = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
-                colors[i + 1] = new Color(0.12f, 0.1f, 0.08f, 0f);
-                uvs[i + 1] = new Vector2(0.5f, 0.5f);
-                triangles[i * 3] = 0;
-                triangles[i * 3 + 1] = 1 + (i + 1) % n;
-                triangles[i * 3 + 2] = 1 + i;
+                float c = Mathf.Cos(a), s = Mathf.Sin(a);
+                int inner = 1 + i * 2;
+                int outer = inner + 1;
+                vertices[inner] = new Vector3(c * r * 0.44f, 0f, s * r * 0.44f);
+                vertices[outer] = new Vector3(c * r, 0f, s * r);
+                colors[inner] = new Color(0.09f, 0.065f, 0.05f, 0.65f);
+                colors[outer] = new Color(0.14f, 0.11f, 0.09f, 0f);
+                uvs[inner] = new Vector2(0.5f, 0.5f);
+                uvs[outer] = new Vector2(0.5f, 0.5f);
+
+                int nextInner = 1 + ((i + 1) % n) * 2;
+                int nextOuter = nextInner + 1;
+                int t = i * 9;
+                triangles[t + 0] = 0; triangles[t + 1] = nextInner; triangles[t + 2] = inner;
+                triangles[t + 3] = inner; triangles[t + 4] = nextInner; triangles[t + 5] = nextOuter;
+                triangles[t + 6] = inner; triangles[t + 7] = nextOuter; triangles[t + 8] = outer;
             }
 
             var mesh = new Mesh { name = "Scorch disc", vertices = vertices, colors = colors, uv = uvs, triangles = triangles };
             mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
+        }
+
+        // PA-19: Tapered 8-sided splintered charred trunk mesh in [-1, 1] Y-space, shared across all crown-fire scars.
+        private static Mesh CharTrunkMesh()
+        {
+            const int sides = 8;
+            var verts = new Vector3[sides * 2 + 1];
+            var cols = new Color[verts.Length];
+            var tris = new int[sides * 9];
+            int apex = sides * 2;
+            verts[apex] = new Vector3(0.06f, 0.96f, -0.04f);
+            cols[apex] = new Color(0.16f, 0.13f, 0.11f, 1f);
+
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * 2f * Mathf.PI / sides;
+                float c = Mathf.Cos(a), s = Mathf.Sin(a);
+                // Asymmetric splintered height at the snapped crown top
+                float snapY = 0.78f + 0.18f * Mathf.Sin(a * 2f + 0.7f);
+                verts[i * 2 + 0] = new Vector3(c * 0.56f, -1f, s * 0.56f);
+                verts[i * 2 + 1] = new Vector3(c * 0.36f, snapY, s * 0.36f);
+                cols[i * 2 + 0] = new Color(0.05f, 0.045f, 0.04f, 1f);
+                cols[i * 2 + 1] = new Color(0.12f, 0.10f, 0.09f, 1f);
+
+                int next = (i + 1) % sides;
+                int t = i * 9;
+                tris[t + 0] = i * 2 + 0; tris[t + 1] = i * 2 + 1; tris[t + 2] = next * 2 + 1;
+                tris[t + 3] = i * 2 + 0; tris[t + 4] = next * 2 + 1; tris[t + 5] = next * 2 + 0;
+                tris[t + 6] = i * 2 + 1; tris[t + 7] = apex; tris[t + 8] = next * 2 + 1;
+            }
+
+            var mesh = new Mesh { name = "CharredTrunkMesh", vertices = verts, colors = cols, triangles = tris };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
             return mesh;
         }
     }

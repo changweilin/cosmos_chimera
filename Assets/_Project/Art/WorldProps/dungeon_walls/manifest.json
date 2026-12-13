@@ -10,13 +10,16 @@
       "path": "dungeon_metal_laboratory.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 860,
+      "tris": 4436,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 9916,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_metal_laboratory_1024.png",
@@ -30,13 +33,16 @@
       "path": "dungeon_wood_rainforest.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 840,
+      "tris": 3966,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 10757,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_wood_rainforest_1024.png",
@@ -50,13 +56,16 @@
       "path": "dungeon_water_deep_sea.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 912,
+      "tris": 3856,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 11568,
+      "material_count": 4,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_water_deep_sea_1024.png",
@@ -70,13 +79,16 @@
       "path": "dungeon_fire_volcano.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 816,
+      "tris": 3974,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 11922,
+      "material_count": 4,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_fire_volcano_1024.png",
@@ -90,13 +102,16 @@
       "path": "dungeon_earth_cave.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 796,
+      "tris": 3300,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 9900,
+      "material_count": 4,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_earth_cave_1024.png",
@@ -110,13 +125,16 @@
       "path": "dungeon_ice_cap.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 872,
+      "tris": 4136,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 12408,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_ice_cap_1024.png",
@@ -130,13 +148,16 @@
       "path": "dungeon_thunder_tower.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 976,
+      "tris": 4596,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 13788,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_thunder_tower_1024.png",
@@ -150,13 +171,16 @@
       "path": "dungeon_wind_space.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 824,
+      "tris": 4044,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 12132,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_wind_space_1024.png",
@@ -170,13 +194,16 @@
       "path": "dungeon_shadow_labyrinth.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 816,
+      "tris": 3648,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 10944,
+      "material_count": 5,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_shadow_labyrinth_1024.png",
@@ -190,13 +217,16 @@
       "path": "dungeon_light_temple.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 980,
+      "tris": 4448,
       "nodes": [
         "Wall_Straight_4m",
         "Corner_Pillar",
         "Arch_Doorway",
         "Floor_Tile_4m"
-      ]
+      ],
+      "verts": 13344,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tex_dungeon_light_temple_1024.png",
@@ -217,8 +247,101 @@
       "path": "dungeon_walls_spec.json",
       "kind": "spec",
       "level": "L1"
+    },
+    {
+      "path": "dungeon_metal_laboratory_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 285316,
+      "lod_of": "dungeon_metal_laboratory.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_wood_rainforest_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 270760,
+      "lod_of": "dungeon_wood_rainforest.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_water_deep_sea_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 281028,
+      "lod_of": "dungeon_water_deep_sea.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_fire_volcano_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 354408,
+      "lod_of": "dungeon_fire_volcano.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_earth_cave_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 267188,
+      "lod_of": "dungeon_earth_cave.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_ice_cap_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 440752,
+      "lod_of": "dungeon_ice_cap.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_thunder_tower_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 323812,
+      "lod_of": "dungeon_thunder_tower.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_wind_space_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 320412,
+      "lod_of": "dungeon_wind_space.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_shadow_labyrinth_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 281772,
+      "lod_of": "dungeon_shadow_labyrinth.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_light_temple_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 256712,
+      "lod_of": "dungeon_light_temple.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "dungeon_walls_5elem_before_after.gif",
+      "kind": "preview",
+      "format": "gif",
+      "size_bytes": 921649
+    },
+    {
+      "path": "dungeon_walls_5elem_w2_before_after.gif",
+      "kind": "preview",
+      "format": "gif",
+      "size_bytes": 910153
     }
   ],
   "missing": [],
-  "notes": "10 modular 4m-grid dungeon wall kits (400-2,000 tris, Unity +Y/+Z/m bottom pivot) paired with 10 seamless 1024x1024 hand-painted brushstroke textures, cel-shaded overview preview, and Steam Deck 800p lighting/fog spec."
+  "notes": "10 modular 4m-grid dungeon wall kits upgraded to Clash Royale sculpted miniature PBR quality (3,300-4,596 tris, 4 exact modular nodes preserved, Unity +Y/+Z/m bottom pivot), paired with 2x 24-frame 360-degree Before/After showcase GIFs and Steam Deck 800p lighting/fog spec.",
+  "updated_at": "2026-12-10T12:25:00+08:00"
 }

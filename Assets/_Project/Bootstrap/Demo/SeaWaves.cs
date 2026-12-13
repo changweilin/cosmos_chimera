@@ -20,9 +20,11 @@ namespace Cosmimera.Bootstrap.Demo
         internal const int Count = 4;
         private const float Gravity = 9.81f;
         // Swell spread around the wind: a real wind sea is a fan, not one sine; offsets keep crests from lining up.
-        private static readonly float[] Spread = { 0f, 0.38f, -0.54f, 0.82f };
-        private static readonly float[] LengthShare = { 1f, 0.62f, 0.41f, 0.27f };
-        private static readonly float[] HeightShare = { 0.52f, 0.26f, 0.14f, 0.08f };
+        // PA-02 v2 (P1): Irrational angular spread, richer short-wave chop & golden-ratio initial phase seeds (+0% waves).
+        private static readonly float[] Spread = { 0f, 0.41f, -0.59f, 0.89f };
+        private static readonly float[] LengthShare = { 1f, 0.61f, 0.37f, 0.23f };
+        private static readonly float[] HeightShare = { 0.48f, 0.27f, 0.16f, 0.09f };
+        private static readonly double[] PhaseSeed = { 0.0, 2.3999632297, 4.7999264595, 0.9167043820 };
 
         private readonly float3[] _direction = new float3[Count];
         private readonly float[] _k = new float[Count];
@@ -70,6 +72,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 shift = seaPoint - _anchor;
                 for (int i = 0; i < Count; i++) _phase[i] += _k[i] * math.dot(shift, _direction[i]);
                 _drift -= math.dot(shift, _wind);
+            }
+            else
+            {
+                for (int i = 0; i < Count; i++) _phase[i] = PhaseSeed[i];
             }
 
             _started = true;

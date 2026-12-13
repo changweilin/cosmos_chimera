@@ -87,7 +87,7 @@ namespace Cosmimera.Bootstrap.Demo
     public static class LandmarkMeshes
     {
         private const ulong Salt = 0x1A4D3A2C5ul;
-        private const float FacetCos = 0.8f; // same crease as ArchitectureMeshes: hard masonry edges, soft lathe surfaces
+        private const float FacetCos = 0.65f; // PA-17: aligned with ArchitectureMeshes Clash crease (~49.5 deg)
         private const int W = ArchitectureMeshes.WallSubMesh;
         private const int R = ArchitectureMeshes.RoofSubMesh;
         private const int T = ArchitectureMeshes.TrimSubMesh;
@@ -273,18 +273,47 @@ namespace Cosmimera.Bootstrap.Demo
                 float grime = foot * (0.35f + 0.5f * patch) + ledge * (island ? 1f : 0.3f + 0.6f * age) +
                               age * 1.3f * math.smoothstep(0.52f, 0.78f, patch * 0.7f + fine * 0.3f);
                 c.a = math.min(c.a, 1f - math.saturate(grime));
-                return (n, Tinted(c, tint));
+                // PA-03 (P0): Bake monumental ground-contact cool AO & under-eave shadow AO into wall RGB (+0% cost).
+                float eave = math.smoothstep(-0.2f, -0.85f, n.y);
+                // PA-17: Subtle Clash-style warm bevel catch on angled masonry ledges & dome ribs (+0% cost).
+                float bevel = math.smoothstep(0.20f, 0.72f, n.y) * (1f - math.smoothstep(0.86f, 0.99f, n.y));
+                float ao = 1f - math.saturate(foot * 0.16f + eave * 0.20f) + bevel * 0.055f;
+                float3 wallAo = new float3(ao * (0.96f + bevel * 0.03f), ao * (0.985f + bevel * 0.015f), math.min(1.06f, ao * (1.035f - bevel * 0.02f)));
+                return (n, Tinted(c, tint * wallAo));
             });
             data.EmitFaceted(g[R].Part, R, FacetCos, (p, n, c) =>
             {
                 float patch = noise.snoise(p * 0.6f + offset) * 0.5f + 0.5f;
                 float settled = island ? 0f : math.smoothstep(0.3f, 0.7f, n.y) * math.smoothstep(0.8f - 0.45f * age, 0.95f - 0.45f * age, patch);
                 c.a = math.min(c.a, 1f - settled);
-                return (n, Tinted(c, math.lerp(new float3(1f), tint, 0.6f)));
+                // PA-03 (P0): Warm sunlit roof/spire ridge lift + cool underside eave AO (+0% cost).
+                float up = math.smoothstep(0.25f, 0.9f, n.y);
+                float under = math.smoothstep(-0.15f, -0.8f, n.y);
+                float3 roofCel = new float3(
+                    1f + up * 0.05f - under * 0.18f,
+                    1f + up * 0.03f - under * 0.14f,
+                    1f - up * 0.03f - under * 0.09f);
+                return (n, Tinted(c, math.lerp(new float3(1f), tint, 0.6f) * roofCel));
             });
-            data.EmitFaceted(g[T].Part, T, FacetCos, (p, n, c) => (n, Tinted(c, math.lerp(new float3(1f), tint, 0.5f))));
+            float3 lmTrimTint = math.lerp(new float3(1f), tint, 0.5f);
+            data.EmitFaceted(g[T].Part, T, FacetCos, (p, n, c) =>
+            {
+                // PA-03 (P0): Subtle base-contact & overhang cool AO on monumental trim (+0% cost).
+                float baseAo = island ? 1f : 1f - (1f - math.smoothstep(0.1f, 1.8f, p.y)) * 0.13f;
+                float underAo = 1f - math.smoothstep(-0.2f, -0.85f, n.y) * 0.15f;
+                float bevel = math.smoothstep(0.18f, 0.72f, n.y) * (1f - math.smoothstep(0.86f, 0.99f, n.y));
+                float k = baseAo * underAo + bevel * 0.055f;
+                return (n, Tinted(c, lmTrimTint * new float3(k * (0.97f + bevel * 0.03f), k * (0.99f + bevel * 0.015f), math.min(1.06f, k * (1.03f - bevel * 0.015f)))));
+            });
             data.EmitFaceted(g[G].Part, G, FacetCos, null);
-            return data.ToMesh("Landmark_" + spec.Kind + "_" + spec.Variant + "_" + spec.Region + "_" + spec.Era);
+            Mesh mesh = data.ToMesh("Landmark_" + spec.Kind + "_" + spec.Variant + "_" + spec.Region + "_" + spec.Era);
+            // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
         }
 
         private static Color Tinted(Color c, float3 tint)

@@ -70,6 +70,8 @@ namespace Cosmimera.Bootstrap.Demo
             Material markerMaterial = propsShader != null
                 ? PlanetLook.SceneryMaterial(propsShader, Color.white, MarkerGlint, 1f, 0f, 0f, 0.08f)
                 : PlanetLook.CreatureMaterial(shader, MarkerColor, 0.03f);
+            // PA-19: Enable GPU instancing for shared treasure chest markers.
+            if (markerMaterial != null) markerMaterial.enableInstancing = true;
             _materials.Add(sealMaterial);
             _materials.Add(markerMaterial);
 
@@ -150,6 +152,12 @@ namespace Cosmimera.Bootstrap.Demo
 
         private GameObject Draw(string name, Mesh mesh, Material material)
         {
+            // PA-19: Release CPU mesh copy at runtime (EditMode tests stay readable).
+            if (Application.isPlaying && mesh != null && mesh.isReadable)
+            {
+                mesh.UploadMeshData(true);
+            }
+
             _meshes.Add(mesh);
             var go = new GameObject(name);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

@@ -87,7 +87,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(float.IsFinite(vertices[i].x + vertices[i].y + vertices[i].z), Is.True, $"vertex {i}");
                 Assert.That(normals[i].magnitude, Is.EqualTo(1f).Within(1e-3f), $"normal {i}");
                 Assert.That(colors[i].a, Is.InRange(0f, 1f), $"weathering mask {i}");
-                Assert.That(colors[i].r, Is.InRange(0.2f, 1.3f), $"tone {i}");
+                Assert.That(colors[i].r, Is.InRange(0.15f, 1.3f), $"tone {i}");
             }
 
             int total = 0;
@@ -493,7 +493,7 @@ namespace Cosmimera.Bootstrap.Tests
 
                 Assert.That(sound, Is.True, $"seed {seed}: finite vertices, unit normals, masks in [0, 1]");
                 Assert.That(tone, Is.LessThanOrEqualTo(1.3f), $"seed {seed}");
-                Assert.That(dark, Is.GreaterThanOrEqualTo(0.2f), $"seed {seed}");
+                Assert.That(dark, Is.GreaterThanOrEqualTo(0.15f), $"seed {seed}");
                 Assert.That(reachX, Is.LessThanOrEqualTo(spec.WidthM * 0.5f + ArchitectureMeshes.MaxOverhangM), $"seed {seed}");
                 Assert.That(reachZ, Is.LessThanOrEqualTo(spec.DepthM * 0.5f + ArchitectureMeshes.MaxOverhangM), $"seed {seed}");
                 Assert.That(minY, Is.InRange(-0.5f - 1e-3f, 0f));

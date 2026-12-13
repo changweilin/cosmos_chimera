@@ -3,7 +3,7 @@
   "task_type": "capture-vessel",
   "task_id": "T2-03",
   "batch": "Batch 2 (P3-33 Tier 1)",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "subject_id": "vessel_adv_wood_amberpod",
   "stem": "vsl_adv_wood_amberpod",
   "name_zh": "木·琥珀莢",
@@ -20,7 +20,7 @@
   "missing": [],
   "glb_verification": {
     "valid_glb2": true,
-    "triangles": 2316,
+    "triangles": 2600,
     "dimensions_m": [
       0.113,
       0.1615,
@@ -32,7 +32,7 @@
       "Socket_Throw",
       "Socket_VFX_Core"
     ],
-    "materials": 5,
-    "file_bytes": 54792
+    "materials": 6,
+    "file_bytes": 113460
   }
 }

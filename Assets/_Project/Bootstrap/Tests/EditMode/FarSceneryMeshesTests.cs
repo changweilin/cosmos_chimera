@@ -88,7 +88,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Vector3 local = v[i] - origin;
                 Assert.That(local.x, Is.InRange(-6.01f, 0.01f));
                 Assert.That(Mathf.Abs(local.y), Is.LessThan(6f * 0.35f));
-                trunk |= c[i].r == 255 && c[i].g == 0;
+                trunk |= c[i].r > 150 && c[i].g < 80;
                 crown |= c[i].g > 0;
                 sunlit |= c[i].b > 100;
             }

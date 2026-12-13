@@ -771,6 +771,17 @@ namespace Cosmimera.Bootstrap.Demo
         {
             var go = new GameObject("Model");
             go.transform.SetParent(parent, false);
+            // PA-01 v2 (P2): Cross-platform deterministic Wang-hash visual-only tilt (±3°) from quantized position; colliders untouched.
+            int3 q = (int3)math.round((float3)parent.position * 100f);
+            uint h = (uint)(q.x * 73856093 ^ q.y * 19349663 ^ q.z * 83492791);
+            h = (h ^ 61u) ^ (h >> 16);
+            h += h << 3;
+            h ^= h >> 4;
+            h *= 0x27d4eb2du;
+            h ^= h >> 15;
+            float tiltX = (((h & 0xFFu) / 255f) - 0.5f) * 6f;
+            float tiltZ = ((((h >> 8) & 0xFFu) / 255f) - 0.5f) * 6f;
+            go.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
             go.transform.localScale = scale;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterials = materials;
@@ -816,6 +827,8 @@ namespace Cosmimera.Bootstrap.Demo
                     };
                 }
 
+                // PA-05-06 (P2): Guarantee GPU Instancing across all cached scatter materials.
+                m.enableInstancing = true;
                 _materials[(color, kind.Top, role)] = m;
             }
 

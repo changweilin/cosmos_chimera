@@ -3,6 +3,7 @@ using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
 
+
 namespace Cosmimera.Bootstrap.Demo
 {
     // The peoples of other cultures' tales, the sci-fi peoples and the robots (NpcRace 15–24): their heads, tails and the
@@ -13,6 +14,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const float SimianSnoutMin = 0.3f, SimianSnoutMax = 0.5f;
         private const float OxSnoutMin = 0.55f, OxSnoutMax = 0.8f;
         private const float HorseSnoutMin = 1f, HorseSnoutMax = 1.35f;
+
 
         private static readonly int[] SimianFaces = { 0xE8B0A0, 0xD0584A, 0xC8A07A, 0x8A98B0 };
         private static readonly int[] SimianEyes = { 0x5A3A1A, 0x8A5A1A, 0xB8862A, 0x3A2A1A };
@@ -27,6 +29,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int[] AndroidLights = { 0x40D8FF, 0x6AFFB0, 0xFF6AB8, 0xFFD040 };
         private static readonly int[] AutomatonEyes = { 0x9FF0FF, 0xFF9A40, 0xFF4030, 0x9FFF9F };
 
+
         // Brass clockwork, industrial heavy, sleek composite, scrap, wooden mechanism, stone temple: plate, trim and visor
         // of each chassis.
         private static readonly int[][] ChassisTones =
@@ -39,7 +42,9 @@ namespace Cosmimera.Bootstrap.Demo
             new[] { 0x9A968A, 0x6E6A60, 0x2A2A28 },
         };
 
+
         private const int ChassisCount = 6;
+
 
         // The automaton's eyes, chest lights and seams share one colour, drawn on their own stream.
         private static Color AutomatonLight(in NpcSpec spec)
@@ -48,10 +53,23 @@ namespace Cosmimera.Bootstrap.Demo
             return Pick(AutomatonEyes, ref rng);
         }
 
+
         private static bool Construct(NpcRace race) => race == NpcRace.Android || race == NpcRace.Automaton;
+
 
         // Undead and machines neither carry nor give blood (characters.md 混血; npc-world-races.md 混血).
         private static bool Bloodless(NpcRace race) => Undead(race) || Construct(race);
+
+
+        // PA-22: Clash Royale miniature clay tonal grading — warm sunlight lift on crown/top planes,
+        // cool plum-slate grounding on underside/shadow planes (zero extra shader passes or VRAM).
+        private static Color ClayTop(Color c, float boost = 1.06f) =>
+            Color.Lerp(Shade(c, boost), Hex(0xFFF2D6), 0.10f);
+
+
+        private static Color ClayBottom(Color c, float dim = 0.80f) =>
+            Color.Lerp(Shade(c, dim), Hex(0x2E344A), 0.14f);
+
 
         /// <summary>Which chassis an automaton is built on (0 brass, 1 industrial, 2 sleek, 3 scrap, 4 wooden mechanism,
         /// 5 stone temple).</summary>
@@ -83,8 +101,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+
             return 3;
         }
+
 
         // First draw of the head stream after HeadStream for the muzzled heads: kept in that place so existing residents
         // keep their snouts.
@@ -100,10 +120,13 @@ namespace Cosmimera.Bootstrap.Demo
             };
         }
 
+
         private static bool Muzzled(NpcRace race) => race == NpcRace.Simian || race == NpcRace.Oxhead || race == NpcRace.Horseface;
+
 
         // The second head-stream draw of a simian: the bare face's colour.
         private static Color SimianFace(ref Pcg32 hv) => Pick(SimianFaces, ref hv);
+
 
         private static void WorldHead(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 c, float hr, in HeadShape hs,
             float earSide, float ear, Color skin, ref Pcg32 hv, ref Color eye, ref bool lit, ref bool eyes, ref float eyeSize,
@@ -125,21 +148,24 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(c + new float3(s * 0.95f, 0.02f, -0.05f) * hr, new float3(0.12f, 0.26f * size, 0.22f * size) * hr, Shade(face, 0.95f), 6, 4);
                     }
 
+
                     if (hv.NextUInt(3) == 0)
                     {
-                        // Cheek ruffs: the swept whiskers of the old troop leaders.
+                        // PA-22: Cheek ruffs sculpted as solid 3-sided PrismFin whiskers for crisp 6-12 m silhouettes.
                         for (int s = -1; s <= 1; s += 2)
                         {
-                            b.Panel(c + new float3(s * 0.7f, -0.1f, 0.3f) * hr, c + new float3(s * 0.75f, -0.45f, 0.1f) * hr,
-                                c + new float3(s * 1.15f, -0.35f, -0.1f) * hr, Shade(skin, 1.1f));
+                            b.PrismFin(c + new float3(s * 0.7f, -0.1f, 0.3f) * hr, c + new float3(s * 0.75f, -0.45f, 0.1f) * hr,
+                                c + new float3(s * 1.15f, -0.35f, -0.1f) * hr, 0.036f * hr, ClayTop(skin, 1.10f));
                         }
                     }
 
+
                     if (hv.NextUInt(5) < 2)
                     {
-                        b.Panel(c + new float3(-0.15f, 0.9f, 0.2f) * hr, c + new float3(0.15f, 0.9f, 0.2f) * hr,
-                            c + new float3(0f, 1.3f, -0.15f) * hr, Shade(skin, 0.9f));
+                        b.PrismFin(c + new float3(-0.15f, 0.9f, 0.2f) * hr, c + new float3(0.15f, 0.9f, 0.2f) * hr,
+                            c + new float3(0f, 1.3f, -0.15f) * hr, 0.042f * hr, ClayBottom(skin, 0.90f));
                     }
+
 
                     eye = Pick(SimianEyes, ref hv);
                     eyeY = 0.12f;
@@ -158,14 +184,16 @@ namespace Cosmimera.Bootstrap.Demo
                         // Long-nosed line: the nose is the face's red, long and straight.
                         float len = math.lerp(0.8f, 1.3f, hv.NextFloat());
                         float3 root = c + new float3(0f, -0.05f, 0.8f) * hr;
-                        b.Tube(root, root + new float3(0f, -0.08f * hr, len * hr), 0.16f * hr, 0.09f * hr, Shade(skin, 1.02f), Shade(skin, 0.95f), 6);
-                        b.Ball(root + new float3(0f, -0.08f * hr, len * hr), new float3(0.09f * hr), Shade(skin, 0.95f), 5, 3);
+                        b.Tube(root, root + new float3(0f, -0.08f * hr, len * hr), 0.16f * hr, 0.09f * hr, ClayTop(skin, 1.05f), ClayBottom(skin, 0.92f), 6);
+                        b.Ball(root + new float3(0f, -0.08f * hr, len * hr), new float3(0.09f * hr), ClayBottom(skin, 0.92f), 5, 3);
                     }
+
 
                     if (hv.NextUInt(2) == 0)
                     {
                         Crest(b, c, hr, Shade(skin, 0.85f), hv.NextUInt(4));
                     }
+
 
                     eye = Pick(TenguEyes, ref hv);
                     eyeX = 0.5f;
@@ -196,16 +224,18 @@ namespace Cosmimera.Bootstrap.Demo
                             1 => mid + new float3(-s * 0.1f, 0.15f, 0.4f) * hr * size,
                             _ => mid + new float3(s * 0.4f, 0.15f, 0f) * hr * size,
                         };
-                        b.Lock(a, mid, tip, c, 0.22f * hr, 0.22f * hr, horn, Shade(horn, 0.75f), 5, 7, 0.6f);
+                        b.Lock(a, mid, tip, c, 0.22f * hr, 0.22f * hr, ClayTop(horn, 1.04f), Shade(horn, 0.68f), 5, 7, 0.6f);
                         // Ears stick out sideways under the horns.
                         b.Tube(c + new float3(s * 0.8f, 0.35f, -0.05f) * hr, c + new float3(s * 1.25f, 0.3f, 0f) * hr, 0.14f * hr, 0.05f * hr,
-                            skin, Shade(skin, 0.85f), 4);
+                            ClayTop(skin, 1.02f), ClayBottom(skin, 0.84f), 4);
                     }
+
 
                     if (hv.NextUInt(3) == 0)
                     {
                         b.Hoop(muzzle + new float3(0f, -0.3f * hr, (snout + 0.05f) * hr), 0.16f * hr, 0.03f * hr, look.Metal);
                     }
+
 
                     eye = Pick(BovineEyes, ref hv);
                     eyeX = 0.6f;
@@ -224,21 +254,25 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Tube(root, root + new float3(s * 0.08f, 0.55f * earSize, 0.08f) * hr, 0.15f * hr, 0.02f, skin, Shade(skin, 0.8f), 4);
                     }
 
-                    // The mane runs from the crown down the back of the neck in the hair's colour.
+
+                    // PA-22: Sculpted 3-sided PrismFin mane tufts with warm-top / cool-bottom clay contrast.
                     int tufts = 5 + (int)hv.NextUInt(4);
                     for (int i = 0; i < tufts; i++)
                     {
                         float k = i / (float)(tufts - 1);
                         float3 root = c + new float3(0f, (0.9f - 1.3f * k) * hr, (0.1f - 0.85f * k) * hr);
-                        b.Panel(root + new float3(-0.08f * hr, 0f, 0.1f * hr), root + new float3(0.08f * hr, 0f, -0.1f * hr),
-                            root + new float3((i & 1) == 0 ? -0.3f * hr : 0.3f * hr, 0.1f * hr, -0.45f * hr), Shade(look.Hair, 1f - 0.04f * (i & 1)));
+                        Color maneTone = (i & 1) == 0 ? ClayTop(look.Hair, 1.05f) : ClayBottom(look.Hair, 0.88f);
+                        b.PrismFin(root + new float3(-0.08f * hr, 0f, 0.1f * hr), root + new float3(0.08f * hr, 0f, -0.1f * hr),
+                            root + new float3((i & 1) == 0 ? -0.3f * hr : 0.3f * hr, 0.1f * hr, -0.45f * hr), 0.040f * hr, maneTone);
                     }
+
 
                     if (hv.NextUInt(4) == 0)
                     {
-                        b.Slab(c + new float3(0f, 0.55f, 0.75f) * hr, muzzle + new float3(0f, 0.2f * hr, snout * 0.6f * hr), 0.18f * hr, 0.04f * hr,
-                            Hex(0xF0ECE4));
+                        b.BevelSlab(c + new float3(0f, 0.55f, 0.75f) * hr, muzzle + new float3(0f, 0.2f * hr, snout * 0.6f * hr), 0.18f * hr, 0.038f * hr,
+                            Hex(0xF0ECE4), 0.24f);
                     }
+
 
                     eye = Pick(BovineEyes, ref hv);
                     eyeX = 0.62f;
@@ -251,15 +285,16 @@ namespace Cosmimera.Bootstrap.Demo
                     // Rostrum: the saw-edged spike forward over the face; feelers sweep back past the shoulders.
                     float rostrum = math.lerp(0.5f, 1f, hv.NextFloat());
                     float3 brow = c + new float3(0f, 0.55f, 0.75f) * hr;
-                    b.Tube(brow, brow + new float3(0f, 0.12f, rostrum) * hr, 0.12f * hr, 0.01f, Shade(skin, 1.05f), Shade(skin, 0.8f), 4);
+                    b.Tube(brow, brow + new float3(0f, 0.12f, rostrum) * hr, 0.12f * hr, 0.01f, ClayTop(skin, 1.06f), ClayBottom(skin, 0.78f), 4);
                     if (hv.NextUInt(3) == 0)
                     {
                         for (int i = 1; i <= 3; i++)
                         {
                             float3 at = brow + new float3(0f, 0.12f, rostrum) * hr * (i / 4f);
-                            b.Panel(at, at + new float3(0f, 0f, 0.1f * hr), at + new float3(0f, 0.12f * hr, -0.02f * hr), Shade(skin, 0.9f));
+                            b.PrismFin(at, at + new float3(0f, 0f, 0.1f * hr), at + new float3(0f, 0.12f * hr, -0.02f * hr), 0.022f * hr, ClayTop(skin, 0.96f));
                         }
                     }
+
 
                     float reach = math.lerp(1.6f, 2.6f, hv.NextFloat()), sweep = math.lerp(0.2f, 0.7f, hv.NextFloat());
                     for (int s = -1; s <= 1; s += 2)
@@ -272,6 +307,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Lock(root, bend, tip, c, 0.05f * hr, 0.05f * hr, Shade(skin, 0.95f), Shade(skin, 0.7f), 3, 6);
                         }
                     }
+
 
                     eye = Pick(ShellEyes, ref hv);
                     eyeX = 0.55f;
@@ -293,13 +329,15 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(top, new float3(0.13f * hr), tone, 6, 4);
                     }
 
-                    // Mouthparts: a fringe of small plates under the face.
+
+                    // PA-22: Sculpted 3-sided PrismFin mouthpart plates with cool-bottom carapace shadow.
                     for (int i = -2; i <= 2; i++)
                     {
                         float3 at = c + new float3(i * 0.12f, -0.45f, 0f) * hr;
                         at.z = c.z + hs.Front(i * 0.12f, -0.45f) * hr;
-                        b.Panel(at, at + new float3(0.06f * hr, 0f, 0f), at + new float3(0.03f * hr, -0.2f * hr, 0.04f * hr), Shade(skin, 0.8f));
+                        b.PrismFin(at, at + new float3(0.06f * hr, 0f, 0f), at + new float3(0.03f * hr, -0.2f * hr, 0.04f * hr), 0.018f * hr, ClayBottom(skin, 0.82f));
                     }
+
 
                     eye = tone;
                     eyes = false;
@@ -311,13 +349,19 @@ namespace Cosmimera.Bootstrap.Demo
                     if (hv.NextUInt(2) == 0)
                     {
                         int lights = 3 + (int)hv.NextUInt(3);
+                        Color starGlow = Color.Lerp(look.Accent, Color.white, 0.35f);
+                        // PA-22: Thin sculpted 4-point BevelSlab star-crest bezel framing the forehead constellation.
+                        float3 crestAt = c + new float3(0f, 0.55f, hs.Front(0f, 0.55f) + 0.008f) * hr;
+                        Color crestMetal = ClayTop(Color.Lerp(look.Metal, look.Accent, 0.35f), 1.08f);
+                        b.BevelSlab(crestAt - new float3(0f, 0.14f, 0f) * hr, crestAt + new float3(0f, 0.14f, 0f) * hr, 0.055f * hr, 0.020f * hr, crestMetal, 0.26f);
+                        b.BevelSlab(crestAt - new float3(0.14f, 0f, 0f) * hr, crestAt + new float3(0.14f, 0f, 0f) * hr, 0.020f * hr, 0.055f * hr, crestMetal, 0.26f);
                         for (int i = 0; i < lights; i++)
                         {
                             float x = (i - (lights - 1) * 0.5f) * 0.16f, y = 0.55f + 0.08f * math.abs(i - (lights - 1) * 0.5f);
-                            glow.Ball(c + new float3(x, y, hs.Front(x, y) + 0.01f) * hr, new float3(0.045f * hr), Shade(look.Accent, 1.25f), 5, 3);
+                            glow.Ball(c + new float3(x, y, hs.Front(x, y) + 0.014f) * hr, new float3(0.045f * hr), starGlow, 5, 3);
                         }
-
                     }
+
 
                     eye = Pick(StarbornEyes, ref hv);
                     eyeSize = 0.2f;
@@ -335,6 +379,7 @@ namespace Cosmimera.Bootstrap.Demo
                             0.08f * hr, 0.08f * hr, Shade(skin, 0.85f), Shade(skin, 0.6f), 4, 5);
                     }
 
+
                     float feel = math.lerp(1.2f, 2f, hv.NextFloat());
                     for (int s = -1; s <= 1; s += 2)
                     {
@@ -342,6 +387,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Lock(root, root + new float3(s * 0.3f, 0.6f, 0.2f) * hr, root + new float3(s * 0.6f, 0.4f + 0.3f * feel, -0.5f * feel) * hr, c,
                             0.04f * hr, 0.04f * hr, Shade(skin, 0.9f), Shade(skin, 0.7f), 3, 6);
                     }
+
 
                     eye = Pick(MantidEyes, ref hv);
                     lit = true;
@@ -371,6 +417,7 @@ namespace Cosmimera.Bootstrap.Demo
                             c + new float3(s * 0.6f, -0.3f, hs.Front(0.6f, -0.3f) + 0.01f) * hr, 0.02f * hr, 0.02f * hr, seam);
                     }
 
+
                     Color light = Pick(AndroidLights, ref hv);
                     int side = hv.NextUInt(2) == 0 ? -1 : 1;
                     glow.Ball(c + new float3(side * 0.9f * hs.Width(0.2f), 0.2f, 0.2f) * hr, new float3(0.06f, 0.12f, 0.12f) * hr, light, 6, 3);
@@ -380,6 +427,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(c + new float3(-side * 0.45f, -0.25f, hs.Front(0.45f, -0.25f) - 0.02f) * hr, new float3(0.2f, 0.16f, 0.05f) * hr,
                             look.Metal, 6, 3);
                     }
+
 
                     eye = Pick(AndroidEyes, ref hv);
                     lit = true;
@@ -394,17 +442,30 @@ namespace Cosmimera.Bootstrap.Demo
                     switch (chassis)
                     {
                         case 0:
-                            // Clockwork: a round brass dome with a single lens.
+                        {
+                            // Clockwork: a round brass dome with a single lens and sculpted PA-22 brass brow crest.
                             b.Ball(c, new float3(0.95f, 0.95f * tall, 0.95f) * hr, plate, 10, 6);
                             b.Hoop(c + new float3(0f, 0.05f * hr, 0f), 0.97f * hr, 0.06f * hr, trim);
+                            // PA-22: Thin beveled polished-brass forehead ornament catching crown rim highlights.
+                            Color brassCrest = ClayTop(Hex(0xCFA03A), 1.05f);
+                            float3 browC = c + new float3(0f, 0.50f * tall, 0.86f) * hr;
+                            b.BevelSlab(browC - new float3(0f, 0.14f, 0f) * hr, browC + new float3(0f, 0.16f, -0.03f) * hr, 0.28f * hr, 0.07f * hr, brassCrest, 0.24f);
+                            for (int s = -1; s <= 1; s += 2)
+                            {
+                                b.PrismFin(browC + new float3(s * 0.12f, 0.09f, -0.02f) * hr, browC + new float3(s * 0.12f, -0.08f, -0.02f) * hr,
+                                    browC + new float3(s * 0.42f, 0.04f, -0.14f) * hr, 0.026f * hr, brassCrest);
+                            }
+
+
                             b.Tube(c + new float3(0f, 0.95f * tall, 0f) * hr, c + new float3(0f, 1.25f * tall, 0f) * hr, 0.1f * hr, 0.06f * hr, trim, trim, 5);
                             break;
+                        }
                         case 1:
-                            // Industrial: a squared helm with a slot visor and warning stripes.
+                            // Industrial: a squared helm with beveled PA-22 slot visor and crown warning plate.
                             b.Ellipsoid(c, new float3(0.95f, 0f, 0f) * hr, new float3(0f, 0.9f * tall, 0f) * hr, new float3(0f, 0f, 0.95f) * hr, plate, 4, 3);
                             // The visor stands proud of the helm front (0.95 head radii), or the helm swallows it.
-                            b.Slab(c + new float3(-0.6f, 0.05f, 0.93f) * hr, c + new float3(0.6f, 0.05f, 0.93f) * hr, 0.24f * hr, 0.16f * hr, visor);
-                            b.Slab(c + new float3(-0.5f, 0.8f * tall, 0.3f) * hr, c + new float3(0.5f, 0.8f * tall, 0.3f) * hr, 0.12f * hr, 0.08f * hr, trim);
+                            b.BevelSlab(c + new float3(-0.6f, 0.05f, 0.93f) * hr, c + new float3(0.6f, 0.05f, 0.93f) * hr, 0.24f * hr, 0.16f * hr, visor, 0.22f);
+                            b.BevelSlab(c + new float3(-0.5f, 0.8f * tall, 0.3f) * hr, c + new float3(0.5f, 0.8f * tall, 0.3f) * hr, 0.12f * hr, 0.08f * hr, trim, 0.22f);
                             break;
                         case 2:
                             // Sleek: an egg with a wraparound light band.
@@ -412,23 +473,26 @@ namespace Cosmimera.Bootstrap.Demo
                             break;
                         case 4:
                         {
-                            // Wooden mechanism: a turned wooden ball of a head, a lacquered cap band, a top peg and ear pegs
-                            // where the head turns on its dowel.
+                            // Wooden mechanism: a turned wooden ball of a head, a lacquered cap band, a top peg, ear pegs
+                            // and a thin PA-22 beveled twilight-vermilion forehead lacquer plaque.
+                            Color vermilion = Hex(0x962430);
                             b.Ball(c, new float3(0.92f, 0.95f * tall, 0.92f) * hr, plate, 10, 6);
                             b.Ball(c + new float3(0f, 0.45f * tall, -0.05f) * hr, new float3(0.96f, 0.6f * tall, 0.96f) * hr, trim, 10, 4, 0f);
+                            b.BevelSlab(c + new float3(0f, 0.42f * tall, 0.89f) * hr, c + new float3(0f, 0.68f * tall, 0.82f) * hr, 0.34f * hr, 0.055f * hr, ClayTop(vermilion, 1.04f), 0.24f);
                             b.Ball(c + new float3(0f, 1.0f * tall, 0f) * hr, new float3(0.18f, 0.14f, 0.18f) * hr, trim, 6, 3);
                             for (int s = -1; s <= 1; s += 2)
                             {
                                 b.Ball(c + new float3(s * 0.92f, -0.05f, 0f) * hr, new float3(0.12f, 0.16f, 0.16f) * hr, trim, 6, 3);
                             }
 
+
                             break;
                         }
                         case 5:
                         {
-                            // Stone temple: a squared block of a head under a lintel, a lit rune on the brow.
-                            b.Slab(c - new float3(0f, 0.9f * tall, 0f) * hr, c + new float3(0f, 0.8f * tall, 0f) * hr, 1.8f * hr, 1.8f * hr, plate);
-                            b.Slab(c + new float3(-0.95f, 0.85f * tall, 0f) * hr, c + new float3(0.95f, 0.85f * tall, 0f) * hr, 1.1f * hr, 0.22f * hr, trim);
+                            // Stone temple: PA-22 beveled monolith head block under a chamfered lintel, lit rune on the brow.
+                            b.BevelSlab(c - new float3(0f, 0.9f * tall, 0f) * hr, c + new float3(0f, 0.8f * tall, 0f) * hr, 1.8f * hr, 1.8f * hr, ClayTop(plate, 1.03f), 0.20f);
+                            b.BevelSlab(c + new float3(-0.95f, 0.85f * tall, 0f) * hr, c + new float3(0.95f, 0.85f * tall, 0f) * hr, 1.1f * hr, 0.22f * hr, ClayBottom(trim, 0.94f), 0.24f);
                             glow.Ball(c + new float3(0f, 0.5f * tall, 0.97f) * hr, new float3(0.1f, 0.16f, 0.05f) * hr, AutomatonLight(spec), 4, 2);
                             break;
                         }
@@ -441,6 +505,7 @@ namespace Cosmimera.Bootstrap.Demo
                                 0.04f * hr, 0.04f * hr, trim, trim, 3, 5);
                             break;
                     }
+
 
                     eye = AutomatonLight(spec);
                     lit = true;
@@ -461,11 +526,13 @@ namespace Cosmimera.Bootstrap.Demo
                         eyeSize = 0.16f;
                     }
 
+
                     eyeZ = 0.92f;
                     break;
                 }
             }
         }
+
 
         private static void WorldTail(Fig b, in NpcSpec spec, in Rig r, in Look look, float3 from)
         {
@@ -499,6 +566,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(tip, new float3(r.ArmR * 0.6f, r.ArmR * 1.1f, r.ArmR * 0.6f), Shade(look.Hair, 0.8f), 5, 4);
                     }
 
+
                     break;
                 }
                 case NpcRace.Shrimpfolk:
@@ -509,13 +577,16 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int i = -2; i <= 2; i++)
                     {
                         float3 tip = hub + new float3(i * 0.05f * r.H, -0.1f * r.H + math.abs(i) * 0.015f * r.H, -0.08f * r.H);
-                        b.Panel(hub + new float3(-0.02f * r.H, 0f, 0f), hub + new float3(0.02f * r.H, 0f, 0f), tip, Shade(look.Skin, 1f - 0.05f * math.abs(i)));
+                        Color fanTone = (i & 1) == 0 ? ClayTop(look.Skin, 1.04f - 0.04f * math.abs(i)) : ClayBottom(look.Skin, 0.92f - 0.04f * math.abs(i));
+                        b.PrismFin(hub + new float3(-0.02f * r.H, 0f, 0f), hub + new float3(0.02f * r.H, 0f, 0f), tip, 0.008f * r.H, fanTone);
                     }
+
 
                     break;
                 }
             }
         }
+
 
         private static void WorldBody(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look)
         {
@@ -530,20 +601,42 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(at, new float3(r.TrunkX * 0.85f, 0.025f * r.H, r.TrunkZ * 0.45f), Shade(look.Skin, (i & 1) == 0 ? 1f : 0.9f), 7, 3, 0f);
                     }
 
+
                     break;
                 case NpcRace.Crabfolk:
                     CrabBody(b, glow, spec, r, look, ref pv);
                     break;
+                case NpcRace.Starborn:
+                {
+                    // PA-22: Sculpted astral back ornament (thin beveled spine diamond + paired PrismFin star-wings)
+                    // for unmistakable 6-12 m rear silhouette without inflating flat plates into blocks.
+                    float3 hub = back + new float3(0f, 0.02f * r.H, -0.03f * r.H);
+                    Color crestTone = ClayTop(Color.Lerp(look.Metal, look.Accent, 0.35f), 1.06f);
+                    Color starGlow = Color.Lerp(look.Accent, Color.white, 0.35f);
+                    b.BevelSlab(hub - new float3(0f, 0.055f * r.H, 0f), hub + new float3(0f, 0.055f * r.H, 0f),
+                        0.036f * r.H, 0.012f * r.H, crestTone, 0.26f);
+                    glow.Ball(hub + new float3(0f, 0f, -0.008f * r.H), new float3(0.014f * r.H, 0.018f * r.H, 0.009f * r.H), starGlow, 6, 3);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        b.PrismFin(hub + new float3(s * 0.016f * r.H, 0.025f * r.H, 0f),
+                            hub + new float3(s * 0.016f * r.H, -0.020f * r.H, 0f),
+                            hub + new float3(s * 0.11f * r.H, 0.065f * r.H, -0.035f * r.H), 0.008f * r.H, crestTone);
+                    }
+
+
+                    break;
+                }
                 case NpcRace.Mantid:
-                    // Folded forearm blades: the silhouette of a mantis without a second pair of arms.
+                    // PA-22: Folded forearm scythe blades upgraded from zero-thickness Panel to solid 3-sided PrismFin.
                     for (int s = -1; s <= 1; s += 2)
                     {
                         b.Zone = s < 0 ? ZoneHandL : ZoneHandR;
                         float3 elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                         float3 outer = new float3(s * r.ForeR * 0.6f, 0f, -r.ForeR * 0.4f);
                         float3 a = math.lerp(elbow, hand, 0.1f) + outer, e = math.lerp(elbow, hand, 0.95f) + outer;
-                        b.Panel(a, e, math.lerp(a, e, 0.35f) + new float3(s * 0.03f * r.H, 0.01f * r.H, -0.05f * r.H), Shade(look.Skin, 0.85f));
+                        b.PrismFin(a, e, math.lerp(a, e, 0.35f) + new float3(s * 0.03f * r.H, 0.01f * r.H, -0.05f * r.H), 0.014f * r.H, ClayTop(look.Skin, 0.92f));
                     }
+
 
                     b.Zone = ZoneDefault;
                     break;
@@ -555,6 +648,7 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
         }
+
 
         // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — unclothed, so the chassis itself must read from across a
         // square: each of the six builds gets its own torso silhouette and one signature the others lack (brass barrel,
@@ -586,6 +680,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Hoop(at, r.TrunkX * 1.08f, 0.008f * r.H, trim, r.TrunkZ * 1.28f);
                     }
 
+
                     float3 gear = new float3(0f, math.lerp(belly.y, front.y, 0.6f), r.Chest.z + r.TrunkZ * 1.22f);
                     float g = 0.05f * r.H * math.lerp(0.85f, 1.15f, av.NextFloat());
                     b.Ball(gear, new float3(g * 1.25f, g * 1.25f, 0.01f * r.H), dark, 10, 3);
@@ -595,6 +690,7 @@ namespace Cosmimera.Bootstrap.Demo
                         float a = k * math.PI / 4f;
                         b.Ball(gear + new float3(math.cos(a) * g, math.sin(a) * g, 0.01f * r.H), new float3(0.22f * g, 0.22f * g, 0.012f * r.H), trim, 4, 2);
                     }
+
 
                     glow.Ball(gear + new float3(0f, 0f, 0.02f * r.H), new float3(0.25f * g), light, 6, 3);
                     float3 key = back + new float3(0f, 0f, -0.07f * r.H);
@@ -608,19 +704,20 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case 1:
                 {
-                    // A square cab of a torso with hazard stripes across the belly and exhaust stacks over the back.
-                    b.Slab(r.Hip, r.Chest + new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 2.5f, r.TrunkZ * 2.4f, plate);
-                    b.Slab(r.Hip - new float3(0f, 0.03f * r.H, 0f), r.Hip + new float3(0f, 0.04f * r.H, 0f), r.TrunkX * 2.6f, r.TrunkZ * 2.5f, trim);
+                    // PA-22: Chamfered BevelSlab cab & bumper catching chunky rim highlights, solid PrismFin hazard stripes.
+                    b.BevelSlab(r.Hip, r.Chest + new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 2.5f, r.TrunkZ * 2.4f, ClayTop(plate, 1.03f), 0.20f);
+                    b.BevelSlab(r.Hip - new float3(0f, 0.03f * r.H, 0f), r.Hip + new float3(0f, 0.04f * r.H, 0f), r.TrunkX * 2.6f, r.TrunkZ * 2.5f, ClayBottom(trim, 0.94f), 0.22f);
                     for (int i = 0; i < 4; i++)
                     {
                         float x = (i - 1.5f) * r.TrunkX * 0.55f;
                         float3 at = new float3(r.Waist.x + x, r.Waist.y, r.Waist.z + r.TrunkZ * 1.22f);
-                        b.Panel(at + new float3(-0.1f * r.TrunkX, -0.03f * r.H, 0f), at + new float3(0.12f * r.TrunkX, -0.03f * r.H, 0f),
-                            at + new float3(0.2f * r.TrunkX, 0.03f * r.H, 0f), dark);
+                        b.PrismFin(at + new float3(-0.1f * r.TrunkX, -0.03f * r.H, 0f), at + new float3(0.12f * r.TrunkX, -0.03f * r.H, 0f),
+                            at + new float3(0.2f * r.TrunkX, 0.03f * r.H, 0f), 0.004f * r.H, dark);
                     }
 
+
                     float3 grille = new float3(0f, front.y + 0.02f * r.H, r.Chest.z + r.TrunkZ * 1.22f);
-                    b.Slab(grille - new float3(r.TrunkX * 0.5f, 0f, 0f), grille + new float3(r.TrunkX * 0.5f, 0f, 0f), 0.035f * r.H, 0.01f * r.H, dark);
+                    b.BevelSlab(grille - new float3(r.TrunkX * 0.5f, 0f, 0f), grille + new float3(r.TrunkX * 0.5f, 0f, 0f), 0.035f * r.H, 0.01f * r.H, dark, 0.22f);
                     glow.Slab(grille + new float3(-r.TrunkX * 0.35f, 0f, 0.006f * r.H), grille + new float3(r.TrunkX * 0.35f, 0f, 0.006f * r.H),
                         0.012f * r.H, 0.006f * r.H, light);
                     int stacks = 1 + (int)av.NextUInt(2);
@@ -630,6 +727,7 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 at = new float3(x, back.y - 0.05f * r.H, r.Chest.z - r.TrunkZ * 1.25f);
                         b.Tube(at, at + new float3(0f, 0.2f * r.H, -0.01f * r.H), 0.018f * r.H, 0.022f * r.H, trim, dark, 6);
                     }
+
 
                     break;
                 }
@@ -658,12 +756,15 @@ namespace Cosmimera.Bootstrap.Demo
                         new Ring(r.Chest - new float3(0f, 0.05f * r.H, 0f), r.TrunkX * 1.15f, r.TrunkZ * 1.45f, plate),
                         new Ring(r.Chest + new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 0.85f, r.TrunkZ * 1.15f, plate),
                     }, 6, true, true);
+                    Color lacquerSlat = Color.Lerp(trim, Hex(0x962430), 0.42f);
                     for (int i = 0; i < 3; i++)
                     {
                         float y = math.lerp(belly.y, r.Chest.y - 0.05f * r.H, i / 2f);
                         float w = r.TrunkX * (0.8f + 0.1f * i);
-                        b.Slab(new float3(-w, y, r.Chest.z + r.TrunkZ * 1.28f), new float3(w, y, r.Chest.z + r.TrunkZ * 1.28f), 0.012f * r.H, 0.014f * r.H, trim);
+                        // PA-22: Thin beveled vermilion-lacquer rib plates preserving flat profile.
+                        b.BevelSlab(new float3(-w, y, r.Chest.z + r.TrunkZ * 1.28f), new float3(w, y, r.Chest.z + r.TrunkZ * 1.28f), 0.012f * r.H, 0.014f * r.H, lacquerSlat, 0.22f);
                     }
+
 
                     float3 hatch = new float3(r.TrunkX * 0.35f, math.lerp(belly.y, r.Chest.y, 0.55f), r.Chest.z + r.TrunkZ * 1.32f);
                     float g = 0.035f * r.H * math.lerp(0.85f, 1.15f, av.NextFloat());
@@ -674,18 +775,18 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Slab(hatch, hatch + new float3(math.cos(a) * g, math.sin(a) * g, 0.006f * r.H), 0.012f * r.H, 0.012f * r.H, plate);
                     }
 
+
                     float3 crank = back + new float3(0f, -0.04f * r.H, -0.04f * r.H);
                     b.Tube(back + new float3(0f, -0.04f * r.H, 0f), crank, 0.01f * r.H, 0.01f * r.H, trim, trim, 5);
-                    b.Slab(crank, crank + new float3(0.06f * r.H, 0f, 0f), 0.014f * r.H, 0.014f * r.H, trim);
+                    b.BevelSlab(crank, crank + new float3(0.06f * r.H, 0f, 0f), 0.014f * r.H, 0.014f * r.H, trim, 0.22f);
                     b.Tube(crank + new float3(0.06f * r.H, 0f, 0f), crank + new float3(0.06f * r.H, 0f, -0.04f * r.H), 0.012f * r.H, 0.012f * r.H, plate, plate, 5);
                     break;
                 }
                 case 5:
                 {
-                    // Stone temple guardian: a hewn block of a chest over a narrower belly block, a lit rune line down the
-                    // front, a chipped corner and moss where rain sits.
-                    b.Slab(r.Waist + new float3(0f, 0.02f * r.H, 0f), r.Chest + new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 2.6f, r.TrunkZ * 2.4f, plate);
-                    b.Slab(r.Hip - new float3(0f, 0.02f * r.H, 0f), r.Waist + new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 1.9f, r.TrunkZ * 2f, Shade(plate, 0.9f));
+                    // PA-22: Chamfered BevelSlab stone guardian blocks with warm-top / cool-bottom clay contrast.
+                    b.BevelSlab(r.Waist + new float3(0f, 0.02f * r.H, 0f), r.Chest + new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 2.6f, r.TrunkZ * 2.4f, ClayTop(plate, 1.04f), 0.20f);
+                    b.BevelSlab(r.Hip - new float3(0f, 0.02f * r.H, 0f), r.Waist + new float3(0f, 0.02f * r.H, 0f), r.TrunkX * 1.9f, r.TrunkZ * 2f, ClayBottom(plate, 0.88f), 0.20f);
                     float zf = r.Chest.z + r.TrunkZ * 1.21f;
                     // A lit diamond with a line falling from it: a glyph of no real script or faith.
                     float3 rune = new float3(0f, r.Chest.y - 0.06f * r.H, zf);
@@ -695,6 +796,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         glow.Slab(rune + corners[k], rune + corners[(k + 1) & 3], 0.01f * r.H, 0.005f * r.H, light);
                     }
+
 
                     glow.Slab(rune - new float3(0f, ry, 0f), new float3(0f, r.Waist.y + 0.04f * r.H, zf), 0.01f * r.H, 0.005f * r.H, light);
                     int chip = av.NextUInt(2) == 0 ? -1 : 1;
@@ -709,6 +811,7 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                     }
 
+
                     break;
                 }
                 default:
@@ -722,9 +825,10 @@ namespace Cosmimera.Bootstrap.Demo
                         float x = (2f * av.NextFloat() - 1f) * r.TrunkX * 0.6f;
                         float3 at = OnTorso(3, r, x, av.NextFloat(), true);
                         float w = (0.025f + 0.025f * av.NextFloat()) * r.H;
-                        // Square plates, not blobs: a four-sided flattened ball read as a lump of putty, not a repair.
-                        b.Slab(at - new float3(0f, w * 0.4f, 0f), at + new float3(0f, w * 0.4f, 0f), w * 1.2f, 0.012f * r.H, (i & 1) == 0 ? trim : Shade(trim, 1.25f));
+                        // PA-22: Thin beveled repair plates preserving flat 0.012*H thickness while catching rim highlights.
+                        b.BevelSlab(at - new float3(0f, w * 0.4f, 0f), at + new float3(0f, w * 0.4f, 0f), w * 1.2f, 0.012f * r.H, (i & 1) == 0 ? trim : Shade(trim, 1.25f), 0.24f);
                     }
+
 
                     for (int s = -1; s <= 1; s += 2)
                     {
@@ -734,10 +838,12 @@ namespace Cosmimera.Bootstrap.Demo
                             0.006f * r.H, 0.006f * r.H, s < 0 ? Hex(0xB83A2A) : Hex(0x2A5AB8), dark, 3, 5);
                     }
 
+
                     glow.Ball(r.Chest + new float3(r.TrunkX * 0.45f, 0.01f * r.H, r.TrunkZ * 1.2f), new float3(0.008f * r.H), light, 5, 3);
                     break;
                 }
             }
+
 
             // Shoulder caps: industrial ones are pauldrons, scrap ones never match.
             int odd = av.NextUInt(2) == 0 ? -1 : 1;
@@ -747,16 +853,18 @@ namespace Cosmimera.Bootstrap.Demo
                 bool mismatched = chassis == 3 && s == odd;
                 if (chassis == 5)
                 {
-                    // A dressed stone block on each shoulder, not a rounded cap.
-                    b.Slab(shoulder + new float3(s * 0.01f * r.H, -r.ArmR * 0.6f, 0f), shoulder + new float3(s * 0.01f * r.H, r.ArmR * 1.4f, 0f),
-                        r.ArmR * 3.6f, r.ArmR * 3.2f, plate);
+                    // PA-22: Chamfered stone pauldron block catching warm crown highlight.
+                    b.BevelSlab(shoulder + new float3(s * 0.01f * r.H, -r.ArmR * 0.6f, 0f), shoulder + new float3(s * 0.01f * r.H, r.ArmR * 1.4f, 0f),
+                        r.ArmR * 3.6f, r.ArmR * 3.2f, ClayTop(plate, 1.04f), 0.22f);
                     continue;
                 }
+
 
                 float k = chassis == 1 ? 2.6f : chassis == 2 ? 1.5f : mismatched ? 2.5f : chassis == 4 ? 1.6f : 1.9f;
                 Color cap = chassis == 1 || mismatched ? plate : trim;
                 b.Ball(shoulder + new float3(s * 0.01f * r.H, 0.02f * r.H, 0f), new float3(r.ArmR * k, r.ArmR * k * 0.65f, r.ArmR * k * 0.9f), cap, 8, 4, 0f);
             }
+
 
             for (int s = -1; s <= 1; s += 2)
             {
@@ -775,6 +883,7 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Tube(math.lerp(shoulder, elbow, 0.2f), math.lerp(shoulder, elbow, 0.85f), r.UpperR * 1.2f, r.UpperMidR * 1.2f, plate, plate, sides);
                 }
 
+
                 b.Tube(math.lerp(elbow, hand, 0.2f), math.lerp(elbow, hand, 0.8f), r.ForeR * fore, r.WristR * fore, plate, plate, sides);
                 if (chassis == 1)
                 {
@@ -783,10 +892,12 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Tube(math.lerp(shoulder, elbow, 0.3f) + side, math.lerp(elbow, hand, 0.4f) + side, r.ForeR * 0.3f, r.ForeR * 0.3f, dark, dark, 5);
                 }
 
+
                 if (chassis == 2)
                 {
                     glow.Hoop(math.lerp(elbow, hand, 0.84f), r.WristR * 1.3f, 0.004f * r.H, light);
                 }
+
 
                 b.Zone = ZoneDefault;
                 glow.Zone = ZoneDefault;
@@ -801,16 +912,21 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Tube(math.lerp(knee, ankle, 0.1f) + side, math.lerp(knee, ankle, 0.75f) + side, r.CalfR * 0.3f, r.CalfR * 0.3f, dark, dark, 5);
                 }
 
+
                 b.Leg = 0;
             }
 
+
             AutomatonTrappings(b, glow, spec, r, look, back, chassis);
         }
+
 
         // REQ: docs/design/npc-world-races.md#機械人 (user 2026-11-26: 細節加更多地區／時代等隨機抽樣特徵) — the chassis
         // says how a machine was built; these say where it lives, when, and how long it has run. Own stream, drawn after
         // the chassis body, so adding them shifted no earlier draw.
         private static readonly int[] RustTones = { 0x8A4A26, 0x6A3A22, 0xA0603A };
+
+
 
 
         // Where a decoration sits on an automaton's torso. The trappings were first placed on one flat plane in front of
@@ -861,6 +977,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         // A painted or lit line laid along the torso surface in short pieces, so it follows a curved shell instead of
         // cutting a chord through it or standing off it.
         private static void TorsoLine(Fig f, int chassis, in Rig r, float x0, float y0, float x1, float y1, bool front, float width, Color tone,
@@ -883,10 +1000,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         // REQ: user 2026-11-26 (附加組件必須細節繪製到不會讓玩家以為是異常色塊) — every trapping is drawn with the parts that
         // say what it is: a plate has a rim and rivets, rust has a dark core and a drip, a vent has its louvre frame, a band
         // its edge trims. A plain lump of colour on a machine reads as a rendering fault, not as a fitting.
         private static void Rivet(Fig f, float3 at, float h, Color tone) => f.Ball(at, new float3(0.0045f * h), Shade(tone, 0.6f), 4, 2);
+
 
         // A riveted plate facing out of the torso (front or back): a darker rim behind the face, a rivet at each corner.
         private static void Plate(Fig f, float3 at, float w, float hgt, float h, Color tone, bool front)
@@ -894,7 +1013,7 @@ namespace Cosmimera.Bootstrap.Demo
             float s = front ? 1f : -1f;
             f.Slab(at - new float3(0f, hgt * 0.5f + 0.003f * h, 0f), at + new float3(0f, hgt * 0.5f + 0.003f * h, 0f), w + 0.006f * h, 0.006f * h, Shade(tone, 0.55f));
             float3 face = at + new float3(0f, 0f, s * 0.003f * h);
-            f.Slab(face - new float3(0f, hgt * 0.5f, 0f), face + new float3(0f, hgt * 0.5f, 0f), w, 0.006f * h, tone);
+            f.BevelSlab(face - new float3(0f, hgt * 0.5f, 0f), face + new float3(0f, hgt * 0.5f, 0f), w, 0.006f * h, tone, 0.24f);
             for (int cx = -1; cx <= 1; cx += 2)
             {
                 for (int cy = -1; cy <= 1; cy += 2)
@@ -904,26 +1023,28 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // A faceted crystal: a four-sided spike from a rocky foot, its faces alternately lit.
+
+        // PA-22: Sculpted faceted crystal — chunky 1-step BevelSlab prism shaft + 4 solid PrismFin apex facets
+        // preserving PA-13 alternating facet contrast (0.68f) and glowing tip highlight (1.18f) with half the vertices.
         private static void Shard(Fig body, Fig glow, float3 foot, float3 tip, float rad, Color tone)
         {
             float3 along = math.normalizesafe(tip - foot, new float3(0f, 1f, 0f));
             float3 u = math.normalizesafe(math.cross(along, new float3(0.3f, 0.2f, 1f)));
             float3 v = math.cross(along, u);
             var ring = new[] { u, v, -u, -v };
-            float3 shoulder = math.lerp(foot, tip, 0.7f);
+            float3 shoulder = math.lerp(foot, tip, 0.68f);
+            glow.BevelSlab(foot, shoulder, rad * 1.85f, rad * 1.85f, tone, 0.24f);
             for (int k = 0; k < 4; k++)
             {
-                float3 a = foot + ring[k] * rad, c = foot + ring[(k + 1) & 3] * rad;
-                float3 a2 = shoulder + ring[k] * rad * 0.8f, c2 = shoulder + ring[(k + 1) & 3] * rad * 0.8f;
-                Color t = (k & 1) == 0 ? tone : Shade(tone, 0.75f);
-                glow.Panel(a, c, c2, t);
-                glow.Panel(a, c2, a2, t);
-                glow.Panel(a2, c2, tip, Shade(t, 1.1f));
+                float3 a2 = shoulder + ring[k] * rad * 0.82f, c2 = shoulder + ring[(k + 1) & 3] * rad * 0.82f;
+                Color t = (k & 1) == 0 ? tone : Shade(tone, 0.68f);
+                glow.PrismFin(a2, c2, tip, rad * 0.24f, Shade(t, 1.18f));
             }
 
-            body.Ball(foot, new float3(rad * 1.6f, rad * 0.8f, rad * 1.6f), Hex(0x4A4650), 6, 3);
+
+            body.Ball(foot, new float3(rad * 1.6f, rad * 0.8f, rad * 1.6f), ClayBottom(Hex(0x4A4650), 0.96f), 6, 3);
         }
+
 
         private static void AutomatonTrappings(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float3 back, int chassis)
         {
@@ -932,6 +1053,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 shoulder = side < 0 ? r.ShoulderL : r.ShoulderR;
             Color light = AutomatonLight(spec);
             float h = r.H;
+
 
             // Town colour (聚落文化色): a painted band with dark edge trims round one upper arm; some also carry the town's
             // roundel on the chest (ring, field, boss), which reads as an insignia where a bare stripe read as a smear.
@@ -953,6 +1075,7 @@ namespace Cosmimera.Bootstrap.Demo
                     b.Ball(at + new float3(0f, 0f, 0.009f * h), new float3(rr * 0.25f, rr * 0.25f, 0.004f * h), look.Accent, 8, 2);
                 }
             }
+
 
             // Region fitting (地區), as a townsperson wears the region's signature piece: seven in ten.
             if (tv.NextFloat() < 0.7f)
@@ -980,13 +1103,15 @@ namespace Cosmimera.Bootstrap.Demo
                                 float3 dir = math.normalizesafe(radial + new float3(0f, 0.6f, 0f) + l * math.cross(radial, new float3(0f, 1f, 0f)) * 0.8f);
                                 float3 tip = at + dir * 0.035f * h, mid = at + dir * 0.018f * h;
                                 float3 wide = math.normalizesafe(math.cross(dir, radial)) * 0.009f * h;
-                                b.Panel(at, mid + wide, tip, leaf);
-                                b.Panel(at, tip, mid - wide, Shade(leaf, 0.85f));
+                                // PA-22: Solid 3-sided PrismFin leaf replacing double zero-thickness Panels.
+                                b.PrismFin(mid - wide, mid + wide, tip, 0.003f * h, ClayTop(leaf, 1.04f));
                                 b.Tube(at, math.lerp(at, tip, 0.85f), 0.0015f * h, 0.001f * h, rib, rib, 3);
                             }
 
+
                             prev = at;
                         }
+
 
                         b.Leg = 0;
                         break;
@@ -1002,6 +1127,7 @@ namespace Cosmimera.Bootstrap.Demo
                             TorsoLine(b, chassis, r, -r.TrunkX * 0.5f, y01 + 0.05f, r.TrunkX * 0.5f, y01 + 0.05f, false, 0.006f * h, Hex(0x4A4440), 0.01f * h);
                         }
 
+
                         // Soot climbing both shins, its top edge licked into tongues by the heat.
                         Color soot = Hex(0x2A2420);
                         for (int s = -1; s <= 1; s += 2)
@@ -1016,11 +1142,13 @@ namespace Cosmimera.Bootstrap.Demo
                                 var radial = new float3(math.cos(a), 0f, math.sin(a)) * r.CalfR * 1.52f;
                                 float tongue = (0.025f + 0.02f * ((k * 5 + s + 3) % 3) / 2f) * h;
                                 var across = new float3(-math.sin(a), 0f, math.cos(a)) * r.CalfR * 0.35f;
-                                b.Panel(top + radial - across, top + radial + across, top + radial * 1.01f + new float3(0f, tongue, 0f), soot);
+                                b.PrismFin(top + radial - across, top + radial + across, top + radial * 1.01f + new float3(0f, tongue, 0f), 0.003f * h, soot);
                             }
+
 
                             b.Leg = 0;
                         }
+
 
                         break;
                     }
@@ -1037,7 +1165,8 @@ namespace Cosmimera.Bootstrap.Demo
                                 (k & 1) == 0 ? Hex(0xE8E4DA) : Hex(0xC8C0B0), 6, 3);
                         }
 
-                        Color ice = Hex(0xD8ECF8);
+
+                        Color ice = Hex(0xE0F4FF);
                         for (int s = -1; s <= 1; s += 2)
                         {
                             float3 sh = s < 0 ? r.ShoulderL : r.ShoulderR;
@@ -1046,9 +1175,10 @@ namespace Cosmimera.Bootstrap.Demo
                             {
                                 float3 root = sh + new float3(s * r.ArmR * (1.2f + 0.3f * k), r.ArmR * 0.4f, (k - 1) * r.ArmR * 0.7f);
                                 float len = (0.03f + 0.012f * ((k + (s > 0 ? 1 : 0)) % 3)) * h;
-                                b.Tube(root, root - new float3(0f, len, 0f), 0.006f * h, 0.0008f * h, ice, Shade(ice, 1.08f), 5);
+                                b.Tube(root, root - new float3(0f, len, 0f), 0.006f * h, 0.0008f * h, ice, Shade(ice, 1.12f), 5);
                             }
                         }
+
 
                         break;
                     }
@@ -1066,7 +1196,8 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Ball(at, new float3(0.014f * h, 0.005f * h, 0.014f * h), porcelain, 8, 3);
                         }
 
-                        glow.Ball(tip, new float3(0.011f * h), Hex(0xBFE8FF), 6, 4);
+
+                        glow.Ball(tip, new float3(0.011f * h), Hex(0xCCF0FF), 6, 4);
                         float x = -side * r.TrunkX * 0.3f;
                         // The strap runs from the rod's foot down the neck to the back, so the rod is visibly earthed.
                         float3 top = OnTorso(chassis, r, x, 1f, false);
@@ -1095,6 +1226,7 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
+
                         break;
                     }
                     case ArchRegion.Ocean:
@@ -1116,6 +1248,7 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
+
                         b.Leg = 0;
                         Starfish(b, OnTorso(chassis, r, side * r.TrunkX * 0.35f, 0.6f, true, 0.004f * h), new float3(0f, 0f, 1f), 0.035f * h, Hex(0xE0703A));
                         break;
@@ -1135,8 +1268,9 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Hoop(math.lerp(a0, a1, 0.25f), rad * 1.03f, 0.002f * h, cord);
                             b.Hoop(math.lerp(a0, a1, 0.75f), rad * 1.03f, 0.002f * h, cord);
                             float3 end = knee + new float3(s * rad, 0f, 0f);
-                            b.Panel(end, end + new float3(s * 0.04f * h, -0.02f * h, -0.015f * h), end + new float3(s * 0.035f * h, -0.035f * h, 0.005f * h), cloth);
+                            b.PrismFin(end, end + new float3(s * 0.04f * h, -0.02f * h, -0.015f * h), end + new float3(s * 0.035f * h, -0.035f * h, 0.005f * h), 0.004f * h, ClayTop(cloth, 1.03f));
                         }
+
 
                         b.Leg = 0;
                         break;
@@ -1153,8 +1287,8 @@ namespace Cosmimera.Bootstrap.Demo
                         {
                             float3 cx = top + new float3(s * 0.065f * h, -0.01f * h, -0.006f * h);
                             b.Tube(top, cx, 0.003f * h, 0.003f * h, Hex(0x8A9098), Hex(0x8A9098), 4);
-                            // The wing leans back with the mast: bottom edge at cx - 0.04 h, top edge 0.01 h further behind.
-                            b.Slab(cx - new float3(0f, 0.04f * h, 0f), cx + new float3(0f, 0.04f * h, -0.01f * h), 0.1f * h, 0.006f * h, frame);
+                            // PA-22: Thin beveled solar wing frame preserving flat 0.006*h thickness while catching rim light.
+                            b.BevelSlab(cx - new float3(0f, 0.04f * h, 0f), cx + new float3(0f, 0.04f * h, -0.01f * h), 0.1f * h, 0.006f * h, frame, 0.22f);
                             b.Slab(cx + new float3(0f, -0.036f * h, -0.0035f * h), cx + new float3(0f, 0.036f * h, -0.0135f * h), 0.092f * h, 0.003f * h, cell);
                             for (int k = 1; k <= 3; k++)
                             {
@@ -1162,9 +1296,11 @@ namespace Cosmimera.Bootstrap.Demo
                                 b.Slab(cx + new float3(x, -0.036f * h, -0.0052f * h), cx + new float3(x, 0.036f * h, -0.0152f * h), 0.0015f * h, 0.001f * h, frame);
                             }
 
+
                             // Slab lying along X takes its width along Z and its depth along Y.
                             b.Slab(cx + new float3(-0.046f * h, 0f, -0.0102f * h), cx + new float3(0.046f * h, 0f, -0.0102f * h), 0.001f * h, 0.0015f * h, frame);
                         }
+
 
                         break;
                     }
@@ -1180,6 +1316,7 @@ namespace Cosmimera.Bootstrap.Demo
                             TorsoLine(glow, chassis, r, x, 0.95f, x, 0.1f, true, 0.006f * h, neon, 0.002f * h);
                         }
 
+
                         float3 serial = OnTorso(chassis, r, -side * r.TrunkX * 0.3f, 0.6f, false, 0.004f * h);
                         Plate(b, serial, 0.05f * h, 0.028f * h, h, Hex(0xD8DCE0), false);
                         for (int k = 0; k < 8; k++)
@@ -1189,6 +1326,7 @@ namespace Cosmimera.Bootstrap.Demo
                                 k % 3 == 0 ? 0.0025f * h : 0.0013f * h, 0.001f * h, Hex(0x1E2026));
                         }
 
+
                         break;
                     }
                     case ArchRegion.Twilight:
@@ -1197,7 +1335,7 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 hip = side < 0 ? r.HipL : r.HipR;
                         float3 hook = hip + new float3(side * r.TrunkX * 0.4f, 0f, r.TrunkZ * 0.6f);
                         float3 lamp = hook - new float3(0f, 0.11f * h, 0f);
-                        Color cord = Hex(0x2A2020), lacquer = Hex(0x7A1E28);
+                        Color cord = Hex(0x2A2020), lacquer = Hex(0x962430);
                         b.Tube(hook, lamp + new float3(0f, 0.035f * h, 0f), 0.002f * h, 0.002f * h, cord, cord, 3);
                         glow.Ball(lamp, new float3(0.025f * h, 0.035f * h, 0.025f * h), Hex(RegionGlow[(int)ArchRegion.Twilight]), 10, 6);
                         b.Ball(lamp + new float3(0f, 0.034f * h, 0f), new float3(0.016f * h, 0.006f * h, 0.016f * h), lacquer, 8, 3);
@@ -1210,11 +1348,13 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Tube(lamp + off, lamp + off * 0.6f - new float3(0f, 0.03f * h, 0f), 0.0015f * h, 0.0015f * h, lacquer, lacquer, 3);
                         }
 
+
                         b.Tube(lamp - new float3(0f, 0.04f * h, 0f), lamp - new float3(0f, 0.075f * h, 0f), 0.004f * h, 0.002f * h, Hex(0xC8302A), Hex(0xC8302A), 5);
                         break;
                     }
                 }
             }
+
 
             // Era fitting (時代): what the town's own age bolts on, whatever the chassis. One in two.
             if (tv.NextFloat() < 0.5f)
@@ -1235,6 +1375,7 @@ namespace Cosmimera.Bootstrap.Demo
                                 b.Tube(prev, at, 0.0015f * h, 0.0015f * h, Hex(0x5A3A22), Hex(0x5A3A22), 3);
                             }
 
+
                             if (i == 4)
                             {
                                 b.Tube(at, at - new float3(0f, 0.04f * h, -0.004f * h), 0.008f * h, 0.0008f * h, look.Bone, Shade(look.Bone, 1.08f), 5);
@@ -1244,8 +1385,10 @@ namespace Cosmimera.Bootstrap.Demo
                                 b.Ball(at, new float3((i & 1) == 0 ? 0.008f * h : 0.006f * h), (i & 1) == 0 ? look.Bone : Hex(0x8A3A2A), 6, 4);
                             }
 
+
                             prev = at;
                         }
+
 
                         break;
                     }
@@ -1254,7 +1397,7 @@ namespace Cosmimera.Bootstrap.Demo
                         // A cow bell at the throat: its leather strap up round the neck, a flared bell with a rolled rim,
                         // the clapper showing under it.
                         float3 bell = OnTorso(chassis, r, 0f, 0.92f, true, 0.016f * h);
-                        Color strap = Hex(0x5A3A22), brass = Hex(0xB8862A);
+                        Color strap = Hex(0x5A3A22), brass = Hex(0xCFA03A);
                         b.Tube(bell + new float3(0f, 0.02f * h, 0f), r.Neck + new float3(0f, 0f, r.NeckR * 1.1f), 0.004f * h, 0.004f * h, strap, strap, 4);
                         b.Tube(bell + new float3(0f, 0.022f * h, 0f), bell - new float3(0f, 0.018f * h, 0f), 0.01f * h, 0.022f * h, brass, Shade(brass, 0.85f), 8);
                         b.Hoop(bell - new float3(0f, 0.018f * h, 0f), 0.022f * h, 0.003f * h, Shade(brass, 0.7f));
@@ -1271,6 +1414,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Slab(l - new float3(0.01f * h, 0f, 0f), l + new float3(0.01f * h, 0f, 0f), 0.002f * h, 0.003f * h, Hex(0x6A5020));
                         }
 
+
                         break;
                     case ArchEra.Industrial:
                     {
@@ -1285,6 +1429,7 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
+
                         b.Leg = side;
                         float3 knee = side < 0 ? r.KneeL : r.KneeR;
                         for (int k = 0; k < 4; k++)
@@ -1292,6 +1437,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Hoop(knee + new float3(0f, (k - 1.5f) * r.KneeRad * 0.45f, 0f), r.KneeRad * 1.38f, r.KneeRad * 0.24f,
                                 (k & 1) == 0 ? Hex(0xE0B030) : Hex(0x1A1A1A));
                         }
+
 
                         b.Leg = 0;
                         break;
@@ -1301,7 +1447,7 @@ namespace Cosmimera.Bootstrap.Demo
                         // A pressure gauge on the chest: brass bezel, white face, tick marks, a red needle set by the
                         // stream, and its feed pipe running up over the shoulder; a valve wheel with spokes on the
                         // other shoulder.
-                        Color brass = Hex(0xB8862A), red = Hex(0xB83A2A);
+                        Color brass = Hex(0xCFA03A), red = Hex(0xB83A2A);
                         b.Ball(chest, new float3(0.026f * h, 0.026f * h, 0.008f * h), brass, 12, 3);
                         float3 face = chest + new float3(0f, 0f, 0.006f * h);
                         b.Ball(face, new float3(0.02f * h, 0.02f * h, 0.005f * h), Hex(0xF0E8D0), 12, 3);
@@ -1312,6 +1458,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Slab(face + dir * 0.013f * h + new float3(0f, 0f, 0.005f * h), face + dir * 0.018f * h + new float3(0f, 0f, 0.005f * h),
                                 0.0025f * h, 0.002f * h, Hex(0x2A2A2A));
                         }
+
 
                         float needle = math.lerp(-0.6f, 3.74f, tv.NextFloat());
                         b.Slab(face + new float3(0f, 0f, 0.007f * h), face + new float3(math.cos(needle), math.sin(needle), 0f) * 0.016f * h + new float3(0f, 0f, 0.007f * h),
@@ -1341,6 +1488,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Ball(c + new float3(math.cos(a), 0f, math.sin(a)) * 0.72f * r.HeadR, new float3(0.1f * r.HeadR, 0.07f * r.HeadR, 0.1f * r.HeadR), Hex(0x3A4450), 6, 3);
                         }
 
+
                         b.Zone = ZoneDefault;
                         glow.Zone = ZoneDefault;
                         break;
@@ -1358,6 +1506,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Tube(at, at + new float3(side * 0.012f * h, 0.055f * h, 0f), r.ArmR * 0.26f, 0.001f, steel, Hex(0x9A9A96), 5);
                         }
 
+
                         break;
                     }
                     default:
@@ -1371,15 +1520,18 @@ namespace Cosmimera.Bootstrap.Demo
                             for (int k = 0; k < 5; k++)
                             {
                                 float3 at = OnTorso(chassis, r, (k - 2) * r.TrunkX * 0.32f, 0.4f, front, 0.005f * h);
-                                b.Slab(at - new float3(0f, 0.005f * h, 0f), at + new float3(0f, 0.005f * h, 0f), 0.01f * h, 0.004f * h, Shade(band, 0.55f));
+                                b.BevelSlab(at - new float3(0f, 0.005f * h, 0f), at + new float3(0f, 0.005f * h, 0f), 0.01f * h, 0.004f * h, Shade(band, 0.55f), 0.22f);
                             }
                         }
+
 
                         break;
                     }
                 }
 
+
             }
+
 
             // Years in service (出廠年數) and upkeep. Rust: a ragged blotch, a darker pitted core and a streak run down
             // from it. Wood: a dark water stain with grain lines through it. Stone: lichen, a cluster of pale-rimmed spots.
@@ -1421,9 +1573,10 @@ namespace Cosmimera.Bootstrap.Demo
                     // than the blotch's neck: a dark round core over a thin drip read as a keyhole.
                     b.Ball(at + new float3(-w * 0.25f, w * 0.15f, s * 0.002f * h), new float3(w * 0.4f, w * 0.3f, th), Shade(worn, 0.8f), 7, 2);
                     float3 drip = OnTorso(chassis, r, x + w * 0.2f, math.max(0f, y01 - 0.22f), front, -0.001f * h);
-                    b.Panel(at + new float3(-w * 0.7f, -w * 0.2f, 0f), at + new float3(w * 0.7f, -w * 0.3f, 0f), drip, Shade(worn, 1.2f));
+                    b.PrismFin(at + new float3(-w * 0.7f, -w * 0.2f, 0f), at + new float3(w * 0.7f, -w * 0.3f, 0f), drip, 0.002f * h, Shade(worn, 1.2f));
                 }
             }
+
 
             if (spec.Health01 < 0.5f && tv.NextFloat() < 0.6f)
             {

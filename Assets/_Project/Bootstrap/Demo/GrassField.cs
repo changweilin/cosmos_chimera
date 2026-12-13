@@ -387,7 +387,11 @@ namespace Cosmimera.Bootstrap.Demo
                         continue;
                     }
 
-                    Matrix4x4 m = Place(dir, altitude, yaw, scale);
+                    // PA-01 v2 (P2): Symmetric 3D spherical meadow wave (pole-safe) modulates clump height organically (+0% instances).
+                    float waveA = math.sin(dir.x * 135f + math.cos(dir.z * 135f + dir.y * 95f) * 2.1f);
+                    float waveB = math.cos(dir.y * 120f - dir.x * 80f + dir.z * 65f);
+                    float wave = 0.86f + 0.28f * (0.5f + 0.35f * waveA + 0.15f * waveB);
+                    Matrix4x4 m = Place(dir, altitude, yaw, scale * wave);
                     if (_meadow > 0f && floral < MeadowAt(_config, dir, _meadow) * FlowerShare)
                     {
                         cell.Flowers[cell.FlowerCount++] = m;
@@ -639,9 +643,11 @@ namespace Cosmimera.Bootstrap.Demo
 
             vertices.Add(root - side * width);
             vertices.Add(root + side * width);
-            vertices.Add(root - side * (width * 0.7f) + lean * 0.35f + new Vector3(0f, height * 0.5f, 0f));
-            vertices.Add(root + side * (width * 0.7f) + lean * 0.35f + new Vector3(0f, height * 0.5f, 0f));
-            vertices.Add(root + lean + new Vector3(0f, height, 0f));
+            // PA-01 v2 (P2): Quadratic arch + outward splay using the exact same 5-vertex topology (+0% verts).
+            Vector3 splay = new Vector3(root.x, 0f, root.z) * 0.36f;
+            vertices.Add(root - side * (width * 0.68f) + (lean + splay) * 0.28f + new Vector3(0f, height * 0.56f, 0f));
+            vertices.Add(root + side * (width * 0.68f) + (lean + splay) * 0.28f + new Vector3(0f, height * 0.56f, 0f));
+            vertices.Add(root + lean + splay + new Vector3(0f, height * 0.96f, 0f));
             uvs.Add(new Vector2(random, 0f));
             uvs.Add(new Vector2(random, 0f));
             uvs.Add(new Vector2(random, 0.5f));

@@ -3,7 +3,7 @@
   "task_type": "capture-vessel",
   "subject_id": "vsl_glass_bead",
   "batch": "T2-03-batch-1-basic",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "files": [
     "images/vsl_glass_bead_icon.png",
     "images/vsl_glass_bead_turnaround.png",
@@ -12,5 +12,24 @@
     "vfx/vsl_glass_bead_vfx_spec.json",
     "models/vsl_glass_bead.glb"
   ],
-  "missing": []
+  "missing": [],
+  "glb_verification": {
+    "valid_glb2": true,
+    "triangles": 3136,
+    "dimensions_m": [
+      0.1504,
+      0.149,
+      0.1511
+    ],
+    "max_dim_m": 0.1511,
+    "pivot_offset_m": 0.0,
+    "sockets": [
+      "Socket_Throw",
+      "Socket_VFX_Core"
+    ],
+    "materials": 5,
+    "file_bytes": 162260,
+    "style_tier": "clash_royale_miniature_sculpt_v2.2",
+    "upgraded_date": "2026-12-10"
+  }
 }

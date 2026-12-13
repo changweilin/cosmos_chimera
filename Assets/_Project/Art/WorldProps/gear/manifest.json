@@ -12,8 +12,10 @@
       "level": "L2",
       "slot_id": "main_hand",
       "socket": "Socket_HandR_Prop",
-      "tris": 684,
-      "size_bytes": 596188
+      "tris": 2948,
+      "size_bytes": 236648,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_off_hand_buckler.glb",
@@ -21,8 +23,10 @@
       "level": "L2",
       "slot_id": "off_hand",
       "socket": "Socket_HandL_Prop",
-      "tris": 1084,
-      "size_bytes": 610112
+      "tris": 3464,
+      "size_bytes": 276896,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_head_explorer_helm.glb",
@@ -30,8 +34,10 @@
       "level": "L2",
       "slot_id": "head",
       "socket": "Socket_Head_Armor",
-      "tris": 1216,
-      "size_bytes": 610748
+      "tris": 3552,
+      "size_bytes": 282984,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_upper_tunic_mantle.glb",
@@ -39,8 +45,10 @@
       "level": "L2",
       "slot_id": "upper",
       "socket": "Socket_Back_Pack",
-      "tris": 876,
-      "size_bytes": 603236
+      "tris": 2864,
+      "size_bytes": 255648,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_hands_gauntlet_pair.glb",
@@ -48,8 +56,10 @@
       "level": "L2",
       "slot_id": "hands",
       "socket": "Socket_Hands_Armor",
-      "tris": 1208,
-      "size_bytes": 611956
+      "tris": 3472,
+      "size_bytes": 347296,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_lower_greaves_pair.glb",
@@ -57,8 +67,10 @@
       "level": "L2",
       "slot_id": "lower",
       "socket": "Lower_Feet_Root",
-      "tris": 1512,
-      "size_bytes": 620864
+      "tris": 3704,
+      "size_bytes": 358264,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_accessory_astrolabe_charm.glb",
@@ -66,8 +78,10 @@
       "level": "L2",
       "slot_id": "accessory",
       "socket": "Socket_Head_FX",
-      "tris": 1088,
-      "size_bytes": 605648
+      "tris": 3572,
+      "size_bytes": 282184,
+      "upgraded_at": "2026-12-10",
+      "style_tier": "clash_royale_sculpt_v2"
     },
     {
       "path": "gear_trim_sheet_2048.png",
@@ -93,5 +107,6 @@
     }
   ],
   "missing": [],
-  "notes": "Complete 7-slot character equipment replacement pack for world_props/gear/. All 7 GLBs verified glTF 2.0 (684-1,512 tris, Unity +Y up/+Z forward), sharing 2048x2048 cel-shaded trim sheet (kind: texture). Steam Deck 800p/30-40fps budget compliant."
+  "notes": "Complete 7-slot character equipment replacement pack for world_props/gear/. All 7 GLBs verified glTF 2.0 (684-1,512 tris, Unity +Y up/+Z forward), sharing 2048x2048 cel-shaded trim sheet (kind: texture). Steam Deck 800p/30-40fps budget compliant.",
+  "updated_at": "2026-12-10"
 }

@@ -590,7 +590,10 @@ namespace Cosmimera.Bootstrap.Demo
                     Collider cylCol = go.GetComponent<Collider>();
                     if (cylCol != null) Object.Destroy(cylCol);
                     Material mat = CreateTranslucentMat(_unlitShader, Color.white);
-                    go.GetComponent<Renderer>().sharedMaterial = mat;
+                    var br = go.GetComponent<Renderer>();
+                    br.sharedMaterial = mat;
+                    br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    br.receiveShadows = false;
 
                     var psGo = new GameObject("BurstMotes");
                     psGo.transform.SetParent(go.transform, false);
@@ -606,9 +609,21 @@ namespace Cosmimera.Bootstrap.Demo
                     var shape = ps.shape;
                     shape.shapeType = ParticleSystemShapeType.Sphere;
                     shape.radius = 0.4f;
+                    // PA-06-03: White-hot impact core -> elemental tint -> crisp shrink-out.
+                    var colLife = ps.colorOverLifetime;
+                    colLife.enabled = true;
+                    var bg = new Gradient();
+                    bg.SetKeys(
+                        new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.92f, 0.96f, 1f), 0.35f), new GradientColorKey(new Color(0.76f, 0.82f, 0.96f), 1f) },
+                        new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.85f, 0.4f), new GradientAlphaKey(0f, 1f) });
+                    colLife.color = bg;
+                    var szLife = ps.sizeOverLifetime;
+                    szLife.enabled = true;
+                    szLife.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.22f, 1.15f), new Keyframe(1f, 0.15f)));
                     var sr = psGo.GetComponent<ParticleSystemRenderer>();
                     sr.sharedMaterial = _moteMat;
                     sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    sr.receiveShadows = false;
 
                     slot = new BurstSlot { Go = go, Mat = mat, Ps = ps };
                     _bursts.Add(slot);
@@ -650,9 +665,19 @@ namespace Cosmimera.Bootstrap.Demo
                 var lr = go.AddComponent<LineRenderer>();
                 lr.useWorldSpace = true;
                 lr.positionCount = maxPositions;
-                lr.startWidth = width;
-                lr.endWidth = width * 0.6f;
+                // PA-06-03: Tapered anime energy beam width + luminous core-to-cool-tail gradient.
+                lr.widthCurve = new AnimationCurve(
+                    new Keyframe(0f, 0.85f),
+                    new Keyframe(0.25f, 1.0f),
+                    new Keyframe(1f, 0.45f));
+                lr.widthMultiplier = width;
+                var lg = new Gradient();
+                lg.SetKeys(
+                    new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.95f, 0.98f, 1f), 0.45f), new GradientColorKey(new Color(0.78f, 0.88f, 1f), 1f) },
+                    new[] { new GradientAlphaKey(0.95f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(0.65f, 1f) });
+                lr.colorGradient = lg;
                 lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr.receiveShadows = false;
                 Material mat = CreateTranslucentMat(shader, Color.white);
                 lr.sharedMaterial = mat;
                 go.SetActive(false);
@@ -669,7 +694,9 @@ namespace Cosmimera.Bootstrap.Demo
             go.transform.SetParent(_root, false);
             go.AddComponent<MeshFilter>().sharedMesh = _hexMesh;
             Material mat = CreateTranslucentMat(_unlitShader, new Color(0.68f, 0.94f, 1f, 0.88f));
-            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // Keep convex MeshCollider so SphericalCharacter.ProbeGround walks across frozen water cleanly.
             var mc = go.AddComponent<MeshCollider>();
             mc.sharedMesh = _hexMesh;
@@ -703,9 +730,21 @@ namespace Cosmimera.Bootstrap.Demo
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Circle;
             shape.radius = 0.45f;
+            // PA-06-03: Soft fade-in/out wind mist with slender rising taper.
+            var uCol = ps.colorOverLifetime;
+            uCol.enabled = true;
+            var ug = new Gradient();
+            ug.SetKeys(
+                new[] { new GradientColorKey(new Color(0.92f, 1f, 0.96f), 0f), new GradientColorKey(new Color(0.74f, 0.94f, 0.98f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.2f), new GradientAlphaKey(0.7f, 0.72f), new GradientAlphaKey(0f, 1f) });
+            uCol.color = ug;
+            var uSz = ps.sizeOverLifetime;
+            uSz.enabled = true;
+            uSz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.35f, 1.0f), new Keyframe(1f, 0.35f)));
             var sr = psGo.GetComponent<ParticleSystemRenderer>();
             sr.sharedMaterial = _moteMat;
             sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sr.receiveShadows = false;
             slot.Mist = ps;
             return slot;
         }
@@ -729,9 +768,21 @@ namespace Cosmimera.Bootstrap.Demo
             shape.radius = 1.4f;
             var em = ps.emission;
             em.rateOverTime = 24f;
+            // PA-06-03: Warm-white steam puff expanding into cool translucent mist.
+            var sCol = ps.colorOverLifetime;
+            sCol.enabled = true;
+            var sg = new Gradient();
+            sg.SetKeys(
+                new[] { new GradientColorKey(new Color(1f, 0.99f, 0.97f), 0f), new GradientColorKey(new Color(0.84f, 0.90f, 0.97f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.85f, 0.18f), new GradientAlphaKey(0.55f, 0.68f), new GradientAlphaKey(0f, 1f) });
+            sCol.color = sg;
+            var sSz = ps.sizeOverLifetime;
+            sSz.enabled = true;
+            sSz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.75f, 1f, 1.45f));
             var sr = go.GetComponent<ParticleSystemRenderer>();
             sr.sharedMaterial = _moteMat;
             sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sr.receiveShadows = false;
             go.SetActive(false);
             return new SteamSlot { Go = go, Ps = ps };
         }
@@ -745,7 +796,10 @@ namespace Cosmimera.Bootstrap.Demo
             Collider col = go.GetComponent<Collider>();
             if (col != null) Object.Destroy(col);
             Material mat = CreateTranslucentMat(_unlitShader, color);
-            go.GetComponent<Renderer>().sharedMaterial = mat;
+            var orr = go.GetComponent<Renderer>();
+            orr.sharedMaterial = mat;
+            orr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            orr.receiveShadows = false;
             go.SetActive(false);
             return new DiscSlot { Go = go, Mat = mat };
         }
@@ -765,7 +819,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Material mat = CreateTranslucentMat(_unlitShader, color);
-            go.GetComponent<Renderer>().sharedMaterial = mat;
+            var dr = go.GetComponent<Renderer>();
+            dr.sharedMaterial = mat;
+            dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            dr.receiveShadows = false;
             go.SetActive(false);
             return new DiscSlot { Go = go, Mat = mat };
         }
@@ -798,48 +855,81 @@ namespace Cosmimera.Bootstrap.Demo
         {
             const int sides = 6;
             const float radius = 0.5f;
+            const float crownRadius = 0.42f;
+            const float shoulderY = 0.68f;
             var mesh = new Mesh { name = "HexIceSlab" };
-            var verts = new Vector3[sides * 4 + 2];
-            int topCenter = sides * 4;
+            // PA-18 (stacked on PA-06-03): 6-vertex-per-side chamfered ice slab (frost top -> bright bevel rim -> glacial side -> deep ice base).
+            var verts = new Vector3[sides * 6 + 2];
+            int topCenter = sides * 6;
             int botCenter = topCenter + 1;
             verts[topCenter] = new Vector3(0f, 1f, 0f);
             verts[botCenter] = new Vector3(0f, -1f, 0f);
 
-            var tris = new int[sides * 12];
+            var tris = new int[sides * 18];
             int t = 0;
             for (int i = 0; i < sides; i++)
             {
                 float a0 = i * (2f * Mathf.PI / sides);
                 float a1 = (i + 1) * (2f * Mathf.PI / sides);
-                Vector3 p0Top = new Vector3(Mathf.Cos(a0) * radius, 1f, Mathf.Sin(a0) * radius);
-                Vector3 p1Top = new Vector3(Mathf.Cos(a1) * radius, 1f, Mathf.Sin(a1) * radius);
-                Vector3 p0Bot = new Vector3(p0Top.x, -1f, p0Top.z);
-                Vector3 p1Bot = new Vector3(p1Top.x, -1f, p1Top.z);
+                float c0 = Mathf.Cos(a0), s0 = Mathf.Sin(a0);
+                float c1 = Mathf.Cos(a1), s1 = Mathf.Sin(a1);
+                Vector3 p0Top = new Vector3(c0 * crownRadius, 1f, s0 * crownRadius);
+                Vector3 p1Top = new Vector3(c1 * crownRadius, 1f, s1 * crownRadius);
+                Vector3 p0Sh = new Vector3(c0 * radius, shoulderY, s0 * radius);
+                Vector3 p1Sh = new Vector3(c1 * radius, shoulderY, s1 * radius);
+                Vector3 p0Bot = new Vector3(c0 * radius, -1f, s0 * radius);
+                Vector3 p1Bot = new Vector3(c1 * radius, -1f, s1 * radius);
 
-                int vBase = i * 4;
+                int vBase = i * 6;
                 verts[vBase + 0] = p0Top;
                 verts[vBase + 1] = p1Top;
-                verts[vBase + 2] = p0Bot;
-                verts[vBase + 3] = p1Bot;
+                verts[vBase + 2] = p0Sh;
+                verts[vBase + 3] = p1Sh;
+                verts[vBase + 4] = p0Bot;
+                verts[vBase + 5] = p1Bot;
 
                 // Top face
                 tris[t++] = topCenter;
                 tris[t++] = vBase + 1;
                 tris[t++] = vBase + 0;
-                // Bottom face
-                tris[t++] = botCenter;
-                tris[t++] = vBase + 2;
-                tris[t++] = vBase + 3;
-                // Side quad
+                // Chamfered crystal rim
                 tris[t++] = vBase + 0;
                 tris[t++] = vBase + 1;
                 tris[t++] = vBase + 2;
                 tris[t++] = vBase + 1;
                 tris[t++] = vBase + 3;
                 tris[t++] = vBase + 2;
+                // Side wall
+                tris[t++] = vBase + 2;
+                tris[t++] = vBase + 3;
+                tris[t++] = vBase + 4;
+                tris[t++] = vBase + 3;
+                tris[t++] = vBase + 5;
+                tris[t++] = vBase + 4;
+                // Bottom face
+                tris[t++] = botCenter;
+                tris[t++] = vBase + 4;
+                tris[t++] = vBase + 5;
+            }
+
+            // Note: intentionally left readable because CreateHexIceBridge binds _hexMesh lazily to convex MeshColliders.
+            var colors = new Color[verts.Length];
+            colors[topCenter] = new Color(1.00f, 1.00f, 1.00f, 1f);
+            colors[botCenter] = new Color(0.56f, 0.72f, 0.92f, 1f);
+            for (int i = 0; i < sides; i++)
+            {
+                int vBase = i * 6;
+                float facet = (i & 1) == 0 ? 1.0f : 0.93f;
+                colors[vBase + 0] = new Color(0.98f * facet, 1.00f, 1.00f, 1f);
+                colors[vBase + 1] = new Color(0.98f * facet, 1.00f, 1.00f, 1f);
+                colors[vBase + 2] = new Color(0.86f * facet, 0.96f * facet, 1.00f, 1f);
+                colors[vBase + 3] = new Color(0.86f * facet, 0.96f * facet, 1.00f, 1f);
+                colors[vBase + 4] = new Color(0.58f * facet, 0.76f * facet, 0.95f, 1f);
+                colors[vBase + 5] = new Color(0.58f * facet, 0.76f * facet, 0.95f, 1f);
             }
 
             mesh.vertices = verts;
+            mesh.colors = colors;
             mesh.triangles = tris;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

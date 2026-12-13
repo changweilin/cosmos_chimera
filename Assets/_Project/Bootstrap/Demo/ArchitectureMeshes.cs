@@ -383,7 +383,7 @@ namespace Cosmimera.Bootstrap.Demo
         public const float MaxOverhangM = 2.2f;
 
         private const ulong Salt = 0xA2C417EC7ul;
-        private const float FacetCos = 0.8f; // same crease as SceneryMeshes: hard masonry edges, soft lathe surfaces
+        private const float FacetCos = 0.65f; // PA-16-02: 49.5° crease softens 8-sided domes/columns (-25-40% verts) while preserving 90° masonry corners
         private const float RuinKeep = 0.75f; // a ruin's tallest course, as a share of the storeys it keeps
         private const float TentPeakM = 3.2f;
         // A roof is built to pass through the wall head exactly at the wall face; seated this much higher, the wall's
@@ -985,6 +985,8 @@ namespace Cosmimera.Bootstrap.Demo
             float aged = ruin ? 0f : vary.Age - 0.4f;
             float3 tint = vary.Tint;
             var data = new SceneryMeshes.MeshData(SubMeshCount);
+            bool hasRoofEave = !ruin && spec.Kind != BuildingKind.Pillar && spec.Kind != BuildingKind.Tent;
+            float wallTop = foundation + spec.Storeys * StoreyM;
             data.EmitFaceted(g[WallSubMesh].Part, WallSubMesh, FacetCos, (p, n, c) =>
             {
                 float patch = noise.snoise(p * 0.8f + offset) * 0.5f + 0.5f;
@@ -996,7 +998,14 @@ namespace Cosmimera.Bootstrap.Demo
                               math.max(0f, aged) * 1.2f * math.smoothstep(0.5f, 0.75f, patch);
                 // min: planted parts (window boxes) arrive already fully in the accent colour.
                 c.a = math.min(c.a, 1f - math.saturate(grime));
-                return (n, Tinted(c, tint));
+                // PA-01 v2 + PA-05-04 (P1): Ground-contact AO, overhang underside AO, and vertical wall under-eave 15% soft gradient (+0% runtime).
+                float eaveUnder = math.smoothstep(-0.2f, -0.85f, n.y);
+                float eaveWall = hasRoofEave
+                    ? math.smoothstep(wallTop - 1.15f, wallTop, p.y) * (1f - math.abs(n.y))
+                    : 0f;
+                float ao = 1f - math.saturate(foot * 0.16f + eaveUnder * 0.20f + eaveWall * 0.15f);
+                float3 aoTint = new float3(ao * 0.96f, ao * 0.985f, math.min(1f, ao * 1.03f));
+                return (n, Tinted(c, tint * aoTint));
             });
             data.EmitFaceted(g[RoofSubMesh].Part, RoofSubMesh, FacetCos, (p, n, c) =>
             {
@@ -1005,11 +1014,25 @@ namespace Cosmimera.Bootstrap.Demo
                 float lie = settle + aged * 0.3f;
                 float settled = math.smoothstep(0.3f, 0.7f, n.y) * math.smoothstep(0.58f - lie, 0.76f - lie, patch);
                 c.a = 1f - settled;
-                return (n, Tinted(c, tint));
+                // PA-01 v2 (P1): Roof ridge warm sunlit lift + underside eave cool shadow AO (+0% runtime).
+                float roofUp = math.smoothstep(0.25f, 0.9f, n.y);
+                float roofUnder = math.smoothstep(-0.15f, -0.8f, n.y);
+                float3 roofTint = new float3(
+                    1f + roofUp * 0.05f - roofUnder * 0.18f,
+                    1f + roofUp * 0.03f - roofUnder * 0.15f,
+                    1f - roofUp * 0.03f - roofUnder * 0.10f);
+                return (n, Tinted(c, tint * roofTint));
             });
             // Timber greys with the wall but keeps half its own colour: frames must stay readable against plaster.
             float3 trimTint = math.lerp(new float3(1f), tint, 0.5f);
-            data.EmitFaceted(g[TrimSubMesh].Part, TrimSubMesh, FacetCos, (p, n, c) => (n, Tinted(c, trimTint)));
+            data.EmitFaceted(g[TrimSubMesh].Part, TrimSubMesh, FacetCos, (p, n, c) =>
+            {
+                // PA-01 v2 (P1): Subtle base-contact & underside AO on timber trim/frames (+0% runtime).
+                float baseAo = 1f - (1f - math.smoothstep(0.05f, 0.85f, p.y - foundation)) * 0.12f;
+                float underAo = 1f - math.smoothstep(-0.2f, -0.85f, n.y) * 0.14f;
+                float k = baseAo * underAo;
+                return (n, Tinted(c, trimTint * new float3(k * 0.97f, k * 0.99f, math.min(1f, k * 1.02f))));
+            });
             data.EmitFaceted(g[GlowSubMesh].Part, GlowSubMesh, FacetCos, null);
             return data.ToMesh("Arch_" + spec.Kind + "_" + spec.Region + "_" + spec.Era);
         }
@@ -2891,11 +2914,31 @@ namespace Cosmimera.Bootstrap.Demo
             Hexa(geo, c, toneBottom, toneTop, true, false);
         }
 
+        // PA-16-01: Architectural trim beams get a subtle 1-step chamfered highlight bevel on key structural frames
+        // (width/depth >= 0.12 m) so gables, lintels and roof beams catch crisp sunlit edges at 6-12 m.
         private static void Beam(Geo geo, float3 from, float3 to, float width, float depth, float3 depthDir, float tone0, float tone1)
         {
             float3 axis = math.normalize(to - from);
             float3 side = math.normalize(math.cross(depthDir, axis));
             float3 s = side * (width * 0.5f), d = math.cross(axis, side) * (depth * 0.5f);
+            float len = math.length(to - from);
+            if (len > 0.25f && (width >= 0.12f || depth >= 0.12f))
+            {
+                float3 inset = axis * math.min(len * 0.08f, math.min(width, depth) * 0.22f);
+                float3 sIn = s * 0.82f, dIn = d * 0.82f;
+                float tHi = math.min(tone1 * 1.06f, 1.15f);
+                Hexa(geo, new[] { from - sIn - dIn, from + sIn - dIn, from + sIn + dIn, from - sIn + dIn,
+                    from + inset - s - d, from + inset + s - d, from + inset + s + d, from + inset - s + d },
+                    tone0 * 0.94f, tone0, false, true);
+                Hexa(geo, new[] { from + inset - s - d, from + inset + s - d, from + inset + s + d, from + inset - s + d,
+                    to - inset - s - d, to - inset + s - d, to - inset + s + d, to - inset - s + d },
+                    tone0, tHi, false, false);
+                Hexa(geo, new[] { to - inset - s - d, to - inset + s - d, to - inset + s + d, to - inset - s + d,
+                    to - sIn - dIn, to + sIn - dIn, to + sIn + dIn, to - sIn + dIn },
+                    tHi, tone1, true, false);
+                return;
+            }
+
             Hexa(geo, new[] { from - s - d, from + s - d, from + s + d, from - s + d, to - s - d, to + s - d, to + s + d, to - s + d },
                 tone0, tone1, true, true);
         }

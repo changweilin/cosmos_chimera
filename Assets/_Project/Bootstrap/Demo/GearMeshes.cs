@@ -61,7 +61,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     public static partial class GearMeshes
     {
-        private const float FacetCos = 0.8f; // same crease angle as SceneryMeshes and PropMeshes
+        private const float FacetCos = 0.65f; // PA-16-02: 49.5° crease softens 8-sided handles/domes (-25-40% verts) while keeping 60° blades & 90° guards crisp
         private const ulong Salt = 0x6765_6172_6D65_7368ul; // "gearmesh"
         private const ulong MotifSalt = 0x6765_6172_6D6F_7466ul; // "gearmotf"
 
@@ -174,7 +174,28 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Contract.Requires(spec != null, "spec required");
             var data = new SceneryMeshes.MeshData();
-            data.EmitFaceted(BuildPart(spec), 0, FacetCos, null);
+            SceneryMeshes.Part part = BuildPart(spec);
+            float minY = float.MaxValue, maxY = float.MinValue;
+            for (int i = 0; i < part.P.Count; i++)
+            {
+                float py = part.P[i].y;
+                if (py < minY) minY = py;
+                if (py > maxY) maxY = py;
+            }
+            float spanY = math.max(0.05f, maxY - minY);
+            // PA-02 v2 (P0): Grip-to-tip gradient + warm upward bevel sheen + cool downward facet AO (+0% runtime cost).
+            data.EmitFaceted(part, 0, FacetCos, (p, n, c) =>
+            {
+                float h01 = math.saturate((p.y - minY) / spanY);
+                float grad = math.lerp(0.88f, 1.09f, h01);
+                float bevel = math.smoothstep(0.35f, 0.95f, n.y);
+                float under = math.smoothstep(-0.15f, -0.85f, n.y);
+                float k = grad + bevel * 0.08f - under * 0.10f;
+                c.r = math.min(c.r * k * (1f + bevel * 0.03f - under * 0.06f), 1.25f);
+                c.g = math.min(c.g * k * (1f + bevel * 0.015f - under * 0.02f), 1.25f);
+                c.b = math.min(c.b * k * (1f - bevel * 0.03f + under * 0.06f), 1.25f);
+                return (n, c);
+            });
             return data.ToMesh("Gear_" + spec.Kind);
         }
 
@@ -375,7 +396,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // Border trim from Lower's region/era; era emblem on the front; cracks when Damage is high.
                 for (int i = 0; i < n; i++)
                 {
-                    AddSegmentBox(part, rim[i], rim[(i + 1) % n], spec.Border.Era == ArchEra.Primal ? 0.022f : 0.015f, rimCol);
+                    AddSegmentBox(part, rim[i], rim[(i + 1) % n], spec.Border.Era == ArchEra.Primal ? 0.025f : 0.018f, rimCol);
                 }
 
                 int spokes = spec.Motif.Era switch
@@ -553,9 +574,16 @@ namespace Cosmimera.Bootstrap.Demo
             return aged;
         }
 
+        // PA-02 v2 (P0): Japanese cel hue-shifted darkening (cool indigo for steel/cloth, deep amber-violet for gold/leather).
         private static Color Mul(Color c, float k)
         {
-            var o = new Color(math.saturate(c.r * k), math.saturate(c.g * k), math.saturate(c.b * k), 1f);
+            if (k >= 0.999f) return new Color(math.saturate(c.r * k), math.saturate(c.g * k), math.saturate(c.b * k), 1f);
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            float dark = math.saturate(1f - k);
+            float targetHue = (h >= 0.05f && h <= 0.16f && s > 0.35f) ? 0.96f : 0.66f;
+            float delta = math.frac(targetHue - h + 1.5f) - 0.5f;
+            Color o = Color.HSVToRGB(math.frac(h + delta * dark * 0.20f + 1f), math.saturate(s * (1f + 0.15f * dark)), math.saturate(v * k));
+            o.a = 1f;
             return o;
         }
 
@@ -650,20 +678,55 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            // Flat strip from a to b lying on a surface whose outward normal is `normal`: engraved lines and inlays.
-            public void Bar(float3 a, float3 b, float halfWidth, float halfDepth, float3 normal, Color c)
+            // PA-16-01: 1-step chamfered BevelSlab for sword guards, shield rims, crossbars and inlaid trims.
+            public void BevelSlab(float3 a, float3 b, float halfWidth, float halfDepth, float3 normal, Color c, float bevel = 0.24f)
             {
                 float3 axis = math.normalizesafe(b - a, new float3(0f, 1f, 0f));
                 float3 n = math.normalizesafe(normal - axis * math.dot(normal, axis), new float3(0f, 0f, 1f));
                 float3 w = math.cross(n, axis) * halfWidth;
                 float3 d = n * halfDepth;
+                float bv = math.clamp(bevel, 0.08f, 0.38f);
+                float inner = 1f - bv;
+                float len = math.length(b - a);
+                float3 inset = axis * math.min(len * 0.14f, math.min(halfWidth, halfDepth) * 0.6f * bv);
+                Color baseCol = Mul(c, 0.88f);
+                Color hiCol = new Color(math.min(c.r * 1.10f, 1f), math.min(c.g * 1.09f, 1f), math.min(c.b * 1.06f, 1f), 1f);
+                float3[] pos = { a, a + inset, b - inset, b };
+                float[] sc = { inner, 1f, 1f, inner };
+                Color[] cols = { baseCol, c, hiCol, hiCol };
                 int first = Part.P.Count;
-                float3[] corners = { a - w - d, a + w - d, a + w + d, a - w + d, b - w - d, b + w - d, b + w + d, b - w + d };
-                foreach (float3 p in corners) Part.Add(p, c, float2.zero);
+                for (int r = 0; r < 4; r++)
+                {
+                    float s = sc[r];
+                    float3 p = pos[r];
+                    Color col = cols[r];
+                    Part.Add(p - w * s - d * s, col, float2.zero);
+                    Part.Add(p + w * s - d * s, col, float2.zero);
+                    Part.Add(p + w * s + d * s, col, float2.zero);
+                    Part.Add(p - w * s + d * s, col, float2.zero);
+                }
                 float3 mid = (a + b) * 0.5f;
-                int[] f = { 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7, 0, 3, 2, 0, 2, 1, 4, 5, 6, 4, 6, 7 };
-                for (int i = 0; i < f.Length; i += 3) Part.Tri(first + f[i], first + f[i + 1], first + f[i + 2], mid);
+                for (int r = 0; r < 3; r++)
+                {
+                    int r0 = first + r * 4, r1 = first + (r + 1) * 4;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int nx = (k + 1) & 3;
+                        Part.Tri(r0 + k, r0 + nx, r1 + nx, mid);
+                        Part.Tri(r0 + k, r1 + nx, r1 + k, mid);
+                    }
+                }
+                Part.Tri(first, first + 3, first + 2, mid);
+                Part.Tri(first, first + 2, first + 1, mid);
+                int top = first + 12;
+                Part.Tri(top, top + 1, top + 2, mid);
+                Part.Tri(top, top + 2, top + 3, mid);
             }
+
+            // Flat strip from a to b lying on a surface whose outward normal is `normal`: engraved lines, guards and shield rims.
+            // PA-16-01/PA-16-03: Uses chamfered BevelSlab with +15% heroic thickness so guards & rims catch crisp highlights.
+            public void Bar(float3 a, float3 b, float halfWidth, float halfDepth, float3 normal, Color c) =>
+                BevelSlab(a, b, halfWidth * 1.15f, halfDepth * 1.15f, normal, c, 0.24f);
 
             // Oriented box: `yaw` turns about +Y, `roll` about +Z.
             public void Box(float3 centre, float3 half, Color c, float yaw = 0f, float roll = 0f)
@@ -713,7 +776,10 @@ namespace Cosmimera.Bootstrap.Demo
                         bool sideCorner = !square && (k == 0 || k == 2);
                         float bite = notch && !end && sideCorner ? Nick(0.45f) : 0f;
                         Color vc = sideCorner && edge.HasValue ? edge.Value : col;
-                        Part.Add(c + side * cs * (1f - bite) + face * sn, vc, float2.zero);
+                        // PA-16-03: Clash Royale heroic weapon silhouette (+17% blade width, +18% blade thickness on non-cloth lofts).
+                        float wBoost = square ? 1f : 1.17f;
+                        float tBoost = square ? 1f : 1.18f;
+                        Part.Add(c + side * (cs * (1f - bite) * wBoost) + face * (sn * tBoost), vc, float2.zero);
                     }
                 }
                 for (int s = 0; s + 1 < sections.Length; s++)

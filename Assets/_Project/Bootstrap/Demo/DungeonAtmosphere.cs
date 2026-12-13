@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Planet;
@@ -6,34 +7,50 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+
 
 namespace Cosmimera.Bootstrap.Demo
 {
-    /// <summary>Per-terrain look of an interior dungeon (combat-feel.md#地城氛圍; every value 暫定).</summary>
+    /// <summary>Per-terrain look of an interior dungeon (combat-feel.md#地城氛圍; PA-24 Supercell stylized pass).</summary>
     /// <remarks>Pre: none. Post: immutable. Side effects: none.</remarks>
     internal readonly struct DungeonMood
     {
         /// <summary>Flat ambient replacing the sky ambient.</summary>
         public readonly Color Ambient;
 
+
         /// <summary>Fog and camera clear colour (no ceiling yet, so this is also what shows above the walls).</summary>
         public readonly Color Fog;
 
+
         /// <summary>Colour of the room emitters and their point lights.</summary>
         public readonly Color Light;
+
 
         /// <summary>Fog start / end, m.</summary>
         public readonly float FogStartM;
         public readonly float FogEndM;
 
+
         /// <summary>URP ColorAdjustments saturation (−100…100).</summary>
         public readonly float Saturation;
+
 
         /// <summary>Indoors: ambient, sun, sky and clear colour are pulled dark. Surface mazes keep the sky and time of day.</summary>
         public readonly bool Darken;
 
+
+        /// <summary>Deterministic lamp/torch breathing speed (rad/s) tailored to the dungeon's cultural mood.</summary>
+        public readonly float PulseSpeed;
+
+
+        /// <summary>Deterministic lamp/torch breathing amplitude (0…0.15) around base intensity.</summary>
+        public readonly float PulseAmplitude;
+
+
         private DungeonMood(Color ambient, Color fog, Color light, float fogStartM, float fogEndM, float saturation,
-            bool darken = true)
+            bool darken = true, float pulseSpeed = 3.8f, float pulseAmplitude = 0.06f)
         {
             Darken = darken;
             Ambient = ambient;
@@ -42,41 +59,56 @@ namespace Cosmimera.Bootstrap.Demo
             FogStartM = fogStartM;
             FogEndM = fogEndM;
             Saturation = saturation;
+            PulseSpeed = pulseSpeed;
+            PulseAmplitude = pulseAmplitude;
         }
 
-        /// <summary>Mood for an interior advanced terrain; unknown ids get a neutral cold mood.</summary>
+
+        /// <summary>Mood for an interior advanced terrain; unknown ids get a neutral cool-indigo mood.</summary>
         /// <remarks>Pre: none. Post: FogStartM &lt; FogEndM. Side effects: none.</remarks>
-        // Light colours follow combat-feel.md's "火把／晶簇／符文": warm torches underground, cold lamps in machine spaces,
-        // bioluminescence at depth, rune gold in the temple. Fog stays short so rooms read one at a time (推門 → 遇敵).
+        // PA-07-05 + PA-24: Supercell / Clash Royale stylized cultural dungeon palettes — warm golden/amber/arcane
+        // point lights dramatically contrasted against cool royal-purple / deep-indigo shadows, while keeping
+        // FogStartM >= 10 m for crystal-clear 6–12 m combat arena readability.
         public static DungeonMood For(string terrainId) => terrainId switch
         {
-            "laboratory" => new DungeonMood(new Color(0.16f, 0.2f, 0.24f), new Color(0.04f, 0.07f, 0.09f),
-                new Color(0.45f, 0.9f, 1f), 10f, 70f, -30f),
-            "deep_sea" => new DungeonMood(new Color(0.08f, 0.16f, 0.22f), new Color(0.01f, 0.06f, 0.1f),
-                new Color(0.3f, 1f, 0.85f), 6f, 50f, -20f),
-            "cave" => new DungeonMood(new Color(0.18f, 0.15f, 0.12f), new Color(0.06f, 0.04f, 0.03f),
-                new Color(1f, 0.62f, 0.28f), 8f, 55f, -25f),
-            "tower" => new DungeonMood(new Color(0.18f, 0.18f, 0.22f), new Color(0.06f, 0.06f, 0.1f),
-                new Color(1f, 0.95f, 0.55f), 12f, 80f, -20f),
-            "space" => new DungeonMood(new Color(0.16f, 0.17f, 0.24f), new Color(0.01f, 0.01f, 0.04f),
-                new Color(0.75f, 0.85f, 1f), 14f, 90f, -25f),
-            "temple" => new DungeonMood(new Color(0.22f, 0.19f, 0.15f), new Color(0.08f, 0.06f, 0.04f),
-                new Color(1f, 0.82f, 0.45f), 10f, 70f, -15f),
+            // 神殿暖金塵光：冷紫藍陰影襯托暖金日塵光束與神聖光暈
+            "temple" => new DungeonMood(new Color(0.18f, 0.16f, 0.25f), new Color(0.06f, 0.05f, 0.10f),
+                new Color(1.00f, 0.84f, 0.42f), 12f, 74f, -4f, true, 2.6f, 0.05f),
+            // 古墓冷紫奧術霧氣：深暮紫藍暗影搭配神秘奧術紫晶光源
+            "crypt" or "tomb" => new DungeonMood(new Color(0.14f, 0.12f, 0.26f), new Color(0.07f, 0.04f, 0.14f),
+                new Color(0.74f, 0.56f, 1.00f), 11f, 64f, -6f, true, 3.2f, 0.07f),
+            // 熔爐琥珀餘燼光暈：冷紫黑曜暗影與熾熱琥珀火光強烈冷暖對比
+            "forge" => new DungeonMood(new Color(0.15f, 0.12f, 0.22f), new Color(0.06f, 0.03f, 0.09f),
+                new Color(1.00f, 0.56f, 0.18f), 11f, 62f, 4f, true, 5.4f, 0.08f),
+            // 寒窟冰青微塵：冰藍紫暗影襯托清透冰青微塵與晶體散射
+            "frost_cavern" or "ice_cavern" => new DungeonMood(new Color(0.11f, 0.18f, 0.30f), new Color(0.03f, 0.08f, 0.17f),
+                new Color(0.42f, 0.96f, 1.00f), 12f, 68f, -2f, true, 2.2f, 0.05f),
+            "laboratory" => new DungeonMood(new Color(0.13f, 0.19f, 0.29f), new Color(0.03f, 0.07f, 0.14f),
+                new Color(0.40f, 0.94f, 1.00f), 12f, 74f, -10f, true, 2.8f, 0.04f),
+            "deep_sea" => new DungeonMood(new Color(0.08f, 0.16f, 0.28f), new Color(0.02f, 0.06f, 0.15f),
+                new Color(0.26f, 1.00f, 0.88f), 10f, 58f, -4f, true, 2.4f, 0.06f),
+            "cave" => new DungeonMood(new Color(0.15f, 0.14f, 0.23f), new Color(0.05f, 0.04f, 0.10f),
+                new Color(1.00f, 0.64f, 0.24f), 10f, 60f, -6f, true, 4.8f, 0.08f),
+            "tower" => new DungeonMood(new Color(0.15f, 0.15f, 0.27f), new Color(0.05f, 0.05f, 0.13f),
+                new Color(1.00f, 0.90f, 0.48f), 12f, 82f, -6f, true, 3.2f, 0.06f),
+            "space" => new DungeonMood(new Color(0.14f, 0.15f, 0.29f), new Color(0.02f, 0.02f, 0.09f),
+                new Color(0.78f, 0.88f, 1.00f), 14f, 92f, -8f, true, 2.0f, 0.04f),
             // Surface mazes (combat-feel.md#地城氛圍): no darkening; the haze above the walls takes the terrain's tint.
             // A haze, not a wall of fog: the maze has to stay readable from one end of a corridor to the other.
-            "rainforest" => new DungeonMood(default, new Color(0.46f, 0.58f, 0.45f), default, 30f, 240f, -15f, false),
-            "volcano" => new DungeonMood(default, new Color(0.45f, 0.33f, 0.29f), default, 35f, 260f, -10f, false),
-            "ice_cap" => new DungeonMood(default, new Color(0.82f, 0.9f, 0.96f), default, 40f, 300f, -15f, false),
-            "labyrinth" => new DungeonMood(default, new Color(0.24f, 0.2f, 0.32f), default, 25f, 200f, -20f, false),
-            _ => new DungeonMood(new Color(0.17f, 0.17f, 0.2f), new Color(0.05f, 0.05f, 0.07f),
-                new Color(0.9f, 0.9f, 1f), 10f, 70f, -25f),
+            "rainforest" => new DungeonMood(default, new Color(0.42f, 0.60f, 0.46f), default, 30f, 240f, -4f, false),
+            "volcano" => new DungeonMood(default, new Color(0.48f, 0.31f, 0.30f), default, 35f, 260f, -2f, false),
+            "ice_cap" => new DungeonMood(default, new Color(0.78f, 0.90f, 0.98f), default, 40f, 300f, -5f, false),
+            "labyrinth" => new DungeonMood(default, new Color(0.26f, 0.20f, 0.38f), default, 28f, 210f, -8f, false),
+            _ => new DungeonMood(new Color(0.15f, 0.15f, 0.24f), new Color(0.04f, 0.05f, 0.11f),
+                new Color(0.96f, 0.90f, 0.82f), 10f, 70f, -10f, true, 3.6f, 0.05f),
         };
     }
 
+
     /// <summary>
-    /// Advanced-terrain dungeon atmosphere (combat-feel.md#地城氛圍): short terrain-tinted fog, desaturation and vignette;
-    /// indoors also darkened ambient, sun and sky and one lamp with a point light per room. Presentation only; never
-    /// touches rule state.
+    /// Advanced-terrain dungeon atmosphere (combat-feel.md#地城氛圍): short terrain-tinted fog, stylized chroma and
+    /// vignette; indoors also cool-indigo darkened ambient, sun and sky and one lamp with a point light per room.
+    /// Presentation only; never touches rule state.
     /// </summary>
     /// <remarks>
     /// Pre: <see cref="Configure"/> once before use; the surface AtmosphereDriver (if any) writes in its own LateUpdate,
@@ -88,29 +120,42 @@ namespace Cosmimera.Bootstrap.Demo
     internal sealed class DungeonAtmosphere : MonoBehaviour
     {
         private const float FadeSeconds = 0.6f;
-        private const float SunScale = 0.2f;
-        private const float VignetteIntensity = 0.38f;
-        private const float LightIntensity = 3f;
+        private const float SunScale = 0.22f;
+        // PA-24: Balanced vignette keeps 6–12 m combat readability open while framing edges in cool shadow mystery.
+        private const float VignetteIntensity = 0.30f;
+        private const float LightIntensity = 3.65f;
+        private const float LampRangeCellScale = 0.85f;
         // Forward (Steam Deck) caps additional lights at 4 per object; only the nearest rooms' lights stay on.
         private const int MaxLiveLights = 4;
-        // Room-entry beat (combat-feel.md#地城氛圍 節奏, 暫定): fog closes in fast, then opens over the rest.
+        // Room-entry beat (combat-feel.md#地城氛圍 節奏): fog closes in fast, then opens over the rest.
         private const float NarrowRiseSeconds = 0.15f;
         private const float NarrowSeconds = 1.1f;
-        private const float NarrowFogScale = 0.45f;
-        private const float NarrowVignette = 0.18f;
+        private const float NarrowFogScale = 0.40f;
+        private const float NarrowVignette = 0.16f;
+        private const float MinCombatFogStartM = 6f;
+
+
+        // PA-24: Deep royal-indigo shadow anchor for chromatic vignette and upper-wall zenith gradient (never muddy black).
+        private static readonly Color CoolShadowBase = new Color(0.05f, 0.04f, 0.12f, 1f);
+
 
         private static readonly int SkyHorizonId = Shader.PropertyToID("_CosmiSkyHorizon");
         private static readonly int SkyZenithId = Shader.PropertyToID("_CosmiSkyZenith");
         private static readonly int SunColorId = Shader.PropertyToID("_CosmiSunColor");
 
+
         private readonly List<Light> _lights = new List<Light>();
         private readonly List<Object> _owned = new List<Object>();
-        private float[] _lightDistSq = new float[0];
+        private Transform[] _lightTransforms = Array.Empty<Transform>();
+        private float[] _lightDistSq = Array.Empty<float>();
+
 
         private Camera _camera;
         private Light _sun;
         private Transform _player;
         private DungeonMood _mood;
+        private Color _zenithFog;
+        private bool _warmFlickerTint;
         private Volume _volume;
         private VolumeProfile _profile;
         private float _weight;
@@ -124,9 +169,11 @@ namespace Cosmimera.Bootstrap.Demo
         private Vignette _vignette;
         private float _narrowAge = float.MaxValue;
 
+
         /// <summary>Current blend, 0 (surface) … 1 (fully inside).</summary>
         /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Weight => _weight;
+
 
         /// <summary>Lamps built, and how many of their point lights are enabled now.</summary>
         /// <remarks>Pre: none. Post: lit &lt;= MaxLiveLights and lit &lt;= lamps. Side effects: none.</remarks>
@@ -140,9 +187,11 @@ namespace Cosmimera.Bootstrap.Demo
                     lit += l.enabled ? 1 : 0;
                 }
 
+
                 return (_lights.Count, lit);
             }
         }
+
 
         /// <summary>Binds the camera, sun, player and mood, and creates the post-process volume.</summary>
         /// <remarks>
@@ -158,14 +207,23 @@ namespace Cosmimera.Bootstrap.Demo
             _sun = sun;
             _player = player;
             _mood = mood;
+            _zenithFog = Color.Lerp(mood.Fog, CoolShadowBase, 0.35f);
+            _zenithFog.a = 1f;
+            _warmFlickerTint = mood.Darken && mood.Light.r > mood.Light.b + 0.15f;
+
 
             _profile = ScriptableObject.CreateInstance<VolumeProfile>();
             _vignette = _profile.Add<Vignette>(true);
             _vignette.intensity.Override(VignetteIntensity);
-            _vignette.smoothness.Override(0.45f);
-            _vignette.color.Override(Color.black);
+            _vignette.smoothness.Override(0.52f);
+            // PA-07-05 + PA-24: Chromatic cool-purple/indigo vignette tinted by terrain mood (zero muddy black).
+            Color vigTint = Color.Lerp(CoolShadowBase, mood.Fog, mood.Darken ? 0.55f : 0.40f);
+            vigTint.a = 1f;
+            _vignette.color.Override(vigTint);
             ColorAdjustments adjust = _profile.Add<ColorAdjustments>(true);
             adjust.saturation.Override(mood.Saturation);
+            // PA-24: Crisp Supercell warm-vs-cool contrast without adding any extra shader pass or Volume override.
+            adjust.contrast.Override(mood.Darken ? 10f : 4f);
             // Own root, not a child: entering the dungeon hides every child of the run object, and ScatterField treats
             // them as its roots.
             var volumeGo = new GameObject("DungeonVolume");
@@ -182,6 +240,7 @@ namespace Cosmimera.Bootstrap.Demo
                 camData.renderPostProcessing = true;
             }
         }
+
 
         /// <summary>Places one lamp with a point light in every room of <paramref name="geometry"/>.</summary>
         /// <remarks>
@@ -221,8 +280,10 @@ namespace Cosmimera.Bootstrap.Demo
                             lightHeightM, parent, cell);
                     }
 
+
                     continue;
                 }
+
 
                 // Alternate corners by room index so neighbouring rooms do not line their lights up along one axis.
                 float sx = (r & 1) == 0 ? 1f : -1f;
@@ -232,8 +293,16 @@ namespace Cosmimera.Bootstrap.Demo
                     lightHeightM, parent, cell);
             }
 
-            _lightDistSq = new float[_lights.Count];
+
+            int count = _lights.Count;
+            _lightDistSq = new float[count];
+            _lightTransforms = new Transform[count];
+            for (int i = 0; i < count; i++)
+            {
+                _lightTransforms[i] = _lights[i].transform;
+            }
         }
+
 
         /// <summary>Starts fading toward the dungeon look (true) or back to the surface look (false).</summary>
         /// <remarks>Pre: Configured. Post: target set; the blend moves over FadeSeconds. Side effects: none until LateUpdate.</remarks>
@@ -241,6 +310,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             _inside = inside;
         }
+
 
         /// <summary>Plays the room-entry beat: view briefly narrows (shorter fog, stronger vignette), then reopens.</summary>
         /// <remarks>
@@ -252,6 +322,7 @@ namespace Cosmimera.Bootstrap.Demo
             _narrowAge = 0f;
         }
 
+
         private float NarrowAmount()
         {
             if (_narrowAge >= NarrowSeconds)
@@ -259,13 +330,16 @@ namespace Cosmimera.Bootstrap.Demo
                 return 0f;
             }
 
+
             if (_narrowAge < NarrowRiseSeconds)
             {
                 return _narrowAge / NarrowRiseSeconds;
             }
 
+
             return 1f - math.smoothstep(NarrowRiseSeconds, NarrowSeconds, _narrowAge);
         }
+
 
         private void AddLamp(float3 dir, System.Func<float3, float> groundAltitude, in PlanetConfig config, Mesh lamp,
             Material[] materials, float lightHeightM, Transform parent, float cell)
@@ -280,8 +354,14 @@ namespace Cosmimera.Bootstrap.Demo
                 go.AddComponent<MeshFilter>().sharedMesh = lamp;
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterials = materials;
+                // PA-24: Keep emitter lamp meshes free of shadow/probe/motion-vector overhead (aligned with PA-07).
                 mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                mr.lightProbeUsage = LightProbeUsage.Off;
+                mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                mr.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             }
+
 
             var lightGo = new GameObject("Light");
             lightGo.transform.SetParent(go.transform, false);
@@ -289,12 +369,13 @@ namespace Cosmimera.Bootstrap.Demo
             Light light = lightGo.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = _mood.Light;
-            light.range = cell * 0.75f;
+            light.range = cell * LampRangeCellScale;
             light.intensity = LightIntensity;
             light.shadows = LightShadows.None;
             light.enabled = false;
             _lights.Add(light);
         }
+
 
         private void LateUpdate()
         {
@@ -303,6 +384,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+
             float step = Time.unscaledDeltaTime / FadeSeconds;
             _weight = math.saturate(_weight + (_inside ? step : -step));
             _volume.weight = _weight;
@@ -310,6 +392,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _narrowAge += Time.unscaledDeltaTime;
             }
+
 
             float narrow = NarrowAmount();
             _vignette.intensity.Override(VignetteIntensity + NarrowVignette * narrow);
@@ -320,6 +403,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+
             float w = _weight;
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, _mood.Fog, w);
             ApplyFog(w, narrow);
@@ -328,15 +412,17 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+
             RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, _mood.Ambient, w);
             _camera.backgroundColor = Color.Lerp(_camera.backgroundColor, _mood.Fog, w);
             // At night the surface key light is the moon (AtmosphereDriver.SetSkyBody), not the sun.
             Light key = RenderSettings.sun != null && RenderSettings.sun.enabled ? RenderSettings.sun : _sun;
             key.intensity *= math.lerp(1f, SunScale, w);
             Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(Shader.GetGlobalColor(SkyHorizonId), _mood.Fog, w));
-            Shader.SetGlobalColor(SkyZenithId, Color.Lerp(Shader.GetGlobalColor(SkyZenithId), _mood.Fog, w));
+            Shader.SetGlobalColor(SkyZenithId, Color.Lerp(Shader.GetGlobalColor(SkyZenithId), _zenithFog, w));
             Shader.SetGlobalColor(SunColorId, Shader.GetGlobalColor(SunColorId) * math.lerp(1f, SunScale, w));
         }
+
 
         // Weather (AtmosphereDriver.SetVisibilityRadius) may rewrite the fog distances while inside; a value that is not
         // the one written here last is a new surface base, so the fade always returns to what the surface wants now.
@@ -350,12 +436,16 @@ namespace Cosmimera.Bootstrap.Demo
                 _fogTouched = true;
             }
 
+
             _writtenFogStart = math.lerp(_baseFogStart, _mood.FogStartM, w);
             _writtenFogEnd = math.lerp(_baseFogEnd, _mood.FogEndM, w) * (1f - NarrowFogScale * narrow * w);
-            _writtenFogStart = math.min(_writtenFogStart, _writtenFogEnd * 0.5f);
+            // PA-24: Preserve crisp 6–12 m combat zone readability even during room-entry narrow beats.
+            float maxStart = math.min(_writtenFogEnd * 0.85f, math.max(MinCombatFogStartM, _writtenFogEnd * 0.5f));
+            _writtenFogStart = math.min(_writtenFogStart, maxStart);
             RenderSettings.fogStartDistance = _writtenFogStart;
             RenderSettings.fogEndDistance = _writtenFogEnd;
         }
+
 
         private void RestoreFog()
         {
@@ -364,14 +454,17 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+
             if (RenderSettings.fogStartDistance == _writtenFogStart && RenderSettings.fogEndDistance == _writtenFogEnd)
             {
                 RenderSettings.fogStartDistance = _baseFogStart;
                 RenderSettings.fogEndDistance = _baseFogEnd;
             }
 
+
             _fogTouched = false;
         }
+
 
         // Keeps at most MaxLiveLights on: the nearest ones within reach of the player. Selection over ≤ 20 lights,
         // allocation-free.
@@ -383,12 +476,15 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+
             Vector3 p = _player.position;
             float reachSq = _liveRadiusM * _liveRadiusM;
+            float time = Time.time;
             for (int i = 0; i < n; i++)
             {
-                _lightDistSq[i] = _weight > 0f ? (_lights[i].transform.position - p).sqrMagnitude : float.MaxValue;
+                _lightDistSq[i] = _weight > 0f ? (_lightTransforms[i].position - p).sqrMagnitude : float.MaxValue;
             }
+
 
             for (int i = 0; i < n; i++)
             {
@@ -402,18 +498,36 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
+
                 bool on = d <= reachSq && closer < MaxLiveLights;
                 if (_lights[i].enabled != on)
                 {
                     _lights[i].enabled = on;
                 }
 
+
                 if (on)
                 {
-                    _lights[i].intensity = LightIntensity * _weight;
+                    // PA-07-05 + PA-24: Dual-harmonic deterministic cultural breathing (torch/ember crackle vs
+                    // serene golden dust or icy crystal pulse) with subtle warm colour-temperature shift on fire lights.
+                    float phase = time * _mood.PulseSpeed + i * 1.73f;
+                    float wave = 0.65f * math.sin(phase) + 0.35f * math.sin(phase * 2.13f + 0.7f);
+                    float pulse = _mood.Darken ? (1f - _mood.PulseAmplitude + _mood.PulseAmplitude * (0.5f + 0.5f * wave)) : 1f;
+                    _lights[i].intensity = LightIntensity * _weight * pulse;
+                    if (_warmFlickerTint)
+                    {
+                        float warmth = 0.05f * wave;
+                        Color baseLight = _mood.Light;
+                        _lights[i].color = new Color(
+                            math.saturate(baseLight.r + warmth * 0.4f),
+                            math.saturate(baseLight.g + warmth),
+                            math.saturate(baseLight.b - warmth * 0.6f),
+                            1f);
+                    }
                 }
             }
         }
+
 
         private void OnDestroy()
         {
@@ -425,6 +539,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Destroy(o);
                 }
             }
+
 
             if (_profile != null)
             {

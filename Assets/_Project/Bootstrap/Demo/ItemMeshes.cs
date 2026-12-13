@@ -24,7 +24,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     public static class ItemMeshes
     {
-        private const float FacetCos = 0.8f;
+        private const float FacetCos = 0.65f; // PA-18: Clash smooth-curve crease (~49.5 deg) for eggs/beads/pots while keeping 90-deg boxes crisp
 
         private static readonly Color Gold = new Color(0.92f, 0.76f, 0.34f);
         private static readonly Color Silver = new Color(0.80f, 0.84f, 0.90f);
@@ -778,9 +778,41 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static Mesh Finalize(Builder b, string meshName)
         {
+            // PA-06-01: Zero-cost Japanese cel-shading vertex gradient (warm sunlit top lift + cool indigo-violet base contact AO).
+            float minY = float.MaxValue;
+            float maxY = float.MinValue;
+            var pts = b.Part.P;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                float y = pts[i].y;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+            float spanY = math.max(0.02f, maxY - minY);
+
             var data = new SceneryMeshes.MeshData();
-            data.EmitFaceted(b.Part, 0, FacetCos, null);
-            return data.ToMesh(meshName);
+            data.EmitFaceted(b.Part, 0, FacetCos, (pos, n, col) =>
+            {
+                float h = math.saturate((pos.y - minY) / spanY);
+                float topLift = math.saturate((n.y - 0.30f) / 0.70f) * math.saturate((h - 0.40f) / 0.60f);
+                float baseAo = math.saturate((0.24f - h) / 0.24f);
+                float underAo = math.saturate((-n.y - 0.15f) / 0.85f);
+                float shadow = math.saturate(baseAo * 0.75f + underAo * 0.65f);
+                // PA-18: Warm 45-deg bevel highlight catch on chamfered item rims (+0% GPU cost).
+                float bevel = math.smoothstep(0.18f, 0.72f, n.y) * (1f - math.smoothstep(0.86f, 0.99f, n.y));
+
+                // Warm sunlit specular lift on upper facets; cool indigo-violet hue shift on ground/plate contact & undersides.
+                float r = col.r * (1f - 0.15f * shadow + 0.06f * bevel) + 0.055f * topLift + 0.028f * bevel;
+                float g = col.g * (1f - 0.13f * shadow + 0.04f * bevel) + 0.048f * topLift + 0.018f * bevel;
+                float bl = col.b * (1f - 0.06f * shadow + 0.01f * bevel) + 0.032f * topLift + 0.025f * shadow;
+                return (n, new Color(math.saturate(r), math.saturate(g), math.saturate(bl), col.a));
+            });
+            Mesh mesh = data.ToMesh(meshName);
+            if (Application.isPlaying && mesh.isReadable)
+            {
+                mesh.UploadMeshData(true);
+            }
+            return mesh;
         }
 
         private sealed class Builder
@@ -821,7 +853,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float3 n = math.normalizesafe(axis, new float3(0f, 1f, 0f));
                 Spike(centre, centre + n * height, r, 6, c);
-                Color darker = new Color(c.r * 0.8f, c.g * 0.8f, c.b * 0.8f, 1f);
+                // PA-06-01: Cool hue-shifted cel crystal underside instead of muddy grey multiply.
+                Color darker = new Color(c.r * 0.72f, c.g * 0.78f, math.saturate(c.b * 0.92f + 0.04f), 1f);
                 Spike(centre, centre - n * height * 0.45f, r, 6, darker);
             }
 
@@ -858,6 +891,63 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 quaternion q = math.mul(quaternion.RotateY(yaw), quaternion.RotateZ(roll));
                 int first = Part.P.Count;
+                // PA-18: 1-step Clash top bevel on crate/tray/base boxes within exact bounds.
+                if (half.x >= 0.07f && half.y >= 0.035f && half.z >= 0.07f)
+                {
+                    float bh = math.min(half.y * 0.24f, 0.025f);
+                    float bx = math.min(half.x * 0.16f, 0.025f);
+                    float bz = math.min(half.z * 0.16f, 0.025f);
+                    float shY = half.y - bh;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        bool up = (i & 2) != 0;
+                        var corner = new float3(
+                            (i & 1) != 0 ? half.x : -half.x,
+                            up ? shY : -half.y,
+                            (i & 4) != 0 ? half.z : -half.z);
+                        Part.Add(centre + math.mul(q, corner), c, float2.zero);
+                    }
+
+                    int crown = Part.P.Count;
+                    int[] topBits = { 2, 3, 6, 7 };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int bit = topBits[k];
+                        var corner = new float3(
+                            (bit & 1) != 0 ? (half.x - bx) : -(half.x - bx),
+                            half.y,
+                            (bit & 4) != 0 ? (half.z - bz) : -(half.z - bz));
+                        Part.Add(centre + math.mul(q, corner), c, float2.zero);
+                    }
+
+                    int[][] sideFaces =
+                    {
+                        new[] { 0, 2, 4, 6 }, new[] { 1, 3, 5, 7 },
+                        new[] { 0, 1, 4, 5 },
+                        new[] { 0, 1, 2, 3 }, new[] { 4, 5, 6, 7 },
+                    };
+                    foreach (int[] f in sideFaces)
+                    {
+                        Part.Tri(first + f[0], first + f[1], first + f[2], centre);
+                        Part.Tri(first + f[1], first + f[3], first + f[2], centre);
+                    }
+
+                    int[][] bevelQuads =
+                    {
+                        new[] { first + 2, crown + 0, first + 6, crown + 2 },
+                        new[] { first + 3, first + 7, crown + 1, crown + 3 },
+                        new[] { first + 2, first + 3, crown + 0, crown + 1 },
+                        new[] { first + 6, crown + 2, first + 7, crown + 3 },
+                        new[] { crown + 0, crown + 1, crown + 2, crown + 3 },
+                    };
+                    foreach (int[] f in bevelQuads)
+                    {
+                        Part.Tri(f[0], f[1], f[2], centre);
+                        Part.Tri(f[1], f[3], f[2], centre);
+                    }
+                    return;
+                }
+
                 for (int i = 0; i < 8; i++)
                 {
                     var corner = new float3(

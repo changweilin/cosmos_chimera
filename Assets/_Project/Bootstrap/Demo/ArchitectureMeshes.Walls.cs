@@ -54,12 +54,40 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             var data = new SceneryMeshes.MeshData(SubMeshCount);
+            // PA-03 (P0): Bake wall-foot cool stone AO, parapet warm sunlit top lift & arch-underside shadow (+0% cost).
             for (int s = 0; s < SubMeshCount; s++)
             {
-                data.EmitFaceted(g[s].Part, s, FacetCos, null);
+                if (s == GlowSubMesh)
+                {
+                    data.EmitFaceted(g[s].Part, s, FacetCos, null);
+                    continue;
+                }
+
+                data.EmitFaceted(g[s].Part, s, FacetCos, (p, n, c) =>
+                {
+                    float groundBand = math.smoothstep(-0.25f, 0.05f, p.y);
+                    float foot = groundBand * (1f - math.smoothstep(0.05f, 1.15f, p.y));
+                    float topLift = math.smoothstep(0.45f, 0.95f, n.y);
+                    float under = math.smoothstep(-0.20f, -0.85f, n.y);
+                    // PA-17: Warm chamfered-parapet bevel catch on merlon crowns & gate tower roofs (+0% cost).
+                    float bevel = math.smoothstep(0.20f, 0.72f, n.y) * (1f - math.smoothstep(0.86f, 0.99f, n.y));
+                    float ao = (1f - foot * 0.18f - under * 0.16f) + topLift * 0.06f + bevel * 0.055f;
+                    float cool = math.saturate(foot + under * 0.7f);
+                    c.r = math.min(c.r * ao * (1f - cool * 0.04f + topLift * 0.03f + bevel * 0.03f), 1.25f);
+                    c.g = math.min(c.g * ao * (1f - cool * 0.015f + topLift * 0.015f + bevel * 0.016f), 1.25f);
+                    c.b = math.min(c.b * ao * (1f + cool * 0.05f - topLift * 0.025f - bevel * 0.016f), 1.25f);
+                    return (n, c);
+                });
             }
 
-            return data.ToMesh("Walls_" + kind);
+            Mesh mesh = data.ToMesh("Walls_" + kind);
+            // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
         }
 
         private static int[] Count(Geo[] g)
@@ -159,9 +187,19 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     else
                     {
-                        // A merlon on the outer half of every segment, a crenel between neighbours.
+                        // A merlon on the outer half of every segment, with a PA-17 1-step Clash-style chamfered coping cap.
                         End m0 = Lerp(a, b, 0.25f), m1 = Lerp(a, b, 0.75f);
-                        Hexa(g[CapIndex], Ring(m0, m1, half, w.HeightM - 0.02f, w.HeightM + 0.7f, w.HeightM + 0.7f, 0f), 0.9f, 1f, true, false);
+                        float shaftTop = w.HeightM + 0.56f;
+                        float capTop = w.HeightM + 0.7f;
+                        Hexa(g[CapIndex], Ring(m0, m1, half, w.HeightM - 0.02f, shaftTop, shaftTop, 0f), 0.9f, 0.98f, false, false);
+                        End c0 = Lerp(m0, m1, 0.14f), c1 = Lerp(m0, m1, 0.86f);
+                        float3[] baseRing = Ring(m0, m1, half, shaftTop, shaftTop, shaftTop, 0f);
+                        float3[] topRing = Ring(c0, c1, half * 0.84f, capTop, capTop, capTop, half * 0.16f);
+                        Hexa(g[CapIndex], new[]
+                        {
+                            baseRing[0], baseRing[1], baseRing[2], baseRing[3],
+                            topRing[4], topRing[5], topRing[6], topRing[7],
+                        }, 1f, 1.07f, true, false);
                     }
 
                     break;

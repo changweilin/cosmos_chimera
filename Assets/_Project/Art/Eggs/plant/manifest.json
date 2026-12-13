@@ -5,14 +5,14 @@
   "task_type": "creature-egg",
   "subject_id": "plant_egg",
   "batch": "T2-01-batch-b-invertebrate-growth",
-  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
-  "date": "2026-12-08",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01-clash-sculpt-v2",
+  "date": "2026-12-10",
   "files": [
     {
       "path": "plant_egg.glb",
       "kind": "model",
       "level": "L2",
-      "size_bytes": 65976
+      "size_bytes": 179996
     },
     {
       "path": "plant_crack_mask.png",
@@ -34,5 +34,5 @@
     }
   ],
   "missing": [],
-  "notes": "GLB validated: 2536 tris, 0.638m height, Socket_EggCore=[0.0, 0.34, 0.0], 10 pre-sliced fragments."
+  "notes": "GLB validated (2026-12-10 Clash Royale miniature relief upgrade): 2992 tris, 0.638m height, Socket_EggCore=[0.0, 0.34, 0.0], 10 pre-sliced fragments. Overlapping sculpted leaf scales with chamfered midribs, recessed seed-pod dimples, braided vine collar, fluted planter, lotus-bud crown; neutral tintable PBR."
 }

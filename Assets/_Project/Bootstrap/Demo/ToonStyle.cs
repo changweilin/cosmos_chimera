@@ -16,6 +16,8 @@ namespace Cosmimera.Bootstrap.Demo
         Cel,
         /// <summary>Picture-book: wide soft ramp, low contrast, warm fill.</summary>
         Storybook,
+        /// <summary>PA-16-05 ClashSculpt: warm Supercell clay-sculpt ramp, soft 0.16 edge, 0.75 terminator band &amp; 0.85 rim (0 extra pass).</summary>
+        ClashSculpt,
     }
 
     /// <summary>
@@ -46,6 +48,8 @@ namespace Cosmimera.Bootstrap.Demo
                 // A 0.04 edge is still wider than a pixel at 800p on a 30 m slope, so the crisp line does not crawl.
                 case ShadingStyle.Cel: return (new Vector4(0.04f, 1f, 1f, 1f), new Vector4(0.45f, 0.6f, 1f, 0f));
                 case ShadingStyle.Storybook: return (new Vector4(0.6f, 0.5f, 0f, 0.3f), new Vector4(1f, 0f, 0.5f, 0f));
+                // PA-16-05: ClashSculpt soft sculpted clay light (edge 0.16, terminator 0.75, extra rim 0.85, base-tinted outline 1.0).
+                case ShadingStyle.ClashSculpt: return (new Vector4(0.16f, 1f, 0.75f, 0.92f), new Vector4(0.55f, 0.85f, 1f, 0f));
                 default: return (Vector4.zero, Vector4.zero);
             }
         }
@@ -97,6 +101,8 @@ namespace Cosmimera.Bootstrap.Demo
         public Color SplitShadows;
         /// <summary>SplitToning highlights tint (grey = none).</summary>
         public Color SplitHighlights;
+        /// <summary>SplitToning balance, -100..100 (warm golden hour vs cool night).</summary>
+        public float SplitBalance;
     }
 
     /// <summary>
@@ -128,22 +134,29 @@ namespace Cosmimera.Bootstrap.Demo
             float nightW = math.saturate((0.05f - sinElevation) / 0.2f);
             float goldenW = math.saturate(1f - math.abs(sinElevation - 0.12f) / 0.22f) * (1f - nightW);
             bool cel = style == ShadingStyle.Cel;
-            g.Saturation = (cel ? 12f : 4f) + 8f * goldenW - 22f * nightW - 32f * storm;
-            g.Contrast = (cel ? 10f : -10f) - 10f * storm;
-            g.PostExposure = cel ? 0f : 0.1f;
-            g.Temperature = (cel ? 0f : 6f) + 18f * goldenW - 14f * nightW;
-            g.SplitHighlights = Color.Lerp(Grey, Hue(dusk), 0.35f * goldenW);
-            g.SplitShadows = Color.Lerp(Grey, Hue(night), (cel ? 0.25f : 0.12f) + 0.3f * nightW);
+            bool clash = style == ShadingStyle.ClashSculpt;
+            g.Saturation = (clash ? 15f : cel ? 12f : 4f) + 8f * goldenW - 22f * nightW - 32f * storm;
+            g.Contrast = (clash ? 12f : cel ? 10f : -10f) - 10f * storm;
+            g.PostExposure = (cel || clash) ? 0.04f : 0.1f;
+            g.Temperature = (clash ? 4f : cel ? 0f : 6f) + 18f * goldenW - 14f * nightW;
+            g.SplitHighlights = Color.Lerp(Grey, Hue(dusk), (clash ? 0.42f : 0.38f) * goldenW);
+            g.SplitShadows = Color.Lerp(Grey, Hue(night), (clash ? 0.22f : cel ? 0.26f : 0.12f) + 0.28f * nightW);
+            g.SplitBalance = math.clamp(24f * goldenW - 26f * nightW, -100f, 100f);
             g.Saturation = math.clamp(g.Saturation, -100f, 100f);
             g.Contrast = math.clamp(g.Contrast, -100f, 100f);
             g.Temperature = math.clamp(g.Temperature, -100f, 100f);
             return g;
         }
 
+        // PA-01 v2 (P2): Cap normalized saturation at 0.72 so dark night skies never produce neon split-toning shadows.
         private static Color Hue(Color c)
         {
             float m = math.max(1e-3f, math.max(c.r, math.max(c.g, c.b)));
-            return new Color(c.r / m, c.g / m, c.b / m, 1f);
+            Color norm = new Color(c.r / m, c.g / m, c.b / m, 1f);
+            Color.RGBToHSV(norm, out float h, out float s, out float v);
+            Color o = Color.HSVToRGB(h, math.min(s, 0.72f), v);
+            o.a = 1f;
+            return o;
         }
     }
 
@@ -187,6 +200,7 @@ namespace Cosmimera.Bootstrap.Demo
             _white.temperature.value = g.Temperature;
             _split.shadows.value = g.SplitShadows;
             _split.highlights.value = g.SplitHighlights;
+            _split.balance.value = g.SplitBalance;
         }
 
         /// <summary>Removes the grade volume.</summary>

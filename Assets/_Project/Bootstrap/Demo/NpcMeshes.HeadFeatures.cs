@@ -34,33 +34,37 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // Three upright feathers, a fan, one long plume, a swept-back tuft, or a smooth crown.
+        // PA-16-03: Upgraded zero-thickness double-sided Panel triangles to solid 3-sided PrismFin pyramids so
+        // ToonOutlined inverted-hull outlines never z-fight or flicker on crest edges.
         private static void Crest(Fig b, float3 c, float hr, Color tone, uint style)
         {
+            float finThick = 0.045f * hr;
             switch (style)
             {
                 case 1:
                     for (int i = -2; i <= 2; i++)
                     {
                         float3 root = c + new float3(i * 0.12f * hr, 0.9f * hr, -0.1f * hr);
-                        b.Panel(root + new float3(0f, 0f, 0.15f * hr), root + new float3(0f, 0f, -0.15f * hr),
-                            root + new float3(i * 0.25f * hr, 0.75f * hr, -0.3f * hr), Shade(tone, 1f - 0.06f * math.abs(i)));
+                        b.PrismFin(root + new float3(0f, 0f, 0.15f * hr), root + new float3(0f, 0f, -0.15f * hr),
+                            root + new float3(i * 0.25f * hr, 0.75f * hr, -0.3f * hr), finThick, Shade(tone, 1f - 0.06f * math.abs(i)));
                     }
 
                     break;
                 case 2:
                 {
                     float3 root = c + new float3(0f, 0.9f * hr, 0.1f * hr);
-                    b.Panel(root + new float3(0f, 0f, 0.1f * hr), root + new float3(0f, 0f, -0.15f * hr), root + new float3(0f, 0.8f * hr, -0.9f * hr), tone);
-                    b.Panel(root + new float3(0f, 0.4f * hr, -0.45f * hr), root + new float3(0f, 0.3f * hr, -0.5f * hr),
-                        root + new float3(0f, 0.2f * hr, -1.4f * hr), Shade(tone, 0.85f));
+                    b.PrismFin(root + new float3(0f, 0f, 0.1f * hr), root + new float3(0f, 0f, -0.15f * hr),
+                        root + new float3(0f, 0.8f * hr, -0.9f * hr), finThick * 1.15f, tone);
+                    b.PrismFin(root + new float3(0f, 0.4f * hr, -0.45f * hr), root + new float3(0f, 0.3f * hr, -0.5f * hr),
+                        root + new float3(0f, 0.2f * hr, -1.4f * hr), finThick * 0.95f, Shade(tone, 0.85f));
                     break;
                 }
                 case 3:
                     for (int i = 0; i < 4; i++)
                     {
                         float3 root = c + new float3(0f, (0.85f - 0.12f * i) * hr, (0.1f - 0.3f * i) * hr);
-                        b.Panel(root + new float3(-0.2f * hr, 0f, 0f), root + new float3(0.2f * hr, 0f, 0f),
-                            root + new float3(0f, 0.15f * hr, -0.6f * hr), Shade(tone, 1f - 0.07f * i));
+                        b.PrismFin(root + new float3(-0.2f * hr, 0f, 0f), root + new float3(0.2f * hr, 0f, 0f),
+                            root + new float3(0f, 0.15f * hr, -0.6f * hr), finThick, Shade(tone, 1f - 0.07f * i));
                     }
 
                     break;
@@ -70,8 +74,8 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int i = 0; i < 3; i++)
                     {
                         float3 root = c + new float3(0f, 0.9f * hr, (0.2f - 0.35f * i) * hr);
-                        b.Panel(root + new float3(0f, 0f, 0.2f * hr), root + new float3(0f, 0f, -0.2f * hr),
-                            root + new float3(0f, (0.7f - 0.1f * i) * hr, -(0.4f + 0.2f * i) * hr), Shade(tone, 1f - 0.08f * i));
+                        b.PrismFin(root + new float3(0f, 0f, 0.2f * hr), root + new float3(0f, 0f, -0.2f * hr),
+                            root + new float3(0f, (0.7f - 0.1f * i) * hr, -(0.4f + 0.2f * i) * hr), finThick * 1.1f, Shade(tone, 1f - 0.08f * i));
                     }
 
                     break;
@@ -329,8 +333,10 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 ey = new float3(0f, 1f, 0f);
                     float3 ez = math.normalize(new float3(s * 0.34f, 0f, 0.94f));
                     b.Ellipsoid(earC, ex * (0.062f * k * hr), ey * (0.18f * k * hr), ez * (0.12f * k * hr), Shade(skin, 0.95f), 8, 5);
+                    // Warm translucent rose-peach inner-ear tint avoids muddy grey linear darkening.
+                    Color innerEar = Color.Lerp(Shade(skin, 0.80f), new Color(0.88f, 0.54f, 0.50f), 0.22f);
                     b.Ellipsoid(earC + ez * (0.028f * k * hr) + ex * (0.015f * k * hr),
-                        ex * (0.038f * k * hr), ey * (0.11f * k * hr), ez * (0.08f * k * hr), Shade(skin, 0.80f), 6, 4);
+                        ex * (0.038f * k * hr), ey * (0.11f * k * hr), ez * (0.08f * k * hr), innerEar, 6, 4);
                     b.Ball(earC - ey * (0.14f * k * hr) + ez * (0.018f * k * hr),
                         new float3(0.054f, 0.058f, 0.068f) * k * hr, Shade(skin, 0.96f), 6, 4);
                     continue;
@@ -341,10 +347,11 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 tip = root + new float3(s * (0.14f + outward * k) * hr, up * k * hr, -back * k * hr);
                 float3 mid = math.lerp(root, tip, 0.45f) + new float3(s * 0.05f * hr, 0.06f * bladeK * hr, 0.02f * hr);
                 b.Lock(root, mid, tip, c, 0.14f * bladeK * hr, 0.055f * bladeK * hr, skin, Shade(skin, 0.88f), 5, 6, 0.12f);
+                Color pointedInner = Color.Lerp(Shade(skin, 0.76f), new Color(0.88f, 0.54f, 0.50f), 0.22f);
                 b.Lock(root + new float3(s * 0.03f, 0.02f, 0.03f) * hr,
                     math.lerp(root, tip, 0.55f) + new float3(s * 0.02f, 0.02f, 0.035f) * hr,
                     math.lerp(root, tip, 0.78f) + new float3(0f, 0f, 0.02f) * hr,
-                    c, 0.055f * bladeK * hr, 0.022f * bladeK * hr, Shade(skin, 0.76f), Shade(skin, 0.78f), 4, 5, 0.1f);
+                    c, 0.055f * bladeK * hr, 0.022f * bladeK * hr, pointedInner, Color.Lerp(Shade(skin, 0.78f), new Color(0.90f, 0.58f, 0.54f), 0.18f), 4, 5, 0.1f);
             }
         }
 
@@ -374,7 +381,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 c = r.Head;
             float hr = r.HeadR;
-            Color hair = look.Hair, deep = Shade(look.Hair, 0.82f), lit = Retint(look.Hair, 0f, 0.9f, 0.08f);
+            // Crisper anime hair cel-sheen contrast across bangs, crown clumps, and tied locks.
+            Color hair = look.Hair, deep = Shade(look.Hair, 0.78f), lit = Retint(look.Hair, 0.01f, 0.86f, 0.13f);
             // Its own stream: how the locks fall must not move any later draw (clothes, hats) for the same seed.
             var hv = new Pcg32(Salt ^ spec.Seed, 0x48414952ul);
             float part = (hv.NextFloat() - 0.5f) * 0.6f;
@@ -465,7 +473,7 @@ namespace Cosmimera.Bootstrap.Demo
             switch (style)
             {
                 case 2:
-                    b.Ball(c + new float3(0f, 0.75f * hr, -0.78f * hr), new float3(0.44f, 0.42f, 0.4f) * hr, deep, 10, 6);
+                    b.Ball(c + new float3(0f, 0.75f * hr, -0.78f * hr), new float3(0.44f, 0.42f, 0.4f) * hr, Color.Lerp(hair, deep, 0.45f), 10, 6);
                     b.Hoop(c + new float3(0f, 0.6f * hr, -0.62f * hr), 0.2f * hr, 0.04f * hr, look.Accent);
                     break;
                 case 3:
@@ -500,7 +508,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     break;
                 case 7:
-                    b.Ball(c + new float3(0f, 1.08f * hr, -0.2f * hr), new float3(0.34f, 0.3f, 0.34f) * hr, deep, 10, 6);
+                    b.Ball(c + new float3(0f, 1.08f * hr, -0.2f * hr), new float3(0.34f, 0.3f, 0.34f) * hr, hair, 10, 6);
                     b.Hoop(c + new float3(0f, 0.9f * hr, -0.18f * hr), 0.2f * hr, 0.05f * hr, look.Accent);
                     break;
             }

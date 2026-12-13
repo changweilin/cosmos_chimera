@@ -45,7 +45,7 @@ namespace Cosmimera.Bootstrap.Demo
     public static class PropMeshes
     {
         private const ulong Salt = 0x9E0B5A11ul;
-        private const float FacetCos = 0.8f; // same crease angle as SceneryMeshes: cut faces flat, rounded stretches round
+        private const float FacetCos = 0.65f; // PA-17: Clash smooth-curve crease (~49.5 deg); Gem/Wisp still keep 0.99f sharp facets
 
         private static readonly Color Wood = new Color(0.4f, 0.24f, 0.13f, 1f);
         private static readonly Color WoodDark = new Color(0.26f, 0.15f, 0.09f, 1f);
@@ -103,7 +103,14 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
-            return data.ToMesh("Prop_" + shape + "_" + variant);
+            Mesh mesh = data.ToMesh("Prop_" + shape + "_" + variant);
+            // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+
+            return mesh;
         }
 
         // ---- loose pieces --------------------------------------------------------------------------------------
@@ -204,7 +211,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Face(part, sides + k, sides + next, culet, float3.zero, pavilionTone);
             }
 
-            data.EmitFaceted(part, 0, 0.99f, null);
+            data.EmitFaceted(part, 0, 0.99f, PropCelFinish);
         }
 
         // Six spikes on a small core, the vertical pair longest: reads as a spark from any side, and its points keep
@@ -236,7 +243,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            data.EmitFaceted(part, 0, 0.99f, null);
+            data.EmitFaceted(part, 0, 0.99f, PropCelFinish);
         }
 
         // ---- treasure chest ------------------------------------------------------------------------------------
@@ -274,7 +281,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             Box(part, new float3(0f, body - 0.03f, halfDepth + 0.02f), new float3(0.075f, 0.1f, 0.03f), 1f, Band, 1.08f);
             Box(part, new float3(0f, body - 0.05f, halfDepth + 0.05f), new float3(0.035f, 0.035f, 0.012f), 1f, Clasp, 1f);
-            data.EmitFaceted(part, 0, FacetCos, null);
+            data.EmitFaceted(part, 0, FacetCos, PropCelFinish);
         }
 
         // An axis-aligned box whose foot is scaled by `flare` in x and z.
@@ -293,6 +300,51 @@ namespace Cosmimera.Bootstrap.Demo
                 c.b *= shade;
                 part.Add(centre + new float3(((i & 1) != 0 ? half.x : -half.x) * spread, up ? half.y : -half.y,
                     ((i & 4) != 0 ? half.z : -half.z) * spread), c, float2.zero);
+            }
+
+            // PA-17: Add a 1-step Clash-style top bevel on chest/crate bodies (exact same bounds).
+            if (half.x >= 0.12f && half.y >= 0.12f && half.z >= 0.12f)
+            {
+                float bevelH = math.min(half.y * 0.18f, 0.045f);
+                float bx = math.min(half.x * 0.14f, 0.045f);
+                float bz = math.min(half.z * 0.14f, 0.045f);
+                float shoulderY = centre.y + half.y - bevelH;
+                float topY = centre.y + half.y;
+                // Move upper wall ring down to shoulderY so bevel sits cleanly inside [-half, +half].
+                int[] topIdx = { 2, 3, 6, 7 };
+                for (int k = 0; k < 4; k++)
+                {
+                    float3 p = part.P[first + topIdx[k]];
+                    p.y = shoulderY;
+                    part.P[first + topIdx[k]] = p;
+                }
+
+                int crown = part.P.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    int bit = topIdx[k];
+                    float sx = (bit & 1) != 0 ? (half.x - bx) : -(half.x - bx);
+                    float sz = (bit & 4) != 0 ? (half.z - bz) : -(half.z - bz);
+                    part.Add(new float3(centre.x + sx, topY, centre.z + sz), color, float2.zero);
+                }
+
+                Quad(part, first, 0, 2, 4, 6, centre, tone * 0.94f);
+                Quad(part, first, 1, 3, 5, 7, centre, tone * 0.94f);
+                Quad(part, first, 0, 1, 4, 5, centre, tone * 0.8f);
+                Quad(part, first, 0, 1, 2, 3, centre, tone);
+                Quad(part, first, 4, 5, 6, 7, centre, tone);
+
+                // Four 45-degree chamfer faces catching warm rim light + recessed top lid face.
+                Face(part, first + 2, crown + 0, first + 6, centre, tone * 1.07f);
+                Face(part, crown + 0, crown + 2, first + 6, centre, tone * 1.07f);
+                Face(part, first + 3, first + 7, crown + 1, centre, tone * 1.07f);
+                Face(part, crown + 1, first + 7, crown + 3, centre, tone * 1.07f);
+                Face(part, first + 2, first + 3, crown + 0, centre, tone * 1.09f);
+                Face(part, first + 3, crown + 1, crown + 0, centre, tone * 1.09f);
+                Face(part, first + 6, crown + 2, first + 7, centre, tone * 1.09f);
+                Face(part, crown + 2, crown + 3, first + 7, centre, tone * 1.09f);
+                Quad(part, crown, 0, 1, 2, 3, centre, tone * 1.06f);
+                return;
             }
 
             Quad(part, first, 0, 2, 4, 6, centre, tone * 0.94f);
@@ -400,12 +452,29 @@ namespace Cosmimera.Bootstrap.Demo
                 Face(part, sides + k, sides + next, tip, inside, tone * 1.07f);
             }
 
-            data.EmitFaceted(part, 0, FacetCos, null);
+            data.EmitFaceted(part, 0, FacetCos, PropCelFinish);
         }
 
         // ---- shared --------------------------------------------------------------------------------------------
 
         private static float Signed(ref Pcg32 rng) => rng.NextFloat() * 2f - 1f;
+
+        // PA-03 (P1): Shared zero-cost cel finish for chests, gems, wisps & crystal clusters (preserves c.a accent mask).
+        private static (float3, Color) PropCelFinish(float3 p, float3 n, Color c)
+        {
+            float groundBand = math.smoothstep(-0.12f, 0.02f, p.y);
+            float contact = groundBand * (1f - math.smoothstep(0.02f, 0.28f, p.y));
+            float top = math.smoothstep(0.35f, 0.92f, n.y);
+            float under = math.smoothstep(-0.20f, -0.85f, n.y);
+            // PA-17: Warm chamfered-edge highlight catch on tilted prop bevels (+0% cost).
+            float bevel = math.smoothstep(0.18f, 0.72f, n.y) * (1f - math.smoothstep(0.86f, 0.99f, n.y));
+            float ao = (1f - contact * 0.16f - under * 0.12f) + top * 0.07f + bevel * 0.05f;
+            float cool = math.saturate(contact + under * 0.6f);
+            c.r = math.min(c.r * ao * (1f - cool * 0.04f + top * 0.03f + bevel * 0.03f), 1.25f);
+            c.g = math.min(c.g * ao * (1f - cool * 0.015f + top * 0.015f + bevel * 0.018f), 1.25f);
+            c.b = math.min(c.b * ao * (1f + cool * 0.05f - top * 0.025f - bevel * 0.015f), 1.25f);
+            return (n, c);
+        }
 
         private static Color Tint(float tone, float accentFree) => new Color(tone, tone, tone, accentFree);
 

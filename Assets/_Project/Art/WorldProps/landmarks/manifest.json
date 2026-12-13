@@ -12,88 +12,112 @@
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 2768,
+      "triangles": 4374,
       "bytes": 577732,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 5811,
+      "material_count": 9,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_ancient_stargates.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 2312,
+      "triangles": 3876,
       "bytes": 528488,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 11628,
+      "material_count": 8,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_sun_temple_altar.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 2560,
+      "triangles": 4264,
       "bytes": 555280,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 12792,
+      "material_count": 8,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_world_banyan_pillar.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 1994,
+      "triangles": 3936,
       "bytes": 494168,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 11808,
+      "material_count": 10,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_glacial_citadel_spire.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 2048,
+      "triangles": 4004,
       "bytes": 500024,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 12012,
+      "material_count": 8,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_leyline_obelisk.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 1768,
+      "triangles": 4180,
       "bytes": 469744,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 12540,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_skyship_wreckage.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 1796,
+      "triangles": 4550,
       "bytes": 472784,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 6632,
+      "material_count": 11,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmark_outpost_campfire_arch.glb",
       "kind": "model",
       "level": "L2",
       "format": "glb",
-      "triangles": 2116,
+      "triangles": 4206,
       "bytes": 507332,
       "socket_nodes": [
         "Socket_Landmark_FX"
-      ]
+      ],
+      "verts": 12618,
+      "material_count": 10,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "landmarks_trim_sheet_2048.png",
@@ -116,8 +140,93 @@
       "kind": "spec",
       "level": "L1",
       "bytes": 9736
+    },
+    {
+      "path": "landmark_star_observatory_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 295304,
+      "lod_of": "landmark_star_observatory.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_ancient_stargates_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 293020,
+      "lod_of": "landmark_ancient_stargates.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_sun_temple_altar_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 293528,
+      "lod_of": "landmark_sun_temple_altar.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_world_banyan_pillar_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 289748,
+      "lod_of": "landmark_world_banyan_pillar.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_glacial_citadel_spire_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 293012,
+      "lod_of": "landmark_glacial_citadel_spire.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_leyline_obelisk_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 292228,
+      "lod_of": "landmark_leyline_obelisk.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_skyship_wreckage_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 291972,
+      "lod_of": "landmark_skyship_wreckage.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmark_outpost_campfire_arch_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "format": "glb",
+      "bytes": 291632,
+      "lod_of": "landmark_outpost_campfire_arch.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "landmarks_4_w1_before_after.gif",
+      "kind": "preview",
+      "format": "gif",
+      "size_bytes": 1351779
+    },
+    {
+      "path": "landmarks_4_w2_before_after.gif",
+      "kind": "preview",
+      "format": "gif",
+      "size_bytes": 1335790
     }
   ],
   "missing": [],
-  "notes": "8 planet wonder landmarks (1,200-4,800 tris each, Unity +Y/+Z/m ground-center pivot, Socket_Landmark_FX verified) sharing 2048x2048 Japanese cel/watercolor trim sheet."
+  "notes": "8 planet wonder landmarks upgraded to Clash Royale sculpted miniature PBR quality (3,876-4,550 tris within Steam Deck 800p <=4,800 budget, exact 3-node hierarchy & Socket_Landmark_FX preserved, Unity +Y/+Z/m ground-center pivot), paired with 2x 24-frame 360-degree Before/After showcase GIFs.",
+  "updated_at": "2026-12-10T12:25:00+08:00"
 }

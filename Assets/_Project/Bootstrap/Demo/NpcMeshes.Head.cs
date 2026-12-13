@@ -4,15 +4,18 @@ using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
 
+
 namespace Cosmimera.Bootstrap.Demo
 {
     public static partial class NpcMeshes
     {
         // ---- head ----------------------------------------------------------------------------------------------
 
+
         // Machines and the star-born do not show their years (npc-world-races.md).
         private static bool Ageless(NpcRace race) => race == NpcRace.Vampire || race == NpcRace.Angel || race == NpcRace.Demon ||
                                                       race == NpcRace.Starborn || race == NpcRace.Android || race == NpcRace.Automaton;
+
 
         // The head's own stream up to the race's draws: face, ear growth and the default iris.
         private static Pcg32 HeadStream(in NpcSpec spec, in Look look, out Face f, out float ear, out Color eye)
@@ -27,12 +30,14 @@ namespace Cosmimera.Bootstrap.Demo
             return hv;
         }
 
+
         // A werewolf head's draws, in stream order.
         private struct Wolf
         {
             public float Snout, MuzzleShade, EarSize, EarSplay, Ruff;
             public int Notch;
         }
+
 
         private static Wolf WolfDraws(ref Pcg32 hv)
         {
@@ -46,12 +51,15 @@ namespace Cosmimera.Bootstrap.Demo
             return w;
         }
 
+
         private static float ReptileSnout(bool dragon, ref Pcg32 hv) =>
             dragon ? math.lerp(0.95f, 1.25f, hv.NextFloat()) : math.lerp(0.75f, 1.05f, hv.NextFloat());
+
 
         // Ruff and reptile jaw are paler than the skin; a wolf's nose is near black.
         private const float BeastPale = 1.12f;
         private static readonly Color WolfNose = Hex(0x1A1618);
+
 
         private static void Head(Fig b, Fig glow, in NpcSpec spec, in Traits t, in Rig r, in Look look, ref Pcg32 rng)
         {
@@ -75,6 +83,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
+
+
             // Rooted a little inside the outline, as on the old sphere: a plain ear shows its rim, not a triangle on a stalk.
             float earSide = 0.93f * hs.Width(-0.05f);
             bool lit = false, eyes = true;
@@ -96,6 +106,7 @@ namespace Cosmimera.Bootstrap.Demo
                         Ears(b, c, hr, earSide, skin, 0.2f * ear, 0.35f, math.lerp(0.6f, 0.95f, hv.NextFloat()) * ear);
                     }
 
+
                     eye = Pick(ElfIris, ref hv);
                     break;
                 case NpcRace.Dwarf:
@@ -113,16 +124,19 @@ namespace Cosmimera.Bootstrap.Demo
                             Shade(ruddy, 0.9f), 6, 4);
                     }
 
-                    // Lush curved brow arches framing a dwarf's upper face without blocky slabs.
+
+                    // PA-22: Lush curved Clash Royale brow arches with micro-3D overhang and warm-lit ridge.
                     float brow = math.lerp(0.08f, 0.14f, hv.NextFloat()) * f.BrowThick, tilt = math.clamp(f.BrowSlant, -0.05f, 0.05f);
-                    Color dwarfBrow = Shade(look.Hair, 0.86f);
+                    Color dwarfBrow = Shade(look.Hair, 0.84f);
+                    Color dwarfBrowTip = Color.Lerp(Shade(look.Hair, 0.95f), Hex(0xFFF0D4), 0.08f);
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        float3 inner = c + new float3(s * 0.11f, eyeY + 0.23f + tilt * 0.5f, hs.Front(0.11f, eyeY + 0.23f) + 0.02f) * hr;
-                        float3 outer = c + new float3(s * 0.62f, eyeY + 0.20f - tilt * 0.5f, hs.Front(0.62f, eyeY + 0.20f) + 0.015f) * hr;
-                        float3 peak = math.lerp(inner, outer, 0.55f) + new float3(0f, 0.035f * hr, 0.02f * hr);
-                        b.Lock(inner, peak, outer, c, brow * 0.55f * hr, 0.028f * hr, dwarfBrow, Shade(dwarfBrow, 0.88f), 4, 6, 0.22f);
+                        float3 inner = c + new float3(s * 0.11f, eyeY + 0.23f + tilt * 0.5f, hs.Front(0.11f, eyeY + 0.23f) + 0.024f) * hr;
+                        float3 outer = c + new float3(s * 0.62f, eyeY + 0.20f - tilt * 0.5f, hs.Front(0.62f, eyeY + 0.20f) + 0.018f) * hr;
+                        float3 peak = math.lerp(inner, outer, 0.55f) + new float3(0f, 0.038f * hr, 0.024f * hr);
+                        b.Lock(inner, peak, outer, c, brow * 0.58f * hr, 0.034f * hr, dwarfBrow, dwarfBrowTip, 4, 6, 0.24f);
                     }
+
 
                     Ears(b, c, hr, earSide, skin, 0.2f * ear, 0.2f, 0.05f * ear);
                     break;
@@ -149,6 +163,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(tip - along * (0.1f * hr) + new float3(s * 0.065f, -0.04f, 0f) * hr, new float3(0.045f, 0.04f, 0.05f) * hr, under, 5, 3);
                     }
 
+
                     if (hv.NextUInt(3) == 0)
                     {
                         // A wart on the bridge or the bulb.
@@ -160,6 +175,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Tube(c + new float3(0.15f, -0.48f, hs.Front(0.15f, -0.48f) - 0.02f) * hr, c + new float3(0.16f, -0.32f, hs.Front(0.16f, -0.32f) + 0.02f) * hr, 0.05f * hr, 0.01f * hr, look.Bone,
                             look.Bone, 4);
                     }
+
 
                     eye = Pick(GoblinEyes, ref hv);
                     eyeSize = 0.2f * math.lerp(0.85f, 1.15f, hv.NextFloat());
@@ -177,15 +193,18 @@ namespace Cosmimera.Bootstrap.Demo
                             look.Bone, broken == s);
                     }
 
+
                     if (hv.NextUInt(5) < 3)
                     {
-                        Color ridgeTone = Shade(skin, 0.92f);
+                        Color ridgeHi = Color.Lerp(Shade(skin, 1.04f), Hex(0xFFF0D4), 0.08f);
+                        Color ridgeSh = Color.Lerp(Shade(skin, 0.85f), Hex(0x7A4848), 0.16f);
                         float ry = 0.30f;
-                        b.Lock(c + new float3(-0.5f, ry - 0.02f, hs.Front(0.5f, ry) + 0.015f) * hr,
-                            c + new float3(0f, ry + 0.02f, hs.Front(0f, ry) + 0.03f) * hr,
-                            c + new float3(0.5f, ry - 0.02f, hs.Front(0.5f, ry) + 0.015f) * hr,
-                            c, 0.055f * hr, 0.03f * hr, ridgeTone, ridgeTone, 4, 6, 0.35f);
+                        b.Lock(c + new float3(-0.5f, ry - 0.02f, hs.Front(0.5f, ry) + 0.018f) * hr,
+                            c + new float3(0f, ry + 0.022f, hs.Front(0f, ry) + 0.036f) * hr,
+                            c + new float3(0.5f, ry - 0.02f, hs.Front(0.5f, ry) + 0.018f) * hr,
+                            c, 0.060f * hr, 0.038f * hr, ridgeHi, ridgeSh, 4, 6, 0.36f);
                     }
+
 
                     if (hv.NextUInt(10) < 3)
                     {
@@ -196,6 +215,7 @@ namespace Cosmimera.Bootstrap.Demo
                                 Shade(look.Accent, 0.8f));
                         }
                     }
+
 
                     Ears(b, c, hr, earSide, skin, math.lerp(0.15f, 0.5f, hv.NextFloat()) * ear, 0.3f, 0.2f * ear);
                     eye = Pick(OrcIris, ref hv);
@@ -209,6 +229,7 @@ namespace Cosmimera.Bootstrap.Demo
                         // A crown of a second colour cut level above the eyes: plumage that reads at a glance.
                         b.Ball(c + new float3(0f, 0.15f * hr, -0.05f * hr), new float3(0.95f, 0.9f, 0.99f) * hr, Pick(PlumeCrowns, ref hv), 9, 5, 0.2f);
                     }
+
 
                     eyeX = 0.6f;
                     eyeZ = 0.62f;
@@ -232,6 +253,7 @@ namespace Cosmimera.Bootstrap.Demo
                                     0.4f * hr, 3, Shade(fin, 1f - 0.06f * i));
                             }
 
+
                             break;
                         default:
                             // A frill of three spines fanning out over the crown.
@@ -242,8 +264,10 @@ namespace Cosmimera.Bootstrap.Demo
                                     0.8f * hr, 2, Shade(fin, 1f - 0.08f * math.abs(i)));
                             }
 
+
                             break;
                     }
+
 
                     float earFin = math.lerp(0.5f, 1f, hv.NextFloat());
                     for (int s = -1; s <= 1; s += 2)
@@ -252,6 +276,7 @@ namespace Cosmimera.Bootstrap.Demo
                         Fin(b, root + new float3(0f, 0.25f * hr, 0.1f * hr), root + new float3(0f, -0.3f * hr, 0.1f * hr),
                             new float3(s * 0.85f, 0.3f, -0.5f), 0.75f * earFin * hr, 3, Shade(look.Accent, 0.95f));
                     }
+
 
                     if (hv.NextUInt(5) < 3)
                     {
@@ -266,6 +291,7 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                     }
 
+
                     if (hv.NextUInt(5) < 2)
                     {
                         Color spot = Color.Lerp(skin, Color.white, 0.4f);
@@ -275,6 +301,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Ball(c + new float3(math.sin(a) * 0.6f, 0.62f + 0.06f * (i & 1), math.cos(a) * 0.6f) * hr, new float3(0.07f * hr), spot, 5, 3);
                         }
                     }
+
 
                     eye = Pick(MerfolkEyes, ref hv);
                     eyeSize = 0.16f;
@@ -301,19 +328,21 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                     }
 
+
                     uint crest = dragon ? 0u : hv.NextUInt(3);
                     int spines = dragon ? 3 + (int)hv.NextUInt(4) : 4;
                     switch (crest)
                     {
                         case 1:
-                            // Neck frill fanned behind the head.
+                            // PA-22: Neck frill upgraded to solid PrismFin blades eliminating outline flicker.
                             for (int i = -2; i <= 2; i++)
                             {
                                 float a = i * 0.45f;
                                 float3 root = c + new float3(math.sin(a) * 0.6f, -0.2f, -math.cos(a) * 0.55f) * hr;
-                                b.Panel(root + new float3(0f, 0.25f * hr, 0f), root - new float3(0f, 0.25f * hr, 0f),
-                                    root + new float3(math.sin(a) * 0.75f, 0.3f, -math.cos(a) * 0.6f) * hr, Shade(look.Accent, (i & 1) == 0 ? 1f : 0.85f));
+                                b.PrismFin(root + new float3(0f, 0.25f * hr, 0f), root - new float3(0f, 0.25f * hr, 0f),
+                                    root + new float3(math.sin(a) * 0.75f, 0.3f, -math.cos(a) * 0.6f) * hr, 0.032f * hr, Shade(look.Accent, (i & 1) == 0 ? 1.04f : 0.85f));
                             }
+
 
                             break;
                         case 2:
@@ -322,24 +351,28 @@ namespace Cosmimera.Bootstrap.Demo
                                 b.Ball(c + new float3(0f, 0.95f - 0.22f * i, 0.25f - 0.28f * i) * hr, new float3(0.1f * hr), Shade(look.Accent, 0.9f), 5, 3);
                             }
 
+
                             break;
                         default:
                             for (int i = 0; i < spines; i++)
                             {
                                 float k = i / (float)math.max(1, spines - 1);
                                 float3 root = c + new float3(0f, (0.95f - 0.75f * k) * hr, -(0.2f + 0.75f * k) * hr);
-                                b.Panel(root + new float3(0f, 0f, 0.14f * hr), root + new float3(0f, -0.1f * hr, -0.14f * hr),
-                                    root + new float3(0f, 0.4f * hr, -0.3f * hr), Shade(look.Accent, 0.95f));
+                                b.PrismFin(root + new float3(0f, 0f, 0.14f * hr), root + new float3(0f, -0.1f * hr, -0.14f * hr),
+                                    root + new float3(0f, 0.4f * hr, -0.3f * hr), 0.034f * hr, Shade(look.Accent, 0.96f));
                             }
+
 
                             break;
                     }
 
+
                     if (!dragon && hv.NextUInt(10) < 3)
                     {
-                        b.Panel(muzzle + new float3(0f, -0.35f * hr, 0.4f * hr), muzzle + new float3(0f, -0.4f * hr, -0.3f * hr),
-                            muzzle + new float3(0f, -0.95f * hr, -0.05f * hr), Shade(look.Accent, 1.1f));
+                        b.PrismFin(muzzle + new float3(0f, -0.35f * hr, 0.4f * hr), muzzle + new float3(0f, -0.4f * hr, -0.3f * hr),
+                            muzzle + new float3(0f, -0.95f * hr, -0.05f * hr), 0.024f * hr, Shade(look.Accent, 1.08f));
                     }
+
 
                     eye = Pick(ReptileEyes, ref hv);
                     lit = true;
@@ -368,10 +401,12 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                     }
 
+
                     if (hv.NextUInt(10) < 4)
                     {
                         b.Ball(c + new float3(0f, -0.48f, hs.Front(0f, -0.48f) - 0.04f) * hr, new float3(0.2f, 0.14f, 0.08f) * hr, Hex(0x2A1E20), 6, 3);
                     }
+
 
                     Ears(b, c, hr, earSide, skin, 0.18f * ear, 0.2f, 0.05f, hv.NextUInt(4) == 0 ? 0f : 1f);
                     break;
@@ -385,12 +420,15 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Ball(c + new float3(s * 0.38f * hr, 0.05f * hr, 0.8f * hr), new float3(0.24f, 0.26f, 0.16f) * hr, Hex(0x1A1618), 6, 4);
                     }
 
+
                     if (hv.NextUInt(10) < 4)
                     {
                         SkullCrack(b, c, hr, f, math.lerp(-0.4f, 0.4f, hv.NextFloat()));
                     }
 
+
                     SkeletonHeadTrappings(b, glow, spec, r, look, c, hr, f);
+
 
                     eye = Color.Lerp(Pick(BoneGlow, ref hv), look.Glow, 0.25f);
                     eyes = hv.NextUInt(7) != 0;
@@ -415,6 +453,7 @@ namespace Cosmimera.Bootstrap.Demo
                         b.Tube(root, root + new float3(s * splay * hr, 0.7f * k * hr, -0.05f * hr), 0.28f * hr, 0.02f, skin, Shade(skin, 0.8f), 4);
                     }
 
+
                     // The ruff: what turns a tall dog-headed man into a wolf from across a square.
                     float ruff = wolf.Ruff;
                     b.Ball(r.Neck + new float3(0f, -0.01f * r.H, -0.01f * r.H), new float3(r.TrunkX * 1.02f * ruff, 0.07f * r.H * ruff, r.TrunkZ * 1.5f),
@@ -434,6 +473,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         Fang(b, c + new float3(s * 0.14f, -0.39f, hs.Front(0.14f, -0.39f) - 0.03f) * hr, c, fang * hr, 0.04f * hr);
                     }
+
 
                     break;
                 }
@@ -468,6 +508,7 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
+
             bool plainFace = spec.Race == NpcRace.Human || spec.Race == NpcRace.Elf || spec.Race == NpcRace.Orc ||
                              spec.Race == NpcRace.Zombie || spec.Race == NpcRace.Vampire || spec.Race == NpcRace.Angel ||
                              spec.Race == NpcRace.Demon || spec.Race == NpcRace.Starborn || spec.Race == NpcRace.Android;
@@ -480,6 +521,7 @@ namespace Cosmimera.Bootstrap.Demo
                 eyeZ = hs.Front(eyeX, eyeY);
             }
 
+
             Blood(b, spec, c, hr, hs, earSide, skin, ear, ref eye, out Color odd, ref hv);
             if (plainFace)
             {
@@ -487,6 +529,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float tipY = -0.1f - 0.1f * f.NoseLen + f.Tip;
                 float3 tip = c + new float3(0f, tipY, hs.Front(0f, tipY) + 0.075f + 0.095f * (f.NoseLen - 1f) + 0.075f * f.Bridge) * hr;
                 DrawPlainNose(b, c, hr, in hs, in f, eyeY, skin, noseShade, tip);
+
 
                 if (spec.Health01 < 0.5f || spec.Age01 > 0.75f)
                 {
@@ -502,6 +545,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
+
                 if ((spec.Race == NpcRace.Human || spec.Race == NpcRace.Elf) && Value(skin) > 0.75f && hv.NextUInt(7) == 0)
                 {
                     Color freckle = Color.Lerp(skin, Hex(0x8A5030), 0.45f);
@@ -514,9 +558,10 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
+
                 float mouthY = math.min(-0.42f * math.lerp(1f, f.FaceLen, 0.5f) + f.MouthY, (tip.y - c.y) / hr - 0.16f);
                 DrawPlainMouth(b, c, hr, in hs, in f, in spec, skin, mouthY);
-                DrawPlainBrows(b, c, hr, in hs, in f, eyeX, eyeY, look.Hair);
+                DrawPlainBrows(b, c, hr, in hs, in f, eyeX, eyeY, look.Hair, skin);
             }
             else if (spec.Race == NpcRace.Dwarf)
             {
@@ -524,10 +569,12 @@ namespace Cosmimera.Bootstrap.Demo
                 DrawPlainMouth(b, c, hr, in hs, in f, in spec, skin, mouthY);
             }
 
+
             if (look.Child)
             {
                 eyeSize *= 1.25f;
             }
+
 
             bool layeredEyes = (plainFace || spec.Race == NpcRace.Dwarf) && !lit;
             for (int s = -1; s <= 1 && eyes; s += 2)
@@ -537,10 +584,12 @@ namespace Cosmimera.Bootstrap.Demo
                 DrawEye(b, glow, in spec, in hs, in f, in look, c, hr, s, surface, eyeX, eyeY, eyeSize, skin, tone, lit, layeredEyes);
             }
 
+
             if (!t.Furred)
             {
                 Hair(b, spec, r, look, hs, f, ref rng);
             }
+
 
             if (look.Beard)
             {
@@ -548,15 +597,22 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         private static void DrawPlainNose(Fig b, float3 c, float hr, in HeadShape hs, in Face f, float eyeY, Color skin, Color noseShade, float3 tip)
         {
-            float3 bridgeRoot = c + new float3(0f, eyeY + 0.02f, hs.Front(0f, eyeY + 0.02f) - 0.04f) * hr;
-            float3 bridgeMid = math.lerp(bridgeRoot, tip, 0.52f) + new float3(0f, 0.015f * f.Bridge * hr, 0.015f * hr);
-            Color bridgeTop = Shade(skin, 1.02f);
-            Color under = Color.Lerp(Shade(skin, 0.86f), Hex(0x8A4E42), 0.14f);
+            // PA-22: Warm sunlit bridge crest, soft glabella junction cushion, and terracotta under-nose shadow.
+            float3 bridgeRoot = c + new float3(0f, eyeY + 0.025f, hs.Front(0f, eyeY + 0.025f) - 0.038f) * hr;
+            float3 bridgeMid = math.lerp(bridgeRoot, tip, 0.52f) + new float3(0f, 0.016f * f.Bridge * hr, 0.018f * hr);
+            Color bridgeTop = Color.Lerp(Shade(skin, 1.05f), Hex(0xFFF2DC), 0.12f);
+            Color tipWarm = Color.Lerp(noseShade, Hex(0xE8927E), 0.12f);
+            Color under = Color.Lerp(Shade(skin, 0.85f), Hex(0x8C4C44), 0.20f);
             Color nostril = Color.Lerp(Shade(skin, 0.62f), Hex(0x4A2A24), 0.25f);
-            b.Lock(bridgeRoot, bridgeMid, tip, c + new float3(0f, 0f, -2f) * hr, 0.042f * f.NoseW * hr, 0.026f * hr, bridgeTop, skin, 4, 6, 0.65f);
-            b.Ball(tip, new float3(0.068f * f.NoseW, 0.056f, 0.066f) * hr, noseShade, 7, 4);
+            // Soft glabella transition cushion blending the upper bridge smoothly into the brow plane.
+            b.Ellipsoid(bridgeRoot + new float3(0f, 0.018f, 0.016f) * hr,
+                new float3(0.056f * f.NoseW * hr, 0f, 0f), new float3(0f, 0.048f * hr, 0f), new float3(0f, 0f, 0.030f * hr),
+                Color.Lerp(skin, bridgeTop, 0.45f), 6, 3);
+            b.Lock(bridgeRoot, bridgeMid, tip, c + new float3(0f, 0f, -2f) * hr, 0.048f * f.NoseW * hr, 0.032f * hr, bridgeTop, tipWarm, 4, 6, 0.68f);
+            b.Ball(tip, new float3(0.068f * f.NoseW, 0.056f, 0.066f) * hr, tipWarm, 7, 4);
             b.Ball(tip + new float3(0f, -0.028f, -0.016f) * hr, new float3(0.052f * f.NoseW, 0.032f, 0.044f) * hr, under, 6, 3);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -564,6 +620,7 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Ball(tip + new float3(s * 0.044f * f.NoseW, -0.034f, -0.028f) * hr, new float3(0.018f * f.NoseW, 0.012f, 0.014f) * hr, nostril, 5, 3);
             }
         }
+
 
         private static void DrawPlainMouth(Fig b, float3 c, float hr, in HeadShape hs, in Face f, in NpcSpec spec, Color skin, float mouthY)
         {
@@ -574,9 +631,10 @@ namespace Cosmimera.Bootstrap.Demo
                     : spec.Race == NpcRace.Orc || spec.Race == NpcRace.Goblin
                         ? Shade(skin, 0.78f)
                         : Color.Lerp(skin, Hex(0xB85E56), (spec.Sex == NpcSex.Female ? 0.42f : 0.24f) * math.lerp(0.6f, 1f, spec.Health01));
-            Color upperLip = Shade(lip, 0.90f);
-            Color lowerLip = Shade(lip, 1.04f);
+            Color upperLip = Shade(lip, 0.86f);
+            Color lowerLip = Shade(lip, 1.08f);
             Color seam = Shade(lip, 0.52f);
+
 
             float w = 0.175f * f.LipW;
             float cornerZ = hs.Front(w, mouthY) + 0.008f;
@@ -584,6 +642,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 cornerL = c + new float3(-w, mouthY + f.Curve, cornerZ) * hr;
             float3 cornerR = c + new float3(w, mouthY + f.Curve, cornerZ) * hr;
             float3 center = c + new float3(0f, mouthY, centerZ) * hr;
+
 
             b.Lock(cornerL, center + new float3(0f, -0.004f * hr, 0.002f * hr), cornerR, c, 0.010f * hr, 0.008f * hr, seam, seam, 4, 5, 0.45f);
             float upW = 0.024f * f.LipUp * hr;
@@ -593,29 +652,39 @@ namespace Cosmimera.Bootstrap.Demo
             b.Lock(cornerL + new float3(0.015f * hr, -0.005f * hr, 0f), center + new float3(0f, -0.022f * hr, 0.005f * hr),
                 cornerR + new float3(-0.015f * hr, -0.005f * hr, 0f), c, lowW, 0.018f * hr, lowerLip, lowerLip, 5, 5, 0.25f);
 
-            // Soft chin-hollow shadow under the lower lip.
+
+            // PA-22: Warm terracotta chin-hollow shadow under the lower lip matching PA-13 clay warmth.
             b.Ball(c + new float3(0f, mouthY - 0.075f, hs.Front(0f, mouthY - 0.075f) + 0.002f) * hr,
-                new float3(0.065f * f.LipW, 0.018f, 0.010f) * hr, Shade(skin, 0.89f), 6, 3);
+                new float3(0.065f * f.LipW, 0.018f, 0.010f) * hr, Color.Lerp(Shade(skin, 0.87f), Hex(0x94524E), 0.18f), 6, 3);
         }
 
-        private static void DrawPlainBrows(Fig b, float3 c, float hr, in HeadShape hs, in Face f, float eyeX, float eyeY, Color hair)
+
+        private static void DrawPlainBrows(Fig b, float3 c, float hr, in HeadShape hs, in Face f, float eyeX, float eyeY, Color hair, Color skin)
         {
-            Color browRoot = Shade(hair, 0.78f);
-            Color browTip = Shade(hair, 0.88f);
+            // PA-22: Micro-3D sculpted brow ridge + bold Clash Royale eyebrow ribbon for 6-12 m readability.
+            Color browRoot = Shade(hair, 0.72f);
+            Color browTip = Color.Lerp(Shade(hair, 0.94f), Hex(0xFFF0D4), 0.08f);
+            Color ridgeWarm = Color.Lerp(Shade(skin, 1.04f), Hex(0xFFF2DC), 0.10f);
+            Color ridgeShadow = Color.Lerp(Shade(skin, 0.88f), Hex(0x8C4E4C), 0.14f);
             float slant = math.clamp(f.BrowSlant, -0.055f, 0.055f);
-            float thick = 0.030f * f.BrowThick * hr;
+            float thick = 0.035f * f.BrowThick * hr;
             for (int s = -1; s <= 1; s += 2)
             {
                 float ix = eyeX - 0.16f + f.BrowGap, iy = eyeY + 0.23f + slant;
                 float ox = eyeX + 0.19f * f.BrowLen, oy = eyeY + 0.20f - slant;
                 float mx = math.lerp(ix, ox, 0.55f);
                 float my = math.lerp(iy, oy, 0.55f) + 0.025f + f.BrowArch;
-                float3 inner = c + new float3(s * ix, iy, hs.Front(ix, iy) + 0.014f) * hr;
-                float3 peak = c + new float3(s * mx, my, hs.Front(mx, my) + 0.016f) * hr;
-                float3 outer = c + new float3(s * ox, oy, hs.Front(ox, oy) + 0.012f) * hr;
-                b.Lock(inner, peak, outer, c, thick, 0.015f * hr, browRoot, browTip, 5, 5, 0.15f);
+                float3 rIn = c + new float3(s * ix, iy + 0.008f, hs.Front(ix, iy) + 0.010f) * hr;
+                float3 rPeak = c + new float3(s * mx, my + 0.010f, hs.Front(mx, my) + 0.014f) * hr;
+                float3 rOut = c + new float3(s * ox, oy + 0.006f, hs.Front(ox, oy) + 0.008f) * hr;
+                b.Lock(rIn, rPeak, rOut, c, 0.032f * hr, 0.016f * hr, ridgeWarm, ridgeShadow, 3, 4, 0.20f);
+                float3 inner = c + new float3(s * ix, iy, hs.Front(ix, iy) + 0.018f) * hr;
+                float3 peak = c + new float3(s * mx, my, hs.Front(mx, my) + 0.021f) * hr;
+                float3 outer = c + new float3(s * ox, oy, hs.Front(ox, oy) + 0.015f) * hr;
+                b.Lock(inner, peak, outer, c, thick, 0.022f * hr, browRoot, browTip, 5, 5, 0.18f);
             }
         }
+
 
         private static void DrawEye(Fig b, Fig glow, in NpcSpec spec, in HeadShape hs, in Face f, in Look look,
             float3 c, float hr, int s, float3 surface, float eyeX, float eyeY, float eyeSize, Color skin, Color tone, bool lit, bool layeredEyes)
@@ -628,40 +697,49 @@ namespace Cosmimera.Bootstrap.Demo
             float3 eyeUp = new float3(0f, 1f, 0f);
             float3 lightRight = s * eyeOut;
 
+
             if (layeredEyes)
             {
                 float open = f.EyeOpen;
                 float tilt = f.EyeTilt;
                 float irisOpen = math.min(1f, open);
-                const float WhiteDepth = 0.032f, Clear = 0.015f;
-                Color white = Hex(0xEEE2CF);
+                const float WhiteDepth = 0.014f, Clear = 0.003f; // PA-25 rev 4: Flush non-protruding eyes (only glasses/goggles sit proud)
+                Color white = Hex(0xF8F4EC);
                 float3 whites = surface + eyeFwd * ((Clear - WhiteDepth) * hr);
                 b.Ellipsoid(whites - eyeOut * (0.055f * hr) - eyeUp * (tilt * 0.35f * hr) - eyeFwd * (0.006f * hr),
                     eyeOut * (0.145f * hr), eyeUp * (0.125f * open * hr), eyeFwd * (WhiteDepth * hr), white, 8, 4);
                 b.Ellipsoid(whites + eyeOut * (0.065f * hr) + eyeUp * (tilt * 0.35f * hr),
                     eyeOut * (0.145f * hr), eyeUp * (0.115f * open * hr), eyeFwd * (WhiteDepth * hr), white, 8, 4);
 
-                Color lash = Color.Lerp(Shade(look.Hair, 0.28f), Hex(0x1E1618), 0.65f);
-                float lashW = (spec.Sex == NpcSex.Female ? 0.024f : 0.018f) * math.lerp(1.1f, 0.9f, irisOpen);
-                float3 lashIn = surface - eyeOut * (0.18f * hr) + eyeUp * ((0.065f * open - tilt * 0.45f) * hr) + eyeFwd * ((Clear + 0.005f) * hr);
-                float3 lashMid = surface + eyeUp * ((0.135f * open + 0.01f) * hr) + eyeFwd * ((Clear + 0.008f) * hr);
-                float3 lashOut = surface + eyeOut * (0.20f * hr) + eyeUp * ((0.085f * open + tilt * 0.55f) * hr) + eyeFwd * ((Clear + 0.004f) * hr);
-                b.Lock(lashIn, lashMid, lashOut, c, lashW * hr, 0.013f * hr, lash, lash, 5, 5, 0.22f);
-                Color crease = Shade(skin, 0.85f);
-                b.Lock(lashIn + eyeUp * (0.035f * hr) - eyeFwd * (0.003f * hr),
-                    lashMid + eyeUp * (0.045f * hr) - eyeFwd * (0.003f * hr),
-                    lashOut + eyeUp * (0.035f * hr) - eyeFwd * (0.003f * hr),
-                    c, 0.010f * hr, 0.008f * hr, crease, crease, 4, 4, 0.15f);
 
-                float depth = 0.16f * eyeSize;
+                Color lash = Color.Lerp(Shade(look.Hair, 0.24f), Hex(0x19121A), 0.72f);
+                // PA-22: Micro-3D eyelash overhang + sculpted outer lash wing flick for crisp facial readability.
+                float lashW = (spec.Sex == NpcSex.Female ? 0.028f : 0.021f) * math.lerp(1.1f, 0.9f, irisOpen);
+                float3 lashIn = surface - eyeOut * (0.18f * hr) + eyeUp * ((0.065f * open - tilt * 0.45f) * hr) + eyeFwd * ((Clear + 0.006f) * hr);
+                float3 lashMid = surface + eyeUp * ((0.135f * open + 0.011f) * hr) + eyeFwd * ((Clear + 0.010f) * hr);
+                float3 lashOut = surface + eyeOut * (0.20f * hr) + eyeUp * ((0.085f * open + tilt * 0.55f) * hr) + eyeFwd * ((Clear + 0.006f) * hr);
+                b.Lock(lashIn, lashMid, lashOut, c, lashW * hr, 0.018f * hr, lash, lash, 5, 5, 0.24f);
+                float wingLen = spec.Sex == NpcSex.Female ? 0.055f : 0.030f;
+                b.PrismFin(lashOut - eyeOut * (0.025f * hr) + eyeUp * (0.010f * hr),
+                    lashOut - eyeOut * (0.020f * hr) - eyeUp * (0.014f * hr),
+                    lashOut + eyeOut * (wingLen * hr) + eyeUp * ((0.018f + tilt * 0.25f) * hr) + eyeFwd * (0.004f * hr),
+                    0.008f * hr, lash);
+                Color crease = Color.Lerp(Shade(skin, 0.84f), Hex(0x8E4E4A), 0.18f);
+                b.Lock(lashIn + eyeUp * (0.036f * hr) - eyeFwd * (0.003f * hr),
+                    lashMid + eyeUp * (0.046f * hr) - eyeFwd * (0.003f * hr),
+                    lashOut + eyeUp * (0.036f * hr) - eyeFwd * (0.003f * hr),
+                    c, 0.011f * hr, 0.009f * hr, crease, crease, 4, 4, 0.15f);
+
+
+                float depth = 0.075f * eyeSize;
                 float rx = eyeSize * 1.02f;
                 float ry = eyeSize * 1.15f * irisOpen;
-                float3 irisC = surface + eyeFwd * ((Clear + 0.007f - depth) * hr);
+                float3 irisC = surface + eyeFwd * ((Clear + 0.0025f - depth) * hr);
                 b.Ellipsoid(irisC - eyeFwd * (0.001f * hr), eyeOut * (rx * 1.08f * hr), eyeUp * (ry * 1.08f * hr),
                     eyeFwd * (depth * 0.9f * hr), Shade(tone, 0.58f), 8, 4);
                 b.Ellipsoid(irisC, eyeOut * (rx * hr), eyeUp * (ry * hr), eyeFwd * (depth * hr), tone, 8, 4);
                 b.Ellipsoid(irisC - eyeUp * (ry * 0.30f * hr) + eyeFwd * (0.002f * hr), eyeOut * (rx * 0.62f * hr),
-                    eyeUp * (ry * 0.34f * hr), eyeFwd * (depth * 0.92f * hr), Color.Lerp(tone, Color.white, 0.35f), 6, 3);
+                    eyeUp * (ry * 0.34f * hr), eyeFwd * (depth * 0.92f * hr), Color.Lerp(tone, Color.white, 0.44f), 6, 3);
                 b.Ellipsoid(irisC + eyeFwd * (depth * 0.42f * hr), eyeOut * (rx * 0.46f * hr),
                     eyeUp * (ry * 0.48f * hr), eyeFwd * (depth * 0.65f * hr), Hex(0x161218), 6, 3);
                 b.Ellipsoid(irisC + lightRight * (rx * 0.32f * hr) + eyeUp * (ry * 0.32f * hr) + eyeFwd * (depth * 0.55f * hr),
@@ -669,14 +747,17 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            float gDepth = spec.Race == NpcRace.Skeleton ? 0.6f * eyeSize : 0.32f * eyeSize;
-            float3 gIris = spec.Race == NpcRace.Skeleton ? surface : surface + eyeFwd * ((0.025f - gDepth) * hr);
+
+            float gDepth = spec.Race == NpcRace.Skeleton ? 0.36f * eyeSize : 0.14f * eyeSize;
+            float3 gIris = spec.Race == NpcRace.Skeleton ? surface : surface + eyeFwd * ((0.004f - gDepth) * hr);
             (lit ? glow : b).Ellipsoid(gIris, eyeOut * (eyeSize * hr), eyeUp * (eyeSize * 1.15f * hr), eyeFwd * (gDepth * hr), tone, 7, 4);
+
 
             if (spec.Race == NpcRace.Skeleton || spec.Race == NpcRace.Automaton || spec.Race == NpcRace.Mantid)
             {
                 return;
             }
+
 
             // Sleek upper socket arch and crisp pupil/catchlight for beasts, glowing eyes, and world races.
             Color rim = lit ? Hex(0x221820) : Shade(skin, 0.55f);
@@ -684,7 +765,8 @@ namespace Cosmimera.Bootstrap.Demo
             b.Lock(archC - eyeOut * (eyeSize * 1.2f * hr) + eyeUp * (eyeSize * 0.55f * hr),
                 archC + eyeUp * (eyeSize * 1.15f * hr),
                 archC + eyeOut * (eyeSize * 1.2f * hr) + eyeUp * (eyeSize * 0.55f * hr),
-                c, 0.016f * hr, 0.012f * hr, rim, rim, 4, 4, 0.25f);
+                c, 0.020f * hr, 0.016f * hr, rim, rim, 4, 4, 0.25f);
+
 
             if (lit)
             {
@@ -703,6 +785,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         // The head as one surface, not a sphere with a jaw and cheekbones stuck on: horizontal superellipse sections from
         // the underside of the chin to the crown. Width is set at four heights (chin, angle of the jaw, cheekbones,
         // temples), each section also has a depth, a forward shift (the jaw and chin sit in front of the neck) and a
@@ -715,7 +798,9 @@ namespace Cosmimera.Bootstrap.Demo
             private const float TempleY = 0.2f;
             private readonly float[] _y, _w, _d, _z, _n;
 
+
             public readonly float Top, Bottom;
+
 
             public HeadShape(in Face f)
             {
@@ -734,17 +819,22 @@ namespace Cosmimera.Bootstrap.Demo
                 _n = new[] { 2f, 2f + 1.1f * sq, 2f + 2.0f * sq, 2f + 0.5f * sq, 2f };
             }
 
+
             // Half width of the section at height y.
             public float Width(float y) => y > TempleY ? _w[4] * Dome(y) : Pchip(_y, _w, y);
+
 
             // Half depth of the section at height y.
             public float Depth(float y) => y > TempleY ? _d[4] * Dome(y) : Pchip(_y, _d, y);
 
+
             // Forward shift of the section's centre at height y.
             public float Shift(float y) => y > TempleY ? 0f : Pchip(_y, _z, y);
 
+
             // Superellipse exponent of the section at height y.
             public float Exponent(float y) => y > TempleY ? 2f : Pchip(_y, _n, y);
+
 
             // Depth of the front surface at (x, y); past the section's edge, its centre (a side-set eye stays in the head).
             public float Front(float x, float y)
@@ -755,15 +845,18 @@ namespace Cosmimera.Bootstrap.Demo
                     return Shift(y);
                 }
 
+
                 float u = math.min(1f, math.abs(x) / w);
                 return Shift(y) + Depth(y) * math.pow(math.max(0f, 1f - math.pow(u, n)), 1f / n);
             }
+
 
             private float Dome(float y)
             {
                 float t = math.saturate((y - TempleY) / math.max(1e-3f, Top - TempleY));
                 return math.sqrt(1f - t * t);
             }
+
 
             // Monotone cubic (Fritsch–Butland slopes), level at both end keys: the temple is the widest point of the
             // cranium and the chin's underside levels off.
@@ -775,10 +868,12 @@ namespace Cosmimera.Bootstrap.Demo
                     return ys[0];
                 }
 
+
                 if (x >= xs[last])
                 {
                     return ys[last];
                 }
+
 
                 int i = 0;
                 while (x > xs[i + 1])
@@ -786,10 +881,12 @@ namespace Cosmimera.Bootstrap.Demo
                     i++;
                 }
 
+
                 float h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
                 return (2f * t3 - 3f * t2 + 1f) * ys[i] + (t3 - 2f * t2 + t) * h * Slope(xs, ys, i) +
                        (-2f * t3 + 3f * t2) * ys[i + 1] + (t3 - t2) * h * Slope(xs, ys, i + 1);
             }
+
 
             private static float Slope(float[] xs, float[] ys, int i)
             {
@@ -798,10 +895,12 @@ namespace Cosmimera.Bootstrap.Demo
                     return 0f;
                 }
 
+
                 float d0 = (ys[i] - ys[i - 1]) / (xs[i] - xs[i - 1]), d1 = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
                 return d0 * d1 <= 0f ? 0f : 2f / (1f / d0 + 1f / d1);
             }
         }
+
 
         // 22 sections × 24 around, spaced by a cosine so the chin and crown, where the outline turns fastest, get the
         // most rows. Vertex colours carry warm chin grounding, subtle orbital depth, and healthy cheekbone blush.
@@ -815,7 +914,11 @@ namespace Cosmimera.Bootstrap.Demo
                               spec.Race == NpcRace.Goblin || spec.Race == NpcRace.Demon;
             bool rosyCheeks = spec.Race == NpcRace.Human || spec.Race == NpcRace.Elf || spec.Race == NpcRace.Dwarf ||
                               spec.Race == NpcRace.Angel || spec.Race == NpcRace.Android;
-            Color low = livingWarm ? Color.Lerp(Shade(tone, 0.91f), Hex(0x8A5248), 0.12f) : Shade(tone, 0.89f);
+            Color low = livingWarm ? Color.Lerp(Shade(tone, 0.89f), Hex(0x94524E), 0.16f) : Shade(tone, 0.86f);
+            // PA-22: Warm sunlit clay highlight, cool terracotta-plum jaw/cheek contour, and ear-junction warmth.
+            Color warmLift = Color.Lerp(Shade(tone, 1.07f), Hex(0xFFF3DE), 0.14f);
+            Color jawCool = livingWarm ? Color.Lerp(Shade(tone, 0.82f), Hex(0x7C434E), 0.24f) : Color.Lerp(Shade(tone, 0.80f), Hex(0x3A3D52), 0.16f);
+            Color earWarm = livingWarm ? Color.Lerp(Shade(tone, 0.90f), Hex(0xB86A5C), 0.22f) : Shade(tone, 0.88f);
             Color blushTone = Color.Lerp(tone, Hex(0xE88278), 0.55f);
             float healthScale = math.smoothstep(0.25f, 0.7f, spec.Health01);
             float blushAmp = rosyCheeks
@@ -824,6 +927,7 @@ namespace Cosmimera.Bootstrap.Demo
                     ? 0.06f * healthScale
                     : 0f;
             float eyeX = 0.4f * eyeSpread;
+
 
             for (int i = 0; i < Rows; i++)
             {
@@ -837,11 +941,30 @@ namespace Cosmimera.Bootstrap.Demo
                     float x = w * math.sign(ca) * math.pow(math.abs(ca), e), zz = z + d * math.sign(sa) * math.pow(math.abs(sa), e);
                     points[i * Sides + k] = c + new float3(x, y, zz) * hr;
 
+
                     Color vTone = rowTone;
+                    float ux = w > 1e-4f ? math.abs(x) / w : 0f;
+                    // PA-22: Smooth warm ear-junction ambient cushion where Ears() roots into the temples.
+                    float earSideMask = math.saturate((math.abs(ca) - 0.80f) / 0.18f) * math.saturate(1f - math.abs(sa + 0.05f) * 2.6f);
+                    float earYMask = math.exp(-((y + 0.02f) * (y + 0.02f)) / 0.026f);
+                    float earBlend = earSideMask * earYMask * 0.45f;
+                    if (earBlend > 0.005f)
+                    {
+                        vTone = Color.Lerp(vTone, earWarm, earBlend);
+                    }
+
+
+                    // PA-22: Cool terracotta-plum under-jaw grounding plane enhancing Clash Royale head-to-neck separation.
+                    float jawUnder = math.saturate((-0.44f - y) / 0.34f) * (1f - 0.45f * math.saturate(sa - 0.65f));
+                    if (jawUnder > 0.005f)
+                    {
+                        vTone = Color.Lerp(vTone, jawCool, jawUnder * 0.34f);
+                    }
+
+
                     if (sa > 0.25f)
                     {
                         float front = math.saturate((sa - 0.3f) / 0.4f);
-                        float ux = w > 1e-4f ? math.abs(x) / w : 0f;
                         if (livingWarm)
                         {
                             float dxEye = math.abs(x) - eyeX * 0.95f;
@@ -849,12 +972,33 @@ namespace Cosmimera.Bootstrap.Demo
                             float orb = math.exp(-(dxEye * dxEye / 0.032f + dyEye * dyEye / 0.018f));
                             vTone = Shade(vTone, 1f - 0.065f * orb * front);
 
+
                             float lift = math.saturate(1f - math.abs(y - 0.16f) * 2.2f) * math.saturate(sa - 0.55f) * 0.035f;
                             if (lift > 0f)
                             {
                                 vTone = Color.Lerp(vTone, Color.white, lift);
                             }
+
+
+                            // PA-22: Warm sunlit forehead & upper cheekbone highlight + soft terracotta sub-cheek hollow.
+                            float browLift = math.saturate((y - 0.28f) / 0.42f) * math.saturate((sa - 0.35f) / 0.50f);
+                            float chinTipLift = math.exp(-((y + 0.64f) * (y + 0.64f)) / 0.018f) * math.saturate(1f - ux * 2.2f) * math.saturate((sa - 0.65f) / 0.30f);
+                            float warmMask = math.saturate(browLift * 0.38f + chinTipLift * 0.30f);
+                            if (warmMask > 0.005f)
+                            {
+                                vTone = Color.Lerp(vTone, warmLift, warmMask);
+                            }
+
+
+                            float dxHollow = ux - 0.64f;
+                            float dyHollow = y + 0.34f;
+                            float cheekHollow = math.exp(-(dxHollow * dxHollow / 0.065f + dyHollow * dyHollow / 0.028f)) * front;
+                            if (cheekHollow > 0.005f)
+                            {
+                                vTone = Color.Lerp(vTone, jawCool, cheekHollow * 0.22f);
+                            }
                         }
+
 
                         if (blushAmp > 0f)
                         {
@@ -865,12 +1009,15 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                     }
 
+
                     tones[i * Sides + k] = vTone;
                 }
             }
 
+
             b.Shell(points, tones, Rows, Sides, c + new float3(0f, hs.Bottom, hs.Shift(hs.Bottom)) * hr, c + new float3(0f, hs.Top, 0f) * hr, low, tone);
         }
+
 
         /// <summary>The face shape drawn for <paramref name="spec"/> and its head's half widths at temple, cheekbone, jaw and chin, and chin-to-crown height (head radii).</summary>
         /// <remarks>Pre: none. Post: widths &gt; 0; same spec, same result. Side effects: none.</remarks>
@@ -882,7 +1029,9 @@ namespace Cosmimera.Bootstrap.Demo
             return (f.Shape, hs.Width(TempleProbe), hs.Width(-0.18f * fl), hs.Width(-0.62f * fl), hs.Width(-0.78f * fl), hs.Top - hs.Bottom);
         }
 
+
         private const float TempleProbe = 0.2f;
+
 
         // Mixed blood shows as a trace of the other race's signature part, sized by its share: a quarter-elf's ear is
         // barely pointed, a half-orc's tusks just clear the lip. Where the own race already grows that kind of part
@@ -898,6 +1047,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 return;
             }
+
 
             NpcRace own = spec.Race;
             bool plainEars = own == NpcRace.Human || own == NpcRace.Dwarf || own == NpcRace.Orc || own == NpcRace.Vampire ||
@@ -915,6 +1065,7 @@ namespace Cosmimera.Bootstrap.Demo
                     eye = Pick(palette, ref hv);
                 }
 
+
                 switch (race)
                 {
                     case NpcRace.Elf when plainEars:
@@ -930,6 +1081,7 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Tube(root, root + new float3(s * 0.15f, 0.55f * k, -0.05f) * hr, 0.22f * k * hr, 0.02f, skin, Shade(skin, 0.8f), 4);
                         }
 
+
                         break;
                     case NpcRace.Merfolk when plainEars:
                         for (int s = -1; s <= 1; s += 2)
@@ -939,6 +1091,7 @@ namespace Cosmimera.Bootstrap.Demo
                                 new float3(s * 0.85f, 0.3f, -0.5f), 0.7f * k * hr, 3, Shade(Pick(SkinTones[(int)NpcRace.Merfolk], ref hv), 1.05f));
                         }
 
+
                         break;
                     case NpcRace.Orc when own != NpcRace.Orc && own != NpcRace.Avian && own != NpcRace.Lizardfolk && own != NpcRace.Dragonkin && own != NpcRace.Werewolf:
                         for (int s = -1; s <= 1; s += 2)
@@ -947,6 +1100,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Tusk(b, at, s, 0.22f * k, 0.02f, 0.06f * k * hr, hr, Hex(0xE8E2D0), false);
                         }
 
+
                         break;
                     case NpcRace.Vampire when own != NpcRace.Vampire && own != NpcRace.Avian:
                         for (int s = -1; s <= 1; s += 2)
@@ -954,6 +1108,7 @@ namespace Cosmimera.Bootstrap.Demo
                             float3 at = c + new float3(s * 0.13f, -0.42f, skull.Front(0.13f, -0.42f) - 0.01f) * hr;
                             Fang(b, at, c, 0.13f * k * hr, 0.032f * hr);
                         }
+
 
                         break;
                     case NpcRace.Demon when !horned:
@@ -968,10 +1123,12 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Tube(a, a + new float3(s * 0.12f, 0.5f, sweep) * hr * k, 0.13f * k * hr, 0.015f, root, Shade(root, 0.8f), 5);
                         }
 
+
                         if (race == NpcRace.Dragonkin)
                         {
                             Scales(b, c, hr, skull, Shade(skin, 0.86f), k);
                         }
+
 
                         break;
                     }
@@ -985,9 +1142,10 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int j = -1; j <= 1; j++)
                         {
                             float3 root = c + new float3(j * 0.18f, 0.85f, -0.35f) * hr;
-                            b.Panel(root + new float3(-0.06f, 0f, 0.1f) * hr, root + new float3(0.06f, 0f, -0.1f) * hr,
-                                root + new float3(j * 0.2f, 0.35f, -0.5f) * hr * k, Shade(plume, 1f - 0.08f * math.abs(j)));
+                            b.PrismFin(root + new float3(-0.06f, 0f, 0.1f) * hr, root + new float3(0.06f, 0f, -0.1f) * hr,
+                                root + new float3(j * 0.2f, 0.35f, -0.5f) * hr * k, 0.030f * hr, Shade(plume, 1f - 0.08f * math.abs(j)));
                         }
+
 
                         break;
                     }
@@ -1001,10 +1159,12 @@ namespace Cosmimera.Bootstrap.Demo
                             b.Ball(c + new float3(x, y, skull.Front(x, y) + 0.005f) * hr, new float3(0.022f * hr), gilt, 4, 2);
                         }
 
+
                         break;
                     }
                 }
             }
+
 
             if (hv.NextUInt(10) == 0)
             {
@@ -1012,6 +1172,7 @@ namespace Cosmimera.Bootstrap.Demo
                 odd = palette != null ? Pick(palette, ref hv) : Color.clear;
             }
         }
+
 
         // A patch of five overlapping scales on each temple, flattened against the skull.
         private static void Scales(Fig b, float3 c, float hr, in HeadShape skull, Color tone, float k)
@@ -1026,6 +1187,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
         }
+
 
         private static int[] EyePalette(NpcRace race) => race switch
         {
@@ -1054,6 +1216,7 @@ namespace Cosmimera.Bootstrap.Demo
             _ => null,
         };
 
+
         // One face: every field is a bounded normal around the race's mean (set by FaceMean), shifted by sex and age.
         // Multipliers sit near 1, offsets near 0 (head radii).
         // REQ: characters.md#路人-npc (臉).
@@ -1066,6 +1229,7 @@ namespace Cosmimera.Bootstrap.Demo
             public float BrowThick, BrowArch, BrowSlant, BrowLen, BrowGap;
             public float JawAngle;  // 0 a rounded jaw .. 1 a squared corner at the angle of the jaw
             public FaceShape Shape;
+
 
             public static Face Draw(in NpcSpec spec, in Look look, bool ageless, ref Pcg32 rng)
             {
@@ -1112,15 +1276,18 @@ namespace Cosmimera.Bootstrap.Demo
                 return f;
             }
 
+
             // Bounded normal (|z| ≤ 3.46) never reaches zero or flips a multiplier for these σ, so no clamp is needed
             // beyond the few fields that can collide with a neighbour (tip, lids).
             private static float N(float mean, float sigma, ref Pcg32 rng) => mean + sigma * Gauss(ref rng);
+
 
             // Thickness means fall well below 1 (an elf woman's brow 0.45, an old zombie's lip 0.35), where an absolute
             // σ 0.2 at |z| 3.46 turns them negative and the mesh inside out. Read as a share of the person's own mean,
             // σ 20 % keeps them above 0.3 × the mean with the same single draw, so no later field shifts.
             // REQ: characters.md#路人-npc (上唇與下唇厚度各 σ 20 %、眉毛粗細 σ 20 %).
             private static float Rel(float mean, float share, ref Pcg32 rng) => mean * (1f + share * Gauss(ref rng));
+
 
             // A mixed face averages the race means by blood share: a half-orc has half an orc's jaw, not a coin-flip one.
             private static Face MeanOf(in NpcSpec spec)
@@ -1133,8 +1300,10 @@ namespace Cosmimera.Bootstrap.Demo
                     Add(ref m, FaceMean(h.BloodRace(i)), h.BloodShare(i));
                 }
 
+
                 return m;
             }
+
 
             private static void Add(ref Face a, in Face b, float k)
             {
@@ -1170,6 +1339,7 @@ namespace Cosmimera.Bootstrap.Demo
                 a.JawAngle += k * b.JawAngle;
             }
 
+
             // Fat rounds a face and children's faces are round before bone sets them; men run square, women oval or heart.
             private static FaceShape PickShape(in NpcSpec spec, bool child, float fat, ref Pcg32 rng)
             {
@@ -1189,8 +1359,10 @@ namespace Cosmimera.Bootstrap.Demo
                     Lean(odds, h.BloodRace(i), h.BloodShare(i));
                 }
 
+
                 return (FaceShape)Weighted(odds, ref rng);
             }
+
 
             private static void Lean(float[] odds, NpcRace race, float share)
             {
@@ -1202,31 +1374,48 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         /// <summary>The six face shapes (臉型).</summary>
         internal enum FaceShape
         {
             Oval, Round, Long, Square, Triangle, InvertedTriangle,
         }
 
+
         // Base odds of each face shape (oval, round, long, square, triangle, inverted triangle).
         private static readonly float[] ShapeOdds = { 3f, 1.5f, 1.2f, 1.2f, 0.6f, 1f };
 
-        // Per race, multipliers on the face-shape odds; null = the human odds.
+
+        // PA-25 rev 18: Per-race face-shape odds for ALL 25 races (Oval, Round, Long, Square, Triangle, InvertedTriangle)
         private static readonly float[][] RaceShape =
         {
-            null,                                         // Human
-            new[] { 1.5f, 0.3f, 2f, 0.4f, 0.2f, 2f },     // Elf
-            new[] { 0.6f, 2f, 0.3f, 2.5f, 1.2f, 0.3f },   // Dwarf
-            new[] { 0.6f, 1.2f, 0.4f, 0.5f, 0.6f, 3f },   // Goblin: a big cranium over a small chin
-            new[] { 0.5f, 0.8f, 0.6f, 3f, 2.5f, 0.2f },   // Orc
-            null, null, null, null,                       // Avian, Merfolk, Lizardfolk, Dragonkin
-            new[] { 1f, 0.3f, 2f, 1f, 1f, 1f },           // Zombie: the flesh has fallen in
-            null,                                         // Skeleton
-            null,                                         // Werewolf
-            new[] { 1.2f, 0.2f, 2.5f, 0.6f, 0.3f, 2f },   // Vampire
-            new[] { 2f, 1.5f, 0.6f, 0.4f, 0.2f, 1f },     // Angel
-            new[] { 1f, 0.4f, 1.2f, 1.2f, 0.8f, 2f },     // Demon
+            new[] { 1.6f, 1.2f, 1.2f, 1.2f, 0.9f, 1.1f }, // Human: balanced full diversity
+            new[] { 1.6f, 0.3f, 2.2f, 0.4f, 0.2f, 2.2f }, // Elf: slender oval, long, heart/inverted-triangle
+            new[] { 0.6f, 2.2f, 0.3f, 2.8f, 1.4f, 0.3f }, // Dwarf: sturdy square, round, broad jaw
+            new[] { 0.6f, 1.2f, 0.4f, 0.5f, 0.6f, 3.2f }, // Goblin: wide cranium tapering to pointed chin
+            new[] { 0.5f, 0.8f, 0.6f, 3.2f, 2.6f, 0.2f }, // Orc: massive square & heavy-jaw triangle
+            new[] { 1.4f, 0.8f, 1.2f, 0.4f, 0.4f, 2.4f }, // Avian: sleek aerodynamic oval & inverted-triangle
+            new[] { 1.8f, 1.2f, 1.4f, 0.6f, 0.5f, 1.8f }, // Merfolk: graceful oval, sculpted cheeks, tapered chin
+            new[] { 0.8f, 0.4f, 2.4f, 1.6f, 1.4f, 1.2f }, // Lizardfolk: elongated reptilian skull & strong jaw
+            new[] { 0.9f, 0.3f, 2.2f, 2.0f, 1.4f, 1.6f }, // Dragonkin: regal angular long & squared draconic jaw
+            new[] { 1.0f, 0.3f, 2.4f, 1.2f, 1.0f, 1.4f }, // Zombie: gaunt sunken cheeks & long skull
+            new[] { 1.2f, 0.5f, 1.8f, 1.6f, 0.8f, 1.6f }, // Skeleton: crisp sculpted cranium & angular jaw
+            new[] { 0.7f, 0.6f, 2.2f, 2.0f, 1.8f, 0.8f }, // Werewolf: fierce angular long/square lupine skull
+            new[] { 1.3f, 0.2f, 2.6f, 0.6f, 0.3f, 2.4f }, // Vampire: aristocratic long & sharp inverted-triangle
+            new[] { 2.2f, 1.4f, 0.8f, 0.4f, 0.2f, 1.4f }, // Angel: harmonious oval, soft round, delicate heart
+            new[] { 1.0f, 0.4f, 1.4f, 1.4f, 0.8f, 2.4f }, // Demon: sharp high-cheekbone inverted-triangle & angular
+            new[] { 1.0f, 2.4f, 0.6f, 1.2f, 1.6f, 0.8f }, // Simian: expressive round & broad-muzzle triangle
+            new[] { 1.2f, 0.6f, 1.8f, 1.4f, 0.8f, 1.6f }, // Tengu: proud hawkish long & angular jaw
+            new[] { 0.4f, 1.0f, 0.8f, 3.4f, 2.4f, 0.2f }, // Oxhead: monumental square & broad bovine jaw
+            new[] { 0.6f, 0.2f, 3.6f, 1.0f, 0.8f, 0.8f }, // Horseface: distinctly long noble equine skull
+            new[] { 1.2f, 0.8f, 1.8f, 0.8f, 0.6f, 2.2f }, // Shrimpfolk: elongated carapace head & tapered rostrum
+            new[] { 0.5f, 1.6f, 0.3f, 3.2f, 1.8f, 0.4f }, // Crabfolk: wide armored broad-square carapace head
+            new[] { 1.4f, 0.6f, 1.4f, 0.3f, 0.2f, 3.2f }, // Starborn: high luminous cranium & delicate chin
+            new[] { 0.5f, 0.2f, 1.2f, 0.3f, 0.2f, 3.8f }, // Mantid: quintessential inverted-triangle mantis head
+            new[] { 1.8f, 1.0f, 1.2f, 1.2f, 0.5f, 1.8f }, // Android: refined symmetrical oval, heart & sleek square
+            new[] { 0.4f, 0.6f, 0.6f, 3.8f, 1.2f, 0.4f }, // Automaton: heavy beveled armored square helm
         };
+
 
         // What each shape adds to the race mean. Width is read at three heights (temples = skull, cheekbones, jaw); length
         // and the chin finish it. Triangle = narrow brow over a wide jaw; inverted triangle = wide brow tapering to a point.
@@ -1241,9 +1430,11 @@ namespace Cosmimera.Bootstrap.Demo
             _ => new Face { JawW = -0.03f, ChinW = -0.06f, JawAngle = 0.1f },
         };
 
+
         /// <summary>The face shape drawn for <paramref name="spec"/> (what Build gives it).</summary>
         /// <remarks>Pre: none. Post: defined; same spec, same shape. Side effects: none.</remarks>
         internal static FaceShape ShapeOf(in NpcSpec spec) => FaceOf(spec).Shape;
+
 
         /// <summary>The era each garment of <paramref name="spec"/> is cut in (what Build dresses it in).</summary>
         /// <remarks>
@@ -1256,12 +1447,14 @@ namespace Cosmimera.Bootstrap.Demo
             return (look.UpperEra, look.LowerEra, look.HeadEra);
         }
 
+
         // Replays Build's main stream through the look.
         private static Look LookOf(in NpcSpec spec)
         {
             var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             return Look.Draw(spec, TraitsOf(spec), ref rng);
         }
+
 
         // Replays Build's draws up to the face: the main stream through the look, then the head stream's first draws.
         private static Face FaceOf(in NpcSpec spec)
@@ -1271,6 +1464,7 @@ namespace Cosmimera.Bootstrap.Demo
             bool ageless = Ageless(spec.Race);
             return Face.Draw(spec, look, ageless, ref hv);
         }
+
 
         // Each race's departure from the human mean face (0 = same as a human).
         private static Face FaceMean(NpcRace race) => race switch
@@ -1295,16 +1489,34 @@ namespace Cosmimera.Bootstrap.Demo
             },
             NpcRace.Angel => new Face { EyeSize = 0.1f, EyeOpen = 0.1f, LipUp = 0.05f, LipLow = 0.05f, NoseW = -0.08f, BrowThick = -0.2f, FaceLen = -0.03f },
             NpcRace.Demon => new Face { EyeTilt = 0.05f, BrowSlant = 0.06f, BrowArch = 0.04f, JawW = 0.05f, CheekW = 0.06f, Bridge = 0.1f },
+            // PA-25 rev 18: Dedicated cranial & facial feature baselines for ALL remaining races
+            NpcRace.Avian => new Face { SkullW = -0.05f, SkullD = 0.08f, CheekW = -0.06f, JawW = -0.12f, EyeSize = 0.14f, EyeSpread = 0.08f, EyeTilt = 0.03f, BrowArch = 0.03f },
+            NpcRace.Merfolk => new Face { SkullW = -0.03f, CheekW = 0.06f, JawW = -0.08f, ChinW = -0.10f, EyeSize = 0.16f, EyeSpread = 0.08f, EyeTilt = 0.04f, NoseW = -0.12f, LipUp = 0.08f, LipLow = 0.10f },
+            NpcRace.Lizardfolk => new Face { SkullW = 0.04f, SkullD = 0.18f, FaceLen = 0.10f, JawW = 0.14f, JawAngle = 0.45f, EyeTilt = 0.04f, BrowThick = 0.25f, BrowSlant = 0.04f },
+            NpcRace.Dragonkin => new Face { SkullW = 0.08f, SkullD = 0.20f, CheekW = 0.10f, JawW = 0.18f, JawAngle = 0.65f, ChinJut = 0.05f, EyeSize = 0.06f, EyeTilt = 0.05f, BrowThick = 0.35f, BrowSlant = 0.06f },
+            NpcRace.Skeleton => new Face { SkullW = -0.02f, CheekW = 0.12f, JawW = -0.06f, JawAngle = 0.55f, EyeSize = 0.22f, EyeOpen = 0.18f },
+            NpcRace.Werewolf => new Face { SkullW = 0.08f, SkullD = 0.22f, CheekW = 0.12f, JawW = 0.20f, JawAngle = 0.55f, ChinJut = 0.06f, BrowThick = 0.42f, BrowSlant = 0.06f, EyeTilt = 0.04f },
+            NpcRace.Simian => new Face { SkullW = 0.06f, FaceLen = -0.06f, CheekW = 0.10f, JawW = 0.14f, ChinJut = 0.06f, NoseW = 0.24f, Bridge = -0.22f, LipW = 0.16f, EyeSize = 0.10f, BrowThick = 0.28f },
+            NpcRace.Tengu => new Face { SkullW = -0.02f, FaceLen = 0.06f, CheekW = 0.08f, JawW = 0.04f, NoseLen = 0.32f, Bridge = 0.26f, EyeTilt = 0.05f, BrowThick = 0.32f, BrowSlant = 0.05f },
+            NpcRace.Oxhead => new Face { SkullW = 0.18f, SkullD = 0.16f, FaceLen = 0.04f, JawW = 0.32f, ChinW = 0.30f, JawAngle = 0.80f, NoseW = 0.40f, BrowThick = 0.45f, BrowSlant = 0.05f },
+            NpcRace.Horseface => new Face { SkullW = -0.08f, SkullH = 0.12f, SkullD = 0.24f, FaceLen = 0.26f, JawW = 0.06f, ChinH = 0.20f, NoseLen = 0.28f, Bridge = 0.22f, EyeSpread = 0.10f },
+            NpcRace.Shrimpfolk => new Face { SkullW = -0.04f, SkullD = 0.22f, FaceLen = 0.08f, JawW = -0.10f, EyeSpread = 0.20f, EyeSize = 0.18f },
+            NpcRace.Crabfolk => new Face { SkullW = 0.24f, SkullH = -0.12f, SkullD = 0.10f, JawW = 0.26f, JawAngle = 0.75f, EyeSpread = 0.22f, BrowThick = 0.30f },
             // A tall, deep cranium over a small pointed chin and a faint nose and mouth.
             NpcRace.Starborn => new Face
             {
                 SkullH = 0.32f, SkullD = 0.28f, JawW = -0.2f, ChinW = -0.15f, NoseW = -0.4f, Bridge = -0.3f, LipUp = -0.3f, LipLow = -0.3f,
                 EyeSize = 0.25f, EyeTilt = 0.06f, BrowThick = -0.3f,
             },
+            NpcRace.Mantid => new Face { SkullW = 0.16f, SkullH = -0.08f, JawW = -0.26f, ChinW = -0.36f, ChinH = 0.14f, EyeSize = 0.32f, EyeSpread = 0.24f, EyeTilt = 0.07f },
+            NpcRace.Android => new Face { SkullW = -0.02f, CheekW = 0.02f, JawW = -0.04f, NoseW = -0.08f, EyeSize = 0.08f, EyeTilt = 0.02f, BrowThick = -0.12f },
+            NpcRace.Automaton => new Face { SkullW = 0.16f, SkullH = 0.08f, SkullD = 0.16f, JawW = 0.28f, ChinW = 0.30f, JawAngle = 0.95f, BrowThick = 0.40f },
             _ => default,
         };
 
+
         private static Color Pick(int[] tones, ref Pcg32 rng) => Hex(tones[rng.NextUInt((uint)tones.Length)]);
+
 
         // Pupils sit on whites for plain faces, so these are the iris read from a few metres: dark enough to hold.
         private static readonly int[] HumanIris = { 0x2A1A12, 0x3E2616, 0x5A4022, 0x3A5A7A, 0x3E6A44, 0x5A6066 };

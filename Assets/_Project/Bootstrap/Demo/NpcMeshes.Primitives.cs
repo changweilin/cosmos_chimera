@@ -49,6 +49,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         // Temporary UV1 construction tags consumed by ResidentStride and stripped before returning the mesh.
         internal const int ZoneDefault = 0;
+        // Leg tags are consumed by ResidentStride (±1 = leg, ±2 = foot); PA-25 RaceArt tags calf fins with them.
+        internal const int ZoneLegL = -1;
+        internal const int ZoneLegR = 1;
         internal const int ZoneArmL = -3;
         internal const int ZoneArmR = 3;
         internal const int ZoneHandL = -4;
@@ -142,7 +145,7 @@ namespace Cosmimera.Bootstrap.Demo
                 slices = math.max(slices, 8);
                 stacks = math.max(stacks, 5);
                 int first = Part.P.Count;
-                Color low = Shade(tone, 0.88f);
+                Color low = Shade(tone, 0.82f), high = Shade(tone, 1.04f);
                 for (int i = 0; i <= stacks; i++)
                 {
                     float lat = math.PI * (i / (float)stacks - 0.5f);
@@ -150,7 +153,7 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int k = 0; k < slices; k++)
                     {
                         float a = k * math.PI * 2f / slices;
-                        V(centre + new float3(math.cos(a) * ring, y, math.sin(a) * ring) * radii, Color.Lerp(low, tone, y * 0.5f + 0.5f));
+                        V(centre + new float3(math.cos(a) * ring, y, math.sin(a) * ring) * radii, Color.Lerp(low, high, y * 0.5f + 0.5f));
                     }
                 }
 
@@ -176,7 +179,7 @@ namespace Cosmimera.Bootstrap.Demo
             public void Ellipsoid(float3 centre, float3 ax, float3 ay, float3 az, Color tone, int slices = 8, int stacks = 5)
             {
                 int first = Part.P.Count;
-                Color low = Shade(tone, 0.9f);
+                Color low = Shade(tone, 0.82f), high = Shade(tone, 1.04f);
                 for (int i = 0; i <= stacks; i++)
                 {
                     float lat = math.PI * (i / (float)stacks - 0.5f);
@@ -184,7 +187,7 @@ namespace Cosmimera.Bootstrap.Demo
                     for (int k = 0; k < slices; k++)
                     {
                         float a = k * math.PI * 2f / slices;
-                        V(centre + ax * (math.cos(a) * ring) + ay * y + az * (math.sin(a) * ring), Color.Lerp(low, tone, y * 0.5f + 0.5f));
+                        V(centre + ax * (math.cos(a) * ring) + ay * y + az * (math.sin(a) * ring), Color.Lerp(low, high, y * 0.5f + 0.5f));
                     }
                 }
 
@@ -263,7 +266,7 @@ namespace Cosmimera.Bootstrap.Demo
                         float wave = math.sin(a * foldCount + 0.7f);
                         flare *= 1f + folds * wave * hang;
                         peak += row == hemRow ? folds * (ring.Rx + ring.Rz) * 0.35f * math.cos(a * foldCount + 0.7f) : 0f;
-                        Color tone = folds > 0f ? Shade(ring.Tone, 1f + 0.08f * wave * hang) : ring.Tone;
+                        Color tone = folds > 0f ? Shade(ring.Tone, 1f + 0.13f * wave * hang) : ring.Tone;
                         peak -= ring.Dip * math.cos(a) * math.cos(a);
                         V(ring.Centre + new float3(math.cos(a) * ring.Rx * flare, peak, math.sin(a) * ring.Rz * flare), tone);
                     }
@@ -323,9 +326,9 @@ namespace Cosmimera.Bootstrap.Demo
                     var radial = new float3(math.cos(a), 0f, math.sin(a));
                     float3 p = centre + new float3(radial.x * radius, 0f, radial.z * rz);
                     V(p + radial * thick, tone);
-                    V(p + new float3(0f, thick, 0f), tone);
-                    V(p - radial * thick, Shade(tone, 0.85f));
-                    V(p - new float3(0f, thick, 0f), Shade(tone, 0.85f));
+                    V(p + new float3(0f, thick, 0f), Shade(tone, 1.06f));
+                    V(p - radial * thick, Shade(tone, 0.78f));
+                    V(p - new float3(0f, thick, 0f), Shade(tone, 0.78f));
                 }
 
                 for (int k = 0; k < Sides; k++)
@@ -353,9 +356,89 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int side = 0; side < 2; side++)
                 {
                     // Separate vertices per side, or the crease pass would average two opposite faces to nothing.
-                    int i = V(a, tone), j = V(b, tone), k = V(c, Shade(tone, 0.9f));
+                    int i = V(a, tone), j = V(b, tone), k = V(c, Shade(tone, 0.84f));
                     Tri(i, j, k, side == 0 ? n : -n);
                 }
+            }
+
+            // PA-16-03: Solid 3-sided triangular pyramid fin replacing zero-thickness double-sided Panel on crests/plumes,
+            // eliminating ToonOutlined inverted-hull black-edge flickering while keeping crisp silhouette readability.
+            public void PrismFin(float3 a, float3 b, float3 tip, float halfThick, Color tone)
+            {
+                float3 n = math.normalizesafe(math.cross(b - a, tip - a), new float3(1f, 0f, 0f));
+                float3 midBase = (a + b) * 0.5f;
+                float3 thick = n * math.max(halfThick, 0.002f);
+                Color baseDark = Shade(tone, 0.86f);
+                Color ridgeHi = Shade(tone, 1.08f);
+                Color tipCol = Shade(tone, 1.04f);
+                int ia = V(a, baseDark);
+                int ib = V(b, baseDark);
+                int it = V(tip, tipCol);
+                int ip = V(midBase + thick, ridgeHi);
+                int im = V(midBase - thick, Shade(tone, 0.92f));
+                // Positive-side 2-face ridge + base cap
+                Tri(ia, ip, it, n);
+                Tri(ip, ib, it, n);
+                Tri(ia, ib, ip, midBase - tip);
+                // Negative-side 2-face ridge + base cap
+                Tri(ib, im, it, -n);
+                Tri(im, ia, it, -n);
+                Tri(ib, ia, im, midBase - tip);
+            }
+
+            // PA-16-01: 1-step chamfered slab (BevelSlab) for Clash Royale-style chunky armor plates, pauldrons,
+            // bracers and buckles. The octagonal bevel catches crisp rim highlights at 6-12 m gameplay distance.
+            public void BevelSlab(float3 from, float3 to, float width, float depth, Color tone, float bevel = 0.22f)
+            {
+                float3 axis = math.normalizesafe(to - from, new float3(0f, 1f, 0f));
+                float3 across = math.abs(axis.x) < 0.9f ? new float3(1f, 0f, 0f) : new float3(0f, 0f, 1f);
+                float3 w = math.normalize(across - axis * math.dot(across, axis)) * (width * 0.5f);
+                float3 d = math.normalize(math.cross(axis, w)) * (depth * 0.5f);
+                float b = math.clamp(bevel, 0.08f, 0.40f);
+                float inner = 1f - b;
+                float len = math.length(to - from);
+                float3 inset = axis * math.min(len * 0.16f, math.min(width, depth) * 0.28f * b);
+                Color dark = Shade(tone, 0.78f);
+                Color mid = tone;
+                Color bevelHi = Shade(tone, 1.10f);
+                Color topHi = Shade(tone, 1.05f);
+
+                // 4 rings along axis: bottom cap inset -> bottom full -> top full -> top cap inset
+                float3[] ringPos = { from, from + inset, to - inset, to };
+                float[] ringScale = { inner, 1f, 1f, inner };
+                Color[] ringCol = { dark, mid, bevelHi, topHi };
+                int first = Part.P.Count;
+                for (int r = 0; r < 4; r++)
+                {
+                    float sc = ringScale[r];
+                    float3 p = ringPos[r];
+                    Color c = ringCol[r];
+                    V(p - w * sc - d * sc, c);
+                    V(p + w * sc - d * sc, c);
+                    V(p + w * sc + d * sc, c);
+                    V(p - w * sc + d * sc, c);
+                }
+
+                float3 centre = (from + to) * 0.5f;
+                for (int r = 0; r < 3; r++)
+                {
+                    int r0 = first + r * 4;
+                    int r1 = first + (r + 1) * 4;
+                    float3 ringMid = (ringPos[r] + ringPos[r + 1]) * 0.5f;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int n = (k + 1) & 3;
+                        float3 outward = (Part.P[r0 + k] + Part.P[r0 + n] + Part.P[r1 + k] + Part.P[r1 + n]) * 0.25f - ringMid;
+                        Tri(r0 + k, r0 + n, r1 + n, outward);
+                        Tri(r0 + k, r1 + n, r1 + k, outward);
+                    }
+                }
+
+                Tri(first, first + 1, first + 2, from - centre);
+                Tri(first, first + 2, first + 3, from - centre);
+                int top = first + 12;
+                Tri(top, top + 1, top + 2, to - centre);
+                Tri(top, top + 2, top + 3, to - centre);
             }
 
             // A box between two points with the given width (across) and depth (toward the viewer's Z or up).
@@ -367,11 +450,11 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 w = math.normalize(across - axis * math.dot(across, axis)) * (width * 0.5f);
                 float3 d = math.normalize(math.cross(axis, w)) * (depth * 0.5f);
                 int first = Part.P.Count;
-                Color dark = Shade(tone, 0.85f);
+                Color dark = Shade(tone, 0.78f), hi = Shade(tone, 1.04f);
                 for (int end = 0; end < 2; end++)
                 {
                     float3 p = end == 0 ? from : to;
-                    Color c = end == 0 ? dark : tone;
+                    Color c = end == 0 ? dark : hi;
                     V(p - w - d, c);
                     V(p + w - d, c);
                     V(p + w + d, c);
@@ -504,14 +587,14 @@ namespace Cosmimera.Bootstrap.Demo
                     float t = i / (float)(Rows - 1);
                     float3 shaft = root + along * t + up * (length * 0.07f * 4f * t * (1f - t));
                     float w = width * profile[i];
-                    Color c = Color.Lerp(Shade(tone, 0.82f), Color.Lerp(tone, tipTone, t), math.saturate(t * 1.6f));
+                    Color c = Color.Lerp(Shade(tone, 0.76f), Color.Lerp(tone, tipTone, t), math.saturate(t * 1.6f));
                     pts[i * 3] = shaft - across * w * lead - up * w * 0.18f;
                     pts[i * 3 + 1] = shaft;
                     pts[i * 3 + 2] = shaft + across * w - up * w * 0.18f;
                     for (int k = 0; k < 3; k++)
                     {
-                        tones[i * 3 + k] = k == 1 ? Shade(c, 0.94f) : c;
-                        backs[i * 3 + k] = Shade(c, 0.86f);
+                        tones[i * 3 + k] = k == 1 ? Shade(c, 0.90f) : c;
+                        backs[i * 3 + k] = Shade(c, 0.80f);
                     }
                 }
 

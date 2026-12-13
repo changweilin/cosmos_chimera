@@ -2,6 +2,7 @@ using Cosmimera.Core.Random;
 using Unity.Mathematics;
 using UnityEngine;
 
+
 namespace Cosmimera.Bootstrap.Demo
 {
     // REQ: planet-world.md#進階地形地城 (地城文化) — the culture's props on and along every wall, the terrain's growths on
@@ -15,11 +16,13 @@ namespace Cosmimera.Bootstrap.Demo
         // Share of open-wall growths drawn from the dungeon's own look; the rest borrow from the terrain's other looks.
         private const float OwnLookShare = 0.7f;
 
+
         private readonly struct Dress
         {
             public readonly Style Style;
             public readonly DungeonCulture Culture;
             public readonly bool Open;
+
 
             public Dress(Style style, DungeonCulture culture, bool open)
             {
@@ -28,6 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Open = open;
             }
         }
+
 
         // One module face's extras; ez points out of that face. `top` is true for exactly one face of a two-faced wall,
         // so the shared top is dressed once.
@@ -46,10 +50,12 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+
             if (roll.EraProp)
             {
                 EraProp(s, roll.Era, ref rng, f);
             }
+
 
             if (roll.Damaged)
             {
@@ -57,11 +63,13 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         private readonly struct FaceRoll
         {
             public readonly bool EraProp;
             public readonly ArchEra Era;
             public readonly bool Damaged;
+
 
             public FaceRoll(bool eraProp, ArchEra era, bool damaged)
             {
@@ -70,6 +78,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Damaged = damaged;
             }
         }
+
 
         // The decisions a module face's wall decor and its destructible foot props (PlanProps) share, so a banner on the
         // wall stands over crates, and a cracked face over rubble.
@@ -83,8 +92,10 @@ namespace Cosmimera.Bootstrap.Demo
             return rng;
         }
 
+
         // Where a module face's surface is, relative to the panel: volcano basalt columns stand ~1 m proud of it.
         private static float FaceOut(Style style) => style == Style.Volcano ? 1f : 0.02f;
+
 
         private static float TopY(Style style) => style switch
         {
@@ -94,10 +105,12 @@ namespace Cosmimera.Bootstrap.Demo
             _ => PanelTopM,
         };
 
+
         private readonly struct Face
         {
             public readonly float3 C, Ex, Ey, Ez;
             public readonly float Len, Out;
+
 
             public Face(float3 c, float3 ex, float3 ey, float3 ez, float len, float out_)
             {
@@ -109,18 +122,24 @@ namespace Cosmimera.Bootstrap.Demo
                 Out = out_;
             }
 
+
             // A point on (out = 0) or proud of the face, `along` metres from the module centre.
             public float3 At(float along, float h, float out_) => C + Ex * along + Ey * h + Ez * (FaceHalf(h) + Out + out_);
 
+
             public float3 Foot(float along, float out_) => At(along, 0f, out_);
+
 
             // On the wall top, `across` metres from the ridge line toward this face.
             public float3 Top(float along, float across, float y) => C + Ex * along + Ey * y + Ez * across;
         }
 
+
         private static float Along(ref Pcg32 rng, in Face f, float share = 0.8f) => (rng.NextFloat() - 0.5f) * f.Len * share;
 
+
         private static float Range(ref Pcg32 rng, float lo, float hi) => lo + (hi - lo) * rng.NextFloat();
+
 
         private static int Kind(ref Pcg32 rng, int look)
         {
@@ -129,10 +148,15 @@ namespace Cosmimera.Bootstrap.Demo
             return own < OwnLookShare ? look : other;
         }
 
+
         private static Color Rgb(float r, float g, float b) => new Color(r, g, b, 1f);
 
+
         // Color * float would scale alpha too, and alpha < 1 blends toward the material accent.
-        private static Color Dim(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
+        // Shifts darkened shadows slightly cool-indigo (Japanese cel shadow harmony) while keeping alpha = 1.
+        private static Color Dim(Color c, float k) =>
+            new Color(c.r * k * 0.96f, c.g * k * 0.98f, math.min(1f, c.b * (k + (1f - k) * 0.25f)), 1f);
+
 
         // A box from a to b (its long axis), `w` wide across and `depth` deep toward `faceOut`.
         private static void Stick(Sculptor s, int sub, float3 a, float3 b, float3 faceOut, float w, float depth, Color col)
@@ -144,6 +168,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+
             dir /= l;
             float3 side = math.cross(dir, faceOut);
             side = math.lengthsq(side) < 1e-6f ? math.cross(dir, new float3(1f, 0f, 0f)) : side;
@@ -152,7 +177,46 @@ namespace Cosmimera.Bootstrap.Demo
             s.Box(sub, 0.5f * (a + b), side, dir, deep, new float3(w, 0.5f * l, depth), 1f, 1f, col);
         }
 
+
+        // PA-22: 1-level beveled flat wall plaque/slab (keeps thin planar thickness without inflating into a block).
+        private static void BevelPlaque(Sculptor s, int sub, float3 c, float3 ex, float3 ey, float3 ez, float halfW,
+            float halfH, float baseHalfD, float bevelD, float bevelScaleX, float bevelScaleY, Color baseCol, Color bevelCol)
+        {
+            s.Box(sub, c, ex, ey, ez, new float3(halfW, halfH, baseHalfD), 1f, 1f, baseCol);
+            s.Box(sub, c + ez * (baseHalfD + 0.5f * bevelD), ex, ez, ey, new float3(halfW, 0.5f * bevelD, halfH),
+                bevelScaleX, bevelScaleY, bevelCol);
+        }
+
+
+        // PA-22: 1-level beveled bar/strip along a wall face, tapering its outward face toward `faceOut` for crisp rim catch.
+        private static void BevelStick(Sculptor s, int sub, float3 a, float3 b, float3 faceOut, float w, float depth,
+            float bevelSide, float bevelLen, Color col)
+        {
+            float3 dir = b - a;
+            float l = math.length(dir);
+            if (l < 1e-3f)
+            {
+                return;
+            }
+
+
+            dir /= l;
+            float3 side = math.cross(dir, faceOut);
+            side = math.lengthsq(side) < 1e-6f ? math.cross(dir, new float3(1f, 0f, 0f)) : side;
+            side = math.normalize(side);
+            float3 deep = math.cross(side, dir);
+            if (math.dot(deep, faceOut) < 0f)
+            {
+                deep = -deep;
+            }
+
+
+            s.Box(sub, 0.5f * (a + b), side, deep, dir, new float3(w, depth, 0.5f * l), bevelSide, bevelLen, col);
+        }
+
+
         // ---- open walls: the terrain's growths ------------------------------------------------------------------
+
 
         private static void OpenFace(Sculptor s, Style style, int look, ref Pcg32 rng, in Face f)
         {
@@ -177,6 +241,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
         }
+
 
         private static void OpenTop(Sculptor s, Style style, int look, ref Pcg32 rng, in Face f)
         {
@@ -210,6 +275,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Bromeliad(s, at, f.Ex, f.Ey, f.Ez * 0.2f, Range(ref rng, 0.7f, 1.2f), true);
                         }
 
+
                         break;
                     case Style.Volcano:
                         if (kind == 0)
@@ -234,6 +300,7 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
 
+
                         break;
                     case Style.IceCap:
                         if (kind == 2)
@@ -249,6 +316,7 @@ namespace Cosmimera.Bootstrap.Demo
                                 Range(ref rng, 1.2f, 2.6f), 5, 1f);
                             s.Prism(GlowSub, spire + f.Ex * 0.4f, math.normalize(f.Ey + f.Ex * 0.4f), 0.2f, 0.02f, 1f, 5, 0.9f);
                         }
+
 
                         break;
                     case Style.Labyrinth:
@@ -269,10 +337,12 @@ namespace Cosmimera.Bootstrap.Demo
                                 0.8f, 0.8f);
                         }
 
+
                         break;
                 }
             }
         }
+
 
         private static void Bromeliad(Sculptor s, float3 at, float3 ex, float3 ey, float3 lean, float size, bool flat)
         {
@@ -286,8 +356,10 @@ namespace Cosmimera.Bootstrap.Demo
                 s.Prism(TrimSub, at, axis, 0.13f, 0.01f, size, 3, Rgb(0.9f, 1f, 0.72f));
             }
 
+
             s.Prism(GlowSub, at, math.normalize(ey + lean), 0.11f, 0.03f, size * 0.45f, 5, 1f);
         }
+
 
         private static void RainforestFace(Sculptor s, int kind, ref Pcg32 rng, in Face f)
         {
@@ -310,6 +382,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Range(ref rng, 0.1f, 0.18f), 0.05f, Rgb(0.72f, 0.82f, 0.6f));
                     }
 
+
                     float h = Range(ref rng, 0.8f, 4f);
                     float b = Along(ref rng, f);
                     int shelves = 2 + (int)rng.NextUInt(3);
@@ -319,6 +392,7 @@ namespace Cosmimera.Bootstrap.Demo
                         s.Box(GlowSub, f.At(b + 0.12f * k, h + 0.35f * k, w * 0.6f), f.Ex, f.Ey, f.Ez,
                             new float3(w, 0.06f, w * 0.65f), 0.85f, 0.75f, 0.75f);
                     }
+
 
                     break;
                 }
@@ -333,6 +407,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Rgb(0.6f, 0.52f, 0.42f));
                     }
 
+
                     float3 orchid = f.At(a, h + 2.4f, 0.25f);
                     for (int k = 0; k < 4; k++)
                     {
@@ -341,10 +416,12 @@ namespace Cosmimera.Bootstrap.Demo
                             0.04f, 0.35f, 4, 1f);
                     }
 
+
                     break;
                 }
             }
         }
+
 
         private static void VolcanoFace(Sculptor s, int kind, ref Pcg32 rng, in Face f)
         {
@@ -367,6 +444,7 @@ namespace Cosmimera.Bootstrap.Demo
                             1f, 0.9f);
                     }
 
+
                     break;
                 }
                 case 1:
@@ -380,6 +458,7 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 at = f.At(a + Range(ref rng, -0.8f, 0.8f), h + k * 0.55f, size * 0.25f);
                         Lump(s, at - f.Ey * (size * 0.4f), f.Ex, f.Ey, f.Ez, size, rng.NextUInt());
                     }
+
 
                     s.Box(GlowSub, f.At(a, h + 0.3f, 0.35f), f.Ex, f.Ey, f.Ez, new float3(0.7f, 0.03f, 0.05f), 1f, 1f, 1f);
                     break;
@@ -396,10 +475,12 @@ namespace Cosmimera.Bootstrap.Demo
                             Range(ref rng, 0.15f, 0.32f), 0.02f, Range(ref rng, 0.7f, 1.7f), 4, 0.35f);
                     }
 
+
                     break;
                 }
             }
         }
+
 
         private static void IceFace(Sculptor s, int kind, ref Pcg32 rng, in Face f)
         {
@@ -416,6 +497,7 @@ namespace Cosmimera.Bootstrap.Demo
                         s.Prism(GlowSub, f.At(x, PanelTopM - 0.05f, 0.22f), -f.Ey, Range(ref rng, 0.1f, 0.24f), 0.01f,
                             Range(ref rng, 0.5f, 2.4f), 5, 1f);
                     }
+
 
                     break;
                 }
@@ -440,10 +522,12 @@ namespace Cosmimera.Bootstrap.Demo
                             new float3(0.05f, Range(ref rng, 0.25f, 0.5f), 0.35f), 1f, 0.5f, 0.95f);
                     }
 
+
                     break;
                 }
             }
         }
+
 
         private static void LabyrinthFace(Sculptor s, int kind, ref Pcg32 rng, in Face f)
         {
@@ -452,7 +536,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 case 0:
                 {
-                    // Hanging chain ending in a shackle, and a rune sconce with a violet flame.
+                    // Hanging chain ending in a shackle, and a sculpted beveled rune sconce with a violet flame.
                     int links = 6 + (int)rng.NextUInt(7);
                     float h = PanelTopM - 0.3f;
                     for (int k = 0; k < links; k++, h -= 0.26f)
@@ -462,23 +546,44 @@ namespace Cosmimera.Bootstrap.Demo
                             1f, 1f, 0.5f);
                     }
 
+
                     s.Prism(TrimSub, f.At(a, h - 0.1f, 0.05f), f.Ex, 0.16f, 0.16f, 0.06f, 8, 0.5f, f.Ey);
                     float b = Along(ref rng, f);
-                    s.Box(TrimSub, f.At(b, 3.2f, 0.22f), f.Ex, f.Ey, f.Ez, new float3(0.13f, 0.25f, 0.22f), 1f, 1f, 0.7f);
-                    s.Prism(GlowSub, f.At(b, 3.45f, 0.28f), f.Ey, 0.15f, 0.01f, 0.45f, 5, 1f);
+                    // PA-22: 1-level beveled sconce backplate + flared miniature brazier cup.
+                    Color sconceStone = Rgb(0.76f, 0.72f, 0.84f);
+                    BevelPlaque(s, TrimSub, f.At(b, 3.22f, 0.03f), f.Ex, f.Ey, f.Ez, 0.18f, 0.32f, 0.022f, 0.018f,
+                        0.76f, 0.82f, Dim(sconceStone, 0.72f), sconceStone);
+                    s.Box(TrimSub, f.At(b, 3.16f, 0.20f), f.Ex, f.Ey, f.Ez, new float3(0.11f, 0.16f, 0.16f), 1.32f, 1.24f,
+                        Dim(sconceStone, 0.82f));
+                    s.Box(TrimSub, f.At(b, 3.36f, 0.23f), f.Ex, f.Ey, f.Ez, new float3(0.17f, 0.045f, 0.20f), 0.86f, 0.86f,
+                        Rgb(0.88f, 0.84f, 0.95f));
+                    s.Prism(GlowSub, f.At(b, 3.43f, 0.26f), f.Ey, 0.15f, 0.01f, 0.46f, 5, 1f);
                     break;
                 }
                 case 1:
                 {
-                    // Shadow crystals splitting the stone, the crack they grew from still lit.
+                    // PA-22: Shadow crystals splitting the stone + sculpted 1-level beveled arcane glowing runes (flat planar inlay).
                     float h = Range(ref rng, 0.6f, 6f);
                     CrystalCluster(s, f.At(a, h, -0.05f), f.Ez, f.Ey, ref rng, 1f);
                     float3 p = f.At(a, h, 0.02f);
+                    Color runeRim = Rgb(0.74f, 0.70f, 0.88f);
+                    Color runeGlow = Rgb(0.88f, 0.93f, 1f);
+                    float3 diagEx = math.normalize(f.Ex + f.Ey);
+                    float3 diagEy = math.normalize(f.Ey - f.Ex);
+                    // Flat beveled diamond socket bezel framing the arcane fissure origin.
+                    BevelPlaque(s, TrimSub, p + f.Ez * 0.008f, diagEx, diagEy, f.Ez, 0.22f, 0.22f, 0.016f, 0.016f,
+                        0.74f, 0.74f, Dim(runeRim, 0.72f), runeRim);
                     for (int k = 0; k < 3; k++)
                     {
                         float3 q = p + f.Ex * Range(ref rng, -0.6f, 0.6f) + f.Ey * Range(ref rng, 0.5f, 1.1f) * (k == 1 ? -1f : 1f);
-                        Stick(s, GlowSub, p, q, f.Ez, 0.035f, 0.02f, Rgb(0.8f, 0.8f, 0.8f));
+                        // Sculpted stone channel bezel cradling the beveled glowing arcane inlay.
+                        BevelStick(s, TrimSub, p, q, f.Ez, 0.062f, 0.016f, 0.74f, 0.96f, Dim(runeRim, 0.74f));
+                        BevelStick(s, GlowSub, p + f.Ez * 0.012f, q + f.Ez * 0.012f, f.Ez, 0.036f, 0.016f, 0.54f, 0.94f, runeGlow);
+                        // Flat 1-level beveled diamond glyph node at each vein tip.
+                        BevelPlaque(s, GlowSub, q + f.Ez * 0.014f, diagEx, diagEy, f.Ez, 0.072f, 0.072f, 0.011f, 0.013f,
+                            0.58f, 0.58f, Dim(runeGlow, 0.88f), Color.white);
                     }
+
 
                     break;
                 }
@@ -497,13 +602,16 @@ namespace Cosmimera.Bootstrap.Demo
                             s.Prism(BodySub, q, math.normalize(f.Ez + f.Ex * 0.6f), 0.18f, 0.01f, 0.4f, 3, Rgb(0.4f, 0.55f, 0.4f));
                         }
 
+
                         p = q;
                     }
+
 
                     break;
                 }
             }
         }
+
 
         private static void CrystalCluster(Sculptor s, float3 at, float3 up, float3 side, ref Pcg32 rng, float scale)
         {
@@ -516,7 +624,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         // ---- era props: what the builders left -------------------------------------------------------------------
+
 
         private static void EraProp(Sculptor s, ArchEra era, ref Pcg32 rng, in Face f)
         {
@@ -544,13 +654,43 @@ namespace Cosmimera.Bootstrap.Demo
                             Range(ref rng, 0.3f, 0.45f), 7, Rgb(0.95f, 0.75f, 0.6f));
                     }
 
+
                     break;
                 }
                 case ArchEra.Mercantile:
                 {
-                    // A trade banner with a lit emblem (crates and barrels at the foot are destructible props).
-                    Stick(s, TrimSub, f.At(a, 6.3f, 0.12f), f.At(a, 3.3f, 0.12f), f.Ez, 0.5f, 0.03f, Rgb(0.95f, 0.85f, 0.85f));
-                    s.Box(GlowSub, f.At(a, 5.2f, 0.17f), f.Ex, f.Ey, f.Ez, new float3(0.18f, 0.18f, 0.02f), 1f, 1f, 1f);
+                    // PA-22: Clash Royale miniature sculpted trade banner — chunky crossbar with collared endcaps,
+                    // flat 1-level beveled banner cloth with chevron tail, and framed beveled lit emblem.
+                    Color cloth = Rgb(0.96f, 0.78f, 0.72f);
+                    Color poleCol = Dim(brass, 0.72f);
+                    Color finialHi = Rgb(1f, 0.90f, 0.58f);
+                    // Horizontal banner crossbar + two wall-mount brackets.
+                    s.Prism(TrimSub, f.At(a - 0.68f, 6.36f, 0.14f), f.Ex, 0.062f, 0.062f, 1.36f, 6, poleCol, f.Ey);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        BevelPlaque(s, TrimSub, f.At(a + side * 0.42f, 6.36f, 0.06f), f.Ex, f.Ey, f.Ez, 0.07f, 0.11f,
+                            0.055f, 0.025f, 0.78f, 0.80f, Dim(brass, 0.70f), brass);
+                        // Chunky pole endcap: collared flange ring + tapered 6-sided brass finial knob.
+                        float3 tip = f.At(a + side * 0.68f, 6.36f, 0.14f);
+                        float3 outDir = f.Ex * side;
+                        s.Prism(TrimSub, tip, outDir, 0.096f, 0.096f, 0.055f, 6, brass, f.Ey);
+                        s.Prism(TrimSub, tip + outDir * 0.055f, outDir, 0.115f, 0.042f, 0.14f, 6, finialHi, f.Ey);
+                    }
+
+
+                    // Main flat banner cloth (total thickness ~4.6 cm, 1-level beveled sewn hem).
+                    BevelPlaque(s, TrimSub, f.At(a, 5.12f, 0.11f), f.Ex, f.Ey, f.Ez, 0.50f, 1.18f, 0.016f, 0.014f,
+                        0.90f, 0.95f, Dim(cloth, 0.88f), cloth);
+                    // Weighted brass hem trim bar + flat tapered chevron pennant tail.
+                    BevelPlaque(s, TrimSub, f.At(a, 3.96f, 0.12f), f.Ex, f.Ey, f.Ez, 0.52f, 0.055f, 0.018f, 0.016f,
+                        0.92f, 0.76f, Dim(brass, 0.82f), brass);
+                    s.Box(TrimSub, f.At(a, 3.60f, 0.11f), f.Ex, -f.Ey, f.Ez, new float3(0.50f, 0.36f, 0.020f),
+                        0.18f, 0.78f, Dim(cloth, 0.84f));
+                    // 1-level beveled brass crest bezel + flat beveled glowing emblem core.
+                    BevelPlaque(s, TrimSub, f.At(a, 5.20f, 0.145f), f.Ex, f.Ey, f.Ez, 0.23f, 0.23f, 0.012f, 0.012f,
+                        0.82f, 0.82f, Dim(brass, 0.80f), brass);
+                    BevelPlaque(s, GlowSub, f.At(a, 5.20f, 0.168f), f.Ex, f.Ey, f.Ez, 0.17f, 0.17f, 0.010f, 0.012f,
+                        0.72f, 0.72f, Rgb(0.94f, 0.96f, 1f), Color.white);
                     break;
                 }
                 case ArchEra.Industrial:
@@ -562,6 +702,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         s.Prism(TrimSub, foot + f.Ey * h, f.Ey, 0.2f, 0.2f, 0.08f, 8, 0.6f);
                     }
+
 
                     s.Prism(GlowSub, f.At(a + 0.45f, 1.6f, 0.05f), f.Ez, 0.18f, 0.18f, 0.05f, 10, 1f, f.Ey);
                     float side = rng.NextFloat() < 0.5f ? -1f : 1f;
@@ -582,9 +723,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case ArchEra.Future:
                 {
-                    // Framed holo panel and a lit cable run (the console at the foot is a destructible prop).
-                    s.Box(TrimSub, f.At(a, 2.6f, 0.04f), f.Ex, f.Ey, f.Ez, new float3(0.72f, 0.52f, 0.03f), 1f, 1f, 0.9f);
-                    s.Box(GlowSub, f.At(a, 2.6f, 0.08f), f.Ex, f.Ey, f.Ez, new float3(0.6f, 0.42f, 0.02f), 1f, 1f, 1f);
+                    // PA-22: 1-level beveled framed holo panel (flat planar profile) and lit cable run.
+                    BevelPlaque(s, TrimSub, f.At(a, 2.6f, 0.035f), f.Ex, f.Ey, f.Ez, 0.74f, 0.54f, 0.020f, 0.016f,
+                        0.92f, 0.90f, Dim(Rgb(0.88f, 0.90f, 0.95f), 0.84f), Rgb(0.95f, 0.97f, 1f));
+                    BevelPlaque(s, GlowSub, f.At(a, 2.6f, 0.072f), f.Ex, f.Ey, f.Ez, 0.60f, 0.42f, 0.012f, 0.010f,
+                        0.94f, 0.92f, Rgb(0.92f, 0.96f, 1f), Color.white);
                     s.Box(GlowSub, f.At(0f, 0.15f, 0.05f), f.Ex, f.Ey, f.Ez, new float3(0.45f * f.Len, 0.03f, 0.03f), 1f, 1f, 0.8f);
                     break;
                 }
@@ -601,6 +744,7 @@ namespace Cosmimera.Bootstrap.Demo
                             new float3(Range(ref rng, 0.5f, 0.9f), Range(ref rng, 0.4f, 0.7f), 0.04f), 1f, 1f, Dim(rust, 0.75f));
                     }
 
+
                     for (int k = 0; k < 3; k++)
                     {
                         float3 axis = math.normalize(f.Ez + f.Ex * Range(ref rng, -0.5f, 0.5f) + f.Ey * Range(ref rng, -0.3f, 0.5f));
@@ -608,38 +752,71 @@ namespace Cosmimera.Bootstrap.Demo
                             Range(ref rng, 0.5f, 0.9f), 4, 0.45f);
                     }
 
+
                     break;
                 }
                 default:
                 {
-                    // Ancient: a carved relief slab (the toppled statue below it is a destructible prop).
-                    s.Box(TrimSub, f.At(a, 3f, 0.08f), f.Ex, f.Ey, f.Ez, new float3(0.8f, 1.1f, 0.08f), 1f, 1f, 0.9f);
+                    // PA-22: Ancient carved relief plaque — flat 1-level beveled outer slab, recessed inner tablet,
+                    // sculpted cornice moldings, and 1-level beveled relief glyphs catching directional rim light.
+                    Color slabCol = Rgb(0.92f, 0.89f, 0.84f);
+                    BevelPlaque(s, TrimSub, f.At(a, 3f, 0.045f), f.Ex, f.Ey, f.Ez, 0.84f, 1.14f, 0.036f, 0.024f,
+                        0.90f, 0.92f, Dim(slabCol, 0.84f), slabCol);
+                    BevelPlaque(s, BodySub, f.At(a, 3f, 0.095f), f.Ex, f.Ey, f.Ez, 0.66f, 0.92f, 0.016f, 0.014f,
+                        0.93f, 0.94f, Dim(slabCol, 0.74f), Dim(slabCol, 0.82f));
+                    for (int band = -1; band <= 1; band += 2)
+                    {
+                        BevelPlaque(s, TrimSub, f.At(a, 3f + band * 1.07f, 0.075f), f.Ex, f.Ey, f.Ez, 0.88f, 0.075f,
+                            0.026f, 0.020f, 0.94f, 0.72f, Dim(slabCol, 0.88f), Rgb(0.99f, 0.96f, 0.90f));
+                    }
+
+
                     for (int k = 0; k < 3; k++)
                     {
-                        s.Box(TrimSub, f.At(a + (k - 1) * 0.45f, 3f + Range(ref rng, -0.5f, 0.5f), 0.18f), f.Ex, f.Ey, f.Ez,
-                            new float3(0.15f, 0.3f, 0.05f), 1f, 1f, 0.8f);
+                        float gy = 3f + Range(ref rng, -0.5f, 0.5f);
+                        BevelPlaque(s, TrimSub, f.At(a + (k - 1) * 0.45f, gy, 0.125f), f.Ex, f.Ey, f.Ez, 0.16f, 0.30f,
+                            0.022f, 0.020f, 0.70f, 0.76f, Dim(slabCol, 0.82f), Rgb(0.98f, 0.94f, 0.86f));
                     }
+
 
                     break;
                 }
             }
         }
 
+
         // ---- wear -----------------------------------------------------------------------------------------------
+
 
         private static void Damaged(Sculptor s, bool top, ref Pcg32 rng, in Face f)
         {
             // The rubble at the foot is a destructible prop (PlanProps).
             float a = Along(ref rng, f);
 
-            // A dark crack climbing from the rubble.
+
+            // PA-22: 1-level beveled wall stone fracture — chipped-stone beveled lip framing a cool-indigo dark crevice.
+            Color chippedLip = Rgb(0.95f, 0.93f, 0.89f);
+            Color creviceDark = Rgb(0.20f, 0.21f, 0.30f);
             float3 p = f.At(a, Range(ref rng, 1.5f, 3f), 0.01f);
             for (int k = 0; k < 3; k++)
             {
                 float3 q = p + f.Ex * Range(ref rng, -0.5f, 0.5f) + f.Ey * Range(ref rng, 0.6f, 1.2f);
-                Stick(s, TrimSub, p, q, f.Ez, 0.04f, 0.02f, Rgb(0.3f, 0.3f, 0.3f));
+                BevelStick(s, BodySub, p, q, f.Ez, 0.095f, 0.018f, 0.60f, 0.96f, chippedLip);
+                BevelStick(s, TrimSub, p + f.Ez * 0.008f, q + f.Ez * 0.008f, f.Ez, 0.042f, 0.016f, 0.52f, 0.96f, creviceDark);
+                if (k == 1)
+                {
+                    // Deterministic hairline fork (no extra RNG consumption) for sculpted masonry crack silhouette.
+                    float3 segDir = math.normalizesafe(q - p, f.Ey);
+                    float3 forkDir = math.normalizesafe(math.cross(f.Ez, segDir) + f.Ey * 0.45f, f.Ex);
+                    float3 forkEnd = q + forkDir * 0.48f;
+                    BevelStick(s, BodySub, q, forkEnd, f.Ez, 0.062f, 0.014f, 0.58f, 0.92f, Dim(chippedLip, 0.92f));
+                    BevelStick(s, TrimSub, q + f.Ez * 0.006f, forkEnd + f.Ez * 0.006f, f.Ez, 0.026f, 0.013f, 0.50f, 0.92f, creviceDark);
+                }
+
+
                 p = q;
             }
+
 
             if (top)
             {
@@ -649,7 +826,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         // ---- pillar caps by tradition ---------------------------------------------------------------------------
+
 
         // `top` is the pillar's top centre; under a ceiling the cap becomes a capital band just below it.
         private static void PillarCap(Sculptor s, in Dress d, float3 top, float3 ex, float3 ey, float3 ez, float half)
@@ -669,8 +848,10 @@ namespace Cosmimera.Bootstrap.Demo
                     s.Box(TrimSub, band, ex, ey, ez, new float3(half + 0.2f, tall, half + 0.2f), flare, flare, 0.95f);
                 }
 
+
                 return;
             }
+
 
             switch (region)
             {
@@ -687,6 +868,7 @@ namespace Cosmimera.Bootstrap.Demo
                         s.Box(TrimSub, top + ey * 0.5f + corner * (half - 0.45f), ex, ey, ez, new float3(0.45f, 0.5f, 0.45f), 1f, 1f,
                             0.9f);
                     }
+
 
                     break;
                 case ArchRegion.Ice:
@@ -715,6 +897,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Rgb(0.85f, 0.7f, 0.55f));
                     }
 
+
                     break;
                 }
                 case ArchRegion.Gale:
@@ -731,9 +914,11 @@ namespace Cosmimera.Bootstrap.Demo
                                 Rgb(0.55f, 0.4f, 0.28f));
                         }
 
+
                         float3 corner = ((k & 1) == 0 ? ex : -ex) + (k < 2 ? ez : -ez);
                         s.Prism(TrimSub, top + ey * 0.6f + corner * (half - 0.05f), ey, 0.28f, 0.03f, 1.6f, 4, 1f);
                     }
+
 
                     break;
                 }
@@ -745,6 +930,7 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 corner = ((k & 1) == 0 ? ex : -ex) + (k < 2 ? ez : -ez);
                         s.Prism(TrimSub, top + corner * (half - 0.15f), ey, 0.1f, 0.1f, 1.2f, 4, 0.9f);
                     }
+
 
                     s.Box(TrimSub, top + ey * 1.3f, ex, ey, ez, new float3(half + 0.35f, 0.1f, half + 0.35f), 1f, 1f, 0.95f);
                     s.Prism(TrimSub, top + ey * 1.4f, ey, half * 0.95f, half * 0.2f, 1.1f, 8, 1f);
@@ -769,6 +955,7 @@ namespace Cosmimera.Bootstrap.Demo
                         s.Prism(TrimSub, top + ey * 0.35f + corner * (half + 0.1f), math.normalize(corner * 0.7f + ey), 0.28f, 0.02f,
                             1.5f, 4, Rgb(1f, 0.85f, 0.6f));
                     }
+
 
                     break;
             }

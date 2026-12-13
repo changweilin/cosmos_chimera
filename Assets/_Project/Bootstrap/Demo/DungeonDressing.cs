@@ -39,7 +39,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const float SegmentM = 4f;
         // Faceted emission triples vertices; flushing at this many triangles keeps every mesh under 16-bit indices.
         private const int FlushTriangles = 18000;
-        private const float FacetCos = 0.96f;
+        private const float FacetCos = 0.65f; // PA-17: Smooth pillars/arches/braziers while keeping 90-deg dungeon stonework crisp
         private const float RingStepM = 3f;
 
         /// <summary>Colours of one terrain's dressing.</summary>
@@ -862,12 +862,34 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 var data = new SceneryMeshes.MeshData(SubCount);
+                // PA-02 v2 (P1): Band-guarded ground-contact cool stone AO + warm upward altar/pillar rim lift (+0% cost).
                 for (int s = 0; s < SubCount; s++)
                 {
-                    data.EmitFaceted(_parts[s], s, FacetCos, null);
+                    data.EmitFaceted(_parts[s], s, FacetCos, (p, n, c) =>
+                    {
+                        float groundBand = math.smoothstep(-0.15f, 0.02f, p.y);
+                        float contact = groundBand * (1f - math.smoothstep(0.02f, 0.40f, p.y));
+                        float topLift = math.smoothstep(0.45f, 0.95f, n.y);
+                        float under = math.smoothstep(-0.20f, -0.85f, n.y);
+                        // PA-17: Subtle warm torchlit bevel highlight on angled arch/altar/pillar rims (+0% cost).
+                        float bevel = math.smoothstep(0.18f, 0.72f, n.y) * (1f - math.smoothstep(0.86f, 0.99f, n.y));
+                        float ao = (1f - contact * 0.22f - under * 0.10f) + topLift * 0.08f + bevel * 0.055f;
+                        float cool = math.saturate(contact + under * 0.5f);
+                        c.r = math.min(c.r * ao * (1f - cool * 0.04f + topLift * 0.03f + bevel * 0.032f), 1.25f);
+                        c.g = math.min(c.g * ao * (1f - cool * 0.015f + topLift * 0.015f + bevel * 0.018f), 1.25f);
+                        c.b = math.min(c.b * ao * (1f + cool * 0.05f - topLift * 0.025f - bevel * 0.016f), 1.25f);
+                        return (n, c);
+                    });
                 }
 
-                _meshes.Add(data.ToMesh(_name + "_" + _meshes.Count));
+                Mesh mesh = data.ToMesh(_name + "_" + _meshes.Count);
+                // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
+                if (Application.isPlaying)
+                {
+                    mesh.UploadMeshData(true);
+                }
+
+                _meshes.Add(mesh);
                 _parts = NewParts();
                 _triangles = 0;
             }

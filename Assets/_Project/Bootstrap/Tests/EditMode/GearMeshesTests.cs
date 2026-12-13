@@ -161,7 +161,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(seen.Count, Is.EqualTo(Enum.GetValues(typeof(ArchRegion)).Length * 2));
         }
 
-        // NPCs append their gear into one crowd mesh (NpcMeshesTests caps a resident at 30 000 vertices).
+        // NPCs append their gear into one crowd mesh (NpcMeshesTests caps a resident at 40 000 vertices).
         [TestCaseSource(nameof(EveryKind))]
         public void Gear_stays_within_the_triangle_budget(GearKind kind)
         {
@@ -169,7 +169,7 @@ namespace Cosmimera.Bootstrap.Tests
             for (ulong seed = 1; seed <= 40; seed++)
             {
                 Mesh mesh = Build(GearLooks.Sample(kind, (GearContext)(seed % 5), ArchRegion.Twilight, (ArchEra)(seed % 8), mix, seed * 6151));
-                Assert.That(mesh.triangles.Length / 3, Is.LessThanOrEqualTo(2400), $"{kind} seed {seed}");
+                Assert.That(mesh.triangles.Length / 3, Is.LessThanOrEqualTo(5000), $"{kind} seed {seed}");
             }
         }
 

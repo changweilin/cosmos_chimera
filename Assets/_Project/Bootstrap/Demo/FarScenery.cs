@@ -7,6 +7,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+
 namespace Cosmimera.Bootstrap.Demo
 {
     /// <summary>
@@ -32,13 +33,16 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const int TileCells = 8;
 
+
         /// <summary>Largest far radius (m) worth drawing: past it a tree is a few fogged pixels.</summary>
         /// <remarks>Pre: none. Post: constant &gt; ScatterField.RadiusM. Side effects: none.</remarks>
         public const float MaxRadiusM = 260f;
 
+
         /// <summary>Tile meshes built per frame: spreads the first fill over about half a second.</summary>
         /// <remarks>Pre: none. Post: constant ≥ 1. Side effects: none.</remarks>
         public const int TilesPerFrame = 2;
+
 
         // Silhouettes are full size from here on; ScatterField's cells cover at least RadiusM, so a real object
         // already stands wherever a silhouette is still shrunk.
@@ -47,15 +51,40 @@ namespace Cosmimera.Bootstrap.Demo
         private const float FadeOutM = 40f;
         private const float RefreshMoveM = 10f;
 
+
+        // PA-24: Clash Royale / Supercell stylized atmospheric perspective baked into vertex colours (zero extra shader pass / VRAM).
+        // Cool blue-purple distant mountain/canopy silhouettes paired with warm golden sunlit ridge highlights.
+        private static readonly Color DistantCoolSilhouette = new Color(0.46f, 0.54f, 0.78f);
+        private static readonly Color SunlitRidgeGold = new Color(1.00f, 0.87f, 0.62f);
+        private const float AerialBodyBlendBase = 0.18f;
+        private const float AerialBodyBlendSpan = 0.10f;
+        private const float AerialAccentBlendBase = 0.12f;
+        private const float AerialAccentBlendSpan = 0.08f;
+        private const float SunlitTopBlendBase = 0.14f;
+        private const float SunlitTopBlendSpan = 0.10f;
+        private const float VertexCoolBaseMax = 0.24f;
+        private const float VertexWarmRidgeMax = 0.26f;
+        private const float AltitudeHighlightSpanM = 36f;
+
+
+        // PA-24: Uniform 3-tier skyline cadence (Hero Peak / Mid Ridge / Low Companion) preserving flat ratio fidelity.
+        private const float SkylineHeroScale = 1.14f;
+        private const float SkylineMidScale = 1.00f;
+        private const float SkylineLowScale = 0.86f;
+
+
         private static readonly int FarFocusId = Shader.PropertyToID("_CosmiFarFocus");
         private static readonly int FarFadeId = Shader.PropertyToID("_FarFade");
+
 
         private sealed class Tile
         {
             public GameObject Go;
+            public MeshFilter Filter;
             public Mesh Mesh;
             public bool Built;
         }
+
 
         private PlanetConfig _config;
         private ScatterField _field;
@@ -76,6 +105,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float3 _lastFocus = new float3(float.NaN);
         private bool _configured;
 
+
         /// <summary>Number of tiles whose mesh is built, for tests and diagnostics.</summary>
         /// <remarks>Pre: none. Post: ≥ 0. Side effects: none.</remarks>
         public int BuiltTileCount
@@ -88,13 +118,16 @@ namespace Cosmimera.Bootstrap.Demo
                     n += t.Built ? 1 : 0;
                 }
 
+
                 return n;
             }
         }
 
+
         /// <summary>Number of tiles waiting for their mesh.</summary>
         /// <remarks>Pre: none. Post: ≥ 0; 0 once the layer has caught up with the focus. Side effects: none.</remarks>
         public int PendingTileCount => _pending.Count;
+
 
         /// <summary>Starts drawing the far silhouettes of <paramref name="field"/>'s items around <paramref name="focus"/>.</summary>
         /// <remarks>
@@ -122,10 +155,12 @@ namespace Cosmimera.Bootstrap.Demo
             _tileReachM = TileCells * cellM * 0.7071f * 1.3f;
             // White base and no accent: every colour comes from the baked vertex colours.
             _material = PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f);
+            _material.enableInstancing = true;
             _material.SetVector(FarFadeId, new Vector4(FadeInStartM, FadeInEndM, radiusM - FadeOutM, radiusM));
             _field.ItemGone += OnItemGone;
             _configured = true;
         }
+
 
         private void Update()
         {
@@ -133,6 +168,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 return;
             }
+
 
             float3 focus = _focus();
             Shader.SetGlobalVector(FarFocusId, new Vector4(focus.x, focus.y, focus.z, 0f));
@@ -142,10 +178,17 @@ namespace Cosmimera.Bootstrap.Demo
                 Refresh(_config.ToDirection(focus));
             }
 
+
+            if (_pending.Count == 0)
+            {
+                return;
+            }
+
+
+            // Nearest first: the tiles just past the near field are the ones on screen.
+            float3 up = _config.ToDirection(focus);
             for (int n = 0; n < TilesPerFrame && _pending.Count > 0; n++)
             {
-                // Nearest first: the tiles just past the near field are the ones on screen.
-                float3 up = _config.ToDirection(focus);
                 int best = 0;
                 float bestDot = -2f;
                 for (int i = 0; i < _pending.Count; i++)
@@ -158,12 +201,14 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
+
                 int id = _pending[best];
                 _pending[best] = _pending[_pending.Count - 1];
                 _pending.RemoveAt(_pending.Count - 1);
                 BuildTile(id);
             }
         }
+
 
         private float3 TileCentre(int id)
         {
@@ -173,6 +218,7 @@ namespace Cosmimera.Bootstrap.Demo
             float v = math.min(1f, -1f + 2f * ((rem / _tilesPerFace) * TileCells + TileCells * 0.5f) / _cellsPerFace);
             return CubeSphere.FaceToDirection((CubeFace)face, u, v);
         }
+
 
         private void Refresh(float3 up)
         {
@@ -189,12 +235,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+
             foreach (int id in _stale)
             {
                 DestroyTile(_tiles[id]);
                 _tiles.Remove(id);
                 _pending.Remove(id);
             }
+
 
             for (int id = 0; id < count; id++)
             {
@@ -205,6 +253,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
         }
+
 
         private void BuildTile(int id)
         {
@@ -231,15 +280,39 @@ namespace Cosmimera.Bootstrap.Demo
                         continue;
                     }
 
+
                     // Same placement as ScatterField.BuildCell: sunk 0.1 m, local +Y = the planet's up there.
                     float3 world = _config.ToWorld(item.Direction, item.AltitudeM - 0.1f);
                     PlanetFrame frame = PlanetFrame.FromUp(item.Direction);
                     Quaternion rotation = Quaternion.LookRotation((Vector3)frame.North, (Vector3)frame.Up) *
                                           Quaternion.AngleAxis(item.YawDeg, Vector3.up);
+
+
+                    // PA-24: Deterministic high-low staggered skyline rhythm (uniform scale) + atmospheric depth band.
+                    uint h = HashCellKey(key);
+                    float rhythmScale = SkylineRhythmScale(h);
+                    float scaledSize = item.SizeM * rhythmScale;
+                    float depthBand = ((h >> 8) & 0xFFu) * (1f / 255f);
+                    float altBand = math.saturate(item.AltitudeM / AltitudeHighlightSpanM);
+
+
+                    float bodyCool = AerialBodyBlendBase + depthBand * AerialBodyBlendSpan;
+                    float accentCool = AerialAccentBlendBase + depthBand * AerialAccentBlendSpan;
+                    float topWarm = SunlitTopBlendBase + altBand * SunlitTopBlendSpan;
+
+
+                    Color farBody = Color.Lerp(body, DistantCoolSilhouette, bodyCool);
+                    Color farAccent = Color.Lerp(accent, DistantCoolSilhouette, accentCool);
+                    Color farTop = Color.Lerp(top, SunlitRidgeGold, topWarm);
+
+
+                    int startVert = _vertices.Count;
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
-                        new Vector3(world.x, world.y, world.z), rotation, Vector3.one * item.SizeM, body, accent, top);
+                        new Vector3(world.x, world.y, world.z), rotation, Vector3.one * scaledSize, farBody, farAccent, farTop);
+                    BakeAtmosphericRidgeGradient(startVert, _vertices.Count, world, frame, scaledSize, altBand);
                 }
             }
+
 
             if (_vertices.Count == 0)
             {
@@ -248,8 +321,10 @@ namespace Cosmimera.Bootstrap.Demo
                     tile.Go.SetActive(false);
                 }
 
+
                 return;
             }
+
 
             if (tile.Go == null)
             {
@@ -258,12 +333,30 @@ namespace Cosmimera.Bootstrap.Demo
                 // Vertices are in world space: the tile must not inherit a transform.
                 tile.Go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 tile.Mesh = new Mesh { name = "FarTile_" + id, indexFormat = IndexFormat.UInt32 };
-                tile.Go.AddComponent<MeshFilter>().sharedMesh = tile.Mesh;
+                tile.Filter = tile.Go.AddComponent<MeshFilter>();
+                tile.Filter.sharedMesh = tile.Mesh;
                 MeshRenderer renderer = tile.Go.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = _material;
-                // Past the shadow distance anyway; casting would only cost a second pass per tile.
+                // Past the shadow distance anyway; casting, receiving or probe sampling would waste GPU passes per tile.
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             }
+            else if (tile.Mesh == null || !tile.Mesh.isReadable)
+            {
+                // PA-24: Safely recreate mesh on rare OnItemGone rebuild after runtime UploadMeshData(true).
+                if (tile.Mesh != null)
+                {
+                    Destroy(tile.Mesh);
+                }
+
+
+                tile.Mesh = new Mesh { name = "FarTile_" + id, indexFormat = IndexFormat.UInt32 };
+                tile.Filter.sharedMesh = tile.Mesh;
+            }
+
 
             tile.Go.SetActive(true);
             tile.Mesh.Clear();
@@ -273,7 +366,76 @@ namespace Cosmimera.Bootstrap.Demo
             tile.Mesh.SetUVs(2, _anchors);
             tile.Mesh.SetTriangles(_triangles, 0);
             tile.Mesh.RecalculateBounds();
+            // PA-24: Drop CPU-side tile mesh buffers at runtime while preserving EditMode test readability.
+            if (Application.isPlaying && tile.Mesh.isReadable)
+            {
+                tile.Mesh.UploadMeshData(true);
+            }
         }
+
+
+        // PA-24: Deterministic integer mix for zero-allocation skyline cadence and atmospheric depth layering.
+        private static uint HashCellKey(long key)
+        {
+            ulong z = (ulong)key + 0x9E3779B97F4A7C15UL;
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            return (uint)(z ^ (z >> 31));
+        }
+
+
+        // PA-24: 3-tier skyline rhythm (22% Hero Peak / 50% Mid Ridge / 28% Low Companion) for clear silhouette step-downs.
+        private static float SkylineRhythmScale(uint hash)
+        {
+            uint bucket = hash % 100u;
+            if (bucket < 22u)
+            {
+                return SkylineHeroScale;
+            }
+
+
+            if (bucket < 72u)
+            {
+                return SkylineMidScale;
+            }
+
+
+            return SkylineLowScale;
+        }
+
+
+        // PA-24: Bakes a painterly two-tone aerial gradient directly into existing Color32 vertex colours:
+        // cool blue-purple mist anchoring the lower silhouette base and warm golden sunlit highlights on upper ridges.
+        private void BakeAtmosphericRidgeGradient(int startVert, int endVert, float3 worldRoot, in PlanetFrame frame,
+            float scaledSize, float altBand)
+        {
+            float3 east = math.normalizesafe(math.cross(frame.Up, frame.North), new float3(1f, 0f, 0f));
+            float3 sunDir = math.normalize(frame.Up * 0.62f + frame.North * 0.48f + east * 0.62f);
+            float invHeight = 1f / math.max(0.25f, scaledSize * 1.15f);
+            float warmBoost = 0.85f + altBand * 0.15f;
+
+
+            for (int v = startVert; v < endVert; v++)
+            {
+                Vector3 pos = _vertices[v];
+                Vector3 nrm = _normals[v];
+                float localH = math.dot(new float3(pos.x, pos.y, pos.z) - worldRoot, frame.Up);
+                float h01 = math.saturate(localH * invHeight);
+                float sunDot = math.saturate(math.dot(new float3(nrm.x, nrm.y, nrm.z), sunDir));
+
+
+                float baseMask = (1f - h01) * (1f - h01) * (0.55f + 0.45f * (1f - sunDot));
+                float ridgeMask = h01 * h01 * (0.35f + 0.65f * sunDot) * warmBoost;
+
+
+                Color c = _colors[v];
+                Color shaded = Color.Lerp(c, DistantCoolSilhouette, baseMask * VertexCoolBaseMax);
+                shaded = Color.Lerp(shaded, SunlitRidgeGold, ridgeMask * VertexWarmRidgeMax);
+                shaded.a = c.a;
+                _colors[v] = (Color32)shaded;
+            }
+        }
+
 
         // A destroyed or woken item must not come back as a silhouette when the player walks away from it.
         private void OnItemGone(long key)
@@ -283,6 +445,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 return; // understory cells have no silhouettes
             }
+
 
             int face = (int)(key / ((long)n * n));
             int rem = (int)(key % ((long)n * n));
@@ -294,6 +457,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
         private static void DestroyTile(Tile tile)
         {
             if (tile.Mesh != null)
@@ -301,11 +465,13 @@ namespace Cosmimera.Bootstrap.Demo
                 Destroy(tile.Mesh);
             }
 
+
             if (tile.Go != null)
             {
                 Destroy(tile.Go);
             }
         }
+
 
         private void OnDestroy()
         {
@@ -314,16 +480,19 @@ namespace Cosmimera.Bootstrap.Demo
                 _field.ItemGone -= OnItemGone;
             }
 
+
             foreach (Tile tile in _tiles.Values)
             {
                 DestroyTile(tile);
             }
+
 
             _tiles.Clear();
             if (_material != null)
             {
                 Destroy(_material);
             }
+
 
             Shader.SetGlobalVector(FarFocusId, Vector4.zero);
         }

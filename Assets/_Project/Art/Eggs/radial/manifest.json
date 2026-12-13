@@ -5,14 +5,14 @@
   "task_type": "creature-egg",
   "subject_id": "radial_egg",
   "batch": "T2-01-batch-b-invertebrate-growth",
-  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01",
-  "date": "2026-12-08",
+  "produced_by": "procedural-glb-pipeline/cosmimera-t2-01-clash-sculpt-v2",
+  "date": "2026-12-10",
   "files": [
     {
       "path": "radial_egg.glb",
       "kind": "model",
       "level": "L2",
-      "size_bytes": 60648
+      "size_bytes": 171448
     },
     {
       "path": "radial_crack_mask.png",
@@ -34,5 +34,5 @@
     }
   ],
   "missing": [],
-  "notes": "GLB validated: 2300 tris, 0.540m height, Socket_EggCore=[0.0, 0.27, 0.0], 10 pre-sliced fragments."
+  "notes": "GLB validated (2026-12-10 Clash Royale miniature relief upgrade): 2940 tris, 0.540m height, Socket_EggCore=[0.0, 0.27, 0.0], 10 pre-sliced fragments. 5-fold starfish stepped bevel ribs, recessed sun-wheel medallions, scalloped equator ring, star crown; neutral tintable PBR."
 }

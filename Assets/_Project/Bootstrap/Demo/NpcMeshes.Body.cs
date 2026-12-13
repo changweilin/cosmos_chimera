@@ -22,13 +22,35 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+                // PA-25 rev 14: Shrimpfolk has NO bipedal legs — lower body is a curved armored shrimp tail + 5-blade tail fan.
+                if (spec.Race != NpcRace.Shrimpfolk)
+                {
                 float3 hip = s < 0 ? r.HipL : r.HipR, knee = s < 0 ? r.KneeL : r.KneeR, ankle = s < 0 ? r.AnkleL : r.AnkleR;
                 b.Leg = s;
+                // PA-25 rev 12: Embed thigh root inside pelvis + cap hip/knee/ankle joints for watertight limb attachment.
+                float3 hipEmbed = hip + new float3(-s * r.ThighR * 0.25f, 0.026f * r.H, 0f);
                 float3 thigh = math.lerp(hip, knee, 0.32f), calf = math.lerp(knee, ankle, 0.3f);
+                b.Tube(hipEmbed, hip, r.ThighR * 1.12f, r.ThighR, dark, skin, 7);
+                b.Ball(hip, new float3(r.ThighR * 1.12f), skin, 6, 4);
                 b.Tube(hip, thigh, r.ThighR, r.ThighMidR, skin, skin, 7);
                 b.Tube(thigh, knee, r.ThighMidR, r.KneeRad, skin, dark, 7);
-                b.Tube(knee, calf, r.KneeRad, r.CalfR, dark, dark, 7);
-                b.Tube(calf, ankle, r.CalfR, r.AnkleRad, dark, skin, 7);
+                b.Ball(knee, new float3(r.KneeRad * 1.06f), dark, 6, 4);
+                // PA-25 rev 15: True digitigrade Z-shaped hind legs (raised backward hock) for animal/beast/hooved prototypes.
+                bool digitigrade = spec.Race is NpcRace.Werewolf or NpcRace.Avian or NpcRace.Lizardfolk
+                    or NpcRace.Dragonkin or NpcRace.Oxhead or NpcRace.Horseface or NpcRace.Demon;
+                if (digitigrade)
+                {
+                    float3 hock = math.lerp(knee, ankle, 0.58f) + new float3(0f, 0.02f * r.H, -0.068f * r.H);
+                    b.Tube(knee, hock, r.KneeRad, r.CalfR * 0.92f, dark, dark, 7);
+                    b.Ball(hock, new float3(r.CalfR * 0.96f), dark, 6, 4);
+                    b.Tube(hock, ankle, r.CalfR * 0.85f, r.AnkleRad * 0.92f, dark, skin, 7);
+                }
+                else
+                {
+                    b.Tube(knee, calf, r.KneeRad, r.CalfR, dark, dark, 7);
+                    b.Tube(calf, ankle, r.CalfR, r.AnkleRad, dark, skin, 7);
+                }
+                b.Ball(ankle, new float3(r.AnkleRad * 1.05f), skin, 6, 4);
 
                 // Digitigrade races stand on a longer foot; everyone gets a wedge that reads as a shoe from above.
                 float len = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Avian || spec.Race == NpcRace.Lizardfolk ||
@@ -38,21 +60,40 @@ namespace Cosmimera.Bootstrap.Demo
                 b.Leg = 2 * s;
                 b.Ball(new float3(ankle.x, foot * 0.55f, ankle.z + foot * (len - 1.2f) * 0.5f),
                     new float3(foot * 0.95f, foot * 0.6f, foot * len * 0.6f), footTone, 7, 4, -0.5f);
+                }
 
                 b.Leg = 0;
                 b.Zone = s < 0 ? ZoneArmL : ZoneArmR;
                 float3 shoulder = s < 0 ? r.ShoulderL : r.ShoulderR, elbow = s < 0 ? r.ElbowL : r.ElbowR, hand = s < 0 ? r.HandL : r.HandR;
                 float3 upper = math.lerp(shoulder, elbow, 0.38f), fore = math.lerp(elbow, hand, 0.25f);
+                // PA-25 rev 12: Clavicle/deltoid bridge solidly connects upper chest to shoulder socket + elbow/wrist caps.
+                float3 clavRoot = r.Chest - r.Fwd * (0.026f * r.H) + new float3(s * r.ChestX * 0.48f, 0f, 0f);
+                b.Tube(clavRoot, shoulder, r.UpperR * 1.28f, r.UpperR * 1.12f, skin, skin, 6);
+                b.Ball(shoulder, new float3(r.UpperR * 1.30f, r.UpperR * 1.22f, r.UpperR * 1.22f), skin, 6, 4);
                 b.Tube(shoulder, upper, r.UpperR, r.UpperMidR, skin, skin, 6);
                 b.Tube(upper, elbow, r.UpperMidR, r.ElbowRad, skin, dark, 6);
+                b.Ball(elbow, new float3(r.ElbowRad * 1.06f), dark, 6, 4);
                 b.Tube(elbow, fore, r.ElbowRad, r.ForeR, dark, dark, 6);
                 b.Tube(fore, hand, r.ForeR, r.WristR, dark, skin, 6);
                 // A crabfolk's pincers (CrabBody) close round the wrist; fingers inside them only spend the vertex budget.
-                if (spec.Race != NpcRace.Crabfolk)
+                if (spec.Race != NpcRace.Crabfolk && spec.Race != NpcRace.Shrimpfolk && spec.Race != NpcRace.Mantid)
                 {
                     Hand(b, spec, r, look, hand, fore, s, skin, (s < 0 ? r.Left : r.Right) == ArmPose.Hang);
                 }
-                b.Ball(shoulder, new float3(r.ArmR * 1.3f), skin, 6, 4);
+                // PA-16-01: Guards & Leaders gain chamfered BevelSlab pauldrons/bracers catching crisp 6-12 m highlights.
+                if (spec.Role == NpcRole.Guard || spec.Role == NpcRole.Leader)
+                {
+                    float3 armDir = math.normalizesafe(elbow - shoulder, new float3(0f, -1f, 0f));
+                    float3 outDir = new float3(s, 0.25f, 0f);
+                    outDir = math.normalizesafe(outDir);
+                    Color armor = spec.Role == NpcRole.Leader ? look.Accent : look.Metal;
+                    b.BevelSlab(shoulder + outDir * (r.ArmR * 0.65f) - armDir * (r.ArmR * 0.55f),
+                        shoulder + outDir * (r.ArmR * 0.85f) + armDir * (r.ArmR * 1.05f),
+                        r.ArmR * 2.15f, r.ArmR * 1.15f, armor, 0.26f);
+                    float3 wristDir = math.normalizesafe(hand - fore, new float3(0f, -1f, 0f));
+                    b.BevelSlab(hand - wristDir * (r.ArmR * 1.45f), hand - wristDir * (r.ArmR * 0.25f),
+                        r.WristR * 2.35f, r.WristR * 2.25f, Shade(armor, 0.94f), 0.22f);
+                }
                 b.Zone = ZoneDefault;
             }
 
@@ -62,20 +103,26 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else
             {
-                float belly = r.Belly;
+                // PA-25 rev 11: Sculpted 5-ring torso calibrated to chr_protagonist_yeh_chengxi
+                // (defined hip flare -> slim high waist -> crisp ribcage/chest -> tapered clavicle/shoulder line).
                 b.Loft(new[]
                 {
-                    new Ring(r.Hip - new float3(0f, 0.03f * r.H, 0f), r.TrunkX * 0.82f, r.TrunkZ * 0.95f, dark),
-                    new Ring(r.Waist, r.TrunkX * 0.8f * belly, r.TrunkZ * belly, skin),
-                    new Ring(r.Chest - r.Fwd * (0.05f * r.H), r.TrunkX, r.TrunkZ * 1.08f, skin),
-                    new Ring(r.Chest, r.TrunkX * 0.86f, r.TrunkZ * 0.9f, skin),
+                    new Ring(r.Hip - new float3(0f, 0.025f * r.H, 0f), r.HipX * 0.92f, r.HipZ * 0.94f, dark),
+                    new Ring(r.Hip + r.Fwd * (0.025f * r.H), r.HipX, r.HipZ, skin),
+                    new Ring(r.Waist, r.WaistX, r.WaistZ, skin),
+                    new Ring(r.Chest - r.Fwd * (0.045f * r.H), r.ChestX, r.ChestZ * 1.05f, skin),
+                    new Ring(r.Chest, r.ChestX * 0.84f, r.ChestZ * 0.86f, skin),
                 }, 8, true, true);
             }
 
             if (!bones)
             {
                 b.Zone = ZoneHead;
-                b.Tube(r.Chest, r.Head, r.NeckR, r.NeckR * 0.9f, dark, skin, 6);
+                // PA-25 rev 12: Embed neck base inside upper chest and extend cleanly into skull center (zero floating head).
+                float3 neckRoot = r.Chest - r.Fwd * (0.032f * r.H);
+                float3 neckHead = r.Head + new float3(0f, r.HeadR * 0.12f, 0f);
+                b.Tube(neckRoot, r.Neck, r.NeckR * 1.24f, r.NeckR, dark, skin, 7);
+                b.Tube(r.Neck, neckHead, r.NeckR, r.NeckR * 0.94f, skin, skin, 7);
                 b.Zone = ZoneDefault;
             }
 
@@ -84,9 +131,9 @@ namespace Cosmimera.Bootstrap.Demo
             WorldBody(b, glow, spec, r, look);
         }
 
-        // A hand at the end of the forearm: a palm, four fingers and a thumb, or claws for the races that have them.
-        // Hanging hands curl a little, hands that hold or reach close into a grip. Palms face the body when hanging, so
-        // the thumbs point forward. REQ: user feedback 2026-11-25 (五指或爪子，視種族而定).
+        // PA-16-01: Clash Royale-style chunky stylized Mitten Block + independent thumb (saving ~150-300 vertices per NPC
+        // vs. 4-5 multi-segment fingers invisible at 6-12 m), while clawed races retain 3 crisp conical claws.
+        // Preserves wrist/palm alignment for held props and stays inside ZoneArmL/ZoneArmR for ResidentStride 13-bone weights.
         private static void Hand(Fig b, in NpcSpec spec, in Rig r, in Look look, float3 wrist, float3 fore, int s, Color skin, bool hanging)
         {
             float u = r.ArmR;
@@ -97,93 +144,69 @@ namespace Cosmimera.Bootstrap.Demo
             bool clawed = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Lizardfolk || spec.Race == NpcRace.Dragonkin ||
                           spec.Race == NpcRace.Demon || spec.Race == NpcRace.Avian || spec.Race == NpcRace.Mantid ||
                           spec.Race == NpcRace.Tengu;
-            // Avian hands keep three long fingers and a thumb, like the wing hand they came from.
-            int fingers = spec.Race == NpcRace.Avian ? 3 : 4;
             float curl = hanging ? 0.35f : 0.85f;
-            float thick = skeleton ? 0.16f : spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Orc ? 0.27f : 0.22f;
+            float hulk = spec.Race == NpcRace.Werewolf || spec.Race == NpcRace.Orc ? 1.18f : 1f;
             Color nail = spec.Race == NpcRace.Avian || spec.Race == NpcRace.Tengu ? Hex(0x3A3028) : spec.Race == NpcRace.Werewolf ? Hex(0x2A2420)
                 : spec.Race == NpcRace.Automaton ? look.Metal : Shade(look.Bone, 0.9f);
-            Color knuckle = Shade(skin, 0.92f);
+            Color knuckle = Shade(skin, 1.05f);
+            Color innerPalm = Shade(skin, 0.86f);
 
-            float3 palmC = wrist + along * (0.5f * u);
+            // Compact chunky palm block
+            float3 palmBase = wrist + along * (0.08f * u);
+            float3 knuckleLine = wrist + along * (0.96f * u) + palm * (0.08f * curl * u);
             if (skeleton)
             {
-                // Bones only: the palm is a narrow plate, the gaps between fingers are the point.
-                b.Ellipsoid(palmC, across * (0.55f * u), along * (0.5f * u), palm * (0.18f * u), skin);
+                b.BevelSlab(palmBase, knuckleLine, 1.05f * u, 0.36f * u, skin, 0.20f);
             }
             else
             {
-                b.Ellipsoid(palmC, across * (0.62f * u), along * (0.62f * u), palm * (0.34f * u), skin);
+                b.BevelSlab(palmBase, knuckleLine, 1.28f * u * hulk, 0.68f * u * hulk, skin, 0.25f);
             }
 
-            float[] length = fingers == 3 ? new[] { 1.05f, 1.15f, 1f } : new[] { 0.9f, 1f, 0.93f, 0.74f };
-            var roots = new float3[fingers + 1];
-            var mids = new float3[fingers + 1];
-            var tips = new float3[fingers + 1];
-            for (int i = 0; i < fingers; i++)
+            // Finger mass: 3 crisp conical claws for clawed races, or a single sculpted Clash Mitten Block for others.
+            if (clawed)
             {
-                float k = i / (float)(fingers - 1);
-                float3 root = wrist + along * (1.0f * u) + across * ((0.42f - 0.84f * k) * u) - palm * (0.04f * u);
-                float reach = length[i] * u * (clawed ? 0.8f : 0.95f);
-                // Curl bends each finger toward the palm along its length; the outer fingers fan slightly.
-                float3 dir = math.normalize(along + across * ((0.5f - k) * 0.25f));
-                float3 mid = root + dir * (reach * 0.55f) + palm * (reach * 0.25f * curl);
-                float3 tip = root + dir * (reach * (1f - 0.35f * curl)) + palm * (reach * 0.75f * curl);
-                b.Lock(root, mid, tip, root - palm * u, thick * u, thick * u, skin, knuckle, 3, 6, 0.9f);
-                roots[i + 1] = root;
-                mids[i + 1] = mid;
-                tips[i + 1] = tip;
-                if (clawed)
+                const int Claws = 3;
+                for (int i = 0; i < Claws; i++)
                 {
-                    float3 on = math.normalizesafe(tip - mid);
-                    float3 hook = tip + on * (0.28f * u) + palm * (0.18f * u);
-                    b.Lock(tip - on * (0.05f * u), (tip + hook) * 0.5f - palm * (0.05f * u), hook, tip - palm * u,
-                        0.11f * u, 0.11f * u, nail, Shade(nail, 0.8f), 3, 5, 0.6f);
+                    float k = i / (float)(Claws - 1);
+                    float3 root = knuckleLine + across * ((0.38f - 0.76f * k) * u * hulk) - palm * (0.04f * u);
+                    float reach = (i == 1 ? 0.95f : 0.82f) * u * hulk;
+                    float3 dir = math.normalize(along + across * ((0.5f - k) * 0.24f) + palm * (0.55f * curl));
+                    float3 tip = root + dir * reach;
+                    b.Tube(root, tip, 0.20f * u * hulk, 0.04f * u, knuckle, nail, 4);
                 }
             }
+            else
+            {
+                float reach = (skeleton ? 0.82f : 0.92f) * u * hulk;
+                float3 fingerMid = knuckleLine + along * (reach * 0.54f) + palm * (reach * 0.28f * curl);
+                float3 fingerTip = knuckleLine + along * (reach * (1f - 0.38f * curl)) + palm * (reach * 0.76f * curl);
+                float mw = (skeleton ? 0.96f : 1.22f) * u * hulk;
+                float md = (skeleton ? 0.28f : 0.56f) * u * hulk;
+                // Two-part beveled mitten fist catches crisp upper knuckle highlight & curled fingertip block.
+                b.BevelSlab(knuckleLine - along * (0.06f * u), fingerMid, mw, md, knuckle, 0.26f);
+                b.BevelSlab(fingerMid - along * (0.05f * u), fingerTip, mw * 0.88f, md * 0.82f, innerPalm, 0.24f);
+            }
 
-            // Thumb: from the heel of the palm, out to the front, then folding in across the fingers as the grip closes.
-            float3 tRoot = wrist + along * (0.3f * u) + across * (0.5f * u) + palm * (0.08f * u);
-            float3 tMid = tRoot + along * (0.4f * u) + across * (0.3f * u) + palm * (0.15f * u);
-            float3 tTip = tMid + along * (0.35f * u) - across * (0.25f * curl * u) + palm * (0.25f * curl * u);
-            b.Lock(tRoot, tMid, tTip, tRoot - palm * u, (thick + 0.03f) * u, (thick + 0.03f) * u, skin, knuckle, 3, 6, 0.9f);
-            roots[0] = tRoot;
-            mids[0] = tMid;
-            tips[0] = tTip;
+            // Independent chunky thumb: keeps grip silhouette and held-tool alignment unmistakable at 6-12 m.
+            float thumbR = (skeleton ? 0.18f : 0.28f) * u * hulk;
+            float3 tRoot = wrist + along * (0.30f * u) + across * (0.52f * u * hulk) + palm * (0.10f * u);
+            float3 tMid = tRoot + along * (0.38f * u) + across * (0.28f * u * hulk) + palm * (0.16f * u);
+            float3 tTip = tMid + along * (0.34f * u) - across * (0.24f * curl * u) + palm * (0.26f * curl * u);
+            b.Lock(tRoot, tMid, tTip, tRoot - palm * u, thumbR, thumbR, skin, knuckle, 2, 5, 0.85f);
+
             if (spec.Race == NpcRace.Merfolk)
             {
-                // Webbing between every pair of digits, thumb included, to two thirds of their length; its free edge dips
-                // between the fingers so the hand still reads as five.
-                Color web = Color.Lerp(skin, look.Accent, 0.4f);
-                const int Rows = 4;
-                for (int f = 0; f < fingers; f++)
-                {
-                    var pts = new float3[Rows * 3];
-                    var tones = new Color[Rows * 3];
-                    var backs = new Color[Rows * 3];
-                    for (int i = 0; i < Rows; i++)
-                    {
-                        float t = i / (float)(Rows - 1) * 0.68f;
-                        float3 p0 = Fig.Bezier(roots[f], mids[f], tips[f], t), p1 = Fig.Bezier(roots[f + 1], mids[f + 1], tips[f + 1], t);
-                        float3 mid = (p0 + p1) * 0.5f - along * (0.18f * u * (i / (float)(Rows - 1)));
-                        pts[i * 3] = p0;
-                        pts[i * 3 + 1] = mid;
-                        pts[i * 3 + 2] = p1;
-                        for (int k = 0; k < 3; k++)
-                        {
-                            tones[i * 3 + k] = Shade(web, 1f - 0.12f * t);
-                            backs[i * 3 + k] = Shade(web, 0.85f);
-                        }
-                    }
-
-                    b.Sheet(pts, tones, Rows, 3, palm, backs);
-                }
+                // Single solid prism fin webbing between thumb and mitten block (low vertex cost, zero flicker).
+                Color web = Color.Lerp(skin, look.Accent, 0.42f);
+                b.PrismFin(tRoot + along * (0.2f * u), knuckleLine + across * (0.45f * u), tTip, 0.05f * u, web);
             }
 
             if (clawed)
             {
-                float3 hook = tTip + math.normalizesafe(tTip - tMid) * (0.22f * u) + palm * (0.12f * u);
-                b.Lock(tTip, (tTip + hook) * 0.5f, hook, tTip - palm * u, 0.1f * u, 0.1f * u, nail, Shade(nail, 0.8f), 3, 5, 0.6f);
+                float3 hook = tTip + math.normalizesafe(tTip - tMid) * (0.24f * u) + palm * (0.12f * u);
+                b.Tube(tTip, hook, 0.13f * u, 0.03f * u, nail, Shade(nail, 0.82f), 4);
             }
         }
 
@@ -206,7 +229,7 @@ namespace Cosmimera.Bootstrap.Demo
             var pts = new float3[rows * Cols];
             var tones = new Color[rows * Cols];
             var backs = new Color[rows * Cols];
-            Color ray = Shade(tone, 0.88f), skin = Shade(tone, 1.06f), edge = Retint(tone, 0f, 0.75f, 0.12f);
+            Color ray = Shade(tone, 0.78f), skin = Shade(tone, 1.08f), edge = Retint(tone, 0f, 0.75f, 0.12f);
             for (int i = 0; i < rows; i++)
             {
                 float t = i / (float)(rows - 1);
@@ -308,7 +331,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void Wings(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look)
         {
-            float3 back = r.Chest + new float3(0f, -0.04f * r.H, -r.TrunkZ * 0.95f);
+            // PA-25 rev 13: Embed wing roots cleanly into the upper-back scapulae (-0.62 ChestZ) so wings never float off the back.
+            float3 back = r.Chest + new float3(0f, -0.048f * r.H, -r.ChestZ * 0.62f);
             switch (spec.Race)
             {
                 case NpcRace.Angel:
@@ -319,9 +343,9 @@ namespace Cosmimera.Bootstrap.Demo
                     // hang from it in overlapping rows, coverts lie over their roots and a leading edge of down rounds the
                     // top. Each feather is cupped and curved, so the light picks out every row.
                     bool angel = spec.Race == NpcRace.Angel;
-                    Color feather = angel ? Hex(0xF6F2E8) : look.Skin;
-                    Color tipTone = angel ? Hex(0xFFFDF6) : Color.Lerp(look.Skin, look.Hair, 0.55f);
-                    Color covert = angel ? Hex(0xEDE6D8) : Shade(look.Skin, 1.06f);
+                    Color feather = angel ? Hex(0xFAF8F2) : look.Skin;
+                    Color tipTone = angel ? Hex(0xFFFDF8) : Color.Lerp(look.Skin, look.Hair, 0.55f);
+                    Color covert = angel ? Hex(0xE8E0D4) : Shade(look.Skin, 1.06f);
                     float span = (angel ? 0.3f : 0.19f) * r.H, drop = (angel ? 0.6f : 0.42f) * r.H;
                     float fw = (angel ? 0.075f : 0.056f) * r.H;
                     for (int s = -1; s <= 1; s += 2)
@@ -331,10 +355,16 @@ namespace Cosmimera.Bootstrap.Demo
                         float3 elbow = back + new float3(s * span * 0.55f, 0.02f * r.H, -0.05f * r.H);
                         // Folded wings lie along the back, turned a little outward: this is their outside.
                         float3 outside = math.normalize(new float3(s * 0.4f, 0.05f, -1f));
+                        // Scapula root socket firmly welds wing arm into upper back
+                        b.Ball(root, new float3(r.ArmR * 1.45f, r.ArmR * 1.35f, r.ArmR * 1.25f), Shade(covert, 0.92f), 6, 4);
                         b.Lock(root, elbow + new float3(0f, 0.1f * r.H, 0f), wrist, back, r.ArmR * 1.25f, r.ArmR * 0.9f, Shade(covert, 0.95f), covert, 5, 6, 0.6f);
 
-                        // Primaries from the wrist, longest; secondaries along the forearm, shorter toward the body.
-                        const int Primaries = 6, Secondaries = 7;
+                        // PA-25 rev 14: Dense continuous overlapping feather sheet (10 primaries + 12 secondaries + 14 coverts
+                        // with 1.45x blade width and solid backing web so feathers form ONE cohesive sweeping wing with zero gaps).
+                        const int Primaries = 10, Secondaries = 12;
+                        float denseFw = fw * 1.45f;
+                        var webTop = new float3[Primaries + Secondaries];
+                        var webBot = new float3[Primaries + Secondaries];
                         for (int i = 0; i < Primaries + Secondaries; i++)
                         {
                             bool primary = i < Primaries;
@@ -342,25 +372,32 @@ namespace Cosmimera.Bootstrap.Demo
                             float3 at = primary
                                 ? math.lerp(wrist, math.lerp(wrist, elbow, 0.35f), k)
                                 : math.lerp(math.lerp(wrist, elbow, 0.35f), root, k);
-                            float reach = primary ? drop * (1f - 0.06f * k) : drop * (0.9f - 0.42f * k);
-                            float fan = primary ? 0.12f - 0.06f * k : 0.04f * (1f - k);
+                            float reach = primary ? drop * (1f - 0.05f * k) : drop * (0.92f - 0.38f * k);
+                            float fan = primary ? 0.14f - 0.07f * k : 0.04f * (1f - k);
                             float3 dir = math.normalize(new float3(s * fan, -1f, -0.18f + 0.1f * k));
                             float3 tip = at + dir * reach;
                             tip.y = math.max(tip.y, 0.08f * r.H);
-                            float3 lift = outside * (0.0025f * r.H * (Primaries + Secondaries - i));
-                            Color tone = Shade(feather, (i & 1) == 0 ? 1f : 0.94f);
-                            b.Feather(at + lift, tip + lift, outside, primary ? fw * 0.95f : fw, primary ? 0.55f : 0.85f, tone, tipTone);
+                            float3 lift = outside * (0.0018f * r.H * (Primaries + Secondaries - i));
+                            Color tone = Shade(feather, (i & 1) == 0 ? 1f : 0.93f);
+                            b.Feather(at + lift, tip + lift, outside, primary ? denseFw * 0.98f : denseFw * 1.05f, primary ? 0.62f : 0.90f, tone, tipTone);
+                            webTop[i] = at;
+                            webBot[i] = math.lerp(at, tip, 0.78f);
+                        }
+                        for (int i = 0; i < Primaries + Secondaries - 1; i++)
+                        {
+                            b.Panel(webTop[i], webTop[i + 1], webBot[i], Shade(feather, 0.92f));
+                            b.Panel(webTop[i + 1], webBot[i + 1], webBot[i], Shade(tipTone, 0.94f));
                         }
 
-                        // Coverts: one row of short, broad feathers hiding where the flight feathers join the arm.
-                        const int Coverts = 8;
+                        // Dense two-tier coverts overlapping seamlessly over flight-feather quills.
+                        const int Coverts = 14;
                         for (int i = 0; i < Coverts; i++)
                         {
                             float k = i / (float)(Coverts - 1);
-                            float3 at = math.lerp(wrist, root, k) + new float3(0f, 0.01f * r.H, 0f);
-                            float3 tip = at + math.normalize(new float3(s * 0.05f, -1f, -0.12f)) * drop * (0.3f - 0.08f * k);
-                            float3 lift = outside * (0.045f * r.H + 0.002f * r.H * i);
-                            b.Feather(at + lift, tip + lift, outside, fw * 1.1f, 0.9f, Shade(covert, (i & 1) == 0 ? 1f : 0.95f), covert);
+                            float3 at = math.lerp(wrist, root, k) + new float3(0f, 0.012f * r.H, 0f);
+                            float3 tip = at + math.normalize(new float3(s * 0.06f, -1f, -0.12f)) * drop * (0.36f - 0.10f * k);
+                            float3 lift = outside * (0.036f * r.H + 0.0016f * r.H * i);
+                            b.Feather(at + lift, tip + lift, outside, denseFw * 1.12f, 0.92f, Shade(covert, (i & 1) == 0 ? 1f : 0.94f), covert);
                         }
                     }
 
@@ -373,8 +410,8 @@ namespace Cosmimera.Bootstrap.Demo
                     // The membrane sags between curved finger bones and its trailing edge is cut in scallops from tip
                     // to tip; a hooked thumb claw marks the wrist. Flat triangles between straight sticks read as paper.
                     float size = (spec.Race == NpcRace.Demon ? 0.46f : 0.3f) * r.H;
-                    Color membrane = Shade(look.Skin, 0.62f), finger = Shade(look.Skin, 0.8f);
-                    Color vein = Shade(look.Skin, 0.5f);
+                    Color membrane = Shade(look.Skin, 0.66f), finger = Shade(look.Skin, 0.82f);
+                    Color vein = Shade(look.Skin, 0.46f);
                     for (int s = -1; s <= 1; s += 2)
                     {
                         float3 outside = math.normalize(new float3(s * 0.45f, 0.1f, -1f));
@@ -433,7 +470,7 @@ namespace Cosmimera.Bootstrap.Demo
                                                - outside * (0.05f * size * belly * math.sin(math.PI * t));
                                     pts[i * Cols + k] = p;
                                     // Darker where it is stretched thin between bones, darkest along the veins at the bones.
-                                    Color c = Color.Lerp(membrane, vein, (1f - belly) * 0.35f);
+                                    Color c = Color.Lerp(membrane, vein, (1f - belly) * 0.48f);
                                     tones[i * Cols + k] = c;
                                     backs[i * Cols + k] = Shade(c, 0.8f);
                                 }
@@ -460,7 +497,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (spec.Race == NpcRace.Angel)
             {
                 glow.Zone = ZoneHead;
-                glow.Hoop(r.Head + new float3(0f, r.HeadR * 1.55f, 0f), r.HeadR * 0.85f, r.HeadR * 0.09f, Hex(0xFFF0B0));
+                glow.Hoop(r.Head + new float3(0f, r.HeadR * 1.55f, 0f), r.HeadR * 0.85f, r.HeadR * 0.09f, Hex(0xFFF4BD));
                 glow.Zone = ZoneDefault;
             }
         }

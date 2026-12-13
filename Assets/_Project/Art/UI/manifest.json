@@ -4,7 +4,7 @@
   "task_id": "ui-20261208-t204",
   "task_type": "ui-2d-assets",
   "subject_id": "ui_full_catalog",
-  "produced_by": "cloud-agent (T2-04 complete: 134/134 PNGs delivered, 2026-12-08)",
+  "produced_by": "cloud-agent (T2-04 UI-OPT rev2: 134/134 PNGs technically refined & QA verified, 2026-12-10)",
   "files": [
     {
       "path": "ui_asset_catalog_spec.json",
@@ -1125,5 +1125,24 @@
     }
   ],
   "missing": [],
-  "notes": "2026-12-08 全數交付 134/134 張 PNG（78 枚 256x256 RGBA 透明底圖示＋48 張 512x512 RGBA 角色對話表情差分＋8 張 1920x1080 RGB 氛圍插畫），missing 清零，T2-04 正式結案；註記火關主 chr_warden_volcano_fire 採用 _01_portrait 2026-12-01 最新女性立繪版本。"
+  "notes": "2026-12-10 UI-OPT 技術精修與瑕疵修復完成（rev 2，維持現行日系賽璐璐畫風，134/134 PNG 全量更新，missing 清零；舊版歸檔至 cosmos_chimera_forge backup/ui_v1_archive_20261210/）：1) icons/ 78 枚：清除 31 枚共 30,667 px 游離透明雜訊、Unity-safe RGB Edge Dilation 色滲誤差 126.13→0.00、14 枚實線白邊消除（保留 5 枚刻意發光外暈）、10 枚偏心／3 枚偏小圖示安全框校準（異常分 31.35→2.46，32px 清晰度 +3.0%）；2) expressions/ 48 張：44 張清除 196 處孤立雜點、全數完成 Alpha Edge Decontamination（低透明白霧亮度 130.43→44.26，edge_luma 90.66→69.91）與 Unity RGB 邊緣外擴，內部不透明像素 100% 無損，全 13 角色對位偏移 <=0.02px（註記：葉澄汐領結底端貼齊 y=511 而水手服下緣位於 y≈485，維持原構圖未拉伸）；3) backgrounds/ 8 張：全數 1920x1080 RGB 修復高光微過曝（最高 0.68%→0.00%）、天空漸層 TPDF 微抖動抗 8-bit 色帶、無光暈局部微銳化與 UI 疊字安全區柔和氛圍緩衝（標題左選單 WCAG 3.53→7.04、載入底列 5.53→10.19）；4) 產出 3 支 24 幀動態 Before/After 比較 GIF 存檔於 ui_v1_archive_20261210/qa_comparison_gifs/。",
+  "updated_at": "2026-12-10T14:07:00+08:00",
+  "forge_rev": 2,
+  "qa_comparison_gifs": [
+    {
+      "category": "icons",
+      "filename": "ui_opt_icons_before_after.gif",
+      "drive_url": "https://drive.google.com/file/d/1xq-_r3gQ0gfsjxXqlSUbgeMZpe0z2eqv/view?usp=drivesdk"
+    },
+    {
+      "category": "expressions",
+      "filename": "ui_opt_expressions_before_after.gif",
+      "drive_url": "https://drive.google.com/file/d/13XDAbYTmqrn-q3nPK_-gNh5HttXy_goH/view?usp=drivesdk"
+    },
+    {
+      "category": "backgrounds",
+      "filename": "ui_opt_backgrounds_before_after.gif",
+      "drive_url": "https://drive.google.com/file/d/1lXEX8TJadVH_k3NI4I5KxfbtxnQz1t1f/view?usp=drivesdk"
+    }
+  ]
 }

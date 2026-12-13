@@ -10,85 +10,121 @@
       "path": "tree_temperate_oak.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 878,
-      "size_bytes": 511832
+      "tris": 2139,
+      "size_bytes": 172456,
+      "verts": 6417,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tree_pine_snow.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 519,
-      "size_bytes": 491408
+      "tris": 1816,
+      "size_bytes": 146496,
+      "verts": 5448,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tree_rainforest_banyan.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 1036,
-      "size_bytes": 518988
+      "tris": 2262,
+      "size_bytes": 182104,
+      "verts": 6786,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tree_desert_baobab.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 616,
-      "size_bytes": 500184
+      "tris": 1845,
+      "size_bytes": 149528,
+      "verts": 5535,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "tree_crystal_willow.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 856,
-      "size_bytes": 511792
+      "tris": 2211,
+      "size_bytes": 177448,
+      "verts": 6633,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "bush_flowering_cluster.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 488,
-      "size_bytes": 497604
+      "tris": 1385,
+      "size_bytes": 113620,
+      "verts": 4155,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "fern_forest_clump.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 292,
-      "size_bytes": 485460
+      "tris": 1468,
+      "size_bytes": 120124,
+      "verts": 4404,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "reed_waterside_tuft.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 614,
-      "size_bytes": 499600
+      "tris": 1646,
+      "size_bytes": 134004,
+      "verts": 4938,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "rock_boulder_mossy.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 500,
-      "size_bytes": 455620
+      "tris": 1720,
+      "size_bytes": 139772,
+      "verts": 5160,
+      "material_count": 7,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "rock_basalt_column.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 300,
-      "size_bytes": 443468
+      "tris": 1804,
+      "size_bytes": 145508,
+      "verts": 5412,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "rock_ice_spire_cluster.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 376,
-      "size_bytes": 455884
+      "tris": 1454,
+      "size_bytes": 118260,
+      "verts": 4362,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "rock_ore_crystal_vein.glb",
       "kind": "model",
       "level": "L2",
-      "tris": 286,
-      "size_bytes": 442372
+      "tris": 1642,
+      "size_bytes": 132976,
+      "verts": 4926,
+      "material_count": 6,
+      "clash_royale_pbr_upgraded": true
     },
     {
       "path": "flora_foliage_atlas_2048.png",
@@ -119,8 +155,691 @@
       "kind": "spec",
       "level": "L1",
       "size_bytes": 18982
+    },
+    {
+      "path": "tree_temperate_oak_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 477732,
+      "lod_of": "tree_temperate_oak.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_pine_snow_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 477928,
+      "lod_of": "tree_pine_snow.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_rainforest_banyan_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 479588,
+      "lod_of": "tree_rainforest_banyan.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_crystal_willow_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 480272,
+      "lod_of": "tree_crystal_willow.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_desert_baobab_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 478344,
+      "lod_of": "tree_desert_baobab.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "bush_flowering_cluster_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 476560,
+      "lod_of": "bush_flowering_cluster.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "fern_forest_clump_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 474880,
+      "lod_of": "fern_forest_clump.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "reed_waterside_tuft_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 481280,
+      "lod_of": "reed_waterside_tuft.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_boulder_mossy_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 401836,
+      "lod_of": "rock_boulder_mossy.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_basalt_column_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 400940,
+      "lod_of": "rock_basalt_column.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_ice_spire_cluster_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 402672,
+      "lod_of": "rock_ice_spire_cluster.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_ore_crystal_vein_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "size_bytes": 401968,
+      "lod_of": "rock_ore_crystal_vein.glb",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_coastal_palm.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Palm",
+      "tris": 460,
+      "size_bytes": 492184,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_coastal_palm_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Palm",
+      "tris": 130,
+      "size_bytes": 477168,
+      "lod_of": "tree_coastal_palm.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_desert_cactus.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Cactus",
+      "tris": 404,
+      "size_bytes": 487300,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_desert_cactus_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Cactus",
+      "tris": 117,
+      "size_bytes": 475960,
+      "lod_of": "flora_desert_cactus.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_giant_mushroom.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Mushroom",
+      "tris": 388,
+      "size_bytes": 487632,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_giant_mushroom_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Mushroom",
+      "tris": 108,
+      "size_bytes": 476236,
+      "lod_of": "flora_giant_mushroom.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_crystal_cluster.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.CrystalCluster",
+      "tris": 364,
+      "size_bytes": 414384,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_crystal_cluster_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.CrystalCluster",
+      "tris": 101,
+      "size_bytes": 402328,
+      "lod_of": "rock_crystal_cluster.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_swamp_cypress.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.SwampTree",
+      "tris": 589,
+      "size_bytes": 495748,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_swamp_cypress_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.SwampTree",
+      "tris": 164,
+      "size_bytes": 477096,
+      "lod_of": "tree_swamp_cypress.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_coastal_mangrove.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Mangrove",
+      "tris": 545,
+      "size_bytes": 492904,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_coastal_mangrove_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Mangrove",
+      "tris": 152,
+      "size_bytes": 476264,
+      "lod_of": "tree_coastal_mangrove.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_silver_birch.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Birch",
+      "tris": 377,
+      "size_bytes": 487216,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_silver_birch_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Birch",
+      "tris": 102,
+      "size_bytes": 475232,
+      "lod_of": "tree_silver_birch.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_hex_columns.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Columns",
+      "tris": 420,
+      "size_bytes": 413020,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_hex_columns_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Columns",
+      "tris": 119,
+      "size_bytes": 401316,
+      "lod_of": "rock_hex_columns.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_mineral_outcrop.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Outcrop",
+      "tris": 307,
+      "size_bytes": 412360,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_mineral_outcrop_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Outcrop",
+      "tris": 85,
+      "size_bytes": 402228,
+      "lod_of": "rock_mineral_outcrop.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_flower_patch.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.FlowerPatch",
+      "tris": 588,
+      "size_bytes": 499836,
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_flower_patch_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.FlowerPatch",
+      "tris": 165,
+      "size_bytes": 478360,
+      "lod_of": "flora_flower_patch.glb",
+      "batch": "proc05_batch1",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_savanna_umbrella.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Umbrella",
+      "tris": 450,
+      "size_bytes": 490548,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_savanna_umbrella_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Umbrella",
+      "tris": 126,
+      "size_bytes": 475244,
+      "lod_of": "tree_savanna_umbrella.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_plume_grass.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.PlumeGrass",
+      "tris": 452,
+      "size_bytes": 493824,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_plume_grass_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.PlumeGrass",
+      "tris": 126,
+      "size_bytes": 478788,
+      "lod_of": "flora_plume_grass.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_dead_snag.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Snag",
+      "tris": 291,
+      "size_bytes": 481696,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_dead_snag_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Snag",
+      "tris": 81,
+      "size_bytes": 473704,
+      "lod_of": "tree_dead_snag.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_fallen_log.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Log",
+      "tris": 269,
+      "size_bytes": 483156,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_fallen_log_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Log",
+      "tris": 80,
+      "size_bytes": 474564,
+      "lod_of": "tree_fallen_log.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_woodland_fern.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Fern",
+      "tris": 262,
+      "size_bytes": 484128,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_woodland_fern_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Fern",
+      "tris": 73,
+      "size_bytes": 474484,
+      "lod_of": "flora_woodland_fern.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_marsh_reed.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Reed",
+      "tris": 563,
+      "size_bytes": 496320,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_marsh_reed_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Reed",
+      "tris": 158,
+      "size_bytes": 480040,
+      "lod_of": "flora_marsh_reed.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_tall_pine.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Pine",
+      "tris": 420,
+      "size_bytes": 489336,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_tall_pine_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Pine",
+      "tris": 116,
+      "size_bytes": 476024,
+      "lod_of": "tree_tall_pine.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_granite_tor.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Tor",
+      "tris": 360,
+      "size_bytes": 413616,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_granite_tor_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Tor",
+      "tris": 100,
+      "size_bytes": 400904,
+      "lod_of": "rock_granite_tor.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_slate_slabs.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Slabs",
+      "tris": 300,
+      "size_bytes": 409416,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_slate_slabs_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Slabs",
+      "tris": 84,
+      "size_bytes": 400620,
+      "lod_of": "rock_slate_slabs.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_sandstone_ledge.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Ledge",
+      "tris": 313,
+      "size_bytes": 408788,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_sandstone_ledge_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Ledge",
+      "tris": 89,
+      "size_bytes": 401192,
+      "lod_of": "rock_sandstone_ledge.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_cobble_pile.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Cobbles",
+      "tris": 420,
+      "size_bytes": 417820,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_cobble_pile_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Cobbles",
+      "tris": 118,
+      "size_bytes": 400872,
+      "lod_of": "rock_cobble_pile.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_fluted_karst.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Fluted",
+      "tris": 312,
+      "size_bytes": 408528,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "rock_fluted_karst_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Fluted",
+      "tris": 87,
+      "size_bytes": 401168,
+      "lod_of": "rock_fluted_karst.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_alpine_krummholz.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Krummholz",
+      "tris": 358,
+      "size_bytes": 486640,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_alpine_krummholz_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Krummholz",
+      "tris": 100,
+      "size_bytes": 474896,
+      "lod_of": "tree_alpine_krummholz.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_slender_cypress.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Cypress",
+      "tris": 323,
+      "size_bytes": 486888,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "tree_slender_cypress_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Cypress",
+      "tris": 101,
+      "size_bytes": 474612,
+      "lod_of": "tree_slender_cypress.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_desert_succulent.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Succulent",
+      "tris": 394,
+      "size_bytes": 491528,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_desert_succulent_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Succulent",
+      "tris": 116,
+      "size_bytes": 476544,
+      "lod_of": "flora_desert_succulent.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_alpine_cushion.glb",
+      "kind": "model",
+      "level": "L2",
+      "archetype": "SceneryArchetype.Cushion",
+      "tris": 408,
+      "size_bytes": 491940,
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_alpine_cushion_lod1.glb",
+      "kind": "model",
+      "level": "L1_LOD1",
+      "archetype": "SceneryArchetype.Cushion",
+      "tris": 114,
+      "size_bytes": 476280,
+      "lod_of": "flora_alpine_cushion.glb",
+      "batch": "proc05_batch2",
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "proc05_batch1_qa_report.json",
+      "kind": "qa_report",
+      "level": "L1",
+      "size_bytes": 3574,
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "proc05_batch2_qa_report.json",
+      "kind": "qa_report",
+      "level": "L1",
+      "size_bytes": 5600,
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "proc05_batch1_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "size_bytes": 345956,
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "proc05_batch2_preview.png",
+      "kind": "preview",
+      "level": "L1",
+      "size_bytes": 456340,
+      "added_at": "2026-12-09"
+    },
+    {
+      "path": "flora_rocks_6_w1_before_after.gif",
+      "kind": "preview",
+      "format": "gif",
+      "size_bytes": 1438245
+    },
+    {
+      "path": "flora_rocks_6_w2_before_after.gif",
+      "kind": "preview",
+      "format": "gif",
+      "size_bytes": 1315463
     }
   ],
   "missing": [],
-  "notes": "Track 02 T2-05 flora_rocks/ batch: 12 low-poly Unity-ready GLBs (286-1,036 tris, +Y up/+Z forward/ground-center pivot, COLOR_0 wind vertex colors), 2x 2048x2048 painterly brushstroke atlases (kind: texture), 1x cel-shaded overview render (no black outlines), and flora_rocks_spec.json."
+  "notes": "12 core mapped flora_rocks GLBs upgraded to Clash Royale sculpted miniature PBR quality (1,385-2,262 tris within Steam Deck 800p <=2,400 budget, exact ground pivot min_y=0.0m), plus existing biome variants, 2048x2048 painterly atlases, flora_rocks_spec.json, and 2x 24-frame 360-degree Before/After showcase GIFs.",
+  "updated_at": "2026-12-10T12:25:00+08:00"
 }

@@ -2,17 +2,37 @@ using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
+
 
 namespace Cosmimera.Bootstrap.Demo
 {
     internal sealed class LocalWeatherView
     {
+        private enum SizeProfile
+        {
+            Streak,
+            Sparkle,
+            Puff,
+            Debris
+        }
+
+
         private readonly Material _material;
         private readonly Transform _root;
         private readonly ParticleSystem _rain, _snow, _dust, _ash, _embers;
         private readonly ParticleSystem _radDust, _sporeHaze, _saltSpray, _crystalDust, _diamondDust, _diamondPillar, _miasma, _ionStorm;
         private readonly ParticleSystem _leaves, _twigs, _wreckage;
         private readonly Mesh _quad;
+        private readonly ParticleSystem.MinMaxGradient _rainClearGradient;
+        private readonly ParticleSystem.MinMaxGradient _rainMudGradient;
+        private readonly AnimationCurve _streakSizeCurve;
+        private readonly AnimationCurve _sparkleSizeCurve;
+        private readonly AnimationCurve _puffSizeCurve;
+        private readonly AnimationCurve _debrisSizeCurve;
+        private bool _rainStateInitialized;
+        private bool _wasMudRain;
+
 
         internal LocalWeatherView(Transform parent)
         {
@@ -22,33 +42,119 @@ namespace Cosmimera.Bootstrap.Demo
             _material = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
             _root = new GameObject("Local weather").transform;
             _root.SetParent(parent, false);
-            _rain = Layer("Rain", new Color(0.70f, 0.85f, 1f, 0.54f), 0.035f, 14f, 1.1f, true);
-            _snow = Layer("Snow", Color.white, 0.09f, 2.6f, 4f);
-            _dust = Layer("Windblown dust", new Color(0.77f, 0.64f, 0.43f, 0.48f), 0.13f, 5f, 3f);
-            _ash = Layer("Volcanic ash", new Color(0.49f, 0.46f, 0.44f, 0.85f), 0.07f, 1.8f, 5f);
-            _embers = Layer("Rising embers", new Color(1f, 0.42f, 0.08f), 0.055f, 1.7f, 2.8f);
+
+
+            // PA-23: Pre-baked sculpted Clash Royale size curves shared across emitters (zero runtime GC).
+            _streakSizeCurve = new AnimationCurve(
+                new Keyframe(0.00f, 0.52f),
+                new Keyframe(0.12f, 1.00f),
+                new Keyframe(0.84f, 0.92f),
+                new Keyframe(1.00f, 0.22f));
+            _sparkleSizeCurve = new AnimationCurve(
+                new Keyframe(0.00f, 0.25f),
+                new Keyframe(0.16f, 1.06f),
+                new Keyframe(0.50f, 0.78f),
+                new Keyframe(0.78f, 1.10f),
+                new Keyframe(1.00f, 0.00f));
+            _puffSizeCurve = new AnimationCurve(
+                new Keyframe(0.00f, 0.34f),
+                new Keyframe(0.16f, 1.08f),
+                new Keyframe(0.68f, 0.88f),
+                new Keyframe(1.00f, 0.14f));
+            _debrisSizeCurve = new AnimationCurve(
+                new Keyframe(0.00f, 0.40f),
+                new Keyframe(0.10f, 1.00f),
+                new Keyframe(0.85f, 0.95f),
+                new Keyframe(1.00f, 0.18f));
+
+
+            // PA-23: Cached two-tone cel rain gradients (prevents per-frame color overwrite & GC in Apply).
+            _rainClearGradient = new ParticleSystem.MinMaxGradient(
+                new Color(0.68f, 0.88f, 1.00f, 0.68f),
+                new Color(0.96f, 0.99f, 1.00f, 0.78f));
+            _rainMudGradient = new ParticleSystem.MinMaxGradient(
+                new Color(0.54f, 0.46f, 0.38f, 0.68f),
+                new Color(0.72f, 0.64f, 0.52f, 0.74f));
+
+
+            // PA-06-04 + PA-23: High-readability Clash Royale cel palettes, crisp diagonal rain, warm-white/ice-blue snow, & cool-shadow ramps.
+            _rain = Layer("Rain", new Color(0.74f, 0.90f, 1.00f, 0.72f), 0.036f, 14.5f, 1.05f, true,
+                new Color(1.00f, 1.00f, 1.00f), new Color(0.66f, 0.88f, 1.00f), new Color(0.34f, 0.62f, 0.96f),
+                SizeProfile.Streak);
+            var rainMain = _rain.main;
+            rainMain.startColor = _rainClearGradient;
+
+
+            _snow = Layer("Snow", new Color(0.82f, 0.94f, 1.00f, 0.94f), 0.095f, 2.5f, 4f, false,
+                new Color(1.00f, 0.99f, 0.94f), new Color(0.92f, 0.98f, 1.00f), new Color(0.58f, 0.82f, 1.00f),
+                SizeProfile.Sparkle, tumbleSpeed: 1.8f);
+            var snowMain = _snow.main;
+            snowMain.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(1.00f, 0.99f, 0.94f, 0.96f),
+                new Color(0.74f, 0.93f, 1.00f, 0.92f));
+
+
+            _dust = Layer("Windblown dust", new Color(0.88f, 0.71f, 0.44f, 0.56f), 0.135f, 5.2f, 3f, false,
+                new Color(1.00f, 0.95f, 0.80f), new Color(0.92f, 0.76f, 0.52f), new Color(0.56f, 0.54f, 0.62f),
+                SizeProfile.Puff, tumbleSpeed: 1.4f);
+
+
+            _ash = Layer("Volcanic ash", new Color(0.48f, 0.46f, 0.48f, 0.88f), 0.075f, 1.8f, 4.8f, false,
+                new Color(1.00f, 0.88f, 0.74f), new Color(0.64f, 0.62f, 0.66f), new Color(0.38f, 0.44f, 0.58f),
+                SizeProfile.Puff, tumbleSpeed: 2.2f);
+
+
+            _embers = Layer("Rising embers", new Color(1.00f, 0.52f, 0.10f, 0.98f), 0.060f, 1.75f, 2.7f, false,
+                new Color(1.00f, 0.97f, 0.66f), new Color(1.00f, 0.50f, 0.10f), new Color(0.56f, 0.14f, 0.24f),
+                SizeProfile.Sparkle, tumbleSpeed: 2.6f);
+
+
             // Exotic weather particle layers (REQ: docs/design/elemental-interactions.md#2).
-            _radDust = Layer("RadDust", new Color(0.84f, 0.82f, 0.24f, 0.72f), 0.08f, 2.4f, 4.2f);
-            _sporeHaze = Layer("SporeHaze", new Color(0.66f, 0.42f, 0.88f, 0.65f), 0.11f, 1.6f, 4.5f);
-            _saltSpray = Layer("SaltSpray", new Color(0.82f, 0.96f, 1f, 0.62f), 0.08f, 6.2f, 1.6f);
-            _crystalDust = Layer("CrystalDust", new Color(0.95f, 0.98f, 1f, 0.88f), 0.07f, 2.2f, 3.4f);
-            _diamondDust = Layer("DiamondDust", new Color(0.78f, 0.96f, 1f, 0.92f), 0.085f, 1.4f, 4.0f);
-            _diamondPillar = Layer("DiamondLightPillars", new Color(0.90f, 0.98f, 1f, 0.58f), 0.18f, 3.0f, 2.6f, true);
-            _miasma = Layer("Miasma", new Color(0.36f, 0.16f, 0.48f, 0.62f), 0.34f, 0.9f, 5.2f);
-            _ionStorm = Layer("IonStorm", new Color(0.34f, 0.90f, 1f, 0.92f), 0.09f, 7.5f, 1.1f, true);
+            _radDust = Layer("RadDust", new Color(0.86f, 0.88f, 0.22f, 0.78f), 0.085f, 2.4f, 4.2f, false,
+                new Color(1.00f, 1.00f, 0.76f), new Color(0.84f, 0.92f, 0.28f), new Color(0.44f, 0.62f, 0.36f),
+                SizeProfile.Sparkle, tumbleSpeed: 1.6f);
+            _sporeHaze = Layer("SporeHaze", new Color(0.70f, 0.44f, 0.94f, 0.70f), 0.115f, 1.6f, 4.5f, false,
+                new Color(1.00f, 0.88f, 1.00f), new Color(0.76f, 0.52f, 0.96f), new Color(0.42f, 0.38f, 0.76f),
+                SizeProfile.Puff, tumbleSpeed: 1.2f);
+            _saltSpray = Layer("SaltSpray", new Color(0.82f, 0.97f, 1.00f, 0.70f), 0.082f, 6.2f, 1.6f, false,
+                new Color(1.00f, 0.99f, 0.94f), new Color(0.74f, 0.96f, 1.00f), new Color(0.38f, 0.68f, 0.94f),
+                SizeProfile.Puff, tumbleSpeed: 1.8f);
+            _crystalDust = Layer("CrystalDust", new Color(0.95f, 0.99f, 1.00f, 0.92f), 0.075f, 2.2f, 3.4f, false,
+                new Color(1.00f, 0.99f, 0.95f), new Color(0.84f, 0.95f, 1.00f), new Color(0.54f, 0.78f, 0.98f),
+                SizeProfile.Sparkle, tumbleSpeed: 2.0f);
+            _diamondDust = Layer("DiamondDust", new Color(0.80f, 0.97f, 1.00f, 0.95f), 0.088f, 1.4f, 4.0f, false,
+                new Color(1.00f, 1.00f, 0.96f), new Color(0.78f, 0.96f, 1.00f), new Color(0.46f, 0.76f, 0.98f),
+                SizeProfile.Sparkle, tumbleSpeed: 2.2f);
+            _diamondPillar = Layer("DiamondLightPillars", new Color(0.92f, 0.99f, 1.00f, 0.64f), 0.18f, 3.0f, 2.6f, true,
+                new Color(1.00f, 1.00f, 0.94f), new Color(0.80f, 0.96f, 1.00f), new Color(0.48f, 0.76f, 0.98f),
+                SizeProfile.Streak);
+            _miasma = Layer("Miasma", new Color(0.42f, 0.18f, 0.56f, 0.68f), 0.34f, 0.9f, 5.2f, false,
+                new Color(0.98f, 0.78f, 1.00f), new Color(0.56f, 0.28f, 0.72f), new Color(0.28f, 0.24f, 0.56f),
+                SizeProfile.Puff, tumbleSpeed: 0.8f);
+            _ionStorm = Layer("IonStorm", new Color(0.36f, 0.92f, 1.00f, 0.95f), 0.092f, 7.8f, 1.05f, true,
+                new Color(1.00f, 1.00f, 0.94f), new Color(0.46f, 0.92f, 1.00f), new Color(0.32f, 0.56f, 0.98f),
+                SizeProfile.Streak);
+
+
             _quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
             // REQ: weather.md#風向 暴風碎片 — leaves, snapped twigs and, near settlements, bits of broken buildings.
-            _leaves = Debris("Storm leaves", new Vector3(0.16f, 0.09f, 1f), 0.4f,
-                new Color(0.36f, 0.52f, 0.2f), new Color(0.62f, 0.5f, 0.22f));
-            _twigs = Debris("Storm twigs", new Vector3(0.42f, 0.045f, 1f), 0.6f,
-                new Color(0.36f, 0.26f, 0.16f), new Color(0.5f, 0.4f, 0.28f));
-            _wreckage = Debris("Storm wreckage", new Vector3(0.38f, 0.2f, 1f), 0.7f,
-                new Color(0.52f, 0.4f, 0.27f), new Color(0.6f, 0.62f, 0.66f));
+            // PA-23: Sunlit emerald & warm autumn-gold leaves with cool blue-violet shadow contrast.
+            _leaves = Debris("Storm leaves", new Vector3(0.17f, 0.095f, 1f), 0.38f,
+                new Color(0.42f, 0.76f, 0.24f), new Color(0.98f, 0.74f, 0.22f),
+                new Color(1.00f, 0.97f, 0.84f), new Color(0.50f, 0.60f, 0.80f));
+            _twigs = Debris("Storm twigs", new Vector3(0.42f, 0.048f, 1f), 0.55f,
+                new Color(0.44f, 0.30f, 0.18f), new Color(0.64f, 0.48f, 0.30f),
+                new Color(1.00f, 0.94f, 0.84f), new Color(0.46f, 0.52f, 0.68f));
+            _wreckage = Debris("Storm wreckage", new Vector3(0.38f, 0.2f, 1f), 0.65f,
+                new Color(0.62f, 0.46f, 0.30f), new Color(0.70f, 0.74f, 0.80f),
+                new Color(1.00f, 0.96f, 0.88f), new Color(0.46f, 0.54f, 0.70f));
         }
 
-        private ParticleSystem Debris(string name, Vector3 size, float sizeJitter, Color a, Color b)
+
+        private ParticleSystem Debris(string name, Vector3 size, float sizeJitter, Color a, Color b,
+            Color headTint, Color shadowTint)
         {
-            ParticleSystem ps = Layer(name, a, 1f, 10f, 3.2f);
+            ParticleSystem ps = Layer(name, a, 1f, 10f, 3.2f, false, headTint, Color.white, shadowTint, SizeProfile.Debris);
             var main = ps.main;
             main.startColor = new ParticleSystem.MinMaxGradient(a, b);
             main.startSize3D = true;
@@ -76,8 +182,11 @@ namespace Cosmimera.Bootstrap.Demo
             renderer.renderMode = ParticleSystemRenderMode.Mesh;
             renderer.mesh = _quad;
             renderer.alignment = ParticleSystemRenderSpace.Local;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             return ps;
         }
+
 
         internal void Dispose()
         {
@@ -85,7 +194,10 @@ namespace Cosmimera.Bootstrap.Demo
             if (_material != null) Object.Destroy(_material);
         }
 
-        private ParticleSystem Layer(string name, Color color, float size, float speed, float life, bool streak = false)
+
+        private ParticleSystem Layer(string name, Color color, float size, float speed, float life, bool streak = false,
+            Color? headTint = null, Color? midTint = null, Color? tailTint = null,
+            SizeProfile sizeProfile = SizeProfile.Puff, float tumbleSpeed = 0f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(_root, false);
@@ -96,13 +208,46 @@ namespace Cosmimera.Bootstrap.Demo
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.72f, life);
             main.startSize = new ParticleSystem.MinMaxCurve(size * 0.55f, size);
-            main.startColor = color;
+            Color hi = new Color(
+                math.saturate(color.r * 1.10f + 0.05f),
+                math.saturate(color.g * 1.10f + 0.05f),
+                math.saturate(color.b * 1.10f + 0.06f),
+                color.a);
+            main.startColor = new ParticleSystem.MinMaxGradient(color, hi);
             main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.8f, speed);
             main.maxParticles = streak ? 720 : 280;
+            if (!streak && tumbleSpeed > 0f)
+            {
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
+                var spin = ps.rotationOverLifetime;
+                spin.enabled = true;
+                spin.z = new ParticleSystem.MinMaxCurve(-tumbleSpeed, tumbleSpeed);
+            }
+
+
+            var sizeOverLife = ps.sizeOverLifetime;
+            sizeOverLife.enabled = true;
+            sizeOverLife.size = new ParticleSystem.MinMaxCurve(1f, SelectSizeCurve(sizeProfile));
+
+
+            Color head = headTint ?? Color.white;
+            Color tail = tailTint ?? Color.white;
+            Color mid = midTint ?? Color.Lerp(head, tail, 0.45f);
             var opacity = new Gradient();
-            opacity.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f),
-                    new GradientAlphaKey(0.8f, 0.76f), new GradientAlphaKey(0f, 1f) });
+            opacity.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(head, 0.00f),
+                    new GradientColorKey(mid, 0.48f),
+                    new GradientColorKey(tail, 1.00f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0.00f, 0.00f),
+                    new GradientAlphaKey(1.00f, 0.10f),
+                    new GradientAlphaKey(0.86f, 0.74f),
+                    new GradientAlphaKey(0.00f, 1.00f)
+                });
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
             fade.color = opacity;
@@ -111,11 +256,13 @@ namespace Cosmimera.Bootstrap.Demo
             shape.scale = new Vector3(16f, 16f, 2f);
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = _material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             if (streak)
             {
                 renderer.renderMode = ParticleSystemRenderMode.Stretch;
-                renderer.velocityScale = 0.023f;
-                renderer.lengthScale = 1f;
+                renderer.velocityScale = 0.029f;
+                renderer.lengthScale = 1.25f;
             }
             else
             {
@@ -126,6 +273,19 @@ namespace Cosmimera.Bootstrap.Demo
             }
             return ps;
         }
+
+
+        private AnimationCurve SelectSizeCurve(SizeProfile profile)
+        {
+            switch (profile)
+            {
+                case SizeProfile.Streak: return _streakSizeCurve;
+                case SizeProfile.Sparkle: return _sparkleSizeCurve;
+                case SizeProfile.Debris: return _debrisSizeCurve;
+                default: return _puffSizeCurve;
+            }
+        }
+
 
         /// <summary>Points every layer at the local weather and wind.</summary>
         /// <remarks>
@@ -142,16 +302,22 @@ namespace Cosmimera.Bootstrap.Demo
             float rain = weather.RainPermille / 1000f, snow = weather.SnowPermille / 1000f, sand = weather.SandPermille / 1000f;
             float thunder = weather.ThunderPermille / 1000f, wind = weather.WindPermille / 1000f, ash = weather.AshPermille / 1000f;
             bool mudRain = weather.RainPermille > 150 && weather.AshPermille > 150;
-            var rainMain = _rain.main;
-            rainMain.startColor = mudRain
-                ? new Color(0.50f, 0.44f, 0.38f, 0.62f)
-                : new Color(0.70f, 0.85f, 1f, 0.54f);
+            if (!_rainStateInitialized || mudRain != _wasMudRain)
+            {
+                var rainMain = _rain.main;
+                rainMain.startColor = mudRain ? _rainMudGradient : _rainClearGradient;
+                _wasMudRain = mudRain;
+                _rainStateInitialized = true;
+            }
+
+
             Set(_rain, rain * (250f + 260f * thunder), 8f, 0.16f + 0.26f * math.max(thunder, wind), -1f);
             Set(_snow, snow * 84f, 5f, 0.62f, -1f);
             Set(_dust, sand * 80f, 3f, 1f, -0.24f);
             // Volcanic ground keeps its light ash fall in any weather; an ash-fall phenomenon thickens it.
             Set(_ash, (volcanic ? 34f : 0f) + ash * 120f, 5f, 0.36f, -1f);
             Set(_embers, volcanic ? 13f : 0f, 0.6f, 0.24f, 1f);
+
 
             float exotic = weather.ExoticStrengthPermille / 1000f;
             Set(_radDust, weather.Exotic == WeatherKind.RadDust ? exotic * 90f : 0f, 3.5f, 0.5f, -0.3f);
@@ -171,6 +337,7 @@ namespace Cosmimera.Bootstrap.Demo
             SetDebris(_wreckage, settlement ? tear * 26f : 0f, speed * 0.75f);
         }
 
+
         private static void SetDebris(ParticleSystem ps, float rate, float speed)
         {
             if (rate < 0.5f)
@@ -178,6 +345,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (ps.isEmitting) ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
                 return;
             }
+
 
             // Emitted from a wall 14 m upwind, low over the ground, flying downwind with a slight lift.
             ps.transform.localPosition = new Vector3(-14f, 1.6f, 0f);
@@ -189,6 +357,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!ps.isEmitting) ps.Play(false);
         }
 
+
         private static void Set(ParticleSystem ps, float rate, float height, float drift, float rise)
         {
             if (rate == 0f)
@@ -196,6 +365,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (ps.isEmitting) ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
                 return;
             }
+
 
             ps.transform.localPosition = new Vector3(-drift * 3f, height, 0f);
             ps.transform.localRotation = Quaternion.LookRotation(new Vector3(drift, rise, 0f), Vector3.forward);
