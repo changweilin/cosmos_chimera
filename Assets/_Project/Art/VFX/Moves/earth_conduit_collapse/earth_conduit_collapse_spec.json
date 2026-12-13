@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "earth_conduit_collapse",
+  "title_zh": "暗渠管線塌陷",
+  "title_en": "Earth Conduit Collapse",
+  "element": "earth",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yang",
+  "prototype": "melee_front",
+  "targeting_mode": "aoe",
+  "aoe_shape": "melee_front",
+  "shape": "front",
+  "stats": {
+    "power": 72,
+    "accuracy_pct": 92,
+    "range_m": 2.4,
+    "windup_ms": 450,
+    "cooldown_ms": 4200
+  },
+  "animation_binding": {
+    "clip": "atk_melee_front",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Front",
+      "Socket_Mouth"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "melee_front",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1F1D1B",
+      "#57534E",
+      "#B45309",
+      "#F97316"
+    ],
+    "forbidden_colors": [
+      "neon_pink",
+      "sky_blue"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        1.0,
+        1.28
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.14,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 594,
+    "triangle_count": 1008,
+    "fbx_bytes": 109324,
+    "fbx_kb": 106.76,
+    "unity_z_aligned": true,
+    "part_names": [
+      "ConduitCollapse_TelegraphRing_Outer",
+      "ConduitCollapse_TelegraphRing_Inner",
+      "ConduitCollapse_CoreProp_Primary",
+      "ConduitCollapse_CoreProp_Frame",
+      "ConduitCollapse_SculptBlade_1",
+      "ConduitCollapse_SculptBlade_2",
+      "ConduitCollapse_SculptBlade_3",
+      "ConduitCollapse_SculptBlade_4",
+      "ConduitCollapse_EnergyRibbon_L",
+      "ConduitCollapse_EnergyRibbon_R",
+      "ConduitCollapse_ImpactCrest_Main",
+      "ConduitCollapse_ImpactCrest_Sub",
+      "ConduitCollapse_ShardCluster_1",
+      "ConduitCollapse_ShardCluster_2",
+      "ConduitCollapse_ShardCluster_3",
+      "ConduitCollapse_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "暗渠啃噬管線陷",
+    "silhouette_elements": [
+      "斷裂地下銅管口",
+      "下陷方磚暗渠坑",
+      "飛濺土礫電纜"
+    ],
+    "motion_trajectory": "地下掘進 → 垂直塌陷",
+    "impact_status": "塌陷滯重",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 703826,
+    "gif_kb": 687.33,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "water_archive_developer_mist",
+  "star": 2,
+  "element": "water",
+  "aoe_shape": "forward_cone",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 167.68,
+    "fbx_bytes": 171708,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 18,
+    "mesh_min_required": 16,
+    "total_vertices": 1895,
+    "total_triangles": 3596,
+    "gif_kb": 779.25,
+    "gif_bytes": 797957,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "prompt": "water_archive_developer_mist.prompt.md",
+    "script": "water_archive_developer_mist_vfx.py",
+    "fbx": "water_archive_developer_mist_vfx.fbx",
+    "gif": "water_archive_developer_mist_preview.gif",
+    "storyboard": "water_archive_developer_mist_storyboard.png",
+    "bright_qa_peak": "water_archive_developer_mist_bright_qa_peak.png",
+    "spec": "water_archive_developer_mist_spec.json",
+    "manifest": "water_archive_developer_mist_manifest.json"
+  }
+}

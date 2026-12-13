@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "water_hadal_lure_snap",
+  "title_zh": "海溝誘燈內爆",
+  "title_en": "Water Hadal Lure Snap",
+  "element": "water",
+  "tier": "general_1star",
+  "aoe_shape": "aoe_burst",
+  "mesh_count": 16,
+  "vertex_count": 1309,
+  "triangle_count": 2412,
+  "fbx_kb": 129.12,
+  "gif_kb": 800.67,
+  "whiteout_pct": 0.0006,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "water_hadal_lure_snap_vfx.py",
+      "size_bytes": 61833,
+      "sha256_prefix": "2e6659879f7f6d27"
+    },
+    {
+      "filename": "water_hadal_lure_snap_vfx.fbx",
+      "size_bytes": 132220,
+      "sha256_prefix": "716e455f0a1617a3"
+    },
+    {
+      "filename": "water_hadal_lure_snap_preview.gif",
+      "size_bytes": 819891,
+      "sha256_prefix": "e6d3068195583666"
+    },
+    {
+      "filename": "water_hadal_lure_snap_storyboard.png",
+      "size_bytes": 385994,
+      "sha256_prefix": "f56d446949535336"
+    },
+    {
+      "filename": "water_hadal_lure_snap_bright_qa_peak.png",
+      "size_bytes": 72284,
+      "sha256_prefix": "474ec2298f8c9ddc"
+    },
+    {
+      "filename": "water_hadal_lure_snap_spec.json",
+      "size_bytes": 3227,
+      "sha256_prefix": "0f35eb08d5ad1fd6"
+    }
+  ]
+}

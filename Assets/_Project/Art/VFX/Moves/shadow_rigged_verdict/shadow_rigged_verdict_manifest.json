@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_rigged_verdict",
+  "title_zh": "失衡黑箱裁決",
+  "title_en": "Shadow Rigged Verdict",
+  "element": "shadow",
+  "tier": "general_1star",
+  "aoe_shape": "melee_front",
+  "mesh_count": 16,
+  "vertex_count": 652,
+  "triangle_count": 1142,
+  "fbx_kb": 108.04,
+  "gif_kb": 774.78,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "shadow_rigged_verdict_vfx.py",
+      "size_bytes": 61379,
+      "sha256_prefix": "24c0a1e8730c50b7"
+    },
+    {
+      "filename": "shadow_rigged_verdict_vfx.fbx",
+      "size_bytes": 110636,
+      "sha256_prefix": "e1c625817bcadfa3"
+    },
+    {
+      "filename": "shadow_rigged_verdict_preview.gif",
+      "size_bytes": 793378,
+      "sha256_prefix": "31f012e8f728175c"
+    },
+    {
+      "filename": "shadow_rigged_verdict_storyboard.png",
+      "size_bytes": 338835,
+      "sha256_prefix": "c16552025d9192bd"
+    },
+    {
+      "filename": "shadow_rigged_verdict_bright_qa_peak.png",
+      "size_bytes": 75249,
+      "sha256_prefix": "3c55877b937f6538"
+    },
+    {
+      "filename": "shadow_rigged_verdict_spec.json",
+      "size_bytes": 3226,
+      "sha256_prefix": "ca7f04269fbbe3fc"
+    }
+  ]
+}

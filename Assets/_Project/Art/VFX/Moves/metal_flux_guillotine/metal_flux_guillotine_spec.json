@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "metal_flux_guillotine",
+  "title_zh": "磁軌斷頭鋸環",
+  "title_en": "Metal Flux Guillotine",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "Leader ★1",
+  "element": "metal",
+  "archetype": "melee_burst",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "aoe_burst",
+  "range_m": 2.4,
+  "windup_ms": 320,
+  "cooldown_ms": 3800,
+  "motif": "磁軌斷頭鋸環",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "aoe_burst",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#18181B",
+      "#94A3B8",
+      "#D4AF37",
+      "#F59E0B"
+    ],
+    "forbidden_colors": [
+      "翠綠",
+      "粉紅"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.12,
+      "tint_hex": "#18181B",
+      "fade_in_ms": 180,
+      "hold_ms": 360,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -1.5,
+      "shake_amplitude": 0.09,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1100,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "mesh_names": [
+      "FluxGuillotine_TelegraphRing_Outer",
+      "FluxGuillotine_TelegraphRing_Inner",
+      "FluxGuillotine_CoreProp_Primary",
+      "FluxGuillotine_CoreProp_Frame",
+      "FluxGuillotine_SculptBlade_1",
+      "FluxGuillotine_SculptBlade_2",
+      "FluxGuillotine_SculptBlade_3",
+      "FluxGuillotine_SculptBlade_4",
+      "FluxGuillotine_EnergyRibbon_L",
+      "FluxGuillotine_EnergyRibbon_R",
+      "FluxGuillotine_ImpactCrest_Main",
+      "FluxGuillotine_ImpactCrest_Sub",
+      "FluxGuillotine_ShardCluster_1",
+      "FluxGuillotine_ShardCluster_2",
+      "FluxGuillotine_ShardCluster_3",
+      "FluxGuillotine_DissipateMotes"
+    ],
+    "total_vertices": 2152,
+    "total_triangles": 4136,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.1
+  },
+  "uniqueness_audit": {
+    "motif_signature": "磁軌斷頭鋸環",
+    "global_min_dissimilarity_pct": 74.0,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 143.43,
+    "gif_kb": 770.74,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

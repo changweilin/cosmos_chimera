@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wind_panoptic_night_veil",
+  "star": 2,
+  "element": "wind",
+  "aoe_shape": "melee_sweep",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 168.51,
+    "fbx_bytes": 172556,
+    "fbx_min_required_kb": 100.0,
+    "mesh_count": 16,
+    "mesh_min_required": 14,
+    "total_vertices": 2800,
+    "total_triangles": 5344,
+    "gif_kb": 773.6,
+    "gif_bytes": 792167,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0012
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "wind_panoptic_night_veil_vfx.py",
+    "fbx": "wind_panoptic_night_veil_vfx.fbx",
+    "gif": "wind_panoptic_night_veil_preview.gif",
+    "storyboard": "wind_panoptic_night_veil_storyboard.png",
+    "bright_qa_peak": "wind_panoptic_night_veil_bright_qa_peak.png",
+    "spec": "wind_panoptic_night_veil_spec.json",
+    "manifest": "wind_panoptic_night_veil_manifest.json"
+  }
+}

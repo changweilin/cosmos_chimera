@@ -1,0 +1,43 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_panoptic_gaze_lock",
+  "star": 1,
+  "element": "shadow",
+  "aoe_shape": "target_burst",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 118.81,
+    "fbx_bytes": 121660,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 18,
+    "mesh_min_required": 16,
+    "total_vertices": 1104,
+    "total_triangles": 1992,
+    "gif_kb": 787.22,
+    "gif_bytes": 806114,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "prompt": "shadow_panoptic_gaze_lock.prompt.md",
+    "script": "shadow_panoptic_gaze_lock_vfx.py",
+    "fbx": "shadow_panoptic_gaze_lock_vfx.fbx",
+    "gif": "shadow_panoptic_gaze_lock_preview.gif",
+    "storyboard": "shadow_panoptic_gaze_lock_storyboard.png",
+    "bright_qa_peak": "shadow_panoptic_gaze_lock_bright_qa_peak.png",
+    "spec": "shadow_panoptic_gaze_lock_spec.json",
+    "manifest": "shadow_panoptic_gaze_lock_manifest.json"
+  }
+}

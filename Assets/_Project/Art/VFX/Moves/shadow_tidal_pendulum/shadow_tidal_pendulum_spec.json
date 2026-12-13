@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_tidal_pendulum",
+  "title_zh": "雙星潮汐牽引場",
+  "title_en": "Shadow Tidal Pendulum",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "Leader ★2",
+  "element": "shadow",
+  "archetype": "mid_field",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ground_field",
+  "range_m": 3.2,
+  "windup_ms": 450,
+  "cooldown_ms": 5200,
+  "motif": "雙星潮汐軌道場",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ground_field",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0F071A",
+      "#6B21A8",
+      "#312E81",
+      "#D4AF37"
+    ],
+    "forbidden_colors": [
+      "聖白",
+      "冰藍"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "dim_factor": 0.28,
+      "tint_hex": "#0F071A",
+      "fade_in_ms": 180,
+      "hold_ms": 360,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -3.0,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 1
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1100,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "mesh_names": [
+      "TidalPendulum_TelegraphRing_Outer",
+      "TidalPendulum_TelegraphRing_Inner",
+      "TidalPendulum_CoreProp_Primary",
+      "TidalPendulum_CoreProp_Frame",
+      "TidalPendulum_SculptBlade_1",
+      "TidalPendulum_SculptBlade_2",
+      "TidalPendulum_SculptBlade_3",
+      "TidalPendulum_SculptBlade_4",
+      "TidalPendulum_EnergyRibbon_L",
+      "TidalPendulum_EnergyRibbon_R",
+      "TidalPendulum_ImpactCrest_Main",
+      "TidalPendulum_ImpactCrest_Sub",
+      "TidalPendulum_ShardCluster_1",
+      "TidalPendulum_ShardCluster_2",
+      "TidalPendulum_ShardCluster_3",
+      "TidalPendulum_DissipateMotes"
+    ],
+    "total_vertices": 4258,
+    "total_triangles": 8336,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 1,
+    "peak_t_sec": 1.1
+  },
+  "uniqueness_audit": {
+    "motif_signature": "雙星潮汐軌道場",
+    "global_min_dissimilarity_pct": 79.0,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 204.78,
+    "gif_kb": 757.74,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

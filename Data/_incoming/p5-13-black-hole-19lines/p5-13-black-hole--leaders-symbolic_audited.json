@@ -1,0 +1,758 @@
+{
+  "schema_version": "2.0",
+  "audit_date": "2026-12-10",
+  "pairing_ratio": "1:2 (5 dual-element symbolic lines : 10 moves = 2 reassigned from P5-13 extra + 8 new; total Black Hole batch = 17 lines : 22 moves)",
+  "dedup_verification": {
+    "checked_against_creatures": 111,
+    "checked_against_moves": 235,
+    "checked_against_p5_13_creatures": 12,
+    "checked_against_p5_13_moves": 14,
+    "primary_archetype_conflicts": 0,
+    "move_overlap_over_50_pct": 0,
+    "verdict": "ALL PASS (0% primary_archetype overlap, all moves <50% Pass)"
+  },
+  "leader_symbolic_lines": [
+    {
+      "character_id": "chr_blackhole_chairman_nihilus",
+      "character_name": "赫利俄斯·諾克斯 (Helios Knox)",
+      "character_role": "黑洞黨主席（全域秩序與奇點意志的唯一象徵）",
+      "character_drive_folder_id": "1GhdZNCoKoSGS9k17XLyWBm2vRXeD1KFB",
+      "character_prompt_file_id": "17gbuwcAZLzVKLItBgDKjFn-1W6G9u48s1niv7VCKltE",
+      "symbolic_line_id": "line_shadow_obsidian_king",
+      "previous_proposed_line_id": "line_shadow_singularity_sphinx",
+      "redesign_reason": "替換難以 3D 落地且普及度偏高冷的傅科擺，改採全庫 0 重複、大眾一眼秒懂且無需天花板垂吊之西洋棋『黑王』",
+      "primary_archetype": "黑曜奇點黑王棋",
+      "stages": {
+        "juvenile": "shadow_pawn_piece",
+        "adolescent": "shadow_rook_sovereign",
+        "adult": "shadow_obsidian_king",
+        "overload": "shadow_nihilus_checkmate"
+      },
+      "element": "shadow",
+      "sub_elements": [
+        "ice"
+      ],
+      "body_plan": "artifact",
+      "base_concept": "黑曜奇點黑王棋 × 優雅車床曲面黑曜石棋身、吸積金十字星冠與身側懸浮黑曜魔方殘片（大眾秒懂之『幕後操盤、無法動搖』象徵，零暴力且極適合 3D 跳格與鎮場動畫）",
+      "palette": "玄夜黑、銀白、深紫羅蘭、吸積金",
+      "visual_features": {
+        "motif_signature": [
+          "星冠黑曜王棋",
+          "魔方懸格棋座"
+        ],
+        "silhouette_geometry": [
+          "車床曲面棋身",
+          "十字星冠頂飾",
+          "厚重圓盤底座"
+        ],
+        "evolution_motion": [
+          "俐落棋格跳移",
+          "沉底鎖地鎮場"
+        ],
+        "palette_materials": [
+          "玄夜拋光黑曜",
+          "銀白霜晶頸環",
+          "吸積金十字冠"
+        ],
+        "stage_scale": [
+          "棋冠星環加高",
+          "懸浮魔方倍增"
+        ]
+      },
+      "paired_moves": [
+        "ice_zero_order_decree",
+        "shadow_nihilus_tesseract"
+      ],
+      "secondary_element": "ice",
+      "mastery": {
+        "shadow": 125,
+        "ice": 110
+      },
+      "star_loadout_rule": "1+3 星（★1 副屬核心技 ＋ ★3 主屬史詩奧義）",
+      "stage_names_zh": [
+        "黑曜小兵棋",
+        "暗手執棋王",
+        "幕後黑手王棋",
+        "超載黑手終局皇"
+      ],
+      "design_note": "v3 幕後黑手王棋：上方五指獨立骨架黑曜禮裝黑手套為真正本體，全套10動作由棋子執行、黑手套於上方執棋操縱，倒地時棋子傾倒而黑手套依然懸浮俯瞰。",
+      "drive_folder_id": "1KeXDiWtFeFdSFDmGif92w6ss7btuoCiO"
+    },
+    {
+      "character_id": "chr_blackhole_leader_vanguard",
+      "character_name": "薩拉·莫雷蒂 (Zara Moretti)",
+      "character_role": "恆戰動員統領（常態戰時動員與前線征討）",
+      "character_drive_folder_id": "1lGudTwBJquib-n7cz-7CS1rwF_xDk9VR",
+      "character_prompt_file_id": "1rtjB4mdM2X-yzqgxnE4EmewEjVIYTAQPtW1Y92GVOck",
+      "symbolic_line_id": "line_fire_vanguard_boar",
+      "previous_proposed_line_id": "line_fire_warsteed_blitz",
+      "redesign_reason": "依指示以全庫 0 重複之《動物農莊》巨豬（拿破崙意象）替換巨熊",
+      "primary_archetype": "黑金戰甲巨豬",
+      "stages": {
+        "juvenile": "fire_ember_piglet",
+        "adolescent": "fire_mobilizer_boar",
+        "adult": "fire_vanguard_boar",
+        "overload": "fire_warfront_napoleon"
+      },
+      "element": "fire",
+      "sub_elements": [
+        "metal"
+      ],
+      "body_plan": "beast",
+      "base_concept": "《動物農莊》黑金戰甲巨豬 × 單側不對稱黑金護肩、擴音號角雙獠牙與暗紅紫黑焰鬃脊（火／金雙屬）",
+      "palette": "玄黑、深炭灰、暗紅紫、亮金、洋紅光線",
+      "visual_features": {
+        "motif_signature": [
+          "單肩護鎧巨豬",
+          "擴音號角獠牙"
+        ],
+        "silhouette_geometry": [
+          "壯碩厚軀野豬",
+          "上彎雙巨獠牙",
+          "單側不對稱肩甲"
+        ],
+        "evolution_motion": [
+          "重蹄前線突進",
+          "揚吻號角動員"
+        ],
+        "palette_materials": [
+          "玄黑剛鬃豬皮",
+          "亮金單肩護甲",
+          "暗紅紫流焰鬃"
+        ],
+        "stage_scale": [
+          "獠牙號角巨化",
+          "背脊黑焰裝甲"
+        ]
+      },
+      "paired_moves": [
+        "metal_flux_guillotine",
+        "fire_mobilization_siren_edict"
+      ],
+      "secondary_element": "metal",
+      "mastery": {
+        "fire": 125,
+        "metal": 110
+      },
+      "star_loadout_rule": "1+2 星（不限定主被：★1 金屬＋★2 火屬）"
+    },
+    {
+      "character_id": "chr_blackhole_leader_enforcer",
+      "character_name": "巴爾巴·恩古 (Barba Ngu)",
+      "character_role": "重力矯正統領（配給統制、異議矯正與拘束執行）",
+      "character_drive_folder_id": "10RAgUIKf4EIFw4q2gQTdQdpKHkQkpMIn",
+      "character_prompt_file_id": "12PZ5ckFk5XyqMP5his01PK7nHqK6NQLOIRs3C5YNtvc",
+      "symbolic_line_id": "line_earth_standard_stamp",
+      "previous_proposed_line_id": "line_earth_gravity_ape",
+      "redesign_reason": "替換較生硬冷門的工業鑄模機，改採全庫 0 重複、大眾一眼秒懂之『滾輪日期標準戳章』",
+      "primary_archetype": "玄鐵標準戳章",
+      "stages": {
+        "juvenile": "earth_rubber_die",
+        "adolescent": "earth_date_roller",
+        "adult": "earth_standard_stamp",
+        "overload": "earth_uniform_decree"
+      },
+      "element": "earth",
+      "sub_elements": [
+        "shadow"
+      ],
+      "body_plan": "artifact",
+      "base_concept": "玄鐵標準戳章 × 黑金圓握柄、古銅可旋轉日期配給滾輪與厚重玄鐵方印底座（大眾秒懂之『重塑、覆寫、標準化』象徵，零暴力且跳砸蓋印動作鮮明）",
+      "palette": "玄鐵黑、暗影紫、古銅灰、熔金、熾橙",
+      "visual_features": {
+        "motif_signature": [
+          "古銅滾輪戳章",
+          "配給標準方印"
+        ],
+        "silhouette_geometry": [
+          "圓球握柄上端",
+          "多排數字滾輪",
+          "厚重方印底盤"
+        ],
+        "evolution_motion": [
+          "躍起垂直蓋印",
+          "滾輪轉動覆寫"
+        ],
+        "palette_materials": [
+          "玄鐵黑金屬架",
+          "古銅數字滾輪",
+          "熔金印泥輝光"
+        ],
+        "stage_scale": [
+          "滾輪排數擴增",
+          "方印底座加厚"
+        ]
+      },
+      "paired_moves": [
+        "shadow_tidal_pendulum",
+        "earth_ration_seal_tribunal"
+      ],
+      "secondary_element": "shadow",
+      "mastery": {
+        "earth": 125,
+        "shadow": 110
+      },
+      "star_loadout_rule": "1+2 星（不限定主被：★1 土屬＋★2 影屬）",
+      "stage_names_zh": [
+        "橡膠小印仔",
+        "腦波烙印章",
+        "信念鑄印官印",
+        "超載意識鐵印皇"
+      ],
+      "design_note": "v3 信念鑄印官印：玄鐵與古銅金神經穹頂、雙側腦波探針與信念鎖定齒輪鼓，高浮雕意識鎖印座，全原創命名無直抄字樣。",
+      "drive_folder_id": "1SJPt0c0TSM453UT7G_KpAAOIhM-LBVYO"
+    },
+    {
+      "character_id": "chr_blackhole_leader_tech",
+      "character_name": "伊芙琳·科瓦奇 (Evelyn Kovacs)",
+      "character_role": "星史校訂統領（檔案改寫、語言簡化與認知濾網研發）",
+      "character_drive_folder_id": "1uiBCsbSMHO0B0AB14Y340KoaHsulxJvp",
+      "character_prompt_file_id": "157ZD8uuWQG5BEo799ns13NnA1A8vj8wWRGeIvPJYPlU",
+      "symbolic_line_id": "line_water_abyssal_kraken",
+      "previous_proposed_line_id": "line_metal_archive_moth",
+      "redesign_reason": "替換現代玩家較不熟悉的消磁機，改採全庫 0 重複、5 歲到 80 歲一眼秒懂之經典雙色橡皮擦",
+      "primary_archetype": "星曆雙色橡皮擦",
+      "stages": {
+        "juvenile": "thunder_eraser_crumb",
+        "adolescent": "thunder_sleeve_eraser",
+        "adult": "thunder_chronicle_eraser",
+        "overload": "thunder_redaction_block"
+      },
+      "element": "thunder",
+      "sub_elements": [
+        "water"
+      ],
+      "body_plan": "artifact",
+      "base_concept": "星曆雙色橡皮擦 × 霜白與電光紫雙色斜切擦塊、黑金條紋紙套領口與周身漂浮電光紫橡皮屑（大眾秒懂之『擦拭、刪除、抹去紀錄』象徵）",
+      "palette": "玄夜黑、冷銀灰、實驗室霜白、電光紫、吸積金",
+      "visual_features": {
+        "motif_signature": [
+          "霜紫雙色橡皮",
+          "黑金條紋紙套"
+        ],
+        "silhouette_geometry": [
+          "斜切雙色長方塊",
+          "腰間摺邊紙套",
+          "環繞懸浮擦屑"
+        ],
+        "evolution_motion": [
+          "彈性方塊跳躍",
+          "高速來回擦拭"
+        ],
+        "palette_materials": [
+          "實驗室霜白膠",
+          "電光紫硬質端",
+          "玄黑吸積金套"
+        ],
+        "stage_scale": [
+          "紙套裝甲加長",
+          "擦屑星塵暴增"
+        ]
+      },
+      "paired_moves": [
+        "water_archive_developer_mist",
+        "thunder_chronicle_redaction_bar"
+      ],
+      "secondary_element": "thunder",
+      "mastery": {
+        "water": 125,
+        "thunder": 110
+      },
+      "star_loadout_rule": "1+2 星（不限定主被：★1 水屬＋★2 雷屬）",
+      "stage_names_zh": [
+        "深淵幼觸章",
+        "潮雷古觸章",
+        "舊淵古神章",
+        "超載深淵古觸皇"
+      ],
+      "primary_element": "water",
+      "design_note": "取代原橡皮擦統領；重配為水125／雷110深海古神章魚，深海靛藍脊冠、水青發光吸盤、雷金脈絡風暴蝠翼與後置星曆星盤。",
+      "drive_folder_id": "1LnqEiH5efJI87CHYPIyvwSJDYdSP7Vt0"
+    },
+    {
+      "character_id": "chr_blackhole_leader_scout",
+      "character_name": "白夜·蒼 (Byakuya Ao)",
+      "character_role": "暗域監察統領（全域監聽、密報與思想巡查）",
+      "character_drive_folder_id": "1bDMCqJJcbDrnJ8tq6kTl7XlDqHZgBp7D",
+      "character_prompt_file_id": "1I28zfPWoXNQvr8ydUXxmhMaAA83mm1VVeTklajyAeEM",
+      "symbolic_line_id": "line_wind_cipher_chameleon",
+      "previous_proposed_line_id": "line_shadow_cipher_bat",
+      "redesign_reason": "原提案『聲納夜蝠』與既有 ch_trial_boss_shadow_line（深淵黑曜骨蝠龍）主原型重複；改為全庫 0 重複且更契合單眼全息監察與隱匿暗行之『黑曜監察變色龍』",
+      "primary_archetype": "黑曜監察變色龍",
+      "stages": {
+        "juvenile": "wind_stealth_gecko",
+        "adolescent": "wind_wiretap_chameleon",
+        "adult": "wind_cipher_chameleon",
+        "overload": "wind_panoptic_veil"
+      },
+      "element": "wind",
+      "sub_elements": [
+        "wood"
+      ],
+      "body_plan": "beast",
+      "base_concept": "黑曜監察變色龍 × 左眼霓虹洋紅全息砲塔瞳、墨夜高領風幕頭冠與光纖符籙捲尾（風／木雙屬：對應無聲暗行風衣、全域監聽與符籙卡匣）",
+      "palette": "墨夜黑、冷炭灰、深藍紫、霓虹洋紅、星銀",
+      "visual_features": {
+        "motif_signature": [
+          "洋紅目鏡變色龍",
+          "符籙捲尾蜥影"
+        ],
+        "silhouette_geometry": [
+          "頭冠側扁蜥身",
+          "獨立轉動砲塔眼",
+          "緊密螺旋捲尾"
+        ],
+        "evolution_motion": [
+          "無聲隱匿緩步",
+          "彈舌掃描鎖定"
+        ],
+        "palette_materials": [
+          "墨夜擬態鱗片",
+          "霓虹洋紅左目",
+          "星銀符籙尾紋"
+        ],
+        "stage_scale": [
+          "頭冠領甲增高",
+          "捲尾卡匣展開"
+        ]
+      },
+      "paired_moves": [
+        "wood_talisman_wiretap_mesh",
+        "wind_panoptic_night_veil"
+      ],
+      "secondary_element": "wood",
+      "mastery": {
+        "wind": 125,
+        "wood": 110
+      },
+      "star_loadout_rule": "1+2 星（不限定主被：★1 木屬＋★2 風屬）"
+    }
+  ],
+  "leader_symbolic_moves": [
+    {
+      "id": "ice_zero_order_decree",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_shadow_obsidian_king",
+      "paired_character_id": "chr_blackhole_chairman_nihilus",
+      "name_zh": "絕對秩序霜諭",
+      "star": 1,
+      "element": "ice",
+      "polarity": "yin",
+      "kind": "both",
+      "range_class": "long",
+      "shape": "line",
+      "vfx_motif": "黑曜奇點黑王棋頂端星冠凝聚零度霜晶細束與棋格冰環，附加 frostbite 與降防",
+      "visual_features": {
+        "motif_signature": [
+          "傅科霜擺審判線"
+        ],
+        "silhouette_geometry": [
+          "懸垂霜晶擺錘",
+          "同心刻度冰環",
+          "黑核零度細束"
+        ],
+        "motion_trajectory": [
+          "高空俯射",
+          "定點凝結"
+        ],
+        "palette_materials": [
+          "玄夜銀白",
+          "極寒吸積金"
+        ],
+        "impact_status": [
+          "凍傷降防"
+        ]
+      },
+      "tier_rule": "主席 1+3 星（★1）"
+    },
+    {
+      "id": "shadow_nihilus_tesseract",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_shadow_obsidian_king",
+      "paired_character_id": "chr_blackhole_chairman_nihilus",
+      "name_zh": "尼希勒斯奇點魔方",
+      "star": 3,
+      "element": "shadow",
+      "polarity": "yin",
+      "kind": "both",
+      "range_class": "mid",
+      "shape": "field",
+      "vfx_motif": "★3 史詩奧義：展開四維黑曜石魔術方塊框架與吸積金星環結界，折疊坍縮壓制全域",
+      "visual_features": {
+        "motif_signature": [
+          "四維黑曜魔方坍縮"
+        ],
+        "silhouette_geometry": [
+          "展開超立方體框架",
+          "錯位黑曜方塊陣",
+          "金邊星環結界"
+        ],
+        "motion_trajectory": [
+          "多維展開",
+          "折疊坍縮"
+        ],
+        "palette_materials": [
+          "黑曜鏡面",
+          "吸積金紋"
+        ],
+        "impact_status": [
+          "全域奇點壓制"
+        ]
+      },
+      "tier_rule": "主席 1+3 星（★3 史詩奧義）"
+    },
+    {
+      "id": "metal_flux_guillotine",
+      "source": "reassigned_from_p5_13_extra",
+      "original_p5_13_id": "metal_shrapnel_burst",
+      "status": "PASS",
+      "paired_line_id": "line_fire_vanguard_boar",
+      "paired_character_id": "chr_blackhole_leader_vanguard",
+      "name_zh": "磁軌斷頭鋸環",
+      "star": 1,
+      "element": "metal",
+      "polarity": "yang",
+      "kind": "both",
+      "range_class": "melee",
+      "shape": "burst",
+      "vfx_motif": "【原黑洞黨多出招式重分配】單側黑金護肩展開開合式雙半磁軌斷頭鋸環，高速旋切破甲並累積 sunder",
+      "visual_features": {
+        "motif_signature": [
+          "磁軌斷頭鋸環"
+        ],
+        "silhouette_geometry": [
+          "開合式雙半鋸環",
+          "磁軌導滑卡槽",
+          "銳齒黑金刃圈"
+        ],
+        "motion_trajectory": [
+          "水平旋切",
+          "雙環彈開"
+        ],
+        "palette_materials": [
+          "冷銀黑鋼",
+          "焊光琥珀"
+        ],
+        "impact_status": [
+          "破甲裂創"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★1，原多出第 1 招）"
+    },
+    {
+      "id": "fire_mobilization_siren_edict",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_fire_vanguard_boar",
+      "paired_character_id": "chr_blackhole_leader_vanguard",
+      "name_zh": "恆戰號角動員令",
+      "star": 2,
+      "element": "fire",
+      "polarity": "yang",
+      "kind": "both",
+      "range_class": "mid",
+      "shape": "burst",
+      "vfx_motif": "巨型黑金廣播擴音號角釋放脈動同心聲紋火環與洋紅頻譜光柱，引爆戰場並鼓舞我方",
+      "visual_features": {
+        "motif_signature": [
+          "黑金擴音號角焰浪"
+        ],
+        "silhouette_geometry": [
+          "巨型廣播擴音筒",
+          "同心聲紋火環",
+          "洋紅頻譜光柱"
+        ],
+        "motion_trajectory": [
+          "聲浪脈動",
+          "環狀強震"
+        ],
+        "palette_materials": [
+          "玄黑亮金",
+          "洋紅暗紫焰"
+        ],
+        "impact_status": [
+          "動員鼓舞灼傷"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★2）"
+    },
+    {
+      "id": "shadow_tidal_pendulum",
+      "source": "reassigned_from_p5_13_extra",
+      "original_p5_13_id": "shadow_graviton_well",
+      "status": "PASS",
+      "paired_line_id": "line_earth_standard_stamp",
+      "paired_character_id": "chr_blackhole_leader_enforcer",
+      "name_zh": "雙星潮汐牽引場",
+      "star": 2,
+      "element": "shadow",
+      "polarity": "yin",
+      "kind": "both",
+      "range_class": "mid",
+      "shape": "field",
+      "vfx_motif": "【原黑洞黨多出招式重分配】雙黑曜衛星球沿傾斜黃金軌道公轉，拉扯波浪潮汐帶持續緩速並壓制異議者",
+      "visual_features": {
+        "motif_signature": [
+          "雙星潮汐軌道場"
+        ],
+        "silhouette_geometry": [
+          "雙黑曜衛星球",
+          "傾斜黃金軌道",
+          "波浪潮汐帶"
+        ],
+        "motion_trajectory": [
+          "雙星公轉",
+          "潮汐拉扯"
+        ],
+        "palette_materials": [
+          "玄黑星石",
+          "吸積金軌"
+        ],
+        "impact_status": [
+          "引力牽制"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★2，原多出第 2 招）"
+    },
+    {
+      "id": "earth_ration_seal_tribunal",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_earth_standard_stamp",
+      "paired_character_id": "chr_blackhole_leader_enforcer",
+      "name_zh": "信念鑄印重力裁決",
+      "star": 1,
+      "element": "earth",
+      "polarity": "yang",
+      "kind": "both",
+      "range_class": "mid",
+      "shape": "field",
+      "vfx_motif": "玄鐵標準戳章躍起垂直蓋印，於地面壓出交叉熔金配給封條網與標準方印，附加 weighted 與緩速",
+      "visual_features": {
+        "motif_signature": [
+          "熔金配給封條壓印"
+        ],
+        "silhouette_geometry": [
+          "巨型玄鐵官印壓機",
+          "交叉配給封條網",
+          "四隅重力壓錘"
+        ],
+        "motion_trajectory": [
+          "垂直壓印",
+          "封籤鎖地"
+        ],
+        "palette_materials": [
+          "玄鐵古銅",
+          "熔金印光"
+        ],
+        "impact_status": [
+          "配給封鎖禁行"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★1）",
+      "name_en": "Earth Dogma Imprint Tribunal",
+      "star_tier": 1,
+      "owner_line_id": "line_earth_standard_stamp"
+    },
+    {
+      "id": "water_archive_developer_mist",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_thunder_chronicle_eraser",
+      "paired_character_id": "chr_blackhole_leader_tech",
+      "name_zh": "深淵墨潮忘卻漩渦",
+      "star": 1,
+      "element": "water",
+      "polarity": "yin",
+      "kind": "both",
+      "range_class": "mid",
+      "shape": "cone",
+      "vfx_motif": "扇面列陣浮現六角懸浮液態水銀校訂鏡片，沖洗出橫向黑條顯影液與銀白折射格，附加 soaked 與降陰防",
+      "visual_features": {
+        "motif_signature": [
+          "液態水銀校訂鏡"
+        ],
+        "silhouette_geometry": [
+          "六角懸浮液鏡片",
+          "橫向黑條顯影液",
+          "銀白水滴折射格"
+        ],
+        "motion_trajectory": [
+          "扇面列陣",
+          "折射沖洗"
+        ],
+        "palette_materials": [
+          "實驗室霜白",
+          "冷銀顯影液"
+        ],
+        "impact_status": [
+          "浸濕降陰防"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★1）",
+      "name_en": "Water Abyssal Oblivion Tide",
+      "star_tier": 2,
+      "owner_line_id": "line_water_abyssal_kraken"
+    },
+    {
+      "id": "thunder_chronicle_redaction_bar",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_thunder_chronicle_eraser",
+      "paired_character_id": "chr_blackhole_leader_tech",
+      "name_zh": "雷淵觸腕史冊塗銷",
+      "star": 2,
+      "element": "thunder",
+      "polarity": "yin",
+      "kind": "both",
+      "range_class": "long",
+      "shape": "line",
+      "vfx_motif": "雙色橡皮擦高速橫掃展開星曆光卷軸，以電光紫擦拭軌跡與寬幅黑金塗銷帶抹除目標抗性並累積 shock",
+      "visual_features": {
+        "motif_signature": [
+          "星曆電光塗銷尺"
+        ],
+        "silhouette_geometry": [
+          "懸浮星曆光卷軸",
+          "雙軌電光紫游標",
+          "寬幅黑金塗銷帶"
+        ],
+        "motion_trajectory": [
+          "滑尺平推",
+          "長軸塗銷"
+        ],
+        "palette_materials": [
+          "電光靛紫",
+          "吸積金軌"
+        ],
+        "impact_status": [
+          "感電破抗抹除"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★2）",
+      "name_en": "Thunder Abyssal Redaction Surge",
+      "star_tier": 1,
+      "owner_line_id": "line_water_abyssal_kraken"
+    },
+    {
+      "id": "wood_talisman_wiretap_mesh",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_wind_cipher_chameleon",
+      "paired_character_id": "chr_blackhole_leader_scout",
+      "name_zh": "符籙光纖監聽網",
+      "star": 1,
+      "element": "wood",
+      "polarity": "yin",
+      "kind": "both",
+      "range_class": "mid",
+      "shape": "cone",
+      "vfx_motif": "貼地潛行展開墨黑光纖葉脈捲鬚與洋紅全息節點符，掃頻鎖定目標並累積 toxin 與緩速",
+      "visual_features": {
+        "motif_signature": [
+          "光纖符籙監聽網"
+        ],
+        "silhouette_geometry": [
+          "墨黑光纖捲鬚網",
+          "洋紅全息節點符",
+          "扇形潛伏葉脈"
+        ],
+        "motion_trajectory": [
+          "貼地潛行",
+          "掃頻纏鎖"
+        ],
+        "palette_materials": [
+          "墨夜暗綠",
+          "霓虹洋紅符"
+        ],
+        "impact_status": [
+          "監聽中毒緩速"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★1）"
+    },
+    {
+      "id": "wind_panoptic_night_veil",
+      "source": "new_leader_move",
+      "status": "PASS",
+      "paired_line_id": "line_wind_cipher_chameleon",
+      "paired_character_id": "chr_blackhole_leader_scout",
+      "name_zh": "暗域全息風幕斬",
+      "star": 2,
+      "element": "wind",
+      "polarity": "yang",
+      "kind": "both",
+      "range_class": "melee",
+      "shape": "sweep",
+      "vfx_motif": "無聲疾掠展開洋紅目鏡掃描氣幕與捲尾黑曜符籙卡匣，十二道環列風符箋交叉封斬並沉默目標",
+      "visual_features": {
+        "motif_signature": [
+          "符籙卡匣風幕封斬"
+        ],
+        "silhouette_geometry": [
+          "黑曜符籙卡匣",
+          "十二道環列風符箋",
+          "洋紅目鏡掃描氣幕"
+        ],
+        "motion_trajectory": [
+          "無聲疾掠",
+          "交叉封斬"
+        ],
+        "palette_materials": [
+          "墨夜星銀",
+          "霓虹洋紅風"
+        ],
+        "impact_status": [
+          "思想封印沉默"
+        ]
+      },
+      "tier_rule": "幹部 1+2 星（★2）"
+    }
+  ],
+  "revision": "v3-20261211-original-naming-and-black-glove",
+  "updated_at": "2026-12-11T08:38:00+08:00",
+  "element_balance_summary": {
+    "policy": "0 光屬性；影屬性略多（宙獸 5 主屬／招式 6 招），其餘 8 屬性（金火土水木冰風雷）招式完全平均各 2 招；全批 17 線為 7 非生物工具／超自然現象 ＋ 10 反派生物（含《動物農莊》4 種全庫未使用動物：豬、渡鴉、信鴿、老鼠）；零暴力犯罪與違反人權物品",
+    "total_22_moves_by_element": {
+      "shadow": 6,
+      "metal": 2,
+      "fire": 2,
+      "earth": 2,
+      "water": 2,
+      "wood": 2,
+      "ice": 2,
+      "wind": 2,
+      "thunder": 2,
+      "light": 0
+    },
+    "total_17_creatures_primary_by_element": {
+      "shadow": 5,
+      "fire": 2,
+      "earth": 2,
+      "thunder": 2,
+      "wind": 2,
+      "metal": 1,
+      "water": 1,
+      "wood": 1,
+      "ice": 1,
+      "light": 0
+    },
+    "bio_vs_nonbio": {
+      "non_living_tools_and_phenomena": 7,
+      "villainous_creatures": 10,
+      "animal_farm_unused_species": [
+        "黑金戰甲巨豬",
+        "鋼刃黑羽渡鴉",
+        "黑曜廣播信鴿",
+        "暗渠噬訊巨鼠"
+      ]
+    }
+  },
+  "star_rating_policy": {
+    "chairman": "1+3 星（1 招 ★1 ＋ 1 招 ★3 史詩奧義）",
+    "leaders_4": "1+2 星（各 1 招 ★1 ＋ 1 招 ★2，不限定主動／被動或主副屬星級位置）",
+    "general_12": "一律 1+1 星（12 招專屬技全數為 ★1，各配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  }
+}

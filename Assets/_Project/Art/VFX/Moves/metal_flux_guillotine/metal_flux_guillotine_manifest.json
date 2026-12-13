@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "metal_flux_guillotine",
+  "star": 1,
+  "element": "metal",
+  "aoe_shape": "aoe_burst",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 143.43,
+    "fbx_bytes": 146876,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 16,
+    "mesh_min_required": 12,
+    "total_vertices": 2152,
+    "total_triangles": 4136,
+    "gif_kb": 770.74,
+    "gif_bytes": 789235,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "metal_flux_guillotine_vfx.py",
+    "fbx": "metal_flux_guillotine_vfx.fbx",
+    "gif": "metal_flux_guillotine_preview.gif",
+    "storyboard": "metal_flux_guillotine_storyboard.png",
+    "bright_qa_peak": "metal_flux_guillotine_bright_qa_peak.png",
+    "spec": "metal_flux_guillotine_spec.json",
+    "manifest": "metal_flux_guillotine_manifest.json"
+  }
+}

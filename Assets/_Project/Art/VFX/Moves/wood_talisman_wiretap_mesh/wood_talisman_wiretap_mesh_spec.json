@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wood_talisman_wiretap_mesh",
+  "title_zh": "符籙光纖監聽網",
+  "title_en": "Wood Talisman Wiretap Mesh",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "Leader ★1",
+  "element": "wood",
+  "archetype": "mid_cone",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ranged_cone",
+  "range_m": 5.5,
+  "windup_ms": 320,
+  "cooldown_ms": 3800,
+  "motif": "光纖符籙監聽網",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ranged_cone",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#14532D",
+      "#16A34A",
+      "#7E22CE",
+      "#EC4899"
+    ],
+    "forbidden_colors": [
+      "冰青",
+      "純白"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.12,
+      "tint_hex": "#14532D",
+      "fade_in_ms": 180,
+      "hold_ms": 360,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -1.5,
+      "shake_amplitude": 0.09,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1100,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "mesh_names": [
+      "TalismanWiretapMesh_TelegraphRing_Outer",
+      "TalismanWiretapMesh_TelegraphRing_Inner",
+      "TalismanWiretapMesh_CoreProp_Primary",
+      "TalismanWiretapMesh_CoreProp_Frame",
+      "TalismanWiretapMesh_SculptBlade_1",
+      "TalismanWiretapMesh_SculptBlade_2",
+      "TalismanWiretapMesh_SculptBlade_3",
+      "TalismanWiretapMesh_SculptBlade_4",
+      "TalismanWiretapMesh_EnergyRibbon_L",
+      "TalismanWiretapMesh_EnergyRibbon_R",
+      "TalismanWiretapMesh_ImpactCrest_Main",
+      "TalismanWiretapMesh_ImpactCrest_Sub",
+      "TalismanWiretapMesh_ShardCluster_1",
+      "TalismanWiretapMesh_ShardCluster_2",
+      "TalismanWiretapMesh_ShardCluster_3",
+      "TalismanWiretapMesh_DissipateMotes"
+    ],
+    "total_vertices": 2088,
+    "total_triangles": 3920,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.1
+  },
+  "uniqueness_audit": {
+    "motif_signature": "光纖符籙監聽網",
+    "global_min_dissimilarity_pct": 74.0,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 161.93,
+    "gif_kb": 720.99,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

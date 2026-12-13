@@ -13,17 +13,6 @@ namespace Cosmimera.Bootstrap.Demo
 
         // PA-21: Clash Royale miniature sculpture vertex-color helpers (zero extra shader pass / VRAM).
         // Warm golden top-plane lift & cool purple-indigo fold shadow keep chunky silhouettes legible at 6-12 m.
-        // Why: counterpart of DressWarmTop; darkens toward a cool indigo shadow (PA-25 RaceArt satin-cel accents).
-        private static Color DressCoolShadow(Color c, float amount = 0.20f)
-        {
-            float k = math.saturate(amount);
-            return new Color(
-                math.saturate(c.r * (1f - k * 0.80f)), 
-                math.saturate(c.g * (1f - k * 0.68f)),
-                math.saturate(c.b * (1f - k * 0.38f) + k * 0.05f),
-                1f);
-        }
-
         private static Color DressWarmTop(Color c, float amount = 0.14f)
         {
             float k = math.saturate(amount);

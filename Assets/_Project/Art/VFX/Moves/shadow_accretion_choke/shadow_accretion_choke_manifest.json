@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_accretion_choke",
+  "title_zh": "視界吸積鎖喉",
+  "title_en": "Shadow Accretion Choke",
+  "element": "shadow",
+  "tier": "general_1star",
+  "aoe_shape": "ranged_line",
+  "mesh_count": 16,
+  "vertex_count": 1270,
+  "triangle_count": 2332,
+  "fbx_kb": 131.11,
+  "gif_kb": 663.77,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "shadow_accretion_choke_vfx.py",
+      "size_bytes": 61504,
+      "sha256_prefix": "550d85316a4e9cbc"
+    },
+    {
+      "filename": "shadow_accretion_choke_vfx.fbx",
+      "size_bytes": 134252,
+      "sha256_prefix": "653d9bbc809054f5"
+    },
+    {
+      "filename": "shadow_accretion_choke_preview.gif",
+      "size_bytes": 679697,
+      "sha256_prefix": "c333b87828b1dbce"
+    },
+    {
+      "filename": "shadow_accretion_choke_storyboard.png",
+      "size_bytes": 315206,
+      "sha256_prefix": "10ae957db2052114"
+    },
+    {
+      "filename": "shadow_accretion_choke_bright_qa_peak.png",
+      "size_bytes": 76823,
+      "sha256_prefix": "feeb84171380f84d"
+    },
+    {
+      "filename": "shadow_accretion_choke_spec.json",
+      "size_bytes": 3234,
+      "sha256_prefix": "7cc7e2a576e6f254"
+    }
+  ]
+}

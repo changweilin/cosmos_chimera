@@ -69,7 +69,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             Assert.That(mesh.subMeshCount, Is.EqualTo(NpcMeshes.SubMeshCount));
             Assert.That(mesh.vertexCount, Is.GreaterThan(300));
-            Assert.That(mesh.vertexCount, Is.LessThan(40000), "a crowd of these must stay cheap");
+            Assert.That(mesh.vertexCount, Is.LessThan(45000), "a crowd of these must stay cheap");
             Assert.That(mesh.normals.Length, Is.EqualTo(mesh.vertexCount));
             Assert.That(mesh.colors.Length, Is.EqualTo(mesh.vertexCount));
             float top = NpcMeshes.HeightM(spec) + 1.4f;

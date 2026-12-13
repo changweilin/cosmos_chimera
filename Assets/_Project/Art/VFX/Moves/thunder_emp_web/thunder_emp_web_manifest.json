@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "thunder_emp_web",
+  "title_zh": "高壓脈衝蛛網",
+  "title_en": "Thunder Emp Web",
+  "element": "thunder",
+  "tier": "general_1star",
+  "aoe_shape": "ranged_cone",
+  "mesh_count": 16,
+  "vertex_count": 1030,
+  "triangle_count": 1828,
+  "fbx_kb": 120.29,
+  "gif_kb": 814.45,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "thunder_emp_web_vfx.py",
+      "size_bytes": 61190,
+      "sha256_prefix": "aa1f5d5ef8402a35"
+    },
+    {
+      "filename": "thunder_emp_web_vfx.fbx",
+      "size_bytes": 123180,
+      "sha256_prefix": "8b14c50a1f2e1f30"
+    },
+    {
+      "filename": "thunder_emp_web_preview.gif",
+      "size_bytes": 833992,
+      "sha256_prefix": "439a08f3033ac1cf"
+    },
+    {
+      "filename": "thunder_emp_web_storyboard.png",
+      "size_bytes": 382630,
+      "sha256_prefix": "c2b816d3690886ba"
+    },
+    {
+      "filename": "thunder_emp_web_bright_qa_peak.png",
+      "size_bytes": 87168,
+      "sha256_prefix": "5610d23225111bc1"
+    },
+    {
+      "filename": "thunder_emp_web_spec.json",
+      "size_bytes": 3092,
+      "sha256_prefix": "bb24f09fb2aca466"
+    }
+  ]
+}

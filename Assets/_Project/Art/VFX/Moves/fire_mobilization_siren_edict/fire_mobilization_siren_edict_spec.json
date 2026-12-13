@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "fire_mobilization_siren_edict",
+  "title_zh": "恆戰號角動員令",
+  "title_en": "Fire Mobilization Siren Edict",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "Leader ★2",
+  "element": "fire",
+  "archetype": "mid_burst",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "aoe_burst",
+  "range_m": 5.5,
+  "windup_ms": 420,
+  "cooldown_ms": 4800,
+  "motif": "黑金擴音號角焰浪",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "aoe_burst",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1C1917",
+      "#EA580C",
+      "#9D174D",
+      "#FACC15"
+    ],
+    "forbidden_colors": [
+      "冰藍",
+      "青綠"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "dim_factor": 0.28,
+      "tint_hex": "#1C1917",
+      "fade_in_ms": 180,
+      "hold_ms": 360,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -3.0,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 1
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1100,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "mesh_names": [
+      "MobilizationSirenEdict_TelegraphRing_Outer",
+      "MobilizationSirenEdict_TelegraphRing_Inner",
+      "MobilizationSirenEdict_CoreProp_Primary",
+      "MobilizationSirenEdict_CoreProp_Frame",
+      "MobilizationSirenEdict_SculptBlade_1",
+      "MobilizationSirenEdict_SculptBlade_2",
+      "MobilizationSirenEdict_SculptBlade_3",
+      "MobilizationSirenEdict_SculptBlade_4",
+      "MobilizationSirenEdict_EnergyRibbon_L",
+      "MobilizationSirenEdict_EnergyRibbon_R",
+      "MobilizationSirenEdict_ImpactCrest_Main",
+      "MobilizationSirenEdict_ImpactCrest_Sub",
+      "MobilizationSirenEdict_ShardCluster_1",
+      "MobilizationSirenEdict_ShardCluster_2",
+      "MobilizationSirenEdict_ShardCluster_3",
+      "MobilizationSirenEdict_DissipateMotes"
+    ],
+    "total_vertices": 4548,
+    "total_triangles": 8816,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 1,
+    "peak_t_sec": 1.1
+  },
+  "uniqueness_audit": {
+    "motif_signature": "黑金擴音號角焰浪",
+    "global_min_dissimilarity_pct": 79.0,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 218.11,
+    "gif_kb": 754.65,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

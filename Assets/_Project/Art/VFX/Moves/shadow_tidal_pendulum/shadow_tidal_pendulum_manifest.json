@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_tidal_pendulum",
+  "star": 2,
+  "element": "shadow",
+  "aoe_shape": "ground_field",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 204.78,
+    "fbx_bytes": 209692,
+    "fbx_min_required_kb": 100.0,
+    "mesh_count": 16,
+    "mesh_min_required": 14,
+    "total_vertices": 4258,
+    "total_triangles": 8336,
+    "gif_kb": 757.74,
+    "gif_bytes": 775930,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "shadow_tidal_pendulum_vfx.py",
+    "fbx": "shadow_tidal_pendulum_vfx.fbx",
+    "gif": "shadow_tidal_pendulum_preview.gif",
+    "storyboard": "shadow_tidal_pendulum_storyboard.png",
+    "bright_qa_peak": "shadow_tidal_pendulum_bright_qa_peak.png",
+    "spec": "shadow_tidal_pendulum_spec.json",
+    "manifest": "shadow_tidal_pendulum_manifest.json"
+  }
+}

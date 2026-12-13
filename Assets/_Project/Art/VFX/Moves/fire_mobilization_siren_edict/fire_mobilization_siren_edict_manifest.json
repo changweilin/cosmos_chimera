@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "fire_mobilization_siren_edict",
+  "star": 2,
+  "element": "fire",
+  "aoe_shape": "aoe_burst",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 218.11,
+    "fbx_bytes": 223340,
+    "fbx_min_required_kb": 100.0,
+    "mesh_count": 16,
+    "mesh_min_required": 14,
+    "total_vertices": 4548,
+    "total_triangles": 8816,
+    "gif_kb": 754.65,
+    "gif_bytes": 772761,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "fire_mobilization_siren_edict_vfx.py",
+    "fbx": "fire_mobilization_siren_edict_vfx.fbx",
+    "gif": "fire_mobilization_siren_edict_preview.gif",
+    "storyboard": "fire_mobilization_siren_edict_storyboard.png",
+    "bright_qa_peak": "fire_mobilization_siren_edict_bright_qa_peak.png",
+    "spec": "fire_mobilization_siren_edict_spec.json",
+    "manifest": "fire_mobilization_siren_edict_manifest.json"
+  }
+}

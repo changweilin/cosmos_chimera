@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wood_pitcher_mire",
+  "title_zh": "蝕腐豬籠酸沼",
+  "title_en": "Wood Pitcher Mire",
+  "element": "wood",
+  "tier": "general_1star",
+  "aoe_shape": "ground_field",
+  "mesh_count": 16,
+  "vertex_count": 984,
+  "triangle_count": 1776,
+  "fbx_kb": 123.76,
+  "gif_kb": 782.08,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "wood_pitcher_mire_vfx.py",
+      "size_bytes": 61427,
+      "sha256_prefix": "33acb3efa4f6df2e"
+    },
+    {
+      "filename": "wood_pitcher_mire_vfx.fbx",
+      "size_bytes": 126732,
+      "sha256_prefix": "78913a81b7202d60"
+    },
+    {
+      "filename": "wood_pitcher_mire_preview.gif",
+      "size_bytes": 800854,
+      "sha256_prefix": "0305ca33ef7eb8ba"
+    },
+    {
+      "filename": "wood_pitcher_mire_storyboard.png",
+      "size_bytes": 389421,
+      "sha256_prefix": "3990cd32d74cedd0"
+    },
+    {
+      "filename": "wood_pitcher_mire_bright_qa_peak.png",
+      "size_bytes": 83519,
+      "sha256_prefix": "e0d7f1efd5bfc180"
+    },
+    {
+      "filename": "wood_pitcher_mire_spec.json",
+      "size_bytes": 3182,
+      "sha256_prefix": "fba525a6a80e67ac"
+    }
+  ]
+}

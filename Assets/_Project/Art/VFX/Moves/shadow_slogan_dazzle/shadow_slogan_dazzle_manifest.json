@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_slogan_dazzle",
+  "title_zh": "偽光口號眩幕",
+  "title_en": "Shadow Slogan Dazzle",
+  "element": "shadow",
+  "tier": "general_1star",
+  "aoe_shape": "ranged_line",
+  "mesh_count": 16,
+  "vertex_count": 578,
+  "triangle_count": 928,
+  "fbx_kb": 102.65,
+  "gif_kb": 686.03,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "shadow_slogan_dazzle_vfx.py",
+      "size_bytes": 61551,
+      "sha256_prefix": "fa247988f7746a2d"
+    },
+    {
+      "filename": "shadow_slogan_dazzle_vfx.fbx",
+      "size_bytes": 105116,
+      "sha256_prefix": "b2b062fe298968fe"
+    },
+    {
+      "filename": "shadow_slogan_dazzle_preview.gif",
+      "size_bytes": 702498,
+      "sha256_prefix": "8989d60bdc95e0f0"
+    },
+    {
+      "filename": "shadow_slogan_dazzle_storyboard.png",
+      "size_bytes": 318927,
+      "sha256_prefix": "c8af08dc6eb51d11"
+    },
+    {
+      "filename": "shadow_slogan_dazzle_bright_qa_peak.png",
+      "size_bytes": 69952,
+      "sha256_prefix": "053988098e5dcbce"
+    },
+    {
+      "filename": "shadow_slogan_dazzle_spec.json",
+      "size_bytes": 3200,
+      "sha256_prefix": "3c03df5bf1739ffb"
+    }
+  ]
+}

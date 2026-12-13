@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_nihilus_tesseract",
+  "star": 3,
+  "element": "shadow",
+  "aoe_shape": "ground_field",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 225.12,
+    "fbx_bytes": 230524,
+    "fbx_min_required_kb": 155.0,
+    "mesh_count": 18,
+    "mesh_min_required": 16,
+    "total_vertices": 5456,
+    "total_triangles": 10424,
+    "gif_kb": 810.07,
+    "gif_bytes": 829516,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "shadow_nihilus_tesseract_vfx.py",
+    "fbx": "shadow_nihilus_tesseract_vfx.fbx",
+    "gif": "shadow_nihilus_tesseract_preview.gif",
+    "storyboard": "shadow_nihilus_tesseract_storyboard.png",
+    "bright_qa_peak": "shadow_nihilus_tesseract_bright_qa_peak.png",
+    "spec": "shadow_nihilus_tesseract_spec.json",
+    "manifest": "shadow_nihilus_tesseract_manifest.json"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "fire_siren_heatwave",
+  "title_zh": "狂熱廣播熾爆",
+  "title_en": "Fire Siren Heatwave",
+  "element": "fire",
+  "tier": "general_1star",
+  "aoe_shape": "aoe_burst",
+  "mesh_count": 16,
+  "vertex_count": 1228,
+  "triangle_count": 2336,
+  "fbx_kb": 124.43,
+  "gif_kb": 809.62,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "fire_siren_heatwave_vfx.py",
+      "size_bytes": 61279,
+      "sha256_prefix": "fc0a5da1eca72392"
+    },
+    {
+      "filename": "fire_siren_heatwave_vfx.fbx",
+      "size_bytes": 127420,
+      "sha256_prefix": "bce9e8f1c891159b"
+    },
+    {
+      "filename": "fire_siren_heatwave_preview.gif",
+      "size_bytes": 829050,
+      "sha256_prefix": "891576c6b3b18aa6"
+    },
+    {
+      "filename": "fire_siren_heatwave_storyboard.png",
+      "size_bytes": 378829,
+      "sha256_prefix": "4dafc04f39f1197b"
+    },
+    {
+      "filename": "fire_siren_heatwave_bright_qa_peak.png",
+      "size_bytes": 84942,
+      "sha256_prefix": "102cf10413d3c5e8"
+    },
+    {
+      "filename": "fire_siren_heatwave_spec.json",
+      "size_bytes": 3220,
+      "sha256_prefix": "c2412d246952886f"
+    }
+  ]
+}

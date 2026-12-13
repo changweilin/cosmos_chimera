@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "ice_zero_order_decree",
+  "star": 1,
+  "element": "ice",
+  "aoe_shape": "ranged_line",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 134.25,
+    "fbx_bytes": 137468,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 16,
+    "mesh_min_required": 12,
+    "total_vertices": 1930,
+    "total_triangles": 3664,
+    "gif_kb": 786.36,
+    "gif_bytes": 805236,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0006
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "ice_zero_order_decree_vfx.py",
+    "fbx": "ice_zero_order_decree_vfx.fbx",
+    "gif": "ice_zero_order_decree_preview.gif",
+    "storyboard": "ice_zero_order_decree_storyboard.png",
+    "bright_qa_peak": "ice_zero_order_decree_bright_qa_peak.png",
+    "spec": "ice_zero_order_decree_spec.json",
+    "manifest": "ice_zero_order_decree_manifest.json"
+  }
+}

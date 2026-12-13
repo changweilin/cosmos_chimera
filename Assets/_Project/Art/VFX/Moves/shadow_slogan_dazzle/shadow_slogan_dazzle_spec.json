@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_slogan_dazzle",
+  "title_zh": "偽光口號眩幕",
+  "title_en": "Shadow Slogan Dazzle",
+  "element": "shadow",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yin",
+  "prototype": "long_line",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ranged_line",
+  "shape": "line",
+  "stats": {
+    "power": 62,
+    "accuracy_pct": 98,
+    "range_m": 14.0,
+    "windup_ms": 350,
+    "cooldown_ms": 3900
+  },
+  "animation_binding": {
+    "clip": "atk_ranged_line",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Front",
+      "Socket_Core_FX"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ranged_line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0F071A",
+      "#6B21A8",
+      "#312E81",
+      "#D4AF37"
+    ],
+    "forbidden_colors": [
+      "holy_white",
+      "ice_blue"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        1.02,
+        1.3
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.16,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 578,
+    "triangle_count": 928,
+    "fbx_bytes": 105116,
+    "fbx_kb": 102.65,
+    "unity_z_aligned": true,
+    "part_names": [
+      "SloganDazzle_TelegraphRing_Outer",
+      "SloganDazzle_TelegraphRing_Inner",
+      "SloganDazzle_CoreProp_Primary",
+      "SloganDazzle_CoreProp_Frame",
+      "SloganDazzle_SculptBlade_1",
+      "SloganDazzle_SculptBlade_2",
+      "SloganDazzle_SculptBlade_3",
+      "SloganDazzle_SculptBlade_4",
+      "SloganDazzle_EnergyRibbon_L",
+      "SloganDazzle_EnergyRibbon_R",
+      "SloganDazzle_ImpactCrest_Main",
+      "SloganDazzle_ImpactCrest_Sub",
+      "SloganDazzle_ShardCluster_1",
+      "SloganDazzle_ShardCluster_2",
+      "SloganDazzle_ShardCluster_3",
+      "SloganDazzle_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "信鴿密筒口號幕",
+    "silhouette_elements": [
+      "群鴿剪影扇陣",
+      "閃爍暗紫字標",
+      "干擾噪點光牆"
+    ],
+    "motion_trajectory": "直線貫穿 → 散射眩目",
+    "impact_status": "致盲暈眩",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 702498,
+    "gif_kb": 686.03,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

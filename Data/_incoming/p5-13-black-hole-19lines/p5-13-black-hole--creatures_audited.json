@@ -1,0 +1,4706 @@
+[
+  {
+    "id": "shadow_horizon_cub",
+    "line_id": "line_shadow_event_horizon_hyena",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_horizon_hyena",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 56,
+      "speed": 63,
+      "yin_atk": 37,
+      "yang_atk": 77,
+      "yin_def": 47,
+      "yang_def": 80
+    },
+    "signature_move": "shadow_accretion_choke",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "暗淵斑鬣狗 × 吸積盤項圈與碎骨虛空顎",
+      "stage_look": "黑洞黨先鋒隊標準巡邏斑鬣狗，斜背斑紋與頸部微光吸積盤項圈（juvenile 型態）",
+      "role": "黑洞黨暗域巡邏清道夫：以群體圍獵與碎骨咬力追蹤異議者與清理痕跡的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗淵斑鬣狗",
+    "visual_features": {
+      "motif_signature": [
+        "吸積項圈鬣狗",
+        "斜背裂顎獸"
+      ],
+      "silhouette_geometry": [
+        "前高後低斜背",
+        "圓耳厚顎四足",
+        "斑紋鬃脊輪廓"
+      ],
+      "evolution_motion": [
+        "低伏嗅蹤奔姿",
+        "群獵鎖喉撲態"
+      ],
+      "palette_materials": [
+        "玄黑斑點皮毛",
+        "深紫羅蘭鬃毛",
+        "吸積金項圈"
+      ],
+      "stage_scale": [
+        "厚重顎骨增寬",
+        "項圈多層擴環"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_shadow_event_horizon_hound",
+      "original_id": "shadow_horizon_pup",
+      "conflict_reason": "與既有 ch_line_metal_radarhound（獵犬）及 ch_line_ice_frostwolf（灰狼）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_horizon_hyena",
+    "line_id": "line_shadow_event_horizon_hyena",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_horizon_crocuta",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 71,
+      "speed": 79,
+      "yin_atk": 46,
+      "yang_atk": 96,
+      "yin_def": 58,
+      "yang_def": 100
+    },
+    "signature_move": "shadow_accretion_choke",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "暗淵斑鬣狗 × 吸積盤項圈與碎骨虛空顎",
+      "stage_look": "黑洞黨先鋒隊標準巡邏斑鬣狗，斜背斑紋與頸部微光吸積盤項圈（adolescent 型態）",
+      "role": "黑洞黨暗域巡邏清道夫：以群體圍獵與碎骨咬力追蹤異議者與清理痕跡的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗淵斑鬣狗",
+    "visual_features": {
+      "motif_signature": [
+        "吸積項圈鬣狗",
+        "斜背裂顎獸"
+      ],
+      "silhouette_geometry": [
+        "前高後低斜背",
+        "圓耳厚顎四足",
+        "斑紋鬃脊輪廓"
+      ],
+      "evolution_motion": [
+        "低伏嗅蹤奔姿",
+        "群獵鎖喉撲態"
+      ],
+      "palette_materials": [
+        "玄黑斑點皮毛",
+        "深紫羅蘭鬃毛",
+        "吸積金項圈"
+      ],
+      "stage_scale": [
+        "厚重顎骨增寬",
+        "項圈多層擴環"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_shadow_event_horizon_hound",
+      "original_id": "shadow_horizon_hound",
+      "conflict_reason": "與既有 ch_line_metal_radarhound（獵犬）及 ch_line_ice_frostwolf（灰狼）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_horizon_crocuta",
+    "line_id": "line_shadow_event_horizon_hyena",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 95,
+      "yin_atk": 55,
+      "yang_atk": 115,
+      "yin_def": 70,
+      "yang_def": 120
+    },
+    "signature_move": "shadow_accretion_choke",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "暗淵斑鬣狗 × 吸積盤項圈與碎骨虛空顎",
+      "stage_look": "黑洞黨先鋒隊標準巡邏斑鬣狗，斜背斑紋與頸部微光吸積盤項圈（adult 型態）",
+      "role": "黑洞黨暗域巡邏清道夫：以群體圍獵與碎骨咬力追蹤異議者與清理痕跡的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗淵斑鬣狗",
+    "visual_features": {
+      "motif_signature": [
+        "吸積項圈鬣狗",
+        "斜背裂顎獸"
+      ],
+      "silhouette_geometry": [
+        "前高後低斜背",
+        "圓耳厚顎四足",
+        "斑紋鬃脊輪廓"
+      ],
+      "evolution_motion": [
+        "低伏嗅蹤奔姿",
+        "群獵鎖喉撲態"
+      ],
+      "palette_materials": [
+        "玄黑斑點皮毛",
+        "深紫羅蘭鬃毛",
+        "吸積金項圈"
+      ],
+      "stage_scale": [
+        "厚重顎骨增寬",
+        "項圈多層擴環"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_shadow_event_horizon_hound",
+      "original_id": "shadow_horizon_fenrir",
+      "conflict_reason": "與既有 ch_line_metal_radarhound（獵犬）及 ch_line_ice_frostwolf（灰狼）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_horizon_matriarch",
+    "line_id": "line_shadow_event_horizon_hyena",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 102,
+      "speed": 114,
+      "yin_atk": 66,
+      "yang_atk": 138,
+      "yin_def": 84,
+      "yang_def": 144
+    },
+    "signature_move": "shadow_accretion_choke",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": "shadow_horizon_crocuta",
+    "concept": {
+      "base": "暗淵斑鬣狗 × 吸積盤項圈與碎骨虛空顎",
+      "stage_look": "黑洞黨先鋒隊標準巡邏斑鬣狗，斜背斑紋與頸部微光吸積盤項圈（overload 型態）",
+      "role": "黑洞黨暗域巡邏清道夫：以群體圍獵與碎骨咬力追蹤異議者與清理痕跡的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗淵斑鬣狗",
+    "visual_features": {
+      "motif_signature": [
+        "吸積項圈鬣狗",
+        "斜背裂顎獸"
+      ],
+      "silhouette_geometry": [
+        "前高後低斜背",
+        "圓耳厚顎四足",
+        "斑紋鬃脊輪廓"
+      ],
+      "evolution_motion": [
+        "低伏嗅蹤奔姿",
+        "群獵鎖喉撲態"
+      ],
+      "palette_materials": [
+        "玄黑斑點皮毛",
+        "深紫羅蘭鬃毛",
+        "吸積金項圈"
+      ],
+      "stage_scale": [
+        "厚重顎骨增寬",
+        "項圈多層擴環"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_shadow_event_horizon_hound",
+      "original_id": "shadow_horizon_cerberus",
+      "conflict_reason": "與既有 ch_line_metal_radarhound（獵犬）及 ch_line_ice_frostwolf（灰狼）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_micro_screen",
+    "line_id": "line_shadow_panoptic_screen",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_wiretap_monitor",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "thunder": 110
+    },
+    "stats": {
+      "hp": 61,
+      "speed": 53,
+      "yin_atk": 83,
+      "yang_atk": 33,
+      "yin_def": 77,
+      "yang_def": 53
+    },
+    "signature_move": "shadow_panoptic_gaze_lock",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": "幼年型態：精巧復古黑曜 CRT 監控機身、雙兔耳天線與發光紫金事件視界獨眼。",
+    "primary_archetype": "黑曜凝視螢屏（暗／雷全域監控顯像靈體）",
+    "visual_features": {
+      "motif_signature": [
+        "引力球囊章魚",
+        "黑洞吸盤八腕"
+      ],
+      "silhouette_geometry": [
+        "膨大圓頂頭囊",
+        "八腕螺旋伸展",
+        "無骨軟體輪廓"
+      ],
+      "evolution_motion": [
+        "噴射懸浮姿態",
+        "八腕絞鎖纏態"
+      ],
+      "palette_materials": [
+        "墨黑濕滑軟皮",
+        "深紫引力氣囊",
+        "暗金吸盤環"
+      ],
+      "stage_scale": [
+        "頭囊奇點膨脹",
+        "觸腕加長倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_shadow_gravity_octopus",
+      "original_id": "shadow_orb_octlet",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）",
+    "name_zh": "微影小螢屏"
+  },
+  {
+    "id": "shadow_wiretap_monitor",
+    "line_id": "line_shadow_panoptic_screen",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_panoptic_screen",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "thunder": 110
+    },
+    "stats": {
+      "hp": 74,
+      "speed": 67,
+      "yin_atk": 104,
+      "yang_atk": 42,
+      "yin_def": 96,
+      "yang_def": 67
+    },
+    "signature_move": "shadow_panoptic_gaze_lock",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": "少年型態：加寬黃銅鉚釘監視框體、雙側揚聲柵欄與高壓陰極射線線圈。",
+    "primary_archetype": "黑曜凝視螢屏（暗／雷全域監控顯像靈體）",
+    "visual_features": {
+      "motif_signature": [
+        "引力球囊章魚",
+        "黑洞吸盤八腕"
+      ],
+      "silhouette_geometry": [
+        "膨大圓頂頭囊",
+        "八腕螺旋伸展",
+        "無骨軟體輪廓"
+      ],
+      "evolution_motion": [
+        "噴射懸浮姿態",
+        "八腕絞鎖纏態"
+      ],
+      "palette_materials": [
+        "墨黑濕滑軟皮",
+        "深紫引力氣囊",
+        "暗金吸盤環"
+      ],
+      "stage_scale": [
+        "頭囊奇點膨脹",
+        "觸腕加長倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_shadow_gravity_octopus",
+      "original_id": "shadow_graviton_octo",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）",
+    "name_zh": "監聽顯像屏"
+  },
+  {
+    "id": "shadow_panoptic_screen",
+    "line_id": "line_shadow_panoptic_screen",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_horizon_panopticon",
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "thunder": 110
+    },
+    "stats": {
+      "hp": 90,
+      "speed": 80,
+      "yin_atk": 125,
+      "yang_atk": 50,
+      "yin_def": 115,
+      "yang_def": 80
+    },
+    "signature_move": "shadow_panoptic_gaze_lock",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": "成年型態：倒角黑曜與古銅監控主屏、曲面實體暗玻璃凝視之眼與拋物面雷達冠。",
+    "primary_archetype": "黑曜凝視螢屏（暗／雷全域監控顯像靈體）",
+    "visual_features": {
+      "motif_signature": [
+        "引力球囊章魚",
+        "黑洞吸盤八腕"
+      ],
+      "silhouette_geometry": [
+        "膨大圓頂頭囊",
+        "八腕螺旋伸展",
+        "無骨軟體輪廓"
+      ],
+      "evolution_motion": [
+        "噴射懸浮姿態",
+        "八腕絞鎖纏態"
+      ],
+      "palette_materials": [
+        "墨黑濕滑軟皮",
+        "深紫引力氣囊",
+        "暗金吸盤環"
+      ],
+      "stage_scale": [
+        "頭囊奇點膨脹",
+        "觸腕加長倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_shadow_gravity_octopus",
+      "original_id": "shadow_abyss_kraken",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）",
+    "name_zh": "黑曜凝視螢屏"
+  },
+  {
+    "id": "shadow_horizon_panopticon",
+    "line_id": "line_shadow_panoptic_screen",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "thunder": 110
+    },
+    "stats": {
+      "hp": 108,
+      "speed": 96,
+      "yin_atk": 150,
+      "yang_atk": 60,
+      "yin_def": 138,
+      "yang_def": 96
+    },
+    "signature_move": "shadow_panoptic_gaze_lock",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": "shadow_panoptic_screen",
+    "concept": "過載型態：主屏＋四座側翼副監控屏陣列、高壓雷達冠與絕緣電纜三爪臂。",
+    "primary_archetype": "黑曜凝視螢屏（暗／雷全域監控顯像靈體）",
+    "visual_features": {
+      "motif_signature": [
+        "引力球囊章魚",
+        "黑洞吸盤八腕"
+      ],
+      "silhouette_geometry": [
+        "膨大圓頂頭囊",
+        "八腕螺旋伸展",
+        "無骨軟體輪廓"
+      ],
+      "evolution_motion": [
+        "噴射懸浮姿態",
+        "八腕絞鎖纏態"
+      ],
+      "palette_materials": [
+        "墨黑濕滑軟皮",
+        "深紫引力氣囊",
+        "暗金吸盤環"
+      ],
+      "stage_scale": [
+        "頭囊奇點膨脹",
+        "觸腕加長倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_shadow_gravity_octopus",
+      "original_id": "shadow_singularity_leviathan",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）",
+    "name_zh": "超載全域視界屏"
+  },
+  {
+    "id": "metal_gimbal_orb",
+    "line_id": "line_metal_orbital_armillary",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "metal_armillary_sentry",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 53,
+      "speed": 57,
+      "yin_atk": 43,
+      "yang_atk": 80,
+      "yin_def": 60,
+      "yang_def": 67
+    },
+    "signature_move": "metal_armillary_salvo",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑金軌道渾天儀砲台 × 三軸正交星環與聚束砲心",
+      "stage_look": "黑洞黨黑金鍛鋼三軸正交渾天儀砲台，中央懸浮精密瞄準砲心（juvenile 型態）",
+      "role": "黑洞黨軌道監控與精準火力投射機兵：以三軸正交渾天星環鎖定並聚束轟擊目標",
+      "palette": "黑曜鍛鋼、拉絲吸積金、暗紅瞄準雷射",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "軌道渾天儀砲台",
+    "visual_features": {
+      "motif_signature": [
+        "黑金渾天儀環",
+        "三軸軌道砲心"
+      ],
+      "silhouette_geometry": [
+        "多軸正交球環",
+        "中央砲管懸核",
+        "精密刻度球架"
+      ],
+      "evolution_motion": [
+        "三軸陀螺自轉",
+        "校準鎖定展開"
+      ],
+      "palette_materials": [
+        "黑曜鍛鋼外環",
+        "拉絲吸積金框",
+        "暗紅瞄準雷射"
+      ],
+      "stage_scale": [
+        "同心軌道增環",
+        "聯裝磁軌擴砲"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_metal_orbital_drone",
+      "original_id": "metal_void_probe",
+      "conflict_reason": "與既有 ch_1st_batch_thunder_drone（多旋翼巡航無人機）及 ch_line_wind_fluteglider（近地軌道浮空站）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "metal_armillary_sentry",
+    "line_id": "line_metal_orbital_armillary",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "metal_orbital_armillary",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 67,
+      "speed": 71,
+      "yin_atk": 54,
+      "yang_atk": 100,
+      "yin_def": 75,
+      "yang_def": 83
+    },
+    "signature_move": "metal_armillary_salvo",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑金軌道渾天儀砲台 × 三軸正交星環與聚束砲心",
+      "stage_look": "黑洞黨黑金鍛鋼三軸正交渾天儀砲台，中央懸浮精密瞄準砲心（adolescent 型態）",
+      "role": "黑洞黨軌道監控與精準火力投射機兵：以三軸正交渾天星環鎖定並聚束轟擊目標",
+      "palette": "黑曜鍛鋼、拉絲吸積金、暗紅瞄準雷射",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "軌道渾天儀砲台",
+    "visual_features": {
+      "motif_signature": [
+        "黑金渾天儀環",
+        "三軸軌道砲心"
+      ],
+      "silhouette_geometry": [
+        "多軸正交球環",
+        "中央砲管懸核",
+        "精密刻度球架"
+      ],
+      "evolution_motion": [
+        "三軸陀螺自轉",
+        "校準鎖定展開"
+      ],
+      "palette_materials": [
+        "黑曜鍛鋼外環",
+        "拉絲吸積金框",
+        "暗紅瞄準雷射"
+      ],
+      "stage_scale": [
+        "同心軌道增環",
+        "聯裝磁軌擴砲"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_metal_orbital_drone",
+      "original_id": "metal_orbit_sentinel",
+      "conflict_reason": "與既有 ch_1st_batch_thunder_drone（多旋翼巡航無人機）及 ch_line_wind_fluteglider（近地軌道浮空站）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "metal_orbital_armillary",
+    "line_id": "line_metal_orbital_armillary",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 80,
+      "speed": 85,
+      "yin_atk": 65,
+      "yang_atk": 120,
+      "yin_def": 90,
+      "yang_def": 100
+    },
+    "signature_move": "metal_armillary_salvo",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑金軌道渾天儀砲台 × 三軸正交星環與聚束砲心",
+      "stage_look": "黑洞黨黑金鍛鋼三軸正交渾天儀砲台，中央懸浮精密瞄準砲心（adult 型態）",
+      "role": "黑洞黨軌道監控與精準火力投射機兵：以三軸正交渾天星環鎖定並聚束轟擊目標",
+      "palette": "黑曜鍛鋼、拉絲吸積金、暗紅瞄準雷射",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "軌道渾天儀砲台",
+    "visual_features": {
+      "motif_signature": [
+        "黑金渾天儀環",
+        "三軸軌道砲心"
+      ],
+      "silhouette_geometry": [
+        "多軸正交球環",
+        "中央砲管懸核",
+        "精密刻度球架"
+      ],
+      "evolution_motion": [
+        "三軸陀螺自轉",
+        "校準鎖定展開"
+      ],
+      "palette_materials": [
+        "黑曜鍛鋼外環",
+        "拉絲吸積金框",
+        "暗紅瞄準雷射"
+      ],
+      "stage_scale": [
+        "同心軌道增環",
+        "聯裝磁軌擴砲"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_metal_orbital_drone",
+      "original_id": "metal_warp_annihilator",
+      "conflict_reason": "與既有 ch_1st_batch_thunder_drone（多旋翼巡航無人機）及 ch_line_wind_fluteglider（近地軌道浮空站）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "metal_celestial_dreadnought",
+    "line_id": "line_metal_orbital_armillary",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 96,
+      "speed": 102,
+      "yin_atk": 78,
+      "yang_atk": 144,
+      "yin_def": 108,
+      "yang_def": 120
+    },
+    "signature_move": "metal_armillary_salvo",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": "metal_orbital_armillary",
+    "concept": {
+      "base": "黑金軌道渾天儀砲台 × 三軸正交星環與聚束砲心",
+      "stage_look": "黑洞黨黑金鍛鋼三軸正交渾天儀砲台，中央懸浮精密瞄準砲心（overload 型態）",
+      "role": "黑洞黨軌道監控與精準火力投射機兵：以三軸正交渾天星環鎖定並聚束轟擊目標",
+      "palette": "黑曜鍛鋼、拉絲吸積金、暗紅瞄準雷射",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "軌道渾天儀砲台",
+    "visual_features": {
+      "motif_signature": [
+        "黑金渾天儀環",
+        "三軸軌道砲心"
+      ],
+      "silhouette_geometry": [
+        "多軸正交球環",
+        "中央砲管懸核",
+        "精密刻度球架"
+      ],
+      "evolution_motion": [
+        "三軸陀螺自轉",
+        "校準鎖定展開"
+      ],
+      "palette_materials": [
+        "黑曜鍛鋼外環",
+        "拉絲吸積金框",
+        "暗紅瞄準雷射"
+      ],
+      "stage_scale": [
+        "同心軌道增環",
+        "聯裝磁軌擴砲"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_metal_orbital_drone",
+      "original_id": "metal_singularity_dreadnought",
+      "conflict_reason": "與既有 ch_1st_batch_thunder_drone（多旋翼巡航無人機）及 ch_line_wind_fluteglider（近地軌道浮空站）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "thunder_jammer_mite",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "thunder_arc_weaver",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 50,
+      "speed": 77,
+      "yin_atk": 80,
+      "yang_atk": 43,
+      "yin_def": 57,
+      "yang_def": 53
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（juvenile 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "高壓脈衝捕鳥蛛",
+    "visual_features": {
+      "motif_signature": [
+        "高壓脈衝蛛腹",
+        "黑金電弧螯肢"
+      ],
+      "silhouette_geometry": [
+        "八足高架拱腿",
+        "球形電容後腹",
+        "雙鉤前螯輪廓"
+      ],
+      "evolution_motion": [
+        "八足疾行攀附",
+        "吐絲結網放電"
+      ],
+      "palette_materials": [
+        "玄黑剛毛甲殼",
+        "亮金絕緣關節",
+        "電光藍紫弧絲"
+      ],
+      "stage_scale": [
+        "蛛腿液壓加長",
+        "後腹電網增容"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_thunder_arc_spider",
+      "original_id": "thunder_jammer_mite",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "thunder_arc_weaver",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "thunder_emp_tarantula",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 62,
+      "speed": 96,
+      "yin_atk": 100,
+      "yang_atk": 54,
+      "yin_def": 71,
+      "yang_def": 67
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（adolescent 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "高壓脈衝捕鳥蛛",
+    "visual_features": {
+      "motif_signature": [
+        "高壓脈衝蛛腹",
+        "黑金電弧螯肢"
+      ],
+      "silhouette_geometry": [
+        "八足高架拱腿",
+        "球形電容後腹",
+        "雙鉤前螯輪廓"
+      ],
+      "evolution_motion": [
+        "八足疾行攀附",
+        "吐絲結網放電"
+      ],
+      "palette_materials": [
+        "玄黑剛毛甲殼",
+        "亮金絕緣關節",
+        "電光藍紫弧絲"
+      ],
+      "stage_scale": [
+        "蛛腿液壓加長",
+        "後腹電網增容"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_thunder_arc_spider",
+      "original_id": "thunder_arc_weaver",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "thunder_emp_tarantula",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 75,
+      "speed": 115,
+      "yin_atk": 120,
+      "yang_atk": 65,
+      "yin_def": 85,
+      "yang_def": 80
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（adult 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "高壓脈衝捕鳥蛛",
+    "visual_features": {
+      "motif_signature": [
+        "高壓脈衝蛛腹",
+        "黑金電弧螯肢"
+      ],
+      "silhouette_geometry": [
+        "八足高架拱腿",
+        "球形電容後腹",
+        "雙鉤前螯輪廓"
+      ],
+      "evolution_motion": [
+        "八足疾行攀附",
+        "吐絲結網放電"
+      ],
+      "palette_materials": [
+        "玄黑剛毛甲殼",
+        "亮金絕緣關節",
+        "電光藍紫弧絲"
+      ],
+      "stage_scale": [
+        "蛛腿液壓加長",
+        "後腹電網增容"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_thunder_arc_spider",
+      "original_id": "thunder_emp_tarantula",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "thunder_grid_arachnid",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 90,
+      "speed": 138,
+      "yin_atk": 144,
+      "yang_atk": 78,
+      "yin_def": 102,
+      "yang_def": 96
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": "thunder_emp_tarantula",
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（overload 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "高壓脈衝捕鳥蛛",
+    "visual_features": {
+      "motif_signature": [
+        "高壓脈衝蛛腹",
+        "黑金電弧螯肢"
+      ],
+      "silhouette_geometry": [
+        "八足高架拱腿",
+        "球形電容後腹",
+        "雙鉤前螯輪廓"
+      ],
+      "evolution_motion": [
+        "八足疾行攀附",
+        "吐絲結網放電"
+      ],
+      "palette_materials": [
+        "玄黑剛毛甲殼",
+        "亮金絕緣關節",
+        "電光藍紫弧絲"
+      ],
+      "stage_scale": [
+        "蛛腿液壓加長",
+        "後腹電網增容"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_thunder_arc_spider",
+      "original_id": "thunder_grid_arachnid",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "fire_siren_horn",
+    "line_id": "line_fire_siren_beacon",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "fire_beacon_pylon",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 64,
+      "speed": 57,
+      "yin_atk": 40,
+      "yang_atk": 83,
+      "yin_def": 53,
+      "yang_def": 63
+    },
+    "signature_move": "fire_siren_heatwave",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "熾焰廣播擴音塔 × 焦黑鍛鐵桁架、四向高溫喇叭與底爐赤紅燃室（非生物宣傳工具）",
+      "stage_look": "黑洞黨焦黑鍛鐵四向高溫廣播擴音塔，底爐赤紅燃室與亮金喇叭口（juvenile 型態）",
+      "role": "黑洞黨恆戰狂熱廣播塔：日夜噴吐高溫熱浪與單向洗腦廣播煽動戰時狂熱",
+      "palette": "焦黑鍛鐵、熾橘紅熱爐心、亮金喇叭口",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "熾焰廣播擴音塔",
+    "visual_features": {
+      "motif_signature": [
+        "四向高溫喇叭",
+        "燃燒廣播鐵塔"
+      ],
+      "silhouette_geometry": [
+        "尖塔桁架機身",
+        "頂端四向擴音筒",
+        "底爐赤紅燃室"
+      ],
+      "evolution_motion": [
+        "脈衝震動廣播",
+        "噴吐狂熱熱浪"
+      ],
+      "palette_materials": [
+        "焦黑鍛鐵桁架",
+        "熾橘紅熱爐心",
+        "亮金喇叭口緣"
+      ],
+      "stage_scale": [
+        "塔身層數升高",
+        "擴音陣列倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_fire_hellforge_manticore",
+      "original_id": "fire_cinder_cub",
+      "conflict_reason": "原獅鷲/猞猁線（lynx/manticore）與既有 ch_1st_batch_solmane_lion（草原雄獅）、ch_line_thunder_arclynx（沙漠獰貓）、line_thunder_aurora_lynx（雪原猞猁）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "fire_beacon_pylon",
+    "line_id": "line_fire_siren_beacon",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "fire_siren_beacon",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 79,
+      "speed": 71,
+      "yin_atk": 50,
+      "yang_atk": 104,
+      "yin_def": 67,
+      "yang_def": 79
+    },
+    "signature_move": "fire_siren_heatwave",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "熾焰廣播擴音塔 × 焦黑鍛鐵桁架、四向高溫喇叭與底爐赤紅燃室（非生物宣傳工具）",
+      "stage_look": "黑洞黨焦黑鍛鐵四向高溫廣播擴音塔，底爐赤紅燃室與亮金喇叭口（adolescent 型態）",
+      "role": "黑洞黨恆戰狂熱廣播塔：日夜噴吐高溫熱浪與單向洗腦廣播煽動戰時狂熱",
+      "palette": "焦黑鍛鐵、熾橘紅熱爐心、亮金喇叭口",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "熾焰廣播擴音塔",
+    "visual_features": {
+      "motif_signature": [
+        "四向高溫喇叭",
+        "燃燒廣播鐵塔"
+      ],
+      "silhouette_geometry": [
+        "尖塔桁架機身",
+        "頂端四向擴音筒",
+        "底爐赤紅燃室"
+      ],
+      "evolution_motion": [
+        "脈衝震動廣播",
+        "噴吐狂熱熱浪"
+      ],
+      "palette_materials": [
+        "焦黑鍛鐵桁架",
+        "熾橘紅熱爐心",
+        "亮金喇叭口緣"
+      ],
+      "stage_scale": [
+        "塔身層數升高",
+        "擴音陣列倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_fire_hellforge_manticore",
+      "original_id": "fire_forge_lynx",
+      "conflict_reason": "原獅鷲/猞猁線（lynx/manticore）與既有 ch_1st_batch_solmane_lion（草原雄獅）、ch_line_thunder_arclynx（沙漠獰貓）、line_thunder_aurora_lynx（雪原猞猁）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "fire_siren_beacon",
+    "line_id": "line_fire_siren_beacon",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 95,
+      "speed": 85,
+      "yin_atk": 60,
+      "yang_atk": 125,
+      "yin_def": 80,
+      "yang_def": 95
+    },
+    "signature_move": "fire_siren_heatwave",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "熾焰廣播擴音塔 × 焦黑鍛鐵桁架、四向高溫喇叭與底爐赤紅燃室（非生物宣傳工具）",
+      "stage_look": "黑洞黨焦黑鍛鐵四向高溫廣播擴音塔，底爐赤紅燃室與亮金喇叭口（adult 型態）",
+      "role": "黑洞黨恆戰狂熱廣播塔：日夜噴吐高溫熱浪與單向洗腦廣播煽動戰時狂熱",
+      "palette": "焦黑鍛鐵、熾橘紅熱爐心、亮金喇叭口",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "熾焰廣播擴音塔",
+    "visual_features": {
+      "motif_signature": [
+        "四向高溫喇叭",
+        "燃燒廣播鐵塔"
+      ],
+      "silhouette_geometry": [
+        "尖塔桁架機身",
+        "頂端四向擴音筒",
+        "底爐赤紅燃室"
+      ],
+      "evolution_motion": [
+        "脈衝震動廣播",
+        "噴吐狂熱熱浪"
+      ],
+      "palette_materials": [
+        "焦黑鍛鐵桁架",
+        "熾橘紅熱爐心",
+        "亮金喇叭口緣"
+      ],
+      "stage_scale": [
+        "塔身層數升高",
+        "擴音陣列倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_fire_hellforge_manticore",
+      "original_id": "fire_hellforge_manticore",
+      "conflict_reason": "原獅鷲/猞猁線（lynx/manticore）與既有 ch_1st_batch_solmane_lion（草原雄獅）、ch_line_thunder_arclynx（沙漠獰貓）、line_thunder_aurora_lynx（雪原猞猁）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "fire_inferno_broadcast",
+    "line_id": "line_fire_siren_beacon",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 114,
+      "speed": 102,
+      "yin_atk": 72,
+      "yang_atk": 150,
+      "yin_def": 96,
+      "yang_def": 114
+    },
+    "signature_move": "fire_siren_heatwave",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": "fire_siren_beacon",
+    "concept": {
+      "base": "熾焰廣播擴音塔 × 焦黑鍛鐵桁架、四向高溫喇叭與底爐赤紅燃室（非生物宣傳工具）",
+      "stage_look": "黑洞黨焦黑鍛鐵四向高溫廣播擴音塔，底爐赤紅燃室與亮金喇叭口（overload 型態）",
+      "role": "黑洞黨恆戰狂熱廣播塔：日夜噴吐高溫熱浪與單向洗腦廣播煽動戰時狂熱",
+      "palette": "焦黑鍛鐵、熾橘紅熱爐心、亮金喇叭口",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "熾焰廣播擴音塔",
+    "visual_features": {
+      "motif_signature": [
+        "四向高溫喇叭",
+        "燃燒廣播鐵塔"
+      ],
+      "silhouette_geometry": [
+        "尖塔桁架機身",
+        "頂端四向擴音筒",
+        "底爐赤紅燃室"
+      ],
+      "evolution_motion": [
+        "脈衝震動廣播",
+        "噴吐狂熱熱浪"
+      ],
+      "palette_materials": [
+        "焦黑鍛鐵桁架",
+        "熾橘紅熱爐心",
+        "亮金喇叭口緣"
+      ],
+      "stage_scale": [
+        "塔身層數升高",
+        "擴音陣列倍增"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_fire_hellforge_manticore",
+      "original_id": "fire_supernova_manticore",
+      "conflict_reason": "原獅鷲/猞猁線（lynx/manticore）與既有 ch_1st_batch_solmane_lion（草原雄獅）、ch_line_thunder_arclynx（沙漠獰貓）、line_thunder_aurora_lynx（雪原猞猁）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wood_acid_bud",
+    "line_id": "line_wood_blight_pitcher",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "plant",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "wood_blight_pitcher",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 83,
+      "speed": 30,
+      "yin_atk": 70,
+      "yang_atk": 37,
+      "yin_def": 77,
+      "yang_def": 63
+    },
+    "signature_move": "wood_pitcher_mire",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕腐黑洞食肉豬籠草 × 深紫腐蝕酸液囊與寬唇折蓋",
+      "stage_look": "黑洞黨蝕腐食肉豬籠草，暗墨綠蠟質葉冠與深紫網紋沸騰酸液捕囊（juvenile 型態）",
+      "role": "黑洞黨生化封鎖植獸：以巨型食肉豬籠囊袋分泌腐蝕酸沼封鎖區域並誘捕敵軍",
+      "palette": "暗墨綠、深紫黑網紋、螢光毒紫酸液",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕腐食肉豬籠草",
+    "visual_features": {
+      "motif_signature": [
+        "黑洞食肉豬籠",
+        "腐蝕酸液囊袋"
+      ],
+      "silhouette_geometry": [
+        "深口瓶狀捕囊",
+        "寬唇折蓋葉冠",
+        "盤根纏繞底蔓"
+      ],
+      "evolution_motion": [
+        "瓶蓋開合誘捕",
+        "囊身鼓動噴酸"
+      ],
+      "palette_materials": [
+        "暗墨綠蠟質葉",
+        "深紫黑網紋囊",
+        "螢光毒紫蜜液"
+      ],
+      "stage_scale": [
+        "主捕囊巨化張口",
+        "副囊環繞增生"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wood_blight_fungus",
+      "original_id": "wood_rot_cap",
+      "conflict_reason": "與既有 line_shadow_shroomtapir（發光傘菌精靈）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wood_blight_pitcher",
+    "line_id": "line_wood_blight_pitcher",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "plant",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "wood_abyss_nepenthes",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 103,
+      "speed": 38,
+      "yin_atk": 88,
+      "yang_atk": 46,
+      "yin_def": 96,
+      "yang_def": 79
+    },
+    "signature_move": "wood_pitcher_mire",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕腐黑洞食肉豬籠草 × 深紫腐蝕酸液囊與寬唇折蓋",
+      "stage_look": "黑洞黨蝕腐食肉豬籠草，暗墨綠蠟質葉冠與深紫網紋沸騰酸液捕囊（adolescent 型態）",
+      "role": "黑洞黨生化封鎖植獸：以巨型食肉豬籠囊袋分泌腐蝕酸沼封鎖區域並誘捕敵軍",
+      "palette": "暗墨綠、深紫黑網紋、螢光毒紫酸液",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕腐食肉豬籠草",
+    "visual_features": {
+      "motif_signature": [
+        "黑洞食肉豬籠",
+        "腐蝕酸液囊袋"
+      ],
+      "silhouette_geometry": [
+        "深口瓶狀捕囊",
+        "寬唇折蓋葉冠",
+        "盤根纏繞底蔓"
+      ],
+      "evolution_motion": [
+        "瓶蓋開合誘捕",
+        "囊身鼓動噴酸"
+      ],
+      "palette_materials": [
+        "暗墨綠蠟質葉",
+        "深紫黑網紋囊",
+        "螢光毒紫蜜液"
+      ],
+      "stage_scale": [
+        "主捕囊巨化張口",
+        "副囊環繞增生"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wood_blight_fungus",
+      "original_id": "wood_blight_shroom",
+      "conflict_reason": "與既有 line_shadow_shroomtapir（發光傘菌精靈）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wood_abyss_nepenthes",
+    "line_id": "line_wood_blight_pitcher",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "plant",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 125,
+      "speed": 45,
+      "yin_atk": 105,
+      "yang_atk": 55,
+      "yin_def": 115,
+      "yang_def": 95
+    },
+    "signature_move": "wood_pitcher_mire",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕腐黑洞食肉豬籠草 × 深紫腐蝕酸液囊與寬唇折蓋",
+      "stage_look": "黑洞黨蝕腐食肉豬籠草，暗墨綠蠟質葉冠與深紫網紋沸騰酸液捕囊（adult 型態）",
+      "role": "黑洞黨生化封鎖植獸：以巨型食肉豬籠囊袋分泌腐蝕酸沼封鎖區域並誘捕敵軍",
+      "palette": "暗墨綠、深紫黑網紋、螢光毒紫酸液",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕腐食肉豬籠草",
+    "visual_features": {
+      "motif_signature": [
+        "黑洞食肉豬籠",
+        "腐蝕酸液囊袋"
+      ],
+      "silhouette_geometry": [
+        "深口瓶狀捕囊",
+        "寬唇折蓋葉冠",
+        "盤根纏繞底蔓"
+      ],
+      "evolution_motion": [
+        "瓶蓋開合誘捕",
+        "囊身鼓動噴酸"
+      ],
+      "palette_materials": [
+        "暗墨綠蠟質葉",
+        "深紫黑網紋囊",
+        "螢光毒紫蜜液"
+      ],
+      "stage_scale": [
+        "主捕囊巨化張口",
+        "副囊環繞增生"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wood_blight_fungus",
+      "original_id": "wood_void_mycelium",
+      "conflict_reason": "與既有 line_shadow_shroomtapir（發光傘菌精靈）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wood_eclipse_carnivore",
+    "line_id": "line_wood_blight_pitcher",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "plant",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 150,
+      "speed": 54,
+      "yin_atk": 126,
+      "yang_atk": 66,
+      "yin_def": 138,
+      "yang_def": 114
+    },
+    "signature_move": "wood_pitcher_mire",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": "wood_abyss_nepenthes",
+    "concept": {
+      "base": "蝕腐黑洞食肉豬籠草 × 深紫腐蝕酸液囊與寬唇折蓋",
+      "stage_look": "黑洞黨蝕腐食肉豬籠草，暗墨綠蠟質葉冠與深紫網紋沸騰酸液捕囊（overload 型態）",
+      "role": "黑洞黨生化封鎖植獸：以巨型食肉豬籠囊袋分泌腐蝕酸沼封鎖區域並誘捕敵軍",
+      "palette": "暗墨綠、深紫黑網紋、螢光毒紫酸液",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕腐食肉豬籠草",
+    "visual_features": {
+      "motif_signature": [
+        "黑洞食肉豬籠",
+        "腐蝕酸液囊袋"
+      ],
+      "silhouette_geometry": [
+        "深口瓶狀捕囊",
+        "寬唇折蓋葉冠",
+        "盤根纏繞底蔓"
+      ],
+      "evolution_motion": [
+        "瓶蓋開合誘捕",
+        "囊身鼓動噴酸"
+      ],
+      "palette_materials": [
+        "暗墨綠蠟質葉",
+        "深紫黑網紋囊",
+        "螢光毒紫蜜液"
+      ],
+      "stage_scale": [
+        "主捕囊巨化張口",
+        "副囊環繞增生"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wood_blight_fungus",
+      "original_id": "wood_eclipse_toadstool",
+      "conflict_reason": "與既有 line_shadow_shroomtapir（發光傘菌精靈）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "ice_chill_wisp",
+    "line_id": "line_ice_void_wraith",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "ice_entropy_shade",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 57,
+      "speed": 77,
+      "yin_atk": 87,
+      "yang_atk": 33,
+      "yin_def": 83,
+      "yang_def": 63
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "絕對零度冰棺靈 × 碎裂黑冰棺殼與中空熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（juvenile 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "絕對零度冰棺靈",
+    "visual_features": {
+      "motif_signature": [
+        "碎裂黑冰棺框",
+        "熵寂零度核心"
+      ],
+      "silhouette_geometry": [
+        "立式破冰棺殼",
+        "中空寒氣脊柱",
+        "無足懸浮冰尾"
+      ],
+      "evolution_motion": [
+        "緩慢漂浮滑行",
+        "冰棺開闔凍息"
+      ],
+      "palette_materials": [
+        "黑藍半透黑冰",
+        "霜白裂紋冰晶",
+        "極寒靛青核光"
+      ],
+      "stage_scale": [
+        "冰棺外殼擴張",
+        "懸浮冰刺列陣"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS_REFINED",
+      "original_line_id": "line_ice_void_wraith",
+      "original_id": "ice_chill_wisp",
+      "conflict_reason": "主原型通過；為避免『黑冰斗篷』與既有 line_shadow_magpie（碎銀斗篷影魅）輪廓撞臉，改以碎裂黑冰棺殼取代斗篷",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "ice_entropy_shade",
+    "line_id": "line_ice_void_wraith",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "ice_zero_wraith",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 71,
+      "speed": 96,
+      "yin_atk": 108,
+      "yang_atk": 42,
+      "yin_def": 104,
+      "yang_def": 79
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "絕對零度冰棺靈 × 碎裂黑冰棺殼與中空熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（adolescent 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "絕對零度冰棺靈",
+    "visual_features": {
+      "motif_signature": [
+        "碎裂黑冰棺框",
+        "熵寂零度核心"
+      ],
+      "silhouette_geometry": [
+        "立式破冰棺殼",
+        "中空寒氣脊柱",
+        "無足懸浮冰尾"
+      ],
+      "evolution_motion": [
+        "緩慢漂浮滑行",
+        "冰棺開闔凍息"
+      ],
+      "palette_materials": [
+        "黑藍半透黑冰",
+        "霜白裂紋冰晶",
+        "極寒靛青核光"
+      ],
+      "stage_scale": [
+        "冰棺外殼擴張",
+        "懸浮冰刺列陣"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS_REFINED",
+      "original_line_id": "line_ice_void_wraith",
+      "original_id": "ice_entropy_shade",
+      "conflict_reason": "主原型通過；為避免『黑冰斗篷』與既有 line_shadow_magpie（碎銀斗篷影魅）輪廓撞臉，改以碎裂黑冰棺殼取代斗篷",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "ice_zero_wraith",
+    "line_id": "line_ice_void_wraith",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 115,
+      "yin_atk": 130,
+      "yang_atk": 50,
+      "yin_def": 125,
+      "yang_def": 95
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "絕對零度冰棺靈 × 碎裂黑冰棺殼與中空熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（adult 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "絕對零度冰棺靈",
+    "visual_features": {
+      "motif_signature": [
+        "碎裂黑冰棺框",
+        "熵寂零度核心"
+      ],
+      "silhouette_geometry": [
+        "立式破冰棺殼",
+        "中空寒氣脊柱",
+        "無足懸浮冰尾"
+      ],
+      "evolution_motion": [
+        "緩慢漂浮滑行",
+        "冰棺開闔凍息"
+      ],
+      "palette_materials": [
+        "黑藍半透黑冰",
+        "霜白裂紋冰晶",
+        "極寒靛青核光"
+      ],
+      "stage_scale": [
+        "冰棺外殼擴張",
+        "懸浮冰刺列陣"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS_REFINED",
+      "original_line_id": "line_ice_void_wraith",
+      "original_id": "ice_zero_wraith",
+      "conflict_reason": "主原型通過；為避免『黑冰斗篷』與既有 line_shadow_magpie（碎銀斗篷影魅）輪廓撞臉，改以碎裂黑冰棺殼取代斗篷",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "ice_heatdeath_specter",
+    "line_id": "line_ice_void_wraith",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 102,
+      "speed": 138,
+      "yin_atk": 156,
+      "yang_atk": 60,
+      "yin_def": 150,
+      "yang_def": 114
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": "ice_zero_wraith",
+    "concept": {
+      "base": "絕對零度冰棺靈 × 碎裂黑冰棺殼與中空熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（overload 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "絕對零度冰棺靈",
+    "visual_features": {
+      "motif_signature": [
+        "碎裂黑冰棺框",
+        "熵寂零度核心"
+      ],
+      "silhouette_geometry": [
+        "立式破冰棺殼",
+        "中空寒氣脊柱",
+        "無足懸浮冰尾"
+      ],
+      "evolution_motion": [
+        "緩慢漂浮滑行",
+        "冰棺開闔凍息"
+      ],
+      "palette_materials": [
+        "黑藍半透黑冰",
+        "霜白裂紋冰晶",
+        "極寒靛青核光"
+      ],
+      "stage_scale": [
+        "冰棺外殼擴張",
+        "懸浮冰刺列陣"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS_REFINED",
+      "original_line_id": "line_ice_void_wraith",
+      "original_id": "ice_heatdeath_specter",
+      "conflict_reason": "主原型通過；為避免『黑冰斗篷』與既有 line_shadow_magpie（碎銀斗篷影魅）輪廓撞臉，改以碎裂黑冰棺殼取代斗篷",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wind_dusk_corvid",
+    "line_id": "line_wind_razor_raven",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_razor_raven",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 57,
+      "speed": 87,
+      "yin_atk": 37,
+      "yang_atk": 83,
+      "yin_def": 63,
+      "yang_def": 73
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "鋼刃黑羽渡鴉 × 鋸齒鍛鋼飛羽與紅外夜視雙瞳",
+      "stage_look": "黑洞黨墨黑虹彩鋼刃渡鴉，尖喙狹長鳥身、鋸齒金屬飛羽與暗紅夜視瞳（juvenile 型態）",
+      "role": "黑洞黨夜間高空攔截渡鴉：以靜音俯衝與鉸接鋼羽鐮刃切斷敵方通訊與空中目標",
+      "palette": "墨黑虹彩、冷銀鍛鋼、紅外暗紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "鋼刃黑羽渡鴉",
+    "visual_features": {
+      "motif_signature": [
+        "鋼刃摺翼渡鴉",
+        "紅外夜視雙瞳"
+      ],
+      "silhouette_geometry": [
+        "尖喙狹長鳥身",
+        "鋸齒金屬飛羽",
+        "楔形尾羽輪廓"
+      ],
+      "evolution_motion": [
+        "高速掠地俯衝",
+        "展翼刀羽橫斬"
+      ],
+      "palette_materials": [
+        "墨黑虹彩鴉羽",
+        "冷銀鍛鋼刃緣",
+        "暗紅紅外瞳光"
+      ],
+      "stage_scale": [
+        "翼展刀羽倍增",
+        "尾刃裝甲延伸"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wind_razor_harpy",
+      "original_id": "wind_dusk_chick",
+      "conflict_reason": "原黑羽夜梟（wind_night_owl）與既有 ch_line_thunder_beaconowl（鵰鴞）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wind_razor_raven",
+    "line_id": "line_wind_razor_raven",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_blackwing_corvus",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 71,
+      "speed": 108,
+      "yin_atk": 46,
+      "yang_atk": 104,
+      "yin_def": 79,
+      "yang_def": 92
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "鋼刃黑羽渡鴉 × 鋸齒鍛鋼飛羽與紅外夜視雙瞳",
+      "stage_look": "黑洞黨墨黑虹彩鋼刃渡鴉，尖喙狹長鳥身、鋸齒金屬飛羽與暗紅夜視瞳（adolescent 型態）",
+      "role": "黑洞黨夜間高空攔截渡鴉：以靜音俯衝與鉸接鋼羽鐮刃切斷敵方通訊與空中目標",
+      "palette": "墨黑虹彩、冷銀鍛鋼、紅外暗紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "鋼刃黑羽渡鴉",
+    "visual_features": {
+      "motif_signature": [
+        "鋼刃摺翼渡鴉",
+        "紅外夜視雙瞳"
+      ],
+      "silhouette_geometry": [
+        "尖喙狹長鳥身",
+        "鋸齒金屬飛羽",
+        "楔形尾羽輪廓"
+      ],
+      "evolution_motion": [
+        "高速掠地俯衝",
+        "展翼刀羽橫斬"
+      ],
+      "palette_materials": [
+        "墨黑虹彩鴉羽",
+        "冷銀鍛鋼刃緣",
+        "暗紅紅外瞳光"
+      ],
+      "stage_scale": [
+        "翼展刀羽倍增",
+        "尾刃裝甲延伸"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wind_razor_harpy",
+      "original_id": "wind_night_owl",
+      "conflict_reason": "原黑羽夜梟（wind_night_owl）與既有 ch_line_thunder_beaconowl（鵰鴞）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wind_blackwing_corvus",
+    "line_id": "line_wind_razor_raven",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 130,
+      "yin_atk": 55,
+      "yang_atk": 125,
+      "yin_def": 95,
+      "yang_def": 110
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "鋼刃黑羽渡鴉 × 鋸齒鍛鋼飛羽與紅外夜視雙瞳",
+      "stage_look": "黑洞黨墨黑虹彩鋼刃渡鴉，尖喙狹長鳥身、鋸齒金屬飛羽與暗紅夜視瞳（adult 型態）",
+      "role": "黑洞黨夜間高空攔截渡鴉：以靜音俯衝與鉸接鋼羽鐮刃切斷敵方通訊與空中目標",
+      "palette": "墨黑虹彩、冷銀鍛鋼、紅外暗紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "鋼刃黑羽渡鴉",
+    "visual_features": {
+      "motif_signature": [
+        "鋼刃摺翼渡鴉",
+        "紅外夜視雙瞳"
+      ],
+      "silhouette_geometry": [
+        "尖喙狹長鳥身",
+        "鋸齒金屬飛羽",
+        "楔形尾羽輪廓"
+      ],
+      "evolution_motion": [
+        "高速掠地俯衝",
+        "展翼刀羽橫斬"
+      ],
+      "palette_materials": [
+        "墨黑虹彩鴉羽",
+        "冷銀鍛鋼刃緣",
+        "暗紅紅外瞳光"
+      ],
+      "stage_scale": [
+        "翼展刀羽倍增",
+        "尾刃裝甲延伸"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wind_razor_harpy",
+      "original_id": "wind_blackwing_harpy",
+      "conflict_reason": "原黑羽夜梟（wind_night_owl）與既有 ch_line_thunder_beaconowl（鵰鴞）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "wind_voidgale_nevermore",
+    "line_id": "line_wind_razor_raven",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 102,
+      "speed": 156,
+      "yin_atk": 66,
+      "yang_atk": 150,
+      "yin_def": 114,
+      "yang_def": 132
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": "wind_blackwing_corvus",
+    "concept": {
+      "base": "鋼刃黑羽渡鴉 × 鋸齒鍛鋼飛羽與紅外夜視雙瞳",
+      "stage_look": "黑洞黨墨黑虹彩鋼刃渡鴉，尖喙狹長鳥身、鋸齒金屬飛羽與暗紅夜視瞳（overload 型態）",
+      "role": "黑洞黨夜間高空攔截渡鴉：以靜音俯衝與鉸接鋼羽鐮刃切斷敵方通訊與空中目標",
+      "palette": "墨黑虹彩、冷銀鍛鋼、紅外暗紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "鋼刃黑羽渡鴉",
+    "visual_features": {
+      "motif_signature": [
+        "鋼刃摺翼渡鴉",
+        "紅外夜視雙瞳"
+      ],
+      "silhouette_geometry": [
+        "尖喙狹長鳥身",
+        "鋸齒金屬飛羽",
+        "楔形尾羽輪廓"
+      ],
+      "evolution_motion": [
+        "高速掠地俯衝",
+        "展翼刀羽橫斬"
+      ],
+      "palette_materials": [
+        "墨黑虹彩鴉羽",
+        "冷銀鍛鋼刃緣",
+        "暗紅紅外瞳光"
+      ],
+      "stage_scale": [
+        "翼展刀羽倍增",
+        "尾刃裝甲延伸"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_line_id": "line_wind_razor_harpy",
+      "original_id": "wind_voidgale_roc",
+      "conflict_reason": "原黑羽夜梟（wind_night_owl）與既有 ch_line_thunder_beaconowl（鵰鴞）主原型重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "earth_sewer_pip",
+    "line_id": "line_earth_tunnel_rat",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "earth_cable_rat",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 89,
+      "speed": 27,
+      "yin_atk": 37,
+      "yang_atk": 80,
+      "yin_def": 77,
+      "yang_def": 90
+    },
+    "signature_move": "earth_conduit_collapse",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "《動物農莊》暗渠噬訊巨鼠 × 熔銅電纜鑿齒與長節環紋掘土尾",
+      "stage_look": "黑洞黨炭灰拱背暗渠巨鼠，外露熔銅鑿齒門牙與長節環紋鼠尾（juvenile 型態）",
+      "role": "黑洞黨地下暗渠破壞鼠：挖掘秘密坑道、啃咬民用通訊管線並竊聽地下密報",
+      "palette": "炭灰粗毛、熔銅電纜金、暗紅地脈瞳光",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗渠噬訊巨鼠",
+    "visual_features": {
+      "motif_signature": [
+        "銅線鑿齒巨鼠",
+        "暗渠掘土長尾"
+      ],
+      "silhouette_geometry": [
+        "拱背尖吻鼠身",
+        "外露雙鑿門牙",
+        "長節環紋鼠尾"
+      ],
+      "evolution_motion": [
+        "鑽地潛行齧咬",
+        "甩尾震塌坑道"
+      ],
+      "palette_materials": [
+        "炭灰粗硬鼠毛",
+        "熔銅電纜門牙",
+        "暗紅地脈瞳光"
+      ],
+      "stage_scale": [
+        "門牙鑽頭加粗",
+        "背脊管甲增厚"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_earth_obsidian_golem",
+      "original_id": "earth_slag_pebble",
+      "conflict_reason": "與既有 ch_1st_batch_earth_golem（素燒陶土偶）及 line_earth_trial_boss（六足結晶岩魔）原型與命名重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "earth_cable_rat",
+    "line_id": "line_earth_tunnel_rat",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "earth_tunnel_rat",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 113,
+      "speed": 33,
+      "yin_atk": 46,
+      "yang_atk": 100,
+      "yin_def": 96,
+      "yang_def": 112
+    },
+    "signature_move": "earth_conduit_collapse",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "《動物農莊》暗渠噬訊巨鼠 × 熔銅電纜鑿齒與長節環紋掘土尾",
+      "stage_look": "黑洞黨炭灰拱背暗渠巨鼠，外露熔銅鑿齒門牙與長節環紋鼠尾（adolescent 型態）",
+      "role": "黑洞黨地下暗渠破壞鼠：挖掘秘密坑道、啃咬民用通訊管線並竊聽地下密報",
+      "palette": "炭灰粗毛、熔銅電纜金、暗紅地脈瞳光",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗渠噬訊巨鼠",
+    "visual_features": {
+      "motif_signature": [
+        "銅線鑿齒巨鼠",
+        "暗渠掘土長尾"
+      ],
+      "silhouette_geometry": [
+        "拱背尖吻鼠身",
+        "外露雙鑿門牙",
+        "長節環紋鼠尾"
+      ],
+      "evolution_motion": [
+        "鑽地潛行齧咬",
+        "甩尾震塌坑道"
+      ],
+      "palette_materials": [
+        "炭灰粗硬鼠毛",
+        "熔銅電纜門牙",
+        "暗紅地脈瞳光"
+      ],
+      "stage_scale": [
+        "門牙鑽頭加粗",
+        "背脊管甲增厚"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_earth_obsidian_golem",
+      "original_id": "earth_basalt_warden",
+      "conflict_reason": "與既有 ch_1st_batch_earth_golem（素燒陶土偶）及 line_earth_trial_boss（六足結晶岩魔）原型與命名重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "earth_tunnel_rat",
+    "line_id": "line_earth_tunnel_rat",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 135,
+      "speed": 40,
+      "yin_atk": 55,
+      "yang_atk": 120,
+      "yin_def": 115,
+      "yang_def": 135
+    },
+    "signature_move": "earth_conduit_collapse",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "《動物農莊》暗渠噬訊巨鼠 × 熔銅電纜鑿齒與長節環紋掘土尾",
+      "stage_look": "黑洞黨炭灰拱背暗渠巨鼠，外露熔銅鑿齒門牙與長節環紋鼠尾（adult 型態）",
+      "role": "黑洞黨地下暗渠破壞鼠：挖掘秘密坑道、啃咬民用通訊管線並竊聽地下密報",
+      "palette": "炭灰粗毛、熔銅電纜金、暗紅地脈瞳光",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗渠噬訊巨鼠",
+    "visual_features": {
+      "motif_signature": [
+        "銅線鑿齒巨鼠",
+        "暗渠掘土長尾"
+      ],
+      "silhouette_geometry": [
+        "拱背尖吻鼠身",
+        "外露雙鑿門牙",
+        "長節環紋鼠尾"
+      ],
+      "evolution_motion": [
+        "鑽地潛行齧咬",
+        "甩尾震塌坑道"
+      ],
+      "palette_materials": [
+        "炭灰粗硬鼠毛",
+        "熔銅電纜門牙",
+        "暗紅地脈瞳光"
+      ],
+      "stage_scale": [
+        "門牙鑽頭加粗",
+        "背脊管甲增厚"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_earth_obsidian_golem",
+      "original_id": "earth_obsidian_golem",
+      "conflict_reason": "與既有 ch_1st_batch_earth_golem（素燒陶土偶）及 line_earth_trial_boss（六足結晶岩魔）原型與命名重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "earth_subterranean_vermin",
+    "line_id": "line_earth_tunnel_rat",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 162,
+      "speed": 48,
+      "yin_atk": 66,
+      "yang_atk": 144,
+      "yin_def": 138,
+      "yang_def": 162
+    },
+    "signature_move": "earth_conduit_collapse",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": "earth_tunnel_rat",
+    "concept": {
+      "base": "《動物農莊》暗渠噬訊巨鼠 × 熔銅電纜鑿齒與長節環紋掘土尾",
+      "stage_look": "黑洞黨炭灰拱背暗渠巨鼠，外露熔銅鑿齒門牙與長節環紋鼠尾（overload 型態）",
+      "role": "黑洞黨地下暗渠破壞鼠：挖掘秘密坑道、啃咬民用通訊管線並竊聽地下密報",
+      "palette": "炭灰粗毛、熔銅電纜金、暗紅地脈瞳光",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "暗渠噬訊巨鼠",
+    "visual_features": {
+      "motif_signature": [
+        "銅線鑿齒巨鼠",
+        "暗渠掘土長尾"
+      ],
+      "silhouette_geometry": [
+        "拱背尖吻鼠身",
+        "外露雙鑿門牙",
+        "長節環紋鼠尾"
+      ],
+      "evolution_motion": [
+        "鑽地潛行齧咬",
+        "甩尾震塌坑道"
+      ],
+      "palette_materials": [
+        "炭灰粗硬鼠毛",
+        "熔銅電纜門牙",
+        "暗紅地脈瞳光"
+      ],
+      "stage_scale": [
+        "門牙鑽頭加粗",
+        "背脊管甲增厚"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_earth_obsidian_golem",
+      "original_id": "earth_caldera_colossus",
+      "conflict_reason": "與既有 ch_1st_batch_earth_golem（素燒陶土偶）及 line_earth_trial_boss（六足結晶岩魔）原型與命名重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "water_gloom_fry",
+    "line_id": "line_water_abyss_angler",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "water_trench_lure",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 73,
+      "speed": 57,
+      "yin_atk": 80,
+      "yang_atk": 50,
+      "yin_def": 73,
+      "yang_def": 67
+    },
+    "signature_move": "water_hadal_lure_snap",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（juvenile 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "深淵誘光鮟鱇魚",
+    "visual_features": {
+      "motif_signature": [
+        "深淵誘敵電燈",
+        "黑洞針齒巨顎"
+      ],
+      "silhouette_geometry": [
+        "圓鈍巨口魚身",
+        "額前長柄燈絲",
+        "透明針狀獠牙"
+      ],
+      "evolution_motion": [
+        "擺燈誘敵潛伏",
+        "張顎吞噬內爆"
+      ],
+      "palette_materials": [
+        "深海漆黑魚皮",
+        "幽藍生物螢光",
+        "吸積金燈籠框"
+      ],
+      "stage_scale": [
+        "巨顎佔比擴大",
+        "多組誘燈分枝"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_water_abyss_angler",
+      "original_id": "water_gloom_fry",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "water_trench_lure",
+    "line_id": "line_water_abyss_angler",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "water_abyss_angler",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 92,
+      "speed": 71,
+      "yin_atk": 100,
+      "yang_atk": 62,
+      "yin_def": 92,
+      "yang_def": 83
+    },
+    "signature_move": "water_hadal_lure_snap",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（adolescent 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "深淵誘光鮟鱇魚",
+    "visual_features": {
+      "motif_signature": [
+        "深淵誘敵電燈",
+        "黑洞針齒巨顎"
+      ],
+      "silhouette_geometry": [
+        "圓鈍巨口魚身",
+        "額前長柄燈絲",
+        "透明針狀獠牙"
+      ],
+      "evolution_motion": [
+        "擺燈誘敵潛伏",
+        "張顎吞噬內爆"
+      ],
+      "palette_materials": [
+        "深海漆黑魚皮",
+        "幽藍生物螢光",
+        "吸積金燈籠框"
+      ],
+      "stage_scale": [
+        "巨顎佔比擴大",
+        "多組誘燈分枝"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_water_abyss_angler",
+      "original_id": "water_trench_lure",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "water_abyss_angler",
+    "line_id": "line_water_abyss_angler",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 85,
+      "yin_atk": 120,
+      "yang_atk": 75,
+      "yin_def": 110,
+      "yang_def": 100
+    },
+    "signature_move": "water_hadal_lure_snap",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（adult 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "深淵誘光鮟鱇魚",
+    "visual_features": {
+      "motif_signature": [
+        "深淵誘敵電燈",
+        "黑洞針齒巨顎"
+      ],
+      "silhouette_geometry": [
+        "圓鈍巨口魚身",
+        "額前長柄燈絲",
+        "透明針狀獠牙"
+      ],
+      "evolution_motion": [
+        "擺燈誘敵潛伏",
+        "張顎吞噬內爆"
+      ],
+      "palette_materials": [
+        "深海漆黑魚皮",
+        "幽藍生物螢光",
+        "吸積金燈籠框"
+      ],
+      "stage_scale": [
+        "巨顎佔比擴大",
+        "多組誘燈分枝"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_water_abyss_angler",
+      "original_id": "water_abyss_angler",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "water_hadal_devourer",
+    "line_id": "line_water_abyss_angler",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 132,
+      "speed": 102,
+      "yin_atk": 144,
+      "yang_atk": 90,
+      "yin_def": 132,
+      "yang_def": 120
+    },
+    "signature_move": "water_hadal_lure_snap",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": "water_abyss_angler",
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（overload 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "深淵誘光鮟鱇魚",
+    "visual_features": {
+      "motif_signature": [
+        "深淵誘敵電燈",
+        "黑洞針齒巨顎"
+      ],
+      "silhouette_geometry": [
+        "圓鈍巨口魚身",
+        "額前長柄燈絲",
+        "透明針狀獠牙"
+      ],
+      "evolution_motion": [
+        "擺燈誘敵潛伏",
+        "張顎吞噬內爆"
+      ],
+      "palette_materials": [
+        "深海漆黑魚皮",
+        "幽藍生物螢光",
+        "吸積金燈籠框"
+      ],
+      "stage_scale": [
+        "巨顎佔比擴大",
+        "多組誘燈分枝"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_line_id": "line_water_abyss_angler",
+      "original_id": "water_hadal_devourer",
+      "conflict_reason": null,
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_rumor_squab",
+    "line_id": "line_shadow_slogan_pigeon",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_leaflet_dove",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "wind": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 63,
+      "speed": 63,
+      "yin_atk": 87,
+      "yang_atk": 37,
+      "yin_def": 80,
+      "yang_def": 70
+    },
+    "signature_move": "shadow_slogan_dazzle",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "《動物農莊》黑曜廣播信鴿 × 霓虹紫光頸環、雙爪吸積金密信筒與幻光羽幕（原光屬轉影／風雙屬）",
+      "stage_look": "黑洞黨深炭灰虹彩廣播信鴿，頸掛霓虹紫光環、雙爪攜吸積金密信筒（juvenile 型態）",
+      "role": "黑洞黨跨區宣傳信鴿：散播極權口號、偽造民意傳單與眩目光幕迷惑敵方視聽",
+      "palette": "深炭灰虹彩、霓虹紫光、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "黑曜廣播信鴿",
+    "visual_features": {
+      "motif_signature": [
+        "腳環密筒信鴿",
+        "廣播幻光羽鴿"
+      ],
+      "silhouette_geometry": [
+        "圓胸短喙鴿身",
+        "展開扇形尾羽",
+        "雙爪密信金屬筒"
+      ],
+      "evolution_motion": [
+        "成群盤旋宣教",
+        "振翅散播口號"
+      ],
+      "palette_materials": [
+        "深炭灰虹彩羽",
+        "霓虹紫光頸環",
+        "吸積金密信筒"
+      ],
+      "stage_scale": [
+        "翼羽光幕倍增",
+        "密信天線加長"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_light_false_idol",
+      "original_id": "light_shard_idol",
+      "conflict_reason": "原偽光聖偶（censer/seraph/idol）與既有 ch_trial_boss_light_line（光翼天使）、line_light_trial_boss（鏤空鎏金香爐）及 ch_1st_batch_wood_puppet（球體關節木偶）三重重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_leaflet_dove",
+    "line_id": "line_shadow_slogan_pigeon",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_slogan_pigeon",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "wind": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 79,
+      "speed": 79,
+      "yin_atk": 108,
+      "yang_atk": 46,
+      "yin_def": 100,
+      "yang_def": 88
+    },
+    "signature_move": "shadow_slogan_dazzle",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "《動物農莊》黑曜廣播信鴿 × 霓虹紫光頸環、雙爪吸積金密信筒與幻光羽幕（原光屬轉影／風雙屬）",
+      "stage_look": "黑洞黨深炭灰虹彩廣播信鴿，頸掛霓虹紫光環、雙爪攜吸積金密信筒（adolescent 型態）",
+      "role": "黑洞黨跨區宣傳信鴿：散播極權口號、偽造民意傳單與眩目光幕迷惑敵方視聽",
+      "palette": "深炭灰虹彩、霓虹紫光、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "黑曜廣播信鴿",
+    "visual_features": {
+      "motif_signature": [
+        "腳環密筒信鴿",
+        "廣播幻光羽鴿"
+      ],
+      "silhouette_geometry": [
+        "圓胸短喙鴿身",
+        "展開扇形尾羽",
+        "雙爪密信金屬筒"
+      ],
+      "evolution_motion": [
+        "成群盤旋宣教",
+        "振翅散播口號"
+      ],
+      "palette_materials": [
+        "深炭灰虹彩羽",
+        "霓虹紫光頸環",
+        "吸積金密信筒"
+      ],
+      "stage_scale": [
+        "翼羽光幕倍增",
+        "密信天線加長"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_light_false_idol",
+      "original_id": "light_mirage_censer",
+      "conflict_reason": "原偽光聖偶（censer/seraph/idol）與既有 ch_trial_boss_light_line（光翼天使）、line_light_trial_boss（鏤空鎏金香爐）及 ch_1st_batch_wood_puppet（球體關節木偶）三重重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_slogan_pigeon",
+    "line_id": "line_shadow_slogan_pigeon",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "wind": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 95,
+      "speed": 95,
+      "yin_atk": 130,
+      "yang_atk": 55,
+      "yin_def": 120,
+      "yang_def": 105
+    },
+    "signature_move": "shadow_slogan_dazzle",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "《動物農莊》黑曜廣播信鴿 × 霓虹紫光頸環、雙爪吸積金密信筒與幻光羽幕（原光屬轉影／風雙屬）",
+      "stage_look": "黑洞黨深炭灰虹彩廣播信鴿，頸掛霓虹紫光環、雙爪攜吸積金密信筒（adult 型態）",
+      "role": "黑洞黨跨區宣傳信鴿：散播極權口號、偽造民意傳單與眩目光幕迷惑敵方視聽",
+      "palette": "深炭灰虹彩、霓虹紫光、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "黑曜廣播信鴿",
+    "visual_features": {
+      "motif_signature": [
+        "腳環密筒信鴿",
+        "廣播幻光羽鴿"
+      ],
+      "silhouette_geometry": [
+        "圓胸短喙鴿身",
+        "展開扇形尾羽",
+        "雙爪密信金屬筒"
+      ],
+      "evolution_motion": [
+        "成群盤旋宣教",
+        "振翅散播口號"
+      ],
+      "palette_materials": [
+        "深炭灰虹彩羽",
+        "霓虹紫光頸環",
+        "吸積金密信筒"
+      ],
+      "stage_scale": [
+        "翼羽光幕倍增",
+        "密信天線加長"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_light_false_idol",
+      "original_id": "light_false_seraph",
+      "conflict_reason": "原偽光聖偶（censer/seraph/idol）與既有 ch_trial_boss_light_line（光翼天使）、line_light_trial_boss（鏤空鎏金香爐）及 ch_1st_batch_wood_puppet（球體關節木偶）三重重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_propaganda_flock",
+    "line_id": "line_shadow_slogan_pigeon",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "shadow": 125,
+      "wind": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 114,
+      "speed": 114,
+      "yin_atk": 156,
+      "yang_atk": 66,
+      "yin_def": 144,
+      "yang_def": 126
+    },
+    "signature_move": "shadow_slogan_dazzle",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": "shadow_slogan_pigeon",
+    "concept": {
+      "base": "《動物農莊》黑曜廣播信鴿 × 霓虹紫光頸環、雙爪吸積金密信筒與幻光羽幕（原光屬轉影／風雙屬）",
+      "stage_look": "黑洞黨深炭灰虹彩廣播信鴿，頸掛霓虹紫光環、雙爪攜吸積金密信筒（overload 型態）",
+      "role": "黑洞黨跨區宣傳信鴿：散播極權口號、偽造民意傳單與眩目光幕迷惑敵方視聽",
+      "palette": "深炭灰虹彩、霓虹紫光、吸積金",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "黑曜廣播信鴿",
+    "visual_features": {
+      "motif_signature": [
+        "腳環密筒信鴿",
+        "廣播幻光羽鴿"
+      ],
+      "silhouette_geometry": [
+        "圓胸短喙鴿身",
+        "展開扇形尾羽",
+        "雙爪密信金屬筒"
+      ],
+      "evolution_motion": [
+        "成群盤旋宣教",
+        "振翅散播口號"
+      ],
+      "palette_materials": [
+        "深炭灰虹彩羽",
+        "霓虹紫光頸環",
+        "吸積金密信筒"
+      ],
+      "stage_scale": [
+        "翼羽光幕倍增",
+        "密信天線加長"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_light_false_idol",
+      "original_id": "light_eclipse_archon",
+      "conflict_reason": "原偽光聖偶（censer/seraph/idol）與既有 ch_trial_boss_light_line（光翼天使）、line_light_trial_boss（鏤空鎏金香爐）及 ch_1st_batch_wood_puppet（球體關節木偶）三重重疊",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_tilted_plumb",
+    "line_id": "line_shadow_false_scale",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_false_balance",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 67,
+      "speed": 60,
+      "yin_atk": 43,
+      "yang_atk": 83,
+      "yin_def": 50,
+      "yang_def": 57
+    },
+    "signature_move": "shadow_rigged_verdict",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕日失衡天秤 × 黑核日蝕樞軸與刻意傾斜之黑金審判雙秤盤（非生物極權法器，影／木雙屬）",
+      "stage_look": "黑洞黨懸浮黑金蝕日失衡天秤，黑核日蝕樞軸與暗紫霧面垂墜雙秤皿（juvenile 型態）",
+      "role": "黑洞黨黑箱審判法器：以刻意失衡的秤盤遂行不公配給與能量抽吸",
+      "palette": "黑金鍛鋼、暗紫霧面、黑曜蝕日核",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕日失衡天秤",
+    "visual_features": {
+      "motif_signature": [
+        "蝕日樞軸天秤",
+        "失衡黑金秤盤"
+      ],
+      "silhouette_geometry": [
+        "傾斜橫樑雙盤",
+        "黑核日蝕圓樞",
+        "垂墜鎖鏈秤皿"
+      ],
+      "evolution_motion": [
+        "失衡擺盪傾斜",
+        "重盤壓墜抽吸"
+      ],
+      "palette_materials": [
+        "黑金鍛造秤架",
+        "暗紫霧面秤皿",
+        "黑曜蝕日核心"
+      ],
+      "stage_scale": [
+        "橫樑雙重擴展",
+        "多組秤盤懸掛"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_shadow_parasite_wyrm",
+      "original_id": "shadow_void_larva",
+      "conflict_reason": "原噬星魔龍（serpent/wyrm）與既有 ch_starter_moon_line（沙漠黃金蟒/銜尾幽宙蟒）及 ch_line_water_whalemaelstrom（深淵海龍）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_false_balance",
+    "line_id": "line_shadow_false_scale",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_false_scale",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 84,
+      "speed": 75,
+      "yin_atk": 54,
+      "yang_atk": 104,
+      "yin_def": 62,
+      "yang_def": 71
+    },
+    "signature_move": "shadow_rigged_verdict",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕日失衡天秤 × 黑核日蝕樞軸與刻意傾斜之黑金審判雙秤盤（非生物極權法器，影／木雙屬）",
+      "stage_look": "黑洞黨懸浮黑金蝕日失衡天秤，黑核日蝕樞軸與暗紫霧面垂墜雙秤皿（adolescent 型態）",
+      "role": "黑洞黨黑箱審判法器：以刻意失衡的秤盤遂行不公配給與能量抽吸",
+      "palette": "黑金鍛鋼、暗紫霧面、黑曜蝕日核",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕日失衡天秤",
+    "visual_features": {
+      "motif_signature": [
+        "蝕日樞軸天秤",
+        "失衡黑金秤盤"
+      ],
+      "silhouette_geometry": [
+        "傾斜橫樑雙盤",
+        "黑核日蝕圓樞",
+        "垂墜鎖鏈秤皿"
+      ],
+      "evolution_motion": [
+        "失衡擺盪傾斜",
+        "重盤壓墜抽吸"
+      ],
+      "palette_materials": [
+        "黑金鍛造秤架",
+        "暗紫霧面秤皿",
+        "黑曜蝕日核心"
+      ],
+      "stage_scale": [
+        "橫樑雙重擴展",
+        "多組秤盤懸掛"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_shadow_parasite_wyrm",
+      "original_id": "shadow_rift_serpent",
+      "conflict_reason": "原噬星魔龍（serpent/wyrm）與既有 ch_starter_moon_line（沙漠黃金蟒/銜尾幽宙蟒）及 ch_line_water_whalemaelstrom（深淵海龍）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_false_scale",
+    "line_id": "line_shadow_false_scale",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 100,
+      "speed": 90,
+      "yin_atk": 65,
+      "yang_atk": 125,
+      "yin_def": 75,
+      "yang_def": 85
+    },
+    "signature_move": "shadow_rigged_verdict",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕日失衡天秤 × 黑核日蝕樞軸與刻意傾斜之黑金審判雙秤盤（非生物極權法器，影／木雙屬）",
+      "stage_look": "黑洞黨懸浮黑金蝕日失衡天秤，黑核日蝕樞軸與暗紫霧面垂墜雙秤皿（adult 型態）",
+      "role": "黑洞黨黑箱審判法器：以刻意失衡的秤盤遂行不公配給與能量抽吸",
+      "palette": "黑金鍛鋼、暗紫霧面、黑曜蝕日核",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕日失衡天秤",
+    "visual_features": {
+      "motif_signature": [
+        "蝕日樞軸天秤",
+        "失衡黑金秤盤"
+      ],
+      "silhouette_geometry": [
+        "傾斜橫樑雙盤",
+        "黑核日蝕圓樞",
+        "垂墜鎖鏈秤皿"
+      ],
+      "evolution_motion": [
+        "失衡擺盪傾斜",
+        "重盤壓墜抽吸"
+      ],
+      "palette_materials": [
+        "黑金鍛造秤架",
+        "暗紫霧面秤皿",
+        "黑曜蝕日核心"
+      ],
+      "stage_scale": [
+        "橫樑雙重擴展",
+        "多組秤盤懸掛"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_shadow_parasite_wyrm",
+      "original_id": "shadow_abyss_wyrm",
+      "conflict_reason": "原噬星魔龍（serpent/wyrm）與既有 ch_starter_moon_line（沙漠黃金蟒/銜尾幽宙蟒）及 ch_line_water_whalemaelstrom（深淵海龍）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  },
+  {
+    "id": "shadow_rigged_tribunal",
+    "line_id": "line_shadow_false_scale",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 120,
+      "speed": 108,
+      "yin_atk": 78,
+      "yang_atk": 150,
+      "yin_def": 90,
+      "yang_def": 102
+    },
+    "signature_move": "shadow_rigged_verdict",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": "shadow_false_scale",
+    "concept": {
+      "base": "蝕日失衡天秤 × 黑核日蝕樞軸與刻意傾斜之黑金審判雙秤盤（非生物極權法器，影／木雙屬）",
+      "stage_look": "黑洞黨懸浮黑金蝕日失衡天秤，黑核日蝕樞軸與暗紫霧面垂墜雙秤皿（overload 型態）",
+      "role": "黑洞黨黑箱審判法器：以刻意失衡的秤盤遂行不公配給與能量抽吸",
+      "palette": "黑金鍛鋼、暗紫霧面、黑曜蝕日核",
+      "faction": "black_hole_party"
+    },
+    "primary_archetype": "蝕日失衡天秤",
+    "visual_features": {
+      "motif_signature": [
+        "蝕日樞軸天秤",
+        "失衡黑金秤盤"
+      ],
+      "silhouette_geometry": [
+        "傾斜橫樑雙盤",
+        "黑核日蝕圓樞",
+        "垂墜鎖鏈秤皿"
+      ],
+      "evolution_motion": [
+        "失衡擺盪傾斜",
+        "重盤壓墜抽吸"
+      ],
+      "palette_materials": [
+        "黑金鍛造秤架",
+        "暗紫霧面秤皿",
+        "黑曜蝕日核心"
+      ],
+      "stage_scale": [
+        "橫樑雙重擴展",
+        "多組秤盤懸掛"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_line_id": "line_shadow_parasite_wyrm",
+      "original_id": "shadow_star_eater_wyrm",
+      "conflict_reason": "原噬星魔龍（serpent/wyrm）與既有 ch_starter_moon_line（沙漠黃金蟒/銜尾幽宙蟒）及 ch_line_water_whalemaelstrom（深淵海龍）高風險重複",
+      "primary_archetype_overlap_pct": 0.0,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_loadout_rule": "1+1 星（1 招專屬 ★1 主動技 ＋ 1 招同／副屬既有 ★1 招式或被動）"
+  }
+]

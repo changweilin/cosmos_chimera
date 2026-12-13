@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "ice_zero_order_decree",
+  "title_zh": "絕對秩序霜諭",
+  "title_en": "Ice Zero Order Decree",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "Chairman ★1",
+  "element": "ice",
+  "archetype": "long_line",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ranged_line",
+  "range_m": 14.0,
+  "windup_ms": 320,
+  "cooldown_ms": 3800,
+  "motif": "傅科霜擺審判線",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ranged_line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0C4A6E",
+      "#38BDF8",
+      "#E0F2FE",
+      "#94A3B8"
+    ],
+    "forbidden_colors": [
+      "焦紅",
+      "熾橘"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.12,
+      "tint_hex": "#0C4A6E",
+      "fade_in_ms": 180,
+      "hold_ms": 360,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -1.5,
+      "shake_amplitude": 0.09,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1100,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "mesh_names": [
+      "ZeroOrderDecree_TelegraphRing_Outer",
+      "ZeroOrderDecree_TelegraphRing_Inner",
+      "ZeroOrderDecree_CoreProp_Primary",
+      "ZeroOrderDecree_CoreProp_Frame",
+      "ZeroOrderDecree_SculptBlade_1",
+      "ZeroOrderDecree_SculptBlade_2",
+      "ZeroOrderDecree_SculptBlade_3",
+      "ZeroOrderDecree_SculptBlade_4",
+      "ZeroOrderDecree_EnergyRibbon_L",
+      "ZeroOrderDecree_EnergyRibbon_R",
+      "ZeroOrderDecree_ImpactCrest_Main",
+      "ZeroOrderDecree_ImpactCrest_Sub",
+      "ZeroOrderDecree_ShardCluster_1",
+      "ZeroOrderDecree_ShardCluster_2",
+      "ZeroOrderDecree_ShardCluster_3",
+      "ZeroOrderDecree_DissipateMotes"
+    ],
+    "total_vertices": 1930,
+    "total_triangles": 3664,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.1
+  },
+  "uniqueness_audit": {
+    "motif_signature": "傅科霜擺審判線",
+    "global_min_dissimilarity_pct": 74.0,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0006,
+    "fbx_kb": 134.25,
+    "gif_kb": 786.36,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

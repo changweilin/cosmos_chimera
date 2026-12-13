@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "earth_conduit_collapse",
+  "title_zh": "暗渠管線塌陷",
+  "title_en": "Earth Conduit Collapse",
+  "element": "earth",
+  "tier": "general_1star",
+  "aoe_shape": "melee_front",
+  "mesh_count": 16,
+  "vertex_count": 594,
+  "triangle_count": 1008,
+  "fbx_kb": 106.76,
+  "gif_kb": 687.33,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "earth_conduit_collapse_vfx.py",
+      "size_bytes": 61544,
+      "sha256_prefix": "e0cfc6f2e389fec3"
+    },
+    {
+      "filename": "earth_conduit_collapse_vfx.fbx",
+      "size_bytes": 109324,
+      "sha256_prefix": "6022c6bad8ec847c"
+    },
+    {
+      "filename": "earth_conduit_collapse_preview.gif",
+      "size_bytes": 703826,
+      "sha256_prefix": "6c9e3dfe8ceebd97"
+    },
+    {
+      "filename": "earth_conduit_collapse_storyboard.png",
+      "size_bytes": 323476,
+      "sha256_prefix": "9bfa977e8e5f35fa"
+    },
+    {
+      "filename": "earth_conduit_collapse_bright_qa_peak.png",
+      "size_bytes": 73886,
+      "sha256_prefix": "8d76793bd8a12163"
+    },
+    {
+      "filename": "earth_conduit_collapse_spec.json",
+      "size_bytes": 3258,
+      "sha256_prefix": "1ddd2926b6694f81"
+    }
+  ]
+}

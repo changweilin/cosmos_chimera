@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wood_pitcher_mire",
+  "title_zh": "蝕腐豬籠酸沼",
+  "title_en": "Wood Pitcher Mire",
+  "element": "wood",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yin",
+  "prototype": "mid_field",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ground_field",
+  "shape": "field",
+  "stats": {
+    "power": 52,
+    "accuracy_pct": 95,
+    "range_m": 3.0,
+    "windup_ms": 450,
+    "cooldown_ms": 5000
+  },
+  "animation_binding": {
+    "clip": "atk_burst_target",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Ground_FX",
+      "Socket_Core_FX"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ground_field",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#14532D",
+      "#16A34A",
+      "#7E22CE",
+      "#EC4899"
+    ],
+    "forbidden_colors": [
+      "ice_cyan",
+      "pure_white"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        1.02,
+        1.32
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.17,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 984,
+    "triangle_count": 1776,
+    "fbx_bytes": 126732,
+    "fbx_kb": 123.76,
+    "unity_z_aligned": true,
+    "part_names": [
+      "PitcherMire_TelegraphRing_Outer",
+      "PitcherMire_TelegraphRing_Inner",
+      "PitcherMire_CoreProp_Primary",
+      "PitcherMire_CoreProp_Frame",
+      "PitcherMire_SculptBlade_1",
+      "PitcherMire_SculptBlade_2",
+      "PitcherMire_SculptBlade_3",
+      "PitcherMire_SculptBlade_4",
+      "PitcherMire_EnergyRibbon_L",
+      "PitcherMire_EnergyRibbon_R",
+      "PitcherMire_ImpactCrest_Main",
+      "PitcherMire_ImpactCrest_Sub",
+      "PitcherMire_ShardCluster_1",
+      "PitcherMire_ShardCluster_2",
+      "PitcherMire_ShardCluster_3",
+      "PitcherMire_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "豬籠酸液捕沼",
+    "silhouette_elements": [
+      "巨口豬籠唇緣",
+      "沸騰腐蝕泡池",
+      "垂蓋斑紋葉頂"
+    ],
+    "motion_trajectory": "地面張口 → 氣泡翻湧",
+    "impact_status": "腐蝕中毒",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 800854,
+    "gif_kb": 782.08,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

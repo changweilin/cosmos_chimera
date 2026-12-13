@@ -296,10 +296,11 @@ namespace Cosmimera.Bootstrap.Demo
                     BuildGloves(g);
                     break;
                 default:
-                    BuildCharm(g);
+                    BuildAccessory(g);
                     break;
             }
 
+            ApplyTierSculpt(g);
             Shade(g);
             return g.Part;
         }
@@ -620,7 +621,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             /// <summary>Part variant of slot <paramref name="slot"/>, in [0, VariantsPerSlot).</summary>
-            public int V(int slot) => Spec.PartVariants[slot] % GearLooks.VariantsPerSlot;
+            public int V(int slot) => Spec.PartVariants[slot % Spec.PartVariants.Count] % GearLooks.VariantsPerSlot;
+
+            /// <summary>Base 6-archetype structural index for slot <paramref name="slot"/>, in [0, 6).</summary>
+            public int V6(int slot) => V(slot) % 6;
 
             // Fraction of a dimension lost to a nick here; 0 for undamaged gear.
             public float Nick(float max) => Spec.Damage > 0f && Rng.NextFloat() < Spec.Damage * 0.6f ? max * (0.3f + 0.7f * Rng.NextFloat()) : 0f;

@@ -1,0 +1,3050 @@
+[
+  {
+    "id": "shadow_horizon_pup",
+    "line_id": "line_shadow_event_horizon_hound",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_horizon_hound",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 56,
+      "speed": 63,
+      "yin_atk": 37,
+      "yang_atk": 77,
+      "yin_def": 47,
+      "yang_def": 80
+    },
+    "signature_move": "shadow_horizon_fang",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑曜獵犬 × 吸積盤項圈與虛空裂爪",
+      "stage_look": "黑洞黨先鋒隊標準巡邏戰獸，頸部環繞微光吸積盤（juvenile 型態）",
+      "role": "黑洞黨暗域監察獵犬：追蹤異議者氣息與未登記活動的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_horizon_hound",
+    "line_id": "line_shadow_event_horizon_hound",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_horizon_fenrir",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 71,
+      "speed": 79,
+      "yin_atk": 46,
+      "yang_atk": 96,
+      "yin_def": 58,
+      "yang_def": 100
+    },
+    "signature_move": "shadow_horizon_fang",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑曜獵犬 × 吸積盤項圈與虛空裂爪",
+      "stage_look": "黑洞黨先鋒隊標準巡邏戰獸，頸部環繞微光吸積盤（adolescent 型態）",
+      "role": "黑洞黨暗域監察獵犬：追蹤異議者氣息與未登記活動的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_horizon_fenrir",
+    "line_id": "line_shadow_event_horizon_hound",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 95,
+      "yin_atk": 55,
+      "yang_atk": 115,
+      "yin_def": 70,
+      "yang_def": 120
+    },
+    "signature_move": "shadow_horizon_fang",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑曜獵犬 × 吸積盤項圈與虛空裂爪",
+      "stage_look": "黑洞黨先鋒隊標準巡邏戰獸，頸部環繞微光吸積盤（adult 型態）",
+      "role": "黑洞黨暗域監察獵犬：追蹤異議者氣息與未登記活動的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_horizon_cerberus",
+    "line_id": "line_shadow_event_horizon_hound",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "metal": 110,
+      "thunder": 65
+    },
+    "stats": {
+      "hp": 102,
+      "speed": 114,
+      "yin_atk": 66,
+      "yang_atk": 138,
+      "yin_def": 84,
+      "yang_def": 144
+    },
+    "signature_move": "shadow_horizon_fang",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": "shadow_horizon_fenrir",
+    "concept": {
+      "base": "黑曜獵犬 × 吸積盤項圈與虛空裂爪",
+      "stage_look": "黑洞黨先鋒隊標準巡邏戰獸，頸部環繞微光吸積盤（overload 型態）",
+      "role": "黑洞黨暗域監察獵犬：追蹤異議者氣息與未登記活動的巡邏獸",
+      "palette": "玄黑、深紫羅蘭、吸積金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_orb_octlet",
+    "line_id": "line_shadow_gravity_octopus",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_graviton_octo",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 61,
+      "speed": 53,
+      "yin_atk": 83,
+      "yang_atk": 33,
+      "yin_def": 77,
+      "yang_def": 53
+    },
+    "signature_move": "shadow_singularity_bind",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵章魚 × 引力球囊與黑洞吸盤",
+      "stage_look": "黑洞黨諜報與科研隊伍常用的浮空重力控制獸（juvenile 型態）",
+      "role": "黑洞黨星史校訂輔助獸：以引力墨囊抹除與封存舊星曆檔案",
+      "palette": "墨夜黑、靛紫、霓虹洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_graviton_octo",
+    "line_id": "line_shadow_gravity_octopus",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_abyss_kraken",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 74,
+      "speed": 67,
+      "yin_atk": 104,
+      "yang_atk": 42,
+      "yin_def": 96,
+      "yang_def": 67
+    },
+    "signature_move": "shadow_singularity_bind",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵章魚 × 引力球囊與黑洞吸盤",
+      "stage_look": "黑洞黨諜報與科研隊伍常用的浮空重力控制獸（adolescent 型態）",
+      "role": "黑洞黨星史校訂輔助獸：以引力墨囊抹除與封存舊星曆檔案",
+      "palette": "墨夜黑、靛紫、霓虹洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_abyss_kraken",
+    "line_id": "line_shadow_gravity_octopus",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 90,
+      "speed": 80,
+      "yin_atk": 125,
+      "yang_atk": 50,
+      "yin_def": 115,
+      "yang_def": 80
+    },
+    "signature_move": "shadow_singularity_bind",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵章魚 × 引力球囊與黑洞吸盤",
+      "stage_look": "黑洞黨諜報與科研隊伍常用的浮空重力控制獸（adult 型態）",
+      "role": "黑洞黨星史校訂輔助獸：以引力墨囊抹除與封存舊星曆檔案",
+      "palette": "墨夜黑、靛紫、霓虹洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_singularity_leviathan",
+    "line_id": "line_shadow_gravity_octopus",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "cephalopod",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 120,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "water": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 108,
+      "speed": 96,
+      "yin_atk": 150,
+      "yang_atk": 60,
+      "yin_def": 138,
+      "yang_def": 96
+    },
+    "signature_move": "shadow_singularity_bind",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": "shadow_abyss_kraken",
+    "concept": {
+      "base": "深淵章魚 × 引力球囊與黑洞吸盤",
+      "stage_look": "黑洞黨諜報與科研隊伍常用的浮空重力控制獸（overload 型態）",
+      "role": "黑洞黨星史校訂輔助獸：以引力墨囊抹除與封存舊星曆檔案",
+      "palette": "墨夜黑、靛紫、霓虹洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "metal_void_probe",
+    "line_id": "line_metal_orbital_drone",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "metal_orbit_sentinel",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 53,
+      "speed": 57,
+      "yin_atk": 43,
+      "yang_atk": 80,
+      "yin_def": 60,
+      "yang_def": 67
+    },
+    "signature_move": "metal_rail_barrage",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑洞黨軌道偵察機 × 電磁軌道砲與黑金裝甲",
+      "stage_look": "黑洞黨量產的自律戰術機兵，擅長遠距狙擊壓制（juvenile 型態）",
+      "role": "黑洞黨全域監控載具：懸浮於聚落外圍進行無死角掃描與壓制",
+      "palette": "玄鐵黑、暗紫、電光金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "metal_orbit_sentinel",
+    "line_id": "line_metal_orbital_drone",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "metal_warp_annihilator",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 67,
+      "speed": 71,
+      "yin_atk": 54,
+      "yang_atk": 100,
+      "yin_def": 75,
+      "yang_def": 83
+    },
+    "signature_move": "metal_rail_barrage",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑洞黨軌道偵察機 × 電磁軌道砲與黑金裝甲",
+      "stage_look": "黑洞黨量產的自律戰術機兵，擅長遠距狙擊壓制（adolescent 型態）",
+      "role": "黑洞黨全域監控載具：懸浮於聚落外圍進行無死角掃描與壓制",
+      "palette": "玄鐵黑、暗紫、電光金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "metal_warp_annihilator",
+    "line_id": "line_metal_orbital_drone",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 80,
+      "speed": 85,
+      "yin_atk": 65,
+      "yang_atk": 120,
+      "yin_def": 90,
+      "yang_def": 100
+    },
+    "signature_move": "metal_rail_barrage",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑洞黨軌道偵察機 × 電磁軌道砲與黑金裝甲",
+      "stage_look": "黑洞黨量產的自律戰術機兵，擅長遠距狙擊壓制（adult 型態）",
+      "role": "黑洞黨全域監控載具：懸浮於聚落外圍進行無死角掃描與壓制",
+      "palette": "玄鐵黑、暗紫、電光金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "metal_singularity_dreadnought",
+    "line_id": "line_metal_orbital_drone",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "machine",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 150,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 96,
+      "speed": 102,
+      "yin_atk": 78,
+      "yang_atk": 144,
+      "yin_def": 108,
+      "yang_def": 120
+    },
+    "signature_move": "metal_rail_barrage",
+    "trait": "trait_metal_pendulum_cadence",
+    "field_utility": "none",
+    "overload_of": "metal_warp_annihilator",
+    "concept": {
+      "base": "黑洞黨軌道偵察機 × 電磁軌道砲與黑金裝甲",
+      "stage_look": "黑洞黨量產的自律戰術機兵，擅長遠距狙擊壓制（overload 型態）",
+      "role": "黑洞黨全域監控載具：懸浮於聚落外圍進行無死角掃描與壓制",
+      "palette": "玄鐵黑、暗紫、電光金",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "thunder_jammer_mite",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "thunder_arc_weaver",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 50,
+      "speed": 77,
+      "yin_atk": 80,
+      "yang_atk": 43,
+      "yin_def": 57,
+      "yang_def": 53
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（juvenile 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "thunder_arc_weaver",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "thunder_emp_tarantula",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "thunder",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 62,
+      "speed": 96,
+      "yin_atk": 100,
+      "yang_atk": 54,
+      "yin_def": 71,
+      "yang_def": 67
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（adolescent 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "thunder_emp_tarantula",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 75,
+      "speed": 115,
+      "yin_atk": 120,
+      "yang_atk": 65,
+      "yin_def": 85,
+      "yang_def": 80
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（adult 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "thunder_grid_arachnid",
+    "line_id": "line_thunder_arc_spider",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "insect",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 150,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "thunder": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 90,
+      "speed": 138,
+      "yin_atk": 144,
+      "yang_atk": 78,
+      "yin_def": 102,
+      "yang_def": 96
+    },
+    "signature_move": "thunder_emp_web",
+    "trait": "trait_thunder_static_overload",
+    "field_utility": "none",
+    "overload_of": "thunder_emp_tarantula",
+    "concept": {
+      "base": "高壓電蛛 × 脈衝電網與黑金螯肢",
+      "stage_look": "黑洞黨科研員配置於基地與野外干擾通訊的電擊魔蛛（overload 型態）",
+      "role": "黑洞黨訊號干擾節點：切斷民間通訊並維持單向廣播網",
+      "palette": "深炭黑、電光紫、螢光黃",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "fire_cinder_cub",
+    "line_id": "line_fire_hellforge_manticore",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "fire_forge_lynx",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 64,
+      "speed": 57,
+      "yin_atk": 40,
+      "yang_atk": 83,
+      "yin_def": 53,
+      "yang_def": 63
+    },
+    "signature_move": "fire_ash_nova",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "焚星獅鷲獸 × 熔鐵尾刺與黑焰鬃毛",
+      "stage_look": "黑洞黨重裝兵愛用的高爆發突擊戰獸（juvenile 型態）",
+      "role": "黑洞黨恆戰動員突擊獸：製造邊境危機與常態戰時威嚇",
+      "palette": "焦鐵黑、熔岩紅、暗影紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "fire_forge_lynx",
+    "line_id": "line_fire_hellforge_manticore",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "fire_hellforge_manticore",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 79,
+      "speed": 71,
+      "yin_atk": 50,
+      "yang_atk": 104,
+      "yin_def": 67,
+      "yang_def": 79
+    },
+    "signature_move": "fire_ash_nova",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "焚星獅鷲獸 × 熔鐵尾刺與黑焰鬃毛",
+      "stage_look": "黑洞黨重裝兵愛用的高爆發突擊戰獸（adolescent 型態）",
+      "role": "黑洞黨恆戰動員突擊獸：製造邊境危機與常態戰時威嚇",
+      "palette": "焦鐵黑、熔岩紅、暗影紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "fire_hellforge_manticore",
+    "line_id": "line_fire_hellforge_manticore",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 95,
+      "speed": 85,
+      "yin_atk": 60,
+      "yang_atk": 125,
+      "yin_def": 80,
+      "yang_def": 95
+    },
+    "signature_move": "fire_ash_nova",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "焚星獅鷲獸 × 熔鐵尾刺與黑焰鬃毛",
+      "stage_look": "黑洞黨重裝兵愛用的高爆發突擊戰獸（adult 型態）",
+      "role": "黑洞黨恆戰動員突擊獸：製造邊境危機與常態戰時威嚇",
+      "palette": "焦鐵黑、熔岩紅、暗影紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "fire_supernova_manticore",
+    "line_id": "line_fire_hellforge_manticore",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 150,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "fire": 125,
+      "shadow": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 114,
+      "speed": 102,
+      "yin_atk": 72,
+      "yang_atk": 150,
+      "yin_def": 96,
+      "yang_def": 114
+    },
+    "signature_move": "fire_ash_nova",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "overload_of": "fire_hellforge_manticore",
+    "concept": {
+      "base": "焚星獅鷲獸 × 熔鐵尾刺與黑焰鬃毛",
+      "stage_look": "黑洞黨重裝兵愛用的高爆發突擊戰獸（overload 型態）",
+      "role": "黑洞黨恆戰動員突擊獸：製造邊境危機與常態戰時威嚇",
+      "palette": "焦鐵黑、熔岩紅、暗影紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wood_rot_cap",
+    "line_id": "line_wood_blight_fungus",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "fungus",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "wood_blight_shroom",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 83,
+      "speed": 30,
+      "yin_atk": 70,
+      "yang_atk": 37,
+      "yin_def": 77,
+      "yang_def": 63
+    },
+    "signature_move": "wood_spore_blight",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕腐毒蕈 × 黑洞孢子囊與紫黑菌絲",
+      "stage_look": "散播虛空毒孢封鎖戰場的寄生菌類宙獸（juvenile 型態）",
+      "role": "黑洞黨認知濾網寄生體：釋放致幻孢子干擾記憶與環境感知",
+      "palette": "腐木紫、墨黑、毒螢綠",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wood_blight_shroom",
+    "line_id": "line_wood_blight_fungus",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "fungus",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "wood_void_mycelium",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "wood",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 103,
+      "speed": 38,
+      "yin_atk": 88,
+      "yang_atk": 46,
+      "yin_def": 96,
+      "yang_def": 79
+    },
+    "signature_move": "wood_spore_blight",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕腐毒蕈 × 黑洞孢子囊與紫黑菌絲",
+      "stage_look": "散播虛空毒孢封鎖戰場的寄生菌類宙獸（adolescent 型態）",
+      "role": "黑洞黨認知濾網寄生體：釋放致幻孢子干擾記憶與環境感知",
+      "palette": "腐木紫、墨黑、毒螢綠",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wood_void_mycelium",
+    "line_id": "line_wood_blight_fungus",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "fungus",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 125,
+      "speed": 45,
+      "yin_atk": 105,
+      "yang_atk": 55,
+      "yin_def": 115,
+      "yang_def": 95
+    },
+    "signature_move": "wood_spore_blight",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "蝕腐毒蕈 × 黑洞孢子囊與紫黑菌絲",
+      "stage_look": "散播虛空毒孢封鎖戰場的寄生菌類宙獸（adult 型態）",
+      "role": "黑洞黨認知濾網寄生體：釋放致幻孢子干擾記憶與環境感知",
+      "palette": "腐木紫、墨黑、毒螢綠",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wood_eclipse_toadstool",
+    "line_id": "line_wood_blight_fungus",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "fungus",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_detritivore",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 150,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "wood": 125,
+      "shadow": 110,
+      "water": 65
+    },
+    "stats": {
+      "hp": 150,
+      "speed": 54,
+      "yin_atk": 126,
+      "yang_atk": 66,
+      "yin_def": 138,
+      "yang_def": 114
+    },
+    "signature_move": "wood_spore_blight",
+    "trait": "trait_wood_crest_resilience",
+    "field_utility": "none",
+    "overload_of": "wood_void_mycelium",
+    "concept": {
+      "base": "蝕腐毒蕈 × 黑洞孢子囊與紫黑菌絲",
+      "stage_look": "散播虛空毒孢封鎖戰場的寄生菌類宙獸（overload 型態）",
+      "role": "黑洞黨認知濾網寄生體：釋放致幻孢子干擾記憶與環境感知",
+      "palette": "腐木紫、墨黑、毒螢綠",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "ice_chill_wisp",
+    "line_id": "line_ice_void_wraith",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "ice_entropy_shade",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 57,
+      "speed": 77,
+      "yin_atk": 87,
+      "yang_atk": 33,
+      "yin_def": 83,
+      "yang_def": 63
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "絕對零度亡靈 × 黑冰斗篷與熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（juvenile 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "ice_entropy_shade",
+    "line_id": "line_ice_void_wraith",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "ice_zero_wraith",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "ice",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 71,
+      "speed": 96,
+      "yin_atk": 108,
+      "yang_atk": 42,
+      "yin_def": 104,
+      "yang_def": 79
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "絕對零度亡靈 × 黑冰斗篷與熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（adolescent 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "ice_zero_wraith",
+    "line_id": "line_ice_void_wraith",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 115,
+      "yin_atk": 130,
+      "yang_atk": 50,
+      "yin_def": 125,
+      "yang_def": 95
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "絕對零度亡靈 × 黑冰斗篷與熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（adult 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "ice_heatdeath_specter",
+    "line_id": "line_ice_void_wraith",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "spirit",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 150,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 120
+    },
+    "mastery": {
+      "ice": 125,
+      "shadow": 110,
+      "wind": 65
+    },
+    "stats": {
+      "hp": 102,
+      "speed": 138,
+      "yin_atk": 156,
+      "yang_atk": 60,
+      "yin_def": 150,
+      "yang_def": 114
+    },
+    "signature_move": "ice_entropy_shatter",
+    "trait": "trait_ice_permafrost_shell",
+    "field_utility": "none",
+    "overload_of": "ice_zero_wraith",
+    "concept": {
+      "base": "絕對零度亡靈 × 黑冰斗篷與熵寂核心",
+      "stage_look": "吸取周圍熱能製造絕對零度領域的幽影靈體（overload 型態）",
+      "role": "黑洞黨熱寂靜默體：凍結異議聲浪與能量流動的幽影使徒",
+      "palette": "極夜黑、冰晶青、幽紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wind_dusk_chick",
+    "line_id": "line_wind_razor_harpy",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_night_owl",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 57,
+      "speed": 87,
+      "yin_atk": 37,
+      "yang_atk": 83,
+      "yin_def": 63,
+      "yang_def": 73
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑羽夜梟 × 鋼刃飛羽與紅外夜視瞳",
+      "stage_look": "黑洞黨偵察員的標準空中夥伴，高速突襲無聲無息（juvenile 型態）",
+      "role": "黑洞黨高空監察禽獸：無聲巡弋天際並回傳地表動態",
+      "palette": "夜鴉黑、冷鋼銀、洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wind_night_owl",
+    "line_id": "line_wind_razor_harpy",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_blackwing_harpy",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 71,
+      "speed": 108,
+      "yin_atk": 46,
+      "yang_atk": 104,
+      "yin_def": 79,
+      "yang_def": 92
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑羽夜梟 × 鋼刃飛羽與紅外夜視瞳",
+      "stage_look": "黑洞黨偵察員的標準空中夥伴，高速突襲無聲無息（adolescent 型態）",
+      "role": "黑洞黨高空監察禽獸：無聲巡弋天際並回傳地表動態",
+      "palette": "夜鴉黑、冷鋼銀、洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wind_blackwing_harpy",
+    "line_id": "line_wind_razor_harpy",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 130,
+      "yin_atk": 55,
+      "yang_atk": 125,
+      "yin_def": 95,
+      "yang_def": 110
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑羽夜梟 × 鋼刃飛羽與紅外夜視瞳",
+      "stage_look": "黑洞黨偵察員的標準空中夥伴，高速突襲無聲無息（adult 型態）",
+      "role": "黑洞黨高空監察禽獸：無聲巡弋天際並回傳地表動態",
+      "palette": "夜鴉黑、冷鋼銀、洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "wind_voidgale_roc",
+    "line_id": "line_wind_razor_harpy",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "avian",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_patrol_hunter",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 80,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 150,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "wind": 125,
+      "metal": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 102,
+      "speed": 156,
+      "yin_atk": 66,
+      "yang_atk": 150,
+      "yin_def": 114,
+      "yang_def": 132
+    },
+    "signature_move": "wind_blackwing_scythe",
+    "trait": "trait_wind_reed_harmonics",
+    "field_utility": "none",
+    "overload_of": "wind_blackwing_harpy",
+    "concept": {
+      "base": "黑羽夜梟 × 鋼刃飛羽與紅外夜視瞳",
+      "stage_look": "黑洞黨偵察員的標準空中夥伴，高速突襲無聲無息（overload 型態）",
+      "role": "黑洞黨高空監察禽獸：無聲巡弋天際並回傳地表動態",
+      "palette": "夜鴉黑、冷鋼銀、洋紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "earth_slag_pebble",
+    "line_id": "line_earth_obsidian_golem",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "matter",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "earth_basalt_warden",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 89,
+      "speed": 27,
+      "yin_atk": 37,
+      "yang_atk": 80,
+      "yin_def": 77,
+      "yang_def": 90
+    },
+    "signature_move": "earth_tectonic_crush",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑曜石巨像 × 暗紅熔脈與重力鎖鏈",
+      "stage_look": "用於強行破門與鎮守黑洞黨據點的沉重岩石魔像（juvenile 型態）",
+      "role": "黑洞黨配給統制重裝像：鎮守物資封鎖線與矯正設施",
+      "palette": "黑曜灰、岩漿橙、玄鐵",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "earth_basalt_warden",
+    "line_id": "line_earth_obsidian_golem",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "matter",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "earth_obsidian_golem",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 113,
+      "speed": 33,
+      "yin_atk": 46,
+      "yang_atk": 100,
+      "yin_def": 96,
+      "yang_def": 112
+    },
+    "signature_move": "earth_tectonic_crush",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑曜石巨像 × 暗紅熔脈與重力鎖鏈",
+      "stage_look": "用於強行破門與鎮守黑洞黨據點的沉重岩石魔像（adolescent 型態）",
+      "role": "黑洞黨配給統制重裝像：鎮守物資封鎖線與矯正設施",
+      "palette": "黑曜灰、岩漿橙、玄鐵",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "earth_obsidian_golem",
+    "line_id": "line_earth_obsidian_golem",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "matter",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 135,
+      "speed": 40,
+      "yin_atk": 55,
+      "yang_atk": 120,
+      "yin_def": 115,
+      "yang_def": 135
+    },
+    "signature_move": "earth_tectonic_crush",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "黑曜石巨像 × 暗紅熔脈與重力鎖鏈",
+      "stage_look": "用於強行破門與鎮守黑洞黨據點的沉重岩石魔像（adult 型態）",
+      "role": "黑洞黨配給統制重裝像：鎮守物資封鎖線與矯正設施",
+      "palette": "黑曜灰、岩漿橙、玄鐵",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "earth_caldera_colossus",
+    "line_id": "line_earth_obsidian_golem",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "matter",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_detritivore",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 120,
+      "earth": 150,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "earth": 125,
+      "fire": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 162,
+      "speed": 48,
+      "yin_atk": 66,
+      "yang_atk": 144,
+      "yin_def": 138,
+      "yang_def": 162
+    },
+    "signature_move": "earth_tectonic_crush",
+    "trait": "trait_earth_monolith_posture",
+    "field_utility": "none",
+    "overload_of": "earth_obsidian_golem",
+    "concept": {
+      "base": "黑曜石巨像 × 暗紅熔脈與重力鎖鏈",
+      "stage_look": "用於強行破門與鎮守黑洞黨據點的沉重岩石魔像（overload 型態）",
+      "role": "黑洞黨配給統制重裝像：鎮守物資封鎖線與矯正設施",
+      "palette": "黑曜灰、岩漿橙、玄鐵",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "water_gloom_fry",
+    "line_id": "line_water_abyss_angler",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "water_trench_lure",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 73,
+      "speed": 57,
+      "yin_atk": 80,
+      "yang_atk": 50,
+      "yin_def": 73,
+      "yang_def": 67
+    },
+    "signature_move": "water_abyss_maelstrom",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（juvenile 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "water_trench_lure",
+    "line_id": "line_water_abyss_angler",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "water_abyss_angler",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 92,
+      "speed": 71,
+      "yin_atk": 100,
+      "yang_atk": 62,
+      "yin_def": 92,
+      "yang_def": 83
+    },
+    "signature_move": "water_abyss_maelstrom",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（adolescent 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "water_abyss_angler",
+    "line_id": "line_water_abyss_angler",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 85,
+      "yin_atk": 120,
+      "yang_atk": 75,
+      "yin_def": 110,
+      "yang_def": 100
+    },
+    "signature_move": "water_abyss_maelstrom",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（adult 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "water_hadal_devourer",
+    "line_id": "line_water_abyss_angler",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "fish",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 150,
+      "fire": 95,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 120,
+      "light": 80,
+      "shadow": 95
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 132,
+      "speed": 102,
+      "yin_atk": 144,
+      "yang_atk": 90,
+      "yin_def": 132,
+      "yang_def": 120
+    },
+    "signature_move": "water_abyss_maelstrom",
+    "trait": "trait_water_keel_momentum",
+    "field_utility": "none",
+    "overload_of": "water_abyss_angler",
+    "concept": {
+      "base": "深淵巨鮟 × 誘敵電燈與黑洞巨顎",
+      "stage_look": "潛伏於深海與暗夜裂谷的兇殘伏擊型水棲宙獸（overload 型態）",
+      "role": "黑洞黨深淵誘捕獸：以偽造光點誘導目標落入監控網",
+      "palette": "深海黑藍、電青、血紅",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "light_shard_idol",
+    "line_id": "line_light_false_idol",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "light_mirage_censer",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "light": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 63,
+      "speed": 63,
+      "yin_atk": 87,
+      "yang_atk": 37,
+      "yin_def": 80,
+      "yang_def": 70
+    },
+    "signature_move": "light_blinding_eclipse",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "偽光聖偶 × 蝕日破碎光環與黑金法器",
+      "stage_look": "被黑洞黨改造成戰術致盲武器的古代神廟殘骸（juvenile 型態）",
+      "role": "黑洞黨偽光宣導聖偶：投射單向強光並掩蓋真實星象",
+      "palette": "聖白金、黑曜、蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "light_mirage_censer",
+    "line_id": "line_light_false_idol",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "artifact",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "light_false_seraph",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "light": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 79,
+      "speed": 79,
+      "yin_atk": 108,
+      "yang_atk": 46,
+      "yin_def": 100,
+      "yang_def": 88
+    },
+    "signature_move": "light_blinding_eclipse",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "偽光聖偶 × 蝕日破碎光環與黑金法器",
+      "stage_look": "被黑洞黨改造成戰術致盲武器的古代神廟殘骸（adolescent 型態）",
+      "role": "黑洞黨偽光宣導聖偶：投射單向強光並掩蓋真實星象",
+      "palette": "聖白金、黑曜、蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "light_false_seraph",
+    "line_id": "line_light_false_idol",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "light": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 95,
+      "speed": 95,
+      "yin_atk": 130,
+      "yang_atk": 55,
+      "yin_def": 120,
+      "yang_def": 105
+    },
+    "signature_move": "light_blinding_eclipse",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "偽光聖偶 × 蝕日破碎光環與黑金法器",
+      "stage_look": "被黑洞黨改造成戰術致盲武器的古代神廟殘骸（adult 型態）",
+      "role": "黑洞黨偽光宣導聖偶：投射單向強光並掩蓋真實星象",
+      "palette": "聖白金、黑曜、蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "light_eclipse_archon",
+    "line_id": "line_light_false_idol",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 4
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 80,
+      "water": 95,
+      "fire": 80,
+      "earth": 95,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 95,
+      "light": 150,
+      "shadow": 120
+    },
+    "mastery": {
+      "light": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 114,
+      "speed": 114,
+      "yin_atk": 156,
+      "yang_atk": 66,
+      "yin_def": 144,
+      "yang_def": 126
+    },
+    "signature_move": "light_blinding_eclipse",
+    "trait": "trait_light_solar_overdrive",
+    "field_utility": "none",
+    "overload_of": "light_false_seraph",
+    "concept": {
+      "base": "偽光聖偶 × 蝕日破碎光環與黑金法器",
+      "stage_look": "被黑洞黨改造成戰術致盲武器的古代神廟殘骸（overload 型態）",
+      "role": "黑洞黨偽光宣導聖偶：投射單向強光並掩蓋真實星象",
+      "palette": "聖白金、黑曜、蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_void_larva",
+    "line_id": "line_shadow_parasite_wyrm",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "serpent",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_rift_serpent",
+    "evolution": {
+      "level": 24,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "fire": 65
+    },
+    "stats": {
+      "hp": 67,
+      "speed": 60,
+      "yin_atk": 43,
+      "yang_atk": 83,
+      "yin_def": 50,
+      "yang_def": 57
+    },
+    "signature_move": "shadow_void_devour",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "噬星魔龍 × 虛空顎齒與地脈寄生節",
+      "stage_look": "黑洞黨高層持有的禁忌虛空龍蛇，能吞噬地脈能量回復自身（juvenile 型態）",
+      "role": "黑洞黨高層禁忌吞噬龍：汲取行星地脈以維繫極權中樞運作",
+      "palette": "深淵黑、吸積金、腐蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_rift_serpent",
+    "line_id": "line_shadow_parasite_wyrm",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "serpent",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": "shadow_abyss_wyrm",
+    "evolution": {
+      "level": 42,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "fire": 65
+    },
+    "stats": {
+      "hp": 84,
+      "speed": 75,
+      "yin_atk": 54,
+      "yang_atk": 104,
+      "yin_def": 62,
+      "yang_def": 71
+    },
+    "signature_move": "shadow_void_devour",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "噬星魔龍 × 虛空顎齒與地脈寄生節",
+      "stage_look": "黑洞黨高層持有的禁忌虛空龍蛇，能吞噬地脈能量回復自身（adolescent 型態）",
+      "role": "黑洞黨高層禁忌吞噬龍：汲取行星地脈以維繫極權中樞運作",
+      "palette": "深淵黑、吸積金、腐蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_abyss_wyrm",
+    "line_id": "line_shadow_parasite_wyrm",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "serpent",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "fire": 65
+    },
+    "stats": {
+      "hp": 100,
+      "speed": 90,
+      "yin_atk": 65,
+      "yang_atk": 125,
+      "yin_def": 75,
+      "yang_def": 85
+    },
+    "signature_move": "shadow_void_devour",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": null,
+    "concept": {
+      "base": "噬星魔龍 × 虛空顎齒與地脈寄生節",
+      "stage_look": "黑洞黨高層持有的禁忌虛空龍蛇，能吞噬地脈能量回復自身（adult 型態）",
+      "role": "黑洞黨高層禁忌吞噬龍：汲取行星地脈以維繫極權中樞運作",
+      "palette": "深淵黑、吸積金、腐蝕紫",
+      "faction": "black_hole_party"
+    }
+  },
+  {
+    "id": "shadow_star_eater_wyrm",
+    "line_id": "line_shadow_parasite_wyrm",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "serpent",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 4
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 2
+      },
+      {
+        "niche": "niche_carrion_scavenger",
+        "weight": 1
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 95,
+      "wood": 120,
+      "water": 95,
+      "fire": 95,
+      "earth": 95,
+      "ice": 80,
+      "wind": 95,
+      "thunder": 95,
+      "light": 80,
+      "shadow": 150
+    },
+    "mastery": {
+      "shadow": 125,
+      "wood": 110,
+      "fire": 65
+    },
+    "stats": {
+      "hp": 120,
+      "speed": 108,
+      "yin_atk": 78,
+      "yang_atk": 150,
+      "yin_def": 90,
+      "yang_def": 102
+    },
+    "signature_move": "shadow_void_devour",
+    "trait": "trait_shadow_void_embrace",
+    "field_utility": "none",
+    "overload_of": "shadow_abyss_wyrm",
+    "concept": {
+      "base": "噬星魔龍 × 虛空顎齒與地脈寄生節",
+      "stage_look": "黑洞黨高層持有的禁忌虛空龍蛇，能吞噬地脈能量回復自身（overload 型態）",
+      "role": "黑洞黨高層禁忌吞噬龍：汲取行星地脈以維繫極權中樞運作",
+      "palette": "深淵黑、吸積金、腐蝕紫",
+      "faction": "black_hole_party"
+    }
+  }
+]

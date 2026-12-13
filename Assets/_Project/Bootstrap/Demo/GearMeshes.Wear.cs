@@ -11,15 +11,10 @@ namespace Cosmimera.Bootstrap.Demo
     // and cool steel-indigo inner-edge AO (+0 shader passes, +0 VRAM, Pcg32-deterministic).
     public static partial class GearMeshes
     {
-        private static readonly Color WearWarmGoldRidge = new Color(1.00f, 0.94f, 0.78f);
-        private static readonly Color WearSilverWhiteRidge = new Color(0.95f, 0.98f, 1.00f);
-        private static readonly Color WearCoolSteelIndigoAo = new Color(0.16f, 0.20f, 0.34f);
-
-
         // Supercell clay-sculpt ridge highlight: warm gold lift on warm hues, silver-white lift on steel/cool hues.
         private static Color WarmRidgeHighlight(Color c, float amount = 0.22f)
         {
-            Color target = c.r > c.b + 0.08f ? WearWarmGoldRidge : WearSilverWhiteRidge;
+            Color target = c.r > c.b + 0.08f ? WarmGoldRidge : SilverWhiteRidge;
             Color o = Color.Lerp(c, target, math.saturate(amount));
             o.a = 1f;
             return o;
@@ -31,7 +26,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float s = math.saturate(strength);
             Color baseDark = Mul(c, 1f - s * 0.45f);
-            Color o = Color.Lerp(baseDark, WearCoolSteelIndigoAo, s * 0.42f);
+            Color o = Color.Lerp(baseDark, CoolSteelIndigoAo, s * 0.42f);
             o.a = 1f;
             return o;
         }
@@ -61,7 +56,7 @@ namespace Cosmimera.Bootstrap.Demo
             float w = form == ShieldForm.Pavise ? h * (0.5f + 0.1f * s.Width) : h * (0.75f + 0.25f * s.Width);
             // PA-21: +18% heroic convex crown bulge for unmistakable top-down 6–12m shield read.
             float bulge = (0.02f + s.Curvature * 0.06f) * 1.18f;
-            int shape = g.V(0);
+            int shape = g.V6(0);
             const int n = 20;
             var rim = new float3[n];
             for (int i = 0; i < n; i++)
@@ -151,10 +146,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
 
-            ShieldEmblem(g, g.V(3), w, extentY, FaceZ(0.4f));
-            ShieldRim(g, g.V(2), rim);
-            if (form == ShieldForm.Mirror) MirrorFace(g, g.V(1), w, extentY, bulge);
-            else ShieldBoss(g, g.V(1), bulge);
+            ShieldEmblem(g, g.V6(3), w, extentY, FaceZ(0.4f), bulge);
+            ShieldRim(g, g.V6(2), rim);
+            if (form == ShieldForm.Mirror) MirrorFace(g, g.V6(1), w, extentY, bulge);
+            else ShieldBoss(g, g.V6(1), bulge);
             if (form == ShieldForm.Spiked) FaceSpikes(g, w, extentY, FaceZ(0.55f));
             if (form == ShieldForm.Pavise)
             {
@@ -173,36 +168,56 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
-        private static void ShieldEmblem(Kit g, int variant, float w, float hy, float z)
+        private static void ShieldEmblem(Kit g, int variant, float w, float hy, float z, float bulge = 0.04f)
         {
             var face = new Plate(new float3(0f, 0f, z), Up, new float3(1f, 0f, 0f), Front, hy * 0.62f, w * 0.62f);
-            // PA-21: +16% emblem stroke width & raised bevel relief with warm ridge highlight for 6–12m readability.
+            // PA-26 rev 3: Conformal multi-segment stripes hugging the bowed shield surface flush.
             Color a = WarmRidgeHighlight(g.Pal.Accent, 0.16f);
             Color sec = CoolSteelAo(g.Pal.Second, 0.16f);
             float bw = math.max(0.010f, w * 0.070f);
             const float bd = 0.0032f;
+            float SurfZ(float px, float py)
+            {
+                float nx = px / math.max(0.01f, w);
+                float ny = py / math.max(0.01f, hy);
+                float r2 = math.min(1f, nx * nx * 0.85f + ny * ny * 0.65f);
+                return bulge * (1f - r2) + 0.010f;
+            }
+            void ConformalBar(float x0, float y0, float x1, float y1, float width, Color col)
+            {
+                const int segs = 8;
+                float3 prev = new float3(x0, y0, SurfZ(x0, y0));
+                for (int i = 1; i <= segs; i++)
+                {
+                    float t = (float)i / segs;
+                    float x = math.lerp(x0, x1, t), y = math.lerp(y0, y1, t);
+                    float3 cur = new float3(x, y, SurfZ(x, y));
+                    g.Bar(prev, cur, width, bd, Front, col);
+                    prev = cur;
+                }
+            }
             switch (variant)
             {
-                case 0: // cross
-                    g.Bar(new float3(0f, -hy * 0.85f, z), new float3(0f, hy * 0.85f, z), bw, bd, Front, a);
-                    g.Bar(new float3(-w * 0.85f, hy * 0.15f, z), new float3(w * 0.85f, hy * 0.15f, z), bw, bd, Front, a);
+                case 0: // conformal curved cross
+                    ConformalBar(0f, -hy * 0.82f, 0f, hy * 0.82f, bw, a);
+                    ConformalBar(-w * 0.82f, hy * 0.15f, w * 0.82f, hy * 0.15f, bw, a);
                     break;
                 case 1: Engrave(g, face, g.Spec.Motif.Region, 0, a); break;
                 case 2: Engrave(g, face, g.Spec.Motif.Region, 1, a); break;
-                case 3: // chevron
-                    g.Bar(new float3(-w * 0.8f, -hy * 0.45f, z), new float3(0f, hy * 0.25f, z), bw, bd, Front, a);
-                    g.Bar(new float3(w * 0.8f, -hy * 0.45f, z), new float3(0f, hy * 0.25f, z), bw, bd, Front, a);
-                    g.Bar(new float3(-w * 0.8f, -hy * 0.15f, z), new float3(0f, hy * 0.55f, z), bw * 0.55f, bd, Front, sec);
-                    g.Bar(new float3(w * 0.8f, -hy * 0.15f, z), new float3(0f, hy * 0.55f, z), bw * 0.55f, bd, Front, sec);
+                case 3: // conformal curved chevron
+                    ConformalBar(-w * 0.78f, -hy * 0.45f, 0f, hy * 0.25f, bw, a);
+                    ConformalBar(w * 0.78f, -hy * 0.45f, 0f, hy * 0.25f, bw, a);
+                    ConformalBar(-w * 0.78f, -hy * 0.15f, 0f, hy * 0.55f, bw * 0.55f, sec);
+                    ConformalBar(w * 0.78f, -hy * 0.15f, 0f, hy * 0.55f, bw * 0.55f, sec);
                     break;
                 case 4: // bordure and roundel
-                    g.Ring(new float3(0f, 0f, z), Front, math.min(w, hy) * 0.7f, bw * 0.68f, 14, a);
-                    g.Ring(new float3(0f, 0f, z), Front, math.min(w, hy) * 0.45f, bw * 0.42f, 12, sec);
+                    g.Ring(new float3(0f, 0f, SurfZ(0f, 0f)), Front, math.min(w, hy) * 0.7f, bw * 0.68f, 14, a);
+                    g.Ring(new float3(0f, 0f, SurfZ(0f, 0f)), Front, math.min(w, hy) * 0.45f, bw * 0.42f, 12, sec);
                     break;
-                default: // saltire with a small motif plate between the arms
-                    g.Bar(new float3(-w * 0.75f, -hy * 0.75f, z), new float3(w * 0.75f, hy * 0.75f, z), bw, bd, Front, a);
-                    g.Bar(new float3(w * 0.75f, -hy * 0.75f, z), new float3(-w * 0.75f, hy * 0.75f, z), bw, bd, Front, a);
-                    Engrave(g, new Plate(new float3(0f, hy * 0.55f, z), new float3(1f, 0f, 0f), Up, Front, w * 0.3f, hy * 0.16f),
+                default: // conformal saltire with a small motif plate between the arms
+                    ConformalBar(-w * 0.72f, -hy * 0.72f, w * 0.72f, hy * 0.72f, bw, a);
+                    ConformalBar(w * 0.72f, -hy * 0.72f, -w * 0.72f, hy * 0.72f, bw, a);
+                    Engrave(g, new Plate(new float3(0f, hy * 0.55f, SurfZ(0f, hy * 0.55f)), new float3(1f, 0f, 0f), Up, Front, w * 0.3f, hy * 0.16f),
                         g.Spec.Motif.Region, 1, WarmRidgeHighlight(g.Pal.Edge, 0.22f));
                     break;
             }
@@ -298,7 +313,7 @@ namespace Cosmimera.Bootstrap.Demo
             GearLookSpec s = g.Spec;
             float h = g.Len;
             float sw = 0.2f * s.Width, waist = sw * (0.8f + s.Curvature * 0.2f);
-            int cut = g.V(0);
+            int cut = g.V6(0);
             (float hemY, float flare) = cut switch
             {
                 0 => (-0.05f * h, 1.05f), // tunic
@@ -323,11 +338,11 @@ namespace Cosmimera.Bootstrap.Demo
                     Sec(new float3(0f, h * 0.3f, -sw * 0.75f), new float3(sw * 1.25f, 0f, 0f), new float3(0f, 0f, 0.008f)),
                     Sec(new float3(0f, -0.3f * h, -sw * 0.85f), new float3(sw * 1.35f * (0.9f + s.Curvature * 0.3f), 0f, 0f), new float3(0f, 0f, 0.008f)),
                 }, g.Pal.Second, notch: false, square: true);
-            if (cut != 2) Sleeves(g, g.V(2), sw, h, cut == 3);
-            Collar(g, g.V(1), sw, h);
-            Hem(g, g.V(3), hemY, waist * flare, waist * 0.72f * math.min(flare, 1.2f));
-            GarmentTrim(g, g.V(4), hemY, h, waist, sw, upper: true);
-            UpperPlates(g, g.V(5), sw, waist, h);
+            if (cut != 2) Sleeves(g, g.V6(2), sw, h, cut == 3);
+            Collar(g, g.V6(1), sw, h);
+            Hem(g, g.V6(3), hemY, waist * flare, waist * 0.72f * math.min(flare, 1.2f));
+            GarmentTrim(g, g.V6(4), hemY, h, waist, sw, upper: true);
+            UpperPlates(g, g.V6(5), sw, waist, h);
             Patches(g, hemY, h * 0.9f, waist, waist * 0.65f);
         }
 
@@ -550,7 +565,7 @@ namespace Cosmimera.Bootstrap.Demo
             float h = g.Len;
             float hip = 0.17f * s.Width;
             float beltY = h - 0.08f;
-            int cut = g.V(0);
+            int cut = g.V6(0);
             float hemY = 0f, hemR = hip;
             switch (cut)
             {
@@ -604,11 +619,11 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            Waistband(g, g.V(1), hip, beltY, h);
-            if (cut != 1 && cut != 4) Legwear(g, g.V(2), hip, h);
-            LowerHem(g, g.V(3), hemY, hemR, cut == 1 || cut == 4, hip);
-            GarmentTrim(g, g.V(4), hemY, beltY, hip, hip, upper: false);
-            LowerPlates(g, g.V(5), hip, beltY, h);
+            Waistband(g, g.V6(1), hip, beltY, h);
+            if (cut != 1 && cut != 4) Legwear(g, g.V6(2), hip, h);
+            LowerHem(g, g.V6(3), hemY, hemR, cut == 1 || cut == 4, hip);
+            GarmentTrim(g, g.V6(4), hemY, beltY, hip, hip, upper: false);
+            LowerPlates(g, g.V6(5), hip, beltY, h);
             Patches(g, hemY, h * 0.8f, hip, hip * 0.7f);
         }
 
@@ -789,7 +804,7 @@ namespace Cosmimera.Bootstrap.Demo
             GearLookSpec s = g.Spec;
             float r = 0.11f * s.Width;
             float top; // height of the crown, where the main ornament sits
-            switch (g.V(0))
+            switch (g.V6(0))
             {
                 case 0: // brimmed hat
                     g.Tube(new float3(0f, 0f, 0f), new float3(0f, 0.012f, 0f), r * (1.5f + s.Curvature * 0.8f), r * (1.5f + s.Curvature * 0.8f), 12, g.Pal.Main);
@@ -797,14 +812,25 @@ namespace Cosmimera.Bootstrap.Demo
                     g.Tube(new float3(0f, 0.012f, 0f), new float3(0f, 0.04f, 0f), r * 1.02f, r * 1.0f, 10, g.Pal.Second);
                     top = g.Len * 0.5f;
                     break;
-                case 1: // PA-21: heroic helm with beveled nasal ridge & AO cheek guards
-                    g.Ellipsoid(new float3(0f, r * 0.4f, 0f), new float3(r * 1.08f, r * 1.13f, r * 1.08f), WarmRidgeHighlight(g.Pal.Metal, 0.14f));
-                    g.Ring(new float3(0f, r * 0.05f, 0f), Up, r * 1.06f, 0.008f, 10, CoolSteelAo(g.Pal.Metal, 0.28f));
-                    BevelPlate(g, new float3(0f, r * 0.2f, r * 0.99f), new float3(0.015f, r * 0.52f, 0.012f), WarmRidgeHighlight(g.Pal.Edge, 0.25f), bevel: 0.26f);
-                    for (int side = -1; side <= 1; side += 2)
-                        BevelPlate(g, new float3(side * r * 0.88f, -r * 0.25f, r * 0.36f), new float3(0.0085f, r * 0.42f, r * 0.38f),
-                            CoolSteelAo(g.Pal.Metal, 0.24f), side * 0.4f, bevel: 0.24f);
-                    top = r * 1.45f;
+                case 1: // PA-26 rev 3: Open-face barbute knight helm with genuine carved visor cavity (no pasted black bars)
+                    // Upper helmet dome above brow line
+                    g.Ellipsoid(new float3(0f, r * 0.58f, 0f), new float3(r * 1.06f, r * 0.72f, r * 1.08f), WarmRidgeHighlight(g.Pal.Metal, 0.16f));
+                    // Flush conformal brow rim
+                    g.Ring(new float3(0f, r * 0.28f, 0f), Up, r * 1.07f, 0.009f, 14, WarmRidgeHighlight(g.Pal.Edge, 0.22f));
+                    // Recessed dark interior liner cavity behind the open face cutout
+                    g.Tube(new float3(0f, -r * 0.48f, -r * 0.04f), new float3(0f, r * 0.32f, -r * 0.04f), r * 0.84f, r * 0.84f, 12, CoolSteelAo(Soot, 0.40f));
+                    // Open-arc cheek & rear nape walls wrapping from -130° around back to +130°, leaving a genuine front T-opening
+                    for (int k = 0; k < 10; k++)
+                    {
+                        float a0 = math.lerp(0.55f, math.PI * 2f - 0.55f, k / 10f);
+                        float a1 = math.lerp(0.55f, math.PI * 2f - 0.55f, (k + 1) / 10f);
+                        float am = (a0 + a1) * 0.5f;
+                        float3 midP = new float3(math.sin(am) * r * 1.04f, -r * 0.12f, math.cos(am) * r * 1.04f);
+                        BevelPlate(g, midP, new float3(r * 0.28f, r * 0.44f, 0.012f), WarmRidgeHighlight(g.Pal.Metal, 0.10f), -am, bevel: 0.22f);
+                    }
+                    // Sculpted central nasal guard bar bridging the open visor
+                    BevelPlate(g, new float3(0f, r * 0.04f, r * 1.04f), new float3(0.014f, r * 0.38f, 0.011f), WarmRidgeHighlight(g.Pal.Edge, 0.25f), bevel: 0.26f);
+                    top = r * 1.32f;
                     break;
                 case 2: // hood or cap
                     g.Tube(new float3(0f, 0f, -0.02f), new float3(0f, g.Len * 0.8f, -r * s.Curvature), r * 1.05f, 0.01f, 8, g.Pal.Main);
@@ -835,7 +861,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // 主飾.
             var front = new float3(0f, math.min(top, 0.06f), r * 1.02f);
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 1: // plume
                     g.Loft(new[]
@@ -866,7 +892,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 垂飾.
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 1: // side tassels
                     for (int side = -1; side <= 1; side += 2)
@@ -890,8 +916,34 @@ namespace Cosmimera.Bootstrap.Demo
                             g.Ball(new float3(side * r * 1.0f, 0.0f - k * 0.02f, 0f), 0.007f, k == 2 ? g.Pal.Accent : g.Pal.Metal);
                     break;
             }
+                    // PA-26: Headwear belongs to Garment (防具裝備, 6 slots) — use slots 3..5 for Clash Royale armor brow/cheek/neck guards.
+            if (s.PartVariants.Count >= 6)
+            {
+                Color armHi = WarmRidgeHighlight(g.Pal.Metal, 0.20f);
+                Color armAo = CoolSteelAo(g.Pal.Metal, 0.28f);
+                switch (g.V6(3)) // Brow visor / faceguard
+                {
+                    case 1: BevelPlate(g, new float3(0f, 0.045f, r * 1.04f), new float3(r * 0.78f, 0.018f, 0.016f), armHi, bevel: 0.26f); break;
+                    case 2: BevelPlate(g, new float3(0f, 0.02f, r * 1.05f), new float3(0.018f, r * 0.44f, 0.014f), g.Pal.Edge, bevel: 0.26f); break;
+                    case 3:
+                        for (int side = -1; side <= 1; side += 2)
+                            BevelPlate(g, new float3(side * r * 0.48f, 0.03f, r * 0.96f), new float3(r * 0.34f, 0.022f, 0.014f), armAo, side * 0.22f, bevel: 0.24f);
+                        break;
+                    case 4: g.Ring(new float3(0f, 0.055f, 0f), Up, r * 1.08f, 0.010f, 10, armHi); break;
+                    case 5: BevelPlate(g, new float3(0f, -0.01f, r * 1.02f), new float3(r * 0.62f, 0.032f, 0.016f), armAo, bevel: 0.26f); break;
+                }
+                if (g.V6(4) >= 2) // Side ear/cheek armor plates
+                {
+                    for (int side = -1; side <= 1; side += 2)
+                        BevelPlate(g, new float3(side * r * 0.96f, -0.02f, r * 0.14f), new float3(0.012f, r * 0.46f, r * 0.36f),
+                            g.V6(4) % 2 == 0 ? armHi : armAo, side * 0.25f, bevel: 0.25f);
+                }
+                if (g.V6(5) >= 2) // Neck nape guard (gorget)
+                {
+                    BevelPlate(g, new float3(0f, -0.045f, -r * 0.90f), new float3(r * 0.78f, 0.042f, 0.016f), armAo, bevel: 0.24f);
+                }
+            }
         }
-
 
         private static void BuildCharm(Kit g)
         {
@@ -899,7 +951,7 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: gear-looks.md#宙獸飾品 — a small charm: a hanger, a pendant below it, something dangling.
             float size = g.Len * 0.5f;
             var hang = new float3(0f, size * 0.25f, 0f);
-            switch (g.V(0)) // 底型: the hanger
+            switch (g.V6(0)) // 底型: the hanger
             {
                 case 0: g.Ring(hang, Front, size * 0.25f, 0.003f, 8, g.Pal.Metal); break;
                 case 1: // chain links
@@ -927,14 +979,14 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             float3 c = new float3(0f, -size * 0.45f, 0f);
-            switch (g.V(1)) // 主飾: the pendant
+            switch (g.V6(1)) // 主飾: the pendant
             {
                 case 0: g.Ball(c, size * 0.42f, g.Pal.Accent); break;
                 case 1: g.Spike(c + new float3(0f, size * 0.4f, 0f), c - new float3(0f, size * 0.6f, 0f), size * 0.35f, 6, g.Pal.Accent); break;
                 case 2: g.Box(c, new float3(size * 0.32f, size * 0.42f, 0.004f), g.Pal.Main, 0f, math.PI / 4f); break;
                 case 3: // medallion carrying the region motif
                     g.Tube(c + new float3(0f, 0f, -0.004f), c + new float3(0f, 0f, 0.004f), size * 0.4f, size * 0.4f, 8, g.Pal.Metal);
-                    Engrave(g, new Plate(c + Front * 0.005f, Up, new float3(1f, 0f, 0f), Front, size * 0.3f, size * 0.3f), s.Motif.Region, g.V(2) & 1, g.Pal.Accent);
+                    Engrave(g, new Plate(c + Front * 0.005f, Up, new float3(1f, 0f, 0f), Front, size * 0.3f, size * 0.3f), s.Motif.Region, g.V6(2) & 1, g.Pal.Accent);
                     break;
                 case 4: // crescent
                     for (int k = 0; k < 6; k++)
@@ -957,7 +1009,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             var tip = c - Up * size * 0.45f;
-            switch (g.V(2)) // 垂飾
+            switch (g.V6(2)) // 垂飾
             {
                 case 1: g.Tube(tip, tip - Up * size * 0.5f, size * 0.05f, size * 0.14f, 5, g.Pal.Main); break;
                 case 2:
@@ -990,7 +1042,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // Forearm gauntlet cuff & palm body (6 distinct variants)
-            switch (g.V(0))
+            switch (g.V6(0))
             {
                 case 0: // leather vambrace
                     g.Tube(new float3(0f, -len * 0.65f, 0f), new float3(0f, 0f, 0f), cuff * 0.96f, cuff * 0.86f, 8, wrapAo);
@@ -1022,7 +1074,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // Knuckle / dorsal accent (6 distinct variants)
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 0:
                     g.Ring(new float3(0f, -len * 0.08f, 0f), Up, cuff * 0.96f, 0.0095f, 8, WarmRidgeHighlight(g.Pal.Accent, 0.18f));
@@ -1047,7 +1099,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // Trim / wrist spikes (6 distinct variants)
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 0:
                     g.Tube(new float3(0f, -len * 0.68f, 0f), new float3(0f, -len * 0.57f, 0f), cuff * 1.18f, cuff * 1.18f, 8, WarmRidgeHighlight(g.Pal.Accent, 0.16f));
@@ -1070,6 +1122,52 @@ namespace Cosmimera.Bootstrap.Demo
                     g.Ball(new float3(cuff * 0.92f, -len * 0.30f, 0f), 0.0165f, WarmRidgeHighlight(g.Pal.Accent, 0.20f));
                     break;
             }
+            // PA-26: Gloves belong to Garment (防具裝備, 6 slots) — use slots 3..5 for forearm buckler, knuckle claws & elbow guard.
+            if (s.PartVariants.Count >= 6)
+            {
+                switch (g.V6(3)) // Forearm dorsal shield plate
+                {
+                    case 1: case 3: case 5:
+                        BevelPlate(g, new float3(0f, -len * 0.32f, s.Thickness * 0.052f), new float3(cuff * 0.92f, len * 0.34f, 0.014f), metalHi, bevel: 0.26f);
+                        break;
+                    case 2: case 4:
+                        g.Ring(new float3(0f, -len * 0.24f, 0f), Up, cuff * 1.14f, 0.010f, 8, edgeHi);
+                        break;
+                }
+                if (g.V6(4) >= 2) // Armored finger / knuckle ridge guards
+                {
+                    for (int k = -1; k <= 1; k++)
+                        g.Spike(new float3(k * palm * 0.34f, len * 0.42f, s.Thickness * 0.032f),
+                                new float3(k * palm * 0.36f, len * 0.56f, s.Thickness * 0.044f), 0.0085f, 4, edgeHi);
+                }
+                if (g.V6(5) >= 2) // Elbow flare guard
+                {
+                    BevelPlate(g, new float3(0f, -len * 0.72f, -s.Thickness * 0.02f), new float3(cuff * 1.18f, len * 0.14f, 0.016f), metalAo, bevel: 0.26f);
+                }
+            }
+            // PA-26 rev 3: Anatomically proportional articulated 4 fingers (index/middle/ring/pinky) + opposable thumb.
+            float[] fLen = { 0.88f, 1.00f, 0.92f, 0.74f };
+            float[] fX   = { -0.72f, -0.24f, 0.24f, 0.70f };
+            float knY = len * 0.42f;
+            for (int fi = 0; fi < 4; fi++)
+            {
+                float fx = fX[fi] * palm * 0.92f;
+                float fl = len * 0.34f * fLen[fi];
+                float fr = palm * (fi == 3 ? 0.17f : 0.20f);
+                float3 p0 = new float3(fx, knY, 0f);
+                float3 p1 = new float3(fx, knY + fl * 0.56f, fl * 0.14f);
+                float3 p2 = new float3(fx, knY + fl, fl * 0.04f);
+                g.Ball(p0, fr * 1.08f, edgeHi);
+                g.Tube(p0, p1, fr, fr * 0.88f, 6, metalHi);
+                g.Tube(p1, p2, fr * 0.86f, fr * 0.66f, 6, metalAo);
+                g.Ball(p2, fr * 0.68f, edgeHi);
+            }
+            // Opposable thumb emerging from palm side
+            float3 t0 = new float3(-palm * 0.95f, len * 0.10f, palm * 0.12f);
+            float3 t1 = new float3(-palm * 1.48f, len * 0.26f, palm * 0.32f);
+            float3 t2 = new float3(-palm * 1.56f, len * 0.44f, palm * 0.42f);
+            g.Tube(t0, t1, palm * 0.24f, palm * 0.20f, 6, metalHi);
+            g.Tube(t1, t2, palm * 0.19f, palm * 0.15f, 6, edgeHi);
         }
     }
 }

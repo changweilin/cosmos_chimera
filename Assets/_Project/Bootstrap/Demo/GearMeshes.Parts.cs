@@ -296,7 +296,8 @@ namespace Cosmimera.Bootstrap.Demo
         // flat carries the `face` treatment (fuller, region motif, ridge).
         private static void BladeAlong(Kit g, float3 root, float3 dir, float length, float width, int shape, float curve, int face)
         {
-            int segs = shape == 4 ? 14 : 8;
+            // PA-26 rev 2: Smooth continuous blade-to-tip loft with proportional spine thickness taper (zero tip step).
+            int segs = shape == 4 ? 18 : 14;
             float3 side = new float3(1f, 0f, 0f);
             float thick = width * 0.22f * g.Spec.Thickness;
             var sections = new List<(float3, float3, float3)>();
@@ -307,20 +308,26 @@ namespace Cosmimera.Bootstrap.Demo
                 float offset = 0f;
                 switch (shape)
                 {
-                    case 0: taper = 1f + 0.18f * math.sin(t * math.PI) - t * t * 1.13f; break;       // leaf
-                    case 1: taper = t < 0.78f ? 1f : (1f - t) / 0.22f; break;                       // clipped point
-                    case 2: taper = math.sqrt(math.max(0f, 1f - t * t)); break;                     // round
+                    case 0: taper = 1f + 0.16f * math.sin(t * math.PI) - t * t * 1.0f; break;        // leaf
+                    case 1: // smooth clipped spear-point (continuous C1 transition into tip)
+                        if (t < 0.74f) taper = 1f - 0.08f * (t / 0.74f);
+                        else { float u = (t - 0.74f) / 0.26f; taper = 0.92f * (1f - u * u); }
+                        break;
+                    case 2: taper = math.sqrt(math.max(0f, 1f - t * t)); break;                      // round
                     case 3: taper = 1f - t * 0.55f; break;                                           // chisel
-                    case 4: taper = (1f - t * t * 0.9f) * (1f + 0.2f * math.sin(t * math.PI * 7f)); break; // flamberge
-                    default:                                                                         // cleaver: widens to an angled tip
-                        taper = t < 0.82f ? 0.8f + 0.5f * t : (1f - t) / 0.18f * 1.21f;
-                        offset = 0.3f * t;
+                    case 4: taper = (1f - t * t) * (1f + 0.16f * math.sin(t * math.PI * 7f)); break; // flamberge
+                    default:                                                                         // cleaver: widens then curves cleanly to tip
+                        taper = t < 0.80f ? 0.82f + 0.44f * t : 1.172f * (1f - math.pow((t - 0.80f) / 0.20f, 1.4f));
+                        offset = 0.26f * t;
                         break;
                 }
-                taper = math.max(0f, taper) * g.Wobble();
+                taper = math.max(0f, taper) * (i == segs ? 1f : g.Wobble());
                 if (i == segs && shape != 3) taper = 0f;
+                // Continuous spine thickness: proportional to blade width taper & distal taper, converging cleanly to tip.
+                float distal = 1f - 0.42f * t * t;
+                float thickFactor = (i == segs && shape != 3) ? 0.015f : math.max(0.015f, math.pow(math.max(0.001f, taper), 0.78f) * distal);
                 float3 c = root + dir * (t * length) + side * (curve * length * 0.25f * t * t + offset * width);
-                sections.Add(Sec(c, side * width * taper, new float3(0f, 0f, thick * math.max(taper, 0.15f))));
+                sections.Add(Sec(c, side * width * taper, new float3(0f, 0f, thick * thickFactor)));
             }
             Color bladeEdge = SculptRidge(g, g.Pal.Metal, g.Pal.Edge, 0.70f);
             g.Loft(sections.ToArray(), g.Pal.Metal, notch: true, edge: bladeEdge);

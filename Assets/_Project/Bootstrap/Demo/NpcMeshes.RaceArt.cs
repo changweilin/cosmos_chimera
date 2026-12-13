@@ -24,13 +24,13 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Unified Clash Royale satin-cel material accents (warm-lit gold/brass, crisp cool-shadow steel, luminous gem)
             Color goldHi = DressWarmTop(Hex(0xF5C242), 0.16f);
-            Color goldLo = DressCoolShadow(Hex(0xB87E1E), 0.22f);
+            Color goldLo = CoolShadow(Hex(0xB87E1E), 0.78f);
             Color steelHi = DressWarmTop(look.Metal, 0.20f);
-            Color steelLo = DressCoolShadow(look.Metal, 0.28f);
+            Color steelLo = CoolShadow(look.Metal, 0.72f);
             Color accHi = DressWarmTop(look.Accent, 0.18f);
-            Color accLo = DressCoolShadow(look.Accent, 0.24f);
+            Color accLo = CoolShadow(look.Accent, 0.76f);
             Color skinHi = DressWarmTop(look.Skin, 0.14f);
-            Color skinLo = DressCoolShadow(look.Skin, 0.20f);
+            Color skinLo = CoolShadow(look.Skin, 0.80f);
             Color boneHi = DressWarmTop(Hex(0xF6F0DC), 0.10f);
             Color gemGlow = look.Glow;
 

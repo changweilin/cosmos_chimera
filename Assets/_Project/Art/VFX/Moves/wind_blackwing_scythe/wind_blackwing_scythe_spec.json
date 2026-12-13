@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wind_blackwing_scythe",
+  "title_zh": "黑羽鋼鐮掠斬",
+  "title_en": "Wind Blackwing Scythe",
+  "element": "wind",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yang",
+  "prototype": "melee_sweep",
+  "targeting_mode": "aoe",
+  "aoe_shape": "melee_sweep",
+  "shape": "sweep",
+  "stats": {
+    "power": 78,
+    "accuracy_pct": 96,
+    "range_m": 2.4,
+    "windup_ms": 280,
+    "cooldown_ms": 3400
+  },
+  "animation_binding": {
+    "clip": "atk_melee_sweep",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "melee_sweep",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1E293B",
+      "#10B981",
+      "#E2E8F0",
+      "#EC4899"
+    ],
+    "forbidden_colors": [
+      "lava_red",
+      "earth_brown"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        0.94,
+        1.24
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.09,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 1272,
+    "triangle_count": 2332,
+    "fbx_bytes": 130700,
+    "fbx_kb": 127.64,
+    "unity_z_aligned": true,
+    "part_names": [
+      "BlackwingScythe_TelegraphRing_Outer",
+      "BlackwingScythe_TelegraphRing_Inner",
+      "BlackwingScythe_CoreProp_Primary",
+      "BlackwingScythe_CoreProp_Frame",
+      "BlackwingScythe_SculptBlade_1",
+      "BlackwingScythe_SculptBlade_2",
+      "BlackwingScythe_SculptBlade_3",
+      "BlackwingScythe_SculptBlade_4",
+      "BlackwingScythe_EnergyRibbon_L",
+      "BlackwingScythe_EnergyRibbon_R",
+      "BlackwingScythe_ImpactCrest_Main",
+      "BlackwingScythe_ImpactCrest_Sub",
+      "BlackwingScythe_ShardCluster_1",
+      "BlackwingScythe_ShardCluster_2",
+      "BlackwingScythe_ShardCluster_3",
+      "BlackwingScythe_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "鋼羽摺疊鐮刃",
+    "silhouette_elements": [
+      "鉸接黑羽長鐮",
+      "紅外線標軌跡",
+      "鋸齒金屬羽片"
+    ],
+    "motion_trajectory": "迴旋摺斬 → 掠地橫切",
+    "impact_status": "裂風血痕",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0043,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 750920,
+    "gif_kb": 733.32,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

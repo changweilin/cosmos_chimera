@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wood_talisman_wiretap_mesh",
+  "star": 1,
+  "element": "wood",
+  "aoe_shape": "ranged_cone",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 161.93,
+    "fbx_bytes": 165820,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 16,
+    "mesh_min_required": 12,
+    "total_vertices": 2088,
+    "total_triangles": 3920,
+    "gif_kb": 720.99,
+    "gif_bytes": 738290,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "script": "wood_talisman_wiretap_mesh_vfx.py",
+    "fbx": "wood_talisman_wiretap_mesh_vfx.fbx",
+    "gif": "wood_talisman_wiretap_mesh_preview.gif",
+    "storyboard": "wood_talisman_wiretap_mesh_storyboard.png",
+    "bright_qa_peak": "wood_talisman_wiretap_mesh_bright_qa_peak.png",
+    "spec": "wood_talisman_wiretap_mesh_spec.json",
+    "manifest": "wood_talisman_wiretap_mesh_manifest.json"
+  }
+}

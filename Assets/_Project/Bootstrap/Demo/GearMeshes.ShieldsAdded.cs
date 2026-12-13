@@ -151,7 +151,7 @@ namespace Cosmimera.Bootstrap.Demo
             float w = h * 0.72f * s.Width;
             // PA-21: +16% heroic tome bulk & thickened beveled covers for unmistakable top-down 6–12m spellbook silhouette.
             float t = 0.052f * s.Thickness;
-            int shape = g.V(0);
+            int shape = g.V6(0);
             switch (shape)
             {
                 case 2: w *= 0.75f; break;            // tall narrow
@@ -208,9 +208,9 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             float z = fz + 0.0032f;
-            GrimoireEmblem(g, g.V(3), w, h, z);
-            GrimoireEdge(g, g.V(2), w, h, t);
-            GrimoireCentre(g, g.V(1), w, h, z);
+            GrimoireEmblem(g, g.V6(3), w, h, z);
+            GrimoireEdge(g, g.V6(2), w, h, t);
+            GrimoireCentre(g, g.V6(1), w, h, z);
             Cracks(g, new Plate(new float3(0f, 0f, z), Up, new float3(1f, 0f, 0f), Front, h * 0.7f, w * 0.7f));
 
 

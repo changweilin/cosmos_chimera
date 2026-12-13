@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wind_panoptic_night_veil",
+  "title_zh": "暗域全息風幕斬",
+  "title_en": "Wind Panoptic Night Veil",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "Leader ★2",
+  "element": "wind",
+  "archetype": "melee_sweep",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "melee_sweep",
+  "range_m": 2.6,
+  "windup_ms": 420,
+  "cooldown_ms": 4800,
+  "motif": "符籙卡匣風幕封斬",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "melee_sweep",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1E293B",
+      "#10B981",
+      "#E2E8F0",
+      "#EC4899"
+    ],
+    "forbidden_colors": [
+      "熔岩紅",
+      "土褐"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "dim_factor": 0.28,
+      "tint_hex": "#1E293B",
+      "fade_in_ms": 180,
+      "hold_ms": 360,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -3.0,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 1
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1100,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "mesh_names": [
+      "PanopticNightVeil_TelegraphRing_Outer",
+      "PanopticNightVeil_TelegraphRing_Inner",
+      "PanopticNightVeil_CoreProp_Primary",
+      "PanopticNightVeil_CoreProp_Frame",
+      "PanopticNightVeil_SculptBlade_1",
+      "PanopticNightVeil_SculptBlade_2",
+      "PanopticNightVeil_SculptBlade_3",
+      "PanopticNightVeil_SculptBlade_4",
+      "PanopticNightVeil_EnergyRibbon_L",
+      "PanopticNightVeil_EnergyRibbon_R",
+      "PanopticNightVeil_ImpactCrest_Main",
+      "PanopticNightVeil_ImpactCrest_Sub",
+      "PanopticNightVeil_ShardCluster_1",
+      "PanopticNightVeil_ShardCluster_2",
+      "PanopticNightVeil_ShardCluster_3",
+      "PanopticNightVeil_DissipateMotes"
+    ],
+    "total_vertices": 2800,
+    "total_triangles": 5344,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 1,
+    "peak_t_sec": 1.1
+  },
+  "uniqueness_audit": {
+    "motif_signature": "符籙卡匣風幕封斬",
+    "global_min_dissimilarity_pct": 79.0,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0012,
+    "fbx_kb": 168.51,
+    "gif_kb": 773.6,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

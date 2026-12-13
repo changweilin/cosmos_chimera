@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "earth_ration_seal_tribunal",
+  "title_zh": "信念鑄印重力裁決",
+  "title_en": "Earth Dogma Imprint Tribunal",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "幹部 1+2 星 (★1)",
+  "owner_creature_line": "line_earth_standard_stamp",
+  "owner_creature_zh": "信念鑄印官印",
+  "power": null,
+  "hit_rate_pct": null,
+  "element": "earth",
+  "archetype": "mid_field",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ground_field",
+  "range_m": 5.5,
+  "windup_ms": 320,
+  "cooldown_ms": 3800,
+  "motif": "玄武岩金飾信念鑄印巨碑垂直降壓＋同心金光神經鎖環＋四隅腦波探針塔與幾何信念迴路陣",
+  "aligned_theme": "信念鑄印官印巨碑 × 認知重力裁決 × 黑洞黨教條迴路",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ground_field",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1F1D1B",
+      "#57534E",
+      "#B45309",
+      "#F97316"
+    ],
+    "forbidden_colors": [
+      "霓虹粉",
+      "天藍",
+      "翠綠"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#1F1D1B",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.1,
+      "shake_duration_ms": 190,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 380,
+      "release_cue_ms": 700,
+      "impact_peak_cue_ms": 1080,
+      "afterglow_cue_ms": 1460
+    }
+  },
+  "geometry": {
+    "mesh_count": 18,
+    "mesh_names": [
+      "DogmaImprint_CircuitMatrix_OuterFrame",
+      "DogmaImprint_CircuitMatrix_CrossBar_X",
+      "DogmaImprint_CircuitMatrix_CrossBar_Z",
+      "DogmaImprint_ConvictionSeal_Octagon",
+      "DogmaImprint_ArchMonolith_Body",
+      "DogmaImprint_ArchMonolith_SealPlate",
+      "DogmaImprint_ArchMonolith_CrownHalo",
+      "DogmaImprint_NeuralLockRing_Upper",
+      "DogmaImprint_NeuralLockRing_Mid",
+      "DogmaImprint_NeuralLockRing_Lower",
+      "DogmaImprint_ProbePylon_NW",
+      "DogmaImprint_ProbePylon_NE",
+      "DogmaImprint_ProbePylon_SW",
+      "DogmaImprint_ProbePylon_SE",
+      "DogmaImprint_SynapticArc_L",
+      "DogmaImprint_SynapticArc_R",
+      "DogmaImprint_GravityShock_Crest",
+      "DogmaImprint_ConvictionShards_Ring"
+    ],
+    "total_vertices": 1140,
+    "total_triangles": 2148,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.08
+  },
+  "uniqueness_audit": {
+    "motif_signature": "玄武岩金飾信念鑄印巨碑垂直降壓＋同心金光神經鎖環＋四隅腦波探針塔與幾何信念迴路陣",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "nan"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 120.64,
+    "gif_kb": 796.34,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5",
+    "stage2_total": 91.9,
+    "grade": "S",
+    "priority": "P3 可直接進實機"
+  }
+}

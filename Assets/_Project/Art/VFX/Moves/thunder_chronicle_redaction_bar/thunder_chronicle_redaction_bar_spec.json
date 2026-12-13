@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "thunder_chronicle_redaction_bar",
+  "title_zh": "雷淵觸腕史冊塗銷",
+  "title_en": "Thunder Abyssal Redaction Surge",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "幹部 1+2 星 (★1 副屬技)",
+  "owner_creature_line": "line_water_abyssal_kraken",
+  "owner_creature_zh": "舊淵古神章",
+  "power": 68,
+  "hit_rate_pct": 95,
+  "element": "thunder",
+  "archetype": "long_line",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "line_corridor",
+  "range_m": 14.0,
+  "windup_ms": 320,
+  "cooldown_ms": 3800,
+  "motif": "深海生電雷暴觸腕捲纏星史卷軸＋高壓紫金塗銷條橫切電蝕為漆黑殘條",
+  "aligned_theme": "舊淵古神章生電雷觸 × 星史卷軸塗銷 × 黑洞奇點抹除",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "line_corridor",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1E1B4B",
+      "#7C3AED",
+      "#FACC15",
+      "#38BDF8"
+    ],
+    "forbidden_colors": [
+      "猩紅",
+      "翠綠",
+      "土褐"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#1E1B4B",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.1,
+      "shake_duration_ms": 190,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 380,
+      "release_cue_ms": 700,
+      "impact_peak_cue_ms": 1080,
+      "afterglow_cue_ms": 1460
+    }
+  },
+  "geometry": {
+    "mesh_count": 18,
+    "mesh_names": [
+      "AbyssalRedact_RiftRail_L",
+      "AbyssalRedact_RiftRail_R",
+      "AbyssalRedact_RiftCore_Spine",
+      "AbyssalRedact_StormTentacle_MainUpper",
+      "AbyssalRedact_StormTentacle_MainLower",
+      "AbyssalRedact_StormTentacle_CoilLeft",
+      "AbyssalRedact_StormTentacle_CoilRight",
+      "AbyssalRedact_ChronicleScroll_1",
+      "AbyssalRedact_ChronicleScroll_2",
+      "AbyssalRedact_ChronicleScroll_3",
+      "AbyssalRedact_ChronicleScroll_4",
+      "AbyssalRedact_RedactionBar_Top",
+      "AbyssalRedact_RedactionBar_Mid",
+      "AbyssalRedact_RedactionBar_Bot",
+      "AbyssalRedact_LightningArc_1",
+      "AbyssalRedact_LightningArc_2",
+      "AbyssalRedact_SingularitySeal_End",
+      "AbyssalRedact_BlackenedStrips_Debris"
+    ],
+    "total_vertices": 1281,
+    "total_triangles": 2374,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.08
+  },
+  "uniqueness_audit": {
+    "motif_signature": "深海生電雷暴觸腕捲纏星史卷軸＋高壓紫金塗銷條橫切電蝕為漆黑殘條",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "nan"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 147.34,
+    "gif_kb": 713.37,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5",
+    "stage2_total": 92.1,
+    "grade": "S",
+    "priority": "P3 可直接進實機"
+  }
+}

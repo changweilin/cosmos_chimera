@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "ice_entropy_shatter",
+  "title_zh": "熵寂冰棺碎擺",
+  "title_en": "Ice Entropy Shatter",
+  "element": "ice",
+  "tier": "general_1star",
+  "aoe_shape": "ranged_arc",
+  "mesh_count": 16,
+  "vertex_count": 788,
+  "triangle_count": 1400,
+  "fbx_kb": 109.29,
+  "gif_kb": 715.5,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "ice_entropy_shatter_vfx.py",
+      "size_bytes": 61624,
+      "sha256_prefix": "3c6014bf149c779f"
+    },
+    {
+      "filename": "ice_entropy_shatter_vfx.fbx",
+      "size_bytes": 111916,
+      "sha256_prefix": "7e94e5eba42da93b"
+    },
+    {
+      "filename": "ice_entropy_shatter_preview.gif",
+      "size_bytes": 732677,
+      "sha256_prefix": "bd9bce7a35257031"
+    },
+    {
+      "filename": "ice_entropy_shatter_storyboard.png",
+      "size_bytes": 324961,
+      "sha256_prefix": "fe86a16f091cfe19"
+    },
+    {
+      "filename": "ice_entropy_shatter_bright_qa_peak.png",
+      "size_bytes": 75240,
+      "sha256_prefix": "6bfe977d4ccd69e8"
+    },
+    {
+      "filename": "ice_entropy_shatter_spec.json",
+      "size_bytes": 3224,
+      "sha256_prefix": "dcbcf35f1f1a7bf6"
+    }
+  ]
+}

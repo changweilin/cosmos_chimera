@@ -22,12 +22,12 @@ namespace Cosmimera.Bootstrap.Demo
             float grip = great ? 0.3f : dagger ? 0.1f : 0.16f;
             float bladeW = (great ? 0.065f : dagger ? 0.028f : 0.04f) * s.Width;
             float gr = great ? 0.02f : 0.016f;
-            Grip(g, g.V(2), 0f, grip, gr * 1.12f);
-            Pommel(g, g.V(3), new float3(0f, -0.025f, 0f), great ? 0.038f : 0.031f);
-            Guard(g, g.V(1), grip + 0.012f, bladeW * 2.85f + 0.046f);
+            Grip(g, g.V6(2), 0f, grip, gr * 1.12f);
+            Pommel(g, g.V6(3), new float3(0f, -0.025f, 0f), great ? 0.038f : 0.031f);
+            Guard(g, g.V6(1), grip + 0.012f, bladeW * 2.85f + 0.046f);
             // PA-21: Chunky chamfered guard bolster catches top bevel light at 6-12m.
             g.BevelSlab(new float3(0f, grip - 0.004f, 0f), new float3(0f, grip + 0.032f, 0f), bladeW * 0.95f + 0.012f, gr * 1.45f, Front, g.Pal.Metal, 0.28f);
-            BladeAlong(g, new float3(0f, grip + 0.03f, 0f), Up, g.Len - grip - 0.03f, bladeW, g.V(0), s.Curvature, g.V(4));
+            BladeAlong(g, new float3(0f, grip + 0.03f, 0f), Up, g.Len - grip - 0.03f, bladeW, g.V6(0), s.Curvature, g.V6(4));
             EraFlourish(g, new float3(0f, grip + 0.024f, 0f), bladeW * 0.45f, 0.02f);
         }
 
@@ -44,15 +44,15 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 g.Bar(new float3(side * sideX, railBack, 0f), new float3(side * sideX, knuckle, 0f),
                     0.011f, 0.004f, new float3(side, 0f, 0f), g.Pal.Metal);
-                Pommel(g, g.V(3), new float3(side * sideX, railBack, 0f), 0.013f);
+                Pommel(g, g.V6(3), new float3(side * sideX, railBack, 0f), 0.013f);
             }
 
 
-            GripAcross(g, g.V(2), gripY, sideX, 0.012f);
-            Guard(g, g.V(1), knuckle, sideX * 2.4f);
+            GripAcross(g, g.V6(2), gripY, sideX, 0.012f);
+            Guard(g, g.V6(1), knuckle, sideX * 2.4f);
             float bladeW = 0.038f * s.Width;
             float bladeLen = math.max(0.12f, g.Len - knuckle - 0.015f);
-            BladeAlong(g, new float3(0f, knuckle + 0.015f, 0f), Up, bladeLen, bladeW, g.V(0), s.Curvature * 0.25f, g.V(4));
+            BladeAlong(g, new float3(0f, knuckle + 0.015f, 0f), Up, bladeLen, bladeW, g.V6(0), s.Curvature * 0.25f, g.V6(4));
             EraFlourish(g, new float3(0f, knuckle + 0.008f, 0f), bladeW * 0.4f, 0.018f);
         }
 
@@ -106,17 +106,17 @@ namespace Cosmimera.Bootstrap.Demo
             GearLookSpec s = g.Spec;
             float half = g.Len * 0.5f;
             float haft = half * 0.45f;
-            Grip(g, g.V(2), -haft, haft, 0.018f);
+            Grip(g, g.V6(2), -haft, haft, 0.018f);
             float w = 0.035f * s.Width;
             for (int end = -1; end <= 1; end += 2)
             {
                 float y = end * haft;
-                Guard(g, g.V(1), y, w * 2.4f);
+                Guard(g, g.V6(1), y, w * 2.4f);
                 // Only the upper blade carries the face treatment: both would double the triangle count for one look.
-                BladeAlong(g, new float3(0f, y, 0f), new float3(0f, end, 0f), half - haft, w, g.V(0), s.Curvature * end, end > 0 ? g.V(4) : 0);
+                BladeAlong(g, new float3(0f, y, 0f), new float3(0f, end, 0f), half - haft, w, g.V6(0), s.Curvature * end, end > 0 ? g.V6(4) : 0);
             }
             // The centre grip ornament takes the pommel slot: the twinblade has no butt.
-            Pommel(g, g.V(3), new float3(0f, 0f, 0.022f), 0.02f);
+            Pommel(g, g.V6(3), new float3(0f, 0f, 0.022f), 0.02f);
             EraFlourish(g, new float3(0f, haft * 0.5f, 0f), 0.022f, 0.06f);
         }
 
@@ -127,12 +127,12 @@ namespace Cosmimera.Bootstrap.Demo
             float len = Broken(g, g.Len);
             const float r = 0.017f;
             Haft(g, 0, -0.04f, len, r);
-            Grip(g, g.V(2), 0f, 0.2f, r);
-            Pommel(g, g.V(3), new float3(0f, -0.05f, 0f), r * 1.5f);
+            Grip(g, g.V6(2), 0f, 0.2f, r);
+            Pommel(g, g.V6(3), new float3(0f, -0.05f, 0f), r * 1.5f);
             if (len < g.Len * 0.9f) return; // the head broke off with the haft
             float headY = len - 0.11f * s.Width;
-            AxeHead(g, g.V(0), headY, s.Width, r, g.V(4));
-            Socket(g, g.V(1), headY, r, 0.07f * s.Width);
+            AxeHead(g, g.V6(0), headY, s.Width, r, g.V6(4));
+            Socket(g, g.V6(1), headY, r, 0.07f * s.Width);
             EraFlourish(g, new float3(0f, headY - 0.09f, 0f), r * 1.4f, 0.04f);
         }
 
@@ -155,19 +155,48 @@ namespace Cosmimera.Bootstrap.Demo
             (float reachN, float biteN, float beardN, int back) = AxeShapes[shape];
             float reach = reachN * size, bite = biteN * size * (1f + s.Curvature * 0.6f), beard = beardN * size;
             float thick = 0.02f * size * s.Thickness;
+            // PA-26 rev 2: Smooth curved circular-arc crescent axe head (zero jaggedness / straight vertical bit).
             for (int side = 1; side >= (back == 2 ? -1 : 1); side -= 2)
             {
-                float rr = side > 0 ? reach : reach * 0.75f;
-                float bb = side > 0 ? bite : bite * 0.75f;
-                g.Loft(new[]
+                float rr = side > 0 ? reach : reach * 0.76f;
+                float bb = side > 0 ? bite : bite * 0.76f;
+                float neckH = 0.052f * size;
+                // Curved 6-step cheek loft tapering smoothly from haft socket into the curved bit.
+                var cheekSecs = new (float3, float3, float3)[6];
+                for (int k = 0; k < 6; k++)
                 {
-                    Sec(new float3(0f, headY, 0f), new float3(0f, 0.06f * size, 0f), new float3(0f, 0f, thick)),
-                    Sec(new float3(side * rr * 0.55f, headY - beard * 0.3f, 0f), new float3(0f, 0.045f * size, 0f), new float3(0f, 0f, thick * 0.6f)),
-                    Sec(new float3(side * rr, headY - beard, 0f), new float3(0f, bb, 0f), new float3(0f, 0f, 0.002f)),
-                }, g.Pal.Metal, notch: true);
-                // The honed bit reads as a bright band along the cutting edge.
-                g.Bar(new float3(side * rr, headY - beard - bb * 0.95f, 0f), new float3(side * rr, headY - beard + bb * 0.95f, 0f),
-                    0.006f * size, 0.0025f, new float3(side, 0f, 0f), g.Pal.Edge);
+                    float u = k / 5f;
+                    float x = side * rr * (0.04f + 0.88f * u);
+                    float y = headY - beard * (u * u);
+                    float halfH = math.lerp(neckH, bb * 0.96f, math.pow(u, 1.35f));
+                    float halfZ = math.lerp(thick, 0.0022f, math.pow(u, 0.85f));
+                    cheekSecs[k] = Sec(new float3(x, y, 0f), new float3(0f, halfH, 0f), new float3(0f, 0f, halfZ));
+                }
+                g.Loft(cheekSecs, g.Pal.Metal, notch: false);
+
+                // Smooth 10-segment circular-arc honed cutting edge bowing gracefully from bottom beard to top horn.
+                const int arcSegs = 10;
+                float arcBow = rr * 0.20f;
+                float cy = headY - beard;
+                float3 prevPt = float3.zero;
+                for (int i = 0; i <= arcSegs; i++)
+                {
+                    float sNorm = -1f + 2f * i / arcSegs; // -1 (bottom beard) .. +1 (top horn)
+                    float angle = sNorm * 1.05f;
+                    float ax = side * (rr * 0.90f + arcBow * math.cos(angle));
+                    float ay = cy + bb * math.sin(angle) / math.sin(1.05f);
+                    float3 pt = new float3(ax, ay, 0f);
+                    if (i > 0)
+                    {
+                        float3 midPt = (prevPt + pt) * 0.5f;
+                        float3 radDir = math.normalize(new float3(side * math.cos(angle), math.sin(angle) * 0.35f, 0f));
+                        // Continuous curved beveled bit strip + bright honed edge
+                        g.Bar(prevPt - radDir * (0.012f * size), pt - radDir * (0.012f * size),
+                            0.014f * size, math.max(0.0022f, thick * 0.16f), radDir, g.Pal.Metal);
+                        g.Bar(prevPt, pt, 0.0055f * size, 0.0022f, radDir, g.Pal.Edge);
+                    }
+                    prevPt = pt;
+                }
             }
             if (back == 1) g.Box(new float3(-0.035f * size, headY, 0f), new float3(0.03f * size, 0.028f * size, 0.024f * size), g.Pal.Metal);
             else if (back == 3) g.Spike(new float3(-0.01f, headY, 0f), new float3(-0.1f * size, headY + 0.02f * size, 0f), 0.018f * size, 5, g.Pal.Metal);
@@ -239,12 +268,12 @@ namespace Cosmimera.Bootstrap.Demo
             float top = g.Len + butt;
             float socket = top - headLen;
             Haft(g, 0, butt, math.min(socket, len + butt), r);
-            Grip(g, g.V(2), -0.1f, 0.12f, r);
-            Pommel(g, g.V(3), new float3(0f, butt, 0f), r * 1.3f);
+            Grip(g, g.V6(2), -0.1f, 0.12f, r);
+            Pommel(g, g.V6(3), new float3(0f, butt, 0f), r * 1.3f);
             if (len < g.Len * 0.9f) return;
             g.Tube(new float3(0f, socket - 0.06f, 0f), new float3(0f, socket + 0.01f, 0f), r * 1.2f, r * 1.05f, g.Sides, g.Pal.Metal);
-            SpearHead(g, g.V(0), socket, headLen, 0.035f * s.Width, g.V(4));
-            SpearDeco(g, g.V(1), socket - 0.06f, r);
+            SpearHead(g, g.V6(0), socket, headLen, 0.035f * s.Width, g.V6(4));
+            SpearDeco(g, g.V6(1), socket - 0.06f, r);
             EraFlourish(g, new float3(0f, socket - 0.12f, 0f), r * 1.3f, 0.05f);
         }
 
@@ -326,13 +355,13 @@ namespace Cosmimera.Bootstrap.Demo
             bool two = s.Kind == GearKind.GreataxeHammer;
             float len = Broken(g, g.Len);
             float r = two ? 0.022f : 0.017f;
-            Haft(g, g.V(1), -0.04f, len, r);
-            Grip(g, g.V(2), 0f, two ? 0.45f : 0.22f, r);
-            Pommel(g, g.V(3), new float3(0f, -0.05f, 0f), r * 1.5f);
+            Haft(g, g.V6(1), -0.04f, len, r);
+            Grip(g, g.V6(2), 0f, two ? 0.45f : 0.22f, r);
+            Pommel(g, g.V6(3), new float3(0f, -0.05f, 0f), r * 1.5f);
             if (len < g.Len * 0.9f) return;
             float size = (two ? 1.5f : 1f) * s.Width;
             float headY = len - (two ? 0.16f : 0.11f) * s.Width;
-            int head = g.V(0);
+            int head = g.V6(0);
             if (two && head < 3)
             {
                 // REQ: gear-looks.md#部件槽 — the greataxe-hammer type draws as a greataxe for the first half of its head shapes.
@@ -413,7 +442,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static void FaceMotif(Kit g, float3 at, float3 along, float hu, float hv)
         {
             if (g.Spec.MotifDensity < 0.25f) return;
-            Engrave(g, new Plate(at, along, Up, Front, hu * 0.8f, hv * 0.8f), g.Spec.Motif.Region, g.V(0) & 1, g.Pal.Accent);
+            Engrave(g, new Plate(at, along, Up, Front, hu * 0.8f, hv * 0.8f), g.Spec.Motif.Region, g.V6(0) & 1, g.Pal.Accent);
         }
 
 
@@ -471,13 +500,13 @@ namespace Cosmimera.Bootstrap.Demo
             float socket = top - headLen;
             float len = Broken(g, g.Len);
             g.Tube(new float3(0f, butt, 0f), new float3(0f, math.min(socket, len + butt), 0f), r, r * 0.9f, g.Sides, g.Pal.Second);
-            Grip(g, g.V(1), -0.1f, 0.1f, r);
-            Fletching(g, g.V(2), butt, r);
+            Grip(g, g.V6(1), -0.1f, 0.1f, r);
+            Fletching(g, g.V6(2), butt, r);
             if (len < g.Len * 0.9f) return;
             g.Tube(new float3(0f, socket - 0.04f, 0f), new float3(0f, socket + 0.01f, 0f), r * 1.25f, r * 1.05f, g.Sides, g.Pal.Metal);
             var root = new float3(0f, socket, 0f);
             float w = 0.022f * s.Width;
-            switch (g.V(0))
+            switch (g.V6(0))
             {
                 case 0: BladeAlong(g, root, Up, headLen, w, 0, 0f, 0); break;
                 case 1: BladeAlong(g, root, Up, headLen * 1.3f, w * 0.5f, 1, 0f, 0); break;
@@ -542,7 +571,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             GearLookSpec s = g.Spec;
             float r = g.Len * 0.5f;
-            int body = g.V(0);
+            int body = g.V6(0);
             if (body <= 2) // three-, four- or five-point star
             {
                 int points = 3 + body;
@@ -585,7 +614,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 握段: the hub.
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 0: g.Tube(new float3(0f, 0f, -0.006f), new float3(0f, 0f, 0.006f), r * 0.22f, r * 0.22f, 8, g.Pal.Second); break;
                 case 1: g.Ring(float3.zero, Front, r * 0.16f, r * 0.04f, 8, g.Pal.Metal); break;
@@ -600,7 +629,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // 尾羽／穗: something trailing from the hub or ring.
             var tie = new float3(0f, -r * 0.4f, 0f);
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 1: g.Tube(tie, tie + new float3(0.01f, -r * 0.5f, 0f), r * 0.04f, r * 0.12f, 5, g.Pal.Accent); break;
                 case 2:
@@ -623,7 +652,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             GearLookSpec s = g.Spec;
             float half = g.Len * 0.5f;
-            int limb = g.V(0);
+            int limb = g.V6(0);
             // PA-21: Heroic Clash Royale recurve silhouette — thickened belly, pronounced reflex arc & sculpted tip nocks.
             float recurve = limb == 1 || limb == 4 ? 0.13f + s.Curvature * 0.18f : 0.045f + s.Curvature * 0.08f;
             const int segs = 8;
@@ -674,15 +703,15 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            BowGrip(g, g.V(1));
-            BowString(g, g.V(2), tips[0], tips[1]);
+            BowGrip(g, g.V6(1));
+            BowString(g, g.V6(2), tips[0], tips[1]);
             float stringZ = (tips[0].z + tips[1].z) * 0.5f;
             // The repeater's magazine is what makes it a repeater; its 箭槽 slot adds to it instead of replacing it.
             if (s.Kind == GearKind.RepeaterBow) BowRest(g, 3, stringZ, half);
-            if (s.Kind == GearKind.RepeaterBow && g.V(3) == 3)
+            if (s.Kind == GearKind.RepeaterBow && g.V6(3) == 3)
                 g.Box(new float3(0f, -0.1f, 0.05f), new float3(0.02f, 0.05f, 0.03f), g.Pal.Metal); // twin drum
             else
-                BowRest(g, g.V(3), stringZ, half);
+                BowRest(g, g.V6(3), stringZ, half);
             EraFlourish(g, new float3(0f, 0.08f, 0f), 0.02f, 0.03f);
         }
 
@@ -788,7 +817,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 握把 (stock): lies along +Y from the trigger hand.
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 1: // pistol grip
                     g.Box(new float3(0f, len * 0.4f, 0f), new float3(w, len * 0.46f, w * 1.2f * s.Thickness), g.Pal.Second);
@@ -824,7 +853,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 弓臂 (prod).
-            int prod = g.V(0);
+            int prod = g.V6(0);
             float span = len * (heavy ? 0.45f : 0.55f) * (0.9f + s.Curvature * 0.3f) * (prod == 3 ? 1.12f : prod == 5 ? 0.8f : 1f);
             float sweep = prod == 1 ? 0.9f : prod == 5 ? 1.4f : 0.5f + s.Curvature;
             var tips = new float3[2];
@@ -863,7 +892,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 弦／機括 (mechanism).
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 1: // goat's-foot lever
                     g.Tube(new float3(0f, len * 0.2f, w * 1.4f), new float3(0f, len * 0.55f, w * 2.4f), w * 0.2f, w * 0.2f, 5, g.Pal.Metal);
@@ -895,7 +924,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 箭槽 (bolt groove).
-            switch (g.V(3))
+            switch (g.V6(3))
             {
                 case 0: // bolt loaded
                     g.Tube(new float3(0f, len * 0.4f, w * 1.4f), new float3(0f, frontY + 0.06f, w * 1.4f), 0.004f, 0.004f, 4, g.Pal.Second);
@@ -934,7 +963,7 @@ namespace Cosmimera.Bootstrap.Demo
             float r = staff ? 0.020f : 0.014f;
             float butt = staff ? -g.Len * 0.4f : -0.04f;
             float top = len + butt;
-            StaffShaft(g, g.V(0), butt, top, r);
+            StaffShaft(g, g.V6(0), butt, top, r);
             Grip(g, 0, -0.08f, 0.08f, r);
             // PA-21: Thickened chamfered grip guard & pommel collar.
             g.BevelSlab(new float3(0f, 0.072f, 0f), new float3(0f, 0.108f, 0f), r * 1.70f, r * 1.60f, Front, g.Pal.Metal, 0.28f);
@@ -945,9 +974,9 @@ namespace Cosmimera.Bootstrap.Demo
             float sockW = math.max(r * 1.80f, core * 0.64f);
             g.BevelSlab(new float3(0f, top - core * 0.44f, 0f), new float3(0f, top + core * 0.12f, 0f), sockW, sockW, Front, g.Pal.Metal, 0.30f);
             g.BevelSlab(new float3(0f, top + core * 0.05f, 0f), new float3(0f, top + core * 0.24f, 0f), sockW * 1.14f, sockW * 1.14f, Front, g.Pal.Edge, 0.28f);
-            float3 coreAt = StaffHead(g, g.V(1), top, core, r);
-            StaffCore(g, g.V(2), coreAt, core);
-            StaffDressing(g, g.V(3), top, core, r);
+            float3 coreAt = StaffHead(g, g.V6(1), top, core, r);
+            StaffCore(g, g.V6(2), coreAt, core);
+            StaffDressing(g, g.V6(3), top, core, r);
             EraFlourish(g, new float3(0f, top - 0.06f, 0f), r * 1.55f, 0.05f);
         }
 

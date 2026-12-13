@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_nihilus_tesseract",
+  "title_zh": "尼希勒斯奇點魔方",
+  "title_en": "Shadow Nihilus Tesseract",
+  "tier": "★3",
+  "star": 3,
+  "role_tier": "Chairman ★3 (Mythic Epic)",
+  "element": "shadow",
+  "archetype": "mid_field",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ground_field",
+  "range_m": 5.5,
+  "windup_ms": 550,
+  "cooldown_ms": 7500,
+  "motif": "四維黑曜魔方坍縮",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ground_field",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0F071A",
+      "#6B21A8",
+      "#312E81",
+      "#D4AF37"
+    ],
+    "forbidden_colors": [
+      "聖白",
+      "冰藍"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "dim_factor": 0.42,
+      "tint_hex": "#0F071A",
+      "fade_in_ms": 180,
+      "hold_ms": 520,
+      "fade_out_ms": 340
+    },
+    "camera": {
+      "fov_pulse_deg": -5.5,
+      "shake_amplitude": 0.24,
+      "shake_duration_ms": 280,
+      "hitstop_frames_at_20fps": 2
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 680,
+      "impact_peak_cue_ms": 1080,
+      "afterglow_cue_ms": 1480
+    }
+  },
+  "geometry": {
+    "mesh_count": 18,
+    "mesh_names": [
+      "NihilusTesseract_TelegraphRing_Outer",
+      "NihilusTesseract_TelegraphRing_Inner",
+      "NihilusTesseract_CoreProp_Primary",
+      "NihilusTesseract_CoreProp_Frame",
+      "NihilusTesseract_SculptBlade_1",
+      "NihilusTesseract_SculptBlade_2",
+      "NihilusTesseract_SculptBlade_3",
+      "NihilusTesseract_SculptBlade_4",
+      "NihilusTesseract_EnergyRibbon_L",
+      "NihilusTesseract_EnergyRibbon_R",
+      "NihilusTesseract_ImpactCrest_Main",
+      "NihilusTesseract_ImpactCrest_Sub",
+      "NihilusTesseract_ShardCluster_1",
+      "NihilusTesseract_ShardCluster_2",
+      "NihilusTesseract_ShardCluster_3",
+      "NihilusTesseract_DissipateMotes",
+      "NihilusTesseract_SingularityCrown",
+      "NihilusTesseract_CollapseShockwave"
+    ],
+    "total_vertices": 5456,
+    "total_triangles": 10424,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 2,
+    "peak_t_sec": 1.08
+  },
+  "uniqueness_audit": {
+    "motif_signature": "四維黑曜魔方坍縮",
+    "global_min_dissimilarity_pct": 88.5,
+    "palette_material_weight": 0.0
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 225.12,
+    "gif_kb": 810.07,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5"
+  }
+}

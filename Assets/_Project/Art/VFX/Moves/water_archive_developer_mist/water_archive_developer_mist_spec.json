@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "water_archive_developer_mist",
+  "title_zh": "深淵墨潮忘卻漩渦",
+  "title_en": "Water Abyssal Oblivion Tide",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "幹部 1+2 星 (★2 主屬主力技)",
+  "owner_creature_line": "line_water_abyssal_kraken",
+  "owner_creature_zh": "舊淵古神章",
+  "power": 92,
+  "hit_rate_pct": 95,
+  "element": "water",
+  "archetype": "mid_cone",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "forward_cone",
+  "range_m": 5.5,
+  "windup_ms": 420,
+  "cooldown_ms": 4800,
+  "motif": "深海墨藍海淵觸腕浪冠＋螢光青古符環＋漆黑碎史長條螺旋吞入忘卻漏斗漩渦",
+  "aligned_theme": "舊淵古神章深海墨潮 × 忘卻漏斗漩渦 × 黑洞黨史冊抹除",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "forward_cone",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#082F49",
+      "#0284C7",
+      "#38BDF8",
+      "#E2E8F0"
+    ],
+    "forbidden_colors": [
+      "熔橘",
+      "緋紅",
+      "土黃"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#082F49",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.1,
+      "shake_duration_ms": 190,
+      "hitstop_frames_at_20fps": 1
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 380,
+      "release_cue_ms": 700,
+      "impact_peak_cue_ms": 1080,
+      "afterglow_cue_ms": 1460
+    }
+  },
+  "geometry": {
+    "mesh_count": 18,
+    "mesh_names": [
+      "AbyssTide_ConeEdge_L",
+      "AbyssTide_ConeEdge_R",
+      "AbyssTide_ConeArc_Far",
+      "AbyssTide_InkWave_Crest1",
+      "AbyssTide_InkWave_Crest2",
+      "AbyssTide_InkWave_FoamLip",
+      "AbyssTide_TentacleCrest_L",
+      "AbyssTide_TentacleCrest_C",
+      "AbyssTide_TentacleCrest_R",
+      "AbyssTide_OblivionChute_Rim",
+      "AbyssTide_OblivionChute_Funnel",
+      "AbyssTide_HydroGlyph_Ring1",
+      "AbyssTide_HydroGlyph_Ring2",
+      "AbyssTide_BlackenedStrip_1",
+      "AbyssTide_BlackenedStrip_2",
+      "AbyssTide_BlackenedStrip_3",
+      "AbyssTide_WhirlpoolJet_L",
+      "AbyssTide_WhirlpoolJet_R"
+    ],
+    "total_vertices": 1895,
+    "total_triangles": 3596,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 1,
+    "peak_t_sec": 1.08
+  },
+  "uniqueness_audit": {
+    "motif_signature": "深海墨藍海淵觸腕浪冠＋螢光青古符環＋漆黑碎史長條螺旋吞入忘卻漏斗漩渦",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "nan"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 167.68,
+    "gif_kb": 779.25,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5",
+    "stage2_total": 92.1,
+    "grade": "S",
+    "priority": "P3 可直接進實機"
+  }
+}

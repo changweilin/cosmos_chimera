@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "thunder_emp_web",
+  "title_zh": "高壓脈衝蛛網",
+  "title_en": "Thunder Emp Web",
+  "element": "thunder",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yin",
+  "prototype": "mid_cone",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ranged_cone",
+  "shape": "cone",
+  "stats": {
+    "power": 60,
+    "accuracy_pct": 95,
+    "range_m": 6.5,
+    "windup_ms": 380,
+    "cooldown_ms": 4500
+  },
+  "animation_binding": {
+    "clip": "atk_ranged_cone",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Front",
+      "Socket_Ground_FX"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ranged_cone",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1E1B4B",
+      "#7C3AED",
+      "#FACC15",
+      "#38BDF8"
+    ],
+    "forbidden_colors": [
+      "mud_brown",
+      "dark_green"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        1.02,
+        1.3
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.16,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 1030,
+    "triangle_count": 1828,
+    "fbx_bytes": 123180,
+    "fbx_kb": 120.29,
+    "unity_z_aligned": true,
+    "part_names": [
+      "EmpWeb_TelegraphRing_Outer",
+      "EmpWeb_TelegraphRing_Inner",
+      "EmpWeb_CoreProp_Primary",
+      "EmpWeb_CoreProp_Frame",
+      "EmpWeb_SculptBlade_1",
+      "EmpWeb_SculptBlade_2",
+      "EmpWeb_SculptBlade_3",
+      "EmpWeb_SculptBlade_4",
+      "EmpWeb_EnergyRibbon_L",
+      "EmpWeb_EnergyRibbon_R",
+      "EmpWeb_ImpactCrest_Main",
+      "EmpWeb_ImpactCrest_Sub",
+      "EmpWeb_ShardCluster_1",
+      "EmpWeb_ShardCluster_2",
+      "EmpWeb_ShardCluster_3",
+      "EmpWeb_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "八向脈衝蛛網",
+    "silhouette_elements": [
+      "輻射蛛絲網面",
+      "六角節點電球",
+      "前張捕網罩"
+    ],
+    "motion_trajectory": "前拋張網 → 脈衝收縮",
+    "impact_status": "感電干擾",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 833992,
+    "gif_kb": 814.45,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

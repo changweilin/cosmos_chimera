@@ -1,0 +1,776 @@
+[
+  {
+    "id": "shadow_accretion_choke",
+    "star": 1,
+    "polarity": "yang",
+    "element": "shadow",
+    "kind": "both",
+    "power": 70,
+    "cooldown_ms": 4200,
+    "windup_ms": 350,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "line",
+    "movement": "dash",
+    "base_range_mm": 2800,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "視界吸積鎖喉",
+    "vfx_motif": "黑曜金環吸積項圈套鎖目標並向心絞縮，爆出暗紫潮汐剪力",
+    "visual_features": {
+      "motif_signature": [
+        "吸積項圈絞鎖"
+      ],
+      "silhouette_geometry": [
+        "緊縮黑金項圈",
+        "斜向引力鎖鏈",
+        "內收暗紫環"
+      ],
+      "motion_trajectory": [
+        "貼地急衝",
+        "向心緊縮"
+      ],
+      "palette_materials": [
+        "玄黑暗紫",
+        "吸積亮金"
+      ],
+      "impact_status": [
+        "蝕印標記"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_id": "shadow_horizon_fang",
+      "conflict_reason": "與既有同屬 shadow_dusk_fang（暮色利牙）、shadow_umbral_fang（幽影齒弧）主視覺與命名重複",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "shadow_panoptic_gaze_lock",
+    "star": 1,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 58,
+    "cooldown_ms": 4600,
+    "windup_ms": 400,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 2600,
+    "effect": {
+      "type": "move_speed_mod_percent",
+      "params": {
+        "delta": -20
+      }
+    },
+    "effect_duration_ms": 3000,
+    "effect_chance": 100,
+    "name_zh": "全域螢屏凝視鎖",
+    "vfx_motif": "目標腳下浮現引力球囊與八條黑洞吸盤觸腕螺旋絞鎖，區隔 shadow_singularity_maw 巨顎",
+    "visual_features": {
+      "motif_signature": [
+        "引力吸盤觸腕"
+      ],
+      "silhouette_geometry": [
+        "八腕螺旋觸手",
+        "發光吸盤點陣",
+        "球形引力囊"
+      ],
+      "motion_trajectory": [
+        "破土纏繞",
+        "螺旋收束"
+      ],
+      "palette_materials": [
+        "墨黑濕光",
+        "暗紫吸盤"
+      ],
+      "impact_status": [
+        "重力緩速"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_id": "shadow_singularity_bind",
+      "conflict_reason": null,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）",
+    "name_en": "Shadow Panoptic Gaze Lock",
+    "owner_line_id": "line_shadow_panoptic_screen",
+    "visual_motif": "黑曜古銅監視螢屏框體現形，投射紫金黑洞凝視光束與高壓電金掃描線牢籠封鎖目標"
+  },
+  {
+    "id": "metal_armillary_salvo",
+    "star": 1,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "damage",
+    "power": 84,
+    "cooldown_ms": 4400,
+    "windup_ms": 450,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 16000,
+    "name_zh": "渾天星儀聚束砲",
+    "vfx_motif": "三軸黑金渾天儀黃銅環於空中校準展開，三向三角匯聚精準軌道雷射齊射",
+    "visual_features": {
+      "motif_signature": [
+        "渾天儀聚束砲"
+      ],
+      "silhouette_geometry": [
+        "三軸渾天星環",
+        "三角匯聚光線",
+        "黃銅刻度框"
+      ],
+      "motion_trajectory": [
+        "三軸校準",
+        "三角交匯"
+      ],
+      "palette_materials": [
+        "黑曜鍛鋼",
+        "吸積金線"
+      ],
+      "impact_status": [
+        "精準鎖爆"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_id": "metal_rail_barrage",
+      "conflict_reason": "與既有同屬 metal_rail_slug（電磁軌道砲）及 metal_scrap_barrage（廢鐵散射）重疊",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "thunder_emp_web",
+    "star": 1,
+    "polarity": "yin",
+    "element": "thunder",
+    "kind": "both",
+    "power": 60,
+    "cooldown_ms": 4500,
+    "windup_ms": 380,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 6500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "高壓脈衝蛛網",
+    "vfx_motif": "前向扇形拋射八向輻射黑金蛛絲與六角電球節點捕網，區隔 thunder_conductive_grid 垂直雷塔",
+    "visual_features": {
+      "motif_signature": [
+        "八向脈衝蛛網"
+      ],
+      "silhouette_geometry": [
+        "輻射蛛絲網面",
+        "六角節點電球",
+        "前張捕網罩"
+      ],
+      "motion_trajectory": [
+        "前拋張網",
+        "脈衝收縮"
+      ],
+      "palette_materials": [
+        "黑金蛛絲",
+        "電光藍紫"
+      ],
+      "impact_status": [
+        "感電干擾"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_id": "thunder_emp_web",
+      "conflict_reason": null,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "fire_siren_heatwave",
+    "star": 1,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 68,
+    "cooldown_ms": 4600,
+    "windup_ms": 420,
+    "accuracy": 94,
+    "range_class": "melee",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 2600,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "狂熱廣播熾爆",
+    "vfx_motif": "四向焦黑金屬擴音喇叭口同步噴出鋸齒熱浪聲圈與熾橘爐灰火花",
+    "visual_features": {
+      "motif_signature": [
+        "四向擴音爐火波"
+      ],
+      "silhouette_geometry": [
+        "四向金屬喇叭口",
+        "鋸齒熱浪聲圈",
+        "噴濺爐灰火花"
+      ],
+      "motion_trajectory": [
+        "四向噴射",
+        "聲熱震爆"
+      ],
+      "palette_materials": [
+        "焦黑鐵塔",
+        "熾橘狂焰"
+      ],
+      "impact_status": [
+        "狂熱灼傷"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_id": "fire_ash_nova",
+      "conflict_reason": "與既有同屬 fire_flare_nova（通用能量團新星爆）、fire_ash_fan（灰燼摺扇）及 fire_caldera_burst（熔岩噴口）重疊",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "wood_pitcher_mire",
+    "star": 1,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 52,
+    "cooldown_ms": 5000,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "field",
+    "field_duration_ms": 4000,
+    "base_range_mm": 3000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 32
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "蝕腐豬籠酸沼",
+    "vfx_motif": "地面張開巨型紫黑食肉豬籠捕蟲唇緣與沸騰腐蝕毒紫酸液沼",
+    "visual_features": {
+      "motif_signature": [
+        "豬籠酸液捕沼"
+      ],
+      "silhouette_geometry": [
+        "巨口豬籠唇緣",
+        "沸騰腐蝕泡池",
+        "垂蓋斑紋葉頂"
+      ],
+      "motion_trajectory": [
+        "地面張口",
+        "氣泡翻湧"
+      ],
+      "palette_materials": [
+        "暗墨綠葉",
+        "毒紫酸液"
+      ],
+      "impact_status": [
+        "腐蝕中毒"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_id": "wood_spore_blight",
+      "conflict_reason": "與既有同屬 wood_spore_scatter（孢子散射）主視覺與命名重複",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "ice_entropy_shatter",
+    "star": 1,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "both",
+    "power": 64,
+    "cooldown_ms": 3800,
+    "windup_ms": 320,
+    "accuracy": 96,
+    "range_class": "mid",
+    "shape": "arc",
+    "base_range_mm": 5500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "frostbite",
+        "buildup": 40
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "熵寂冰棺碎擺",
+    "vfx_motif": "矩形黑藍玄冰棺板沿鐘擺弧線橫甩並沿溫度計霜紋脆裂飛散",
+    "visual_features": {
+      "motif_signature": [
+        "黑冰棺片鐘擺"
+      ],
+      "silhouette_geometry": [
+        "矩形黑冰棺板",
+        "霜紋溫度裂線",
+        "弧形殘影軌"
+      ],
+      "motion_trajectory": [
+        "鐘擺弧甩",
+        "脆裂飛散"
+      ],
+      "palette_materials": [
+        "黑藍玄冰",
+        "霜白裂光"
+      ],
+      "impact_status": [
+        "凍傷脆化"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_id": "ice_entropy_shatter",
+      "conflict_reason": null,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "wind_blackwing_scythe",
+    "star": 1,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "damage",
+    "power": 78,
+    "cooldown_ms": 3400,
+    "windup_ms": 280,
+    "accuracy": 96,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 2400,
+    "name_zh": "黑羽鋼鐮掠斬",
+    "vfx_motif": "鉸接式墨黑鍛鋼渡鴉飛羽摺疊展開成雙刃長鐮，伴隨紅外猩紅瞄準軌跡掠地橫斬",
+    "visual_features": {
+      "motif_signature": [
+        "鋼羽摺疊鐮刃"
+      ],
+      "silhouette_geometry": [
+        "鉸接黑羽長鐮",
+        "紅外線標軌跡",
+        "鋸齒金屬羽片"
+      ],
+      "motion_trajectory": [
+        "迴旋摺斬",
+        "掠地橫切"
+      ],
+      "palette_materials": [
+        "墨黑鋼羽",
+        "紅外猩紅"
+      ],
+      "impact_status": [
+        "裂風血痕"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "PASS",
+      "original_id": "wind_blackwing_scythe",
+      "conflict_reason": null,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "earth_conduit_collapse",
+    "star": 1,
+    "polarity": "yang",
+    "element": "earth",
+    "kind": "both",
+    "power": 72,
+    "cooldown_ms": 4200,
+    "windup_ms": 450,
+    "accuracy": 92,
+    "range_class": "melee",
+    "shape": "front",
+    "base_range_mm": 2400,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "weighted",
+        "buildup": 42
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "暗渠管線塌陷",
+    "vfx_motif": "地下啃斷之熔銅管線引發方磚暗渠垂直塌陷並噴濺土礫電纜",
+    "visual_features": {
+      "motif_signature": [
+        "暗渠啃噬管線陷"
+      ],
+      "silhouette_geometry": [
+        "斷裂地下銅管口",
+        "下陷方磚暗渠坑",
+        "飛濺土礫電纜"
+      ],
+      "motion_trajectory": [
+        "地下掘進",
+        "垂直塌陷"
+      ],
+      "palette_materials": [
+        "暗渠灰岩",
+        "熔銅電纜光"
+      ],
+      "impact_status": [
+        "塌陷滯重"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_id": "earth_tectonic_crush",
+      "conflict_reason": "與既有同屬 earth_tectonic_lance（地構鑽槍）及 earth_seismic_slam（地裂震波）重疊",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "water_hadal_lure_snap",
+    "star": 1,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 65,
+    "cooldown_ms": 4000,
+    "windup_ms": 360,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 2500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 42
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "海溝誘燈內爆",
+    "vfx_motif": "目標上方垂吊幽藍螢光誘敵燈球，瞬間觸發深海高壓透明針齒水籠向內坍縮內爆",
+    "visual_features": {
+      "motif_signature": [
+        "深淵誘燈內爆"
+      ],
+      "silhouette_geometry": [
+        "懸垂螢光誘球",
+        "針齒透明水籠",
+        "高壓內縮氣泡"
+      ],
+      "motion_trajectory": [
+        "垂吊誘引",
+        "瞬間內爆"
+      ],
+      "palette_materials": [
+        "深海墨藍",
+        "幽藍螢光"
+      ],
+      "impact_status": [
+        "浸濕窒壓"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_id": "water_abyss_maelstrom",
+      "conflict_reason": "與既有同屬 water_maelstrom_lance（深海漩槍）及 water_vortex_basin（深海漩渦）主視覺重複",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "shadow_slogan_dazzle",
+    "star": 1,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 62,
+    "cooldown_ms": 3900,
+    "windup_ms": 350,
+    "accuracy": 98,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 14000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "dazzle",
+        "buildup": 42
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "偽光口號眩幕",
+    "vfx_motif": "黑曜信鴿群剪影扇陣散射閃爍暗紫口號字標與刺目干擾噪點光牆（原光屬轉影屬）",
+    "visual_features": {
+      "motif_signature": [
+        "信鴿密筒口號幕"
+      ],
+      "silhouette_geometry": [
+        "群鴿剪影扇陣",
+        "閃爍暗紫字標",
+        "干擾噪點光牆"
+      ],
+      "motion_trajectory": [
+        "直線貫穿",
+        "散射眩目"
+      ],
+      "palette_materials": [
+        "玄黑暗紫",
+        "刺目霓虹銀"
+      ],
+      "impact_status": [
+        "致盲暈眩"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_id": "light_blinding_eclipse",
+      "conflict_reason": null,
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "shadow_rigged_verdict",
+    "star": 1,
+    "polarity": "yang",
+    "element": "shadow",
+    "kind": "both",
+    "power": 74,
+    "cooldown_ms": 4800,
+    "windup_ms": 400,
+    "accuracy": 94,
+    "range_class": "melee",
+    "shape": "front",
+    "base_range_mm": 2400,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "shadow",
+        "delta": -12
+      }
+    },
+    "effect_duration_ms": 3500,
+    "effect_chance": 100,
+    "self_effects": [
+      {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 5
+        }
+      }
+    ],
+    "name_zh": "失衡黑箱裁決",
+    "vfx_motif": "巨型傾斜黑金秤盤重壓目標並以倒流暗紫能量線反向抽吸回復施放者",
+    "visual_features": {
+      "motif_signature": [
+        "失衡天秤重盤壓"
+      ],
+      "silhouette_geometry": [
+        "巨型傾斜黑秤盤",
+        "垂墜重力鎖鏈",
+        "倒流黑金能量線"
+      ],
+      "motion_trajectory": [
+        "重盤墜壓",
+        "反向抽吸"
+      ],
+      "palette_materials": [
+        "黑金鍛鋼",
+        "暗紫能量流"
+      ],
+      "impact_status": [
+        "降抗回血"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED_V4",
+      "original_id": "shadow_void_devour",
+      "conflict_reason": "與既有同屬 shadow_singularity_maw（暗影巨顎）及新御三家 shadow_boa_devour（吞噬）重複",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "star_adjusted_from": 2,
+    "tier_rule": "普通隊員一律 1+1 星（本招為專屬 ★1，搭配 1 招既有 ★1 招式／被動構成 1+1 星）"
+  },
+  {
+    "id": "shadow_tidal_pendulum",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 64,
+    "cooldown_ms": 5200,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "field",
+    "field_duration_ms": 4000,
+    "base_range_mm": 3200,
+    "effect": {
+      "type": "move_speed_mod_percent",
+      "params": {
+        "delta": -30
+      }
+    },
+    "effect_duration_ms": 2500,
+    "effect_chance": 100,
+    "downgraded": {
+      "power": 48,
+      "effect": {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": -18
+        }
+      },
+      "effect_duration_ms": 2000
+    },
+    "name_zh": "雙星潮汐牽引場",
+    "vfx_motif": "雙顆黑曜衛星球沿傾斜黃金軌道公轉，拉扯出波浪狀潮汐剪力帶持續緩速敵群",
+    "visual_features": {
+      "motif_signature": [
+        "雙星潮汐軌道場"
+      ],
+      "silhouette_geometry": [
+        "雙黑曜衛星球",
+        "傾斜黃金軌道",
+        "波浪潮汐帶"
+      ],
+      "motion_trajectory": [
+        "雙星公轉",
+        "潮汐拉扯"
+      ],
+      "palette_materials": [
+        "玄黑星石",
+        "吸積金軌"
+      ],
+      "impact_status": [
+        "引力牽制"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_id": "shadow_graviton_well",
+      "conflict_reason": "與既有同屬 shadow_void_well（虛空能量井）及 shadow_stygian_pit（冥河深坑）重疊",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "reassigned_to_leader": {
+      "character_id": "chr_blackhole_leader_enforcer",
+      "symbolic_line_id": "line_earth_standard_stamp",
+      "slot": "副屬性核心技（影）",
+      "note": "原黑洞黨多出之第 2 招，改分配予重力矯正統領（玄鐵標準戳章，土／影雙屬）之 ★2 槽位"
+    },
+    "tier_rule": "幹部宙獸 1+2 星（本招為 ★2 槽位）"
+  },
+  {
+    "id": "metal_flux_guillotine",
+    "star": 1,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "both",
+    "power": 66,
+    "cooldown_ms": 3800,
+    "windup_ms": 320,
+    "accuracy": 94,
+    "range_class": "melee",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 2400,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "sunder",
+        "buildup": 40
+      }
+    },
+    "effect_chance": 100,
+    "name_zh": "磁軌斷頭鋸環",
+    "vfx_motif": "施放者周身水平展開開合式雙半黑金磁軌斷頭鋸環，伴隨琥珀焊光高速旋切彈開",
+    "visual_features": {
+      "motif_signature": [
+        "磁軌斷頭鋸環"
+      ],
+      "silhouette_geometry": [
+        "開合式雙半鋸環",
+        "磁軌導滑卡槽",
+        "銳齒黑金刃圈"
+      ],
+      "motion_trajectory": [
+        "水平旋切",
+        "雙環彈開"
+      ],
+      "palette_materials": [
+        "冷銀黑鋼",
+        "焊光琥珀"
+      ],
+      "impact_status": [
+        "破甲裂創"
+      ]
+    },
+    "dedup_audit": {
+      "schema_version": "2.0",
+      "status": "REDESIGNED",
+      "original_id": "metal_shrapnel_burst",
+      "conflict_reason": "與既有同屬 metal_shrapnel_spray（破片爆散）幾乎完全重複",
+      "max_weighted_overlap_tier": "Pass (<50%)"
+    },
+    "reassigned_to_leader": {
+      "character_id": "chr_blackhole_leader_vanguard",
+      "symbolic_line_id": "line_fire_vanguard_boar",
+      "slot": "副屬性核心技（金）",
+      "note": "原黑洞黨 14 招中多出之第 1 招，改分配予恆戰動員統領象徵宙獸（黑金戰甲巨豬，火／金雙屬）"
+    },
+    "tier_rule": "幹部宙獸 1+2 星（本招為 ★1 槽位）"
+  }
+]

@@ -18,16 +18,16 @@ namespace Cosmimera.Bootstrap.Demo
             // PA-21: Chunky Supercell flail handle, beveled swivel cap, heavy chain & bold 3D spikes.
             const float r = 0.020f;
             float handle = g.Len * 0.45f;
-            Haft(g, g.V(1), -0.04f, handle, r);
-            Grip(g, g.V(2), 0f, handle * 0.55f, r);
-            Pommel(g, g.V(3), new float3(0f, -0.05f, 0f), r * 1.6f);
+            Haft(g, g.V6(1), -0.04f, handle, r);
+            Grip(g, g.V6(2), 0f, handle * 0.55f, r);
+            Pommel(g, g.V6(3), new float3(0f, -0.05f, 0f), r * 1.6f);
             g.BevelSlab(new float3(0f, handle - 0.024f, 0f), new float3(0f, handle + 0.008f, 0f), r * 1.55f, r * 1.55f, Front, g.Pal.Metal, 0.28f);
             g.Ring(new float3(0f, handle + 0.018f, 0f), new float3(1f, 0f, 0f), 0.016f, 0.0055f, 6, g.Pal.Edge);
             float size = s.Width * 1.12f;
             float headY = g.Len - 0.06f * size;
             // Drawn taut along +Y: a hanging chain would fold the head back onto the hand in the paperdoll and lineups.
             Chain(g, new float3(0f, handle + 0.032f, 0f), new float3(0f, headY - 0.04f * size, 0f), 0.017f, 10);
-            int head = g.V(0);
+            int head = g.V6(0);
             BluntHead(g, head, headY, size);
             // PA-21: Reinforce default spherical flail ball with 6 chunky 3D pyramidal spikes + apex spike for instant 6-12m identity.
             if (head == 0)
@@ -53,12 +53,12 @@ namespace Cosmimera.Bootstrap.Demo
             // Carried like a polearm: the hand is the origin, the butt hangs below it.
             float butt = -g.Len * 0.35f;
             float top = g.Len + butt;
-            Haft(g, g.V(1), butt, math.min(top, butt + len), r);
-            Grip(g, g.V(2), -0.1f, 0.12f, r);
-            Pommel(g, g.V(3), new float3(0f, butt, 0f), r * 1.3f);
+            Haft(g, g.V6(1), butt, math.min(top, butt + len), r);
+            Grip(g, g.V6(2), -0.1f, 0.12f, r);
+            Pommel(g, g.V6(3), new float3(0f, butt, 0f), r * 1.3f);
             if (len < g.Len * 0.9f) return;
             g.Spike(new float3(0f, top, 0f), new float3(0f, top + 0.12f, 0f), r * 1.6f, g.Sides, g.Pal.Metal);
-            BannerCloth(g, g.V(0), top - 0.04f, r);
+            BannerCloth(g, g.V6(0), top - 0.04f, r);
             EraFlourish(g, new float3(0f, top - 0.06f, 0f), r * 1.3f, 0.04f);
         }
 
@@ -165,11 +165,11 @@ namespace Cosmimera.Bootstrap.Demo
             // PA-21: Beefier grip, chamfered collar bolster & bolder sickle blade.
             const float r = 0.017f;
             float top = g.Len * 0.55f;
-            Grip(g, g.V(2), 0f, top, r);
-            Guard(g, g.V(1), top + 0.008f, 0.072f);
+            Grip(g, g.V6(2), 0f, top, r);
+            Guard(g, g.V6(1), top + 0.008f, 0.072f);
             g.BevelSlab(new float3(0f, top - 0.004f, 0f), new float3(0f, top + 0.040f, 0f), r * 1.48f, r * 1.40f, Front, g.Pal.Metal, 0.28f);
-            HookBlade(g, new float3(0f, top + 0.03f, 0f), g.Len * 0.52f, 0.039f * s.Width, g.V(0), g.V(4));
-            SickleButt(g, g.V(3), new float3(0f, -0.012f, 0f), r);
+            HookBlade(g, new float3(0f, top + 0.03f, 0f), g.Len * 0.52f, 0.039f * s.Width, g.V6(0), g.V6(4));
+            SickleButt(g, g.V6(3), new float3(0f, -0.012f, 0f), r);
             EraFlourish(g, new float3(0f, top - 0.02f, 0f), r * 1.25f, 0.03f);
         }
 
@@ -207,13 +207,13 @@ namespace Cosmimera.Bootstrap.Demo
             float butt = -g.Len * 0.3f;
             float top = g.Len + butt;
             Haft(g, 0, butt, math.min(top, butt + len), r);
-            Grip(g, g.V(2), -0.1f, 0.12f, r);
-            Pommel(g, g.V(3), new float3(0f, butt, 0f), r * 1.45f);
-            SnathNibs(g, g.V(1), top, r);
+            Grip(g, g.V6(2), -0.1f, 0.12f, r);
+            Pommel(g, g.V6(3), new float3(0f, butt, 0f), r * 1.45f);
+            SnathNibs(g, g.V6(1), top, r);
             if (len < g.Len * 0.9f) return;
             g.BevelSlab(new float3(0f, top - 0.068f, 0f), new float3(0f, top + 0.022f, 0f), r * 1.72f, r * 1.62f, Front, g.Pal.Metal, 0.28f);
             g.BevelSlab(new float3(0f, top - 0.018f, 0f), new float3(0f, top + 0.026f, 0f), r * 1.88f, r * 1.72f, Front, g.Pal.Edge, 0.26f);
-            HookBlade(g, new float3(0f, top - 0.02f, 0f), 0.66f * s.Width, 0.072f * s.Width, g.V(0), g.V(4));
+            HookBlade(g, new float3(0f, top - 0.02f, 0f), 0.66f * s.Width, 0.072f * s.Width, g.V6(0), g.V6(4));
             EraFlourish(g, new float3(0f, top - 0.1f, 0f), r * 1.38f, 0.05f);
         }
 
@@ -368,7 +368,7 @@ namespace Cosmimera.Bootstrap.Demo
             float r = g.Len * 0.5f;
             float w = r * 0.22f * s.Width;
             float bend = s.Curvature * 0.25f;
-            switch (g.V(0))
+            switch (g.V6(0))
             {
                 case 0: // classic elbow
                     BoomerangArm(g, math.radians(35f), r, w, bend);
@@ -400,7 +400,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 握段: what the throwing hand holds at the elbow.
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 0: g.Box(float3.zero, new float3(w * 0.9f, w * 0.9f, 0.009f), g.Pal.Wrap, 0f, 0.4f); break;
                 case 1:
@@ -417,7 +417,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // 尾羽／穗.
             var tie = new float3(0f, -w * 0.6f, 0f);
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 1: g.Tube(tie, tie + new float3(0.01f, -r * 0.45f, 0f), r * 0.03f, r * 0.1f, 5, g.Pal.Accent); break;
                 case 2:
@@ -475,7 +475,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // 刃身: the pouch and its shot.
             var c = new float3(0f, pouchY + spread * 0.5f, 0f);
-            switch (g.V(0))
+            switch (g.V6(0))
             {
                 case 0: // leather cup and a round stone
                     g.Ellipsoid(c, new float3(spread * 1.24f, spread * 0.92f, spread * 0.62f), g.Pal.Wrap);
@@ -506,7 +506,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 握段: the hand end of the cords.
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 0: g.Ring(new float3(0f, -0.01f, 0f), Front, 0.018f, 0.0052f, 8, g.Pal.Wrap); break;
                 case 1:
@@ -529,7 +529,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // 尾羽／穗: the release cord's tail at the hand.
             var tie = new float3(0.01f, 0f, 0f);
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 1: g.Tube(tie, tie + new float3(0.012f, -0.15f, 0f), 0.006f, 0.018f, 5, g.Pal.Accent); break;
                 case 2:
@@ -564,11 +564,11 @@ namespace Cosmimera.Bootstrap.Demo
             float r = 0.017f * s.Width;
             const float mouth = -0.22f;
             float muzzle = g.Len + mouth;
-            BlowTube(g, g.V(0), mouth, muzzle, r);
+            BlowTube(g, g.V6(0), mouth, muzzle, r);
             // Thicker than the tube so the grip reads over it.
-            Grip(g, g.V(1), -0.07f, 0.07f, r * 1.25f);
+            Grip(g, g.V6(1), -0.07f, 0.07f, r * 1.25f);
             var m = new float3(0f, mouth, 0f);
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 0: g.Tube(m - Up * 0.018f, m + Up * 0.012f, r * 1.38f, r * 1.38f, g.Sides, g.Pal.Second); break;
                 case 1: g.Tube(m - Up * 0.044f, m + Up * 0.012f, r * 2.15f, r * 1.05f, g.Sides, g.Pal.Second); break;
@@ -583,7 +583,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             var tip = new float3(0f, muzzle, 0f);
-            switch (g.V(3))
+            switch (g.V6(3))
             {
                 case 1: // side quiver tube
                     g.Tube(new float3(r * 2.4f, 0.05f, 0f), new float3(r * 2.4f, 0.28f, 0f), r * 1.15f, r * 1.15f, 6, g.Pal.Wrap);
@@ -664,7 +664,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 握把: the stock, along +Y from the trigger hand.
-            switch (g.V(1))
+            switch (g.V6(1))
             {
                 case 0: g.Box(new float3(0f, len * 0.3f, 0f), new float3(w, len * 0.42f, w * 1.2f * s.Thickness), g.Pal.Second); break;
                 case 1: // pistol grip under a short body
@@ -699,7 +699,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // 弓臂: what throws the harpoon.
             var front = new float3(0f, frontY, barrelZ);
-            switch (g.V(0))
+            switch (g.V6(0))
             {
                 case 0: // bow prod
                 case 4: // recurve prod with tip rings
@@ -711,7 +711,7 @@ namespace Cosmimera.Bootstrap.Demo
                             Sec(new float3(0f, frontY, 0f), new float3(0f, 0.02f, 0f), new float3(0f, 0f, 0.013f)),
                             Sec(tipAt, new float3(0f, 0.008f, 0f), new float3(0f, 0f, 0.006f)),
                         }, g.Pal.Metal, notch: false);
-                        if (g.V(0) == 4) g.Ring(tipAt, Front, 0.022f, 0.004f, 8, g.Pal.Edge);
+                        if (g.V6(0) == 4) g.Ring(tipAt, Front, 0.022f, 0.004f, 8, g.Pal.Edge);
                     }
                     g.Tube(new float3(-len * 0.3f, frontY - len * 0.12f, 0f), new float3(len * 0.3f, frontY - len * 0.12f, 0f), 0.002f, 0.002f, 3, StringCol);
                     break;
@@ -736,7 +736,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             // 弦／機括: line handling and the trigger work.
-            switch (g.V(2))
+            switch (g.V6(2))
             {
                 case 0: // line reel on the side
                     g.Tube(new float3(w * 1.05f, len * 0.2f, 0f), new float3(w * 1.6f, len * 0.2f, 0f), w * 1.5f, w * 1.5f, 10, g.Pal.Metal);
@@ -763,7 +763,7 @@ namespace Cosmimera.Bootstrap.Demo
             var shaftEnd = new float3(0f, len * 0.95f, barrelZ);
             g.Tube(new float3(0f, len * 0.3f, barrelZ), shaftEnd, 0.005f, 0.005f, 4, g.Pal.Second);
             float hw = 0.022f * s.Width;
-            switch (g.V(3))
+            switch (g.V6(3))
             {
                 case 0: // barbed point
                     g.Spike(shaftEnd, shaftEnd + Up * 0.08f, hw * 0.6f, 4, g.Pal.Metal);

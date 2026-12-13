@@ -1,0 +1,43 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "thunder_chronicle_redaction_bar",
+  "star": 1,
+  "element": "thunder",
+  "aoe_shape": "line_corridor",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 147.34,
+    "fbx_bytes": 150876,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 18,
+    "mesh_min_required": 16,
+    "total_vertices": 1281,
+    "total_triangles": 2374,
+    "gif_kb": 713.37,
+    "gif_bytes": 730494,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "prompt": "thunder_chronicle_redaction_bar.prompt.md",
+    "script": "thunder_chronicle_redaction_bar_vfx.py",
+    "fbx": "thunder_chronicle_redaction_bar_vfx.fbx",
+    "gif": "thunder_chronicle_redaction_bar_preview.gif",
+    "storyboard": "thunder_chronicle_redaction_bar_storyboard.png",
+    "bright_qa_peak": "thunder_chronicle_redaction_bar_bright_qa_peak.png",
+    "spec": "thunder_chronicle_redaction_bar_spec.json",
+    "manifest": "thunder_chronicle_redaction_bar_manifest.json"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "earth_ration_seal_tribunal",
+  "star": 1,
+  "element": "earth",
+  "aoe_shape": "ground_field",
+  "qa_status": "PASS",
+  "metrics": {
+    "fbx_kb": 120.64,
+    "fbx_bytes": 123532,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 18,
+    "mesh_min_required": 16,
+    "total_vertices": 1140,
+    "total_triangles": 2148,
+    "gif_kb": 796.34,
+    "gif_bytes": 815452,
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "whiteout_pct": 0.0
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a2_whiteout": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_b1_deliverables_gif": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_b_bright_qa": "PASS"
+  },
+  "deliverables": {
+    "prompt": "earth_ration_seal_tribunal.prompt.md",
+    "script": "earth_ration_seal_tribunal_vfx.py",
+    "fbx": "earth_ration_seal_tribunal_vfx.fbx",
+    "gif": "earth_ration_seal_tribunal_preview.gif",
+    "storyboard": "earth_ration_seal_tribunal_storyboard.png",
+    "bright_qa_peak": "earth_ration_seal_tribunal_bright_qa_peak.png",
+    "spec": "earth_ration_seal_tribunal_spec.json",
+    "manifest": "earth_ration_seal_tribunal_manifest.json"
+  }
+}

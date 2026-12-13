@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_panoptic_gaze_lock",
+  "title_zh": "全域螢屏凝視鎖",
+  "title_en": "Shadow Panoptic Gaze Lock",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "一般隊員 1+1 星 (★1)",
+  "owner_creature_line": "line_shadow_panoptic_screen",
+  "owner_creature_zh": "黑曜凝視螢屏",
+  "power": null,
+  "hit_rate_pct": null,
+  "element": "shadow",
+  "archetype": "mid_burst",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "target_burst",
+  "range_m": 7.0,
+  "windup_ms": 280,
+  "cooldown_ms": 3600,
+  "motif": "黑曜黃銅全域監視螢屏框＋紫金事件視界凝視之眼光束＋高壓掃描線線框囚籠鎖死奇點",
+  "aligned_theme": "黑曜凝視螢屏 × 事件視界凝視鎖定 × 監視奇點線框囚籠",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "target_burst",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0F071A",
+      "#6B21A8",
+      "#312E81",
+      "#D4AF37"
+    ],
+    "forbidden_colors": [
+      "純白",
+      "天藍",
+      "翠綠"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#0F071A",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.1,
+      "shake_duration_ms": 190,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 380,
+      "release_cue_ms": 700,
+      "impact_peak_cue_ms": 1080,
+      "afterglow_cue_ms": 1460
+    }
+  },
+  "geometry": {
+    "mesh_count": 18,
+    "mesh_names": [
+      "PanopticGaze_MonitorFrame_Outer",
+      "PanopticGaze_MonitorBezel_Brass",
+      "PanopticGaze_CathodeScreen_Backplate",
+      "PanopticGaze_ScanlineBar_1",
+      "PanopticGaze_ScanlineBar_2",
+      "PanopticGaze_ScanlineBar_3",
+      "PanopticGaze_HorizonEye_Frame",
+      "PanopticGaze_HorizonEye_Accretion",
+      "PanopticGaze_HorizonEye_Pupil",
+      "PanopticGaze_GazeBeam_Core",
+      "PanopticGaze_GazeBeam_Ring1",
+      "PanopticGaze_GazeBeam_Ring2",
+      "PanopticGaze_WireCage_Top",
+      "PanopticGaze_WireCage_Mid",
+      "PanopticGaze_WireCage_Bot",
+      "PanopticGaze_CageStrut_L",
+      "PanopticGaze_CageStrut_R",
+      "PanopticGaze_Singularity_Crosshair"
+    ],
+    "total_vertices": 1104,
+    "total_triangles": 1992,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.08
+  },
+  "uniqueness_audit": {
+    "motif_signature": "黑曜黃銅全域監視螢屏框＋紫金事件視界凝視之眼光束＋高壓掃描線線框囚籠鎖死奇點",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "nan"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "fbx_kb": 118.81,
+    "gif_kb": 787.22,
+    "fbx_valid": true,
+    "bright_backdrop_hex": "#D8D2C5",
+    "stage2_total": 92.1,
+    "grade": "S",
+    "priority": "P3 可直接進實機"
+  }
+}

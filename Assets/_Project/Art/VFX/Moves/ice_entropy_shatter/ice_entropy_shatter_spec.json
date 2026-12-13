@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "ice_entropy_shatter",
+  "title_zh": "熵寂冰棺碎擺",
+  "title_en": "Ice Entropy Shatter",
+  "element": "ice",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yin",
+  "prototype": "mid_arc",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ranged_arc",
+  "shape": "arc",
+  "stats": {
+    "power": 64,
+    "accuracy_pct": 96,
+    "range_m": 5.5,
+    "windup_ms": 320,
+    "cooldown_ms": 3800
+  },
+  "animation_binding": {
+    "clip": "atk_ranged_arc",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Front",
+      "Socket_Mouth"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ranged_arc",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0C4A6E",
+      "#38BDF8",
+      "#E0F2FE",
+      "#94A3B8"
+    ],
+    "forbidden_colors": [
+      "scorched_red",
+      "blazing_orange"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        0.98,
+        1.28
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.13,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 788,
+    "triangle_count": 1400,
+    "fbx_bytes": 111916,
+    "fbx_kb": 109.29,
+    "unity_z_aligned": true,
+    "part_names": [
+      "EntropyShatter_TelegraphRing_Outer",
+      "EntropyShatter_TelegraphRing_Inner",
+      "EntropyShatter_CoreProp_Primary",
+      "EntropyShatter_CoreProp_Frame",
+      "EntropyShatter_SculptBlade_1",
+      "EntropyShatter_SculptBlade_2",
+      "EntropyShatter_SculptBlade_3",
+      "EntropyShatter_SculptBlade_4",
+      "EntropyShatter_EnergyRibbon_L",
+      "EntropyShatter_EnergyRibbon_R",
+      "EntropyShatter_ImpactCrest_Main",
+      "EntropyShatter_ImpactCrest_Sub",
+      "EntropyShatter_ShardCluster_1",
+      "EntropyShatter_ShardCluster_2",
+      "EntropyShatter_ShardCluster_3",
+      "EntropyShatter_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "黑冰棺片鐘擺",
+    "silhouette_elements": [
+      "矩形黑冰棺板",
+      "霜紋溫度裂線",
+      "弧形殘影軌"
+    ],
+    "motion_trajectory": "鐘擺弧甩 → 脆裂飛散",
+    "impact_status": "凍傷脆化",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0037,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 732677,
+    "gif_kb": 715.5,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

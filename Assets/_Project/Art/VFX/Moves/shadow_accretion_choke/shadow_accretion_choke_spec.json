@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "shadow_accretion_choke",
+  "title_zh": "視界吸積鎖喉",
+  "title_en": "Shadow Accretion Choke",
+  "element": "shadow",
+  "tier": "general_1star",
+  "star": 1,
+  "polarity": "yang",
+  "prototype": "melee_line",
+  "targeting_mode": "aoe",
+  "aoe_shape": "ranged_line",
+  "shape": "line",
+  "stats": {
+    "power": 70,
+    "accuracy_pct": 95,
+    "range_m": 2.8,
+    "windup_ms": 350,
+    "cooldown_ms": 4200
+  },
+  "animation_binding": {
+    "clip": "atk_ranged_line",
+    "frames": 30,
+    "event": "ev_spawn_fx",
+    "sockets": [
+      "Socket_Front",
+      "Socket_Core_FX"
+    ],
+    "weapon_mesh_forbidden": true
+  },
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "ranged_line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "primary_hue_target_pct": 82.0,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0F071A",
+      "#6B21A8",
+      "#312E81",
+      "#D4AF37"
+    ],
+    "forbidden_colors": [
+      "holy_white",
+      "ice_blue"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "intensity": 0.18,
+      "window_sec": [
+        1.02,
+        1.28
+      ]
+    },
+    "camera": {
+      "shake_amplitude": 0.08,
+      "fov_punch_deg": 2.5,
+      "hit_stop_ms": 40
+    },
+    "audio_sync": {
+      "windup_cue_sec": 0.08,
+      "launch_cue_sec": 0.62,
+      "impact_cue_sec": 1.15,
+      "dissipate_cue_sec": 1.52
+    }
+  },
+  "geometry": {
+    "mesh_count": 16,
+    "vertex_count": 1270,
+    "triangle_count": 2332,
+    "fbx_bytes": 134252,
+    "fbx_kb": 131.11,
+    "unity_z_aligned": true,
+    "part_names": [
+      "AccretionChoke_TelegraphRing_Outer",
+      "AccretionChoke_TelegraphRing_Inner",
+      "AccretionChoke_CoreProp_Primary",
+      "AccretionChoke_CoreProp_Frame",
+      "AccretionChoke_SculptBlade_1",
+      "AccretionChoke_SculptBlade_2",
+      "AccretionChoke_SculptBlade_3",
+      "AccretionChoke_SculptBlade_4",
+      "AccretionChoke_EnergyRibbon_L",
+      "AccretionChoke_EnergyRibbon_R",
+      "AccretionChoke_ImpactCrest_Main",
+      "AccretionChoke_ImpactCrest_Sub",
+      "AccretionChoke_ShardCluster_1",
+      "AccretionChoke_ShardCluster_2",
+      "AccretionChoke_ShardCluster_3",
+      "AccretionChoke_DissipateMotes"
+    ],
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.78,
+        "S": 0.9,
+        "M": 1.0,
+        "L": 1.18,
+        "XL": 1.38
+      }
+    }
+  },
+  "uniqueness_audit": {
+    "motif": "吸積項圈絞鎖",
+    "silhouette_elements": [
+      "緊縮黑金項圈",
+      "斜向引力鎖鏈",
+      "內收暗紫環"
+    ],
+    "motion_trajectory": "貼地急衝 → 向心緊縮",
+    "impact_status": "蝕印標記",
+    "global_min_dissimilarity_pct": 74.5,
+    "avoids_generic_energy_orb": true
+  },
+  "qa": {
+    "whiteout_pct": 0.0,
+    "bright_qa_whiteout_pct": 0.0,
+    "bright_qa_backdrop": "#D8D2C5",
+    "gif_bytes": 679697,
+    "gif_kb": 663.77,
+    "gif_dimensions": "540x304",
+    "gif_frames": 36,
+    "gif_fps": 20,
+    "fbx_valid": true,
+    "stage1_a_status": "PASS",
+    "stage1_b_status": "PASS",
+    "priority": "P3 可直接進實機"
+  }
+}

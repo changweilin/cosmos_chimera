@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wind_blackwing_scythe",
+  "title_zh": "黑羽鋼鐮掠斬",
+  "title_en": "Wind Blackwing Scythe",
+  "element": "wind",
+  "tier": "general_1star",
+  "aoe_shape": "melee_sweep",
+  "mesh_count": 16,
+  "vertex_count": 1272,
+  "triangle_count": 2332,
+  "fbx_kb": 127.64,
+  "gif_kb": 733.32,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "wind_blackwing_scythe_vfx.py",
+      "size_bytes": 61548,
+      "sha256_prefix": "04340950143cfeff"
+    },
+    {
+      "filename": "wind_blackwing_scythe_vfx.fbx",
+      "size_bytes": 130700,
+      "sha256_prefix": "730b562678f2e7f7"
+    },
+    {
+      "filename": "wind_blackwing_scythe_preview.gif",
+      "size_bytes": 750920,
+      "sha256_prefix": "e523ed471d8dc1d5"
+    },
+    {
+      "filename": "wind_blackwing_scythe_storyboard.png",
+      "size_bytes": 337498,
+      "sha256_prefix": "8ad32410618fc7e0"
+    },
+    {
+      "filename": "wind_blackwing_scythe_bright_qa_peak.png",
+      "size_bytes": 73018,
+      "sha256_prefix": "00c58a4ea6d3a2a6"
+    },
+    {
+      "filename": "wind_blackwing_scythe_spec.json",
+      "size_bytes": 3257,
+      "sha256_prefix": "0c6c14cce1d88cb3"
+    }
+  ]
+}

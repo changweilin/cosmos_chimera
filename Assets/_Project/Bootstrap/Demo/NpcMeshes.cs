@@ -442,7 +442,9 @@ namespace Cosmimera.Bootstrap.Demo
                 "region and era must be defined");
             var rng = new Pcg32(trainer.Seed ^ planetSeed, 'T');
             var race = (NpcRace)rng.NextUInt((uint)RaceCount);
-            var sex = (NpcSex)rng.NextUInt(2);
+            var drawnSex = (NpcSex)rng.NextUInt(2);
+            TrainerProfessionSpec prof = TrainerPlanner.ProfessionSpecFor(trainer.ProfessionId);
+            NpcSex sex = prof.FixedSex ?? drawnSex;
             float age01 = 0.22f + rng.NextFloat() * 0.50f;
             float health01 = 0.75f + rng.NextFloat() * 0.25f;
             float statureZ = (rng.NextFloat() * 2f - 1f) * 1.5f;
@@ -452,9 +454,28 @@ namespace Cosmimera.Bootstrap.Demo
             float borrowShare = 0.1f + rng.NextFloat() * 0.2f;
             float textile01 = rng.NextFloat();
             ulong culture = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
+            NpcArchetype archetype = default;
+            if (prof.Origin == TrainerOriginKind.AmateurBattler || prof.Origin == TrainerOriginKind.VillainGrunt)
+            {
+                int primary = prof.ElementBias.Count > 0 ? (int)prof.ElementBias[0] : -1;
+                int secondary = prof.ElementBias.Count > 1 ? (int)prof.ElementBias[1] : -1;
+                NpcArchetypeKind kind = prof.Origin == TrainerOriginKind.AmateurBattler
+                    ? NpcArchetypeKind.AmateurBattler
+                    : NpcArchetypeKind.VillainGrunt;
+                BlackHoleDept dept = BlackHoleDept.None;
+                if (kind == NpcArchetypeKind.VillainGrunt)
+                {
+                    string pid = trainer.ProfessionId ?? string.Empty;
+                    dept = pid.IndexOf("scout", StringComparison.OrdinalIgnoreCase) >= 0 ? BlackHoleDept.Scout
+                        : pid.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0 ? BlackHoleDept.Tech
+                        : pid.IndexOf("enforcer", StringComparison.OrdinalIgnoreCase) >= 0 ? BlackHoleDept.Enforcer
+                        : BlackHoleDept.Vanguard;
+                }
+                archetype = new NpcArchetype(kind, trainer.ProfessionId, primary, secondary, dept, sex);
+            }
             return new NpcSpec(race, trainer.PropRole, sex, age01, health01, statureZ, bulkZ,
                 region, era, borrowRegion, borrowEra, borrowShare, trainer.Seed, textile01, culture,
-                HeritageFor(race, region, era, trainer.Seed));
+                HeritageFor(race, region, era, trainer.Seed), archetype);
         }
 
         /// <summary>Placeholder figure of a terrain trial master: the same on every planet.</summary>

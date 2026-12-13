@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "metal_armillary_salvo",
+  "title_zh": "渾天星儀聚束砲",
+  "title_en": "Metal Armillary Salvo",
+  "element": "metal",
+  "tier": "general_1star",
+  "aoe_shape": "ranged_line",
+  "mesh_count": 16,
+  "vertex_count": 1118,
+  "triangle_count": 2068,
+  "fbx_kb": 117.28,
+  "gif_kb": 784.97,
+  "whiteout_pct": 0.0,
+  "qa_status": "PASS (P3)",
+  "files": [
+    {
+      "filename": "metal_armillary_salvo_vfx.py",
+      "size_bytes": 61441,
+      "sha256_prefix": "361952ee9b37d26f"
+    },
+    {
+      "filename": "metal_armillary_salvo_vfx.fbx",
+      "size_bytes": 120092,
+      "sha256_prefix": "316a864c1361de87"
+    },
+    {
+      "filename": "metal_armillary_salvo_preview.gif",
+      "size_bytes": 803807,
+      "sha256_prefix": "ba8693fbeb23e33f"
+    },
+    {
+      "filename": "metal_armillary_salvo_storyboard.png",
+      "size_bytes": 373845,
+      "sha256_prefix": "cd419b6d224c574b"
+    },
+    {
+      "filename": "metal_armillary_salvo_bright_qa_peak.png",
+      "size_bytes": 94748,
+      "sha256_prefix": "16e0293c1e6d8abb"
+    },
+    {
+      "filename": "metal_armillary_salvo_spec.json",
+      "size_bytes": 3233,
+      "sha256_prefix": "a99df9fa267e3873"
+    }
+  ]
+}
