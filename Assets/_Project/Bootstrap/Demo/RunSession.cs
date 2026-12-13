@@ -1609,6 +1609,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Update()
         {
+            TickMultiplayerRoom();
             if (_ended || _rig == null)
             {
                 return;
@@ -3838,6 +3839,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            DisposeMultiplayerRoom();
             _weatherView?.Dispose();
             _vortexView?.Dispose();
             _lightning?.Dispose();

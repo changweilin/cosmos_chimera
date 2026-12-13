@@ -74,7 +74,7 @@ namespace Cosmimera.Bootstrap.Demo
                 CloseJournal();
             }
 
-            if (initialTab == 0 || initialTab == 1)
+            if (initialTab >= 0 && initialTab <= 2)
             {
                 _starPortalTab = initialTab;
             }
@@ -141,7 +141,9 @@ namespace Cosmimera.Bootstrap.Demo
             string subtitle = string.IsNullOrEmpty(_portalError)
                 ? (_starPortalTab == 0
                     ? _copy.Ui("ui.portal.subtitle_rifts")
-                    : _copy.Ui("ui.portal.subtitle_homestead"))
+                    : _starPortalTab == 1
+                        ? _copy.Ui("ui.portal.subtitle_homestead")
+                        : _copy.Ui("ui.portal.subtitle_multiplayer"))
                 : _portalError;
 
             _serviceOverlay.Show(_copy.Ui("ui.portal.title"), subtitle);
@@ -159,15 +161,26 @@ namespace Cosmimera.Bootstrap.Demo
                     _portalError = string.Empty;
                     _confirmLiberateHomesteadId = 0;
                     OpenStarPortalOverlay();
+                }),
+                (_copy.Ui("ui.portal.tab_multiplayer"), _starPortalTab == 2, () =>
+                {
+                    _starPortalTab = 2;
+                    _portalError = string.Empty;
+                    _confirmLiberateHomesteadId = 0;
+                    OpenStarPortalOverlay();
                 }));
 
             if (_starPortalTab == 0)
             {
                 DrawPortalRandomPlanetsTab(save);
             }
-            else
+            else if (_starPortalTab == 1)
             {
                 DrawPortalHomesteadsTab(save, ngPlus);
+            }
+            else
+            {
+                DrawPortalMultiplayerTab(save);
             }
 
             if (_setup.IsHomesteadPlanet)
@@ -223,8 +236,16 @@ namespace Cosmimera.Bootstrap.Demo
                     elemSegments.Add((UiProceduralArt.ElementAccentColor(sh.Element), sh.Percent / 100f));
                 }
 
+                string constellationPrefix = ConstellationCatalog.TryGet(rift.PlanetTypeId, out ConstellationSpec con)
+                    ? _copy.Ui(con.CopyKey) + " · "
+                    : string.Empty;
+                Season? previewSeason = Seasons.ForPlanet(rift.Seed, rift.PlanetTypeId);
+                string seasonSuffix = previewSeason.HasValue
+                    ? " · " + _copy.Ui("ui.season." + previewSeason.Value.ToString().ToLowerInvariant())
+                    : string.Empty;
+
                 _serviceOverlay.AddRichPlanetCard(
-                    $"{starsStr} {planetName}（{_copy.Planet(rift.PlanetTypeId)}）",
+                    $"{starsStr} {constellationPrefix}{planetName}（{_copy.Planet(rift.PlanetTypeId)}{seasonSuffix}）",
                     body,
                     UiProceduralArt.PlanetGlobe(rift.PlanetTypeId, rift.MainElement),
                     sizeLabel,

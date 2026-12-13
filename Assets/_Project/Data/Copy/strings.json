@@ -6398,5 +6398,190 @@
     "zh-TW": "冬",
     "en": "Winter",
     "ja": "冬"
+  },
+  "ui.constellation.verdant": {
+    "zh-TW": "翠林座",
+    "en": "Viridis",
+    "ja": "翠林座"
+  },
+  "ui.constellation.lava": {
+    "zh-TW": "熔爐座",
+    "en": "Fornax",
+    "ja": "溶炉座"
+  },
+  "ui.constellation.ice_crystal": {
+    "zh-TW": "冰冠座",
+    "en": "Glacies",
+    "ja": "氷冠座"
+  },
+  "ui.constellation.storm": {
+    "zh-TW": "雷霆座",
+    "en": "Fulmen",
+    "ja": "雷霆座"
+  },
+  "ui.constellation.mineral": {
+    "zh-TW": "晶脈座",
+    "en": "Crystallum",
+    "ja": "晶脈座"
+  },
+  "ui.constellation.twilight": {
+    "zh-TW": "暮影座",
+    "en": "Crepusculum",
+    "ja": "暮影座"
+  },
+  "ui.constellation.ocean": {
+    "zh-TW": "滄溟座",
+    "en": "Pelagus",
+    "ja": "滄溟座"
+  },
+  "ui.constellation.gale": {
+    "zh-TW": "疾風座",
+    "en": "Zephyrus",
+    "ja": "疾風座"
+  },
+  "ui.constellation.radiant": {
+    "zh-TW": "輝光座",
+    "en": "Solis",
+    "ja": "輝光座"
+  },
+  "ui.constellation.metal": {
+    "zh-TW": "機輪座",
+    "en": "Machina",
+    "ja": "機輪座"
+  },
+  "ui.portal.tab_multiplayer": {
+    "zh-TW": "多人房間",
+    "en": "Multiplayer",
+    "ja": "マルチプレイ"
+  },
+  "ui.portal.subtitle_multiplayer": {
+    "zh-TW": "建立 LAN 房間、掃描區域網路或直連自建伺服器（1–4 人）",
+    "en": "Host a LAN room, scan local network, or direct-connect to a dedicated server (1–4 players)",
+    "ja": "LANルーム作成・検索、または専用サーバーへ直接接続（1〜4人）"
+  },
+  "ui.net.status_title": {
+    "zh-TW": "連線狀態",
+    "en": "Connection Status",
+    "ja": "接続状態"
+  },
+  "ui.net.mode_coop": {
+    "zh-TW": "合作探索",
+    "en": "Co-op",
+    "ja": "協力"
+  },
+  "ui.net.mode_pvp": {
+    "zh-TW": "競技場對抗",
+    "en": "Arena PvP",
+    "ja": "アリーナ対戦"
+  },
+  "ui.net.create_title": {
+    "zh-TW": "建立房間（Listen Server）",
+    "en": "Create Room (Listen Server)",
+    "ja": "ルーム作成（Listen Server）"
+  },
+  "ui.net.create_body": {
+    "zh-TW": "模式：{mode} · 星球：{planet} · Seed：{seed}",
+    "en": "Mode: {mode} · Planet: {planet} · Seed: {seed}",
+    "ja": "モード：{mode} · 星：{planet} · Seed：{seed}"
+  },
+  "ui.net.toggle_mode": {
+    "zh-TW": "切換模式",
+    "en": "Switch Mode",
+    "ja": "モード切替"
+  },
+  "ui.net.create_button": {
+    "zh-TW": "建立並廣播房間",
+    "en": "Host & Broadcast",
+    "ja": "ルーム作成"
+  },
+  "ui.net.hosting_title": {
+    "zh-TW": "主持中：{room}",
+    "en": "Hosting: {room}",
+    "ja": "ホスト中：{room}"
+  },
+  "ui.net.hosting_body": {
+    "zh-TW": "埠 {port} · {mode} · {planet} (Seed {seed}) · 人數 {count}/{max}",
+    "en": "Port {port} · {mode} · {planet} (Seed {seed}) · Players {count}/{max}",
+    "ja": "ポート {port} · {mode} · {planet} (Seed {seed}) · 人数 {count}/{max}"
+  },
+  "ui.net.launch_room": {
+    "zh-TW": "全員出發",
+    "en": "Launch All",
+    "ja": "全員出発"
+  },
+  "ui.net.launched": {
+    "zh-TW": "已發送出發訊號至所有已連線玩家。",
+    "en": "Launch signal broadcast to all connected peers.",
+    "ja": "接続中の全プレイヤーに出発信号を送信しました。"
+  },
+  "ui.net.close_room": {
+    "zh-TW": "關閉房間",
+    "en": "Close Room",
+    "ja": "ルームを閉じる"
+  },
+  "ui.net.direct_title": {
+    "zh-TW": "直連 IP:Port / LAN 掃描",
+    "en": "Direct IP:Port / LAN Scan",
+    "ja": "直接接続 IP:Port / LAN検索"
+  },
+  "ui.net.direct_body": {
+    "zh-TW": "輸入主機位址（例 127.0.0.1:27777）加入自建伺服器或 LAN 房間。",
+    "en": "Enter host address (e.g. 127.0.0.1:27777) to join a dedicated or LAN server.",
+    "ja": "ホストアドレス（例 127.0.0.1:27777）を入力して参加します。"
+  },
+  "ui.net.scan_lan": {
+    "zh-TW": "重新掃描 LAN",
+    "en": "Scan LAN",
+    "ja": "LAN再検索"
+  },
+  "ui.net.join_direct": {
+    "zh-TW": "加入房間",
+    "en": "Join Room",
+    "ja": "参加"
+  },
+  "ui.net.lan_title": {
+    "zh-TW": "區域網路房間",
+    "en": "LAN Rooms",
+    "ja": "LANルーム一覧"
+  },
+  "ui.net.lan_empty": {
+    "zh-TW": "目前未掃描到區域網路房間。",
+    "en": "No LAN rooms discovered yet.",
+    "ja": "LANルームはまだ見つかっていません。"
+  },
+  "ui.net.client_title": {
+    "zh-TW": "已加入多人房間",
+    "en": "Connected to Room",
+    "ja": "ルームに参加中"
+  },
+  "ui.net.handshaking": {
+    "zh-TW": "正在與主機驗證版本與資料雜湊...",
+    "en": "Validating version and data hash with host...",
+    "ja": "バージョンとデータハッシュを検証中..."
+  },
+  "ui.net.connected_body": {
+    "zh-TW": "連線成功（Peer #{peer}）· {planet} (Seed {seed}) · 房內人數 {count}",
+    "en": "Connected (Peer #{peer}) · {planet} (Seed {seed}) · Peers {count}",
+    "ja": "接続完了（Peer #{peer}）· {planet} (Seed {seed}) · 参加人数 {count}"
+  },
+  "ui.net.rejected": {
+    "zh-TW": "主機拒絕連線：{reason}",
+    "en": "Connection rejected by host: {reason}",
+    "ja": "ホストに接続を拒否されました：{reason}"
+  },
+  "ui.net.refresh": {
+    "zh-TW": "更新狀態",
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "ui.net.disconnect": {
+    "zh-TW": "中斷連線",
+    "en": "Disconnect",
+    "ja": "切断"
+  },
+  "ui.net.invalid_address": {
+    "zh-TW": "請輸入有效的主機位址。",
+    "en": "Please enter a valid host address.",
+    "ja": "有効なホストアドレスを入力してください。"
   }
 }

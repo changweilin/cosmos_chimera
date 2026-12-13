@@ -13,6 +13,7 @@
         "Cosmimera.Save",
         "Cosmimera.Capture",
         "Cosmimera.Lobby",
+        "Cosmimera.Net",
         "Cosmimera.Bootstrap",
         "Cosmimera.Player",
         "Unity.Mathematics",
