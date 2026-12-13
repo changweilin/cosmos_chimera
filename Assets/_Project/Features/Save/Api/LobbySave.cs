@@ -95,13 +95,16 @@ namespace Cosmimera.Save
     /// Version 27 (lobby-meta.md#星球家園系統): adds NG+ Planet Homestead slots (<c>homestead_next_id</c>,
     /// <c>homesteads</c> with guardian boss, stationed jobs, free-coordinate sandbox items, and pending production);
     /// formats 1–26 load with empty homesteads.
+    /// Version 28 (combat.md#角色追隨者與雙打, P2-24): adds active character follower configuration
+    /// (<c>follower_character_id</c>, <c>follower_loadout_mode</c>, <c>follower_custom_creature_id</c>,
+    /// <c>follower_custom_equipment</c>); formats 1–27 load with <see cref="CharacterFollowerConfig.Empty"/>.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// </remarks>
     public sealed class LobbySave
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 27;
+        public const int FormatVersion = 28;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -761,6 +764,123 @@ namespace Cosmimera.Save
         /// <summary>Assigned friend character id (next in ring order from CharacterId).</summary>
         /// <remarks>Pre: none. Post: non-null (empty before selection). Side effects: none.</remarks>
         public string FriendId { get; private set; } = string.Empty;
+
+        /// <summary>Active character follower configuration (empty when in single-character 1 vs 1 mode).</summary>
+        /// <remarks>REQ: docs/design/combat.md#角色追隨者與雙打. Pre: none. Post: non-null. Side effects: none.</remarks>
+        public CharacterFollowerConfig ActiveFollower { get; private set; } = CharacterFollowerConfig.Empty;
+
+        /// <summary>
+        /// True once the player has unlocked 2 vs 2 double battles and character followers by completing the friend
+        /// character codex (<see cref="FriendId"/> at <see cref="CodexLevel.Complete"/>).
+        /// </summary>
+        /// <remarks>REQ: docs/design/combat.md#角色追隨者與雙打. Pre: none. Post: pure query. Side effects: none.</remarks>
+        public bool IsDoubleBattleUnlocked =>
+            !string.IsNullOrEmpty(FriendId) &&
+            Codex.Get(CodexKind.Character, FriendId) == CodexLevel.Complete;
+
+        /// <summary>
+        /// Returns whether <paramref name="characterId"/> may be assigned as the active character follower.
+        /// Requires <see cref="IsDoubleBattleUnlocked"/>, a non-empty id different from <see cref="CharacterId"/>,
+        /// and <see cref="CodexLevel.Complete"/> for that character in the codex.
+        /// </summary>
+        /// <remarks>REQ: docs/design/combat.md#角色追隨者與雙打. Pre: none. Post: pure boolean. Side effects: none.</remarks>
+        public bool CanAssignCharacterFollower(string characterId)
+        {
+            if (!IsDoubleBattleUnlocked || string.IsNullOrWhiteSpace(characterId))
+            {
+                return false;
+            }
+
+            string trimmed = characterId.Trim();
+            if (string.Equals(trimmed, CharacterId, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            return Codex.Get(CodexKind.Character, trimmed) == CodexLevel.Complete;
+        }
+
+        /// <summary>Returns all character IDs currently eligible to be assigned as the active character follower.</summary>
+        /// <remarks>
+        /// REQ: docs/design/combat.md#角色追隨者與雙打.
+        /// Pre: none. Post: empty when !IsDoubleBattleUnlocked; otherwise sorted unique character IDs at Complete
+        /// excluding CharacterId. Side effects: allocates result list.
+        /// </remarks>
+        public IReadOnlyList<string> GetEligibleFollowerCharacterIds()
+        {
+            if (!IsDoubleBattleUnlocked)
+            {
+                return Array.Empty<string>();
+            }
+
+            IReadOnlyList<CodexRecord> snap = Codex.Snapshot();
+            var eligible = new List<string>();
+            for (int i = 0; i < snap.Count; i++)
+            {
+                CodexRecord rec = snap[i];
+                if (rec.Kind == CodexKind.Character &&
+                    rec.Level == CodexLevel.Complete &&
+                    !string.Equals(rec.Id, CharacterId, StringComparison.Ordinal))
+                {
+                    eligible.Add(rec.Id);
+                }
+            }
+
+            return eligible;
+        }
+
+        /// <summary>
+        /// Assigns <paramref name="characterId"/> as the active character follower with the chosen loadout mode.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/combat.md#角色追隨者與雙打.
+        /// Pre: mode defined; customCreatureInstanceId &gt;= 0.
+        /// Post: returns true and updates ActiveFollower iff CanAssignCharacterFollower(characterId) and (Native or
+        ///       customCreatureInstanceId == 0 or owned); otherwise returns false and leaves state unchanged.
+        /// Side effects: updates ActiveFollower on true.
+        /// </remarks>
+        public bool TrySetCharacterFollower(
+            string characterId,
+            FollowerLoadoutMode mode,
+            int customCreatureInstanceId = 0,
+            IReadOnlyList<EquippedItem> customEquipment = null)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(FollowerLoadoutMode), mode), "mode must be a defined FollowerLoadoutMode");
+            Contract.Requires(customCreatureInstanceId >= 0, "customCreatureInstanceId must be >= 0");
+
+            if (!CanAssignCharacterFollower(characterId))
+            {
+                return false;
+            }
+
+            if (mode == FollowerLoadoutMode.Custom && customCreatureInstanceId > 0)
+            {
+                bool owned = false;
+                for (int i = 0; i < _owned.Count; i++)
+                {
+                    if (_owned[i].InstanceId == customCreatureInstanceId)
+                    {
+                        owned = true;
+                        break;
+                    }
+                }
+
+                if (!owned)
+                {
+                    return false;
+                }
+            }
+
+            ActiveFollower = new CharacterFollowerConfig(characterId, mode, customCreatureInstanceId, customEquipment);
+            return true;
+        }
+
+        /// <summary>Clears the active character follower, returning to single-character 1 vs 1 mode.</summary>
+        /// <remarks>REQ: docs/design/combat.md#角色追隨者與雙打. Pre: none. Post: !ActiveFollower.HasFollower. Side effects: mutates ActiveFollower.</remarks>
+        public void ClearCharacterFollower()
+        {
+            ActiveFollower = CharacterFollowerConfig.Empty;
+        }
 
         /// <summary>Assigned rival character id (second in ring order from CharacterId).</summary>
         /// <remarks>Pre: none. Post: non-null (empty before selection). Side effects: none.</remarks>
@@ -1559,6 +1679,7 @@ namespace Cosmimera.Save
             {
                 c._homesteads.Add(_homesteads[i].Clone());
             }
+            c.ActiveFollower = ActiveFollower; // CharacterFollowerConfig is immutable
             Array.Copy(_presets, c._presets, MaxPresets); // LoadoutPreset is immutable
 
             return c;
@@ -1901,6 +2022,21 @@ namespace Cosmimera.Save
 
             dto.homestead_next_id = _nextHomesteadId;
             dto.homesteads = ToHomesteadDtos(_homesteads);
+            dto.follower_character_id = ActiveFollower.CharacterId;
+            dto.follower_loadout_mode = (int)ActiveFollower.LoadoutMode;
+            dto.follower_custom_creature_id = ActiveFollower.CustomCreatureInstanceId;
+            dto.follower_custom_equipment = new EquipmentDto[ActiveFollower.CustomEquipment.Count];
+            for (int i = 0; i < ActiveFollower.CustomEquipment.Count; i++)
+            {
+                EquippedItem fe = ActiveFollower.CustomEquipment[i];
+                dto.follower_custom_equipment[i] = new EquipmentDto
+                {
+                    owner = fe.Owner,
+                    slot = fe.Slot,
+                    item = fe.Item,
+                    look = ToDto(fe.Look),
+                };
+            }
             var presetDtos = new List<PresetDto>();
             for (int slot = 0; slot < MaxPresets; slot++)
             {
@@ -2590,6 +2726,30 @@ namespace Cosmimera.Save
                 save._nextHomesteadId = Math.Max(nextHomesteadId, maxHomesteadId + 1);
             }
 
+            if (dto.version >= 28 && !string.IsNullOrWhiteSpace(dto.follower_character_id))
+            {
+                Check(Enum.IsDefined(typeof(FollowerLoadoutMode), dto.follower_loadout_mode),
+                    "invalid follower_loadout_mode");
+                var fMode = (FollowerLoadoutMode)dto.follower_loadout_mode;
+                int fCreatureId = dto.follower_custom_creature_id;
+                Check(fCreatureId >= 0, "invalid follower_custom_creature_id");
+                if (fMode == FollowerLoadoutMode.Custom && fCreatureId > 0)
+                {
+                    Check(ids.Contains(fCreatureId), "follower_custom_creature_id must be owned");
+                }
+
+                var fGear = new List<EquippedItem>();
+                foreach (EquipmentDto eq in dto.follower_custom_equipment ?? Array.Empty<EquipmentDto>())
+                {
+                    Check(eq != null && !string.IsNullOrEmpty(eq.slot) && !string.IsNullOrEmpty(eq.item),
+                        "invalid follower custom equipment entry");
+                    fGear.Add(EntryFromDto(dto.version, eq.owner, eq.slot, eq.item, eq.look));
+                }
+
+                save.ActiveFollower = new CharacterFollowerConfig(
+                    dto.follower_character_id, fMode, fCreatureId, fGear);
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -2830,6 +2990,10 @@ namespace Cosmimera.Save
             public BoxAssignmentDto[] box_assignments;
             public int homestead_next_id;
             public HomesteadDto[] homesteads;
+            public string follower_character_id;
+            public int follower_loadout_mode;
+            public int follower_custom_creature_id;
+            public EquipmentDto[] follower_custom_equipment;
         }
 
         [Serializable] private sealed class HomesteadDto

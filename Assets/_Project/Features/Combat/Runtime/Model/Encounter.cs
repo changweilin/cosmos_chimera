@@ -220,6 +220,18 @@ namespace Cosmimera.Combat
         /// A weather or exotic anomaly hazard affected TargetId (Slot = (int)WeatherKind, Amount = damage or 0).
         /// </summary>
         WeatherHazard = 24,
+        /// <summary>
+        /// Player switched lead control between the primary character and assigned character follower
+        /// (SourceId = PlayerCharacterId, TargetId = new lead unit id, Slot = 1 if forced by faint else 0,
+        /// Amount = new active lead role 0=Primary / 1=Follower). REQ: docs/design/combat.md#角色追隨者與雙打.
+        /// </summary>
+        LeadCharacterSwitched = 25,
+        /// <summary>
+        /// A character (Lead or Follower) auto-relayed to the next alive combo in the 4-combo battle pool after faint
+        /// (SourceId = PlayerCharacterId, TargetId = new fielded unit id, Slot = character role 0=Primary / 1=Follower,
+        /// Amount = fainted unit id). REQ: docs/design/combat.md#角色追隨者與雙打.
+        /// </summary>
+        DualCharacterRelayed = 26,
     }
 
     /// <summary>How the player's support creature fights (combat.md#支援模式, Q-C60).</summary>
@@ -643,6 +655,28 @@ namespace Cosmimera.Combat
         /// <summary>Most wild units engaged with one player at a time, boss fights excepted (combat.md#交戰上限, Q-C63).</summary>
         /// <remarks>Pre: none. Post: constant; matches the player's two fielded creatures. Side effects: none.</remarks>
         public const int WildEngageCapPerPlayer = 2;
+        private int _wildEngageCap = WildEngageCapPerPlayer;
+
+        /// <summary>Current non-boss wild engagement cap (1 in single 1v1 mode, 2 in double 2v2 mode).</summary>
+        /// <remarks>REQ: docs/design/combat.md#交戰上限. Pre: none. Post: 1 or 2. Side effects: none.</remarks>
+        public int WildEngageCap => _wildEngageCap;
+
+        /// <summary>True when this encounter is configured for 2 vs 2 double-battle engagement cap.</summary>
+        /// <remarks>REQ: docs/design/combat.md#角色追隨者與雙打. Pre: none. Post: true iff WildEngageCap >= 2. Side effects: none.</remarks>
+        public bool IsDoubleBattleMode => _wildEngageCap >= 2;
+
+        /// <summary>Sets the non-boss wild engagement cap (1 for single 1 vs 1, 2 for double 2 vs 2).</summary>
+        /// <remarks>
+        /// REQ: docs/design/combat.md#交戰上限.
+        /// Pre: cap is 1 or 2.
+        /// Post: WildEngageCap == cap.
+        /// Side effects: updates engagement cap for subsequent ticks.
+        /// </remarks>
+        public void SetWildEngageCap(int cap)
+        {
+            Contract.Requires(cap >= 1 && cap <= WildEngageCapPerPlayer, "wild engage cap must be 1 or 2");
+            _wildEngageCap = cap;
+        }
 
         private const float ArriveM = 0.4f;
         private const int MaxSlots = MoveCooldowns.MaxSlots;
@@ -3601,6 +3635,7 @@ namespace Cosmimera.Combat
             StepWeatherInteractions(previousMs, nowMs, playerPosition);
             BurnObjects(nowMs);
             AdvanceConfrontations();
+            AdvanceCharacterFollower(nowMs);
             AdvanceTrainerBattle(nowMs);
             AdvanceMasterUnits(nowMs);
             if (_playerMasterMode)
@@ -4979,7 +5014,7 @@ namespace Cosmimera.Combat
                 }
             }
 
-            int free = WildEngageCapPerPlayer - EngagedNonBossCount();
+            int free = _wildEngageCap - EngagedNonBossCount();
             while (free > 0)
             {
                 EncounterUnit best = null;
@@ -5014,7 +5049,7 @@ namespace Cosmimera.Combat
         }
 
         private bool HasEngageSlot(EncounterUnit w)
-            => w.IsBoss || BossEngaged() || EngagedNonBossCount() < WildEngageCapPerPlayer;
+            => w.IsBoss || BossEngaged() || EngagedNonBossCount() < _wildEngageCap;
 
         private bool BossEngaged()
         {

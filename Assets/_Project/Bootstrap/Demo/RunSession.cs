@@ -1572,6 +1572,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _team = new TeamState(roster, balance.SwitchCooldownMs);
                 _team.SetPool(roster.GetRange(0, math.min(roster.Count, 4)));
                 _encounter.SetPlayerHpPool(_team.Pool);
+                ConfigureCharacterFollowerFormation();
             }
             ConfigureJournal();
             ConfigureBeginnerQuest();
@@ -1689,6 +1690,45 @@ namespace Cosmimera.Bootstrap.Demo
             _characterAnimDriver?.SetTalking(_serviceOverlayOpen || _nowMs < _dialogueUntilMs);
         }
 
+        private void ConfigureCharacterFollowerFormation()
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null || _team == null || _team.Pool.Count == 0)
+            {
+                return;
+            }
+
+            if (save.IsDoubleBattleUnlocked && save.ActiveFollower.HasFollower && _team.Pool.Count >= 2)
+            {
+                int primaryUnitId = _team.Pool[0];
+                int followerUnitId = _team.Pool[1];
+                if (save.ActiveFollower.LoadoutMode == FollowerLoadoutMode.Custom &&
+                    save.ActiveFollower.CustomCreatureInstanceId > 0)
+                {
+                    // Prefer the player's explicitly assigned custom creature if it is in the battle pool.
+                    for (int i = 0; i < _team.Pool.Count && i < save.Party.Count; i++)
+                    {
+                        if (save.Party[i] == save.ActiveFollower.CustomCreatureInstanceId && _team.Pool[i] != primaryUnitId)
+                        {
+                            followerUnitId = _team.Pool[i];
+                            break;
+                        }
+                    }
+                }
+
+                _encounter.ConfigureCharacterFollower(
+                    save.ActiveFollower.CharacterId,
+                    save.ActiveFollower.LoadoutMode == FollowerLoadoutMode.Native,
+                    _team.Pool,
+                    primaryUnitId,
+                    followerUnitId);
+            }
+            else if (!save.IsDoubleBattleUnlocked || !save.ActiveFollower.HasFollower)
+            {
+                _encounter.ConfigureSingleCharacterFormation(_team.Pool, _team.Pool[0]);
+            }
+        }
+
         private void SummonOpening()
         {
             if (_team == null)
@@ -1698,7 +1738,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float3 player = PlayerPosition();
-            for (int i = 0; i < _team.Pool.Count && _team.Active.Count < 2; i++)
+            int openingSlots = _encounter.HasCharacterFollower ? 2 : 1;
+            for (int i = 0; i < _team.Pool.Count && _team.Active.Count < openingSlots; i++)
             {
                 int id = _team.Pool[i];
                 if (_encounter.Units[id].Combatant.IsFainted)

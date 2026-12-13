@@ -1594,6 +1594,7 @@ namespace Cosmimera.Bootstrap.Demo
             _team = new TeamState(roster, _balance.SwitchCooldownMs);
             _team.SetPool(roster.GetRange(0, math.min(roster.Count, TeamState.MaxPool)));
             _encounter.SetPlayerHpPool(_team.Pool);
+            ConfigureCharacterFollowerFormation();
 
             // Restore persistent run HP (including 0 HP fainted state) AFTER SetPlayerHpPool applies gear HP bonuses.
             for (int i = 0; i < _partyUnits.Count; i++)

@@ -346,6 +346,8 @@ namespace Cosmimera.Bootstrap.Demo
                 DrawAutoLoadoutBar(ui, includePartyOptions: true, onApplied: onPartyChanged);
             }
 
+            DrawCharacterFollowerSection(ui, allowEdit && !inCombat, onPartyChanged);
+
             if (_save.Party.Count > 0 && !ContainsParty(_partnerMain))
             {
                 _partnerMain = _save.Party[0];
@@ -615,6 +617,84 @@ namespace Cosmimera.Bootstrap.Demo
             string provision = sub.Vessel == VesselKind.TalismanCard ? _copy.Name(def.SignatureMove.Id)
                 : sub.Vessel == VesselKind.GlassBead ? _copy.Name(def.Trait.Id) : _copy.Ui("ui.partner.overload");
             return _copy.Ui("ui.vessel." + VesselKey(sub.Vessel)) + " → " + provision;
+        }
+
+        private void DrawCharacterFollowerSection(AdventurePanel ui, bool canEdit, Action onPartyChanged)
+        {
+            ui.Heading("角色追隨者（2 vs 2 雙打）");
+            if (!_save.IsDoubleBattleUnlocked)
+            {
+                ui.Label("尚未解鎖：取得摯友角色圖鑑（完整）後解鎖 2 vs 2 雙打與角色追隨者系統。");
+                return;
+            }
+
+            CharacterFollowerConfig active = _save.ActiveFollower;
+            string modeLabel = active.LoadoutMode == FollowerLoadoutMode.Native
+                ? "原生宙獸＋武器裝備（等級隨隊伍縮放）"
+                : "玩家自組宙獸＋武器裝備";
+            ui.Label(active.HasFollower
+                ? $"目前追隨者：{active.CharacterId}｜配隊：{modeLabel}（佔 4 組合中 1 額度）"
+                : "目前追隨者：無（單打 1 vs 1 模式）");
+
+            if (!canEdit)
+            {
+                return;
+            }
+
+            if (active.HasFollower)
+            {
+                ui.BeginRow();
+                FollowerLoadoutMode altMode = active.LoadoutMode == FollowerLoadoutMode.Native
+                    ? FollowerLoadoutMode.Custom
+                    : FollowerLoadoutMode.Native;
+                string toggleLabel = altMode == FollowerLoadoutMode.Native ? "切換為原生組合" : "切換為玩家自組";
+                if (ui.Button(toggleLabel))
+                {
+                    if (_save.TrySetCharacterFollower(active.CharacterId, altMode))
+                    {
+                        _save.Write(_savePath);
+                        onPartyChanged?.Invoke();
+                    }
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+
+                if (ui.Button("解除追隨者（切回單打）"))
+                {
+                    _save.ClearCharacterFollower();
+                    _save.Write(_savePath);
+                    onPartyChanged?.Invoke();
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+                ui.EndRow();
+            }
+
+            IReadOnlyList<string> eligible = _save.GetEligibleFollowerCharacterIds();
+            if (eligible.Count == 0)
+            {
+                ui.Label("尚無可編入之完整圖鑑角色。");
+                return;
+            }
+
+            ui.BeginRow();
+            for (int i = 0; i < eligible.Count; i++)
+            {
+                string cid = eligible[i];
+                bool isCurrent = string.Equals(active.CharacterId, cid, StringComparison.Ordinal);
+                string btnText = isCurrent ? $"★ {cid}" : $"編入 {cid}";
+                if (ui.Button(btnText))
+                {
+                    if (_save.TrySetCharacterFollower(cid, active.HasFollower ? active.LoadoutMode : FollowerLoadoutMode.Native))
+                    {
+                        _save.Write(_savePath);
+                        onPartyChanged?.Invoke();
+                    }
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+            }
+            ui.EndRow();
         }
     }
 }

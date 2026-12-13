@@ -85,15 +85,30 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (PressedWithoutCommand(_switchAction) && _team.Active.Count > 1)
             {
-                int otherId = _mainId == _team.Active[0] ? _team.Active[1] : _team.Active[0];
-                if (_encounter.TrySwitchPlayerMoveSet(otherId, _nowMs))
+                if (_encounter.HasCharacterFollower)
                 {
-                    _mainId = _encounter.ActivePlayerMoveSetUnitId;
-                    if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                    if (_encounter.TrySwitchLeadCharacter(_nowMs))
+                    {
+                        _mainId = _encounter.CurrentLeadUnitId;
+                        if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                    }
+                    else if (_encounter.LeadSwitchCooldownRemainingMs(_nowMs) > 0)
+                    {
+                        Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                    }
                 }
-                else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
+                else
                 {
-                    Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                    int otherId = _mainId == _team.Active[0] ? _team.Active[1] : _team.Active[0];
+                    if (_encounter.TrySwitchPlayerMoveSet(otherId, _nowMs))
+                    {
+                        _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                        if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                    }
+                    else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
+                    {
+                        Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                    }
                 }
             }
 
