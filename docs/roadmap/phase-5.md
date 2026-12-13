@@ -16,3 +16,6 @@
 | P5-08 | 全資料集一致性掃描 | 命名/設定無矛盾報告 | 🟨 |
 | P5-09 | 美術交付驗收工具：檢查 `Art/_incoming/<task_id>/manifest.json`、命名、尺寸，搬入 `Assets/_Project/Art/` | 不合規交付有清楚報告；合規者一鍵搬移 | ✅ |
 | P5-10 | 地形試煉 BOSS 新物種：10 條專屬進化線（幼年／少年／成年＋超載，依星球階層出同階型態；少年起持該屬性 `immune_<地形>`；初稿 01 `Data/_incoming/p5-10-trial-bosses-draft-01/` 為舊「單一成年」規格，需重出 draft-02 補幼年／少年，規格 [trainer-battles.md#地形試煉](../design/trainer-battles.md#地形試煉)） | `validate-data` 0 error；10 地形各 1 線；每線三階、少年起持免疫 | 🟦 |
+| P5-11 | 神獸與三星專精物種批次轉正（`Data/_incoming/p5-11-mythic-beasts-draft-01/`、`p5-12-three-star-specialists-draft-01/`）：審核並轉入正式 `Data/_catalog/`，補齊三語文案、演化／關係邊與平衡驗證 | `validate-data` 0 error；關係網連通性與 `P5-07` 平衡模擬通過 | ⬜ |
+| P5-12 | 黑洞黨反派線與 60 素人戰鬥家整合（[forge-handoff.md](../forge-handoff.md)、`Data/_incoming/p5-13-black-hole-19lines/`、`Data/_incoming/pa26/`）：19 條反派宙獸線＋22 招 VFX＋`PA-26` 轉正；40 黑洞黨隊員＋5 領導／主席＋60 素人戰鬥家接入世界遭遇與雙打對戰 | `validate-data` 0 error；領導／反派遭遇 PlayMode 通過；資產交付後接線表現層表 | ⬜ |
+| P5-13 | Forge 全目錄 130 線補齊與審計收尾（`P5-14-CATALOG-130-AND-LOCOMOTION`、`line_metal_anvil_rhino`、`AUD-05` `line_shadow_needlebat`）：剩餘交付目錄轉入 `Data/_catalog/` 並同步三語與動作表 | 全目錄 130 線 `validate-data` 0 error；與 Drive `GAME_SYNC_HANDOFF.md` 對齊 | ⬜ |

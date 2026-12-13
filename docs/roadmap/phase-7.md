@@ -17,9 +17,15 @@
 | P7-02g | 好友教學任務鏈＋首次 2vs2 BOSS 戰：冒險操作、1vs1 野外戰、捕捉道具（交付器皿與收服、輪替）、治療道具教學、抵達巢穴；BOSS＋宿敵 vs 玩家＋好友（2vs2 教學）；全滅回營地 | 任務鏈與 2vs2 教學戰 PlayMode 測試；`RunPlan`／`Encounter` 契約變更 | 🟨 |
 | P7-02h | 完成結算與主世界（大廳）入口：解鎖自身角色圖鑑、開放大廳（自由選擇隨機世界或下一個主線劇情）、移除大廳首次選御三家；更新 `demo-runbook.md` | 完成後大廳可選隨機世界或下一個主線劇情 | ✅ |
 | P7-02i | 文案：好友／宿敵台詞、任務提示（世界觀後續待補） | `validate-data` 0 error | 🟨 |
-| P7-03 | 音效與音樂整合、屬性音效辨識 | 十屬性音效可區分 | ⬜ |
+| P7-03 | 音效與音樂整合、屬性音效辨識、AudioMixer 管線（匯流排、對話／戰鬥 BGM Ducking、球面 3D 空間衰減、音檔 Vorbis/ADPCM 壓縮與 LoadType 記憶體最佳化） | 十屬性音效可區分；音量匯流排與記憶體占用達標 | ⬜ |
 | P7-04 | 商店頁文案、署名/授權頁 | 授權條款全數滿足 | ⬜ |
 | P7-05 | 發行建置管線與版本號 | CI 產出可安裝建置 | 🟦 |
 | P7-05a | D0 打包發布失敗回復（P7-05 子項） | checksum／目錄／ZIP 發布失敗後可重試；競態版本保留檔不被誤刪 | ✅ |
 | P7-06 | 全域程式碼審查：契約、FENCE 標記、測試覆蓋 | 無未標記 workaround；public API 契約 100% | ⬜ |
 | P7-06a | 程式碼維護性收斂（P7-06 子項）：比照 `RunSession.cs` 拆出 `NpcMeshes.cs`（~4,500 行）主題 partial，並核對／接線死碼掃描發現的 3 處未呼叫規格規則（`Ailments.OnMoveDistance`、`ArenaMatch.SetAiCommand`、`BgmResolver.IsTerrainUnlockedOnPlanet`） | `NpcMeshes` 拆檔逐行純搬移無行為變更；3 處規則確認接線或明確定案移除；EditMode／PlayMode 全綠 | ✅ |
+| P7-08 | 資產按需載入與著色器預熱架構：全目錄宙獸 GLB（500+）、招式 VFX（360+）、角色模型與 BGM 改為按星球／隊伍／區域動態載入卸載（Addressables 或分包），搭配 Shader Variant Stripping 與 PSO／著色器預熱 | Steam Deck 16 GB 統一記憶體長時遊玩無 OOM；首次施招／進地城無明顯著色器編譯卡頓 | ⬜ |
+| P7-09 | 臨時資產（Provisional）清點與退場閘門（[provisional-assets.md](../provisional-assets.md)）：發行前全面檢核主角、試煉主、黑洞黨領導、全目錄宙獸 GLB 與招式 VFX，替換所有 `provisional` 或明確定案沿用程序化外觀 | `provisional-assets.md` 清零或逐項核准；無漏接佔位膠囊／方塊 | ⬜ |
+| P7-10 | 完整系統設定 UI 與啟動／脫困流程：遊戲內鍵鼠／手把按鍵重綁與跨廠牌鍵帽（Xbox／PS／Switch／Deck）、畫面設定（解析度／全螢幕／FPS 上限／VSync／FOV／鏡頭靈敏度與反轉）、獨立音量滑桿（Master／BGM／SFX／Ambient／失焦靜音）、首次啟動流程（語系偵測／光敏警語／標題選單）與球面世界「卡點脫困（Unstuck）」安全傳送 | 手把與鍵鼠皆可操作所有設定並持久化；Unstuck 可安全脫離地形／城牆卡點 | ⬜ |
+| P7-11 | 高影響技術債收斂（[tech-debt.md](../tech-debt.md)）：`D0-R1` 昏厥救援表現層（道具／NPC／營火）、`CE-O3` 分階器皿加減移入 `balance.json`、`CE-O5` 掉落規格對齊、`P3-25-S1/S2` 人工林倒木過濾與倒木規則／物理阻擋半徑同步 | 上述技術債全數關閉並通過 EditMode／PlayMode 回歸測試 | ⬜ |
+| P7-12 | CI PlayMode／發行建置自動化與長時壓力測試（Soak Test）：擴充 `.github/workflows/ci.yml` 增加 Nightly／Release PlayMode 測試與 Windows x64／Dedicated Server 自動建置；建立 2–4 小時跨星／地城／戰鬥 Soak Test 檢查 `NativeArray`、`PlayableGraph`、動態 `Mesh`/`Texture` 釋放 | CI 自動產出建置並跑過 PlayMode；Soak Test 記憶體曲線平穩無洩漏 | ⬜ |
+| P7-13 | 平台整合（Steamworks）與本機診斷包工具：Steam 成就、Steam Input、好友大廳邀請、Steam Deck 螢幕虛擬鍵盤觸發（Seed／IP／搜尋輸入）；一鍵匯出本機除錯診斷包（`Player.log`、星球 seed、`GeneratorVersion`、存檔版本、硬體資訊） | Steam Deck 虛擬鍵盤與好友邀請實機通過；診斷包不含個資且可重現星球生成狀態 | ⬜ |
