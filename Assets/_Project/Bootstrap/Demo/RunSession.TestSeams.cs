@@ -583,6 +583,25 @@ namespace Cosmimera.Bootstrap.Demo
             _nowMs += deltaMs;
         }
 
+        internal WeatherControlResult SummonForCapture(WeatherKind kind) => ApplyLocalWeather(kind, true);
+
+        internal WeatherState CaptureWeatherForTests => _playerWeatherState;
+        internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
+
+        internal void CaptureBareIceForTests(string path, float3 toward)
+        {
+            Vector4 weather = IceWeatherForTests;
+            try
+            {
+                _terrainMaterial.SetVector(IceWeatherId, Vector4.zero);
+                CaptureGroundForTests(path, toward, 14f, 7f);
+            }
+            finally
+            {
+                _terrainMaterial.SetVector(IceWeatherId, weather);
+            }
+        }
+
         /// <summary>Forces the fog medium the atmosphere draws, or null to follow the local weather again (P1-14 captures).</summary>
         /// <remarks>Pre: none. Post: applied from the next environment tick. Side effects: overrides the weather's medium.</remarks>
         internal FogMedium? FogMediumForTests

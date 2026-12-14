@@ -80,14 +80,8 @@ namespace Cosmimera.Bootstrap.Demo
                 });
             }
 
-            Mesh mesh = data.ToMesh("Walls_" + kind);
-            // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
-            if (Application.isPlaying)
-            {
-                mesh.UploadMeshData(true);
-            }
-
-            return mesh;
+            // SettlementView reads segment tags and moves vertices as individual walls take damage.
+            return data.ToMesh("Walls_" + kind, makeNoLongerReadable: false);
         }
 
         private static int[] Count(Geo[] g)

@@ -14,6 +14,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _PoleAxis;
     half4 _DeepWater, _ShallowWater, _Shore, _Low, _Mid, _High, _Rock, _Snow, _Shadow, _Patch;
     float _FrozenGround;
+    float4 _IceWeather;
     float _SnowLine;
     float _PolarLat;
     float _Bands;
@@ -396,7 +397,16 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
         ice = lerp(ice, _Snow.rgb, lip * detail * smoothstep(0.36, 0.68, n.z) * 0.58);
         float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
         ice = lerp(ice, _Snow.rgb, grazing * grazing * 0.25);
+        // Deposits outlast precipitation. Steep ice stays exposed as powder fills the hollows.
+        float settle = 1.0 - smoothstep(0.05, 0.38, g.slope);
+        float powder = smoothstep(0.0, 0.7, _IceWeather.x * (1.2 - n.y * 0.6)) * settle;
+        exposure *= 1.0 - powder * 0.94;
         c = lerp(snowColor, ice, exposure);
+        float wet = _IceWeather.y * settle * (1.0 - powder);
+        c *= 1.0 - wet * (1.0 - grazing * grazing) * half3(0.40, 0.26, 0.15);
+        float sandDrift = smoothstep(0.0, 0.55, _IceWeather.z * (0.5 + n.y + broad.g)) * settle;
+        c = lerp(c, half3(0.66, 0.49, 0.32), sandDrift * (1.0 - powder) * 0.75);
+        c = lerp(c, _Snow.rgb, _IceWeather.w * lip * detail * 0.85);
         grass = 0.0;
     }
     else

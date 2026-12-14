@@ -48,7 +48,9 @@ namespace Cosmimera.Bootstrap.Tests
         [Timeout(1800000)]
         public IEnumerator Capture_each_new_landform_when_requested()
         {
-            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+            string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
+            bool iceWeather = capture == "ice-weather";
+            if (capture != "1" && !iceWeather)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -80,6 +82,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             foreach ((string typeId, string[] kinds) in Wanted)
             {
+                if (iceWeather && typeId != "ice_crystal_planet") continue;
                 Assert.That(types.ContainsKey(typeId), Is.True, typeId);
                 PlanetTypeDef type = types[typeId];
                 int count = TemplatePlanner.CountFor(BossDraw.SizeFor(Stage));
@@ -125,6 +128,12 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                 }
 
+                if (iceWeather)
+                {
+                    shots.RemoveAll(s => s.landform != "glacier");
+                    Assert.That(shots.Count, Is.EqualTo(1));
+                }
+
                 var session = new GameObject("Run").AddComponent<RunSession>();
                 session.Configure(copy, CombatBalance.FromJson(balanceJson),
                     Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
@@ -132,6 +141,7 @@ namespace Cosmimera.Bootstrap.Tests
                     new RunSetup
                     {
                         PlanetType = type, Seed = seed, Radius = RadiusM, BossStage = Stage, Party = party,
+                        WeatherControlCooldownMs = iceWeather ? 1 : WeatherField.OverrideHoldMs,
                         PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
                         Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
@@ -198,6 +208,12 @@ namespace Cosmimera.Bootstrap.Tests
                         yield return null;
                     }
 
+                    if (iceWeather)
+                    {
+                        yield return CaptureIceWeather(session, toward, logs);
+                        continue;
+                    }
+
                     // Local weather (blizzard, sandstorm, fog) caps visibility to a few tens of metres; the shots are
                     // about the ground's shape, so push the fog out for the synchronous renders below.
                     RenderSettings.fogStartDistance = 120f;
@@ -210,6 +226,59 @@ namespace Cosmimera.Bootstrap.Tests
                 Object.Destroy(session.gameObject);
                 yield return null;
                 yield return null;
+            }
+        }
+
+        private static IEnumerator CaptureIceWeather(RunSession session, float3 toward, string logs)
+        {
+            Assert.That(session.PlanetSeason, Is.Null);
+            float snow = 0f;
+            foreach (var (kind, seconds, name) in new[]
+            {
+                (WeatherKind.Clear, 0, "clear"),
+                (WeatherKind.Fog, 0, "fog"),
+                (WeatherKind.Gale, 0, "gale"),
+                (WeatherKind.Thunderstorm, 0, "thunderstorm"),
+                (WeatherKind.Heatwave, 0, "heatwave"),
+                (WeatherKind.DiamondDust, 0, "diamond-dust"),
+                (WeatherKind.Rain, 100, "rain"),
+                (WeatherKind.Sandstorm, 150, "sandstorm"),
+                (WeatherKind.Blizzard, 165, "blizzard"),
+                (WeatherKind.Clear, 165, "thaw"),
+            })
+            {
+                Assert.That(session.SummonForCapture(kind), Is.EqualTo(WeatherControlResult.Applied), name);
+                session.AdvanceNowMsForTests(seconds * 1000L);
+                // Let particles from the previous preset expire even when the simulation clock jumps.
+                yield return new WaitForSeconds(5f);
+                WeatherState state = session.CaptureWeatherForTests;
+                Vector4 ice = session.IceWeatherForTests;
+                Debug.Log($"ICE-WEATHER {name} base={state.BaseKind} rain={state.RainPermille} exotic={state.Exotic} cover={ice:F3}");
+                // Effective rain is cloud-scaled and can fall just below the primary label threshold.
+                if (kind == WeatherKind.Rain)
+                {
+                    Assert.That(state.RainPermille, Is.Positive);
+                    Assert.That(ice.y, Is.Positive);
+                }
+                else if (kind == WeatherKind.DiamondDust)
+                {
+                    Assert.That(state.Exotic, Is.EqualTo(kind));
+                    Assert.That(ice.w, Is.Positive);
+                }
+                else Assert.That(state.BaseKind, Is.EqualTo(kind));
+
+                if (kind == WeatherKind.Sandstorm) Assert.That(ice.z, Is.Positive);
+                if (kind == WeatherKind.Blizzard)
+                {
+                    snow = ice.x;
+                    Assert.That(snow, Is.Positive);
+                }
+                if (name == "thaw") Assert.That(ice.x, Is.LessThan(snow));
+                if (ice != Vector4.zero)
+                {
+                    session.CaptureBareIceForTests(System.IO.Path.Combine(logs, $"ice-weather-{name}-before.png"), toward);
+                }
+                session.CaptureGroundForTests(System.IO.Path.Combine(logs, $"ice-weather-{name}.png"), toward, 14f, 7f);
             }
         }
     }

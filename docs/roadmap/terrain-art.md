@@ -5,6 +5,7 @@
 | 編號 | 完成日期時間 | 優化模型與版本 | 地形與範圍 | 改動 | 實景比對 |
 |---|---|---|---|---|---|
 | 01 | 2026-12-14 17:25 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河為主景 | 雪緣冷色陰影、藍冰裂隙與單側斷續霜邊，遠處淡出細紋 | [冰河與冰斗](#ice-01) |
+| 02 | 2026-12-14 18:02 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河驗證 | 降雪遮蓋冰隙、退雪露冰、濕冰反差、積沙染色、鑽石塵霜邊 | [天氣與退雪](#ice-02) |
 
 每輪填寫實際執行模型的名稱與可確認版本（例如 Astra 6.3），另記天氣、季節與未驗證範圍。
 
@@ -35,7 +36,7 @@
 | 沼澤 | `swamp` | 孢子霧（翠綠星）、瘴氣 | 待優化 |
 | 高山 | `mountain` | 龍捲風與離子風暴（均限風暴星） | 待優化 |
 | 凍原 | `tundra` | 鑽石塵 | 部分（01） |
-| 冰河 | `glacier` | 鑽石塵 | 部分（01） |
+| 冰河 | `glacier` | 鑽石塵 | 部分（01、02） |
 | 冰斗 | `cirque` | 鑽石塵 | 部分（01） |
 | 冰磧丘陵 | `moraine` | — | 部分（01） |
 | 喀斯特 | `karst` | 晶塵（晶礦星） | 待優化 |
@@ -78,4 +79,24 @@ Unity 6000.3.28f1 · `LandformCaptureTests` · `ice_crystal_planet` · seed 1 ·
 
 冰斗亮部可辨識積雪與裸冰。冰河遠景仍受濃霧影響。截圖中央為測試台角色膠囊。
 
-前後截圖均暫時保留城牆網格的 CPU 副本。原版 `ArchitectureMeshes.BuildWalls` 過早釋放網格，導致 `SettlementView` 讀取 UV2 與頂點失敗。截圖後已還原，原版 PlayMode 截圖流程仍受此問題阻擋。
+第 01 輪截圖暫時保留城牆網格的 CPU 副本。第 02 輪已修正 `ArchitectureMeshes.BuildWalls` 過早釋放網格的問題，讓 `SettlementView` 能讀取 UV2 與頂點。
+
+## <a id="ice-02"></a>02 冰河天氣
+
+冰晶星 · seed 1 · 冰河近景 · 無季節。設 `COSMIMERA_CAPTURE=ice-weather`，以圖形模式執行 PlayMode 的 `LandformCaptureTests`。測試縮短召喚冷卻、快轉模擬時間累積沉積物，保留實際天氣霧距。完整輸出在本機 `Logs/ice-weather-*.png`。
+
+下列各組固定同一幀、鏡位與光照，只切換地表天氣參數。不同列之間的日照隨模擬時間推進。
+
+| 情境 | 關閉地表天氣效果 | 開啟地表天氣效果 |
+|---|---|---|
+| 暴風雪積雪 | [原地表](terrain-02/blizzard-before.png) | [暴風雪積雪](terrain-02/blizzard.png) |
+| 轉晴退雪 | [原地表](terrain-02/thaw-before.png) | [轉晴退雪](terrain-02/thaw.png) |
+| 雨中濕冰 | [原地表](terrain-02/rain-before.png) | [雨後濕冰](terrain-02/rain.png) |
+| 風積沙 | [原地表](terrain-02/sandstorm-before.png) | [風積沙](terrain-02/sandstorm.png) |
+| 鑽石塵 | [原地表](terrain-02/diamond-dust-before.png) | [鑽石塵](terrain-02/diamond-dust.png) |
+
+另檢查[晴朗](terrain-02/clear.png)、[霧](terrain-02/fog.png)、[強風](terrain-02/gale.png)、[雷暴](terrain-02/thunderstorm.png)、[熱浪](terrain-02/heatwave.png)。這些情境沿用既有光照、霧與粒子。測試覆蓋可召喚的八種基礎預設、原生鑽石塵與一次退雪，未窮舉連續強度、時段及跨區組合。
+
+地表材質使用玩家所在區域的天氣數值，遠處地表不會逐區分開呈現。降雨預設經雲量折算後有效雨量為 395‰，低於主要天氣標籤的 400‰ 門檻，因此以有效雨量與積水驗證。
+
+本次材質輸入的積雪覆蓋值由暴風雪時的 41.2% 降至轉晴後的 10.8%。沙暴截圖左側有白色弧線，開關材質效果時皆可見，來源待查。
