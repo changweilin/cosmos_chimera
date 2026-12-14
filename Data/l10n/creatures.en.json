@@ -457,7 +457,7 @@
   },
   "metal_anvil_rhino": {
     "name": "Anvilrhino",
-    "description": "A fully grown furnace-armored titan rhino crowned with a true blacksmith-anvil horn, four overlapping forged-steel saddle plates, and twin cast-iron exhaust stacks."
+    "description": "A furnace-armored titan rhino crowned with a blacksmith-anvil horn, four forged-steel saddle plates, and twin cast-iron exhaust stacks."
   },
   "metal_anvil_rhino_overload": {
     "name": "Anvilrhino Overload",

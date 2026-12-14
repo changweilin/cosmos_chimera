@@ -1,0 +1,54 @@
+{
+  "trait_earth_molten_rampage": {
+    "name": "Molten Rampage",
+    "description": "While HP is below 65%, gain 20% crit rate, 35% crit damage, and 20 fire mastery."
+  },
+  "trait_earth_seismic_bulwark": {
+    "name": "Seismic Bulwark",
+    "description": "For 5s after taking a hit, gain +22 earth mastery, +16% block reduction, and +28% stagger capacity."
+  },
+  "trait_fire_cinder_overdrive": {
+    "name": "Cinder Overdrive",
+    "description": "While HP is below 60%, gain +18% crit rate, +30% crit damage, and +18 fire mastery."
+  },
+  "trait_ice_glacial_sightline": {
+    "name": "Glacial Sightline",
+    "description": "While HP is above 70%, gain +18% accuracy, +28% crit damage, and +18 ice mastery."
+  },
+  "trait_light_zenith_thunder": {
+    "name": "Zenith Thunder",
+    "description": "For 6s on summon, gain 25 thunder and light mastery plus 20% move speed."
+  },
+  "trait_metal_aegis_resonance": {
+    "name": "Aegis Resonance",
+    "description": "Always gain 18% block reduction, 35% stagger capacity, and 15 metal resistance."
+  },
+  "trait_metal_immovable_peak": {
+    "name": "Immovable Peak",
+    "description": "Always increases stagger capacity by 45% and block reduction by 20%."
+  },
+  "trait_shadow_unfathomable_abyss": {
+    "name": "Unfathomable Abyss",
+    "description": "For 5s after taking a hit, gain 25 water and shadow mastery plus 20% evasion."
+  },
+  "trait_thunder_swift_squall": {
+    "name": "Squall Surge",
+    "description": "Using a wind move boosts move speed by 18% and shortens cooldowns by 12% for 4.5s, stacking twice."
+  },
+  "trait_water_pelagic_cadence": {
+    "name": "Pelagic Cadence",
+    "description": "Using a water move grants -12% cooldown and +14% move speed for 4.5s, stacking up to 2 times."
+  },
+  "trait_water_verdant_tide": {
+    "name": "Verdant Tide",
+    "description": "When HP drops below 60%, restore 18% max HP and gain 20 wood resistance for 5s."
+  },
+  "trait_wind_jetstream_vanguard": {
+    "name": "Jetstream Vanguard",
+    "description": "For 6s on ally swap, gain +22% move speed, +16% evasion, and +16% skill range."
+  },
+  "trait_wood_verdant_rebirth": {
+    "name": "Verdant Rebirth",
+    "description": "When HP first drops below 55%, restore 16% max HP and gain 22 wood resist plus 20 all-ailment resist for 5s."
+  }
+}

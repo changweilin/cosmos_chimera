@@ -259,7 +259,7 @@
     "chairman_true_finale": {
       "pre": {
         "zh-TW": "（摘下灰袍，黑手套托起王棋）我就是赫利俄斯·諾克斯。棋盤必須停在和局，一切變數皆是誤差——就由我與你的舊友親自將這場遠航將死。",
-        "en": "(Lowering the grey hood, obsidian gloves raising the King) I am Helios Nox. The board must freeze in stalemate; every variable is an error—your old friend and I will checkmate this voyage.",
+        "en": "(Lowering his grey hood, raising the King) I am Helios Nox. The board must freeze in stalemate—your old friend and I will checkmate this voyage.",
         "ja": "（灰衣を脱ぎ、黒手袋が王駒を掲げる）私こそがヘリオス・ノックス。盤面は引き分けで静止せねばならぬ。すべての変数は誤差――旧友と共に、この遠航に詰みを告げよう。"
       },
       "mid": {
@@ -491,7 +491,7 @@
       "name": "阿爾俊·洛塔爾 神廟試煉主",
       "pre": {
         "zh-TW": "（褪去學徒偽裝，亮出聖金香爐）你不是黑洞黨的眼線……在北極永晝光 神廟最後一脈光紋熄滅前，請接受我的試煉。",
-        "en": "(Dropping his apprentice cloak, raising the golden censer) You're no Party spy... before the last light-vein of North Pole Eternal-Day Temple fades, accept my trial.",
+        "en": "(Dropping his cloak, raising the golden censer) You're no Party spy... before North Pole Temple's last light-vein fades, accept my trial.",
         "ja": "（見習いの装いを解き、聖金香炉を掲げる）党の密偵じゃないね……北極永昼光 神殿の最後の光紋が消える前に、試練を受けて。"
       },
       "mid": {

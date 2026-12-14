@@ -4,6 +4,33 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags:
+      - 'v*.*.*'
+  schedule:
+    # Nightly PlayMode & Dedicated Server template (03:00 UTC+8 / 19:00 UTC)
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+    inputs:
+      run_playmode:
+        description: 'Run Nightly Unity PlayMode tests'
+        type: boolean
+        default: true
+      run_dedicated_server_build:
+        description: 'Build Linux Dedicated Server (StandaloneLinux64 Server subtarget)'
+        type: boolean
+        default: true
+      strict_provisional_gate:
+        description: 'Fail fast-pr-gate if any provisional assets remain (--strict)'
+        type: boolean
+        default: false
+      run_release_preflight:
+        description: 'Run Release Preflight Gate (tools/release/preflight.py)'
+        type: boolean
+        default: true
+      strict_release_preflight:
+        description: 'Fail release-preflight on warnings or remaining provisional assets (--strict)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,6 +63,82 @@ jobs:
       - name: Test validator and sample fixtures
         run: python -m pytest tools/tests -v
 
+  # P7-12 Non-Unity fast PR gate: schema, l10n, C# contracts, Monte Carlo balance, provisional assets, store/licenses (SM-15), CJK/800p (SM-21), audio budget (SM-24).
+  fast-pr-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install dependencies
+        run: pip install -r tools/requirements.txt
+      - name: Prepare CI report output directory
+        run: mkdir -p artifacts/ci/csharp_contracts
+      - name: Schema validation & Python tool tests
+        run: |
+          tools/validate-data
+          python -m pytest tools/tests -v
+      - name: Audit catalog trilingual l10n & retired IDs
+        run: |
+          L10N_ARGS=""
+          if [[ -d Data/l10n ]]; then
+            L10N_ARGS="--l10n-dir Data/l10n"
+          fi
+          python3 tools/audit_catalog_l10n.py             --catalog Data/_catalog             --retired-ids Data/retired-ids.txt             $L10N_ARGS             --json-out artifacts/ci/catalog_l10n_report.json             --md-out artifacts/ci/catalog_l10n_summary.md
+      - name: Audit standalone C# module contracts & FENCE boundaries
+        run: |
+          python3 tools/audit_csharp_contracts.py             --src .             --out artifacts/ci/csharp_contracts
+      - name: Run Monte Carlo balance regression (fixed seed)
+        run: |
+          python3 tools/balance/monte_carlo_sim.py             --seed 20261214             --trials 50             --json-out artifacts/ci/monte_carlo_balance.json             --md-out artifacts/ci/monte_carlo_balance.md
+          python -m pytest tools/balance/test_monte_carlo_sim.py -v
+      - name: Audit provisional assets retirement progress (P7-09)
+        env:
+          STRICT_GATE: ${{ github.event_name == 'workflow_dispatch' && inputs.strict_provisional_gate == true }}
+        run: |
+          STRICT_FLAG=""
+          if [[ "$STRICT_GATE" == "true" ]]; then
+            STRICT_FLAG="--strict"
+          fi
+          python3 tools/audit_provisional_assets.py             --doc docs/provisional-assets.md             --catalog Data/_catalog             --retired-ids Data/retired-ids.txt             --json-out artifacts/ci/provisional_assets_report.json             --md-out artifacts/ci/provisional_assets_summary.md             $STRICT_FLAG
+          cat artifacts/ci/provisional_assets_summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit Steam store trilingual copy & third-party licenses (SM-15 / P7-04)
+        run: |
+          python3 tools/audit_store_and_licenses.py \
+            --repo-root . \
+            --output artifacts/ci/store_and_licenses_report.json \
+            --strict
+      - name: Audit trilingual CJK glyphs & Steam Deck 800p truncation (SM-21 / P4-08)
+        run: |
+          python3 tools/audit_cjk_glyphs_and_truncation.py \
+            --repo-root . \
+            --json-out artifacts/ci/cjk_truncation_audit_report.json \
+            --strict
+      - name: Audit audio manifest & Steam Deck memory budget (SM-24 / P7-03)
+        run: |
+          python3 tools/audio/audit_audio_budget.py \
+            --manifest Data/audio/audio-manifest.json \
+            --schema Data/schemas/audio-manifest.schema.json \
+            --bgm-prompts tools/audio/bgm_prompts.json \
+            --catalog-dir Data/_catalog \
+            --json-out artifacts/ci/audio_budget_report.json \
+            --strict
+      - name: Upload fast PR gate reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-pr-gate-reports
+          path: artifacts/ci/
+          if-no-files-found: warn
+          retention-days: 14
+
   ci-scope:
     runs-on: ubuntu-latest
     permissions:
@@ -45,7 +148,7 @@ jobs:
     outputs:
       needs_unity: ${{ steps.scope.outputs.needs_unity }}
     steps:
-      # Fail-closed without checking out PR code: only pure-docs changes skip Unity tests.
+      # Fail-closed without checking out PR code: only docs/**, *.md, THIRD_PARTY_NOTICES.md, and non-C#/non-Unity tools/** skip Unity EditMode tests.
       - name: Determine whether Unity EditMode tests are required
         id: scope
         shell: bash
@@ -60,10 +163,36 @@ jobs:
           python3 - <<'PY'
           import json, os, re, subprocess
 
-          DOCS_ONLY = re.compile(r"^(docs/[^\r\n]+|[^/\r\n]+\.md)$")
+          NON_UNITY_ALLOW = re.compile(
+              r"^(docs/[^\r\n]+|tools/[^\r\n]+|THIRD_PARTY_NOTICES\.md|[^\r\n]+\.md)$"
+          )
+          UNITY_FORBIDDEN_EXTS = (
+              ".cs",
+              ".asmdef",
+              ".asmref",
+              ".unity",
+              ".prefab",
+              ".asset",
+              ".meta",
+              ".mat",
+              ".shader",
+              ".cginc",
+              ".hlsl",
+              ".controller",
+              ".anim",
+              ".overridecontroller",
+              ".lighting",
+              ".rendertexture",
+              ".dll",
+          )
 
-          def is_doc_path(path: str) -> bool:
-              return bool(DOCS_ONLY.fullmatch(path)) and ".." not in path.split("/")
+          def is_non_unity_path(path: str) -> bool:
+              if not path or ".." in path.split("/") or path.startswith("/"):
+                  return False
+              low = path.lower()
+              if any(low.endswith(ext) for ext in UNITY_FORBIDDEN_EXTS):
+                  return False
+              return bool(NON_UNITY_ALLOW.fullmatch(path))
 
           def emit(needs: bool, reason: str) -> None:
               val = "true" if needs else "false"
@@ -109,17 +238,17 @@ jobs:
                   emit(True, f"event '{event}' requires full Unity run")
                   raise SystemExit(0)
 
-              non_docs = []
+              unity_paths = []
               for entry in files:
                   for key in ("filename", "previous_filename"):
                       path = entry.get(key)
-                      if path and not is_doc_path(path):
-                          non_docs.append(path)
+                      if path and not is_non_unity_path(path):
+                          unity_paths.append(path)
 
-              if non_docs:
-                  emit(True, f"{len(files)} changed file(s) include non-docs path(s), e.g. `{non_docs[0]}`")
+              if unity_paths:
+                  emit(True, f"{len(files)} changed file(s) include Unity/runtime path(s), e.g. `{unity_paths[0]}`")
               else:
-                  emit(False, f"all {len(files)} changed file(s) are under docs/ or top-level *.md")
+                  emit(False, f"all {len(files)} changed file(s) are docs/**, *.md, THIRD_PARTY_NOTICES.md, or non-Unity tools/**")
           except Exception as exc:
               emit(True, f"scope inspection failed ({type(exc).__name__}; fail-closed)")
           PY
@@ -145,8 +274,8 @@ jobs:
             echo 'available=true' >> "$GITHUB_OUTPUT"
           else
             echo 'available=false' >> "$GITHUB_OUTPUT"
-            echo '### Unity EditMode：未執行（skipped）' >> "$GITHUB_STEP_SUMMARY"
-            echo '此 PR 來自 fork／Dependabot，或缺少 UNITY_LICENSE、UNITY_EMAIL、UNITY_PASSWORD；未執行 Unity 測試，不能視為通過。ci-required 將失敗。處理方式見 docs/architecture/ci.md。' >> "$GITHUB_STEP_SUMMARY"
+            echo '### Unity 授權檢查：無法使用（unavailable）' >> "$GITHUB_STEP_SUMMARY"
+            echo '此 PR 來自 fork／Dependabot，或缺少 UNITY_LICENSE、UNITY_EMAIL、UNITY_PASSWORD；本次執行未取得 Unity 授權，是否需要執行 Unity EditMode 測試由 ci-scope 與 ci-required 閘門決定。詳見 docs/architecture/ci.md。' >> "$GITHUB_STEP_SUMMARY"
           fi
 
   editmode-tests:
@@ -213,7 +342,7 @@ jobs:
   # GitHub accepts a skipped required job; require this explicit success gate instead.
   ci-required:
     if: ${{ always() }}
-    needs: [validate-data, ci-scope, unity-license, editmode-tests]
+    needs: [validate-data, fast-pr-gate, ci-scope, unity-license, editmode-tests]
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5
@@ -222,23 +351,193 @@ jobs:
         shell: bash
         env:
           DATA_RESULT: ${{ needs.validate-data.result }}
+          FAST_GATE_RESULT: ${{ needs.fast-pr-gate.result }}
           SCOPE_RESULT: ${{ needs.ci-scope.result }}
           NEEDS_UNITY: ${{ needs.ci-scope.outputs.needs_unity }}
           LICENSE_RESULT: ${{ needs.unity-license.result }}
           UNITY_RESULT: ${{ needs.editmode-tests.result }}
         run: |
-          printf '### CI 合併閘門\n\nvalidate-data: %s\nci-scope: %s (needs_unity=%s)\nunity-license: %s\neditmode-tests: %s\n' \
-            "$DATA_RESULT" "$SCOPE_RESULT" "${NEEDS_UNITY:-unknown}" "$LICENSE_RESULT" "$UNITY_RESULT" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$DATA_RESULT" != success || "$SCOPE_RESULT" != success || "$LICENSE_RESULT" != success ]]; then
-            echo '::error::資料驗證、範圍判斷與授權檢查必須全部執行成功。'
+          printf '### CI 合併閘門\n\nvalidate-data: %s\nfast-pr-gate: %s\nci-scope: %s (needs_unity=%s)\nunity-license: %s\neditmode-tests: %s\n' \
+            "$DATA_RESULT" "$FAST_GATE_RESULT" "$SCOPE_RESULT" "${NEEDS_UNITY:-unknown}" "$LICENSE_RESULT" "$UNITY_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$DATA_RESULT" != success || "$FAST_GATE_RESULT" != success || "$SCOPE_RESULT" != success || "$LICENSE_RESULT" != success ]]; then
+            echo '結果：阻擋合併 — 資料驗證、快速 PR 閘門、範圍判斷或授權檢查未成功。' >> "$GITHUB_STEP_SUMMARY"
+            echo '::error::資料驗證、快速 PR 閘門、範圍判斷與授權檢查必須全部執行成功。'
             exit 1
           fi
           if [[ "$NEEDS_UNITY" == false ]]; then
             if [[ "$UNITY_RESULT" != skipped && "$UNITY_RESULT" != success ]]; then
-              echo "::error::純文件變更下 editmode-tests 狀態異常（$UNITY_RESULT）。"
+              echo "結果：阻擋合併 — 免 Unity 變更（docs/md/tools）下 editmode-tests 狀態異常（$UNITY_RESULT）。" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::免 Unity 變更（docs/md/tools）下 editmode-tests 狀態異常（$UNITY_RESULT）。"
               exit 1
             fi
+            echo '結果：通過 — 純文件／工具變更（docs/md/tools），免執行 Unity EditMode 測試。' >> "$GITHUB_STEP_SUMMARY"
           elif [[ "$UNITY_RESULT" != success ]]; then
+            echo "結果：阻擋合併 — 變更涉及 Unity／執行期檔案（needs_unity=${NEEDS_UNITY:-unknown}），但 editmode-tests 未通過（$UNITY_RESULT）。" >> "$GITHUB_STEP_SUMMARY"
             echo '::error::資料驗證與 Unity 測試必須實際執行成功；skipped、failure、cancelled 都不滿足合併條件。'
             exit 1
+          else
+            echo '結果：通過 — 資料驗證、快速 PR 閘門與 Unity EditMode 測試全部成功。' >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # P7-12 Nightly / Manual template: Unity PlayMode integration tests.
+  nightly-playmode-tests:
+    needs: [unity-license]
+    if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_playmode == true)) && needs.unity-license.outputs.available == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Read Unity version
+        id: version
+        shell: bash
+        run: |
+          version=$(awk '/^m_EditorVersion: / {gsub(/\r/, "", $2); print $2}' ProjectSettings/ProjectVersion.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[abfp][0-9]+$ ]] || exit 1
+          echo "unity=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore Library cache (PlayMode)
+        id: library-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-${{ runner.os }}-playmode-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            Library-${{ runner.os }}-playmode-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - name: Run PlayMode tests
+        id: unity-playmode
+        uses: game-ci/unity-test-runner@v4.3.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ steps.version.outputs.unity }}
+          customImage: unityci/editor:ubuntu-${{ steps.version.outputs.unity }}-base-3
+          testMode: playmode
+          artifactsPath: artifacts/playmode
+          customParameters: -testFilter Cosmimera -releaseCodeOptimization
+      - name: Save Library cache (PlayMode)
+        if: ${{ !cancelled() && steps.library-cache.outcome == 'success' && steps.library-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.library-cache.outputs.cache-primary-key }}
+      - name: Upload PlayMode results and logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-playmode-results
+          path: |
+            artifacts/playmode/
+            Logs/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # P7-12 Nightly / Manual template: Linux Dedicated Server build.
+  nightly-dedicated-server-build:
+    needs: [unity-license]
+    if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_dedicated_server_build == true)) && needs.unity-license.outputs.available == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Read Unity version
+        id: version
+        shell: bash
+        run: |
+          version=$(awk '/^m_EditorVersion: / {gsub(/\r/, "", $2); print $2}' ProjectSettings/ProjectVersion.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[abfp][0-9]+$ ]] || exit 1
+          echo "unity=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore Library cache (Dedicated Server)
+        id: library-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-${{ runner.os }}-linux-server-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            Library-${{ runner.os }}-linux-server-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - name: Build Linux Dedicated Server
+        id: unity-server-build
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ steps.version.outputs.unity }}
+          targetPlatform: StandaloneLinux64
+          buildName: CosmosChimeraServer
+          buildsPath: build/dedicated-server
+          customParameters: -standaloneBuildSubtarget Server -nographics
+      - name: Save Library cache (Dedicated Server)
+        if: ${{ !cancelled() && steps.library-cache.outcome == 'success' && steps.library-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.library-cache.outputs.cache-primary-key }}
+      - name: Upload Dedicated Server build artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-dedicated-server-linux64
+          path: build/dedicated-server/
+          if-no-files-found: warn
+          retention-days: 14
+  # P7-05 Release Preflight Gate (SM-23): unified non-Unity pre-release audit on v*.*.* tags or workflow_dispatch.
+  release-preflight:
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.run_release_preflight == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install dependencies
+        run: pip install -r tools/requirements.txt
+      - name: Prepare release preflight artifact directory
+        run: mkdir -p artifacts/release-preflight
+      - name: Run Release Preflight Pipeline (SM-23 / P7-05)
+        env:
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          REF_NAME: ${{ github.ref_name }}
+          STRICT_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.strict_release_preflight == true }}
+        run: |
+          EXTRA_ARGS=""
+          if [[ "$IS_TAG" == "true" ]]; then
+            EXTRA_ARGS="$EXTRA_ARGS --expected-tag $REF_NAME --strict"
+          elif [[ "$STRICT_INPUT" == "true" ]]; then
+            EXTRA_ARGS="$EXTRA_ARGS --strict"
+          fi
+          python3 tools/release/preflight.py \
+            --repo-root . \
+            --report-dir artifacts/release-preflight/subreports \
+            --json-out artifacts/release-preflight/preflight_report.json \
+            --md-out artifacts/release-preflight/preflight_summary.md \
+            $EXTRA_ARGS
+          cat artifacts/release-preflight/preflight_summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Run release preflight unit tests
+        run: python -m pytest tools/tests/test_release_preflight.py -v
+      - name: Upload release preflight reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-preflight-reports
+          path: artifacts/release-preflight/
+          if-no-files-found: warn
+          retention-days: 30

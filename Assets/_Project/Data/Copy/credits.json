@@ -1,0 +1,547 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "SM-15",
+  "spec_ref": "P7-04",
+  "base_commit": "9df5573b",
+  "generated_at": "2026-12-14",
+  "supported_locales": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "page_title": {
+    "zh-TW": "製作團隊與第三方開源授權",
+    "en": "Credits & Third-Party Licenses",
+    "ja": "クレジット・サードパーティライセンス"
+  },
+  "page_subtitle": {
+    "zh-TW": "宙獸奇譚：星海鍛爐（Cosmos Chimera）使用之引擎、開源套件與字型授權聲明",
+    "en": "Engine, open-source software, and typography attributions for Cosmos Chimera",
+    "ja": "コスモス・キメラ（Cosmos Chimera）で使用しているエンジン・オープンソース・フォントの権利表記"
+  },
+  "sections": [
+    {
+      "key": "credits.section.studio",
+      "title": {
+        "zh-TW": "開發與製作",
+        "en": "Development & Production",
+        "ja": "開発・制作"
+      },
+      "entries": [
+        {
+          "id": "studio_core",
+          "role": {
+            "zh-TW": "遊戲設計、程式、世界觀與美術管線",
+            "en": "Game Design, Engineering, Worldbuilding & Art Pipeline",
+            "ja": "ゲームデザイン・エンジニアリング・世界観・アートパイプライン"
+          },
+          "name": "Cosmos Chimera Studio"
+        }
+      ]
+    },
+    {
+      "key": "credits.section.engine_packages",
+      "title": {
+        "zh-TW": "引擎與第三方套件",
+        "en": "Engine & Third-Party Packages",
+        "ja": "エンジン・サードパーティ"
+      },
+      "entries": [
+        {
+          "id": "com.unity.ai.navigation",
+          "name": "Unity AI Navigation",
+          "version": "2.0.16",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Runtime NavMesh baking and pathfinding"
+        },
+        {
+          "id": "com.unity.burst",
+          "name": "Unity Burst Compiler",
+          "version": "1.8.31",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "LLVM-based high-performance C# job compilation"
+        },
+        {
+          "id": "com.unity.cinemachine",
+          "name": "Unity Cinemachine",
+          "version": "3.1.7",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Procedural third-person / first-person spherical camera rig"
+        },
+        {
+          "id": "com.unity.cloud.gltfast",
+          "name": "Unity glTFast",
+          "version": "6.21.0",
+          "license": "Apache-2.0",
+          "copyright": "Unity Technologies / Andreas Atteneder",
+          "scope": "Runtime glTF / GLB 3D creature and character model loader"
+        },
+        {
+          "id": "com.unity.collab-proxy",
+          "name": "Unity Version Control (Plastic SCM Proxy)",
+          "version": "2.14.0",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Editor version-control integration (Editor-only)"
+        },
+        {
+          "id": "com.unity.collections",
+          "name": "Unity Collections",
+          "version": "2.7.1",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Native unmanaged containers for Burst/Jobs"
+        },
+        {
+          "id": "com.unity.ide.rider",
+          "name": "JetBrains Rider Editor Integration",
+          "version": "3.1.0",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "IDE project generation (Editor-only)"
+        },
+        {
+          "id": "com.unity.ide.visualstudio",
+          "name": "Visual Studio Editor Integration",
+          "version": "2.0.26",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "IDE project generation (Editor-only)"
+        },
+        {
+          "id": "com.unity.inputsystem",
+          "name": "Unity Input System",
+          "version": "1.20.1",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Cross-platform keyboard, mouse, XInput, and Steam Deck gamepad input"
+        },
+        {
+          "id": "com.unity.mathematics",
+          "name": "Unity Mathematics",
+          "version": "1.3.3",
+          "license": "MIT",
+          "copyright": "Unity Technologies",
+          "scope": "SIMD-friendly vector/quaternion math library"
+        },
+        {
+          "id": "com.unity.multiplayer.center",
+          "name": "Unity Multiplayer Center",
+          "version": "1.0.1",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Multiplayer setup tooling (Editor-only)"
+        },
+        {
+          "id": "com.unity.nuget.newtonsoft-json",
+          "name": "Newtonsoft.Json (Json.NET)",
+          "version": "3.2.2",
+          "license": "MIT",
+          "copyright": "James Newton-King",
+          "scope": "JSON serialization for game catalogs, saves, and telemetry"
+        },
+        {
+          "id": "com.unity.pipeline",
+          "name": "Unity Pipeline Core",
+          "version": "0.10.0-exp.1",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Render pipeline infrastructure"
+        },
+        {
+          "id": "com.unity.render-pipelines.universal",
+          "name": "Universal Render Pipeline (URP)",
+          "version": "17.3.0",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Japanese cel-shaded rendering, HDR volume grading, volumetric beams, and FXAA/MSAA"
+        },
+        {
+          "id": "com.unity.test-framework",
+          "name": "Unity Test Framework (with NUnit)",
+          "version": "1.6.0",
+          "license": "MIT",
+          "copyright": "Unity Technologies / NUnit Project",
+          "scope": "EditMode and PlayMode automated test runner (Test-only)"
+        },
+        {
+          "id": "com.unity.timeline",
+          "name": "Unity Timeline",
+          "version": "1.8.13",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Cutscene, egg-hatching, and Plus Move sequencing"
+        },
+        {
+          "id": "com.unity.ugui",
+          "name": "Unity uGUI & TextMeshPro",
+          "version": "2.0.0",
+          "license": "Unity Companion License (bundles Liberation Sans under SIL OFL 1.1)",
+          "copyright": "Unity Technologies",
+          "scope": "Canvas UI and SDF text rendering"
+        },
+        {
+          "id": "com.unity.visualscripting",
+          "name": "Unity Visual Scripting",
+          "version": "1.9.12",
+          "license": "Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Graph scripting runtime package"
+        }
+      ]
+    },
+    {
+      "key": "credits.section.engine_modules",
+      "title": {
+        "zh-TW": "Unity 內建執行期模組",
+        "en": "Unity Built-in Runtime Modules",
+        "ja": "Unity ビルトインモジュール"
+      },
+      "entries": [
+        {
+          "id": "com.unity.modules.accessibility",
+          "name": "Unity Built-in Module: accessibility",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (accessibility)"
+        },
+        {
+          "id": "com.unity.modules.adaptiveperformance",
+          "name": "Unity Built-in Module: adaptiveperformance",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (adaptiveperformance)"
+        },
+        {
+          "id": "com.unity.modules.ai",
+          "name": "Unity Built-in Module: ai",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (ai)"
+        },
+        {
+          "id": "com.unity.modules.androidjni",
+          "name": "Unity Built-in Module: androidjni",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (androidjni)"
+        },
+        {
+          "id": "com.unity.modules.animation",
+          "name": "Unity Built-in Module: animation",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (animation)"
+        },
+        {
+          "id": "com.unity.modules.assetbundle",
+          "name": "Unity Built-in Module: assetbundle",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (assetbundle)"
+        },
+        {
+          "id": "com.unity.modules.audio",
+          "name": "Unity Built-in Module: audio",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (audio)"
+        },
+        {
+          "id": "com.unity.modules.cloth",
+          "name": "Unity Built-in Module: cloth",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (cloth)"
+        },
+        {
+          "id": "com.unity.modules.director",
+          "name": "Unity Built-in Module: director",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (director)"
+        },
+        {
+          "id": "com.unity.modules.imageconversion",
+          "name": "Unity Built-in Module: imageconversion",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (imageconversion)"
+        },
+        {
+          "id": "com.unity.modules.imgui",
+          "name": "Unity Built-in Module: imgui",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (imgui)"
+        },
+        {
+          "id": "com.unity.modules.jsonserialize",
+          "name": "Unity Built-in Module: jsonserialize",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (jsonserialize)"
+        },
+        {
+          "id": "com.unity.modules.particlesystem",
+          "name": "Unity Built-in Module: particlesystem",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (particlesystem)"
+        },
+        {
+          "id": "com.unity.modules.physics",
+          "name": "Unity Built-in Module: physics",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (physics)"
+        },
+        {
+          "id": "com.unity.modules.physics2d",
+          "name": "Unity Built-in Module: physics2d",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (physics2d)"
+        },
+        {
+          "id": "com.unity.modules.screencapture",
+          "name": "Unity Built-in Module: screencapture",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (screencapture)"
+        },
+        {
+          "id": "com.unity.modules.terrain",
+          "name": "Unity Built-in Module: terrain",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (terrain)"
+        },
+        {
+          "id": "com.unity.modules.terrainphysics",
+          "name": "Unity Built-in Module: terrainphysics",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (terrainphysics)"
+        },
+        {
+          "id": "com.unity.modules.tilemap",
+          "name": "Unity Built-in Module: tilemap",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (tilemap)"
+        },
+        {
+          "id": "com.unity.modules.ui",
+          "name": "Unity Built-in Module: ui",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (ui)"
+        },
+        {
+          "id": "com.unity.modules.uielements",
+          "name": "Unity Built-in Module: uielements",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (uielements)"
+        },
+        {
+          "id": "com.unity.modules.umbra",
+          "name": "Unity Built-in Module: umbra",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (umbra)"
+        },
+        {
+          "id": "com.unity.modules.unityanalytics",
+          "name": "Unity Built-in Module: unityanalytics",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (unityanalytics)"
+        },
+        {
+          "id": "com.unity.modules.unitywebrequest",
+          "name": "Unity Built-in Module: unitywebrequest",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (unitywebrequest)"
+        },
+        {
+          "id": "com.unity.modules.unitywebrequestassetbundle",
+          "name": "Unity Built-in Module: unitywebrequestassetbundle",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (unitywebrequestassetbundle)"
+        },
+        {
+          "id": "com.unity.modules.unitywebrequestaudio",
+          "name": "Unity Built-in Module: unitywebrequestaudio",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (unitywebrequestaudio)"
+        },
+        {
+          "id": "com.unity.modules.unitywebrequesttexture",
+          "name": "Unity Built-in Module: unitywebrequesttexture",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (unitywebrequesttexture)"
+        },
+        {
+          "id": "com.unity.modules.unitywebrequestwww",
+          "name": "Unity Built-in Module: unitywebrequestwww",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (unitywebrequestwww)"
+        },
+        {
+          "id": "com.unity.modules.vectorgraphics",
+          "name": "Unity Built-in Module: vectorgraphics",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (vectorgraphics)"
+        },
+        {
+          "id": "com.unity.modules.vehicles",
+          "name": "Unity Built-in Module: vehicles",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (vehicles)"
+        },
+        {
+          "id": "com.unity.modules.video",
+          "name": "Unity Built-in Module: video",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (video)"
+        },
+        {
+          "id": "com.unity.modules.vr",
+          "name": "Unity Built-in Module: vr",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (vr)"
+        },
+        {
+          "id": "com.unity.modules.wind",
+          "name": "Unity Built-in Module: wind",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (wind)"
+        },
+        {
+          "id": "com.unity.modules.xr",
+          "name": "Unity Built-in Module: xr",
+          "version": "1.0.0",
+          "license": "Unity Software Terms of Service / Unity Companion License",
+          "copyright": "Unity Technologies",
+          "scope": "Unity built-in runtime module (xr)"
+        }
+      ]
+    },
+    {
+      "key": "credits.section.python_tooling",
+      "title": {
+        "zh-TW": "建置、驗證與 CI 工具鏈",
+        "en": "Build, Validation & CI Toolchain",
+        "ja": "ビルド・検証・CI ツール"
+      },
+      "entries": [
+        {
+          "id": "jsonschema",
+          "name": "jsonschema",
+          "version": ">=4.18",
+          "license": "MIT",
+          "copyright": "Julian Berman",
+          "scope": "JSON Schema validation for game catalog SSOT (build/CI tooling only; not shipped in game binaries)"
+        },
+        {
+          "id": "pytest",
+          "name": "pytest",
+          "version": ">=8.0",
+          "license": "MIT",
+          "copyright": "Holger Krekel and pytest-dev team",
+          "scope": "Automated Python unit and contract test suite (build/CI tooling only; not shipped in game binaries)"
+        }
+      ]
+    },
+    {
+      "key": "credits.section.fonts",
+      "title": {
+        "zh-TW": "字型與排版授權",
+        "en": "Typography & Font Licenses",
+        "ja": "フォント・タイポグラフィライセンス"
+      },
+      "entries": [
+        {
+          "id": "font_liberation_sans_sdf",
+          "name": "Liberation Sans (TextMeshPro Default SDF)",
+          "version": "2.1.5",
+          "license": "SIL OFL 1.1",
+          "copyright": "Copyright (c) 2012 Red Hat, Inc. / Liberation Fonts Project",
+          "scope": "Bundled via com.unity.ugui (TextMeshPro) for Latin glyphs and UI numerals",
+          "url": "https://github.com/liberationfonts/liberation-fonts"
+        },
+        {
+          "id": "font_noto_sans_cjk",
+          "name": "Noto Sans CJK / Source Han Sans (TC / JP)",
+          "version": "2.004",
+          "license": "SIL OFL 1.1",
+          "copyright": "Copyright (c) 2014-2026 Adobe & Google LLC",
+          "scope": "Primary open-source CJK typography standard for Traditional Chinese (zh-TW) and Japanese (ja) UI and Steam Deck 7-inch readability",
+          "url": "https://github.com/notofonts/noto-cjk"
+        },
+        {
+          "id": "font_os_cjk_fallback",
+          "name": "OS System CJK Fallback Fonts (Runtime Resolved via UitkRuntimeHost)",
+          "version": "OS-provided",
+          "license": "OS System License (not redistributed)",
+          "copyright": "Respective Operating System Vendors (Microsoft / SteamOS)",
+          "scope": "Dynamic runtime fallback resolved locally on Windows (Microsoft JhengHei / Yu Gothic UI) and SteamOS/Proton without redistributing proprietary font binaries",
+          "url": "https://docs.unity3d.com/"
+        }
+      ]
+    }
+  ],
+  "footer_notice": {
+    "zh-TW": "完整授權條文詳見安裝目錄之 THIRD_PARTY_NOTICES.md。所有商標與版權皆歸各自權利人所有。",
+    "en": "Full license texts are available in THIRD_PARTY_NOTICES.md. All trademarks and copyrights belong to their respective owners.",
+    "ja": "詳細なライセンス全文は THIRD_PARTY_NOTICES.md をご覧ください。すべての商標および著作権は各権利者に帰属します。"
+  }
+}

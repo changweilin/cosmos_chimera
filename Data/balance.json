@@ -95,9 +95,54 @@
     "base_range_mm": 24000
   },
   "capture": {
-    "base_percent": 60,
+    "model_version": 2,
+    "base_percent": 45,
+    "base_rate_permille": 450,
+    "min_rate_permille": 50,
+    "max_rate_permille": 950,
     "boss_percent": 100,
+    "boss_in_combat_rate_permille": 0,
     "mythic_percent": 100,
+    "mythic_wild_multiplier_permille": 400,
+    "hp_factor_full_permille": 500,
+    "hp_factor_low_permille": 1500,
+    "ailment_none_permille": 1000,
+    "ailment_multiplier_permille": {
+      "sunder": 1200,
+      "toxin": 1200,
+      "soaked": 1200,
+      "burn": 1200,
+      "weighted": 1200,
+      "frostbite": 1400,
+      "turbulent": 1200,
+      "shock": 1400,
+      "dazzle": 1200,
+      "eclipse": 1200
+    },
+    "multi_ailment_extra_permille": 100,
+    "ailment_max_permille": 1500,
+    "stage_multiplier_permille": {
+      "juvenile": 1200,
+      "adolescent": 1000,
+      "adult": 800,
+      "overload": 600
+    },
+    "star_multiplier_permille": {
+      "1": 1000,
+      "2": 850,
+      "3": 700
+    },
+    "role_multiplier_permille": {
+      "normal": 1000,
+      "elite": 750
+    },
+    "vessel_multiplier_permille": {
+      "standard": 1000,
+      "crafted_basic": 1150,
+      "advanced": 1350,
+      "advanced_element_match": 1750,
+      "master": 10000
+    },
     "friendly_bonus_percent": 25,
     "stage_higher_bonus_percent": 15,
     "stage_lower_penalty_percent": 25
@@ -400,14 +445,14 @@
     "element_damage_permille": {
       "metal": 910,
       "wood": 920,
-      "water": 860,
-      "fire": 830,
+      "water": 890,
+      "fire": 760,
       "earth": 920,
-      "ice": 720,
+      "ice": 740,
       "wind": 1360,
-      "thunder": 1210,
-      "light": 1090,
-      "shadow": 950
+      "thunder": 1270,
+      "light": 1220,
+      "shadow": 880
     }
   }
 }

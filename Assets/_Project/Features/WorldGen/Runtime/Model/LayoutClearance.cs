@@ -77,9 +77,13 @@ namespace Cosmimera.WorldGen
         private bool[] _removed;
         private readonly RunCropField[] _cropFields;
 
-        /// <summary>Clearance ring added around the farthest building corner of an inhabited settlement (m).</summary>
+        /// <summary>Extra clearance beyond <see cref="SettlementPlanner.WallClearM"/> so the settlement apron encloses its wall ring (m).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
-        public const float SettlementApronM = 4.5f;
+        public const float SettlementApronExtraM = 0.5f;
+
+        /// <summary>Clearance ring added around the farthest building corner of an inhabited settlement (m), linked to <see cref="SettlementPlanner.WallClearM"/>.</summary>
+        /// <remarks>Pre: none. Post: constant equals SettlementPlanner.WallClearM + SettlementApronExtraM (&gt; WallClearM). Side effects: none.</remarks>
+        public const float SettlementApronM = SettlementPlanner.WallClearM + SettlementApronExtraM;
 
         /// <summary>Minimum bounding radius of a non-empty inhabited settlement (m).</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -292,6 +296,54 @@ namespace Cosmimera.WorldGen
             return OnCropField(math.normalize(direction), marginM);
         }
 
+        /// <summary>True when the great-circle segment from <paramref name="from"/> to <paramref name="to"/> intersects any crop field grown by <paramref name="marginM"/>.</summary>
+        /// <remarks>
+        /// REQ: planet-world.md#作物田 (P3-21-O2): lets region walls and movement segments detect crop-field crossings deterministically.
+        /// Pre: from and to finite and non-zero (normalized internally); marginM finite and &gt;= 0; stepM finite and &gt; 0.
+        /// Post: true iff either endpoint or any sample along the great-circle arc every stepM metres lies inside a crop field grown by marginM; independent of constructor margin.
+        /// Side effects: none.
+        /// </remarks>
+        public bool IsSegmentOnCropField(float3 from, float3 to, float marginM, float stepM = 1f)
+        {
+            Contract.Requires(math.all(math.isfinite(from)) && math.lengthsq(from) > 0f,
+                "from must be finite and non-zero");
+            Contract.Requires(math.all(math.isfinite(to)) && math.lengthsq(to) > 0f,
+                "to must be finite and non-zero");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            Contract.Requires(math.isfinite(stepM) && stepM > 0f, "stepM must be finite and > 0");
+            if (_cropFields.Length == 0)
+            {
+                return false;
+            }
+
+            float3 a = math.normalize(from);
+            float3 b = math.normalize(to);
+            if (OnCropField(a, marginM) || OnCropField(b, marginM))
+            {
+                return true;
+            }
+
+            float angle = math.acos(math.clamp(math.dot(a, b), -1f, 1f));
+            float arcM = angle * _radius;
+            int steps = (int)math.ceil(arcM / stepM);
+            if (steps <= 1)
+            {
+                return false;
+            }
+
+            for (int i = 1; i < steps; i++)
+            {
+                float t = (float)i / steps;
+                float3 mid = math.lerp(a, b, t);
+                if (math.lengthsq(mid) > 1e-12f && OnCropField(math.normalize(mid), marginM))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private bool OnCropField(float3 p, float marginM)
         {
             foreach (RunCropField f in _cropFields)
@@ -303,6 +355,20 @@ namespace Cosmimera.WorldGen
             }
 
             return false;
+        }
+
+        /// <summary>True when <paramref name="direction"/> lies within (half wall thickness + <paramref name="marginM"/>) of a wall segment.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized internally); marginM finite and &gt;= 0.
+        /// Post: independent of the constructor margin, roads, buildings, and crop fields.
+        /// Side effects: none.
+        /// </remarks>
+        public bool IsOnWall(float3 direction, float marginM)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            return OnWall(math.normalize(direction), marginM);
         }
 
         private bool OnWall(float3 p, float marginM)

@@ -8,9 +8,11 @@ Receipt validation is not an attestation that a binary was built from this check
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -22,6 +24,20 @@ REQUIRED = (
     "Cosmimera_Data/globalgamemanagers",
     "Cosmimera_Data/il2cpp_data/Metadata/global-metadata.dat",
 )
+
+
+def _is_junction(path):
+    """Return True if path is a Windows directory junction (Python 3.11+ compatible)."""
+    if hasattr(path, "is_junction"):
+        return bool(path.is_junction())
+    if os.name == "nt":
+        try:
+            if not path.is_symlink():
+                attrs = getattr(os.lstat(path), "st_file_attributes", 0)
+                return bool(attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+        except OSError:
+            return False
+    return False
 
 
 def sha256(path):
@@ -63,7 +79,7 @@ def package(root, name, build_log, editmode, playmode, preview=None):
         relative = path.relative_to(player)
         if any(part.endswith(("_DoNotShip", "_ButDontShipItWithYourGame")) for part in relative.parts):
             continue
-        if path.is_symlink() or path.is_junction():
+        if path.is_symlink() or _is_junction(path):
             raise ValueError(f"Player contains a link: {relative}")
         if path.is_file():
             files.append((path, relative.as_posix()))

@@ -465,6 +465,7 @@ namespace Cosmimera.WorldGen
         private readonly float _radius;
         private readonly LayoutClearance _clearance;
         private readonly Func<float3, bool> _isLand;
+        private readonly bool _avoidCropFields;
         private readonly float3[] _currentDirections;
         private readonly float3[] _currentFacings;
         private readonly bool[] _defeated;
@@ -472,13 +473,15 @@ namespace Cosmimera.WorldGen
         private int _pursuingTrainer = -1;
         private long _lastStepMs = long.MinValue;
 
-        internal RunTrainers(RunTrainer[] trainers, float radius, LayoutClearance clearance, Func<float3, bool> isLand)
+        internal RunTrainers(RunTrainer[] trainers, float radius, LayoutClearance clearance, Func<float3, bool> isLand,
+            bool avoidCropFields = false)
         {
             _trainers = trainers;
             Trainers = Array.AsReadOnly(trainers);
             _radius = radius;
             _clearance = clearance;
             _isLand = isLand;
+            _avoidCropFields = avoidCropFields;
             _currentDirections = new float3[trainers.Length];
             _currentFacings = new float3[trainers.Length];
             _defeated = new bool[trainers.Length];
@@ -500,6 +503,10 @@ namespace Cosmimera.WorldGen
         /// <summary>Generated trainers in deterministic order.</summary>
         /// <remarks>Pre: none. Post: read-only, non-null. Side effects: none.</remarks>
         public IReadOnlyList<RunTrainer> Trainers { get; }
+
+        /// <summary>True when outdoor movement and placement checks avoid crop fields (P3-21-O2).</summary>
+        /// <remarks>Pre: none. Post: matches the flag supplied at generation. Side effects: none.</remarks>
+        public bool AvoidCropFields => _avoidCropFields;
 
         /// <summary>Monotonic step counter incremented by every <see cref="Step"/> call or pursuit move.</summary>
         /// <remarks>Pre: none. Post: 0 before first Step. Side effects: none.</remarks>
@@ -1011,7 +1018,8 @@ namespace Cosmimera.WorldGen
             }
 
             return !_clearance.IsInsideBuilding(dir, WallClearanceM) &&
-                !_clearance.IsInsideSettlement(dir, PopulacePlanner.BodyRadiusM);
+                !_clearance.IsInsideSettlement(dir, PopulacePlanner.BodyRadiusM) &&
+                (!_avoidCropFields || !_clearance.IsOnCropField(dir, WallClearanceM));
         }
 
         private MoveResult Steer(int index, float3 dest, int speedPermille, int dtMs)
@@ -1086,7 +1094,8 @@ namespace Cosmimera.WorldGen
                 }
 
                 return !_clearance.IsInsideBuilding(b, PopulacePlanner.BodyRadiusM) &&
-                       !_clearance.IsInsideSettlement(b, PopulacePlanner.BodyRadiusM);
+                       !_clearance.IsInsideSettlement(b, PopulacePlanner.BodyRadiusM) &&
+                       (!_avoidCropFields || !_clearance.IsOnCropField(b, PopulacePlanner.BodyRadiusM));
             }
 
             return IsSegmentClear(a, b);

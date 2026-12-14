@@ -1,0 +1,70 @@
+{
+  "egg_earth_anvil_ankylosaur": {
+    "name": "鐵砧甲龍蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「石錘幼甲龍」。"
+  },
+  "egg_fire_magma_hornbill": {
+    "name": "熔盔犀鳥蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「炭喙小犀鳥」。"
+  },
+  "egg_ice_prism_narwhal": {
+    "name": "稜牙一角鯨蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「冰芽小鯨」。"
+  },
+  "egg_light_solar_peacock": {
+    "name": "日屏孔雀蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「曦羽雛孔雀」。"
+  },
+  "egg_metal_gyro_hummingbird": {
+    "name": "陀螺蜂鳥蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「針喙小蜂鳥」。"
+  },
+  "egg_metal_halberd_pangolin": {
+    "name": "戟鱗穿山甲蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「鋼鱗幼穿山」。"
+  },
+  "egg_mythic_earth": {
+    "name": "玄岳神獸蛋",
+    "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「磐岩幼角龍」。"
+  },
+  "egg_mythic_fire": {
+    "name": "赤炎神獸蛋",
+    "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「餘燼幼霸龍」。"
+  },
+  "egg_mythic_thunder": {
+    "name": "金鵬神獸蛋",
+    "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「金羽幼雷鵬」。"
+  },
+  "egg_mythic_water": {
+    "name": "鯤鵬神獸蛋",
+    "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「玄冥幼鯤」。"
+  },
+  "egg_mythic_wind": {
+    "name": "巽風神獸蛋",
+    "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「疾風幼神龍」。"
+  },
+  "egg_mythic_wood": {
+    "name": "古林神獸蛋",
+    "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「嫩林幼神龍」。"
+  },
+  "egg_shadow_abyss_nautilus": {
+    "name": "幽螺鸚鵡螺蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「墨殼小螺」。"
+  },
+  "egg_thunder_aurora_lynx": {
+    "name": "極光猞猁蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「電耳小猞猁」。"
+  },
+  "egg_water_lotus_manatee": {
+    "name": "蓮葉海牛蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「荷芽小海牛」。"
+  },
+  "egg_wind_frigate_glider": {
+    "name": "長空軍艦鳥蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「緋囊雛軍艦」。"
+  },
+  "egg_wood_bamboo_okapi": {
+    "name": "翠竹霍加狓蛋",
+    "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「竹芽幼加狓」。"
+  }
+}

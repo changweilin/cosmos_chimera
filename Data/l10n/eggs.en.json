@@ -1,0 +1,70 @@
+{
+  "egg_earth_anvil_ankylosaur": {
+    "name": "Anvil Ankylosaur Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Pebbleclub Ankylo."
+  },
+  "egg_fire_magma_hornbill": {
+    "name": "Magma Hornbill Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Charbeak Hornbill."
+  },
+  "egg_ice_prism_narwhal": {
+    "name": "Prism Narwhal Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Frostbud Narwhal."
+  },
+  "egg_light_solar_peacock": {
+    "name": "Solar Peacock Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Dawnplume Peachick."
+  },
+  "egg_metal_gyro_hummingbird": {
+    "name": "Gyro Hummingbird Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Needledart Hummer."
+  },
+  "egg_metal_halberd_pangolin": {
+    "name": "Halberd Pangolin Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Steelscale Squire."
+  },
+  "egg_mythic_earth": {
+    "name": "Bastion Sovereign Egg",
+    "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Terragis Calf."
+  },
+  "egg_mythic_fire": {
+    "name": "Caldera Sovereign Egg",
+    "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Pyrorex Hatchling."
+  },
+  "egg_mythic_thunder": {
+    "name": "Garuda Sovereign Egg",
+    "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Garudavolt Fledgling."
+  },
+  "egg_mythic_water": {
+    "name": "Kunpeng Sovereign Egg",
+    "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Kunpeng Abyss Fry."
+  },
+  "egg_mythic_wind": {
+    "name": "Zephyr Sovereign Egg",
+    "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Zephyris Hatchling."
+  },
+  "egg_mythic_wood": {
+    "name": "Sylvan Sovereign Egg",
+    "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Sylvanis Hatchling."
+  },
+  "egg_shadow_abyss_nautilus": {
+    "name": "Abyss Nautilus Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Inkshell Nautilus."
+  },
+  "egg_thunder_aurora_lynx": {
+    "name": "Aurora Lynx Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Sparkear Lynx."
+  },
+  "egg_water_lotus_manatee": {
+    "name": "Lotus Manatee Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Lotusbud Manatee."
+  },
+  "egg_wind_frigate_glider": {
+    "name": "Frigate Glider Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Redpouch Frigate."
+  },
+  "egg_wood_bamboo_okapi": {
+    "name": "Bamboo Okapi Egg",
+    "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Bambooshoot Okapi."
+  }
+}

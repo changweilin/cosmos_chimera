@@ -393,5 +393,51 @@ namespace Cosmimera.Save.Tests
             Assert.That(sanitized.Get(1).Exp, Is.EqualTo(100), "remapping preserves creature XP");
             Assert.That(sanitized.ToJson(), Does.Not.Contain("retired_demo_species"));
         }
+
+        [TestCase("\"eggs\":[{\"egg_id\":\"\",\"vessel\":0,\"progress_ppm\":0}]")]
+        [TestCase("\"eggs\":[{\"egg_id\":\"egg_sun\",\"vessel\":99,\"progress_ppm\":0}]")]
+        [TestCase("\"eggs\":[{\"egg_id\":\"egg_sun\",\"vessel\":0,\"progress_ppm\":-1}]")]
+        [TestCase("\"eggs\":[{\"egg_id\":\"egg_sun\",\"vessel\":0,\"progress_ppm\":1000001}]")]
+        [TestCase("\"eggs\":[{\"egg_id\":\"e1\",\"vessel\":0,\"progress_ppm\":0},{\"egg_id\":\"e2\",\"vessel\":0,\"progress_ppm\":0},{\"egg_id\":\"e3\",\"vessel\":0,\"progress_ppm\":0},{\"egg_id\":\"e4\",\"vessel\":0,\"progress_ppm\":0},{\"egg_id\":\"e5\",\"vessel\":0,\"progress_ppm\":0},{\"egg_id\":\"e6\",\"vessel\":0,\"progress_ppm\":0},{\"egg_id\":\"e7\",\"vessel\":0,\"progress_ppm\":0}]")]
+        public void Format_6_rejects_invalid_eggs_while_format_5_ignores_eggs(string eggsField)
+        {
+            Assert.Throws<InvalidDataException>(() => Parse(BuildMinimalValidJson(6, eggsField)));
+
+            LobbySave v5 = Parse(BuildMinimalValidJson(5, eggsField));
+            Assert.That(v5.LoadedFormatVersion, Is.EqualTo(5));
+            Assert.That(v5.Eggs, Is.Empty, "formats 1..5 ignore eggs");
+        }
+
+        [TestCase("\"craft_stock\":[{\"id\":\"INVALID!\",\"qty\":1}]")]
+        [TestCase("\"craft_stock\":[{\"id\":\"iron_ore\",\"qty\":0}]")]
+        [TestCase("\"craft_stock\":[{\"id\":\"iron_ore\",\"qty\":-3}]")]
+        [TestCase("\"craft_stock\":[{\"id\":\"iron_ore\",\"qty\":1},{\"id\":\"iron_ore\",\"qty\":2}]")]
+        [TestCase("\"equipment\":[{\"owner\":99,\"slot\":\"weapon\",\"item\":\"iron_blade\"}]")]
+        [TestCase("\"equipment\":[{\"owner\":0,\"slot\":\"bad_slot\",\"item\":\"iron_blade\"}]")]
+        [TestCase("\"equipment\":[{\"owner\":0,\"slot\":\"weapon\",\"item\":\"\"}]")]
+        [TestCase("\"equipment\":[{\"owner\":0,\"slot\":\"weapon\",\"item\":\"a_blade\"},{\"owner\":0,\"slot\":\"weapon\",\"item\":\"b_blade\"}]")]
+        public void Format_7_rejects_invalid_craft_stock_and_equipment_while_format_6_ignores_them(string extraField)
+        {
+            Assert.Throws<InvalidDataException>(() => Parse(BuildMinimalValidJson(7, extraField)));
+
+            LobbySave v6 = Parse(BuildMinimalValidJson(6, extraField));
+            Assert.That(v6.LoadedFormatVersion, Is.EqualTo(6));
+            Assert.That(v6.CraftStock.Snapshot(), Is.Empty);
+            Assert.That(v6.Equipment.Snapshot(), Is.Empty);
+        }
+
+        [Test]
+        public void Format_8_rejects_undefined_visual_vessel_while_format_7_defaults_to_vessel()
+        {
+            string badV8 = "{\"version\":8,\"next_instance_id\":2,\"starter_line\":\"starter_sun_line\",\"party\":[1]," +
+                           "\"owned\":[{\"instance_id\":1,\"species_id\":\"sun_solpip_fox\",\"vessel\":1,\"visual_vessel\":99,\"exp\":100}]}";
+            Assert.Throws<InvalidDataException>(() => Parse(badV8));
+
+            string badVisualInV7 = badV8.Replace("\"version\":8", "\"version\":7");
+            LobbySave v7 = Parse(badVisualInV7);
+            Assert.That(v7.LoadedFormatVersion, Is.EqualTo(7));
+            Assert.That(v7.Get(1).VisualVessel, Is.EqualTo(VesselKind.GlassBead),
+                "formats 1..7 default VisualVessel to Vessel");
+        }
     }
 }

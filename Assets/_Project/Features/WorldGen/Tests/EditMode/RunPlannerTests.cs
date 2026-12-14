@@ -475,5 +475,72 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() =>
                 RunPlanner.Generate(_planet, 1, _type, CreatureStage.Adult, new List<CreatureDef>(), _vocab, null));
         }
+
+        [Test]
+        public void FirstInRings_and_NearestLand_enforce_deterministic_probe_budget()
+        {
+            float3 origin = new float3(0f, 1f, 0f);
+            // Tiny land cap near the antipode (-y): requires tens of thousands of probes.
+            System.Func<float3, bool> farLand = d => d.y < -0.99f;
+
+            Assert.That(RunPlanner.FirstInRings(origin, farLand, 50, out float3 _, out int usedTight), Is.False);
+            Assert.That(usedTight, Is.EqualTo(50), "must stop deterministically at maxProbes");
+            Assert.Throws<ContractException>(() => RunPlanner.NearestLand(origin, farLand, 50));
+            Assert.Throws<ContractException>(() => RunPlanner.NearestLand(origin, farLand, 0));
+
+            // When budget is sufficient, budgeted and default sweeps return bit-identical directions.
+            float3 full = RunPlanner.NearestLand(origin, farLand);
+            float3 budgeted = RunPlanner.NearestLand(origin, farLand, RunPlanner.DefaultNearestLandProbeBudget, out int usedFull);
+            Assert.That(budgeted, Is.EqualTo(full));
+            Assert.That(usedFull, Is.GreaterThan(50));
+            Assert.That(usedFull, Is.LessThanOrEqualTo(RunPlanner.DefaultNearestLandProbeBudget));
+        }
+
+        [Test]
+        public void Generate_memoizes_nearest_land_fallbacks_and_stays_deterministic()
+        {
+            // Small land island around +y (radius ~0.18 rad > MinLandCapRad = 0.04 rad): most region sites fall in sea.
+            int callsA = 0;
+            System.Func<float3, bool> tinyIslandA = d => { callsA++; return d.y > 0.985f; };
+            RunPlan planA = RunPlanner.Generate(_planet, 42UL, _type, CreatureStage.Adult, _pool, _vocab, tinyIslandA);
+
+            int callsB = 0;
+            System.Func<float3, bool> tinyIslandB = d => { callsB++; return d.y > 0.985f; };
+            RunPlan planB = RunPlanner.Generate(_planet, 42UL, _type, CreatureStage.Adult, _pool, _vocab, tinyIslandB);
+
+            Assert.That(RunPlanner.Hash(planB), Is.EqualTo(RunPlanner.Hash(planA)), "same seed must remain bit-identical");
+            Assert.That(callsA, Is.EqualTo(callsB), "probe count itself must be deterministic");
+            Assert.That(callsA, Is.LessThan(RunPlanner.DefaultPlanLandProbeBudget), "memoized sweeps stay well within budget");
+            Assert.That(planA.LandingDirection.y, Is.GreaterThan(0.985f));
+            foreach (RunSpawn s in planA.Spawns)
+            {
+                Assert.That(s.Direction.y, Is.GreaterThan(0.985f));
+            }
+        }
+
+        [Test]
+        public void Spawn_crop_field_avoidance_relocates_spawns_off_crop_fields()
+        {
+            float3 center = new float3(0f, 1f, 0f);
+            var field = new RunCropField(-1, CropKind.Rice, center, new float3(1f, 0f, 0f), 20f);
+            var layout = new RunLayout(new RunRoad[0], new RunSettlement[0], new RunBuilding[0],
+                cropFields: new[] { field });
+            var clearance = new LayoutClearance(_planet, layout, 0f);
+
+            System.Func<float3, bool> pred = RunPlanner.ExcludeCropFields(null, clearance, 1f);
+            Assert.That(pred(center), Is.False, "crop field interior must be excluded");
+            Assert.That(pred(new float3(0f, -1f, 0f)), Is.True, "antipode is clear");
+
+            float3 relocated = RunPlanner.RelocateSpawnOffCropField(center, clearance, null, 1f);
+            Assert.That(clearance.IsOnCropField(relocated, 1f), Is.False, "relocated spawn must be outside crop field + margin");
+
+            float3 alreadyClear = new float3(0f, -1f, 0f);
+            Assert.That(RunPlanner.RelocateSpawnOffCropField(alreadyClear, clearance, null, 1f), Is.EqualTo(alreadyClear));
+
+            Assert.Throws<ContractException>(() => RunPlanner.ExcludeCropFields(null, null, 0f));
+            Assert.Throws<ContractException>(() => RunPlanner.ExcludeCropFields(null, clearance, -1f));
+            Assert.Throws<ContractException>(() => RunPlanner.RelocateSpawnOffCropField(float3.zero, clearance, null));
+            Assert.Throws<ContractException>(() => RunPlanner.RelocateSpawnOffCropField(center, clearance, null, 0f, 0));
+        }
     }
 }

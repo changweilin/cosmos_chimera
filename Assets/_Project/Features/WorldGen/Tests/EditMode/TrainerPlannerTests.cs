@@ -526,5 +526,42 @@ namespace Cosmimera.WorldGen.Tests
             string[] expected = File.ReadAllLines(snapPath);
             CollectionAssert.AreEqual(expected, actualLines);
         }
+
+        [Test]
+        public void AvoidCropFields_keeps_trainers_and_wandering_steps_off_crop_fields()
+        {
+            var (planet, plan, layout) = MakePlanet(123UL);
+            var clearance = new LayoutClearance(planet, layout, 0f);
+
+            RunTrainers baseline = TrainerPlanner.Generate(planet, plan, layout, _pool, MultiHabitat, null, 12, 24);
+            RunTrainers avoiding = TrainerPlanner.Generate(planet, plan, layout, _pool, MultiHabitat, null, 12, 24,
+                avoidCropFields: true);
+
+            Assert.That(baseline.AvoidCropFields, Is.False);
+            Assert.That(avoiding.AvoidCropFields, Is.True);
+            Assert.That(avoiding.Trainers.Count, Is.EqualTo(TrainerPlanner.TargetCountForRadius(planet.Radius)));
+
+            for (int i = 0; i < avoiding.Trainers.Count; i++)
+            {
+                Assert.That(clearance.IsOnCropField(avoiding.Trainers[i].HomeDirection, TrainerPlanner.CropFieldMarginM),
+                    Is.False, $"trainer {i} home must stay off crop fields");
+            }
+
+            // Step simulation forward to confirm wandering never enters a crop field.
+            for (long nowMs = 0; nowMs <= 20000; nowMs += 250)
+            {
+                avoiding.Step(nowMs, 250);
+                for (int i = 0; i < avoiding.Trainers.Count; i++)
+                {
+                    Assert.That(clearance.IsOnCropField(avoiding.CurrentDirection(i), 0f), Is.False,
+                        $"trainer {i} entered a crop field at {nowMs} ms");
+                }
+            }
+
+            // Deterministic: repeated generation with avoidCropFields: true yields the exact same hash.
+            RunTrainers avoidingRepeat = TrainerPlanner.Generate(planet, plan, layout, _pool, MultiHabitat, null, 12, 24,
+                avoidCropFields: true);
+            Assert.That(TrainerPlanner.Hash(avoidingRepeat), Is.EqualTo(TrainerPlanner.Hash(avoiding)));
+        }
     }
 }

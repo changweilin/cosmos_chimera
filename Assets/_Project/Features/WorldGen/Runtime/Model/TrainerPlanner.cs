@@ -571,6 +571,10 @@ namespace Cosmimera.WorldGen
             return 6;
         }
 
+        /// <summary>Clearance kept between a trainer anchor and any crop field when crop-field avoidance is enabled (m).</summary>
+        /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
+        public const float CropFieldMarginM = 0.5f;
+
         /// <summary>
         /// Generates all outdoor wandering trainers for a planet run, matching habitats to duties, duties to professions,
         /// excluding overlaps between different professions sharing a duty, and keeping all trainers outside settlements.
@@ -579,15 +583,17 @@ namespace Cosmimera.WorldGen
         /// Pre: planet valid; plan, layout, wildPool and habitatAt non-null; wildPool non-empty; wildNormalMaxLevel &gt;= 1;
         ///      bossLevel &gt;= 1; planet.IsValid; maxStage defined.
         /// Post: Trainers.Count == TargetCountForRadius(planet.Radius); every trainer lies outside all inhabited
-        ///       settlements and buildings, allows habitatAt(HomeDirection) in its Duty, has a valid team in wildPool
+        ///       settlements and buildings (and outside crop fields when <paramref name="avoidCropFields"/> is true),
+        ///       allows habitatAt(HomeDirection) in its Duty, has a valid team in wildPool
         ///       (preferring creatures with Stage &lt;= maxStage when any exist), and no two trainers with different
-        ///       ProfessionId and the same Duty overlap activity caps.
+        ///       ProfessionId and the same Duty overlap activity caps. Default <paramref name="avoidCropFields"/> = false
+        ///       preserves pinned v1 snapshots for identical seeds.
         /// Side effects: allocates RunTrainers and its entries.
         /// </remarks>
         public static RunTrainers Generate(in PlanetConfig planet, RunPlan plan, RunLayout layout,
             IReadOnlyList<CreatureDef> wildPool, Func<float3, string> habitatAt, Func<float3, bool> isLand,
             int wildNormalMaxLevel, int bossLevel, string eraTag = null,
-            CreatureStage maxStage = CreatureStage.Adult)
+            CreatureStage maxStage = CreatureStage.Adult, bool avoidCropFields = false)
         {
             Contract.Requires(planet.IsValid, "planet must be valid");
             Contract.Requires(plan != null && layout != null && wildPool != null && habitatAt != null,
@@ -607,7 +613,7 @@ namespace Cosmimera.WorldGen
             for (int i = 0; i < targetCount; i++)
             {
                 float3 anchor = anchors[i % anchors.Length];
-                if (!FindClearAnchor(anchor, bossDir, planet.Radius, clearance, isLand, placed, out float3 initialDir))
+                if (!FindClearAnchor(anchor, bossDir, planet.Radius, clearance, isLand, placed, avoidCropFields, out float3 initialDir))
                 {
                     throw new ContractException(new StringBuilder("no clear trainer placement for slot ").Append(i).ToString());
                 }
@@ -636,6 +642,7 @@ namespace Cosmimera.WorldGen
                         (isLand == null || isLand(p)) &&
                         !clearance.IsInsideSettlement(p, SettlementMarginM) &&
                         !clearance.IsInsideBuilding(p, BuildingMarginM) &&
+                        (!avoidCropFields || !clearance.IsOnCropField(p, CropFieldMarginM)) &&
                         ClearOfBoss(p, bossDir, radius) &&
                         ClearOfTrainers(placed, p, radius) &&
                         dSpec.AllowsHabitat(habitatAt(p)) &&
@@ -659,7 +666,7 @@ namespace Cosmimera.WorldGen
                     dir, facing, trainerSeed, prof.PropRole, team));
             }
 
-            return new RunTrainers(placed.ToArray(), planet.Radius, clearance, isLand);
+            return new RunTrainers(placed.ToArray(), planet.Radius, clearance, isLand, avoidCropFields);
         }
 
         private static TrainerProfessionDuty D(TrainerDutyId duty, int weight) => new TrainerProfessionDuty(duty, weight);
@@ -714,12 +721,13 @@ namespace Cosmimera.WorldGen
         }
 
         private static bool FindClearAnchor(float3 anchor, float3 bossDir, float radius, LayoutClearance clearance,
-            Func<float3, bool> isLand, List<RunTrainer> placed, out float3 dir)
+            Func<float3, bool> isLand, List<RunTrainer> placed, bool avoidCropFields, out float3 dir)
         {
             bool Clear(float3 p) =>
                 (isLand == null || isLand(p)) &&
                 !clearance.IsInsideSettlement(p, SettlementMarginM) &&
                 !clearance.IsInsideBuilding(p, BuildingMarginM) &&
+                (!avoidCropFields || !clearance.IsOnCropField(p, CropFieldMarginM)) &&
                 ClearOfBoss(p, bossDir, radius) &&
                 ClearOfTrainers(placed, p, radius);
 

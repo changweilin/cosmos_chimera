@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmimera.local/schemas/achievement.schema.json",
+  "title": "Cosmos Chimera Steam Achievement Catalog",
+  "description": "Platform-decoupled achievement definition catalog for Cosmimera (P7-13 / SM-16).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "feature",
+    "achievements"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "catalog_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "feature": {
+      "type": "string",
+      "const": "P7-13"
+    },
+    "achievements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/achievement"
+      }
+    }
+  },
+  "$defs": {
+    "achievementId": {
+      "type": "string",
+      "pattern": "^ach_[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "steamApiName": {
+      "type": "string",
+      "pattern": "^ACH_[A-Z0-9_]{2,60}$",
+      "maxLength": 64
+    },
+    "steamStatName": {
+      "type": ["string", "null"],
+      "pattern": "^STAT_[A-Z0-9_]{2,60}$",
+      "maxLength": 64
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "story",
+        "codex",
+        "capture",
+        "mythic",
+        "combat",
+        "homestead",
+        "crafting",
+        "exploration",
+        "multiplayer",
+        "mastery"
+      ]
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["bronze", "silver", "gold", "platinum"]
+    },
+    "ruleType": {
+      "type": "string",
+      "enum": [
+        "metric_threshold",
+        "story_event_all",
+        "story_event_any",
+        "mythic_captured_all",
+        "mythic_captured_count",
+        "codex_entries_all",
+        "compound_all"
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/ruleType"
+        },
+        "metric": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "target_value": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_flags": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          }
+        },
+        "required_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          }
+        },
+        "sub_rules": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "const": "metric_threshold" } }
+          },
+          "then": {
+            "required": ["metric", "target_value"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["story_event_all", "story_event_any"] } }
+          },
+          "then": {
+            "required": ["required_flags"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["mythic_captured_all", "codex_entries_all"] } }
+          },
+          "then": {
+            "required": ["required_ids"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "mythic_captured_count" } }
+          },
+          "then": {
+            "required": ["target_value"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "compound_all" } }
+          },
+          "then": {
+            "required": ["sub_rules"]
+          }
+        }
+      ]
+    },
+    "achievement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "steam_api_name",
+        "category",
+        "tier",
+        "hidden",
+        "display_order",
+        "icon_unlocked",
+        "icon_locked",
+        "steam_stat_name",
+        "rule"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/achievementId" },
+        "steam_api_name": { "$ref": "#/$defs/steamApiName" },
+        "category": { "$ref": "#/$defs/category" },
+        "tier": { "$ref": "#/$defs/tier" },
+        "hidden": { "type": "boolean" },
+        "display_order": { "type": "integer", "minimum": 1 },
+        "icon_unlocked": {
+          "type": "string",
+          "pattern": "^achievements/[a-z0-9_]+_unlocked\\.png$"
+        },
+        "icon_locked": {
+          "type": "string",
+          "pattern": "^achievements/[a-z0-9_]+_locked\\.png$"
+        },
+        "steam_stat_name": { "$ref": "#/$defs/steamStatName" },
+        "rule": { "$ref": "#/$defs/rule" }
+      }
+    }
+  }
+}

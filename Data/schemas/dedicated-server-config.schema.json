@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmimera.local/schemas/dedicated-server-config.schema.json",
+  "title": "Dedicated Server Configuration (SM-12 / P6-08)",
+  "description": "Fail-closed JSON Schema for Cosmos Chimera Dedicated Server operational configuration, aligned 1-to-1 with Assets/_Project/Features/Net/Api/DedicatedServerConfigContracts.cs (SM-12). Cross-field invariants (discovery_port != port when non-zero; max_bytes_per_second >= max_packet_bytes) are additionally enforced by tools/release/preflight.py and DedicatedServerConfigParser.Validate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["port", "seed"],
+  "properties": {
+    "room_name": {
+      "description": "Room display name (1..64 printable characters, no ASCII control characters). Default: 'COSMIMERA Dedicated'.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "default": "COSMIMERA Dedicated"
+    },
+    "port": {
+      "description": "TCP listen port in non-privileged range 1024..65535.",
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 65535
+    },
+    "discovery_port": {
+      "description": "UDP LAN discovery port: 0 (disabled) or 1024..65535. Must not collide with port when non-zero.",
+      "default": 0,
+      "oneOf": [
+        { "const": 0 },
+        { "type": "integer", "minimum": 1024, "maximum": 65535 }
+      ]
+    },
+    "mode": {
+      "description": "Authoritative room game mode ('coop', 'pvp', or 'arena' alias for ArenaPvp). Default: 'coop'.",
+      "type": "string",
+      "enum": ["coop", "pvp", "arena"],
+      "default": "coop"
+    },
+    "planet_type": {
+      "description": "Authoritative planet type identifier (1..64 lowercase ASCII [a-z0-9_-]). Default: 'verdant_planet'.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9_-]+$",
+      "default": "verdant_planet"
+    },
+    "max_players": {
+      "description": "Maximum player capacity (multiplayer.md: 1..4). Default: 4.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "default": 4
+    },
+    "tick_rate": {
+      "description": "Authoritative simulation tick rate in Hz (10..120). Default: 30.",
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 120,
+      "default": 30
+    },
+    "password_hash": {
+      "description": "Structured salted password hash (empty string for public server; plaintext forbidden). Accepts sha256:<salt_hex(16..128)>:<64_hex> or pbkdf2-sha256:<iter(10000..1000000)>:<salt_hex(16..128)>:<64_hex>.",
+      "type": "string",
+      "default": "",
+      "oneOf": [
+        { "const": "" },
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-fA-F]{16,128}:[0-9a-fA-F]{64}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^pbkdf2-sha256:(?:[1-9][0-9]{4,5}|1000000):[0-9a-fA-F]{16,128}:[0-9a-fA-F]{64}$"
+        }
+      ]
+    },
+    "seed": {
+      "description": "Initial authoritative planet seed (positive 64-bit unsigned integer > 0).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "seed_rotation": {
+      "description": "Deterministic planet seed rotation policy. Default: 'fixed'.",
+      "type": "string",
+      "enum": ["fixed", "per_run", "interval_minutes", "daily"],
+      "default": "fixed"
+    },
+    "seed_rotation_interval_minutes": {
+      "description": "Rotation interval in minutes: 5..10080 when seed_rotation=='interval_minutes', otherwise 0. Default: 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10080,
+      "default": 0
+    },
+    "whitelist_enabled": {
+      "description": "Whether account whitelist admission is enforced by default. Default: false.",
+      "type": "boolean",
+      "default": false
+    },
+    "max_packet_bytes": {
+      "description": "Maximum wire packet size in bytes (64..65536). Default: 4096.",
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 65536,
+      "default": 4096
+    },
+    "max_packets_per_second": {
+      "description": "Maximum incoming packets per peer per second (1..10000). Default: 60.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 60
+    },
+    "max_bytes_per_second": {
+      "description": "Maximum incoming bandwidth per peer in bytes per second (must be >= max_packet_bytes and <= 16777216). Default: 65536.",
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 16777216,
+      "default": 65536
+    }
+  },
+  "if": {
+    "properties": {
+      "seed_rotation": { "const": "interval_minutes" }
+    },
+    "required": ["seed_rotation"]
+  },
+  "then": {
+    "required": ["seed_rotation_interval_minutes"],
+    "properties": {
+      "seed_rotation_interval_minutes": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 10080
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "seed_rotation_interval_minutes": {
+        "const": 0
+      }
+    }
+  }
+}

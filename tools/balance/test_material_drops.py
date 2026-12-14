@@ -49,8 +49,12 @@ class MaterialDropTests(unittest.TestCase):
                       "lava_planet": ("fire", "earth"),
                       "ice_crystal_planet": ("ice", "water"),
                       "storm_planet": ("thunder", "wind"),
-                      "mineral_planet": ("metal", "earth"),
-                      "twilight_planet": ("light", "shadow")}
+                      "mineral_planet": ("earth", "metal"),
+                      "twilight_planet": ("shadow", "light"),
+                      "ocean_planet": ("water", "wood"),
+                      "gale_planet": ("wind", "earth"),
+                      "radiant_planet": ("light", "fire"),
+                      "metal_planet": ("metal", "thunder")}
         self.assertEqual(documented, catalog.planets)
 
     def test_event_distribution_exhaustive_integer_rolls_matches_expectation(self):
@@ -114,22 +118,35 @@ class MaterialDropTests(unittest.TestCase):
                 self.assertEqual(yields, model.run_yield(planet))
 
     def test_accessibility_cannot_be_hidden_by_high_drop_rates(self):
-        expected_missing = {"A": {"light", "shadow", "thunder"}, "B": set()}
+        # Post-expansion live catalog: all 10 elements are reachable in both A and B.
         for model in self.models:
             for tier in (1, 2, 3):
                 missing = {e for e in model.catalog.elements if all(
                     model.run_yield(p)[e, tier] == 0 for p in model.catalog.planets)}
-                self.assertEqual(expected_missing[model.option], missing)
-                for element in missing:
-                    for planet in model.catalog.planets:
-                        self.assertEqual((None, None), model.completion(
-                            planet, {"element": element, "tier": tier, "qty": 1}))
-        b = self.models[1]
-        for creature in b.catalog.creatures.values():
-            if creature["evolution"]:
-                for cost in creature["evolution"]["materials"]:
-                    self.assertTrue(any(b.run_yield(p)[cost["element"], cost["tier"]] > 0
-                                        for p in b.catalog.planets))
+                self.assertEqual(set(), missing)
+            for creature in model.catalog.creatures.values():
+                if creature["evolution"]:
+                    for cost in creature["evolution"]["materials"]:
+                        self.assertTrue(any(model.run_yield(p)[cost["element"], cost["tier"]] > 0
+                                            for p in model.catalog.planets))
+        # Controlled synthetic Option A fixture missing 3 elements: 100% drop rates
+        # must still report all 3 elements as inaccessible across every tier and planet.
+        withheld = {"light", "shadow", "thunder"}
+        synthetic_a = deepcopy(self.models[0])
+        synthetic_a.catalog.wild = tuple(
+            c for c in synthetic_a.catalog.wild
+            if max(c["mastery"], key=c["mastery"].get) not in withheld
+        )
+        for role in ROLES:
+            synthetic_a.document["rules"][role]["chance_percent"] = 100
+        for tier in (1, 2, 3):
+            missing = {e for e in synthetic_a.catalog.elements if all(
+                synthetic_a.run_yield(p)[e, tier] == 0 for p in synthetic_a.catalog.planets)}
+            self.assertEqual(withheld, missing)
+            for element in missing:
+                for planet in synthetic_a.catalog.planets:
+                    self.assertEqual((None, None), synthetic_a.completion(
+                        planet, {"element": element, "tier": tier, "qty": 1}))
 
     def test_expected_runs_matches_independent_small_binomial_linear_system(self):
         for encounters, p in product((1, 2, 3, 13), (Fraction(1, 2), Fraction(1, 20), Fraction(3, 10))):
@@ -196,7 +213,7 @@ class MaterialDropTests(unittest.TestCase):
                     model.event_drop("lava_planet", "normal", victim, roll)
             for planet, role, victim_id in (("unknown", "normal", victim),
                                             ("lava_planet", "capture", victim),
-                                            ("lava_planet", "normal", "sun_mirror_chick")):
+                                            ("lava_planet", "normal", "nonexistent_creature_id")):
                 with self.assertRaises(ValueError):
                     model.event_drop(planet, role, victim_id, 99)
             for bad in (-1, True, 2 if model.option == "B" else 1):

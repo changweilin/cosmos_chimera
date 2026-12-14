@@ -89,6 +89,18 @@ namespace Cosmimera.Lobby
                 inTrainerBattle,
                 inIndoorDungeon,
                 isBeginnerQuest);
+
+        /// <summary>
+        /// Creates the default single-player backward-compatible <see cref="HomesteadAccessPolicy"/> for a Homestead slot.
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/lobby-meta.md#星球家園系統 (P4-13).
+        /// Pre: homesteadId >= 1; ownerPlayerId non-whitespace.
+        /// Post: returns OwnerOnly policy with 0 concurrent visitors and anti-grief locks enabled.
+        /// Side effects: allocates HomesteadAccessPolicy.
+        /// </remarks>
+        public static HomesteadAccessPolicy CreateDefaultAccessPolicy(int homesteadId, string ownerPlayerId) =>
+            HomesteadAccessPolicy.CreateSinglePlayerDefault(homesteadId, ownerPlayerId);
     }
 
     /// <summary>Immutable descriptor of one creature stationed on a Homestead for pure work simulation.</summary>
@@ -523,6 +535,91 @@ namespace Cosmimera.Lobby
             }
 
             return PlacementValidationResult.Ok;
+        }
+
+        /// <summary>
+        /// Evaluates multiplayer ACL authorization for <see cref="HomesteadOperation.Place"/> and, when authorized,
+        /// validates spatial placement constraints on the Homestead planet (P4-13).
+        /// </summary>
+        /// <remarks>
+        /// Pre: policy != null; actorPlayerId non-whitespace; planetRadiusM > 0; maxItems >= 1.
+        /// Post: when ACL denies placement, PlacementResult is Ok and AccessDecision.Allowed is false;
+        ///       when ACL allows placement, PlacementResult reflects <see cref="ValidatePlacement"/>.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static HomesteadAuthorizedPlacementOutcome ValidateAuthorizedPlacement(
+            HomesteadAccessPolicy policy,
+            string actorPlayerId,
+            float3 unitDir,
+            float groundAltitude,
+            float seaLevel,
+            float planetRadiusM,
+            bool isBuilding,
+            IReadOnlyList<(float3 Dir, bool IsBuilding)> existingItems,
+            int maxItems)
+        {
+            Contract.Requires(policy != null, "policy must not be null");
+            Contract.Requires(!string.IsNullOrWhiteSpace(actorPlayerId), "actorPlayerId must be non-empty");
+            Contract.Requires(planetRadiusM > 0f, "planetRadiusM must be > 0");
+            Contract.Requires(maxItems >= 1, "maxItems must be >= 1");
+
+            HomesteadAccessDecision access = HomesteadAccessControlRules.EvaluateOperation(
+                policy,
+                actorPlayerId,
+                HomesteadOperation.Place);
+
+            if (!access.Allowed)
+            {
+                return new HomesteadAuthorizedPlacementOutcome(access, PlacementValidationResult.Ok);
+            }
+
+            PlacementValidationResult spatial = ValidatePlacement(
+                unitDir,
+                groundAltitude,
+                seaLevel,
+                planetRadiusM,
+                isBuilding,
+                existingItems,
+                maxItems);
+
+            return new HomesteadAuthorizedPlacementOutcome(access, spatial);
+        }
+    }
+
+    /// <summary>Combined ACL and spatial validation result for multiplayer Homestead item placement (P4-13).</summary>
+    /// <remarks>
+    /// Pre: valid accessDecision and defined placementResult.
+    /// Post: CanPlace is true iff AccessDecision.Allowed and PlacementResult == Ok.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct HomesteadAuthorizedPlacementOutcome
+    {
+        /// <summary>ACL authorization outcome for <see cref="HomesteadOperation.Place"/>.</summary>
+        /// <remarks>Pre: none. Post: valid HomesteadAccessDecision. Side effects: none.</remarks>
+        public HomesteadAccessDecision AccessDecision { get; }
+
+        /// <summary>Spatial placement validation outcome (meaningful when AccessDecision.Allowed is true).</summary>
+        /// <remarks>Pre: none. Post: defined PlacementValidationResult. Side effects: none.</remarks>
+        public PlacementValidationResult PlacementResult { get; }
+
+        /// <summary>True iff both ACL authorization and spatial placement validation succeeded.</summary>
+        /// <remarks>Pre: none. Post: AccessDecision.Allowed &amp;&amp; PlacementResult == Ok. Side effects: none.</remarks>
+        public bool CanPlace => AccessDecision.Allowed && PlacementResult == PlacementValidationResult.Ok;
+
+        /// <summary>Creates a combined placement outcome.</summary>
+        /// <remarks>
+        /// Pre: placementResult defined.
+        /// Post: properties initialized.
+        /// Side effects: none.
+        /// </remarks>
+        public HomesteadAuthorizedPlacementOutcome(
+            HomesteadAccessDecision accessDecision,
+            PlacementValidationResult placementResult)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(PlacementValidationResult), placementResult),
+                "placementResult must be defined");
+            AccessDecision = accessDecision;
+            PlacementResult = placementResult;
         }
     }
 }

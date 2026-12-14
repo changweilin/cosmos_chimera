@@ -368,5 +368,75 @@ namespace Cosmimera.Creatures.Tests
             Assert.IsInstanceOf<System.Collections.ObjectModel.ReadOnlyCollection<int>>(_loadout.Mains);
             Assert.IsInstanceOf<System.Collections.ObjectModel.ReadOnlyCollection<int>>(_loadout.SubsOf(1));
         }
+
+        [Test]
+        public void Duplicate_glass_bead_trait_is_explicitly_refused_by_conflict_aware_TryAssign()
+        {
+            var lookup = new FakeSpeciesLookup()
+                .Add("sun_juvenile", "m_main", "t_main")
+                .Add("moon_juvenile", "m_moon", "t_moon")
+                .Add("sub_10", "m_10", "shared_passive")
+                .Add("sub_11", "m_11", "shared_passive")
+                .Add("sub_12", "m_12", "distinct_passive");
+            var byId = new Dictionary<int, OwnedCreature>
+            {
+                [10] = Sub(10, VesselKind.GlassBead),
+                [11] = Sub(11, VesselKind.GlassBead),
+                [12] = Sub(12, VesselKind.GlassBead),
+                [13] = Make.Creature(13, "sub_11", VesselKind.TalismanCard),
+            };
+            _graph.Relate("sun_juvenile", "sub_11");
+
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, byId[10], _graph, lookup, id => byId[id]));
+            Assert.AreEqual(PartnerResult.DuplicateSubTrait, _loadout.TryAssign(MainA, byId[11], _graph, lookup, id => byId[id]),
+                "second GlassBead sub with identical trait must be explicitly refused");
+            CollectionAssert.AreEqual(new[] { 10 }, _loadout.SubsOf(1), "refusal must leave state unchanged");
+            Assert.IsFalse(_loadout.TryGetMainOf(11, out _));
+
+            // Different trait on same main, same trait via non-GlassBead vessel, and same trait on another main are all allowed.
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, byId[12], _graph, lookup, id => byId[id]));
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, byId[13], _graph, lookup, id => byId[id]),
+                "TalismanCard provides a move, not a passive trait");
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainB, byId[11], _graph, lookup, id => byId[id]),
+                "duplicate-trait conflict is scoped per main");
+        }
+
+        [Test]
+        public void Legacy_duplicate_sub_traits_are_reported_and_deduplicated_never_silently_ignored()
+        {
+            var lookup = new FakeSpeciesLookup()
+                .Add("sun_juvenile", "m_main", "t_main")
+                .Add("sub_10", "m_10", "shared_passive")
+                .Add("sub_11", "m_11", "shared_passive")
+                .Add("sub_12", "m_12", "other_passive");
+            var byId = new Dictionary<int, OwnedCreature>
+            {
+                [10] = Sub(10, VesselKind.GlassBead),
+                [11] = Sub(11, VesselKind.GlassBead),
+                [12] = Sub(12, VesselKind.GlassBead),
+            };
+
+            // Simulate a legacy loadout assigned via the 4-argument overload (or loaded from an older save).
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, byId[10], _graph, lookup));
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, byId[11], _graph, lookup));
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, byId[12], _graph, lookup));
+
+            IReadOnlyList<DuplicateTraitConflict> conflicts = _loadout.FindDuplicateTraitConflicts(1, id => byId[id], lookup);
+            Assert.AreEqual(1, conflicts.Count);
+            Assert.AreEqual(1, conflicts[0].MainInstanceId);
+            Assert.AreEqual("shared_passive", conflicts[0].TraitId);
+            Assert.AreEqual(10, conflicts[0].PrimarySubInstanceId);
+            Assert.AreEqual(11, conflicts[0].DuplicateSubInstanceId);
+
+            IReadOnlyList<Provision> active = _loadout.ResolveProvisions(
+                1, "sun_juvenile", id => byId[id], lookup, out IReadOnlyList<DuplicateTraitConflict> reported);
+            Assert.AreEqual(2, active.Count, "active provisions keep first sub per trait id");
+            Assert.AreEqual(10, active[0].SourceInstanceId);
+            Assert.AreEqual("shared_passive", active[0].Id);
+            Assert.AreEqual(12, active[1].SourceInstanceId);
+            Assert.AreEqual("other_passive", active[1].Id);
+            Assert.AreEqual(1, reported.Count);
+            Assert.AreEqual(11, reported[0].DuplicateSubInstanceId);
+        }
     }
 }

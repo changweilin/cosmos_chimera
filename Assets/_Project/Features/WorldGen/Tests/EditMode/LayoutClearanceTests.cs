@@ -200,5 +200,83 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(unhabited.IsInsideSettlement(new float3(0, -1, 0), 10f), Is.False);
             Assert.That(unhabited.IsContainedInSettlement(0, new float3(0, 1, 0), 0f), Is.False);
         }
+
+        [Test]
+        public void SettlementApronM_is_linked_to_WallClearM()
+        {
+            Assert.That(LayoutClearance.SettlementApronExtraM, Is.GreaterThan(0f));
+            Assert.That(LayoutClearance.SettlementApronM,
+                Is.EqualTo(SettlementPlanner.WallClearM + LayoutClearance.SettlementApronExtraM));
+            Assert.That(LayoutClearance.SettlementApronM, Is.GreaterThan(SettlementPlanner.WallClearM));
+            Assert.That(LayoutClearance.SettlementApronM, Is.EqualTo(4.5f));
+        }
+
+        [TestCase(0f)]
+        [TestCase(1.5f)]
+        public void Wall_segment_band_is_half_thickness_plus_margin(float margin)
+        {
+            float3 a = new float3(1f, 0f, 0f);
+            float3 b = new float3(math.cos(Step), 0f, math.sin(Step));
+            const float thickness = 1.5f;
+            var wall = new RunWall(0, WallKind.Stone, a, b, 4f, thickness);
+            var village = new RunSettlement(0, 0, SettlementKind.CityState, new float3(0, 1, 0), 0, 0);
+            var layout = new RunLayout(new RunRoad[0], new[] { village }, new RunBuilding[0], new[] { wall });
+            var c = new LayoutClearance(Planet, layout, margin);
+
+            float edge = thickness * 0.5f + margin;
+            foreach (float theta in new[] { 0f, 0.5f * Step, Step })
+            {
+                Assert.That(c.IsClear(OnRoad(theta, 0f)), Is.False, $"wall centre θ={theta}");
+                Assert.That(c.IsClear(OnRoad(theta, edge - 0.05f)), Is.False, $"inside wall band θ={theta}");
+                Assert.That(c.IsClear(OnRoad(theta, -(edge - 0.05f))), Is.False, $"inside wall band (other side) θ={theta}");
+                Assert.That(c.IsClear(OnRoad(theta, edge + 0.05f)), Is.True, $"outside wall band θ={theta}");
+            }
+
+            // Round caps at both segment ends.
+            float endM = Step * Radius;
+            Assert.That(c.IsClear(OnRoad((endM + edge - 0.05f) / Radius, 0f)), Is.False, "inside end cap");
+            Assert.That(c.IsClear(OnRoad((endM + edge + 0.05f) / Radius, 0f)), Is.True, "outside end cap");
+            Assert.That(c.IsClear(OnRoad(-(edge - 0.05f) / Radius, 0f)), Is.False, "inside start cap");
+            Assert.That(c.IsClear(OnRoad(-(edge + 0.05f) / Radius, 0f)), Is.True, "outside start cap");
+
+            // IsOnWall ignores constructor margin and validates preconditions.
+            Assert.That(c.IsOnWall(OnRoad(0.5f * Step, thickness * 0.5f + 0.45f), 0.5f), Is.True);
+            Assert.That(c.IsOnWall(OnRoad(0.5f * Step, thickness * 0.5f + 0.55f), 0.5f), Is.False);
+            Assert.That(c.IsOnWall(new float3(0, -1, 0), 5f), Is.False, "antipode");
+            Assert.Throws<ContractException>(() => c.IsOnWall(float3.zero, 0f));
+            Assert.Throws<ContractException>(() => c.IsOnWall(new float3(float.NaN, 0f, 1f), 0f));
+            Assert.Throws<ContractException>(() => c.IsOnWall(new float3(1f, 0f, 0f), -0.1f));
+        }
+
+        [Test]
+        public void Region_wall_segment_detects_crop_field_crossing_and_clear_bypass()
+        {
+            float3 fieldCenter = new float3(0f, 1f, 0f);
+            float3 facing = new float3(1f, 0f, 0f);
+            var field = new RunCropField(-1, CropKind.Wheat, fieldCenter, facing, 20f);
+            var layout = new RunLayout(new RunRoad[0], new RunSettlement[0], new RunBuilding[0],
+                cropFields: new[] { field });
+            var c = new LayoutClearance(Planet, layout, 0f);
+
+            // A region wall passing across the crop field centre from -25 m to +25 m along facing intersects the field.
+            float3 wallA = NearHouse(-facing * 25f);
+            float3 wallB = NearHouse(facing * 25f);
+            Assert.That(c.IsOnCropField(wallA, 0f), Is.False);
+            Assert.That(c.IsOnCropField(wallB, 0f), Is.False);
+            Assert.That(c.IsSegmentOnCropField(wallA, wallB, 0f), Is.True, "segment crosses crop field interior");
+
+            // A region wall shifted 15 m laterally clears the 20x20 m field (half-size = 10 m) at margin 0,
+            // but intersects when margin grows to 6 m.
+            float3 across = math.cross(fieldCenter, facing);
+            float3 clearA = NearHouse(-facing * 25f + across * 15f);
+            float3 clearB = NearHouse(facing * 25f + across * 15f);
+            Assert.That(c.IsSegmentOnCropField(clearA, clearB, 0f), Is.False, "parallel bypass clears field");
+            Assert.That(c.IsSegmentOnCropField(clearA, clearB, 6f), Is.True, "margin expands crop field footprint");
+
+            Assert.Throws<ContractException>(() => c.IsSegmentOnCropField(float3.zero, clearB, 0f));
+            Assert.Throws<ContractException>(() => c.IsSegmentOnCropField(clearA, float3.zero, 0f));
+            Assert.Throws<ContractException>(() => c.IsSegmentOnCropField(clearA, clearB, -0.5f));
+            Assert.Throws<ContractException>(() => c.IsSegmentOnCropField(clearA, clearB, 0f, 0f));
+        }
     }
 }

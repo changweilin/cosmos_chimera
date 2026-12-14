@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "SM-15",
+  "spec_ref": "P7-04",
+  "base_commit": "9df5573b",
+  "generated_at": "2026-12-14",
+  "supported_locales": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "app_metadata": {
+    "title": {
+      "zh-TW": "宙獸奇譚：星海鍛爐（Cosmos Chimera）",
+      "en": "Cosmos Chimera",
+      "ja": "コスモス・キメラ（Cosmos Chimera）"
+    },
+    "developer": "Cosmos Chimera Studio",
+    "publisher": "Cosmos Chimera Studio",
+    "platforms": [
+      "Windows",
+      "Steam Deck (Proton)"
+    ],
+    "steam_deck_target": "Verified (800p / 30-40 fps baseline)",
+    "controller_support": "full",
+    "steam_cloud": {
+      "enabled": true,
+      "config_ref": "tools/steam/steam_autocloud.json",
+      "max_slots": 3
+    },
+    "multiplayer": {
+      "single_player": true,
+      "coop_players": "2-4",
+      "pvp_players": "2-4",
+      "arena_modes": [
+        "1v1",
+        "2v2"
+      ],
+      "connectivity": [
+        "LAN Listen Server",
+        "Self-Hosted Dedicated Server (Direct IP:Port)"
+      ]
+    },
+    "languages": {
+      "zh-TW": {
+        "interface": true,
+        "full_audio": false,
+        "subtitles": true
+      },
+      "en": {
+        "interface": true,
+        "full_audio": false,
+        "subtitles": true
+      },
+      "ja": {
+        "interface": true,
+        "full_audio": false,
+        "subtitles": true
+      }
+    }
+  },
+  "short_description": {
+    "zh-TW": "在每場都不同的無縫球面小星球上，攜手宙獸夥伴探索、即時動作戰鬥與野外收服！結合十元素地形天氣化學、符卡／琉璃珠／魔方副手構築與四階段超載進化，單機完整暢玩，亦支援 1–4 人合作與競技場對戰，並針對 Steam Deck 800p 最佳化。",
+    "en": "Explore seamless spherical planets, fight in real-time action with Cosmimera companions, and capture wild species! Master 10-element weather chemistry, vessel-driven partner builds, and 4-stage Overload evolutions—solo or 1–4 player co-op & arena PvP, tuned for Steam Deck 800p.",
+    "ja": "毎回の挑戦で姿を変えるシームレスな球面惑星で、宙獣の仲間と探索・リアルタイムアクション戦闘・野外捕獲を満喫！10属性×天候の化学反応、器皿ごとの副手ビルド、4段階の過負荷進化を駆使しよう。ソロ完結に加え1〜4人協力・競技場対戦、Steam Deck 800p基準にも対応。"
+  },
+  "long_description": {
+    "zh-TW": "在每場都不同的球面小星球上，帶著宙獸隊伍探索、即時戰鬥、野外收服，然後回到地球觀測站仰望下一顆星。\n\n【一顆可以繞一圈的程序化星球】\n每顆星球皆為半徑 320 至 1,280 公尺的無縫球面世界，走到地平線盡頭將回到原點。每次出發皆依星種與種子隨機生成海岸線、山脈、河系、地城遺跡與聚落紋理，結合日夜循環、體積光束與日系賽璐璐光影，帶來「一場一星」的高重玩探索節奏。\n\n【宙獸是並肩作戰的戰友】\n在即時動作戰鬥中直接操控主控宙獸走位、翻滾、格擋與施招，同時與兩名副手夥伴協同作戰。水、冰、火、土、雷、金、木、風、光、影十種元素會與天氣及地形產生即時化學交互——水窪導電、急凍造橋、草火熱氣流皆能扭轉戰局。累積超載量表觸發 Plus Move 與四階段超載型態，或投擲符籙卡片、琉璃珠與魔術方塊三類收服器皿，將擊倒的野生宙獸納為隊友並決定其副手職能。\n\n【探索、生活與雙打羈絆】\n從搖籃星的新手旅程啟程，逐步解鎖十屬性生活技能（垂釣、急凍保鮮、生火烹飪、熔煉鍛造、紡織裁縫與跨星傳送）、無屬性通用武裝、家園據點與完整角色／宙獸／技能三層圖鑑。推進摯友與宿敵主線更能解鎖 2 vs 2 雙打與常駐角色追隨者系統。\n\n【單機完整暢玩 × 1–4 人多人模式】\n所有主線與圖鑑內容皆可單人完整體驗；隨時也能透過區域網路（LAN）或玩家自建專用伺服器（Dedicated Server）與最多 4 位好友同星合作探險（戰利品與收服各自獨立），或在競技場展開 1 vs 1 單打與 2 vs 2 雙打宙獸對戰。支援 Steam Auto-Cloud 3 槽位雲端存檔與完整手把操作，並以 Steam Deck 800p 穩定流暢遊玩為效能下限。",
+    "en": "Land on a freshly generated spherical planet every run—explore, battle in real-time alongside your Cosmimera squad, capture wild species, and return to the Earth Observatory to chart the next star.\n\n[A Seamless Planet You Can Walk Around]\nEach world is a true spherical planet (radius 320–1,280 m) where walking past the horizon brings you full circle. Every expedition procedurally generates coastlines, mountain ranges, river networks, settlements, and dungeon ruins under dynamic day-night skies, volumetric god rays, and crisp Japanese cel-shading.\n\n[Cosmimera Are Comrades, Not Tools]\nTake direct control of your lead Cosmimera in real-time action combat—dodge, block, reposition, and unleash active skills while two follower companions coordinate beside you. Ten elements (Water, Ice, Fire, Earth, Thunder, Metal, Wood, Wind, Light, and Shadow) react live with weather and terrain: electrify puddles, freeze walkable ice bridges, and ride wildfire updrafts. Build Overload gauges for Plus Moves and 4-stage Overload forms, and choose among three Capture Vessels—Talisman Cards (lend active moves), Glass Beads (lend passive traits), and Magic Cubes (unlock Overload & elemental boosts)—to define every partner's loadout role.\n\n[Field Utilities, Homesteads & Living Codex]\nBegin on Cradle Planet and grow through ten elemental field utilities spanning fishing, freeze-prep, campfire cooking, arc smelting, weapon forging, weaving, tailoring, and cross-planet fast travel. Unlock the three-tier Character, Cosmimera, and Move Codex, claim homestead plots, and progress your Friend and Rival arcs to unlock 2v2 tag battles and permanent companion followers.\n\n[Solo-Complete + 1–4 Player LAN & Dedicated Server Multiplayer]\nEnjoy the complete campaign offline in single-player, or team up with 2–4 players over LAN or self-hosted Dedicated Servers for shared-planet co-op (with per-player capture and loot instancing) and 1v1 / 2v2 Arena PvP. Built from day one for full controller play, 3-slot Steam Auto-Cloud saves, and Steam Deck 800p performance.",
+    "ja": "毎回姿を変える球面の小さな惑星へ降り立ち、宙獣（ちゅうじゅう）の仲間と共に探索・リアルタイム戦闘・野外捕獲を繰り広げ、地球観測所へ帰還して次の星を目指すアクションRPG。\n\n【ぐるりと一周できるシームレスな球面惑星】\n半径 320〜1,280 m の球体フィールドは地平線の彼方までシームレスに繋がり、歩き続ければ元の場所へ戻ってきます。海岸線、山脈、河川、集落、ダンジョン遺跡が挑戦ごとに自動生成され、昼夜サイクルとボリューム光、鮮やかな日本風セルシェーディングで「1プレイ1惑星」の冒険を描き出します。\n\n【宙獣は道具ではなく、共に戦う相棒】\nリアルタイムアクションバトルでは主力宙獣を直接操作し、回避・ガード・位置取り・アクティブ技を駆使しながら、2体の追従パートナーと連携して戦います。水・氷・火・土・雷・金・木・風・光・影の10属性が天候や地形とリアルタイムに化学反応——水たまりの感電伝導、氷橋の生成、草火の上昇気流を戦術に組み込めます。過負荷ゲージを溜めて Plus Move や第4形態の過負荷進化を発動し、符籙カード（技継承）・琉璃珠（パッシブ継承）・魔術方塊（過負荷＆属性強化）の3種の捕獲器皿で副手ビルドを自在に構築しましょう。\n\n【10属性の生活スキル・拠点・三層図鑑】\nゆりかご星の初心者クエストから旅立ち、釣り・急凍保鮮・料理・電弧精錬・鍛造・紡織・裁縫・惑星間ファストトラベルの10属性生活スキルや無属性装備クラフト、ホームステッド拠点を解放。親友・宿敵の物語を進めると 2 vs 2 タッグバトルと常駐キャラクター追従システムが開放されます。\n\n【ソロ完全対応 × 1〜4人 LAN／専用サーバーマルチプレイ】\n全ストーリーと図鑑要素はソロプレイで完結。さらに LAN やプレイヤー自前ホストの Dedicated Server を通じて、最大4人での同一惑星協力探索（捕獲・ドロップは個別分配）や 1 vs 1／2 vs 2 アリーナ対戦にも対応します。フルコントローラー操作、3スロットの Steam Auto-Cloud、Steam Deck 800p 動作基準を最初から設計に組み込んでいます。"
+  },
+  "feature_highlights": {
+    "zh-TW": [
+      "無縫球面星球探索：半徑 320–1,280 m 真球面程序生成世界，海岸、河系、遺跡與日夜星海每場皆異。",
+      "十元素 × 天氣 × 地形即時化學：水窪導電、急凍造橋、草火熱氣流，將環境化為即時戰術武器。",
+      "主控＋雙副手即時動作戰鬥：親手操縱格擋、翻滾、鎖定與連段，累積超載量表施放 Plus Move 強化演出。",
+      "三類收服器皿決定隊伍構築：符籙卡片借招、琉璃珠借被動、魔術方塊解鎖超載與屬性增幅，四階段進化含獨立蛋殼孵化。",
+      "十屬性生活技能與深度圖鑑：釣魚、急凍、料理、熔煉鍛造、紡織裁縫、跨星傳送與角色／宙獸／技能三層解鎖圖鑑。",
+      "單機完整 × 1–4 人多人模式：支援 LAN 與自建專用伺服器合作探險（個別掉落收服）及 1v1／2v2 競技場對戰。",
+      "Steam Deck 800p 基準與雲端存檔：完整支援手把、7 吋高可讀 UI 字級與 Steam Auto-Cloud 3 槽位跨裝置同步。"
+    ],
+    "en": [
+      "Seamless Spherical Planets: Procedural 320–1,280 m globes with unique coasts, rivers, ruins, and star-sea skies.",
+      "10-Element × Weather × Terrain: Electrify puddles, freeze ice bridges, and ride wildfire updrafts in combat.",
+      "Real-Time Action & Dual Followers: Lead combat with dodges, blocks, target-lock, Overload, and Plus Moves.",
+      "Vessel Loadouts & 4-Stage Evolution: Cards lend skills, Beads passives, and Cubes unlock 4-stage Overload.",
+      "10 Field Utilities & 3-Tier Codex: Fish, cook, forge, weave, fast-travel, and fill Character/Creature/Move logs.",
+      "Solo + 1–4P Multiplayer: Offline play, LAN / Dedicated Server co-op (instanced loot), and 1v1 / 2v2 Arenas.",
+      "Steam Deck 800p & Cloud: Full controller support, legible 7-inch HUD typography, and 3-slot Auto-Cloud sync."
+    ],
+    "ja": [
+      "シームレス球面惑星探索：半径 320〜1,280 m の自動生成球体ワールドで、毎回異なる海岸・河川・遺跡と昼夜の星海を冒険。",
+      "10属性×天候×地形のリアルタイム化学：水たまり感電、氷橋生成、草火の上昇気流など環境そのものを戦術に活用。",
+      "主力＋2体追従のリアルタイムアクション：回避・ガード・ロックオンを駆使し、過負荷ゲージから Plus Move を解き放つ。",
+      "3種の捕獲器皿と4段階進化：符籙カードで技、琉璃珠でパッシブ、魔術方塊で過負荷を解放し、固有の孵化演出と4形態進化を収録。",
+      "10属性生活スキル＆三層図鑑：釣り・急凍・料理・精錬鍛造・紡織裁縫・拠点移動に加え、キャラクター／宙獣／技の図鑑を収集。",
+      "ソロ完結×1〜4人マルチ：LAN／Dedicated Server 協力探索（個別ドロップ）と 1v1／2v2 対戦に対応。",
+      "Steam Deck 800p 基準＆Steam Cloud：フルコントローラー操作、7インチ視認性重視の UI、3スロット自動クラウド同期に対応。"
+    ]
+  },
+  "steam_tags": {
+    "genres": [
+      {
+        "id": "action",
+        "zh-TW": "動作",
+        "en": "Action",
+        "ja": "アクション"
+      },
+      {
+        "id": "adventure",
+        "zh-TW": "冒險",
+        "en": "Adventure",
+        "ja": "アドベンチャー"
+      },
+      {
+        "id": "rpg",
+        "zh-TW": "角色扮演",
+        "en": "RPG",
+        "ja": "RPG"
+      },
+      {
+        "id": "indie",
+        "zh-TW": "獨立",
+        "en": "Indie",
+        "ja": "インディー"
+      }
+    ],
+    "primary_tags": [
+      {
+        "id": "creature_collector",
+        "zh-TW": "生物收集",
+        "en": "Creature Collector",
+        "ja": "クリーチャーコレクター"
+      },
+      {
+        "id": "action_rpg",
+        "zh-TW": "動作角色扮演",
+        "en": "Action RPG",
+        "ja": "アクションRPG"
+      },
+      {
+        "id": "exploration",
+        "zh-TW": "探索",
+        "en": "Exploration",
+        "ja": "探索"
+      },
+      {
+        "id": "procedural_generation",
+        "zh-TW": "程序化生成",
+        "en": "Procedural Generation",
+        "ja": "自動生成"
+      },
+      {
+        "id": "online_coop",
+        "zh-TW": "線上合作",
+        "en": "Online Co-Op",
+        "ja": "オンライン協力プレイ"
+      }
+    ],
+    "secondary_tags": [
+      {
+        "id": "stylized",
+        "zh-TW": "風格化",
+        "en": "Stylized",
+        "ja": "スタイライズド"
+      },
+      {
+        "id": "anime",
+        "zh-TW": "日本動畫",
+        "en": "Anime",
+        "ja": "アニメ"
+      },
+      {
+        "id": "third_person",
+        "zh-TW": "第三人稱",
+        "en": "Third Person",
+        "ja": "サードパーソン"
+      },
+      {
+        "id": "crafting",
+        "zh-TW": "工藝製作",
+        "en": "Crafting",
+        "ja": "クラフト"
+      },
+      {
+        "id": "pvp",
+        "zh-TW": "玩家對戰",
+        "en": "PvP",
+        "ja": "PvP"
+      },
+      {
+        "id": "roguelite",
+        "zh-TW": "輕度 Rogue",
+        "en": "Roguelite",
+        "ja": "ローグライト"
+      },
+      {
+        "id": "controller",
+        "zh-TW": "支援控制器",
+        "en": "Controller",
+        "ja": "コントローラー"
+      },
+      {
+        "id": "sci_fi",
+        "zh-TW": "科幻奇幻",
+        "en": "Sci-fi",
+        "ja": "SF"
+      },
+      {
+        "id": "singleplayer",
+        "zh-TW": "單人",
+        "en": "Singleplayer",
+        "ja": "シングルプレイヤー"
+      },
+      {
+        "id": "lan_coop",
+        "zh-TW": "區域網路合作",
+        "en": "LAN Co-Op",
+        "ja": "LAN協力プレイ"
+      }
+    ],
+    "store_categories": [
+      "Single-player",
+      "Online Co-op",
+      "LAN Co-op",
+      "Online PvP",
+      "LAN PvP",
+      "Full controller support",
+      "Steam Cloud",
+      "Family Sharing"
+    ]
+  },
+  "system_requirements": {
+    "minimum": {
+      "os": "Windows 10 64-bit (22H2 or later)",
+      "processor": "Intel Core i5-8400 / AMD Ryzen 5 2600",
+      "memory": "8 GB RAM",
+      "graphics": "NVIDIA GeForce GTX 1060 (6 GB) / AMD Radeon RX 580 (8 GB) / Steam Deck Custom APU",
+      "directx": "Version 11",
+      "storage": "8 GB available space (SSD recommended)",
+      "network": "Broadband Internet or LAN connection (optional, required only for multiplayer)",
+      "notes": {
+        "zh-TW": "目標效能：1080p 低～中畫質 30–60 fps；單機模式完全離線可玩，支援 XInput／Steam Input 手把。",
+        "en": "Target performance: 1080p Low-Medium at 30–60 fps. Single-player is fully playable offline; XInput and Steam Input controllers supported.",
+        "ja": "目標性能：1080p 低〜中設定で 30〜60 fps。ソロプレイは完全オフライン対応、XInput／Steam Input コントローラー対応。"
+      }
+    },
+    "recommended": {
+      "os": "Windows 11 64-bit",
+      "processor": "Intel Core i5-12400 / AMD Ryzen 5 5600",
+      "memory": "16 GB RAM",
+      "graphics": "NVIDIA GeForce RTX 2060 Super / AMD Radeon RX 6600 XT",
+      "directx": "Version 11",
+      "storage": "8 GB available space (NVMe SSD)",
+      "network": "Broadband Internet or LAN connection (for 2–4 player Co-op / Dedicated Server)",
+      "notes": {
+        "zh-TW": "目標效能：1080p／1440p 高畫質 60 fps（開啟 MSAA 4x 與 PC 體積光束預設檔）。",
+        "en": "Target performance: 1080p/1440p High at 60 fps with MSAA 4x and PC volumetric god-ray preset.",
+        "ja": "目標性能：1080p／1440p 高設定で 60 fps（MSAA 4x および PC 向けボリューム光プリセット有効時）。"
+      }
+    },
+    "steam_deck": {
+      "compatibility_target": "Steam Deck Verified",
+      "runtime": "Windows build via SteamOS Proton",
+      "resolution": "1280x800 (800p native)",
+      "framerate_target": "30-40 fps stable baseline",
+      "graphics_preset": "Deck Preset (FXAA enabled, 1/4-res 12-step 60 m volumetric god rays, Deck LOD/grass/shadow profile)",
+      "controls_and_ui": "Full gamepad navigation with zero mouse-only menus; 7-inch display HUD typography >= 13-14 px and dialogue >= 16 px",
+      "cloud_sync": "Steam Auto-Cloud enabled (LinuxXdgConfigHome unity3d/Cosmimera/Cosmimera, 3 save slots)",
+      "notes": {
+        "zh-TW": "Steam Deck 為本作效能下限基準：原生 800p（1280×800）穩定 30–40 fps，內建 Deck 畫質預設檔（FXAA、60 m 體積光束、動態草密度與 LOD），7 吋螢幕 HUD 正文 ≥ 13–14 px、對話正文 16 px，全介面免滑鼠手把直覺操作。",
+        "en": "Steam Deck is our performance floor: native 800p (1280x800) at a steady 30–40 fps using the built-in Deck preset (FXAA, 60 m volumetric beams, tuned LOD/grass), 7-inch legible UI (HUD >= 13–14 px, dialogue 16 px), and 100% controller-native navigation via Proton.",
+        "ja": "Steam Deck を性能下限基準として設計：ネイティブ 800p（1280×800）で 30〜40 fps を安定維持する専用 Deck プリセット（FXAA、60 m ボリューム光、最適化 LOD／草密度）を内蔵。7インチ画面で HUD 13〜14 px 以上・会話 16 px の高視認性と完全コントローラー操作に対応。"
+      }
+    }
+  },
+  "content_descriptors": {
+    "zh-TW": "包含輕度奇幻風格的即時動作戰鬥，無寫實血腥或賭博機制。",
+    "en": "Contains mild fantasy real-time action combat with no realistic gore or gambling mechanics.",
+    "ja": "軽度なファンタジー風のリアルタイムアクション戦闘を含みます。写実的な暴力表現や賭博要素はありません。"
+  }
+}

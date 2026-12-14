@@ -184,6 +184,100 @@ namespace Cosmimera.Creatures
             return PartnerResult.Ok;
         }
 
+        /// <summary>
+        /// Assigns <paramref name="sub"/> to <paramref name="main"/> and explicitly refuses a duplicate passive trait
+        /// when another <see cref="VesselKind.GlassBead"/> sub on the same main already provides the same trait id (D0-U1-O1).
+        /// </summary>
+        /// <remarks>
+        /// Pre: same as <see cref="TryAssign(in OwnedCreature, in OwnedCreature, IRelationGraph, ISpeciesLookup)"/>, plus
+        ///      <paramref name="existingSubOf"/> != null and returns the matching <see cref="OwnedCreature"/> for every sub
+        ///      currently assigned to <paramref name="main"/>.
+        /// Post: checks 1–7 match the 4-argument <see cref="TryAssign(in OwnedCreature, in OwnedCreature, IRelationGraph, ISpeciesLookup)"/>;
+        ///       check 8 returns <see cref="PartnerResult.DuplicateSubTrait"/> without mutating state when
+        ///       <paramref name="sub"/> uses <see cref="VesselKind.GlassBead"/> and another <see cref="VesselKind.GlassBead"/>
+        ///       sub already on <paramref name="main"/> provides the same <see cref="SpeciesInfo.TraitId"/> (Ordinal).
+        ///       Returns <see cref="PartnerResult.Ok"/> and appends the sub otherwise.
+        /// Side effects: mutates the assignment on Ok only.
+        /// </remarks>
+        public PartnerResult TryAssign(
+            in OwnedCreature main,
+            in OwnedCreature sub,
+            IRelationGraph relations,
+            ISpeciesLookup species,
+            Func<int, OwnedCreature> existingSubOf)
+        {
+            Contract.Requires(main.InstanceId >= 1, "main must be a constructed OwnedCreature (InstanceId >= 1)");
+            Contract.Requires(sub.InstanceId >= 1, "sub must be a constructed OwnedCreature (InstanceId >= 1)");
+            Contract.Requires(relations != null, "relations is null");
+            Contract.Requires(species != null, "species is null");
+            Contract.Requires(existingSubOf != null, "existingSubOf is null");
+
+            if (!_subsByMain.TryGetValue(main.InstanceId, out List<int> subs))
+            {
+                return PartnerResult.UnknownMain;
+            }
+
+            if (_subsByMain.ContainsKey(sub.InstanceId))
+            {
+                return PartnerResult.SubIsAMain;
+            }
+
+            if (_mainOfSub.TryGetValue(sub.InstanceId, out int currentMain))
+            {
+                return currentMain == main.InstanceId ? PartnerResult.AlreadyAssignedToThisMain : PartnerResult.AlreadySubOfAnotherMain;
+            }
+
+            if (subs.Count >= UnlockedSubsPerMain)
+            {
+                return PartnerResult.MainFull;
+            }
+
+            if (!relations.AreRelated(main.SpeciesId, sub.SpeciesId))
+            {
+                return PartnerResult.NoRelation;
+            }
+
+            bool mainKnown = species.TryGet(main.SpeciesId, out SpeciesInfo mainInfo);
+            Contract.Requires(mainKnown, "main species '" + main.SpeciesId + "' is not in the species data");
+            bool subKnown = species.TryGet(sub.SpeciesId, out SpeciesInfo subInfo);
+            Contract.Requires(subKnown, "sub species '" + sub.SpeciesId + "' is not in the species data");
+            if (subInfo.Stage > mainInfo.Stage)
+            {
+                return PartnerResult.SubStageAboveMain;
+            }
+
+            if (!MeetsElementResistRule(mainInfo, subInfo))
+            {
+                return PartnerResult.SubElementExceedsMainResist;
+            }
+
+            if (sub.Vessel == VesselKind.GlassBead)
+            {
+                for (int i = 0; i < subs.Count; i++)
+                {
+                    int existingId = subs[i];
+                    OwnedCreature existing = existingSubOf(existingId);
+                    Contract.Requires(existing.InstanceId == existingId,
+                        "existingSubOf returned the wrong individual for sub " + existingId);
+                    if (existing.Vessel != VesselKind.GlassBead)
+                    {
+                        continue;
+                    }
+
+                    bool existingKnown = species.TryGet(existing.SpeciesId, out SpeciesInfo existingInfo);
+                    Contract.Requires(existingKnown, "sub species '" + existing.SpeciesId + "' is not in the species data");
+                    if (string.Equals(existingInfo.TraitId, subInfo.TraitId, StringComparison.Ordinal))
+                    {
+                        return PartnerResult.DuplicateSubTrait;
+                    }
+                }
+            }
+
+            subs.Add(sub.InstanceId);
+            _mainOfSub.Add(sub.InstanceId, main.InstanceId);
+            return PartnerResult.Ok;
+        }
+
         /// <summary>Releases a sub-partner so it can serve any main again.</summary>
         /// <remarks>
         /// Pre: subInstanceId &gt;= 1.
@@ -325,6 +419,103 @@ namespace Cosmimera.Creatures
             }
 
             return provisions.AsReadOnly();
+        }
+
+        /// <summary>
+        /// Lists all duplicate passive traits among <see cref="VesselKind.GlassBead"/> sub-partners serving
+        /// <paramref name="mainInstanceId"/> in deterministic assignment order (D0-U1-O1).
+        /// </summary>
+        /// <remarks>
+        /// Pre: mainInstanceId is one of Mains; creatureOf != null and returns the matching individual for every sub of
+        ///      this main; species != null and knows every GlassBead sub's species.
+        /// Post: empty when all GlassBead subs on mainInstanceId have distinct TraitIds; otherwise one
+        ///       <see cref="DuplicateTraitConflict"/> per duplicate sub referencing the first assigned sub that owns the trait.
+        /// Side effects: none.
+        /// </remarks>
+        public IReadOnlyList<DuplicateTraitConflict> FindDuplicateTraitConflicts(
+            int mainInstanceId,
+            Func<int, OwnedCreature> creatureOf,
+            ISpeciesLookup species)
+        {
+            Contract.Requires(_subsByMain.ContainsKey(mainInstanceId), "mainInstanceId is not one of Mains");
+            Contract.Requires(creatureOf != null, "creatureOf is null");
+            Contract.Requires(species != null, "species is null");
+
+            List<int> subs = _subsByMain[mainInstanceId];
+            var firstByTrait = new Dictionary<string, int>(StringComparer.Ordinal);
+            var conflicts = new List<DuplicateTraitConflict>();
+            foreach (int subId in subs)
+            {
+                OwnedCreature sub = creatureOf(subId);
+                Contract.Requires(sub.InstanceId == subId, "creatureOf returned the wrong individual for sub " + subId);
+                if (sub.Vessel != VesselKind.GlassBead)
+                {
+                    continue;
+                }
+
+                bool known = species.TryGet(sub.SpeciesId, out SpeciesInfo info);
+                Contract.Requires(known, "sub species '" + sub.SpeciesId + "' is not in the species data");
+                if (firstByTrait.TryGetValue(info.TraitId, out int primarySubId))
+                {
+                    conflicts.Add(new DuplicateTraitConflict(mainInstanceId, info.TraitId, primarySubId, subId));
+                }
+                else
+                {
+                    firstByTrait.Add(info.TraitId, subId);
+                }
+            }
+
+            return conflicts.AsReadOnly();
+        }
+
+        /// <summary>
+        /// Resolves active provisions for <paramref name="mainInstanceId"/> while deduplicating duplicate
+        /// <see cref="ProvisionKind.Trait"/> passives and explicitly reporting every conflict (D0-U1-O1).
+        /// </summary>
+        /// <remarks>
+        /// Pre: same as <see cref="ResolveProvisions(int, string, Func{int, OwnedCreature}, ISpeciesLookup)"/>.
+        /// Post: returned list preserves assignment order with at most one <see cref="ProvisionKind.Trait"/> per TraitId
+        ///       (first assigned sub wins); every suppressed duplicate trait is reported in
+        ///       <paramref name="duplicateTraitConflicts"/> (never silently ignored).
+        /// Side effects: none.
+        /// </remarks>
+        public IReadOnlyList<Provision> ResolveProvisions(
+            int mainInstanceId,
+            string mainSpeciesId,
+            Func<int, OwnedCreature> creatureOf,
+            ISpeciesLookup species,
+            out IReadOnlyList<DuplicateTraitConflict> duplicateTraitConflicts)
+        {
+            Contract.Requires(_subsByMain.ContainsKey(mainInstanceId), "mainInstanceId is not one of Mains");
+            Contract.Requires(!string.IsNullOrEmpty(mainSpeciesId), "mainSpeciesId must be non-empty");
+            Contract.Requires(creatureOf != null, "creatureOf is null");
+            Contract.Requires(species != null, "species is null");
+
+            List<int> subs = _subsByMain[mainInstanceId];
+            var active = new List<Provision>(subs.Count);
+            var firstByTrait = new Dictionary<string, int>(StringComparer.Ordinal);
+            var conflicts = new List<DuplicateTraitConflict>();
+            foreach (int subId in subs)
+            {
+                OwnedCreature sub = creatureOf(subId);
+                Contract.Requires(sub.InstanceId == subId, "creatureOf returned the wrong individual for sub " + subId);
+                Provision resolved = Provision.Resolve(sub, mainSpeciesId, species);
+                if (resolved.Kind == ProvisionKind.Trait)
+                {
+                    if (firstByTrait.TryGetValue(resolved.Id, out int primarySubId))
+                    {
+                        conflicts.Add(new DuplicateTraitConflict(mainInstanceId, resolved.Id, primarySubId, subId));
+                        continue;
+                    }
+
+                    firstByTrait.Add(resolved.Id, subId);
+                }
+
+                active.Add(resolved);
+            }
+
+            duplicateTraitConflicts = conflicts.AsReadOnly();
+            return active.AsReadOnly();
         }
     }
 }

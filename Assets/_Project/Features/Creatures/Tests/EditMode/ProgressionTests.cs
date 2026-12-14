@@ -246,7 +246,7 @@ namespace Cosmimera.Creatures.Tests
         {
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(""));
             Assert.Throws<InvalidDataException>(() => Progression.FromJson("{}"));
-            string json = BalanceJson();
+            string json = System.Text.RegularExpressions.Regex.Replace(BalanceJson(), @"\s+", " ");
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("\"sidekick_share_divisor\": 2", "\"sidekick_share_divisor\": 3")));
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("\"xp_growth_numerator\": 105", "\"xp_growth_numerator\": 100")));
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("\"starter_level\": 10", "\"starter_level\": 0")));
@@ -327,17 +327,17 @@ namespace Cosmimera.Creatures.Tests
         [Test]
         public void Player_section_is_validated()
         {
-            string json = BalanceJson();
-            const string section = "\"player\": {\"xp_multiplier\": 6, \"boss_stage_unlock_levels\": [1, 20, 35]}";
+            string json = System.Text.RegularExpressions.Regex.Replace(BalanceJson(), @"\s+", " ");
+            const string section = "\"player\": { \"xp_multiplier\": 6, \"boss_stage_unlock_levels\": [ 1, 20, 35 ] }";
             StringAssert.Contains(section, json);
             // JsonUtility ignores unknown keys, so a renamed section reads as a missing one.
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("\"player\":", "\"player_renamed\":")));
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("\"xp_multiplier\": 6", "\"xp_multiplier\": 0")));
             Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("\"xp_multiplier\": 6", "\"xp_multiplier\": 9000")));
-            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[1, 20, 35]", "[2, 20, 35]")));
-            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[1, 20, 35]", "[1, 35, 20]")));
-            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[1, 20, 35]", "[1, 20]")));
-            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[1, 20, 35]", "[1, 20, 101]")));
+            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[ 1, 20, 35 ]", "[ 2, 20, 35 ]")));
+            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[ 1, 20, 35 ]", "[ 1, 35, 20 ]")));
+            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[ 1, 20, 35 ]", "[ 1, 20 ]")));
+            Assert.Throws<InvalidDataException>(() => Progression.FromJson(json.Replace("[ 1, 20, 35 ]", "[ 1, 20, 101 ]")));
         }
     }
 }

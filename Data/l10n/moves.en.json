@@ -21,7 +21,7 @@
   },
   "earth_granite_stance": {
     "name": "Granite Stance",
-    "description": "An Earth-element support skill (self) that modifies the user's cooldown by -22%, modifies the user's Move Speed by +15%, and modifies the user's Evasion by -18%."
+    "description": "Earth support (self): user cooldown -22%, Move Speed +15%, Evasion -18%."
   },
   "earth_lithic_plating": {
     "name": "Lithic Plating",
@@ -29,7 +29,7 @@
   },
   "earth_mineral_communion": {
     "name": "Mineral Communion",
-    "description": "An Earth-element support skill (self) that modifies the user's Crit Damage by +40%, modifies the user's Move Speed by +15%, modifies the user's Wind Resistance by -20, and costs 10% of the user's max HP."
+    "description": "Earth support (self): user Crit Damage +40%, Move Speed +15%, Wind Resistance -20; costs 10% max HP."
   },
   "earth_monolith_charge": {
     "name": "Monolith Charge",
@@ -53,7 +53,7 @@
   },
   "earth_rampart_rush": {
     "name": "Rampartborne Rush",
-    "description": "Dashes forward to unleash a long-range Earth attack in a straight line (Power 74); modifies the target's Earth Mastery by -16, and restores 8% max HP to the user."
+    "description": "Dashes into a long-range Earth line attack (Power 74); target Earth Mastery -16, restores 8% max HP to user."
   },
   "earth_ritual_quake": {
     "name": "Ritual Quake",
@@ -76,7 +76,7 @@
     "description": "Unleashes a mid-range Earth attack in a straight line (Power 72); modifies the user's Evasion by -16%."
   },
   "earth_sovereign_tectonic_bastion": {
-    "name": "Sovereign Tectonic Bastion",
+    "name": "Tectonic Bastion",
     "description": "Unleashes a close-range Earth attack in a radial burst (Power 84); inflicts 65 Weighted buildup, and modifies the user's Block Mitigation by +18%."
   },
   "earth_stalagmite_field": {
@@ -89,7 +89,7 @@
   },
   "earth_tectonic_lance": {
     "name": "Tuskstone Lance",
-    "description": "Unleashes a long-range Earth attack in a wide arc (Power 72); modifies the target's Move Speed by -18%, modifies the user's Earth Mastery by +16, and modifies the user's Wind Resistance by -14."
+    "description": "Long-range Earth wide-arc attack (Power 72); target Move Speed -18%, user Earth Mastery +16, user Wind Res -14."
   },
   "earth_tremor_ring": {
     "name": "Tremor Ring",
@@ -97,7 +97,7 @@
   },
   "earth_tremor_stomp": {
     "name": "Tremor Stomp",
-    "description": "An Earth-element support skill (an ally) that modifies the target's Earth Mastery by +28, modifies the user's Move Speed by +15%, modifies the user's Block Mitigation by -18%, and costs 10% of the user's max HP."
+    "description": "Earth support (ally): target Earth Mastery +28, user Move Speed +15%, user Block Mitigation -18%; costs 10% max HP."
   },
   "fire_ash_fan": {
     "name": "Ash Fan",
@@ -145,7 +145,7 @@
   },
   "fire_kindle_ward": {
     "name": "Kindle Ward",
-    "description": "A Fire-element support skill (self) that modifies the user's Fire Mastery by +28, modifies the user's Move Speed by +15%, modifies the user's Evasion by -18%, and costs 10% of the user's max HP."
+    "description": "Fire support (self): user Fire Mastery +28, Move Speed +15%, Evasion -18%; costs 10% max HP."
   },
   "fire_magma_wave": {
     "name": "Magma Wave",
@@ -197,7 +197,7 @@
   },
   "fire_thermal_sprint": {
     "name": "Thermal Sprint",
-    "description": "A Fire-element support skill (self) that modifies the user's Crit Rate by +20%, modifies the user's Move Speed by +15%, and modifies the user's Block Mitigation by -18%."
+    "description": "Fire support (self): user Crit Rate +20%, Move Speed +15%, Block Mitigation -18%."
   },
   "ice_antler_javelin": {
     "name": "Antler Javelin",
@@ -241,7 +241,7 @@
   },
   "ice_glacial_mirror": {
     "name": "Glacial Mirror",
-    "description": "An Ice-element support skill (self) that modifies the user's Crit Rate by +20%, modifies the user's Move Speed by +15%, and modifies the user's Fire Resistance by -20."
+    "description": "Ice support (self): user Crit Rate +20%, Move Speed +15%, Fire Resistance -20."
   },
   "ice_glacier_lance": {
     "name": "Glaciergrain Lance",
@@ -341,7 +341,7 @@
   },
   "light_heliostat_beam": {
     "name": "Suntrack Beam",
-    "description": "Unleashes a long-range Light attack in a forward cone (Power 51); modifies the target's Range by -16%, modifies the user's Light Mastery by +16, and modifies the user's Shadow Resistance by -14."
+    "description": "Long-range Light cone attack (Power 51); target Range -16%, user Light Mastery +16, user Shadow Res -14."
   },
   "light_luminous_glide": {
     "name": "Luminous Glide",
@@ -473,7 +473,7 @@
   },
   "metal_rail_slug": {
     "name": "Rail Slug",
-    "description": "Unleashes a long-range Metal attack in a straight line (Power 88); modifies the target's Metal Resistance by -15, modifies the user's Metal Mastery by +16, and modifies the user's Fire Resistance by -14."
+    "description": "Long-range Metal line attack (Power 88); target Metal Res -15, user Metal Mastery +16, user Fire Res -14."
   },
   "metal_ratchet_sweep": {
     "name": "Ratchet Sweep",
@@ -556,7 +556,7 @@
     "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 31); modifies the target's Shadow Resistance by -15."
   },
   "shadow_ouroboros_eclipse": {
-    "name": "Ouroboros Eternal Eclipse",
+    "name": "Ouroboros Eclipse",
     "description": "Unleashes a close-range Shadow attack in a radial burst (Power 115); inflicts 60 Eclipse buildup."
   },
   "shadow_panoptic_gaze_lock": {
@@ -573,7 +573,7 @@
   },
   "shadow_rigged_verdict": {
     "name": "Rigged Verdict",
-    "description": "Unleashes a close-range Shadow attack in a frontal strike (Power 136); modifies the target's Shadow Resistance by -12 for 3.5s, and restores 5% max HP to the user."
+    "description": "Close-range Shadow frontal strike (Power 136); target Shadow Res -12 for 3.5s, restores 5% max HP to user."
   },
   "shadow_shade_dart": {
     "name": "Shade Dart",
@@ -593,7 +593,7 @@
   },
   "shadow_tidal_pendulum": {
     "name": "Tidal Pendulum",
-    "description": "Unleashes a mid-range Shadow attack in a persistent field (Power 7, lasting 4s); modifies the target's Move Speed by -30% for 2.5s (downgraded: Power 48, -18% Move Speed for 2s)."
+    "description": "Mid-range Shadow field (Power 7, 4s); target Move Speed -30% for 2.5s (downgraded: Power 48, -18% Move Speed for 2s)."
   },
   "shadow_twilight_phase": {
     "name": "Gloaming Phase",
@@ -665,7 +665,7 @@
   },
   "thunder_fulgur_dive": {
     "name": "Fulgur Dive",
-    "description": "Dashes forward to unleash a long-range Thunder attack in a straight line (Power 58); modifies the target's Thunder Resistance by -15, modifies the user's Thunder Mastery by +16, and modifies the user's Earth Resistance by -14."
+    "description": "Dashes into a long-range Thunder line attack (Power 58); target Thunder Res -15, user Thunder Mastery +16, user Earth Res -14."
   },
   "thunder_galloping_discharge": {
     "name": "Galloping Discharge",
@@ -777,7 +777,7 @@
   },
   "water_healing_spring": {
     "name": "Healing Spring",
-    "description": "A Water-element support skill (an ally) that modifies the target's Crit Damage by +40%, modifies the user's Move Speed by +15%, modifies the user's Block Mitigation by -18%, and costs 10% of the user's max HP."
+    "description": "Water support (ally): target Crit Damage +40%, user Move Speed +15%, user Block Mitigation -18%; costs 10% max HP."
   },
   "water_hydro_spray": {
     "name": "Hydro Spray",
@@ -796,7 +796,7 @@
     "description": "Dashes forward to unleash a close-range Water attack in a straight line (Power 60); modifies the target's Range by -16%."
   },
   "water_sovereign_abyssal_maelstrom": {
-    "name": "Sovereign Abyssal Maelstrom",
+    "name": "Abyssal Maelstrom",
     "description": "Unleashes a long-range Water attack in a radial burst (Power 60); inflicts 65 Eclipse buildup."
   },
   "water_spray_fan": {
@@ -821,7 +821,7 @@
   },
   "water_vapor_veil": {
     "name": "Vapor Veil",
-    "description": "A Water-element support skill (self) that modifies the user's cooldown by -22%, modifies the user's Move Speed by +15%, and modifies the user's Thunder Resistance by -20."
+    "description": "Water support (self): user cooldown -22%, Move Speed +15%, Thunder Resistance -20."
   },
   "water_vortex_basin": {
     "name": "Vortex Basin",
@@ -865,7 +865,7 @@
   },
   "wind_haste_current": {
     "name": "Haste Current",
-    "description": "A Wind-element support skill (an ally) that modifies the target's cooldown by -22%, modifies the user's Move Speed by +15%, and modifies the user's Block Mitigation by -18%."
+    "description": "Wind support (ally): target cooldown -22%, user Move Speed +15%, user Block Mitigation -18%."
   },
   "wind_hurricane_sweep": {
     "name": "Stormspan Sweep",
@@ -881,7 +881,7 @@
   },
   "wind_reed_crescent": {
     "name": "Reed Crescent",
-    "description": "Unleashes a long-range Wind attack in a straight line (Power 74); modifies the target's Block Mitigation by -16%, modifies the user's Wind Mastery by +16, and modifies the user's Ice Resistance by -14."
+    "description": "Long-range Wind line attack (Power 74); target Block Mitigation -16%, user Wind Mastery +16, user Ice Res -14."
   },
   "wind_shear_fan": {
     "name": "Wind-Shear Fan",
@@ -901,7 +901,7 @@
   },
   "wind_tailwind_boon": {
     "name": "Tailwind Boon",
-    "description": "A Wind-element support skill (self) that modifies the user's Crit Damage by +40%, modifies the user's Move Speed by +15%, modifies the user's Evasion by -18%, and costs 10% of the user's max HP."
+    "description": "Wind support (self): user Crit Damage +40%, Move Speed +15%, Evasion -18%; costs 10% max HP."
   },
   "wind_tailwind_dive": {
     "name": "Tailwind Dive",
@@ -1001,7 +1001,7 @@
   },
   "wood_sunlight_mend": {
     "name": "Sunlight Mend",
-    "description": "A Wood-element support skill (self) that modifies the user's Wood Mastery by +28, modifies the user's Move Speed by +15%, modifies the user's Metal Resistance by -20, and costs 10% of the user's max HP."
+    "description": "Wood support (self): user Wood Mastery +28, Move Speed +15%, Metal Resistance -20; costs 10% max HP."
   },
   "wood_tangle_grove": {
     "name": "Tangle Grove",
@@ -1025,7 +1025,7 @@
   },
   "wood_verdant_infusion": {
     "name": "Verdant Infusion",
-    "description": "A Wood-element support skill (an ally) that modifies the target's Crit Rate by +20%, modifies the user's Move Speed by +15%, and modifies the user's Evasion by -18%."
+    "description": "Wood support (ally): target Crit Rate +20%, user Move Speed +15%, user Evasion -18%."
   },
   "wood_vernal_growth": {
     "name": "Vernal Growth",

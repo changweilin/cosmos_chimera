@@ -89,13 +89,13 @@ B：在雙偏好目標星球，tier1 3 個的 `ceil(E)` 為 6 run、P80 為 7；
 | line_earth_gildedgolem | 30；earth/t1×3 | 50；earth/t2×5 | 無需求 |
 | line_fire_blazelion | 26；fire/t1×3 | 44；fire/t2×5 | 無需求 |
 | line_ice_frostbeast | 25；ice/t1×3 | 43；ice/t2×5 | 無需求 |
+| line_ice_frostwolf | 23；shadow/t1×3 | 40；shadow/t2×5 | 無需求 |
+| line_light_mirraheron | 25；light/t1×3 | 42；light/t2×5 | 無需求 |
 | line_metal_gearclock | 28；metal/t1×3 | 48；metal/t2×5 | 無需求 |
 | line_water_tidecraft | 22；water/t1×3 | 38；water/t2×5 | 無需求 |
 | line_wind_fluteglider | 20；wind/t1×3 | 35；wind/t2×5 | 無需求 |
+| line_wind_skyhoof | 27；thunder/t1×3 | 45；thunder/t2×5 | 無需求 |
 | line_wood_vinecrest | 24；wood/t1×3 | 40；wood/t2×5 | 無需求 |
-| starter_moon_line | 23；shadow/t1×3 | 40；shadow/t2×5 | 無需求 |
-| starter_star_line | 27；thunder/t1×3 | 45；thunder/t2×5 | 無需求 |
-| starter_sun_line | 25；light/t1×3 | 42；light/t2×5 | 無需求 |
 
 | tier | metal | wood | water | fire | earth | ice | wind | thunder | light | shadow | 合計 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -114,38 +114,34 @@ B：在雙偏好目標星球，tier1 3 個的 `ceil(E)` 為 6 run、P80 為 7；
 
 | 方案／星球 | 每 run t1／t2／t3 總期望 | 每屬性 t1／t2／t3 期望（未列者皆 0） |
 |---|---|---|
-| A/ice_crystal_planet | 13/10 / 3/5 / 1 | metal:(13/110, 3/55, 1/11); wood:(13/110, 3/55, 1/11); water:(39/110, 9/55, 3/11); fire:(13/110, 3/55, 1/11); earth:(13/110, 3/55, 1/11); ice:(39/110, 9/55, 3/11); wind:(13/110, 3/55, 1/11) |
-| A/lava_planet | 13/10 / 3/5 / 1 | metal:(13/110, 3/55, 1/11); wood:(13/110, 3/55, 1/11); water:(13/110, 3/55, 1/11); fire:(39/110, 9/55, 3/11); earth:(39/110, 9/55, 3/11); ice:(13/110, 3/55, 1/11); wind:(13/110, 3/55, 1/11) |
-| A/mineral_planet | 13/10 / 3/5 / 1 | metal:(39/110, 9/55, 3/11); wood:(13/110, 3/55, 1/11); water:(13/110, 3/55, 1/11); fire:(13/110, 3/55, 1/11); earth:(39/110, 9/55, 3/11); ice:(13/110, 3/55, 1/11); wind:(13/110, 3/55, 1/11) |
-| A/storm_planet | 13/10 / 3/5 / 1 | metal:(13/90, 1/15, 1/9); wood:(13/90, 1/15, 1/9); water:(13/90, 1/15, 1/9); fire:(13/90, 1/15, 1/9); earth:(13/90, 1/15, 1/9); ice:(13/90, 1/15, 1/9); wind:(13/30, 1/5, 1/3) |
-| A/twilight_planet | 13/10 / 3/5 / 1 | metal:(13/70, 3/35, 1/7); wood:(13/70, 3/35, 1/7); water:(13/70, 3/35, 1/7); fire:(13/70, 3/35, 1/7); earth:(13/70, 3/35, 1/7); ice:(13/70, 3/35, 1/7); wind:(13/70, 3/35, 1/7) |
-| A/verdant_planet | 13/10 / 3/5 / 1 | metal:(1/10, 3/65, 1/13); wood:(3/10, 9/65, 3/13); water:(3/10, 9/65, 3/13); fire:(1/10, 3/65, 1/13); earth:(1/10, 3/65, 1/13); ice:(1/10, 3/65, 1/13); wind:(3/10, 9/65, 3/13) |
+| A/gale_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(13/140, 3/70, 1/14); earth:(39/140, 9/70, 3/14); ice:(13/140, 3/70, 1/14); wind:(39/140, 9/70, 3/14); thunder:(13/140, 3/70, 1/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/ice_crystal_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(13/140, 3/70, 1/14); water:(39/140, 9/70, 3/14); fire:(13/140, 3/70, 1/14); earth:(13/140, 3/70, 1/14); ice:(39/140, 9/70, 3/14); wind:(13/140, 3/70, 1/14); thunder:(13/140, 3/70, 1/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/lava_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(39/140, 9/70, 3/14); earth:(39/140, 9/70, 3/14); ice:(13/140, 3/70, 1/14); wind:(13/140, 3/70, 1/14); thunder:(13/140, 3/70, 1/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/metal_planet | 13/10 / 3/5 / 1 | metal:(39/140, 9/70, 3/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(13/140, 3/70, 1/14); earth:(13/140, 3/70, 1/14); ice:(13/140, 3/70, 1/14); wind:(13/140, 3/70, 1/14); thunder:(39/140, 9/70, 3/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/mineral_planet | 13/10 / 3/5 / 1 | metal:(39/140, 9/70, 3/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(13/140, 3/70, 1/14); earth:(39/140, 9/70, 3/14); ice:(13/140, 3/70, 1/14); wind:(13/140, 3/70, 1/14); thunder:(13/140, 3/70, 1/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/ocean_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(39/140, 9/70, 3/14); water:(39/140, 9/70, 3/14); fire:(13/140, 3/70, 1/14); earth:(13/140, 3/70, 1/14); ice:(13/140, 3/70, 1/14); wind:(13/140, 3/70, 1/14); thunder:(13/140, 3/70, 1/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/radiant_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(39/140, 9/70, 3/14); earth:(13/140, 3/70, 1/14); ice:(13/140, 3/70, 1/14); wind:(13/140, 3/70, 1/14); thunder:(13/140, 3/70, 1/14); light:(39/140, 9/70, 3/14); shadow:(13/140, 3/70, 1/14) |
+| A/storm_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(13/140, 3/70, 1/14); earth:(13/140, 3/70, 1/14); ice:(13/140, 3/70, 1/14); wind:(39/140, 9/70, 3/14); thunder:(39/140, 9/70, 3/14); light:(13/140, 3/70, 1/14); shadow:(13/140, 3/70, 1/14) |
+| A/twilight_planet | 13/10 / 3/5 / 1 | metal:(13/140, 3/70, 1/14); wood:(13/140, 3/70, 1/14); water:(13/140, 3/70, 1/14); fire:(13/140, 3/70, 1/14); earth:(13/140, 3/70, 1/14); ice:(13/140, 3/70, 1/14); wind:(13/140, 3/70, 1/14); thunder:(13/140, 3/70, 1/14); light:(39/140, 9/70, 3/14); shadow:(39/140, 9/70, 3/14) |
+| A/verdant_planet | 13/10 / 3/5 / 1 | metal:(13/160, 3/80, 1/16); wood:(39/160, 9/80, 3/16); water:(39/160, 9/80, 3/16); fire:(13/160, 3/80, 1/16); earth:(13/160, 3/80, 1/16); ice:(13/160, 3/80, 1/16); wind:(39/160, 9/80, 3/16); thunder:(13/160, 3/80, 1/16); light:(13/160, 3/80, 1/16); shadow:(13/160, 3/80, 1/16) |
+| B/gale_planet | 13/10 / 3/5 / 1 | earth:(13/20, 3/10, 1/2); wind:(13/20, 3/10, 1/2) |
 | B/ice_crystal_planet | 13/10 / 3/5 / 1 | water:(13/20, 3/10, 1/2); ice:(13/20, 3/10, 1/2) |
 | B/lava_planet | 13/10 / 3/5 / 1 | fire:(13/20, 3/10, 1/2); earth:(13/20, 3/10, 1/2) |
+| B/metal_planet | 13/10 / 3/5 / 1 | metal:(13/20, 3/10, 1/2); thunder:(13/20, 3/10, 1/2) |
 | B/mineral_planet | 13/10 / 3/5 / 1 | metal:(13/20, 3/10, 1/2); earth:(13/20, 3/10, 1/2) |
+| B/ocean_planet | 13/10 / 3/5 / 1 | wood:(13/20, 3/10, 1/2); water:(13/20, 3/10, 1/2) |
+| B/radiant_planet | 13/10 / 3/5 / 1 | fire:(13/20, 3/10, 1/2); light:(13/20, 3/10, 1/2) |
 | B/storm_planet | 13/10 / 3/5 / 1 | wind:(13/20, 3/10, 1/2); thunder:(13/20, 3/10, 1/2) |
 | B/twilight_planet | 13/10 / 3/5 / 1 | light:(13/20, 3/10, 1/2); shadow:(13/20, 3/10, 1/2) |
 | B/verdant_planet | 13/10 / 3/5 / 1 | wood:(13/30, 1/5, 1/3); water:(13/30, 1/5, 1/3); wind:(13/30, 1/5, 1/3) |
 
 | 方案 | D0 所有星球聯集不可達屬性（每個 tier） |
 |---|---|
-| A | thunder, light, shadow |
+| A | 無 |
 | B | 無 |
 
 | 方案 | 線／目標星球 | 階段 | LV | 等級 run（1／2／6 主力） | 素材 run：ceil(均值)／P80 | 滿編規劃 run／距上階段 |
 |---|---|---|---|---|---|---|
-| A | starter_moon_line/twilight_planet | juvenile | 23 | 2 / 4 / 7 | 不可達 / 不可達 | 不可達 |
-| A | starter_moon_line/twilight_planet | adolescent | 40 | 6 / 12 / 24 | 不可達 / 不可達 | 不可達 |
-| A | starter_star_line/storm_planet | juvenile | 27 | 3 / 5 / 10 | 不可達 / 不可達 | 不可達 |
-| A | starter_star_line/storm_planet | adolescent | 45 | 9 / 17 / 33 | 不可達 / 不可達 | 不可達 |
-| A | starter_sun_line/twilight_planet | juvenile | 25 | 2 / 4 / 8 | 不可達 / 不可達 | 不可達 |
-| A | starter_sun_line/twilight_planet | adolescent | 42 | 7 / 14 / 27 | 不可達 / 不可達 | 不可達 |
-| B | starter_moon_line/twilight_planet | juvenile | 23 | 2 / 4 / 7 | 6 / 7 | 7 / +7 |
-| B | starter_moon_line/twilight_planet | adolescent | 40 | 6 / 12 / 24 | 17 / 21 | 24 / +17 |
-| B | starter_star_line/storm_planet | juvenile | 27 | 3 / 5 / 10 | 6 / 7 | 10 / +10 |
-| B | starter_star_line/storm_planet | adolescent | 45 | 9 / 17 / 33 | 17 / 21 | 33 / +23 |
-| B | starter_sun_line/twilight_planet | juvenile | 25 | 2 / 4 / 8 | 6 / 7 | 8 / +8 |
-| B | starter_sun_line/twilight_planet | adolescent | 42 | 7 / 14 / 27 | 17 / 21 | 27 / +19 |
 <!-- CLI-END -->
 
 ## 驗收

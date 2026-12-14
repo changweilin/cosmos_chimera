@@ -1,0 +1,70 @@
+{
+  "egg_earth_anvil_ankylosaur": {
+    "name": "鉄砧アンキロサウルスのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「イシヅチヨウコウリュウ」が孵化する。"
+  },
+  "egg_fire_magma_hornbill": {
+    "name": "熔盔サイチョウのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「スミハシサイチョウ」が孵化する。"
+  },
+  "egg_ice_prism_narwhal": {
+    "name": "稜牙イッカクのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ヒョウガコイッカク」が孵化する。"
+  },
+  "egg_light_solar_peacock": {
+    "name": "日屏クジャクのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「アサバクジャク」が孵化する。"
+  },
+  "egg_metal_gyro_hummingbird": {
+    "name": "陀螺ハチドリのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ハリハシハチドリ」が孵化する。"
+  },
+  "egg_metal_halberd_pangolin": {
+    "name": "戟鱗センザンコウのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「コウリンセンザン」が孵化する。"
+  },
+  "egg_mythic_earth": {
+    "name": "玄岳の神獣タマゴ",
+    "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「バンガンヨウカクリュウ」が孵化する。"
+  },
+  "egg_mythic_fire": {
+    "name": "赤炎の神獣タマゴ",
+    "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「ヨジンヨウハリュウ」が孵化する。"
+  },
+  "egg_mythic_thunder": {
+    "name": "金鵬の神獣タマゴ",
+    "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「キンウヨウライホウ」が孵化する。"
+  },
+  "egg_mythic_water": {
+    "name": "鯤鵬の神獣タマゴ",
+    "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「ゲンメイヨウコン」が孵化する。"
+  },
+  "egg_mythic_wind": {
+    "name": "巽風の神獣タマゴ",
+    "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「シップウヨウリュウ」が孵化する。"
+  },
+  "egg_mythic_wood": {
+    "name": "古林の神獣タマゴ",
+    "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「ワカバヤシヨウリュウ」が孵化する。"
+  },
+  "egg_shadow_abyss_nautilus": {
+    "name": "幽螺オウムガイのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「スミガラコオウムガイ」が孵化する。"
+  },
+  "egg_thunder_aurora_lynx": {
+    "name": "極光オオヤマネコのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「デンミミオオヤマネコ」が孵化する。"
+  },
+  "egg_water_lotus_manatee": {
+    "name": "蓮葉マナティーのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ハスメジュゴン」が孵化する。"
+  },
+  "egg_wind_frigate_glider": {
+    "name": "長空グンカンドリのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ヒノウヒナグンカン」が孵化する。"
+  },
+  "egg_wood_bamboo_okapi": {
+    "name": "翠竹オカピのタマゴ",
+    "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「タケメオカピ」が孵化する。"
+  }
+}

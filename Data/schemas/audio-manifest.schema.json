@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmimera.local/schemas/audio-manifest.schema.json",
+  "title": "Cosmos Chimera Audio Manifest (P7-03)",
+  "description": "Defines ten-element SFX acoustic recognition tags, 25 BGM scene mappings aligned with tools/audio/bgm_prompts.json, full-catalog BOSS and Mythic encounter audio slots, routing/ducking states, and Steam Deck audio memory budget policies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "spec",
+    "base_commit",
+    "memory_budget_policy",
+    "buses",
+    "routing_states",
+    "element_sfx_profiles",
+    "bgm_tracks",
+    "boss_mythic_encounters",
+    "shared_sfx_pools"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "spec": {
+      "const": "cosmimera-audio-manifest/1"
+    },
+    "base_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "memory_budget_policy": {
+      "$ref": "#/$defs/memoryBudgetPolicy"
+    },
+    "buses": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/audioBusSpec" }
+    },
+    "routing_states": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": { "$ref": "#/$defs/routingStateSpec" }
+    },
+    "element_sfx_profiles": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/elementSfxProfile" }
+    },
+    "bgm_tracks": {
+      "type": "array",
+      "minItems": 25,
+      "items": { "$ref": "#/$defs/bgmTrackSpec" }
+    },
+    "boss_mythic_encounters": {
+      "type": "array",
+      "minItems": 20,
+      "items": { "$ref": "#/$defs/bossMythicEncounterSpec" }
+    },
+    "shared_sfx_pools": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sfxSlotSpec" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "element": {
+      "type": "string",
+      "enum": [
+        "metal",
+        "wood",
+        "water",
+        "fire",
+        "earth",
+        "ice",
+        "wind",
+        "thunder",
+        "light",
+        "shadow"
+      ]
+    },
+    "elementOrAny": {
+      "type": "string",
+      "enum": [
+        "metal",
+        "wood",
+        "water",
+        "fire",
+        "earth",
+        "ice",
+        "wind",
+        "thunder",
+        "light",
+        "shadow",
+        "any"
+      ]
+    },
+    "loadType": {
+      "type": "string",
+      "enum": ["Vorbis", "ADPCM", "Streaming"]
+    },
+    "busId": {
+      "type": "string",
+      "enum": ["Master", "BGM", "SFX", "Ambient", "UI", "Voice"]
+    },
+    "routingStateId": {
+      "type": "string",
+      "enum": [
+        "Exploration",
+        "Dialogue",
+        "NormalCombat",
+        "Boss",
+        "Mythic",
+        "Underwater",
+        "Paused"
+      ]
+    },
+    "millibel": {
+      "type": "integer",
+      "minimum": -8000,
+      "maximum": 0
+    },
+    "loadTypePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compression_format",
+        "unity_load_type",
+        "default_sample_rate_hz",
+        "default_channels",
+        "ram_budget_mb",
+        "max_clip_duration_sec",
+        "use_cases"
+      ],
+      "properties": {
+        "compression_format": {
+          "type": "string",
+          "enum": ["Vorbis", "ADPCM", "PCM"]
+        },
+        "unity_load_type": {
+          "type": "string",
+          "enum": ["CompressedInMemory", "DecompressOnLoad", "Streaming"]
+        },
+        "default_sample_rate_hz": {
+          "type": "integer",
+          "enum": [22050, 32000, 44100, 48000]
+        },
+        "default_channels": {
+          "type": "integer",
+          "enum": [1, 2]
+        },
+        "default_bitrate_kbps": {
+          "type": "number",
+          "minimum": 32,
+          "maximum": 320
+        },
+        "adpcm_bits_per_sample": {
+          "type": "integer",
+          "const": 4
+        },
+        "ram_budget_mb": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stream_buffer_kb_per_active_track": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "header_overhead_kb_per_clip": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_concurrent_streams": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "max_clip_duration_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "use_cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "memoryBudgetPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_platform",
+        "total_audio_ram_budget_mb",
+        "warning_threshold_percent",
+        "load_type_policies"
+      ],
+      "properties": {
+        "target_platform": {
+          "type": "string",
+          "const": "steam_deck"
+        },
+        "platform_notes": {
+          "type": "string"
+        },
+        "total_audio_ram_budget_mb": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 256
+        },
+        "warning_threshold_percent": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 99
+        },
+        "load_type_policies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Vorbis", "ADPCM", "Streaming"],
+          "properties": {
+            "Vorbis": { "$ref": "#/$defs/loadTypePolicy" },
+            "ADPCM": { "$ref": "#/$defs/loadTypePolicy" },
+            "Streaming": { "$ref": "#/$defs/loadTypePolicy" }
+          }
+        }
+      }
+    },
+    "audioBusSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "default_gain_mb",
+        "min_gain_mb",
+        "max_gain_mb",
+        "ducking_priority",
+        "description"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/busId" },
+        "default_gain_mb": { "$ref": "#/$defs/millibel" },
+        "min_gain_mb": { "$ref": "#/$defs/millibel" },
+        "max_gain_mb": { "$ref": "#/$defs/millibel" },
+        "ducking_priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "routingStateSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_id",
+        "bus_ducking_mb",
+        "lowpass_cutoff_hz",
+        "crossfade_ms",
+        "bgm_selection_rule"
+      ],
+      "properties": {
+        "state_id": { "$ref": "#/$defs/routingStateId" },
+        "bus_ducking_mb": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Master", "BGM", "SFX", "Ambient", "UI", "Voice"],
+          "properties": {
+            "Master": { "$ref": "#/$defs/millibel" },
+            "BGM": { "$ref": "#/$defs/millibel" },
+            "SFX": { "$ref": "#/$defs/millibel" },
+            "Ambient": { "$ref": "#/$defs/millibel" },
+            "UI": { "$ref": "#/$defs/millibel" },
+            "Voice": { "$ref": "#/$defs/millibel" }
+          }
+        },
+        "lowpass_cutoff_hz": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 22050
+        },
+        "crossfade_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "bgm_selection_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sfxSlotSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "asset_path",
+        "bus",
+        "load_type",
+        "duration_sec",
+        "channels",
+        "sample_rate_hz",
+        "variations",
+        "estimated_ram_kb",
+        "max_polyphony",
+        "priority"
+      ],
+      "properties": {
+        "slot_id": { "$ref": "#/$defs/id" },
+        "asset_path": {
+          "type": "string",
+          "pattern": "^Assets/_Project/Audio/.+\\.(wav|ogg|mp3)$"
+        },
+        "bus": { "$ref": "#/$defs/busId" },
+        "load_type": { "$ref": "#/$defs/loadType" },
+        "duration_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600
+        },
+        "channels": {
+          "type": "integer",
+          "enum": [1, 2]
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "enum": [22050, 32000, 44100, 48000]
+        },
+        "bitrate_kbps": {
+          "type": "number",
+          "minimum": 32,
+          "maximum": 320
+        },
+        "variations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "estimated_ram_kb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_polyphony": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "elementSfxProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "element",
+        "display_name_zh",
+        "display_name_en",
+        "primary_band_hz",
+        "timbre_signature",
+        "transient_character",
+        "slots"
+      ],
+      "properties": {
+        "element": { "$ref": "#/$defs/element" },
+        "display_name_zh": { "type": "string", "minLength": 1 },
+        "display_name_en": { "type": "string", "minLength": 1 },
+        "primary_band_hz": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min_hz", "max_hz"],
+          "properties": {
+            "min_hz": { "type": "integer", "minimum": 20, "maximum": 19999 },
+            "max_hz": { "type": "integer", "minimum": 21, "maximum": 20000 }
+          }
+        },
+        "timbre_signature": { "type": "string", "minLength": 1 },
+        "transient_character": {
+          "type": "string",
+          "enum": [
+            "sharp_metallic",
+            "organic_snap",
+            "fluid_splash",
+            "crackle_burst",
+            "sub_thud",
+            "crystalline_chime",
+            "airy_whoosh",
+            "electric_crack",
+            "harmonic_shimmer",
+            "void_drone"
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["windup", "impact", "sustain"],
+          "properties": {
+            "windup": { "$ref": "#/$defs/sfxSlotSpec" },
+            "impact": { "$ref": "#/$defs/sfxSlotSpec" },
+            "sustain": { "$ref": "#/$defs/sfxSlotSpec" }
+          }
+        }
+      }
+    },
+    "bgmTrackSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "scene",
+        "mood",
+        "category",
+        "asset_path",
+        "biome_tags",
+        "load_type",
+        "compression_format",
+        "duration_sec",
+        "channels",
+        "sample_rate_hz",
+        "bitrate_kbps",
+        "loop_start_sec",
+        "loop_end_sec",
+        "bpm",
+        "estimated_ram_kb"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^bgm_[a-z0-9_]+$"
+        },
+        "scene": { "type": "string", "minLength": 1 },
+        "mood": {
+          "type": "string",
+          "enum": ["calm", "rousing"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["exploration_calm", "boss_rousing"]
+        },
+        "asset_path": {
+          "type": "string",
+          "pattern": "^Assets/_Project/Audio/BGM/bgm_[a-z0-9_]+\\.mp3$"
+        },
+        "biome_tags": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "load_type": {
+          "type": "string",
+          "const": "Streaming"
+        },
+        "compression_format": {
+          "type": "string",
+          "enum": ["Vorbis", "MP3"]
+        },
+        "duration_sec": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 600
+        },
+        "channels": {
+          "type": "integer",
+          "const": 2
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "enum": [44100, 48000]
+        },
+        "bitrate_kbps": {
+          "type": "number",
+          "minimum": 96,
+          "maximum": 320
+        },
+        "loop_start_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "loop_end_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 240
+        },
+        "estimated_ram_kb": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "bossMythicEncounterSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encounter_id",
+        "kind",
+        "display_name_zh",
+        "line_id",
+        "creature_ids",
+        "primary_element",
+        "bgm_track_id",
+        "phase2_bgm_track_id",
+        "intro_stinger_slot",
+        "enrage_stinger_slot",
+        "overload_stinger_slot"
+      ],
+      "properties": {
+        "encounter_id": { "$ref": "#/$defs/id" },
+        "kind": {
+          "type": "string",
+          "enum": ["planet_boss", "trial_boss", "mythic_beast"]
+        },
+        "display_name_zh": { "type": "string", "minLength": 1 },
+        "boss_scale_tier": {
+          "type": "string",
+          "enum": ["asteroid", "dwarf_planet", "planet", "supergiant"]
+        },
+        "warden_character_id": {
+          "type": ["string", "null"]
+        },
+        "line_id": {
+          "type": ["string", "null"]
+        },
+        "creature_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "primary_element": { "$ref": "#/$defs/elementOrAny" },
+        "bgm_track_id": {
+          "type": "string",
+          "pattern": "^bgm_[a-z0-9_]+$"
+        },
+        "phase2_bgm_track_id": {
+          "type": "string",
+          "pattern": "^bgm_[a-z0-9_]+$"
+        },
+        "intro_stinger_slot": { "$ref": "#/$defs/sfxSlotSpec" },
+        "enrage_stinger_slot": { "$ref": "#/$defs/sfxSlotSpec" },
+        "overload_stinger_slot": { "$ref": "#/$defs/sfxSlotSpec" }
+      }
+    }
+  }
+}

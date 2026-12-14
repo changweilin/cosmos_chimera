@@ -2171,7 +2171,7 @@ namespace Cosmimera.Save
             return JsonUtility.ToJson(dto, true);
         }
 
-        /// <summary>Parses a save, migrating formats 1–4 to the current format.</summary>
+        /// <summary>Parses a save, migrating formats 1 through FormatVersion to the current format.</summary>
         /// <remarks>
         /// Pre: json non-empty; progression non-null; stageOf non-null (returns null for an unknown species).
         /// Post: the save it encodes with every Exp in 0..progression.MaxExp (higher values are clipped, never earned);
@@ -2181,13 +2181,20 @@ namespace Cosmimera.Save
         ///       save, a newer FormatVersion, duplicate/non-positive instance ids, next id below 1 or not above every owned
         ///       id, an undefined vessel, a negative exp, a party entry that is not owned or listed twice, a party over 6,
         ///       a party empty while creatures are owned (or non-empty without any), or a format-1 species stageOf
-        ///       does not know (it cannot be migrated without guessing), and — format 3 only — a material entry with an
+        ///       does not know (it cannot be migrated without guessing), and — format 3+ — a material entry with an
         ///       unknown element id, a tier outside 1..MaterialDrops.MaxTier, a qty below 1, or an (element, tier) listed
-        ///       twice, and — format 4 only — a negative player_exp. Formats 1–2 load with an empty material stock (their
+        ///       twice, and — format 4+ — a negative player_exp. Formats 1–2 load with an empty material stock (their
         ///       materials field is ignored); formats 1–3 load with PlayerExp 0. PlayerExp above
         ///       progression.PlayerMaxExp is clipped.
-        ///       Format 5 refuses unowned/non-party mains, unowned/party subs, duplicate subs, and overfull assignments.
-        ///       Format 22 refuses a drawn creature look (look_size != 0) outside the IndividualLook bounds.
+        ///       Format 5+ refuses unowned/non-party mains, unowned/party subs, duplicate subs, and overfull assignments.
+        ///       Format 6+ refuses more than HatchConfig.DefaultCapacity eggs, an empty egg_id, an undefined egg vessel,
+        ///       or egg progress_ppm outside 0..IncubatingEgg.FullProgressPpm (formats 1–5 ignore eggs).
+        ///       Format 7+ refuses craft_stock entries with an invalid item id, qty &lt;= 0, duplicate item id, or
+        ///       capacity overflow beyond CraftInventory.DefaultCapacity, and refuses equipment entries with an unknown
+        ///       owner, invalid slot, invalid/empty item id, or duplicate (owner, slot) pair (formats 1–6 ignore
+        ///       craft_stock and equipment; format 20+ also refuses creature equipment with owner != 0).
+        ///       Format 8+ refuses an undefined visual_vessel on any owned creature (formats 1–7 default VisualVessel to Vessel).
+        ///       Format 22+ refuses a drawn creature look (look_size != 0) outside the IndividualLook bounds.
         /// Side effects: allocates.
         /// </remarks>
         public static LobbySave FromJson(string json, Progression progression, Func<string, CreatureStage?> stageOf)

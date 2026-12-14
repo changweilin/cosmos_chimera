@@ -326,8 +326,8 @@
   },
   "ui.hud.abandon_confirm": {
     "zh-TW": "3 秒內再按 Esc 放棄本場；已收服的宙獸仍會帶回大廳。",
-    "en": "Press Esc again within 3 seconds to abandon the run. Captured Cosmimera will return to the lobby.",
-    "ja": "3秒以内に再度Escを押すと探索を放棄します。捕獲した宙獣はロビーに持ち帰ることができます。"
+    "en": "Press Esc again within 3s to abandon. Captures return to lobby.",
+    "ja": "3秒以内にEsc再押下で放棄。捕獲宙獣はロビーへ帰還。"
   },
   "ui.lobby.party_hint": {
     "zh-TW": "前 2 隻開場出戰，前 4 隻可輪替；第 5、6 隻本場待命。★ 為預設主力。",
@@ -386,12 +386,12 @@
   },
   "ui.hud.no_quest_target": {
     "zh-TW": "目前沒有可追蹤的任務目標；仍可尋找並挑戰 BOSS。",
-    "en": "No trackable quest target remains. You can still find and challenge the BOSS.",
-    "ja": "追跡できる任務目標がありません。引き続きボスを探して挑戦できます。"
+    "en": "No quest target left. You can still find & challenge the BOSS.",
+    "ja": "追跡可能な任務目標なし。引き続きボスに挑戦できます。"
   },
   "ui.hud.quest_complete": {
     "zh-TW": "任務完成；靠近倒下的 BOSS，按 {capture} 嘗試收服。",
-    "en": "Quest complete. Approach the fallen BOSS and press {capture} to attempt capture.",
+    "en": "Quest complete. Approach fallen BOSS, press {capture} to catch.",
     "ja": "任務完了。倒れたボスに近づき、{capture}で捕獲を試みましょう。"
   },
   "ui.hud.exploration_help": {
@@ -406,18 +406,18 @@
   },
   "ui.hud.capture_no_target": {
     "zh-TW": "請在擊倒後 20 秒內靠近至 8 m，再按 {capture} 收服。",
-    "en": "Get within 8 m of a target knocked out in the last 20 s, then press {capture}.",
-    "ja": "撃破から20秒以内の対象に8 mまで近づき、{capture}で捕獲してください。"
+    "en": "Move within 8 m of a KO'd target (≤20 s), press {capture}.",
+    "ja": "撃破20秒以内の対象に8m接近し{capture}で捕獲。"
   },
   "ui.hud.command_bindings": {
     "zh-TW": "{focus} 集火／{free} 自由／{follow} 跟隨／{retreat} 撤退",
-    "en": "{focus} Focus / {free} Free / {follow} Follow / {retreat} Retreat",
+    "en": "{focus} Focus / {free} Free / {follow} Follow / {retreat} Back",
     "ja": "{focus} 集中／{free} 自由／{follow} 追従／{retreat} 撤退"
   },
   "ui.hud.abandon_binding_confirm": {
     "zh-TW": "3 秒內再按 {key} 放棄本場；已收服的宙獸仍會帶回大廳。",
-    "en": "Press {key} again within 3 seconds to abandon. Captured Cosmimera return to the lobby.",
-    "ja": "3秒以内に再度{key}を押すと探索を放棄します。捕獲した宙獣はロビーに持ち帰ることができます。"
+    "en": "Press {key} again in 3s to abandon. Captures return to lobby.",
+    "ja": "3秒以内に{key}再押下で放棄。捕獲宙獣はロビーへ帰還。"
   },
   "ui.hud.gamepad_help": {
     "zh-TW": "左搖桿移動，右搖桿轉動視角。\n按左搖桿衝刺；{view} 切換視角。\n{jump} 跳躍 · {roll} 翻滾\n{interact} 互動 · {target} 鎖定／切換目標\n{journal} 手冊 · {codex} 圖鑑\n{capture} 收服 · {cycle} 切換器皿\n擊倒後 20 秒內靠近至 8 m 收服，每隻一次。\n3 秒內按兩次 {abandon} 結算。\n選單：十字鍵／左搖桿移動，右方確認、下方返回。",
@@ -2591,8 +2591,8 @@
   },
   "ui.weather.stealth": {
     "zh-TW": "靜止或緩行（≤{speed} m/s）時，偵測距離再減半。",
-    "en": "While still or moving slowly (≤{speed} m/s), detection distance is halved again.",
-    "ja": "静止中または低速移動中（≤{speed} m/s）は、探知距離がさらに半減します。"
+    "en": "Still or slow (≤{speed} m/s): detection range halved again.",
+    "ja": "静止・低速（≤{speed} m/s）時は探知距離がさらに半減。"
   },
   "ui.weather.element": {
     "zh-TW": "{element}：威力 {power}%／主動技 CD {cooldown}%",
@@ -2626,7 +2626,7 @@
   },
   "ui.weather.on_cooldown": {
     "zh-TW": "天氣操縱仍在冷卻，切換區域不會重置。",
-    "en": "Weather control is cooling down; changing regions does not reset it.",
+    "en": "Weather control cooling down; region change won't reset it.",
     "ja": "天候操作は再使用待ちです。地域を移動してもリセットされません。"
   },
   "ui.beginner_quest.banner": {
@@ -4106,7 +4106,7 @@
   },
   "ui.bq.friend_2v2_intro": {
     "zh-TW": "我來當你的支援！這是首次 2vs2 教學戰——你操作主控宙獸，我的夥伴會自動協同作戰，善用鎖定與支援模式一起擊倒 BOSS 和宿敵吧！",
-    "en": "I've got your back! In this first 2vs2 tutorial, control your lead Cosmimera while my partner supports you—use target lock and support modes to defeat the BOSS and rival!",
+    "en": "I've got your back! In this 2vs2 tutorial, lead your Cosmimera while my partner supports—use target lock and support modes to beat the BOSS and rival!",
     "ja": "僕がサポートするよ！初めての 2vs2 チュートリアルだ――君がメインを操作して、僕の相棒が自動で援護するよ。ロックオンと支援モードを活かしてボスと宿敵を倒そう！"
   },
   "ui.bq.friend_battle_lose": {
@@ -5166,8 +5166,8 @@
   },
   "ui.field.preset_box_only": {
     "zh-TW": "此預設包含宙獸盒子內的宙獸，請先返回聚落安全區域再套用。",
-    "en": "This preset includes creatures stored in the Box; return to a settlement safe zone to apply.",
-    "ja": "このプリセットにはボックス内の宙獣が含まれるため、集落セーフゾーンで適用してください。"
+    "en": "Preset uses Box creatures; apply at a settlement safe zone.",
+    "ja": "ボックス内宙獣を含むため集落セーフゾーンで適用してください。"
   },
   "ui.field.refusal.InCombat": {
     "zh-TW": "戰鬥中無法調整主力與副手配置。",
@@ -5176,8 +5176,8 @@
   },
   "ui.field.refusal.NotCarried": {
     "zh-TW": "野外僅能使用身上攜帶的宙獸；盒內宙獸請於安全區域取用。",
-    "en": "Wilderness editing only allows carried creatures; visit a safe zone for Box creatures.",
-    "ja": "フィールドでは手持ちの宙獣のみ使用できます。ボックスの宙獣はセーフゾーンで編成してください。"
+    "en": "Field edit: carried only. Visit a safe zone for Box creatures.",
+    "ja": "フィールドは手持ちのみ可。ボックスはセーフゾーンで編成。"
   },
   "ui.field.refusal.NotInParty": {
     "zh-TW": "目標不在主力隊伍中。",
@@ -5197,7 +5197,7 @@
   "ui.field.refusal.NoAliveBattleMain": {
     "zh-TW": "出戰位置（#1–#4）必須保留至少 1 隻尚有 HP 的主力。",
     "en": "Battle slots (#1-#4) must keep at least one main with HP > 0.",
-    "ja": "出撃枠（#1〜#4）にはHPが残っている主力を1体以上残す必要があります。"
+    "ja": "出撃枠(#1〜#4)にはHPが残る主力1体以上が必要です。"
   },
   "ui.field.refusal.SameCreature": {
     "zh-TW": "無法對同一隻宙獸執行此配置。",
@@ -5221,8 +5221,8 @@
   },
   "ui.field.refusal.SubElementExceedsMainResist": {
     "zh-TW": "副手十項先天元素皆須小於主力對應先天抗性 × 2，無法設為副手。",
-    "en": "Every innate element of the sub must be strictly less than twice the main's innate resistance.",
-    "ja": "サブの10種の先天元素がすべて主力の対応先天耐性×2未満でないため、サブに設定できません。"
+    "en": "Each sub innate element must be < 2x main's innate resistance.",
+    "ja": "サブの各先天元素は主力の対応先天耐性×2未満が必須です。"
   },
   "ui.field.refusal.UnknownSpecies": {
     "zh-TW": "找不到宙獸物種資料。",
@@ -5805,9 +5805,9 @@
     "ja": "規模：{size} · BOSS段階：{boss}\n属性分布：{elements}\n必要素材：{material} ×{qty}（所持：{held}）\nSeed：{seed}"
   },
   "ui.portal.custom_seed_body": {
-    "zh-TW": "輸入自訂 Seed 並選擇星球類型（目前：{planet}）；出發仍依實際尺寸與主屬性消耗元素素材。",
-    "en": "Enter a custom Seed and choose a planet type (Current: {planet}). Launch cost scales with size and main element.",
-    "ja": "カスタムSeedと惑星タイプ（現在：{planet}）を指定して出発します。出発時は規模・主属性に応じた素材を消費します。"
+    "zh-TW": "自訂 Seed 與星球（目前：{planet}）；依規模與主屬性耗材。",
+    "en": "Set custom Seed & planet (Now: {planet}). Cost scales by size.",
+    "ja": "Seedと惑星（現在：{planet}）を指定。規模等に応じ素材消費。"
   },
   "ui.portal.custom_seed_cycle": {
     "zh-TW": "切換類型：{planet}",
@@ -6500,9 +6500,9 @@
     "ja": "ホスト中：{room}"
   },
   "ui.net.hosting_body": {
-    "zh-TW": "埠 {port} · {mode} · {planet} (Seed {seed}) · 人數 {count}/{max}",
-    "en": "Port {port} · {mode} · {planet} (Seed {seed}) · Players {count}/{max}",
-    "ja": "ポート {port} · {mode} · {planet} (Seed {seed}) · 人数 {count}/{max}"
+    "zh-TW": "埠{port}·{mode}·{planet}({seed})·{count}/{max}",
+    "en": "Port {port}·{mode}·{planet} ({seed})·{count}/{max}",
+    "ja": "ポート{port}·{mode}·{planet}({seed})·{count}/{max}"
   },
   "ui.net.launch_room": {
     "zh-TW": "全員出發",
@@ -6526,7 +6526,7 @@
   },
   "ui.net.direct_body": {
     "zh-TW": "輸入主機位址（例 127.0.0.1:27777）加入自建伺服器或 LAN 房間。",
-    "en": "Enter host address (e.g. 127.0.0.1:27777) to join a dedicated or LAN server.",
+    "en": "Enter host (e.g. 127.0.0.1:27777) for LAN / dedicated server.",
     "ja": "ホストアドレス（例 127.0.0.1:27777）を入力して参加します。"
   },
   "ui.net.scan_lan": {
@@ -6560,9 +6560,9 @@
     "ja": "バージョンとデータハッシュを検証中..."
   },
   "ui.net.connected_body": {
-    "zh-TW": "連線成功（Peer #{peer}）· {planet} (Seed {seed}) · 房內人數 {count}",
-    "en": "Connected (Peer #{peer}) · {planet} (Seed {seed}) · Peers {count}",
-    "ja": "接続完了（Peer #{peer}）· {planet} (Seed {seed}) · 参加人数 {count}"
+    "zh-TW": "已連線(#{peer})·{planet}({seed})·人數{count}",
+    "en": "Connected (#{peer})·{planet} ({seed})·Peers {count}",
+    "ja": "接続済(#{peer})·{planet}({seed})·人数{count}"
   },
   "ui.net.rejected": {
     "zh-TW": "主機拒絕連線：{reason}",
@@ -6681,7 +6681,7 @@
   },
   "trial.master.laboratory.name": {
     "zh-TW": "卡辛·拉西德 機房試煉主",
-    "en": "Kassin Rashid, Server Lab Trial Master",
+    "en": "Kassin Rashid, Lab Trial Master",
     "ja": "カシン・ラシド 機関室試練主"
   },
   "trial.master.rainforest.name": {
@@ -6706,7 +6706,7 @@
   },
   "trial.master.space.name": {
     "zh-TW": "席艾拉·塔斯曼 太空設施試煉主",
-    "en": "Sierra Tasman, Space Facility Trial Master",
+    "en": "Sierra Tasman, Space Trial Master",
     "ja": "シエラ・タスマン 宇宙施設試練主"
   },
   "trial.master.ice_cap.name": {
@@ -6955,9 +6955,9 @@
     "ja": "ブラックホール党制式宙獣「line_earth_yoke_steed」：零光規約に基づき天幕領域へ配備された個体。"
   },
   "system.combat.2v2.unlock_banner": {
-    "zh-TW": "已取得摯友圖鑑！正式解鎖「2vs2 雙打戰鬥」與「追隨者系統」：可邀請任意已獲得圖鑑的角色以 AI 追隨者並肩作戰。",
-    "en": "Friend Codex obtained! Unlocked 2vs2 Double Battles and the AI Follower System: invite any character in your Character Codex to fight alongside you.",
-    "ja": "親友図鑑を獲得！『2vs2 ダブルバトル』と『フォロワーシステム』が解放されました。図鑑に登録済みの任意のキャラクターをAIフォロワーとして同行させられます。"
+    "zh-TW": "取得摯友圖鑑！解鎖 2vs2 雙打與圖鑑 AI 追隨者功能。",
+    "en": "Friend Codex! Unlocked 2vs2 Battles & AI Followers from Codex.",
+    "ja": "親友図鑑獲得！2vs2対戦＆図鑑AIフォロワー機能解放！"
   },
   "system.combat.1v1.pre_unlock_hint": {
     "zh-TW": "取得摯友圖鑑前以 1vs1 對戰為主；完成「候鳥歸途」返鄉搖籃星取得摯友圖鑑後，將解鎖 2vs2 戰鬥與追隨者系統。",
@@ -6996,7 +6996,7 @@
   },
   "story.ngp.unlock.line_2": {
     "zh-TW": "被我親手封鎖過的航標，就由我留下來一盞一盞重新點亮。這件舊星帆披風留給你——在冒險手冊裡隨時能換上我們相遇過的每一套行裝。",
-    "en": "I will stay behind and relight every beacon I once sealed. Keep this old Star-Sail cloak—you can switch into any outfit we've unlocked from your Adventure Handbook.",
+    "en": "I will stay and relight every beacon I sealed. Keep this old Star-Sail cloak—you can switch into any unlocked outfit from your Adventure Handbook.",
     "ja": "俺が封鎖してしまった航路標は、俺自身の手で一つずつ灯し直す。この古い星帆マントを預ける――冒険手帳から、これまで出会った装いへいつでも着替えられる。"
   },
   "story.ngp.unlock.line_3": {
@@ -7011,7 +7011,7 @@
   },
   "story.mythic.polar.thunder.line_1": {
     "zh-TW": "北極永晝的極光正在和神廟地脈共鳴——阿爾俊說，那是群星共牧紀留下的「雷」之古神獸，連同「風」與「火」一起甦醒了！",
-    "en": "The North Pole aurora is resonating with the temple ley lines—Arjun says the ancient Thunder Mythic from the Star-Herding Era has awakened alongside Wind and Fire!",
+    "en": "The North Pole aurora resonates with the temple ley lines—Arjun says the ancient Thunder Mythic of the Star-Herding Era has awakened with Wind and Fire!",
     "ja": "北極永昼のオーロラが神殿の地脈と共鳴している――アルジュンの話では、群星共牧紀の古神獣「雷」が「風」と「火」と共に目覚めたそうだ！"
   },
   "story.mythic.polar.thunder.boss_line": {
@@ -7076,13 +7076,13 @@
   },
   "story.mythic.art_of_war.line_2": {
     "zh-TW": "那就是傳說中統領群星共牧紀總律的第七神獸——「孫子兵法」。它不靠蠻力壓制，而是考驗我們是否真正懂得與萬物共行。",
-    "en": "That is the legendary seventh mythic governing the harmony of the Star-Herding Era—'Art of War'. It tests not brute force, but whether we truly know how to walk alongside all beings.",
+    "en": "That is the seventh mythic of the Star-Herding Era—'Art of War'. It tests not brute force, but whether we truly know how to walk alongside all beings.",
     "ja": "あれこそが群星共牧紀の総律を司る伝説の第七神獣――「孫子兵法」。力任せの支配ではなく、万象と共に歩む器量を試す存在だ。"
   },
   "story.mythic.art_of_war.boss_line": {
     "zh-TW": "（疾如風、徐如林、侵掠如火、不動如山、動如雷震、難知如陰——六道光環化作星圖卷軸展開，向旅人發出終極試煉！）",
-    "en": "(Swift as Wind, serene as Forest, fierce as Fire, steadfast as Mountain, striking as Thunder, elusive as Shadow—six halos unfurl into a celestial scroll for the ultimate trial!)",
-    "ja": "（疾きこと風の如く、徐かなること林の如く、侵掠すること火の如く、動かざること山の如く、動くこと雷震の如く、知り難きこと陰の如し――六つの光輪が星図巻物となって広がり、究極の試練が始まる！）"
+    "en": "(Swift as Wind, calm as Forest, fierce as Fire, firm as Mountain, bold as Thunder, elusive as Shadow—six halos unfurl for the ultimate trial!)",
+    "ja": "（疾きこと風、徐かなること林、侵掠すること火、動かざること山、動くこと雷震、知り難きこと陰――六つの光輪が星図となり、究極の試練が始まる！）"
   },
   "story.homestead.slot2.unlock": {
     "zh-TW": "兩柱古神獸的星潮穩定了外圍航道！星界入口已擴容，第 2 顆「星球家園」名額正式解鎖。",
@@ -7095,38 +7095,38 @@
     "ja": "風林火山雷陰の六神獣がすべて共鳴した！星海鍛炉の最高権限が開かれ、3つ目の「惑星ホームステッド」枠が解放された。"
   },
   "story.ngp.lore.tidebreak_truth": {
-    "zh-TW": "解封的《星帆原典殘卷》揭露：百年前的斷潮之災源於舊星閥超載古星門、榨取星潮地脈引發的反噬。年輕時的諾克斯親眼目睹故鄉微星崩解，才從星帆戰士異化為寧可封鎖世界也不願再見失序的偏執守護者。",
-    "en": "The unsealed Star-Sail Codex fragments reveal that the Tidebreak Cataclysm a century ago was triggered when the old star-lords overloaded the ancient star-gates. Young Helios Nox watched his home micro-planet shatter—twisting a revolutionary into a warden who mistook a glass cage for safety.",
-    "ja": "封印が解かれた『星帆原典残巻』は、百年前の断潮災変が旧星閥による古星門の過負荷と地脈収奪の反動だったと記している。若きノクスは故郷の微星が崩壊するのを目の当たりにし、秩序を檻と取り違える執念の守護者へと変質した。"
+    "zh-TW": "《星帆原典殘卷》揭露：百年斷潮之災源自舊星閥超載古星門與榨取地脈。年輕諾克斯目睹故鄉微星崩解，遂異化為封鎖世界的偏執守護者。",
+    "en": "Star-Sail Codex fragments reveal old star-lords overloaded the star-gates, causing the Tidebreak. Seeing his home shatter twisted Nox into a warden.",
+    "ja": "『星帆原典残巻』は、百年前の断潮災変が旧星閥の古星門過負荷による反動と記す。故郷崩壊を見た若きノクスは秩序を檻とする守護者へ変質した。"
   },
   "story.ngp.lore.zero_light_secret": {
-    "zh-TW": "結合 #8 北極永晝光 神廟古銘文與墨潮檔案可知：光屬性宙獸的高頻波長能喚醒休眠古星門，更能顯影被水銀墨潮洗去的歷史星圖。黑洞黨實行「零光鐵則」，本質上是害怕宇宙的真實記憶被光重新照亮。",
-    "en": "Combining the North Pole Eternal-Day Light Temple inscriptions with unsealed archive records reveals why the Black Hole Party enforced its Zero-Light Rule: Light-type Chimeras resonate with dormant star-gates and develop historical starmaps washed away by mercury ink.",
-    "ja": "#8 北極白夜光 神殿の古碑文と解封記録が示す真実——光属性宙獣の波長は休眠中の古星門を目覚めさせ、水銀の墨潮で消された星図を現像する。ブラックホール党の『零光鉄則』は、真実の記憶が光に照らされるのを恐れたゆえだった。"
+    "zh-TW": "#8 北極永晝光神廟銘文與墨潮檔案揭示：光屬性宙獸波長能喚醒古星門、顯影被抹去的星圖。黑洞黨實行「零光鐵則」，正是懼怕真相重見天日。",
+    "en": "North Pole Light Temple inscriptions and archive records reveal why the Party enforced Zero-Light: Light Chimeras wake star-gates and reveal erased starmaps.",
+    "ja": "#8 北極白夜光神殿の碑文と記録が示す真実：光属性宙獣は休眠星門を覚まし水銀に消された星図を現像する。党の『零光鉄則』は真実への恐れだった。"
   },
   "story.ngp.aftermath.nox": {
     "zh-TW": "【二周目餘韻・赫利俄斯·諾克斯】於奇點穹宮舊址靜坐接受星帆新評議會觀察。望著重開的星海，他平靜承認：「我把對失去的恐懼，錯當成了秩序。」",
-    "en": "[NG+ Aftermath — Helios Nox] Under house observation at the ruins of Singularity Palace, Nox watches the reopened star-sea and quietly admits: 'I mistook my fear of loss for order.'",
-    "ja": "【2周目後日談・ヘリオス・ノクス】特異点穹宮跡で星帆新評議会の監視下に置かれたノクスは、再び開かれた星海を見上げ静かに認めた——「私は喪失への恐怖を、秩序と取り違えていた。」"
+    "en": "[NG+ Aftermath — Helios Nox] Under observation at Singularity Palace ruins, Nox watches the open star-sea: 'I mistook my fear of loss for order.'",
+    "ja": "【2周目後日談・ヘリオス・ノクス】特異点穹宮跡で監視下に置かれたノクスは、再び開かれた星海を見上げ認めた——「喪失の恐怖を秩序と取り違えていた。」"
   },
   "story.ngp.aftermath.baiye_cang": {
     "zh-TW": "【二周目餘韻・白夜·蒼】曾因厭惡舊星閥時期流言釀禍而投身黑洞黨；戰後於 #7 沉星雜港 城市接受監管，將原有暗頻監聽網改建為外星海氣象與星隙安全預警網。",
-    "en": "[NG+ Aftermath — Baiye Cang] Having joined to silence the rumor-mongering of the old star-lords, Cang now serves under supervision in #7 Sunken Starport City, converting the old surveillance grid into an outer-sea weather and star-rift warning network.",
+    "en": "[NG+ Aftermath — Baiye Cang] Now under supervision in #7 Sunken Starport City, Cang converts the old spy grid into a weather and star-rift warning network.",
     "ja": "【2周目後日談・白夜・蒼】旧星閥時代の流言による惨禍を憎み入党した蒼は、#7 沈星雑港 都市での監視下、旧盗聴網を外星海気象と星隙安全の警報網へと作り替えている。"
   },
   "story.ngp.aftermath.barba_ngu": {
     "zh-TW": "【二周目餘韻・巴爾巴·恩古】出身重力不穩的裂谷礦工家庭而迷信絕對沉穩；戰後留駐 #3 與 #5 之間協助修復地脈重力樁，並與維拉吉·辛哈 礦坑試煉主達成和解。",
-    "en": "[NG+ Aftermath — Barba Ngu] Born to rift miners plagued by unstable gravity, Ngu now helps repair ley-line gravity pylons between #3 and #5, reconciling with Viraj Sinha, Mine Trial Master.",
-    "ja": "【2周目後日談・バルバ・ング】重力不安定な裂谷鉱夫の家に生まれ絶対的な安定を盲信したングは、#3と#5の間で地脈重力杭の修復にあたり、ヴィラジ・シンハ 鉱坑試練主と和解した。"
+    "en": "[NG+ Aftermath — Barba Ngu] Born to rift miners, Ngu now repairs ley-line gravity pylons between #3 and #5, reconciling with Mine Trial Master Viraj Sinha.",
+    "ja": "【2周目後日談・バルバ・ング】裂谷鉱夫の家に生まれたングは、#3と#5の間で地脈重力杭を修復し、鉱坑試練主ヴィラジ・シンハと和解した。"
   },
   "story.ngp.aftermath.evelyn_kovacs": {
-    "zh-TW": "【二周目餘韻・伊芙琳·科瓦奇】曾誤信忘卻苦痛歷史能讓平民幸福；戰後於 #3 安地斯高地古都 城市地底「墨潮封存庫」戴罪立功，從水銀鏡池底層打撈還原被塗銷的古星名與星帆史料。",
-    "en": "[NG+ Aftermath — Evelyn Kovacs] Having once believed erasing painful history brought peace, Kovacs now works at the Ink-Tide Archive Vault beneath #3 Andes Highland Ancient City, salvaging erased star names and Star-Sail chronicles.",
-    "ja": "【2周目後日談・エヴリン・コヴァチ】苦痛の歴史を消せば安寧が得られると信じたコヴァチは、#3 アンデス高地古都 都市地下の墨潮封存庫で、水銀池の底から消された古星名と星帆史料を復元している。"
+    "zh-TW": "【二周目餘韻・伊芙琳】曾誤信抹去歷史能換來安寧；戰後於 #3 安地斯古都地底「墨潮封存庫」戴罪立功，從水銀池打撈還原古星名與星帆史料。",
+    "en": "[NG+ Aftermath — Evelyn Kovacs] Once erasing painful history, Kovacs now works at #3's Ink-Tide Archive Vault, salvaging erased star names and chronicles.",
+    "ja": "【2周目後日談・エヴリン】苦痛の歴史を消そうとしたコヴァチは、#3 アンデス古都地下の墨潮封存庫で水銀池から古星名と星帆史料を復元中。"
   },
   "story.ngp.aftermath.sara_moretti": {
     "zh-TW": "【二周目餘韻・薩拉·莫雷蒂】曾於邊境目睹外星失控狂潮而深信先下手為強；戰後於 #7 外圍拆除假警報號角塔，轉任外星海航道護衛志願者。",
-    "en": "[NG+ Aftermath — Sara Moretti] Haunted by an outer-rim wild surge in her youth, Moretti dismantled the false-alarm horn towers outside #7 and now volunteers as an outer star-lane escort.",
+    "en": "[NG+ Aftermath — Sara Moretti] Haunted by a past wild surge, Moretti dismantled #7's false-alarm horns and now volunteers as an outer star-lane escort.",
     "ja": "【2周目後日談・サラ・モレッティ】かつて辺境で暴走狂潮を目撃し先制防衛を信じたモレッティは、#7郊外の偽警報角笛塔を解体し、外星海航路の護衛ボランティアに転じた。"
   },
   "story.mythic.art_of_war.verdict": {
@@ -7136,48 +7136,48 @@
   },
   "story.ngp.redemption.evelyn.complete": {
     "zh-TW": "伊芙琳從水銀池底打撈出最後一卷《星帆原典殘卷》：「原來記憶被照亮時，並不只剩下痛。」已解鎖伊芙琳·科瓦奇角色圖鑑，現可加入 2vs2 AI 追隨者！",
-    "en": "Evelyn retrieves the final Star-Sail Codex scroll from the mercury pool: 'When memory is illuminated, pain is not all that remains.' Evelyn Kovacs's Character Codex unlocked—now available as a 2vs2 AI Follower!",
-    "ja": "エヴリンは水銀池の底から最後の『星帆原典残巻』を引き上げた。「記憶に光が差すとき、残るのは痛みだけではないのね。」エヴリン・コヴァチの図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+    "en": "Evelyn pulls the last Star-Sail scroll from mercury: 'Light leaves more than pain.' Evelyn Kovacs's Codex unlocked—now usable as a 2vs2 AI Follower!",
+    "ja": "エヴリンは水銀池から最後の『星帆原典残巻』を引き上げた。「光が差せば痛みだけじゃないのね。」図鑑解放、2vs2 AIフォロワー編成可能！"
   },
   "story.ngp.redemption.barba.complete": {
     "zh-TW": "巴爾巴與維拉吉·辛哈 礦坑試煉主攜手穩住赤岩地脈：「真正的沉穩，不是壓垮別人，而是托住彼此。」已解鎖巴爾巴·恩古角色圖鑑，現可加入 2vs2 AI 追隨者！",
-    "en": "Barba Ngu and Viraj Sinha, Mine Trial Master stabilize the red-rock ley lines together: 'True steadiness is not crushing others, but holding each other up.' Barba Ngu's Character Codex unlocked—now available as a 2vs2 AI Follower!",
-    "ja": "バルバ・ングはヴィラジ・シンハ 鉱坑試練主と共に赤岩地脈を安定させた。「真の安定とは押し潰すことではなく、支え合うことだったのだな。」バルバ・ングの図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+    "en": "Barba Ngu and Viraj Sinha stabilize the red-rock ley lines: 'True steadiness holds each other up.' Barba Ngu's Codex unlocked—usable as a 2vs2 AI Follower!",
+    "ja": "バルバ・ングはヴィラジ鉱坑試練主と赤岩地脈を安定させた。「真の安定とは支え合うことだ。」図鑑が解放され、2vs2 AIフォロワー編成可能！"
   },
   "story.ngp.redemption.baiye.complete": {
     "zh-TW": "白夜·蒼將 #7 沉星雜港 城市的暗頻中繼器改建為「星隙氣象與漫遊神獸預警網」：「這次，我的耳朵只替旅人聽風暴。」已解鎖白夜·蒼角色圖鑑，現可加入 2vs2 AI 追隨者！",
-    "en": "Baiye Cang converts the #7 Sunken Starport City relays into a Star-Rift Weather & Roaming Mythic Warning Grid: 'From now on, my ears listen only for storms ahead of travelers.' Baiye Cang's Character Codex unlocked—now available as a 2vs2 AI Follower!",
-    "ja": "白夜・蒼は#7 沈星雑港 都市の暗頻中継器を『星隙気象・徘徊神獣警報網』へ改修した。「これからは旅人のために嵐の予兆だけを聴こう。」白夜・蒼の図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+    "en": "Baiye Cang turns #7 relays into a Star-Rift & Mythic Warning Grid: 'My ears now watch for storms.' Character Codex unlocked—usable as a 2vs2 AI Follower!",
+    "ja": "白夜・蒼は#7の中継器を『星隙・神獣警報網』へ改修。「旅人のため嵐の予兆だけを聴こう。」図鑑が解放され、2vs2のAIフォロワー編成可能！"
   },
   "story.ngp.redemption.sara.complete": {
     "zh-TW": "薩拉拆除赤焰號角堡的假警報塔、點亮外星海航道燈塔：「不再為恐懼吹號，而是為歸帆領航。」已解鎖薩拉·莫雷蒂角色圖鑑，現可加入 2vs2 AI 追隨者！",
-    "en": "Sara dismantles the false-alarm horn towers at Crimson Horn Bastion and lights an outer-sea beacon: 'No more horns for fear—only beacons for returning sails.' Sara Moretti's Character Codex unlocked—now available as a 2vs2 AI Follower!",
-    "ja": "サラは赤焔角笛砦の偽警報塔を解体し、外星海航路の灯台を灯した。「恐怖の角笛はもう吹かない。帰還する帆を導く光になろう。」サラ・モレッティの図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+    "en": "Sara dismantles Crimson Horn's false horns and lights a sea beacon: 'Only beacons for returning sails.' Sara Moretti unlocked as a 2vs2 AI Follower!",
+    "ja": "サラは赤焔角笛砦の偽警報塔を解体し航路灯台を灯した。「帰還する帆を導く光になろう。」サラ・モレッティの図鑑解放、2vs2 AIフォロワー可能！"
   },
   "story.ngp.redemption.nox.rematch_unlock": {
     "zh-TW": "見證第七神獸降臨後，赫利俄斯·諾克斯於奇點棋座舊址緩緩起身：「讓我以平等棋手的身分，再與你下一盤沒有偽裝的 2vs2 吧。」解鎖奇點棋座紀念切磋戰！",
-    "en": "After witnessing the Seventh Mythic, Helios Nox rises at the ruins of the Singularity Chessboard: 'Allow me one unmasked 2vs2 match as an equal player.' Unlocked Singularity Chessboard Memorial Rematch!",
-    "ja": "第七神獣の降臨を見届けたヘリオス・ノクスは特異点棋座跡で静かに立ち上がった。「偽りのない対等な棋士として、もう一度2vs2の盤面を囲もう。」特異点棋座・記念再戦が解放された！"
+    "en": "Witnessing the Seventh Mythic, Helios Nox rises at Singularity Chessboard: 'One unmasked 2vs2 match as equals.' Memorial Rematch unlocked!",
+    "ja": "第七神獣の降臨を見届けたノクスは特異点棋座跡で立ち上がった。「対等な棋士としてもう一度2vs2の盤面を囲もう。」記念再戦が解放！"
   },
   "story.ngp.homestead.slot1.lore": {
     "zh-TW": "【星球家園・孤星共守契約】這隻野生表面 BOSS 原本獨自守著失去星潮滋養的孤星；收服並回駐鎮守後，全星野生宙獸感應到地脈重連，從此與你和平共處。",
-    "en": "[Planet Homestead — Lone-Star Pact] This surface BOSS once guarded an isolated micro-planet starved of star-tides. Now bonded and stationed as guardian, the planet's wild Chimeras sense the restored ley lines and become peaceful.",
-    "ja": "【惑星ホームステッド・孤星共守の契約】星潮を失った孤星を独り守っていた地表BOSSは、捕獲と駐留を経て地脈を再び繋いだ。星の野生宙獣たちも警戒を解き、穏やかに共生し始める。"
+    "en": "[Planet Homestead — Lone-Star Pact] This surface BOSS once guarded a starved micro-planet. Stationed as guardian, its ley lines mend and wild Chimeras calm.",
+    "ja": "【惑星ホームステッド・孤星共守の契約】星潮を失った孤星を守っていた地表BOSSが駐留し地脈を再接続。野生宙獣も警戒を解き穏やかに共生し始める。"
   },
   "story.ngp.homestead.slot2.quest": {
     "zh-TW": "【雙星潮汐共鳴】兩極神獸之力與修復後的星帆航標產生共振！已解鎖第 2 顆星球家園名額，支援跨星盒內宙獸派駐。",
-    "en": "[Twin-Star Tide Resonance] The polar mythic's power resonates with the repaired Star-Sail beacons! Unlocked Planet Homestead Slot 2 with cross-planet Chimera assignment.",
+    "en": "[Twin-Star Resonance] The polar mythic's power resonates with the Star-Sail beacons! Unlocked Planet Homestead Slot 2 with cross-planet Chimera assignment.",
     "ja": "【双星潮汐共鳴】極点神獣の力と修復された星帆航標が共鳴した！惑星ホームステッド第2枠が解放され、星を越えた宙獣派遣が可能になった。"
   },
   "story.ngp.homestead.slot3.quest": {
     "zh-TW": "【星帆共牧新紀元】四隻漫遊神獸齊聚星圖！已解鎖第 3 顆（上限）星球家園名額，摯友與宿敵將造訪家園並贈送「迷你青銅星帆航標」紀念擺設。",
-    "en": "[New Era of Star-Sail Pastures] All four roaming mythics align on your starmap! Unlocked Planet Homestead Slot 3 (max); your Friend and Rival visit with a Miniature Bronze Star-Sail Beacon.",
+    "en": "[Star-Sail Pastures] All four roaming mythics align! Unlocked Planet Homestead Slot 3 (max); Friend and Rival gift a Miniature Bronze Star-Sail Beacon.",
     "ja": "【星帆共牧の新紀元】四体の徘徊神獣が星図に揃った！惑星ホームステッド第3枠（上限）が解放され、親友とライバルが『ミニ青銅星帆航標』を携えて訪れる。"
   },
   "story.ngp.epilogue.cradle_sunrise": {
     "zh-TW": "【搖籃星三人日出】透過「候鳥歸途」帶著昔日宿敵與摯友重返搖籃星山脊，三人並肩望著雲海升起——「這一次，誰也不會再在星門前走散了。」",
-    "en": "[Cradle Moon Sunrise for Three] Returning to the Cradle Moon ridge via Migratory Homecoming with both Friend and Rival, the three watch the dawn break over the clouds: 'This time, none of us will drift apart at the star-gate.'",
-    "ja": "【ゆりかご星・三人の夜明け】『渡り鳥の帰路』で親友とライバルと共にゆりかご星の尾根へ戻った。雲海から昇る朝日を見つめ、三人は微笑む——「今度はもう、星門の前ではぐれたりしない。」"
+    "en": "[Cradle Moon Sunrise for Three] Returning to Cradle Moon ridge with Friend and Rival, the three watch dawn break: 'This time, we won't drift apart.'",
+    "ja": "【ゆりかご星・三人の夜明け】親友とライバルと尾根へ戻り、雲海から昇る朝日を見つめ微笑む——「今度はもう、星門の前ではぐれたりしない。」"
   },
   "mythic.art_of_war.species_name": {
     "zh-TW": "星策玉簡玄龜（孫子兵法）",
@@ -7186,7 +7186,7 @@
   },
   "mythic.art_of_war.skill_active.six_formations": {
     "zh-TW": "★★★ 主動技《六陣星圖》：依隊伍與副手屬性動態切換風／林／火／山／雷／陰六相增幅與連擊。",
-    "en": "★★★ Active Skill — Six-Formation Starmap: Dynamically shifts across Wind, Forest, Fire, Mountain, Thunder, and Shadow phases based on active squad attributes for combo amplification.",
+    "en": "★★★ Active — Six-Formation Starmap: Shifts across Wind, Forest, Fire, Mountain, Thunder, and Shadow phases by squad attributes for combo amplification.",
     "ja": "★★★ アクティブ技『六陣星図』：編成属性に応じて風・林・火・山・雷・陰の六相を動的に切り替え、増幅連撃を放つ。"
   },
   "mythic.art_of_war.skill_passive.subdue_without_fighting": {
@@ -7196,7 +7196,7 @@
   },
   "story.mythic.art_of_war.plaza_ritual": {
     "zh-TW": "風林火山雷陰六道星軌於 #3 安地斯高地古都 城市「青銅星憲廣場」交會——百年前星帆三誓的光芒衝破雲層，天空星盤競技場正式展開！",
-    "en": "The six star-tracks of Wind, Forest, Fire, Mountain, Thunder, and Shadow converge at the Bronze Star-Charter Plaza in #3 Andes Highland Ancient City—the century-old Star-Sail Vows blaze skyward as the Celestial Astrolabe Arena opens!",
+    "en": "Wind, Forest, Fire, Mountain, Thunder, and Shadow converge at #3 Andes Plaza—century-old Star-Sail Vows blaze skyward as the Astrolabe Arena opens!",
     "ja": "風林火山雷陰の六星軌が #3 アンデス高地古都 都市『青銅星憲広場』で交差した——百年前の星帆三誓が雲を貫き、天空星盤アリーナが開かれる！"
   }
 }

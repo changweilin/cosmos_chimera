@@ -1,0 +1,54 @@
+{
+  "trait_earth_molten_rampage": {
+    "name": "熔岩狂怒",
+    "description": "HPが65%未満の時、常時会心率+20%、会心ダメージ+35%、火属性元素攻撃+20を得る。"
+  },
+  "trait_earth_seismic_bulwark": {
+    "name": "震岩壁塁",
+    "description": "いずれかの攻撃を受けた後5秒間、土属性元素攻撃+22、ガード軽減率+16%、体勢ゲージ上限+28%を得る。"
+  },
+  "trait_fire_cinder_overdrive": {
+    "name": "余燼過負荷",
+    "description": "HPが60%未満の時、常時会心率+18%、会心ダメージ+30%、火属性元素攻撃+18を得る。"
+  },
+  "trait_ice_glacial_sightline": {
+    "name": "氷鏡照準",
+    "description": "HPが70%超の時、常時命中率+18%、会心ダメージ+28%、氷属性元素攻撃+18を得る。"
+  },
+  "trait_light_zenith_thunder": {
+    "name": "天陽雷威",
+    "description": "登場後6秒間、雷・光属性の元素攻撃を各25上昇し、移動速度を20%上昇する。"
+  },
+  "trait_metal_aegis_resonance": {
+    "name": "金盾共鳴",
+    "description": "常時、ガード軽減率+18%、体勢ゲージ上限+35%、金属性耐性+15を得る。"
+  },
+  "trait_metal_immovable_peak": {
+    "name": "不動如岳",
+    "description": "常時、体勢ゲージ上限が45%上昇し、ガード軽減率が20%上昇する。"
+  },
+  "trait_shadow_unfathomable_abyss": {
+    "name": "難知如陰",
+    "description": "被弾後5秒間、水・影属性の元素攻撃を各25上昇し、回避率を20%上昇する。"
+  },
+  "trait_thunder_swift_squall": {
+    "name": "疾雷御風",
+    "description": "風属性のアクティブ技を発動後4.5秒間、移動速度が18%上昇し、全クールダウンが12%短縮される（最大2スタック）。"
+  },
+  "trait_water_pelagic_cadence": {
+    "name": "深洋律動",
+    "description": "水属性のアクティブ技を発動後4.5秒間、全クールダウンが12%短縮され、移動速度が14%上昇する（最大2スタック）。"
+  },
+  "trait_water_verdant_tide": {
+    "name": "森海生息",
+    "description": "HPが初めて60%を下回った時、最大HPの18%を回復し、5秒間木属性耐性を20上昇する。"
+  },
+  "trait_wind_jetstream_vanguard": {
+    "name": "噴流先鋒",
+    "description": "交代で登場後6秒間、移動速度+22%、回避率+16%、技の射程+16%を得る。"
+  },
+  "trait_wood_verdant_rebirth": {
+    "name": "青木回生",
+    "description": "HPが初めて55%を下回った時、最大HPの16%を回復し、5秒間木属性耐性+22、全状態異常耐性+20を得る。"
+  }
+}

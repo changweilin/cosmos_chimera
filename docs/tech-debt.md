@@ -17,7 +17,7 @@
 | `Bootstrap/Demo/RunSession.cs` | D0-W2 | low | 角色被推開是直接改 Rigidbody／transform 位置（瞬移），不經物理；夥伴 Follow 貼身時角色可能被持續推擠，待人工試玩確認手感 |
 | `Bootstrap/Demo/RunSession.cs` | D0-W3 | low | 互動選單為 IMGUI，開啟時停用角色移動輸入但戰鬥時間照走；目標遊蕩超過 2× 互動距離即自動關閉 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-B2 | low | BOSS 等級仍由固定 d=1 決定，不隨階段變化（小行星已於 2026-11-11 改以 R=320 遊玩，Q-D1） |
-| `Data/balance.json#capture` | D0-B1 | — | 收服率 60% / BOSS 100% 為佔位值，待 P5-07 平衡模型定案 |
+| `Data/balance.json#capture` | D0-B1 | closed (2026-12-14, SM-19) | 已定案為 `model_version=2` 整數千分比收服曲線（含血量比例、十屬性異常狀態加成、階級／星級／精英／神獸修正、器皿倍率與 BOSS 戰中不可收／擊倒蛋 100% 規則），驗證工具見 `tools/balance/capture_curve.py` |
 | `Bootstrap/Demo/DemoGame.cs` | D0-U1 | med | 探索及大廳／選星／結算已支援手把；尚無遊戲內重綁，仍需實體手把與 Steam Deck／Proton 實機驗收（P7-07） |
 | `Bootstrap/Demo/PlanetLook.cs` | D0-V1 | low | 生物群系地表配色仍由 shader 依高度/坡度/緯度決定；完整生物群系規則仍待 P3-04（散佈已由 `ScatterPlanner`／`ScatterBiomes` 實作，P3-09 完成） |
 | `Bootstrap/Demo/RunSession.cs` | D0-X3 | low | 星球難度 d 尚無資料欄（planet-type schema），D0 固定 d=1（BOSS LV5、普通野生 LV1）；等級公式已實作 |

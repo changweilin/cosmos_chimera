@@ -147,17 +147,19 @@ namespace Cosmimera.WorldGen
             }
 
             float spacing = math.sqrt(4f * math.PI / sites.Length); // mean angular site spacing (rad)
-            float3 landingDir = Scatter(sites[landing], spacing * 0.1f, isLand, ref rng);
+            var landCache = isLand != null ? new Dictionary<(uint, uint, uint), float3>() : null;
+            int remainingProbeBudget = DefaultPlanLandProbeBudget;
+            float3 landingDir = Scatter(sites[landing], spacing * 0.1f, isLand, ref rng, landCache, ref remainingProbeBudget);
             var spawns = new List<RunSpawn>();
             int group = 0;
 
             // Guarantee at least one wild pack within initial visible range (~18 m) of the landing spot.
-            float3 sightCenter = Scatter(landingDir, 18f / planet.Radius, isLand, ref rng);
+            float3 sightCenter = Scatter(landingDir, 18f / planet.Radius, isLand, ref rng, landCache, ref remainingProbeBudget);
             int sightMembers = 1 + (int)rng.NextUInt(2);
             for (int m = 0; m < sightMembers; m++)
             {
                 CreatureDef species = PickSpecies(wildPool, elements, CreatureStage.Juvenile, bossStage, ref rng);
-                float3 dir = Scatter(sightCenter, 4f / planet.Radius, isLand, ref rng);
+                float3 dir = Scatter(sightCenter, 4f / planet.Radius, isLand, ref rng, landCache, ref remainingProbeBudget);
                 spawns.Add(new RunSpawn(landing, group, dir, species.Id, SpawnRole.Normal));
             }
             group++;
@@ -172,13 +174,13 @@ namespace Cosmimera.WorldGen
                 int packs = 4 + (int)rng.NextUInt(3);
                 for (int p = 0; p < packs; p++)
                 {
-                    float3 packCenter = Scatter(sites[i], spacing * 0.3f, isLand, ref rng);
+                    float3 packCenter = Scatter(sites[i], spacing * 0.3f, isLand, ref rng, landCache, ref remainingProbeBudget);
                     int members = 2 + (int)rng.NextUInt(regions[i].Tier == 0 ? 2u : 3u);
                     for (int m = 0; m < members; m++)
                     {
                         CreatureDef species = PickSpecies(wildPool, elements, (CreatureStage)regions[i].Tier, bossStage,
                             ref rng);
-                        float3 dir = Scatter(packCenter, 5f / planet.Radius, isLand, ref rng);
+                        float3 dir = Scatter(packCenter, 5f / planet.Radius, isLand, ref rng, landCache, ref remainingProbeBudget);
                         spawns.Add(new RunSpawn(i, group, dir, species.Id, SpawnRole.Normal));
                     }
 
@@ -193,7 +195,7 @@ namespace Cosmimera.WorldGen
                 CreatureStage stage = (CreatureStage)math.min(2, regions[region].Tier + 1);
                 CreatureDef species = PickSpecies(wildPool, elements, stage, bossStage, ref rng);
                 eliteByRegion[region] = spawns.Count;
-                spawns.Add(new RunSpawn(region, group++, Scatter(sites[region], spacing * 0.2f, isLand, ref rng),
+                spawns.Add(new RunSpawn(region, group++, Scatter(sites[region], spacing * 0.2f, isLand, ref rng, landCache, ref remainingProbeBudget),
                     species.Id, SpawnRole.Elite));
             }
 
@@ -202,13 +204,13 @@ namespace Cosmimera.WorldGen
                 // A two-region route has no middle region; the elite then guards the landing region's edge.
                 CreatureDef species = PickSpecies(wildPool, elements, CreatureStage.Adolescent, bossStage, ref rng);
                 eliteByRegion[landing] = spawns.Count;
-                spawns.Add(new RunSpawn(landing, group++, Scatter(sites[landing], spacing * 0.3f, isLand, ref rng),
+                spawns.Add(new RunSpawn(landing, group++, Scatter(sites[landing], spacing * 0.3f, isLand, ref rng, landCache, ref remainingProbeBudget),
                     species.Id, SpawnRole.Elite));
             }
 
             CreatureDef bossSpecies = PickSpecies(wildPool, elements, bossStage, bossStage, ref rng);
             int bossSpawn = spawns.Count;
-            spawns.Add(new RunSpawn(boss, group, Scatter(sites[boss], 0f, isLand, ref rng), bossSpecies.Id, SpawnRole.Boss));
+            spawns.Add(new RunSpawn(boss, group, Scatter(sites[boss], 0f, isLand, ref rng, landCache, ref remainingProbeBudget), bossSpecies.Id, SpawnRole.Boss));
 
             // REQ: docs/roadmap/log/phase-2.md (SOL P2-12 D0 calibration, 2026-11-09): picking straight from ElementBias made
             // DefeatWild impossible when no wild form has that element (twilight light/shadow, storm thunder). The
@@ -590,7 +592,59 @@ namespace Cosmimera.WorldGen
             return PlanetSize.Supergiant;
         }
 
-        private static float3 Scatter(float3 center, float maxAngle, Func<float3, bool> isLand, ref Pcg32 rng)
+        /// <summary>Default deterministic predicate-call budget for a single <see cref="NearestLand(float3, Func{float3, bool}, int)"/> sweep (Q-D1-R5).</summary>
+        /// <remarks>Pre: none. Post: constant &gt; 130000 (covers one full-sphere sweep at LandSweepStepRad). Side effects: none.</remarks>
+        public const int DefaultNearestLandProbeBudget = 160000;
+
+        /// <summary>Default deterministic cumulative fallback probe budget across one <see cref="Generate"/> call (Q-D1-R5).</summary>
+        /// <remarks>Pre: none. Post: constant &gt; DefaultNearestLandProbeBudget. Side effects: none.</remarks>
+        public const int DefaultPlanLandProbeBudget = 2000000;
+
+        /// <summary>Composes <paramref name="isLand"/> with crop-field avoidance so spawns stay off crop fields (P3-21-O2).</summary>
+        /// <remarks>
+        /// Pre: clearance non-null; marginM finite and &gt;= 0.
+        /// Post: returned predicate returns true iff (isLand == null || isLand(d)) and !clearance.IsOnCropField(d, marginM).
+        /// Side effects: allocates a delegate.
+        /// </remarks>
+        public static Func<float3, bool> ExcludeCropFields(Func<float3, bool> isLand, LayoutClearance clearance, float marginM = 0f)
+        {
+            Contract.Requires(clearance != null, "clearance must not be null");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            return d => (isLand == null || isLand(d)) && !clearance.IsOnCropField(d, marginM);
+        }
+
+        /// <summary>Deterministically relocates a spawn direction off any crop field onto valid land within <paramref name="maxProbes"/> (P3-21-O2).</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero; clearance non-null; marginM finite and &gt;= 0; maxProbes &gt;= 1.
+        /// Post: returns normalized direction unchanged when already clear of crop fields and on land; otherwise the first
+        ///       ring-sweep direction on land and outside all crop fields grown by marginM. Throws ContractException if no spot
+        ///       is found within maxProbes.
+        /// Side effects: invokes isLand and clearance.IsOnCropField.
+        /// </remarks>
+        public static float3 RelocateSpawnOffCropField(float3 direction, LayoutClearance clearance, Func<float3, bool> isLand,
+            float marginM = 0f, int maxProbes = DefaultNearestLandProbeBudget)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(clearance != null, "clearance must not be null");
+            Contract.Requires(math.isfinite(marginM) && marginM >= 0f, "marginM must be finite and >= 0");
+            Contract.Requires(maxProbes >= 1, "maxProbes must be >= 1");
+
+            float3 norm = math.normalize(direction);
+            Func<float3, bool> accept = ExcludeCropFields(isLand, clearance, marginM);
+            if (accept(norm))
+            {
+                return norm;
+            }
+
+            return NearestLand(norm, accept, maxProbes);
+        }
+
+        private static (uint x, uint y, uint z) BitKey(float3 v) =>
+            (math.asuint(v.x), math.asuint(v.y), math.asuint(v.z));
+
+        private static float3 Scatter(float3 center, float maxAngle, Func<float3, bool> isLand, ref Pcg32 rng,
+            Dictionary<(uint, uint, uint), float3> landCache, ref int remainingProbeBudget)
         {
             float3 t = PlanetFrame.FromUp(center).East;
             float3 b = math.cross(center, t);
@@ -610,7 +664,27 @@ namespace Cosmimera.WorldGen
                 return center;
             }
 
-            return NearestLand(center, isLand);
+            (uint, uint, uint) key = BitKey(center);
+            if (landCache != null && landCache.TryGetValue(key, out float3 cached))
+            {
+                return cached;
+            }
+
+            int sweepBudget = math.min(DefaultNearestLandProbeBudget, remainingProbeBudget);
+            if (sweepBudget <= 0)
+            {
+                throw new ContractException(
+                    "Precondition failed: RunPlanner nearest-land probe budget exhausted (" + DefaultPlanLandProbeBudget + " probes)");
+            }
+
+            float3 found = NearestLand(center, isLand, sweepBudget, out int probesUsed);
+            remainingProbeBudget -= probesUsed;
+            if (landCache != null)
+            {
+                landCache[key] = found;
+            }
+
+            return found;
         }
 
         // REQ: docs/design/combat.md#只在陸地, SOL Q-D1-R320 (Q-D1-R1): v3 returned the last sea sample here, and a boss
@@ -628,14 +702,38 @@ namespace Cosmimera.WorldGen
         ///       ContractException (every build) when the sweep finds no land.
         /// Side effects: none besides isLand calls.
         /// </remarks>
-        internal static float3 NearestLand(float3 center, Func<float3, bool> isLand)
+        internal static float3 NearestLand(float3 center, Func<float3, bool> isLand) =>
+            NearestLand(center, isLand, DefaultNearestLandProbeBudget, out _);
+
+        /// <summary>First land direction met by rings of increasing angle around <paramref name="center"/> within <paramref name="maxProbes"/> predicate calls.</summary>
+        /// <remarks>
+        /// Pre: center unit length; isLand deterministic; maxProbes &gt;= 1.
+        /// Post: isLand(result); result is bit-identical to the unbounded ring sweep when found within maxProbes. Throws
+        ///       ContractException (every build) when the sweep exhausts the sphere or hits maxProbes.
+        /// Side effects: none besides isLand calls.
+        /// </remarks>
+        internal static float3 NearestLand(float3 center, Func<float3, bool> isLand, int maxProbes) =>
+            NearestLand(center, isLand, maxProbes, out _);
+
+        internal static float3 NearestLand(float3 center, Func<float3, bool> isLand, int maxProbes, out int probesUsed)
         {
-            if (FirstInRings(center, isLand, out float3 land))
+            if (maxProbes < 1)
+            {
+                throw new ContractException("Precondition failed: maxProbes must be >= 1");
+            }
+
+            if (FirstInRings(center, isLand, maxProbes, out float3 land, out probesUsed))
             {
                 return land;
             }
 
             // Not a Contract.Requires: that is stripped in Release, and a sea spawn there is the silent failure this replaces.
+            if (probesUsed >= maxProbes)
+            {
+                throw new ContractException("Precondition failed: nearest-land probe budget (" + maxProbes +
+                    ") exhausted before finding land");
+            }
+
             throw new ContractException("Precondition failed: isLand must contain a land cap of radius MinLandCapRad");
         }
 
@@ -644,20 +742,41 @@ namespace Cosmimera.WorldGen
         /// Pre: center unit length; accept deterministic. Post: true and accept(found), or false after the whole sphere.
         /// Side effects: none besides accept calls.
         /// </remarks>
-        internal static bool FirstInRings(float3 center, Func<float3, bool> accept, out float3 found)
+        internal static bool FirstInRings(float3 center, Func<float3, bool> accept, out float3 found) =>
+            FirstInRings(center, accept, int.MaxValue, out found, out _);
+
+        /// <summary>First direction accepted by <paramref name="accept"/> in NearestLand's ring order, capped at <paramref name="maxProbes"/> calls.</summary>
+        /// <remarks>
+        /// Pre: center unit length; accept deterministic; maxProbes &gt;= 1.
+        /// Post: true and accept(found) with probesUsed &lt;= maxProbes; or false when the sphere or probe budget is exhausted.
+        ///       Hoists ring trigonometry out of the inner loop while preserving bit-identical sample order and directions.
+        /// Side effects: none besides accept calls.
+        /// </remarks>
+        internal static bool FirstInRings(float3 center, Func<float3, bool> accept, int maxProbes, out float3 found, out int probesUsed)
         {
             const float Step = LandSweepStepRad;
             float3 t = PlanetFrame.FromUp(center).East;
             float3 b = math.cross(center, t);
             int rings = (int)math.ceil(math.PI / Step);
+            probesUsed = 0;
             for (int k = 1; k <= rings; k++)
             {
                 float d = math.min(k * Step, math.PI);
-                int n = math.max(6, (int)math.ceil(2f * math.PI * math.sin(d) / Step));
+                float cosD = math.cos(d);
+                float sinD = math.sin(d);
+                float3 centerCosD = center * cosD;
+                int n = math.max(6, (int)math.ceil(2f * math.PI * sinD / Step));
                 for (int j = 0; j < n; j++)
                 {
+                    if (probesUsed >= maxProbes)
+                    {
+                        found = default;
+                        return false;
+                    }
+
                     float a = 2f * math.PI * j / n;
-                    float3 p = math.normalize(center * math.cos(d) + (t * math.cos(a) + b * math.sin(a)) * math.sin(d));
+                    float3 p = math.normalize(centerCosD + (t * math.cos(a) + b * math.sin(a)) * sinD);
+                    probesUsed++;
                     if (accept(p))
                     {
                         found = p;
