@@ -380,9 +380,20 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
     if (_FrozenGround > 0.5 && _WaterGlow <= 0.5)
     {
         half3 snowColor = _Snow.rgb * lerp(0.95, 1.0, n.z) * (1.0 + CosmiDab(broad.r) * half3(0.07, 0.05, 0.02) * _StrokeStrength);
-        float exposure = smoothstep(0.04, 0.31, g.slope + (n.x - 0.48) * 1.1 + broad.g * 0.20);
-        float seam = 1.0 - smoothstep(0.015, 0.065, abs(n.y + n.x * 0.22 - 0.56));
-        half3 ice = lerp(_ShallowWater.rgb * 0.76, _Mid.rgb, n.x * 0.65 + seam * 0.3);
+        // Keep the large snow shelves readable after the finer fracture lines disappear.
+        float edge = g.slope + (n.x - 0.40) * 0.85 + broad.g * 0.10 + (n.y - 0.5) * 0.34;
+        float exposure = smoothstep(0.015, 0.155, edge);
+        float shelf = smoothstep(-0.02, 0.06, edge) * (1.0 - smoothstep(0.06, 0.15, edge));
+        snowColor = lerp(snowColor, _Mid.rgb, shelf * 0.65);
+        half3 ice = lerp(_ShallowWater.rgb * half3(0.48, 0.85, 0.96), _Mid.rgb, smoothstep(0.35, 0.75, n.y) * 0.56);
+
+        // One frosted lip and a recessed blue core. Fade both as the pixel footprint overtakes the lip.
+        float vein = n.y + n.x * 0.22 + fine.g * 0.035 - 0.56;
+        float detail = (1.0 - smoothstep(0.008, 0.045, fwidth(vein))) * smoothstep(0.23, 0.56, n.z);
+        float depth = 1.0 - smoothstep(0.004, 0.050, abs(vein));
+        float lip = 1.0 - smoothstep(0.004, 0.024, abs(vein - 0.043));
+        ice = lerp(ice, _DeepWater.rgb, depth * detail * 0.78);
+        ice = lerp(ice, _Snow.rgb, lip * detail * smoothstep(0.36, 0.68, n.z) * 0.58);
         float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
         ice = lerp(ice, _Snow.rgb, grazing * grazing * 0.25);
         c = lerp(snowColor, ice, exposure);
