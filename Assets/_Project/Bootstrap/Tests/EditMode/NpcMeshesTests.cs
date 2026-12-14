@@ -142,6 +142,50 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [TestCase(NpcRace.Human, 0.55f, 30)]
+        [TestCase(NpcRace.Goblin, 1.25f, 60)]
+        [TestCase(NpcRace.Zombie, 2.8f, 120)]
+        public void Walking_keeps_support_foot_stationary_and_settles_both_feet(NpcRace race, float speed, int fps)
+        {
+            var root = new GameObject("FootPlant");
+            try
+            {
+                var spec = Spec(race, NpcRole.Guard, ArchEra.Future, age: 0.35f, health: 0.9f);
+                _meshes.Add(NpcMeshes.Build(spec, root.transform, out ResidentStride gait));
+                Transform left = gait.Bones[5], right = gait.Bones[6];
+                Vector3 restL = left.position, restR = right.position;
+                float step = speed / fps;
+                int planted = 0;
+                float peakToe = 0f;
+                for (int i = 0; i < fps * 4; i++)
+                {
+                    Vector3 prevL = left.position, prevR = right.position;
+                    root.transform.position += Vector3.forward * step;
+                    gait.Tick(step, 1f / fps, true);
+                    if (i < fps) continue;
+
+                    float riseL = left.position.y - restL.y, riseR = right.position.y - restR.y;
+                    float rise = math.min(riseL, riseR);
+                    Transform supportToe = gait.Bones[riseL < riseR ? 20 : 21];
+                    Assert.That(Quaternion.Angle(supportToe.rotation, Quaternion.identity), Is.LessThan(0.1f));
+                    peakToe = math.max(peakToe, Quaternion.Angle(gait.Bones[20].localRotation, Quaternion.identity));
+                    Assert.That(rise, Is.EqualTo(0f).Within(0.0002f));
+                    if (math.min(Vector3.Distance(prevL, left.position), Vector3.Distance(prevR, right.position)) < 0.0003f)
+                        planted++;
+                }
+
+                Assert.That(peakToe, Is.GreaterThan(1f));
+                Assert.That(planted, Is.GreaterThan(0.85f * fps * 3));
+                for (int i = 0; i < fps; i++) gait.Tick(0f, 1f / fps, true);
+                Assert.That(Vector3.Distance(left.position - root.transform.position, restL), Is.LessThan(0.0002f));
+                Assert.That(Vector3.Distance(right.position - root.transform.position, restR), Is.LessThan(0.0002f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void Skeleton_has_upper_body_bones_with_valid_normalized_weights_for_every_role()
         {

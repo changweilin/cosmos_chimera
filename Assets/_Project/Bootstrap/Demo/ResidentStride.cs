@@ -155,7 +155,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal readonly Transform SocketHeadFX;
 
         private readonly float3 _leftShin, _rightShin, _leftThigh, _rightThigh;
-        private readonly float _swing, _strideLength, _vigor;
+        private readonly float _strideLength, _vigor;
         private readonly NpcMeshes.ArmPose _leftPose, _rightPose;
         private readonly bool _hasCane, _isChild;
         private readonly NpcRace _race;
@@ -210,8 +210,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             float ageWear = math.lerp(1f, 0.84f, math.smoothstep(0.62f, 0.92f, spec.Age01));
             float profileSwing = ComputeProfileSwing(_skeletonProfile, _role, _department);
-            _swing = math.lerp(12f, 26f, spec.Health01) * ageWear * profileSwing;
-            _strideLength = math.max(0.25f, 4f * LegLength * math.sin(math.radians(_swing)));
+            float swing = math.lerp(12f, 26f, spec.Health01) * ageWear * profileSwing;
+            _strideLength = math.max(0.25f, 3f * LegLength * math.sin(math.radians(swing)));
             _vigor = math.lerp(0.55f, 1f, spec.Health01) * math.lerp(1f, 0.72f, math.smoothstep(0.65f, 0.95f, spec.Age01));
             if (UsesCombatSkeleton)
             {
@@ -305,12 +305,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Build full 22-bone Unity Humanoid Avatar (+ Root) for gender-split 50-action mocap retargeting.
             HumanoidAvatar = NpcHumanoidRetargeting.BuildHumanoidAvatar(root, in rig);
-
-            // Bone weights and bindposes are now baked; drop CPU-side NPC mesh copy in PlayMode to save RAM.
-            if (Application.isPlaying)
-            {
-                mesh.UploadMeshData(true);
-            }
         }
 
         internal NpcSkeletonProfile SkeletonProfile => _skeletonProfile;
@@ -502,21 +496,14 @@ namespace Cosmimera.Bootstrap.Demo
         // Frame-rate-independent update for live views: blends smooth walking gait with profession idle/work motion and actions.
         internal void Tick(float distance, float dt, bool visible, Vector3 visualLagLocal = default)
         {
-            if (dt > 0f)
-            {
-                _idleTime += dt;
-            }
+            if (dt <= 0f) return;
 
-            if (distance > 0f)
-            {
-                _phase = (_phase + distance * (2f * math.PI / _strideLength)) % (2f * math.PI);
-            }
-
-            float safeDt = math.max(dt, 1e-4f);
-            float speed = distance / safeDt;
-            float targetAmp = distance > 1e-4f ? math.clamp(speed / 1.1f, 0.4f, 1f) : 0f;
-            float ampRate = 1f - math.exp(-safeDt * 9f);
+            _idleTime += dt;
+            float speed = distance / dt;
+            float targetAmp = math.smoothstep(0.025f, 0.28f, speed);
+            float ampRate = 1f - math.exp(-dt * 9f);
             _amplitude = math.lerp(_amplitude, targetAmp, ampRate);
+            _phase = (_phase + distance * (2f * math.PI / _strideLength)) % (2f * math.PI);
             if (_amplitude < 1e-3f && targetAmp == 0f)
             {
                 _amplitude = 0f;
@@ -530,16 +517,16 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float targetWork = _poseMode == NpcPoseMode.Idle ? (1f - _amplitude) : 0f;
-            float workRate = 1f - math.exp(-safeDt * 5f);
+            float workRate = 1f - math.exp(-dt * 5f);
             _workBlend = math.lerp(_workBlend, targetWork, workRate);
 
-            float modeRate = 1f - math.exp(-safeDt * 10f);
+            float modeRate = 1f - math.exp(-dt * 10f);
             _crouchW = BlendMode(_crouchW, _poseMode == NpcPoseMode.Crouch ? 1f : 0f, modeRate);
             _talkW = BlendMode(_talkW, _poseMode == NpcPoseMode.Talk ? 1f : 0f, modeRate);
             _combatW = BlendMode(_combatW, _poseMode == NpcPoseMode.Combat ? 1f : 0f, modeRate);
             _defeatedW = BlendMode(_defeatedW, _poseMode == NpcPoseMode.Defeated ? 1f : 0f, modeRate);
 
-            if (_action != NpcAction.None && dt > 0f)
+            if (_action != NpcAction.None)
             {
                 _actionElapsed += dt;
                 if (_actionElapsed >= _actionDuration)
@@ -614,7 +601,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void Pose(float phase, float amplitude, float workBlend)
         {
             math.sincos(phase, out float reach, out float passing);
-            // PA-23/25: Snappy Clash Royale step shaping — combat skeletons drive crisper foot plants.
+            // Shoulder accents follow each profile independently of foot contact.
             float snapK = _skeletonProfile == NpcSkeletonProfile.AmateurCombat ? 0.30f
                 : _skeletonProfile == NpcSkeletonProfile.VillainCombat ? 0.28f
                 : 0.24f;
@@ -716,42 +703,16 @@ namespace Cosmimera.Bootstrap.Demo
                 crouchFlex = math.max(crouchFlex, 0.36f * actionEnv);
             }
 
-            float swingGain = _swing * (1f + 0.26f * _fastRun01) * (1f - 0.55f * _defeatedW);
-            float lowestRise = float.MaxValue;
-            for (int leg = 0; leg < 2; leg++)
-            {
-                float side = leg == 0 ? 1f : -1f;
-                float lift = math.max(0f, side * passing);
-                // Crisp toe-off snap and lively knee lift for miniature-sculpture silhouette clarity.
-                float liftBoost = _skeletonProfile == NpcSkeletonProfile.VillainCombat && _department == BlackHoleDept.Vanguard
-                    ? 1.34f
-                    : 1.24f;
-                float bend = (lift > 0f ? math.pow(lift, 0.78f) * liftBoost : 0f) * swingGain * amplitude;
-                bend += crouchFlex * 68f + legTuck * 85f;
-                int thigh = 1 + 2 * leg;
-                float hipPitch = -side * snapReach * swingGain * amplitude - bend * 0.5f;
-                // Combat skeletons split stance slightly in hip yaw when in Combat ready mode for readable silhouette.
-                float combatHipYaw = _combatW > 1e-4f && UsesCombatSkeleton
-                    ? side * (_skeletonProfile == NpcSkeletonProfile.AmateurCombat ? 7.5f : 5.5f) * _combatW * (1f - 0.65f * amplitude)
-                    : 0f;
-                Quaternion hip = Quaternion.Euler(hipPitch, combatHipYaw, 0f);
-                Bones[thigh].localRotation = hip;
-                Bones[thigh + 1].localRotation = Quaternion.Euler(bend, 0f, 0f);
-                Quaternion shin = hip * Bones[thigh + 1].localRotation;
-                Bones[5 + leg].localRotation = Quaternion.Inverse(shin);
-                Vector3 upper = leg == 0 ? _leftThigh : _rightThigh;
-                Vector3 lower = leg == 0 ? _leftShin : _rightShin;
-                float rise = (hip * upper + shin * lower).y - upper.y - lower.y;
-                lowestRise = math.min(lowestRise, rise);
-            }
-
-            // PA-23/25: Snappy Clash Royale center-of-mass bounce (strictly >= 0 so feet never sink; exact 0 at rest).
-            float p2 = passing * passing;
-            float bounceShape = p2 * (1.28f - 0.28f * p2);
+            // Shift the pelvis over the supporting leg. Both targets stay in root space.
+            float shift = math.sin(_idleTime * 1.17f) * workBlend * 0.012f;
+            float sway = (passing * amplitude * 0.032f + shift) * LegLength;
+            float cycle = phase / (2f * math.PI) + 0.25f;
+            float clearance = LegLength * (0.12f + 0.10f * _fastRun01) * _vigor;
+            float3 left = FootTarget(_leftThigh + _leftShin, math.frac(cycle), amplitude, clearance, sway);
+            float3 right = FootTarget(_rightThigh + _rightShin, math.frac(cycle + 0.5f), amplitude, clearance, sway);
+            float drop = math.max(RequiredDrop(left, _leftThigh, _leftShin),
+                RequiredDrop(right, _rightThigh, _rightShin));
             float bounceDamp = (1f - 0.7f * _defeatedW) * (1f - 0.5f * _crouchW);
-            float strideBounce = bounceShape * LegLength * (0.044f + 0.034f * _fastRun01) * _vigor * amplitude * bounceDamp;
-
-            // Elastic idle/combat readiness buoyancy (strictly 0 during Advance() where workBlend == 0 and _combatW == 0).
             float idleBounce = 0f;
             if (workBlend > 1e-4f)
             {
@@ -767,8 +728,21 @@ namespace Cosmimera.Bootstrap.Demo
                 idleBounce = (0.5f + 0.5f * math.sin(_idleTime * combatFreq)) * LegLength * combatAmp * _vigor * _combatW * (1f - 0.7f * amplitude) * bounceDamp;
             }
 
+            // Breathing and impact compression flex the knees instead of lifting both soles.
+            drop += LegLength * (0.19f * crouchFlex + amplitude * (0.012f + 0.024f * reach * reach)) + idleBounce;
+            left.y += drop + legTuck * LegLength * 0.30f;
+            right.y += drop + legTuck * LegLength * 0.30f;
+            float turnout = UsesCombatSkeleton ? _combatW * (1f - 0.65f * amplitude) : 0f;
+            SolveLeg(1, 5, _leftThigh, _leftShin, left, -turnout);
+            SolveLeg(3, 6, _rightThigh, _rightShin, right, turnout);
+
+            // Toe clearance peaks on the recovery swing and returns to neutral before contact.
+            float toeFlex = -12f * amplitude * passing * passing * _vigor;
+            Bones[20].localRotation = Quaternion.Euler(passing > 0f ? toeFlex : 0f, 0f, 0f);
+            Bones[21].localRotation = Quaternion.Euler(passing < 0f ? toeFlex : 0f, 0f, 0f);
+
             Quaternion bodyRot = Quaternion.identity;
-            Vector3 bodyPos = new Vector3(_visualLagLocal.x, -lowestRise + strideBounce + idleBounce + jumpLift + _visualLagLocal.y, _visualLagLocal.z);
+            Vector3 bodyPos = _visualLagLocal + new Vector3(sway, jumpLift - drop, 0f);
             if (_action == NpcAction.Roll)
             {
                 bodyRot = Quaternion.Euler(360f * actionU, 0f, 0f);
@@ -793,6 +767,39 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             PoseUpperBody(snapReach, phase, amplitude, workBlend, actionU, actionEnv);
+        }
+
+        private float3 FootTarget(float3 rest, float cycle, float amplitude, float clearance, float sway)
+        {
+            // During stance the foot travels backwards exactly as fast as the root.
+            // Smoothstep gives the returning foot the same velocity at both contacts.
+            float swing = math.saturate(cycle * 2f);
+            float forward = math.smoothstep(0f, 1f, swing) - cycle - 0.25f;
+            float arc = 4f * swing * (1f - swing);
+            return rest + new float3(-sway, clearance * arc * arc * amplitude, (forward * _strideLength - rest.z) * amplitude);
+        }
+
+        private static float RequiredDrop(float3 target, float3 upper, float3 lower)
+        {
+            float length = math.length(upper) + math.length(lower);
+            return math.max(0f, -target.y - math.sqrt(math.max(0f, length * length - math.lengthsq(target.xz))));
+        }
+
+        private void SolveLeg(int thigh, int ankle, float3 upper, float3 lower, float3 target, float turnout)
+        {
+            // Project the generated knee offset onto the bend plane to preserve each race's rest pose.
+            float distance = math.length(target);
+            float3 axis = target / distance;
+            float3 pole = upper - lower;
+            pole.x += turnout * LegLength * 0.04f;
+            float3 bend = math.normalizesafe(pole - axis * math.dot(pole, axis), new float3(0f, 0f, 1f));
+            float along = (math.lengthsq(upper) - math.lengthsq(lower) + distance * distance) / (2f * distance);
+            float3 knee = axis * along + bend * math.sqrt(math.max(0f, math.lengthsq(upper) - along * along));
+            Quaternion hip = Quaternion.FromToRotation(upper, knee);
+            Quaternion shin = Quaternion.FromToRotation(lower, target - knee);
+            Bones[thigh].localRotation = hip;
+            Bones[thigh + 1].localRotation = Quaternion.Inverse(hip) * shin;
+            Bones[ankle].localRotation = Quaternion.Inverse(shin);
         }
 
         private void PoseUpperBody(float reach, float phase, float amplitude, float workBlend, float actionU, float actionEnv)
@@ -855,9 +862,9 @@ namespace Cosmimera.Bootstrap.Demo
             float spRoll = reach * walkRoll * amplitude;
 
             // Expressive head micro-tilt & double-beat nod echoing each footstep, immediately readable at 6-12 m.
-            float hdPitch = (-1.6f + bobCos * 1.9f + bobSin * 1.1f - 2.4f * _fastRun01) * amplitude;
+            float hdPitch = -0.65f * spPitch + math.sin(phase * 2f - 0.35f) * 0.8f * amplitude;
             float hdYaw = -0.72f * spYaw;
-            float hdRoll = (headLag * (_isChild ? 4.2f : 2.6f) - 0.35f * spRoll) * amplitude;
+            float hdRoll = headLag * (_isChild ? 1.8f : 0.9f) * amplitude - 0.7f * spRoll;
 
             float runArmScale = 1f + 0.38f * _fastRun01;
             float swingL = ArmWalkScale(_leftPose, true) * runArmScale;
@@ -1180,7 +1187,10 @@ namespace Cosmimera.Bootstrap.Demo
             float maxShPitch = widerClamps ? 60f : 36f;
             float minElPitch = widerClamps ? -68f : -46f;
 
-            Bones[7].localRotation = Quaternion.Euler(math.clamp(spPitch, -maxSpPitch, maxSpPitch), math.clamp(spYaw, -maxSpYaw, maxSpYaw), math.clamp(spRoll, -14f, 14f));
+            // Distribute torso rotation without changing the authored head and prop orientations.
+            Quaternion torso = Quaternion.Euler(math.clamp(spPitch, -maxSpPitch, maxSpPitch), math.clamp(spYaw, -maxSpYaw, maxSpYaw), math.clamp(spRoll, -14f, 14f));
+            Bones[7].localRotation = Quaternion.SlerpUnclamped(Quaternion.identity, torso, 0.65f);
+            Bones[13].localRotation = Quaternion.Inverse(Bones[7].localRotation) * torso;
             Bones[8].localRotation = Quaternion.Euler(math.clamp(hdPitch, -24f, 24f), math.clamp(hdYaw, -30f, 30f), math.clamp(hdRoll, -16f, 16f));
             Bones[9].localRotation = Quaternion.Euler(math.clamp(shPitchL, -maxShPitch, maxShPitch), 0f, math.clamp(shRollL, -28f, 22f));
             Bones[10].localRotation = Quaternion.Euler(math.clamp(elPitchL, minElPitch, 25f), 0f, 0f);

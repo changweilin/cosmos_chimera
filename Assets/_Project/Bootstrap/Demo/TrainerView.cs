@@ -39,8 +39,6 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<bool> _needsSync = new List<bool>();
         private readonly List<float3> _visualFacing = new List<float3>();
         private readonly List<float3> _targetFacing = new List<float3>();
-        private readonly List<float> _pendingDist = new List<float>();
-        private readonly List<float> _moveSpeed = new List<float>();
         private readonly List<Vector3> _visualLagWorld = new List<Vector3>();
         private readonly List<Vector3?> _lookTargets = new List<Vector3?>();
         private PlanetConfig _config;
@@ -104,11 +102,7 @@ namespace Cosmimera.Bootstrap.Demo
                 root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                     Quaternion.LookRotation((Vector3)facing, (Vector3)dir));
 
-                Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride);
-                if (sceneryShader != null)
-                {
-                    NpcMeshes.AddOutlineHull(mesh);
-                }
+                Mesh mesh = NpcMeshes.Build(spec, root.transform, out ResidentStride stride, outline: sceneryShader != null);
 
                 var renderer = root.AddComponent<SkinnedMeshRenderer>();
                 renderer.sharedMesh = mesh;
@@ -126,8 +120,6 @@ namespace Cosmimera.Bootstrap.Demo
                 _needsSync.Add(false);
                 _visualFacing.Add(facing);
                 _targetFacing.Add(facing);
-                _pendingDist.Add(0f);
-                _moveSpeed.Add(0f);
                 _visualLagWorld.Add(Vector3.zero);
                 _lookTargets.Add(null);
 
@@ -212,15 +204,11 @@ namespace Cosmimera.Bootstrap.Demo
                 float dist = math.distance(dir, stride.PreviousDirection) * _config.Radius;
                 if (dist > 1e-5f && dist < 1.5f)
                 {
-                    _pendingDist[i] = math.min(_pendingDist[i] + dist, 1.5f);
-                    _moveSpeed[i] = math.max(_moveSpeed[i], dist / 0.05f);
                     _visualLagWorld[i] = Vector3.ClampMagnitude(_visualLagWorld[i] + (oldPos - newPos), 1.2f);
                 }
             }
             else
             {
-                _pendingDist[i] = 0f;
-                _moveSpeed[i] = 0f;
                 _visualLagWorld[i] = Vector3.zero;
                 _visualFacing[i] = facing;
                 _roots[i].transform.rotation = Quaternion.LookRotation((Vector3)facing, (Vector3)dir);
@@ -265,7 +253,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _visualFacing[i] = visFacing;
                 _roots[i].transform.rotation = Quaternion.LookRotation((Vector3)visFacing, (Vector3)dir);
 
-                Vector3 lag = _visualLagWorld[i];
+                Vector3 previousLag = _visualLagWorld[i];
+                Vector3 lag = previousLag;
                 if (lag.sqrMagnitude > 1e-7f)
                 {
                     lag = Vector3.Lerp(lag, Vector3.zero, lagDecay);
@@ -273,14 +262,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _visualLagWorld[i] = lag;
                 }
 
-                float pending = _pendingDist[i];
-                float stepDist = 0f;
-                if (pending > 0f)
-                {
-                    stepDist = math.min(pending, math.max(_moveSpeed[i] * dt, pending * math.saturate(dt / 0.05f)));
-                    _pendingDist[i] = pending - stepDist;
-                }
-
+                float stepDist = Vector3.ProjectOnPlane(previousLag - lag, (Vector3)dir).magnitude;
                 Vector3 lagLocal = lag.sqrMagnitude > 0f ? _roots[i].transform.InverseTransformDirection(lag) : Vector3.zero;
                 _strides[i].Tick(stepDist, dt, true, lagLocal);
             }

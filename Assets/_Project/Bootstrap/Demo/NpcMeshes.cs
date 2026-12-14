@@ -691,7 +691,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public static Mesh Build(in NpcSpec spec) => Build(spec, null, out _);
 
-        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride)
+        internal static Mesh Build(in NpcSpec spec, Transform root, out ResidentStride stride, bool outline = false)
         {
             // REQ: Q-A24 A (everyday-objects.md#範圍) — over budget, carried objects go (last first), not the budget.
             // Rebuilding is exact (facet splitting decides the count) and rare; the stride is made only for the kept mesh.
@@ -709,6 +709,11 @@ namespace Cosmimera.Bootstrap.Demo
             stride = root == null ? null : new ResidentStride(root, mesh, in posed, spec, hasCane);
             // UV1 carries construction tags through facet splitting. It belongs to wind in the scenery shader.
             mesh.SetUVs(1, Array.Empty<Vector2>());
+            if (outline) AddOutlineHull(mesh);
+
+            // Skinning, tag removal and the optional hull all require CPU access.
+            // Static previews can still append their own hull after Build.
+            if (root != null && Application.isPlaying) mesh.UploadMeshData(true);
 
             return mesh;
         }
@@ -753,7 +758,7 @@ namespace Cosmimera.Bootstrap.Demo
             data.EmitFaceted(glow.Part, GlowSubMesh, FacetCos, null);
             emitted = data.EmittedVertexCount;
             string meshName = spec.Archetype.IsCustom ? "Npc_" + spec.Archetype.ArchetypeId + "_" + spec.Race : "Npc_" + spec.Race + "_" + spec.Role;
-            return data.ToMesh(meshName);
+            return data.ToMesh(meshName, makeNoLongerReadable: false);
         }
 
         // REQ: docs/design/npc-world-races.md#機械人 (Q-A23 B) — a machine and bare bones wear nothing, hats included; an

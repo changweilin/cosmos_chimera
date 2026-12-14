@@ -403,8 +403,7 @@ namespace Cosmimera.Bootstrap.Tests
                     if (rows[r].name == "stride")
                     {
                         go.transform.localRotation = Quaternion.Euler(0f, 117f, 0f);
-                        Mesh mesh = NpcMeshes.Build(specs[i], go.transform, out ResidentStride gait);
-                        NpcMeshes.AddOutlineHull(mesh);
+                        Mesh mesh = NpcMeshes.Build(specs[i], go.transform, out ResidentStride gait, outline: true);
                         var skinned = go.AddComponent<SkinnedMeshRenderer>();
                         skinned.sharedMesh = mesh;
                         skinned.bones = gait.Bones;
