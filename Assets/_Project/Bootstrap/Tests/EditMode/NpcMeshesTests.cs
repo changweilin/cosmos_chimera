@@ -86,6 +86,27 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [TestCase(NpcRace.Human)]
+        [TestCase(NpcRace.Dwarf)]
+        [TestCase(NpcRace.Goblin)]
+        public void Both_boot_soles_have_a_flat_contact_patch(NpcRace race)
+        {
+            NpcSpec spec = Spec(race, NpcRole.Farmer, ArchEra.Mercantile);
+            Vector3[] vertices = Build(spec).vertices;
+            foreach (int side in new[] { -1, 1 })
+            {
+                float heel = float.MaxValue, toe = float.MinValue;
+                foreach (Vector3 p in vertices)
+                {
+                    if (p.y > 1e-5f || p.x * side <= 0f) continue;
+                    heel = math.min(heel, p.z);
+                    toe = math.max(toe, p.z);
+                }
+
+                Assert.That(toe - heel, Is.GreaterThan(0.06f * NpcMeshes.HeightM(spec)));
+            }
+        }
+
         [TestCase(NpcRace.Human, 0.4f, 0.95f)]
         [TestCase(NpcRace.Merfolk, 0.1f, 0.7f)]
         [TestCase(NpcRace.Dragonkin, 0.9f, 0.2f)]
@@ -777,6 +798,14 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(heart.chin, Is.LessThan(oval.chin * 0.75f), "inverted triangle: pointed chin");
         }
 
+        // Fixed height bands also pick up pale hat brims and miss the eyes of stockier builds.
+        private static bool InEyeSocket(Vector3 vertex, (float3 centre, float radius) socket)
+        {
+            float3 offset = new float3(math.abs(vertex.x), vertex.y, vertex.z) - socket.centre;
+            return math.abs(offset.x) <= 0.22f * socket.radius && math.abs(offset.y) <= 0.16f * socket.radius &&
+                   math.abs(offset.z) <= 0.18f * socket.radius;
+        }
+
         [Test]
         public void Eyes_sit_in_the_face_instead_of_standing_out_of_it()
         {
@@ -808,13 +837,13 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 NpcSpec spec = Spec(NpcRace.Human, NpcRole.None, ArchEra.Agrarian, seed: seed);
                 Mesh mesh = Build(spec);
+                var socket = NpcMeshes.EyeSocketOf(spec);
                 float h = NpcMeshes.HeightM(spec), whiteLo = float.MaxValue, whiteHi = float.MinValue, irisHi = float.MinValue;
                 Vector3[] v = mesh.vertices;
                 Color[] c = mesh.colors;
                 for (int i = 0; i < v.Length; i++)
                 {
-                    // Stay inside the eye sockets: exclude nose bridge, hat brims, hair bangs, and carried props.
-                    if (v[i].y < h * 0.85f || v[i].y > h * 0.925f || v[i].z <= 0f || math.abs(v[i].x) < 0.015f * h || math.abs(v[i].x) > 0.07f * h)
+                    if (!InEyeSocket(v[i], socket))
                     {
                         continue;
                     }
@@ -878,17 +907,17 @@ namespace Cosmimera.Bootstrap.Tests
                 Vector3[] verts = mesh.vertices;
                 Color[] cols = mesh.colors;
                 float whiteHi = float.MinValue, pupilHi = float.MinValue, catchHi = float.MinValue;
-                float yMax = spec.Era == ArchEra.Future ? h * 0.925f : h * 0.945f;
+                var socket = NpcMeshes.EyeSocketOf(spec);
                 for (int i = 0; i < verts.Length; i++)
                 {
-                    if (verts[i].y < h * 0.84f || verts[i].y > yMax || verts[i].z <= 0f || math.abs(verts[i].x) < 0.015f * h || math.abs(verts[i].x) > 0.07f * h)
+                    if (!InEyeSocket(verts[i], socket))
                     {
                         continue;
                     }
 
-                    if (verts[i].y <= h * 0.925f && MatchRgb(cols[i], 0xF8F4EC, verts[i].y, h, 0.035f) && cols[i].r >= cols[i].b) whiteHi = math.max(whiteHi, verts[i].z);
+                    if (MatchRgb(cols[i], 0xF8F4EC, verts[i].y, h, 0.005f) && cols[i].r >= cols[i].b) whiteHi = math.max(whiteHi, verts[i].z);
                     if (MatchRgb(cols[i], 0x161218, verts[i].y, h, 0.03f)) pupilHi = math.max(pupilHi, verts[i].z);
-                    if (MatchRgb(cols[i], 0xFFFFFF, verts[i].y, h, 0.085f)) catchHi = math.max(catchHi, verts[i].z);
+                    if (MatchRgb(cols[i], 0xFFFFFF, verts[i].y, h, 0.085f) && math.abs(cols[i].r - cols[i].b) < 0.018f) catchHi = math.max(catchHi, verts[i].z);
                 }
 
                 Assert.That(pupilHi, Is.GreaterThan(float.MinValue), $"{spec.Race} eye pupil missing");

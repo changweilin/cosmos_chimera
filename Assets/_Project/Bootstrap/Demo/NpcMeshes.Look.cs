@@ -299,8 +299,8 @@ namespace Cosmimera.Bootstrap.Demo
                 // The town shifts the whole wardrobe one way; dye lots never match, so each person drifts a little more.
                 float hue = culture.HueShift + math.clamp(0.012f * Gauss(ref rng), -0.035f, 0.035f);
                 float value = math.clamp(0.07f * Gauss(ref rng), -0.18f, 0.16f);
-                l.Cloth = Retint(cloth, hue, culture.SatScale, value);
-                l.Cloth2 = Retint(cloth2, hue * 0.5f, culture.SatScale, value);
+                l.Cloth = Retint(cloth, hue, 1.22f * culture.SatScale, value + 0.08f);
+                l.Cloth2 = Retint(cloth2, hue * 0.5f, 1.12f * culture.SatScale, value - 0.04f);
                 l.Accent = Retint(accent, culture.HueShift, math.max(1.08f, culture.SatScale), 0.04f);
 
 
@@ -1148,16 +1148,11 @@ namespace Cosmimera.Bootstrap.Demo
                 var r = default(Rig);
                 r.H = HeightM(spec);
                 float head = t.Head * math.lerp(1.3f, 1f, math.smoothstep(0.52f, 1f, look.Grown)) * math.clamp(1f + 0.03f * Gauss(ref rng), 0.9f, 1.1f);
-                // PA-25 rev 11: Directly calibrated to chr_protagonist_yeh_chengxi orthographic front T-pose measurements:
-                //   - Head-to-body ratio: ~6.4 heads (HeadR = 0.078 H, Neck = 0.034 H, NeckR = 0.028 H)
-                //   - Elongated agile legs: ~54.8% of total height (crotch/hip at 0.548 H, waist at 0.669 H, shoulder at 0.805 H)
-                //   - Shoulder / Chest / Waist / Hip: Female (0.103 / 0.095 / 0.066 / 0.098 H); Male (0.118 / 0.108 / 0.084 / 0.094 H)
-                //   - Limb radii (per H): Thigh 0.034->0.030, Knee 0.0245, Calf 0.0272, Ankle 0.0210; UpperArm 0.0235->0.0215, Elbow 0.0185, Forearm 0.0195, Wrist 0.0155
-                // Race-specific Traits deltas (e.g. Dwarf/Orc/Oxhead bulk vs. Elf/Starborn grace) scale cleanly relative to Human baseline.
-                r.HeadR = 0.078f * r.H * head;
-                float neck = 0.034f * r.H;
+                // Cap before splitting the remaining height so the neck and hat share the same anchor.
+                r.HeadR = math.min(0.105f * head, look.Child ? 0.172f : 0.145f) * r.H;
+                float neck = 0.026f * r.H;
                 float below = r.H - 2f * r.HeadR - neck;
-                float targetLegShare = math.clamp(t.LegShare + 0.055f, 0.48f, 0.64f);
+                float targetLegShare = math.clamp(t.LegShare - 0.025f, 0.48f, 0.64f);
                 float leg = below * math.clamp(targetLegShare + 0.010f * Gauss(ref rng), targetLegShare - 0.035f, targetLegShare + 0.035f), torso = below - leg;
                 bool female = spec.Sex == NpcSex.Female;
                 // PA-25 rev 18: Individual BodyBuild archetype (0 Slim, 1 Athletic, 2 Broad, 3 Stout, 4 Tall/Lanky, 5 Curvy)
@@ -1170,7 +1165,7 @@ namespace Cosmimera.Bootstrap.Demo
                 r.H *= bHeight;
                 r.Bulk = t.Bulk * bBulk * math.clamp(1f + 0.1f * spec.BulkZ, 0.72f, 1.42f) * (look.Child ? 0.9f : 1f);
                 float raceShoulderScale = t.Shoulder / 0.125f;
-                float baseShoulderH = female ? 0.103f : 0.118f;
+                float baseShoulderH = female ? 0.124f : 0.146f;
                 float shoulder = baseShoulderH * raceShoulderScale * bSh * r.H * math.clamp(1f + 0.04f * spec.BulkZ, 0.85f, 1.18f);
                 float hip = (female ? 0.074f : 0.072f) * bHip * r.H * math.sqrt(r.Bulk);
                 // Proportions follow muscle and fat relative to the race and sex mean: the race's own build (a dwarf's
@@ -1190,15 +1185,14 @@ namespace Cosmimera.Bootstrap.Demo
                 float wasting = 0.2f * (1f - math.smoothstep(0.25f, 0.7f, spec.Health01)) + 0.1f * frail;
                 shoulder *= fShoulder * (1f - 0.06f * frail);
 
-                // Calibrated shoulder / chest / waist / hip envelope matching chr_protagonist_yeh_chengxi
                 float bulkRoot = math.sqrt(r.Bulk);
                 r.Belly = fBelly * (1f - 0.5f * wasting);
                 // PA-25 rev 15: Top-heavy upper-body bulk for brute/predatory archetypes (Orc, Oxhead, Werewolf, Crabfolk, Dragonkin, Automaton).
                 float upperBulk = spec.Race is NpcRace.Orc or NpcRace.Oxhead or NpcRace.Werewolf or NpcRace.Crabfolk or NpcRace.Dragonkin or NpcRace.Automaton ? 1.16f
                     : spec.Race is NpcRace.Dwarf or NpcRace.Demon ? 1.08f : 1.0f;
                 r.ChestX = shoulder * (female ? 0.92f : 0.94f) * upperBulk;
-                r.ChestZ = (female ? 0.063f : 0.068f) * r.H * bulkRoot * upperBulk * (1f + math.max(0f, 0.10f * spec.BulkZ)) * fDepth;
-                r.WaistX = shoulder * (female ? 0.64f : 0.74f) * math.lerp(1f, r.Belly, 0.65f);
+                r.ChestZ = (female ? 0.076f : 0.085f) * r.H * bulkRoot * upperBulk * (1f + math.max(0f, 0.10f * spec.BulkZ)) * fDepth;
+                r.WaistX = shoulder * (female ? 0.61f : 0.68f) * math.lerp(1f, r.Belly, 0.65f);
                 r.WaistZ = r.ChestZ * (female ? 0.74f : 0.82f) * math.lerp(1f, r.Belly, 0.75f);
                 float baseHipX = (female ? 0.098f : 0.094f) * r.H * bulkRoot * math.clamp(1f + (female ? 0.8f : 0.4f) * fatDev, 0.90f, 1.22f);
                 // PA-25 rev 12: Guarantee pelvis width always encloses both hip sockets across all 25 race builds (zero hip gap).
@@ -1207,11 +1201,10 @@ namespace Cosmimera.Bootstrap.Demo
                 r.TrunkX = r.ChestX;
                 r.TrunkZ = r.ChestZ;
 
-                // Measured chr_protagonist_yeh_chengxi slender athletic limb thicknesses
                 float sexArm = female ? 0.96f : 1.08f;
                 float sexLeg = female ? 0.98f : 1.06f;
-                r.ArmR = 0.0205f * r.H * bulkRoot * sexArm * fArm * (1f - wasting);
-                r.LegR = 0.0295f * r.H * bulkRoot * sexLeg * fLeg * (1f - wasting);
+                r.ArmR = 0.030f * r.H * bulkRoot * sexArm * fArm * (1f - wasting);
+                r.LegR = 0.039f * r.H * bulkRoot * sexLeg * fLeg * (1f - wasting);
 
                 // Where the weight sits along a limb (tapered thighs -> defined knees -> slender calves -> fine ankles/wrists).
                 float low = female ? 1.20f : 0.85f, high = female ? 1f : 1.15f;
@@ -1222,24 +1215,23 @@ namespace Cosmimera.Bootstrap.Demo
                 float upperK = math.clamp(1f + 0.50f * high * fatDev + 0.025f * m, 0.88f, 1.20f);
                 float foreK = math.clamp(1f - 0.15f * fatDev + 0.05f * m, 0.88f, 1.14f);
                 float wristK = math.clamp(1f - 0.40f * fatDev - 0.015f * m, 0.88f, 1.06f);
-                r.ThighR = r.LegR * 1.15f * thighK;       // ~0.034 H
-                r.ThighMidR = r.LegR * 1.02f * thighK;    // ~0.030 H
-                r.KneeRad = r.LegR * 0.83f * kneeK;       // ~0.0245 H
-                r.CalfR = r.LegR * 0.92f * calfK;         // ~0.0272 H
-                r.AnkleRad = r.LegR * 0.71f * ankleK;     // ~0.0210 H
-                r.UpperR = r.ArmR * 1.15f * upperK;       // ~0.0235 H
-                r.UpperMidR = r.ArmR * 1.05f * upperK;    // ~0.0215 H
-                r.ElbowRad = r.ArmR * 0.90f * kneeK;      // ~0.0185 H
-                r.ForeR = r.ArmR * 0.95f * foreK;         // ~0.0195 H
-                r.WristR = r.ArmR * 0.75f * wristK;       // ~0.0155 H
-                r.NeckR = 0.028f * r.H * math.sqrt(t.Bulk) * (female ? 0.95f : 1.08f) * math.clamp(1f + 0.7f * fatDev + 0.03f * m, 0.88f, 1.22f) * (1f - 0.4f * wasting);
+                r.ThighR = r.LegR * 1.15f * thighK;
+                r.ThighMidR = r.LegR * 1.02f * thighK;
+                r.KneeRad = r.LegR * 0.83f * kneeK;
+                r.CalfR = r.LegR * 0.92f * calfK;
+                r.AnkleRad = r.LegR * 0.71f * ankleK;
+                r.UpperR = r.ArmR * 1.15f * upperK;
+                r.UpperMidR = r.ArmR * 1.05f * upperK;
+                r.ElbowRad = r.ArmR * 0.90f * kneeK;
+                r.ForeR = r.ArmR * 1.10f * foreK;
+                r.WristR = r.ArmR * 0.75f * wristK;
+                r.NeckR = 0.034f * r.H * math.sqrt(t.Bulk) * (female ? 0.95f : 1.08f) * math.clamp(1f + 0.7f * fatDev + 0.03f * m, 0.88f, 1.22f) * (1f - 0.4f * wasting);
 
 
                 float lean = math.clamp(t.Hunch + look.Stoop + fPosture, 0f, 0.6f);
                 // Leaning shortens the figure; the legs keep their length so the feet stay on the ground.
                 r.Fwd = new float3(0f, math.cos(lean), math.sin(lean));
                 r.Hip = new float3(0f, leg, 0f);
-                // High agile waist matching chr_protagonist_yeh_chengxi (~0.669 H)
                 r.Waist = r.Hip + r.Fwd * (torso * 0.44f);
                 r.Chest = r.Hip + r.Fwd * torso;
                 r.Neck = r.Chest + new float3(0f, neck, 0f);
@@ -1273,7 +1265,7 @@ namespace Cosmimera.Bootstrap.Demo
                     : spec.Role == NpcRole.Guard ? ArmPose.Hold
                     : ArmPose.Hang;
                 // Slightly longer agile arms matching chr_protagonist_yeh_chengxi T-pose wingspan.
-                float upper = 0.18f * r.H * t.Arm, fore = 0.16f * r.H * t.Arm;
+                float upper = 0.165f * r.H * t.Arm, fore = 0.145f * r.H * t.Arm;
                 // PA-25 rev 12: Anchor shoulder sockets flush to chest/clavicle edge so arms never detach on any race build.
                 float shAttachX = math.min(shoulder, r.ChestX + r.UpperR * 0.45f);
                 // PA-25 rev 16: Subtle natural torso twist (chest yaw) & zombie shoulder drop to break mirror stiffness.

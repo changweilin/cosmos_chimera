@@ -667,7 +667,7 @@ namespace Cosmimera.Bootstrap.Demo
             Color ridgeWarm = Color.Lerp(Shade(skin, 1.04f), Hex(0xFFF2DC), 0.10f);
             Color ridgeShadow = Color.Lerp(Shade(skin, 0.88f), Hex(0x8C4E4C), 0.14f);
             float slant = math.clamp(f.BrowSlant, -0.055f, 0.055f);
-            float thick = 0.035f * f.BrowThick * hr;
+            float thick = 0.056f * f.BrowThick * hr;
             for (int s = -1; s <= 1; s += 2)
             {
                 float ix = eyeX - 0.16f + f.BrowGap, iy = eyeY + 0.23f + slant;
@@ -703,7 +703,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float open = f.EyeOpen;
                 float tilt = f.EyeTilt;
                 float irisOpen = math.min(1f, open);
-                const float WhiteDepth = 0.014f, Clear = 0.003f; // PA-25 rev 4: Flush non-protruding eyes (only glasses/goggles sit proud)
+                const float WhiteDepth = 0.014f, Clear = 0.009f; // PA-25 rev 4: Flush non-protruding eyes (only glasses/goggles sit proud)
                 Color white = Hex(0xF8F4EC);
                 float3 whites = surface + eyeFwd * ((Clear - WhiteDepth) * hr);
                 b.Ellipsoid(whites - eyeOut * (0.055f * hr) - eyeUp * (tilt * 0.35f * hr) - eyeFwd * (0.006f * hr),
@@ -1018,6 +1018,17 @@ namespace Cosmimera.Bootstrap.Demo
             b.Shell(points, tones, Rows, Sides, c + new float3(0f, hs.Bottom, hs.Shift(hs.Bottom)) * hr, c + new float3(0f, hs.Top, 0f) * hr, low, tone);
         }
 
+
+        // Socket centre for the layered-eye mesh probes, in the same pose as Build.
+        internal static (float3 centre, float radius) EyeSocketOf(in NpcSpec spec)
+        {
+            Look look = LookOf(spec, out Pcg32 rng);
+            Rig rig = Rig.Pose(spec, TraitsOf(spec), look, ref rng);
+            HeadStream(spec, look, out Face face, out _, out _);
+            float x = 0.4f * face.EyeSpread;
+            float z = new HeadShape(face).Front(x, 0.05f);
+            return (rig.Head + new float3(x, 0.05f, z) * rig.HeadR, rig.HeadR);
+        }
 
         /// <summary>The face shape drawn for <paramref name="spec"/> and its head's half widths at temple, cheekbone, jaw and chin, and chin-to-crown height (head radii).</summary>
         /// <remarks>Pre: none. Post: widths &gt; 0; same spec, same result. Side effects: none.</remarks>
@@ -1449,9 +1460,11 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         // Replays Build's main stream through the look.
-        private static Look LookOf(in NpcSpec spec)
+        private static Look LookOf(in NpcSpec spec) => LookOf(spec, out _);
+
+        private static Look LookOf(in NpcSpec spec, out Pcg32 rng)
         {
-            var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
+            rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             return Look.Draw(spec, TraitsOf(spec), ref rng);
         }
 

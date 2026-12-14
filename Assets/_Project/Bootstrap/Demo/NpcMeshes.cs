@@ -715,14 +715,13 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static Mesh BuildFigures(in NpcSpec spec, int maxCarried, out Rig posed, out bool hasCane, out int emitted)
         {
-            var rng = new Pcg32(Salt ^ spec.Seed, ((ulong)spec.Race << 16) | ((ulong)spec.Role << 8) | (ulong)spec.Sex);
             var body = new Fig();
             var glow = new Fig();
             Traits traits = TraitsOf(spec);
-            Look look = Look.Draw(spec, traits, ref rng);
+            Look look = LookOf(spec, out Pcg32 rng);
             hasCane = look.Cane;
             Rig rig = Rig.Pose(spec, traits, look, ref rng);
-            ApplyProtagonistProportions(ref rig, spec);
+            LimitTaper(ref rig);
             posed = rig;
             Flesh(body, glow, spec, traits, rig, look);
             body.Zone = ZoneHead;
@@ -779,24 +778,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // PA-25 rev 11: Final proportion guard calibrated to chr_protagonist_yeh_chengxi (~6.4-head ratio,
-        // shoulder/chest/waist/hip taper, and slender limb ratios already computed in Rig.Pose).
-        // Prevents extreme random BulkZ/age rolls from breaking waist-to-shoulder or head-to-body readability.
-        private static void ApplyProtagonistProportions(ref Rig rig, in NpcSpec spec)
+        private static void LimitTaper(ref Rig rig)
         {
-            bool child = spec.Age01 < 0.16f;
-            if (!child)
-            {
-                // Keep adult head-to-body within cohesive ~5.6-7.2 head hero envelope (centered on 6.4 heads)
-                float maxHeadR = rig.H * (spec.Race == NpcRace.Dwarf || spec.Race == NpcRace.Goblin || spec.Race == NpcRace.Starborn ? 0.105f : 0.088f);
-                if (rig.HeadR > maxHeadR)
-                {
-                    float oldHeadR = rig.HeadR;
-                    rig.HeadR = maxHeadR;
-                    rig.Head.y += (rig.HeadR - oldHeadR) * 0.50f;
-                }
-            }
-            // Guarantee crisp waist taper (waist never exceeds chest width even on sturdy builds)
             rig.WaistX = math.min(rig.WaistX, rig.ChestX * 0.94f);
             rig.AnkleRad = math.min(rig.AnkleRad, rig.CalfR * 0.82f);
             rig.WristR = math.min(rig.WristR, rig.ForeR * 0.84f);

@@ -161,6 +161,8 @@ namespace Cosmimera.Bootstrap.Demo
                     float cuffR = math.lerp(r.CalfR, r.AnkleRad, 0.6f / 0.7f) * loose * 1.1f;
                     b.Tube(hip, thigh, r.ThighR * loose, r.ThighMidR * loose, DressWarmTop(legCloth, 0.08f), legCloth, 7);
                     b.Tube(thigh, knee, r.ThighMidR * loose, kneeCloth, legCloth, DressCoolFold(legCloth, 0.12f), 7);
+                    // The two trouser segments diverge at bent knees, exposing the joint beneath.
+                    b.Ball(knee, new float3(kneeCloth), DressCoolFold(legCloth, 0.12f), 8, 5);
                     b.Tube(knee, calf, kneeCloth, r.CalfR * loose, DressCoolFold(legCloth, 0.12f), DressCoolFold(legCloth, 0.20f), 7);
                     b.Tube(calf, cuffAt, r.CalfR * loose, cuffR, DressCoolFold(legCloth, 0.20f), DressCoolFold(legCloth, 0.28f), 7);
                 }
@@ -169,23 +171,34 @@ namespace Cosmimera.Bootstrap.Demo
                 if (boot > 0f)
                 {
                     float3 top = math.lerp(ankle, knee, boot * 1.6f);
-                    b.Tube(top, ankle - new float3(0f, 0.02f * h, 0f), r.LegR * 1.06f, r.LegR * 0.84f,
+                    b.Tube(top, ankle - new float3(0f, 0.02f * h, 0f), r.LegR * 1.22f, r.LegR * 0.89f,
                         DressWarmTop(bootTone, 0.08f), DressCoolFold(bootTone, 0.22f), 7);
-                    float foot = r.LegR * 1.3f;
+                    float3 fold = math.lerp(top, ankle, 0.22f);
+                    b.Tube(top, fold, r.LegR * 1.38f, r.LegR * 1.30f,
+                        DressWarmTop(bootTone, 0.22f), DressCoolFold(bootTone, 0.32f), 8);
+                    float foot = r.LegR * 1.38f;
                     b.Leg = 2 * s;
-                    b.Ball(new float3(ankle.x, foot * 0.55f, ankle.z + foot * 0.45f), new float3(foot, foot * 0.62f, foot * 1.3f),
-                        Shade(bootTone, 0.9f), 7, 4, -0.5f);
+                    float3 sole = new float3(ankle.x, 0f, ankle.z + foot * 0.45f);
+                    b.Loft(new[]
+                    {
+                        new Ring(sole, foot * 0.94f, foot * 1.32f, Shade(bootTone, 0.46f)),
+                        new Ring(sole + new float3(0f, foot * 0.22f, 0f), foot, foot * 1.38f, Shade(bootTone, 0.62f)),
+                        new Ring(sole + new float3(0f, foot * 0.34f, 0f), foot, foot * 1.38f, bootTone),
+                        new Ring(sole + new float3(0f, foot * 0.78f, 0f), foot * 0.92f, foot * 1.27f, DressWarmTop(bootTone)),
+                        new Ring(sole + new float3(0f, foot, -foot * 0.24f), foot * 0.72f, foot * 0.84f, bootTone),
+                    }, 10, true, true);
                 }
             }
 
 
             b.Leg = 0;
             b.ClothHipWidth = r.HipR.x;
-            if (look.Skirt)
+            // A full length robe carries its own flare and braid. A second skirt cuts through its folds.
+            if (look.Skirt && !robed)
             {
                 float fall = look.Fall;
                 float flare = SkirtFlareOf(look);
-                Color skirt = robed ? cloth : look.Cut == Cut.Wrap ? look.Accent : cloth2;
+                Color skirt = look.Cut == Cut.Wrap ? look.Accent : cloth2;
                 float skirtX = math.abs(r.HipR.x) + math.max(r.LegR * 1.5f, r.ThighR * 1.2f), skirtZ = math.max(r.TrunkZ * 1.1f, math.max(r.LegR * 1.6f, r.ThighR * 1.3f));
                 // PA-21: Warm sunlit waist rim transitioning to cool purple/indigo fold shadow at the flared hem.
                 b.Loft(new[]
@@ -207,19 +220,25 @@ namespace Cosmimera.Bootstrap.Demo
             Color lowTone = look.UpperEra == ArchEra.Wasteland ? Shade(cloth2, 1.05f) : Shade(cloth, 0.88f);
             float hemX = math.max(r.TrunkX * 0.9f * fit * hemFlare, thighX * (1f + 0.12f * hem));
             float hemZ = math.max(r.TrunkZ * 1.05f * fit * hemFlare, thighZ);
+            if (robed)
+            {
+                float flare = SkirtFlareOf(look);
+                hemX = math.max(hemX, thighX * (1f + 0.3f * flare));
+                hemZ = math.max(hemZ, thighZ * (1.1f + 0.5f * flare));
+            }
             float border = math.lerp(0.07f, 0.32f, spec.Textile01);
             Color braid = HemBraidOf(spec, look);
             b.Loft(new[]
             {
                 new Ring(hemAt, hemX, hemZ, DressCoolFold(braid, 0.30f)),
                 new Ring(math.lerp(hemAt, r.Hip, border * 0.74f), hemX, hemZ, DressWarmTop(braid, 0.06f)),
-                new Ring(math.lerp(hemAt, r.Hip, border), hemX, hemZ, DressCoolFold(lowTone, 0.16f)),
+                new Ring(math.lerp(hemAt, r.Hip, border), hemX, hemZ, DressCoolFold(lowTone, 0.32f)),
                 new Ring(r.Hip, math.max(r.HipX * fit, thighX), math.max(r.HipZ * 1.04f * fit, thighZ),
                     look.UpperEra == ArchEra.Wasteland ? DressCoolFold(lowTone, 0.12f) : DressCoolFold(cloth, 0.12f)),
-                new Ring(r.Waist, r.WaistX * 1.04f * fit, r.WaistZ * 1.06f * fit, cloth),
+                new Ring(r.Waist, r.WaistX * 1.04f * fit, r.WaistZ * 1.06f * fit, DressCoolFold(cloth, 0.24f)),
                 new Ring(r.Chest - r.Fwd * (0.045f * h), r.ChestX * fit, r.ChestZ * 1.08f * fit, DressWarmTop(cloth, 0.07f)),
                 new Ring(r.Chest + new float3(0f, 0.006f * h, 0f), r.ChestX * 0.86f * fit, r.ChestZ * 0.90f * fit, DressWarmTop(cloth, 0.15f)),
-            }, 16, true, false, math.lerp(0.025f, 0.085f, spec.Textile01));
+            }, 16, true, false, math.lerp(0.025f, 0.085f, spec.Textile01), 0.045f);
             b.ClothHipWidth = 0f;
             // PA-21: Chunky Supercell belt + beveled front buckle for strong 6-12 m waist break.
             float3 beltAt = math.lerp(r.Hip, r.Waist, 0.6f);
@@ -229,6 +248,9 @@ namespace Cosmimera.Bootstrap.Demo
             float3 buckleAt = beltAt + new float3(0f, 0f, beltZ + 0.014f * h);
             b.BevelSlab(buckleAt - new float3(0f, 0.022f * h, 0f), buckleAt + new float3(0f, 0.022f * h, 0f),
                 0.056f * h, 0.022f * h, DressWarmTop(look.Metal, 0.14f), 0.26f);
+            float3 inset = buckleAt + new float3(0f, 0f, 0.011f * h);
+            b.BevelSlab(inset - new float3(0f, 0.010f * h, 0f), inset + new float3(0f, 0.010f * h, 0f),
+                0.032f * h, 0.006f * h, Shade(look.Leather, 0.60f));
 
 
             for (int s = -1; s <= 1; s += 2)
@@ -238,10 +260,10 @@ namespace Cosmimera.Bootstrap.Demo
                 int cover = look.UpperEra == ArchEra.Wasteland && s > 0 ? 2 : sleeve;
                 if (cover >= 1)
                 {
-                    b.Tube(shoulder, cover == 1 ? math.lerp(shoulder, elbow, 0.75f) : elbow, r.ArmR * 1.54f, r.ArmR * 1.28f,
+                    b.Tube(shoulder, cover == 1 ? math.lerp(shoulder, elbow, 0.75f) : elbow, r.ArmR * 1.68f, r.ArmR * 1.24f,
                         DressWarmTop(sleeveCloth, 0.08f), DressCoolFold(sleeveCloth, 0.14f), 6);
                     b.Ball(shoulder, new float3(r.ArmR * (look.UpperEra == ArchEra.Mercantile ? 2.25f : 1.65f)),
-                        DressWarmTop(sleeveCloth, 0.10f), 6, 4);
+                        DressWarmTop(sleeveCloth, 0.16f), 10, 6);
                 }
 
 
@@ -249,7 +271,10 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float cuff = look.Piece && look.PieceRegion == ArchRegion.Twilight ? 2.65f : robed ? 1.95f : 1.18f;
                     b.Tube(elbow, math.lerp(elbow, hand, 0.88f), r.ArmR * 1.28f, r.ArmR * cuff,
-                        DressCoolFold(sleeveCloth, 0.14f), DressCoolFold(sleeveCloth, 0.24f), 6);
+                        DressCoolFold(sleeveCloth, 0.14f), DressCoolFold(sleeveCloth, 0.32f), 8);
+                    b.Tube(math.lerp(elbow, hand, 0.77f), math.lerp(elbow, hand, 0.90f),
+                        r.ArmR * (cuff + 0.12f), r.ArmR * (cuff + 0.08f),
+                        DressWarmTop(braid, 0.12f), DressCoolFold(braid, 0.22f), 8);
                 }
             }
             b.Zone = ZoneDefault;
