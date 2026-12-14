@@ -69,6 +69,7 @@ Shader "Cosmimera/ToonWater"
                 float fog : TEXCOORD1;
                 float3 restWS : TEXCOORD2; // undisplaced point: the wave field is evaluated here, as on the CPU
                 float waveFade : TEXCOORD3;
+                float marsh : TEXCOORD4;
             };
 
             Varyings Vert(Attributes i)
@@ -85,6 +86,11 @@ Shader "Cosmimera/ToonWater"
                 sincos(i.uv.y, sb, cb);
                 float3 dir = up * c + (e1 * cb + e2 * sb) * s;
                 o.restWS = _PlanetCenter.xyz + dir * level;
+                // Resolve the broad marsh boundary once per ring vertex. Water height stays in sync with physics.
+                float snowLine;
+                float2 surface;
+                CosmiBedrock(dir, 0.5, snowLine, surface);
+                o.marsh = CosmiMarsh(surface);
                 // Rings coarsen with distance (WaterSurface.RingGrowth): past ~150 m a vertex is wider than a swell,
                 // so displacing there would alias into jagged spikes. Lava never takes the wind sea.
                 o.waveFade = (1.0 - smoothstep(60.0, 150.0, i.uv.x)) * (1.0 - _WaterGlow);
@@ -189,6 +195,8 @@ Shader "Cosmimera/ToonWater"
                     float contact = 1.0 - smoothstep(0.04, 0.14 + 0.1 * H, depth + (lace - 0.5) * 0.05);
                     foam = saturate(foam + (surf + contact) * _Foam);
                 }
+                foam *= 1.0 - i.marsh * 0.88;
+                col *= lerp(1.0, half3(0.62, 0.91, 0.73), i.marsh * (1.0 - fresnel));
                 col = lerp(col, lerp(_Shadow.rgb, half3(1, 1, 1), ramp * 0.6 + 0.4) * light.color, foam * 0.9);
 
                 // P3-23 seen from below (planet-world.md 潛水視覺): light from above reaches the eye only through Snell's

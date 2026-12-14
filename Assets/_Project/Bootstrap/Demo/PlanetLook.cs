@@ -163,6 +163,9 @@ namespace Cosmimera.Bootstrap.Demo
         // REQ: planet-world.md#季節 (草地隨季節變色; 配色暫定). Summer is the authored palette. The shift scales with how
         // much of the ground is turf (Palette.Grass), so ice and lava worlds, whose "low ground" is not grass, keep
         // their colours. Ground snow is not a season effect here (Q-W22).
+        internal static void SeasonGround(string planetTypeId, Season season, out Color low, out Color mid) =>
+            SeasonGround(PaletteFor(planetTypeId), season, out low, out mid);
+
         private static void SeasonGround(Palette p, Season season, out Color low, out Color mid)
         {
             float turf = Mathf.Clamp01(p.Grass);
@@ -218,6 +221,20 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int GeoRockId = Shader.PropertyToID("_CosmiGeoRock");
         private static readonly int GeoBaseId = Shader.PropertyToID("_CosmiGeoBase");
         private static readonly int GeoSnowId = Shader.PropertyToID("_CosmiGeoSnow");
+        private static readonly int GeoSurfaceId = Shader.PropertyToID("_CosmiGeoSurface");
+
+        // _CosmiGeoSnow.y selects a paint treatment, independently of the rock and snow line.
+        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra }
+
+        private static SurfacePaint PaintFor(string kind) => kind switch
+        {
+            "grassland" => SurfacePaint.Meadow,
+            "forest" => SurfacePaint.Forest,
+            "swamp" => SurfacePaint.Marsh,
+            "cirque" => SurfacePaint.Cirque,
+            "tundra" => SurfacePaint.Tundra,
+            _ => SurfacePaint.None,
+        };
         private static readonly int GeoMinSnowId = Shader.PropertyToID("_CosmiGeoMinSnow");
 
         /// <summary>Snow line (share of the terrain relief) the ground of landform <paramref name="kind"/> is drawn with.</summary>
@@ -272,7 +289,7 @@ namespace Cosmimera.Bootstrap.Demo
                 up[i] = new Vector4(s.Up.x, s.Up.y, s.Up.z, 0f);
                 colour[i] = GeologyRock(rock, perStamp[i]);
                 float snowLine = landforms != null ? LandformSnowLine(landforms[i]) : 0f;
-                snow[i] = new Vector4(snowLine, 0f, 0f, 0f);
+                snow[i] = new Vector4(snowLine, landforms == null ? 0f : (float)PaintFor(landforms[i]), 0f, 0f);
                 if (snowLine > 0f)
                 {
                     minSnow = math.min(minSnow, snowLine);
@@ -280,6 +297,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Shader.SetGlobalVectorArray(GeoSnowId, snow);
+            Shader.SetGlobalFloat(GeoSurfaceId, landforms == null ? 0f :
+                (float)PaintFor(TerrainProfiles.ForPlanetType(planetTypeId).Id));
             Shader.SetGlobalFloat(GeoMinSnowId, minSnow);
 
             Shader.SetGlobalVectorArray(GeoCenterId, center);
@@ -294,6 +313,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: _CosmiGeoCount and _CosmiGeoBase are zero. Side effects: writes shader globals.</remarks>
         public static void ClearGeology()
         {
+            Shader.SetGlobalFloat(GeoSurfaceId, 0f);
             Shader.SetGlobalFloat(GeoCountId, 0f);
             Shader.SetGlobalFloat(GeoMinSnowId, 0f);
             Shader.SetGlobalVector(GeoBaseId, Vector4.zero);

@@ -21,6 +21,7 @@ Shader "Cosmimera/ToonTerrain"
         _Patch ("Sunlit Patch Tint", Color) = (1.1, 1.06, 0.84, 1)
         _FrozenGround ("Perennial Ice", Float) = 0
         [HideInInspector] _IceWeather ("Snow, water, sand, diamond dust", Vector) = (0,0,0,0)
+        [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         _SnowLine ("Snow Line (0..1 of relief)", Float) = 0.8
         _PolarLat ("Polar Latitude (sin)", Float) = 0.85
         _Bands ("Light Bands", Float) = 3

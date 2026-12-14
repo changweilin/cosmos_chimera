@@ -6,12 +6,13 @@
 |---|---|---|---|---|---|
 | 01 | 2026-12-14 17:25 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河為主景 | 雪緣冷色陰影、藍冰裂隙與單側斷續霜邊，遠處淡出細紋 | [冰河與冰斗](#ice-01) |
 | 02 | 2026-12-14 18:02 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河驗證 | 降雪遮蓋冰隙、退雪露冰、濕冰反差、積沙染色、鑽石塵霜邊 | [天氣與退雪](#ice-02) |
+| 03 | 2026-12-14 18:35 | OpenAI GPT-6（Codex，次版本未提供） | 搖籃星全部五種實際地表 | 林地苔色、草原穗緣、沼澤泥炭與水色、冰斗藍冰、凍原殘雪，另測四季和天氣 | [搖籃星實景與模擬](#cradle-03) |
 
 每輪填寫實際執行模型的名稱與可確認版本（例如 Astra 6.3），另記天氣、季節與未驗證範圍。
 
 ## 待優化清單
 
-依 [地貌生成器](../../Assets/_Project/Features/WorldGen/Runtime/Model/LandformSynth.cs)與[進階地形目錄](../../Assets/_Project/Features/WorldGen/Api/AdvancedTerrain.cs)列出 24 種地表、10 種地城。狀態只追蹤本表的專項優化。「部分」表示第 01 輪有冰晶星實景比對或檢視，仍缺其他環境的驗證。「待優化」表示尚無專項紀錄。
+依 [地貌生成器](../../Assets/_Project/Features/WorldGen/Runtime/Model/LandformSynth.cs)與[進階地形目錄](../../Assets/_Project/Features/WorldGen/Api/AdvancedTerrain.cs)列出 24 種地表、10 種地城。狀態只追蹤本表的專項優化。「部分」表示已完成所列輪次的專項檢視，仍缺其他環境的實景驗證。「待優化」表示尚無專項紀錄。
 
 ### 一般地表（24）
 
@@ -19,7 +20,7 @@
 
 | 地形 | ID | 地形異象 | 狀態 |
 |---|---|---|---|
-| 林地 | `forest` | 孢子霧（翠綠星） | 待優化 |
+| 林地 | `forest` | 孢子霧（翠綠星） | 部分（03） |
 | 河谷 | `river_valley` | — | 待優化 |
 | 火山外圍 | `volcano_foothills` | 火山灰 | 待優化 |
 | 裂谷 | `rift_valley` | 火山灰 | 待優化 |
@@ -31,13 +32,13 @@
 | 岩洞外圍 | `cavern_outer` | 輻射塵（晶礦星） | 待優化 |
 | 永晝海岸 | `eternal_day` | 太陽閃焰 | 待優化 |
 | 永夜海岸 | `eternal_night` | 瘴氣 | 待優化 |
-| 草原 | `grassland` | — | 待優化 |
+| 草原 | `grassland` | — | 部分（03） |
 | 沙漠 | `desert` | 龍捲風 | 待優化 |
-| 沼澤 | `swamp` | 孢子霧（翠綠星）、瘴氣 | 待優化 |
+| 沼澤 | `swamp` | 孢子霧（翠綠星）、瘴氣 | 部分（03） |
 | 高山 | `mountain` | 龍捲風與離子風暴（均限風暴星） | 待優化 |
-| 凍原 | `tundra` | 鑽石塵 | 部分（01） |
+| 凍原 | `tundra` | 鑽石塵 | 部分（01、03） |
 | 冰河 | `glacier` | 鑽石塵 | 部分（01、02） |
-| 冰斗 | `cirque` | 鑽石塵 | 部分（01） |
+| 冰斗 | `cirque` | 鑽石塵 | 部分（01、03） |
 | 冰磧丘陵 | `moraine` | — | 部分（01） |
 | 喀斯特 | `karst` | 晶塵（晶礦星） | 待優化 |
 | 玄武岩階地 | `basalt_terrace` | 火山灰 | 待優化 |
@@ -63,7 +64,7 @@
 
 - 地表與戶外迷宮依[天氣規則](../design/weather.md)檢查晴朗基準、雲、霧、風、雨、雪、沙、雷、熱的可達組合、轉場與地面累積。室內地城只檢查適用異象。
 - 異象欄依 [WeatherTables](../../Assets/_Project/Features/WorldGen/Runtime/Model/WeatherTables.cs) 列地形偏向。另計熔岩星全域火山灰。「—」表示沒有地形專屬異象。
-- [季節規則](../../Assets/_Project/Features/WorldGen/Api/Season.cs)只讓翠綠、風暴、晨昏、晶礦、海洋、疾風、日耀七種星球依種子抽春夏秋冬，整場固定。冰晶、熔岩、鋼鐵星無季節。
+- [季節規則](../../Assets/_Project/Features/WorldGen/Api/Season.cs)只讓翠綠、風暴、晨昏、晶礦、海洋、疾風、日耀七種星球依種子抽春夏秋冬，整場固定。冰晶、熔岩、鋼鐵星及搖籃星無季節。
 
 ## <a id="ice-01"></a>01 冰晶星凍土
 
@@ -100,3 +101,32 @@ Unity 6000.3.28f1 · `LandformCaptureTests` · `ice_crystal_planet` · seed 1 ·
 地表材質使用玩家所在區域的天氣數值，遠處地表不會逐區分開呈現。降雨預設經雲量折算後有效雨量為 395‰，低於主要天氣標籤的 400‰ 門檻，因此以有效雨量與積水驗證。
 
 本次材質輸入的積雪覆蓋值由暴風雪時的 41.2% 降至轉晴後的 10.8%。沙暴截圖左側有白色弧線，開關材質效果時皆可見，來源待查。
+
+## <a id="cradle-03"></a>03 搖籃星地表
+
+Unity 6000.3.28f1，`cradle_planet`，新手任務種子 `20261117`，R = 320 m。以圖形模式設定 `COSMIMERA_CAPTURE=cradle` 執行 PlayMode 的 `LandformCaptureTests`，輸出至 `Logs/cradle-*.png`。
+
+[搖籃星的地形偏好](../design/planet-world.md)為林地、河谷、台地。固定種子經地貌抽選與寒帶替換後，實際生成 `swamp#0`、`cirque#1`、`tundra#2`、`forest#3`，地貌之間使用草原。河谷與台地未生成，仍列待優化。
+
+### 原生晴天
+
+搖籃星固定晴朗，無季節，採用夏季基色。下表每對圖片在當地正午同幀切換地表效果，保留實際霧距。近景相機後退 8 m、升高 6 m，遠景反向後退 32 m、升高 29 m。膠囊為測試角色。
+
+| 地表 | 畫面重點 | 近景 | 遠景 |
+|---|---|---|---|
+| 草原 | 黃綠草帶與斷續的淺色穗緣 | [前](terrain-03/grassland-before.png)／[後](terrain-03/grassland-Day.png) | [前](terrain-03/grassland-vista-before.png)／[後](terrain-03/grassland-vista.png) |
+| 林地 | 冷色苔地與暖色落葉斑塊 | [前](terrain-03/forest-before.png)／[後](terrain-03/forest-Day.png) | [前](terrain-03/forest-vista-before.png)／[後](terrain-03/forest-vista.png) |
+| 沼澤 | 低窪泥炭、苔島與較弱的岸邊白沫 | [前](terrain-03/swamp-before.png)／[後](terrain-03/swamp-Day.png) | [前](terrain-03/swamp-vista-before.png)／[後](terrain-03/swamp-vista.png) |
+| 冰斗 | 藍色冰窪與窄亮雪緣 | [前](terrain-03/cirque-before.png)／[後](terrain-03/cirque-Day.png) | [前](terrain-03/cirque-vista-before.png)／[後](terrain-03/cirque-vista.png) |
+| 凍原 | 赭色植被斑塊與冷色殘雪 | [前](terrain-03/tundra-before.png)／[後](terrain-03/tundra-Day.png) | [前](terrain-03/tundra-vista-before.png)／[後](terrain-03/tundra-vista.png) |
+
+每處另取日出、日落、午夜。例見[林地日出](terrain-03/forest-Dawn.png)、[草原日落](terrain-03/grassland-Dusk.png)、[沼澤午夜](terrain-03/swamp-Night.png)。冰斗鏡位的太陽仰角正弦最大約 0.497，未跨越遊戲白天門檻。檔名 `Day`、`Night` 代表最高與最低日照，實際時段依 `SolarClock` 判定。
+
+### 跨星球材質模擬
+
+固定上述地形與正午鏡位，測試台套入翠綠星春夏秋冬的地表配色，並注入天氣向量和地表累積量。四季各拍晴、陰、霧、強風、雷、雨、雪、退雪、沙、熱十組，另按地形測異象。五種地表共 220 張。搖籃星本身不會輪替季節或變天。
+
+- [春季林地孢子霧](terrain-03/forest-Spring-spores.png)、[夏季沼澤瘴氣](terrain-03/swamp-Summer-miasma.png)、[秋季凍原雨水](terrain-03/tundra-Autumn-rain.png)、[冬季冰斗鑽石塵](terrain-03/cirque-Winter-dust.png)。
+- [草原積雪](terrain-03/grassland-Winter-snow.png)與[退雪](terrain-03/grassland-Winter-thaw.png)分別指定 58% 積雪、12% 殘雪加 16% 積水。雨與沙分別指定 42% 積水、40% 積沙。
+
+草原退雪圖右側橘色區域與地面疊在一起，來源未確認。季節預覽只換地表配色，樹冠、草葉及物種維持搖籃星原貌。天氣切換後等待 0.5 秒，可能留有前一組粒子。地表使用玩家所在地的天氣，未逐區繪製。未窮舉連續強度、混合天氣及其他星球實景，冰晶星與熔岩地表沿用專用材質。

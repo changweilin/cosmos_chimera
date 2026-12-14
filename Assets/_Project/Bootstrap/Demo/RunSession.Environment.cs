@@ -14,6 +14,7 @@ namespace Cosmimera.Bootstrap.Demo
     public sealed partial class RunSession
     {
         private static readonly int IceWeatherId = Shader.PropertyToID("_IceWeather");
+        private static readonly int SurfaceWeatherId = Shader.PropertyToID("_SurfaceWeather");
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
             _setup.IsBeginnerQuest || TrialInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
@@ -289,6 +290,23 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private void UpdateSurfaceWeather(WeatherProfile profile, WeatherState state)
+        {
+            if (_terrainMaterial != null)
+            {
+                _terrainMaterial.SetVector(IceWeatherId, new Vector4(
+                    profile.GroundCoverPermille(GroundDeposit.Snow),
+                    profile.GroundCoverPermille(GroundDeposit.Water),
+                    profile.GroundCoverPermille(GroundDeposit.Sand),
+                    state.Exotic == WeatherKind.DiamondDust ? state.ExoticStrengthPermille : 0) * 0.001f);
+                _terrainMaterial.SetVector(SurfaceWeatherId, new Vector4(
+                    state.RainPermille,
+                    state.BaseKind == WeatherKind.Heatwave ? state.BaseStrengthPermille : 0,
+                    state.Exotic == WeatherKind.SporeHaze ? state.ExoticStrengthPermille : 0,
+                    state.Exotic == WeatherKind.Miasma ? state.ExoticStrengthPermille : 0) * 0.001f);
+            }
+        }
+
         private void UpdateEnvironment(float3 player)
         {
             float3 direction = _rig.Config.ToDirection(player);
@@ -308,15 +326,14 @@ namespace Cosmimera.Bootstrap.Demo
             RefreshAdvancedTerrainHazard(direction);
             _playerWeather = WeatherAt(direction, _nowMs);
             WeatherState state = _weather.StateAt(direction, _nowMs);
-            _playerWeatherState = state;
-            if (_terrainMaterial != null && _setup.PlanetType.Id == "ice_crystal_planet")
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (_previewClimate.HasValue)
             {
-                _terrainMaterial.SetVector(IceWeatherId, new Vector4(
-                    _playerWeather.GroundCoverPermille(GroundDeposit.Snow),
-                    _playerWeather.GroundCoverPermille(GroundDeposit.Water),
-                    _playerWeather.GroundCoverPermille(GroundDeposit.Sand),
-                    state.Exotic == WeatherKind.DiamondDust ? state.ExoticStrengthPermille : 0) * 0.001f);
+                (state, _playerWeather) = _previewClimate.Value;
             }
+#endif
+            _playerWeatherState = state;
+            UpdateSurfaceWeather(_playerWeather, state);
             bool volcanic = _setup.PlanetType.Id == "lava_planet" || _playerTerrain.Id is "volcano" or "volcano_foothills";
             // REQ: weather.md#風向 — one rule-layer wind field drives grass, trees, particles and debris together. The
             // shaders take the prevailing heading and add each vortex's swirl per vertex; particles take the local wind.

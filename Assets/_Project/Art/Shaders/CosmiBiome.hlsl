@@ -15,6 +15,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _DeepWater, _ShallowWater, _Shore, _Low, _Mid, _High, _Rock, _Snow, _Shadow, _Patch;
     float _FrozenGround;
     float4 _IceWeather;
+    float4 _SurfaceWeather;
     float _SnowLine;
     float _PolarLat;
     float _Bands;
@@ -46,13 +47,15 @@ half4 _CosmiGeoBase;                   // the same for the ground between stamps
 float4 _CosmiGeoSnow[COSMI_GEO_MAX];
 float _CosmiGeoCount;
 float _CosmiGeoMinSnow;
+float _CosmiGeoSurface;
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
 // changes where the scatter's rock species do; `jitter` (0..1 noise) breaks the edge into patches the way the
 // planner's per-cell roll interleaves species. snowLine is the strongest stamp's own snow line, eased in over the
 // blend band with the unjittered weight: snow creeps down toward a glacier, it does not start at a patchy edge.
-half3 CosmiBedrock(float3 up, float jitter, out float snowLine)
+half3 CosmiBedrock(float3 up, float jitter, out float snowLine, out float2 surface)
 {
+    surface = float2(0, 0);
     half4 pick = _CosmiGeoBase;
     float best = 0.0;
     snowLine = _SnowLine;
@@ -73,11 +76,18 @@ half3 CosmiBedrock(float3 up, float jitter, out float snowLine)
             best = w;
             pick = lerp(_CosmiGeoBase, _CosmiGeoRock[i], smoothstep(jitter - 0.06, jitter + 0.06, w));
             float own = _CosmiGeoSnow[i].x;
+            surface = float2(_CosmiGeoSnow[i].y, w);
             snowLine = lerp(_SnowLine, own > 0.0 ? own : _SnowLine, w);
         }
     }
 
     return lerp(_Rock.rgb, pick.rgb, pick.a);
+}
+
+float CosmiMarsh(float2 surface)
+{
+    if (_CosmiGeoSurface < 0) return 0;
+    return lerp(_CosmiGeoSurface == 3 ? 1.0 : 0.0, surface.x == 3 ? 1.0 : 0.0, surface.y);
 }
 
 // Stamp snow-line override only (for points that do not read bedrock colour).
@@ -370,6 +380,80 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river)
     return CosmiRiverbed(c, positionWS, g, river, n, fine);
 }
 
+// Keep the stamp's silhouettes at distance. Only the broken edges need sub-metre strokes.
+// kind follows PlanetLook.SurfacePaint. The meadow and forest inherit the seasonal turf palette.
+half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
+    float near, float snow, float grazing)
+{
+    if (kind < 0.5) return c;
+    float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
+    float fleck = (n.z - 0.5 + fine.g * 0.45) * near;
+    float patch = n.x * 0.58 + n.y * 0.42 + broad.r * 0.09;
+    float sunlit = smoothstep(0.48, 0.58, patch + fleck * 0.12);
+    float fringe = smoothstep(0.16, 0.38, fleck) * smoothstep(0.42, 0.60, n.y);
+    float turf = settle * (1.0 - snow) * smoothstep(0.45, 1.55, g.height);
+    float damp = 0.0;
+    half3 paint = c;
+    if (kind < 1.5)
+    {
+        // Wide sweeps of seed heads with a broken, pale leading edge.
+        float sweep = patch + broad.g * 0.12 + fleck * 0.09;
+        float rim = 1.0 - smoothstep(0.008, 0.045, abs(sweep - 0.55));
+        paint *= lerp(half3(0.76, 0.92, 1.06), half3(1.32, 1.12, 0.82), sunlit);
+        paint += _Shore.rgb * (rim * near * 0.095 + fringe * 0.22);
+    }
+    else if (kind < 2.5)
+    {
+        // Pools of cool moss interrupted by warm leaf litter.
+        paint *= lerp(half3(0.46, 0.68, 0.86), half3(1.28, 1.13, 0.79), sunlit);
+        paint = lerp(paint, _Mid.rgb * half3(1.65, 1.16, 0.72), fringe * 0.65);
+        paint += half3(0.30, 0.55, 0.12) * _SurfaceWeather.z * fringe;
+    }
+    else if (kind < 3.5)
+    {
+        // Damp peat reaches above the waterline in tongues, leaving raised moss islands.
+        turf = settle * (1.0 - snow);
+        float island = patch + fleck * 0.08 + min(g.height - _SeaLevel, 1.0) * 0.09;
+        damp = (1.0 - smoothstep(0.48, 0.57, island)) * settle;
+        half3 peat = _Rock.rgb * half3(0.46, 0.37, 0.32);
+        half3 moss = lerp(_Low.rgb, _Mid.rgb, sunlit) * half3(1.15, 0.88, 0.61);
+        paint = lerp(lerp(c, moss, 0.79), peat, damp);
+        paint += _ShallowWater.rgb * damp * (0.08 + 0.32 * grazing);
+        paint += _Shore.rgb * fringe * (1.0 - damp) * 0.26;
+        paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
+            half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
+    }
+    else
+    {
+        float cut = patch + g.slope * 0.48 + fleck * 0.055;
+        float lip = 1.0 - smoothstep(0.008, 0.042, abs(cut - 0.58));
+        float hollow = smoothstep(0.49, 0.59, cut);
+        turf = 1.0;
+        if (kind < 4.5)
+        {
+            // Narrow rims separate scoops of blue ice from the white bowl.
+            paint = lerp(c, c * half3(0.34, 0.63, 0.91), hollow * snow);
+            paint = lerp(paint, _Snow.rgb, lip * snow * 0.65);
+        }
+        else
+        {
+            half3 heath = c * lerp(half3(0.64, 0.81, 0.88), half3(1.35, 0.94, 0.61), sunlit);
+            paint = lerp(heath, c * lerp(1.0, half3(0.63, 0.81, 1.0), hollow), snow);
+            paint = lerp(paint, _Snow.rgb, lip * settle * 0.35);
+        }
+        paint += _Snow.rgb * _IceWeather.w * fringe * 0.44;
+    }
+    c = lerp(c, paint, turf);
+    float wet = saturate(_IceWeather.y + _SurfaceWeather.x * 0.54) * (0.45 + settle * 0.55);
+    c *= 1.0 - wet * half3(0.46, 0.37, 0.26);
+    c += _ShallowWater.rgb * wet * grazing * grazing * (0.18 + damp * 0.24);
+    c = lerp(c, _Shore.rgb, _SurfaceWeather.y * settle * (1.0 - snow) * sunlit * 0.18);
+    float drift = settle * (1.35 - patch + fleck * 0.16);
+    c = lerp(c, _Shore.rgb, smoothstep(0.0, 0.62, _IceWeather.z * drift) * 0.84);
+    return lerp(c, _Snow.rgb * lerp(half3(0.71, 0.85, 1.0), 1.0, sunlit),
+        smoothstep(0.0, 0.54, _IceWeather.x * drift));
+}
+
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out float3 n, out float3 fine)
 {
     n = CosmiGroundNoise(positionWS);
@@ -377,6 +461,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
     fine = CosmiStroke(positionWS, g, _StrokeScale);
     float3 broad = CosmiStroke(positionWS + 37.0, g, _StrokeScale * 0.27);
     half3 c;
+    float marsh = 0;
 
     if (_FrozenGround > 0.5 && _WaterGlow <= 0.5)
     {
@@ -443,12 +528,11 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
         float near = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
 
         float snowLine = _SnowLine;
-        bool hasSnowLine = false;
         half3 bedrock = _Rock.rgb;
-        if (earth > 0.001 || (scree * near > 0.01) || rock > 0.001)
+        float2 surface = 0;
+        if (_CosmiGeoCount > 0 || earth > 0.001 || (scree * near > 0.01) || rock > 0.001)
         {
-            bedrock = CosmiBedrock(g.up, n.x * 0.7 + n.y * 0.3, snowLine);
-            hasSnowLine = true;
+            bedrock = CosmiBedrock(g.up, n.x * 0.7 + n.y * 0.3, snowLine, surface);
         }
 
         if (earth > 0.001)
@@ -520,10 +604,6 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
         if (snowPole < 0.999 && g.slope < 0.55)
         {
             float snowSample = t + (n.y - 0.5) * 0.08 + fine.r * 0.05;
-            if (!hasSnowLine && _CosmiGeoCount > 0.5 && (_CosmiGeoMinSnow <= 0.0 || snowSample > min(_SnowLine, _CosmiGeoMinSnow) - 0.04))
-            {
-                snowLine = CosmiSnowLine(g.up);
-            }
             snowAlt = smoothstep(snowLine - 0.04, snowLine + 0.04, snowSample);
         }
         float snow = max(snowAlt, snowPole) * (1.0 - smoothstep(0.32, 0.55, g.slope));
@@ -543,6 +623,17 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
                 c = lerp(snowColor, ice, exposure);
                 grass = 0.0;
             }
+        }
+
+        if (_WaterGlow <= 0.5 && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
+        {
+            marsh = CosmiMarsh(surface);
+            float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
+            half3 base = c, stamp = c;
+            if (surface.y < 1) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing);
+            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing);
+            float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
+            c = lerp(c, lerp(base, stamp, surface.y), coast);
         }
 
         if (_WaterGlow > 0.5 && g.height > _SeaLevel)
@@ -569,7 +660,8 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
         grass = 0.0;
     }
 
-    c = lerp(c, half3(1, 1, 1), CosmiFoam(positionWS, g.height, n));
+    // Sheltered marshes have a broken waterline instead of a continuous strip of surf.
+    c = lerp(c, half3(1, 1, 1), CosmiFoam(positionWS, g.height, n) * (1.0 - marsh * 0.86));
     return c;
 }
 

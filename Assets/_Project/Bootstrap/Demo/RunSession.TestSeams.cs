@@ -408,13 +408,25 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         internal void CaptureGroundForTests(string path, float3 toward, float backM, float upM)
         {
+            AimGroundForTests(toward, backM, upM);
+            RenderCameraTo(path);
+        }
+
+        internal void AimGroundForTests(float3 toward, float backM, float upM)
+        {
             float3 player = PlayerPosition();
             float3 up = _rig.Config.ToDirection(player);
             float3 ahead = math.normalize(toward - math.dot(toward, up) * up);
             _rig.Camera.transform.position = player - ahead * backM + up * upM;
             _rig.Camera.transform.rotation =
                 Quaternion.LookRotation(player + ahead * backM - (float3)_rig.Camera.transform.position, up);
-            RenderCameraTo(path);
+        }
+
+        internal void SyncSkyForTests()
+        {
+            // Otherwise the brain restores the landing camera before the sky samples the local up.
+            _rig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
+            _atmosphere.SetSimulationTime(_nowMs);
         }
 
         // From head height behind the player, tilted up: the sky shots need the moon above the treeline in frame.
@@ -587,6 +599,35 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
+
+        private (WeatherState state, WeatherProfile profile)? _previewClimate;
+
+        internal void PreviewClimateForTests(WeatherState? state, int[] cover = null)
+        {
+            _previewClimate = state.HasValue
+                ? (state.Value, WeatherDynamics.Compose(state.Value, DayPhase.Day, false, cover))
+                : null;
+            UpdateEnvironment(PlayerPosition());
+        }
+
+        internal void CaptureSurfaceForTests(string path, float3 toward, Season season)
+        {
+            var material = _terrainMaterial;
+            var low = material.GetColor("_Low");
+            var mid = material.GetColor("_Mid");
+            PlanetLook.SeasonGround("verdant_planet", season, out Color seasonalLow, out Color seasonalMid);
+            try
+            {
+                material.SetColor("_Low", seasonalLow);
+                material.SetColor("_Mid", seasonalMid);
+                CaptureGroundForTests(path, toward, 8f, 6f);
+            }
+            finally
+            {
+                material.SetColor("_Low", low);
+                material.SetColor("_Mid", mid);
+            }
+        }
 
         internal void CaptureBareIceForTests(string path, float3 toward)
         {

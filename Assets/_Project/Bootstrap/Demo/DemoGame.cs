@@ -566,7 +566,7 @@ namespace Cosmimera.Bootstrap.Demo
             return CommitLobby(candidate);
         }
 
-        private PlanetTypeDef ResolveCradlePlanetType()
+        internal PlanetTypeDef ResolveCradlePlanetType()
         {
             if (_database != null)
             {

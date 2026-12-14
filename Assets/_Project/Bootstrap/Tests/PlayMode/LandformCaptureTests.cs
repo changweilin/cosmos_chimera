@@ -50,7 +50,8 @@ namespace Cosmimera.Bootstrap.Tests
         {
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
             bool iceWeather = capture == "ice-weather";
-            if (capture != "1" && !iceWeather)
+            bool cradle = capture == "cradle";
+            if (capture != "1" && !iceWeather && !cradle)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -77,18 +78,30 @@ namespace Cosmimera.Bootstrap.Tests
             var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
                 Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
                 Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
-            var config = new PlanetConfig(RadiusM, float3.zero);
+            var stage = cradle ? CreatureStage.Juvenile : Stage;
+            var config = new PlanetConfig(cradle ? DemoGame.RadiusFor(PlanetSize.Asteroid) : RadiusM, float3.zero);
+            var targets = Wanted;
+            if (cradle)
+            {
+                var host = new GameObject("Cradle definition");
+                host.SetActive(false);
+                var definition = host.AddComponent<DemoGame>().ResolveCradlePlanetType();
+                types[definition.Id] = definition;
+                targets = new[] { (definition.Id, TemplatePlanner.Kinds(DemoGame.BeginnerQuestSeed,
+                    definition.TerrainTags, TemplatePlanner.CountFor(BossDraw.SizeFor(stage)), out _)) };
+                Object.Destroy(host);
+            }
             string logs = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
 
-            foreach ((string typeId, string[] kinds) in Wanted)
+            foreach ((string typeId, string[] kinds) in targets)
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
                 Assert.That(types.ContainsKey(typeId), Is.True, typeId);
                 PlanetTypeDef type = types[typeId];
-                int count = TemplatePlanner.CountFor(BossDraw.SizeFor(Stage));
-                ulong seed = 0;
+                int count = TemplatePlanner.CountFor(BossDraw.SizeFor(stage));
+                ulong seed = cradle ? DemoGame.BeginnerQuestSeed : 0;
                 int most = -1;
-                for (ulong s = 1; s <= 80; s++)
+                for (ulong s = 1; !cradle && s <= 80; s++)
                 {
                     int found = TemplatePlanner.Kinds(s, type.TerrainTags, count, out _).Intersect(kinds).Count();
                     if (found > most)
@@ -99,10 +112,20 @@ namespace Cosmimera.Bootstrap.Tests
                 }
 
                 var shots = new List<(string landform, float3 dir, float3 toward)>();
-                using (PlanetTemplates t = TemplatePlanner.Build(config, seed, type.TerrainTags, BossDraw.SizeFor(Stage)))
+                using (PlanetTemplates t = TemplatePlanner.Build(config, seed, type.TerrainTags, BossDraw.SizeFor(stage)))
                 {
                     Debug.Log($"LANDFORM {typeId} seed={seed} ids={string.Join(",", t.StampIds)}");
                     TemplateView view = t.View;
+                    if (cradle)
+                    {
+                        for (int k = 0; k < 64; k++)
+                        {
+                            float3 dir = math.normalize(new float3(math.cos(k), 0.15f, math.sin(k)));
+                            if (view.IsSea(dir) || view.TryGetStamp(dir, out _, out _)) continue;
+                            shots.Add(("grassland", dir, new float3(-dir.z, 0, dir.x)));
+                            break;
+                        }
+                    }
                     var seen = new HashSet<string>();
                     for (int i = 0; i < t.StampIds.Count; i++)
                     {
@@ -114,17 +137,22 @@ namespace Cosmimera.Bootstrap.Tests
 
                         TemplateStamp stamp = view.Stamp(i);
                         // Walk out from the centre until the ground is land; stay inside the stamp's full-weight core.
+                        float highest = float.NegativeInfinity;
+                        float3 dry = default;
                         for (int k = 0; k < 24; k++)
                         {
                             float a = k * 2.4f;
                             float r = stamp.TanHalf * 0.5f * k / 24f;
                             float3 dir = math.normalize(stamp.Center + (stamp.Right * math.cos(a) + stamp.Up * math.sin(a)) * r);
+
                             if (!view.IsSea(dir))
                             {
-                                shots.Add((kind, dir, stamp.Right));
-                                break;
+                                float h = view.Apply(dir, 0f);
+                                if (h > highest) (highest, dry) = (h, dir);
+                                if (!cradle || kind != "swamp") break;
                             }
                         }
+                        if (math.isfinite(highest)) shots.Add((kind, dry, stamp.Right));
                     }
                 }
 
@@ -133,6 +161,7 @@ namespace Cosmimera.Bootstrap.Tests
                     shots.RemoveAll(s => s.landform != "glacier");
                     Assert.That(shots.Count, Is.EqualTo(1));
                 }
+                if (cradle) Assert.That(shots.Select(s => s.landform), Is.EquivalentTo(kinds.Append("grassland")));
 
                 var session = new GameObject("Run").AddComponent<RunSession>();
                 session.Configure(copy, CombatBalance.FromJson(balanceJson),
@@ -140,7 +169,7 @@ namespace Cosmimera.Bootstrap.Tests
                     Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
                     new RunSetup
                     {
-                        PlanetType = type, Seed = seed, Radius = RadiusM, BossStage = Stage, Party = party,
+                        PlanetType = type, Seed = seed, Radius = config.Radius, BossStage = stage, Party = party,
                         WeatherControlCooldownMs = iceWeather ? 1 : WeatherField.OverrideHoldMs,
                         PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
@@ -214,6 +243,12 @@ namespace Cosmimera.Bootstrap.Tests
                         continue;
                     }
 
+                    if (cradle)
+                    {
+                        yield return CaptureCradle(session, dir, toward, landform, System.IO.Path.Combine(logs, $"cradle-{landform}"));
+                        continue;
+                    }
+
                     // Local weather (blizzard, sandstorm, fog) caps visibility to a few tens of metres; the shots are
                     // about the ground's shape, so push the fog out for the synchronous renders below.
                     RenderSettings.fogStartDistance = 120f;
@@ -226,6 +261,97 @@ namespace Cosmimera.Bootstrap.Tests
                 Object.Destroy(session.gameObject);
                 yield return null;
                 yield return null;
+            }
+        }
+
+        private static IEnumerator CaptureCradle(RunSession session, float3 dir, float3 toward, string kind, string path)
+        {
+            Assert.That(session.PlanetSeason, Is.Null);
+            float paint = Shader.GetGlobalFloat("_CosmiGeoSurface");
+            Assert.That(paint, Is.Positive);
+            // The atmosphere reads the camera's local up in LateUpdate.
+            if (kind == "forest") toward = -toward;
+            foreach (DayPhase phase in System.Enum.GetValues(typeof(DayPhase)))
+            {
+                long noon = (long)(math.atan2(dir.z, dir.x) / (2 * math.PI) * SolarClock.DayLengthMs);
+                long target = noon + ((int)phase - 1) * SolarClock.DayLengthMs / 4;
+                long delta = (target - session.NowMsForTests) % SolarClock.DayLengthMs;
+                session.AdvanceNowMsForTests(delta < 0 ? delta + SolarClock.DayLengthMs : delta);
+                session.AimGroundForTests(toward, 8f, 6f);
+                session.SyncSkyForTests();
+                yield return null;
+                yield return null;
+                Vector3 sun = Shader.GetGlobalVector("_CosmiSunDir");
+                Assert.That(math.dot((float3)sun, SolarClock.SunDirection(session.NowMsForTests)), Is.GreaterThan(0.999f));
+                // At polar sites even the highest sun can remain inside the twilight band.
+                var actual = SolarClock.SunPhaseAt(dir, session.NowMsForTests);
+                float3 playerUp = session.DirectionForTests(session.PlayerPositionForTests);
+                Assert.That(math.dot(playerUp, dir), Is.GreaterThan(0.999f));
+                float light = Shader.GetGlobalVector("_CosmiSunDisc").w;
+                if (phase == DayPhase.Day) Assert.That(light, Is.EqualTo(1f));
+                if (phase == DayPhase.Night) Assert.That(light, Is.Zero);
+                Debug.Log($"CRADLE {kind} light={light} quarter={phase} phase={actual} elevation={SolarClock.SunElevationPermille(dir, session.NowMsForTests)}");
+                Assert.That(session.CaptureWeatherForTests.BaseKind, Is.EqualTo(WeatherKind.Clear));
+                Assert.That(session.IceWeatherForTests, Is.EqualTo(Vector4.zero));
+                session.CaptureGroundForTests($"{path}-{phase}.png", toward, 8f, 6f);
+                if (phase != DayPhase.Day) continue;
+                session.CaptureGroundForTests(path + "-vista.png", -toward, 32f, 29f);
+                try
+                {
+                    Shader.SetGlobalFloat("_CosmiGeoSurface", -1);
+                    session.CaptureGroundForTests(path + "-before.png", toward, 8f, 6f);
+                    session.CaptureGroundForTests(path + "-vista-before.png", -toward, 32f, 29f);
+                }
+                finally
+                {
+                    Shader.SetGlobalFloat("_CosmiGeoSurface", paint);
+                }
+                yield return CaptureClimates(session, toward, kind, path);
+            }
+        }
+
+        // Exercise shared materials without changing the fixed climate of the tutorial moon.
+        private static IEnumerator CaptureClimates(RunSession session, float3 toward, string kind, string path)
+        {
+            IEnumerator Render(string name, int attr = -1, int water = 0, int snow = 0, int sand = 0)
+            {
+                var v = new int[WeatherField.AttrCount];
+                if (attr >= 0) v[attr] = 1000;
+                if (water > 0 || snow > 0 || attr == (int)WeatherAttr.Thunder) v[(int)WeatherAttr.Clouds] = 1000;
+                var state = WeatherDynamics.Resolve(v);
+                session.PreviewClimateForTests(state, new[] { water, snow, sand, 0 });
+                yield return new WaitForSeconds(0.5f);
+                Assert.That(session.CaptureWeatherForTests, Is.EqualTo(state));
+                Vector4 deposits = session.IceWeatherForTests;
+                Assert.That(deposits.x, Is.EqualTo(snow * 0.001f).Within(0.004f));
+                Assert.That(deposits.y, Is.EqualTo(water * 0.001f).Within(0.004f));
+                Assert.That(deposits.z, Is.EqualTo(sand * 0.001f).Within(0.004f));
+                if (name == "dust") Assert.That(deposits.w, Is.Positive);
+                foreach (Season season in System.Enum.GetValues(typeof(Season)))
+                {
+                    session.CaptureSurfaceForTests($"{path}-{season}-{name}.png", toward, season);
+                }
+            }
+
+            try
+            {
+                yield return Render("clear");
+                yield return Render("cloud", (int)WeatherAttr.Clouds);
+                yield return Render("fog", (int)WeatherAttr.Fog);
+                yield return Render("gale", (int)WeatherAttr.Wind);
+                yield return Render("thunder", (int)WeatherAttr.Thunder);
+                yield return Render("rain", (int)WeatherAttr.Rain, water: 420);
+                yield return Render("snow", (int)WeatherAttr.Snow, snow: 580);
+                yield return Render("thaw", water: 160, snow: 120);
+                yield return Render("sand", (int)WeatherAttr.Sand, sand: 400);
+                yield return Render("heat", (int)WeatherAttr.Heat);
+                if (kind is "forest" or "swamp") yield return Render("spores", (int)WeatherKind.SporeHaze);
+                if (kind == "swamp") yield return Render("miasma", (int)WeatherKind.Miasma);
+                if (kind is "cirque" or "tundra") yield return Render("dust", (int)WeatherKind.DiamondDust);
+            }
+            finally
+            {
+                session.PreviewClimateForTests(null);
             }
         }
 
