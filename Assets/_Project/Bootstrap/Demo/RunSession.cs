@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Cosmimera.Capture;
 using Cosmimera.Codex;
 using Cosmimera.Combat;
+using Cosmimera.Core;
+using Cosmimera.Core.Audio;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.Creatures;
@@ -14,7 +16,6 @@ using Cosmimera.Planet;
 using Cosmimera.Player;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
-using FollowerLoadoutMode = Cosmimera.Save.FollowerLoadoutMode;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -3579,14 +3580,14 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 PlanetSize size = BossDraw.SizeFor(BossDraw.Stage(_plan.Seed, CreatureStage.Adult));
                 string bossTrack = BgmResolver.ResolveBossBgm(size);
-                BgmPlayer.Instance.Play(bossTrack);
+                BgmPlayer.Instance.ApplyRouting(new AudioRoutingContext(AudioGameState.Boss, bossTrack));
                 return;
             }
 
             RunRegion r = _plan.Regions[region];
             IReadOnlyList<string> tags = (_setup != null && _setup.PlanetType != null) ? _setup.PlanetType.TerrainTags : null;
             string track = BgmResolver.ResolveRegionBgm(r.ThemeId, tags);
-            BgmPlayer.Instance.Play(track);
+            BgmPlayer.Instance.ApplyRouting(new AudioRoutingContext(AudioGameState.Exploration, track));
         }
 
         // REQ: level-progression.md#經驗分配 — each battle keeps its own appearance record, reset when the next starts.

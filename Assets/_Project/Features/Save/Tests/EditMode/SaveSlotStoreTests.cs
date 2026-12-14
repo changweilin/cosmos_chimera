@@ -144,5 +144,19 @@ namespace Cosmimera.Save.Tests
                 Assert.IsFalse(pattern.Contains(".tmp"), "Temp files must not be synced to Steam Cloud.");
             }
         }
+
+        [Test]
+        public void LoadWithRecovery_SanitizesRetiredStarterLineAutomatically()
+        {
+            string path = SaveSlotStore.SlotPath(_tempDir, 0);
+            var save = new LobbySave();
+            SaveSlotStore.WriteAtomicWithBackup(save, path);
+            string json = File.ReadAllText(path).Replace("\"starter_line\": \"\"", "\"starter_line\": \"line_fire_runefox\"");
+            File.WriteAllText(path, json);
+
+            LobbySave loaded = SaveSlotStore.LoadWithRecovery(path, _progression, StageOf, out SaveLoadOutcome outcome, out _);
+            Assert.AreEqual(SaveLoadOutcome.LoadedPrimary, outcome);
+            Assert.AreEqual("line_fire_runepanda", loaded.StarterLine);
+        }
     }
 }

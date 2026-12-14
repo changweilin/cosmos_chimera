@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Cosmimera.Core.Contracts;
@@ -122,6 +123,9 @@ namespace Cosmimera.Save
 
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
+        private static readonly HashSet<string> DefaultRetiredIds =
+            new HashSet<string>(LobbySaveRetiredIdSanitizer.DefaultStarterLineReplacements.Keys, StringComparer.Ordinal);
+
         /// <summary>Returns the canonical save file path for <paramref name="slotIndex"/> under <paramref name="rootDir"/>.</summary>
         /// <remarks>Pre: rootDir non-empty; slotIndex in [0, MaxSlots). Post: non-empty path. Side effects: none.</remarks>
         public static string SlotPath(string rootDir, int slotIndex)
@@ -197,7 +201,8 @@ namespace Cosmimera.Save
             Progression progression,
             Func<string, CreatureStage?> stageOf,
             out SaveLoadOutcome outcome,
-            out string recoveredFromPath)
+            out string recoveredFromPath,
+            ISet<string> retiredIds = null)
         {
             Contract.Requires(!string.IsNullOrEmpty(path), "path must not be empty");
             Contract.Requires(progression != null, "progression must not be null");
@@ -207,7 +212,7 @@ namespace Cosmimera.Save
             bool anyFileExists = File.Exists(path);
             if (anyFileExists)
             {
-                if (TryLoadSingleFile(path, progression, stageOf, out LobbySave primary))
+                if (TryLoadSingleFile(path, progression, stageOf, retiredIds, out LobbySave primary))
                 {
                     outcome = SaveLoadOutcome.LoadedPrimary;
                     return primary;
@@ -221,7 +226,7 @@ namespace Cosmimera.Save
                 string bak = BackupPath(path, gen);
                 if (!File.Exists(bak)) continue;
                 anyFileExists = true;
-                if (TryLoadSingleFile(bak, progression, stageOf, out LobbySave recovered))
+                if (TryLoadSingleFile(bak, progression, stageOf, retiredIds, out LobbySave recovered))
                 {
                     outcome = SaveLoadOutcome.RecoveredFromBackup;
                     recoveredFromPath = bak;
@@ -337,6 +342,7 @@ namespace Cosmimera.Save
             string path,
             Progression progression,
             Func<string, CreatureStage?> stageOf,
+            ISet<string> retiredIds,
             out LobbySave save)
         {
             save = null;
@@ -344,7 +350,8 @@ namespace Cosmimera.Save
             {
                 string text = File.ReadAllText(path, Utf8NoBom);
                 if (string.IsNullOrWhiteSpace(text)) return false;
-                save = LobbySave.FromJson(text, progression, stageOf);
+                ISet<string> effectiveRetired = retiredIds ?? DefaultRetiredIds;
+                save = LobbySaveRetiredIdSanitizer.LoadAndSanitize(text, progression, stageOf, effectiveRetired, out _);
                 return save != null;
             }
             catch (Exception)

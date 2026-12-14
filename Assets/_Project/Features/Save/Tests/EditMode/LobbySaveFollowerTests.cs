@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Cosmimera.Capture;
 using Cosmimera.Codex;
+using Cosmimera.Core;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Crafting;
 using Cosmimera.Creatures;

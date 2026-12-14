@@ -33,7 +33,7 @@ P1+P2 ─▶ P6（可與 P4/P5 平行）
 ```
 P1 與 P2 可平行（不同 feature、不同 session）。
 
-## 現在（2026-12-13）
+## 現在（2026-12-14）
 D0 已可完整跑一場；以下僅列尚未完成的實作、待必審項目與人工試玩／實機量測：
 
 1. **人工實機試玩（`Bootstrap/Demo.unity`，流程見 `../demo-runbook.md`）**：
@@ -49,5 +49,6 @@ D0 已可完整跑一場；以下僅列尚未完成的實作、待必審項目�
    - **P7-02 新手任務**：P7-02a～i 尚待最後串接與實機測試；主線神獸細節見 `../open-questions.html#Q-M8`。
    - **世界細節與生態補完**：P1-16 匯入美術（隨 forge 交付）、P3-16 隧道（規格已定）、P3-18 聚落居民互動／道路營地 NPC、P3-21 作物田細節、P3-26 季節天氣禁出與物種／限定採集物、P4-11 生活技任務解鎖、P5-10 依新規格重出 draft-02 試煉 BOSS 進化線。
    - **其他階段與打磨**：P4-12 主線／神獸驗收、P4-13 多人訪問權限（單機已驗收，待 P6）、P5-11～13 神獸與黑洞黨／全目錄 130 線轉正、P6 多人連線（含 P6-07～08 斷線重連與 Dedicated Server 運維）、P7-03 音效與 AudioMixer、P7-07 無障礙與 Deck Verified、P7-08～09 資產按需載入／臨時資產退場、P7-12～13 CI PlayMode 與 Soak Test／Steamworks 與診斷包。
+   - **雲端 SM-01～SM-24 執行期接線**：純 C# 規則與資料已匯入；`LobbySaveRetiredIdSanitizer`（`SaveSlotStore`）與 `AudioRoutingRules`（`BgmPlayer`/`RunSession`）已接線；其餘模組（`AchievementEvaluator`、`DiagnosticBundleBuilder`、`HomesteadAccessSaveDto`、`NpcDialogueSelector`、`SeasonEcologyRules`、`TunnelConnectivityPlanner`、`FieldUtilityUnlockAndCodexRules`、`BlackHoleMainStoryArcRules`、`NgPlusMythicEventRules`、Net P6 權威／重連／伺服器運維）及 `achievements.json`/`audio-manifest.json` 打包與 SM-02/13 目錄 `.asset` 匯入尚待接線。
 
 此節只寫「下一步」，不寫歷史；完成後改寫或刪除該條（歷史在 commit）。

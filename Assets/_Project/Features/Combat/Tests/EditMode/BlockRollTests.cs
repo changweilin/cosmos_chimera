@@ -295,9 +295,10 @@ namespace Cosmimera.Combat.Tests
         }
 
         private Encounter ReleaseBeforeHit(int releaseBeforeHitMs, out bool perfect, out bool blocked, out EncounterUnit mine,
-            out EncounterUnit wild, int blockReductionMod = 0, ShieldTrait? shield = null, MoveShape wildShape = MoveShape.Front)
+            out EncounterUnit wild, int blockReductionMod = 0, ShieldTrait? shield = null, MoveShape wildShape = MoveShape.Front,
+            int wildPower = 40)
         {
-            Encounter e = Arena(40, 2000, 300, out mine, out wild, 7, blockReductionMod, wildShape);
+            Encounter e = Arena(wildPower, 2000, 300, out mine, out wild, 7, blockReductionMod, wildShape);
             if (shield.HasValue) mine.Combatant.SetWeapons(ShieldOnly(shield.Value));
             e.SetBlockHeld(mine.Id, true, 0);
             long hitAt = -1;
@@ -673,10 +674,11 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void A_spiked_shield_adds_thorns_to_the_perfect_block_reflect()
         {
+            // Use power 120 so thorns_percent is not truncated to 0 after SM-19 Fire element_damage_permille tuning (760).
             Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
-                out EncounterUnit w0, 0, ShieldTrait.None);
+                out EncounterUnit w0, 0, ShieldTrait.None, MoveShape.Front, wildPower: 120);
             Encounter spiked = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _, out EncounterUnit m1,
-                out EncounterUnit w1, 0, ShieldTrait.Thorns);
+                out EncounterUnit w1, 0, ShieldTrait.Thorns, MoveShape.Front, wildPower: 120);
             Assert.That(perfect, Is.True);
             Assert.That(Amount(spiked, EncounterEventKind.Reflected, m1.Id, w1.Id),
                 Is.GreaterThan(Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id)));

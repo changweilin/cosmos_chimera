@@ -5,6 +5,7 @@
 // ============================================================================
 using System;
 using System.Collections.Generic;
+using Cosmimera.Core;
 
 namespace Cosmimera.Lobby
 {
@@ -16,16 +17,6 @@ namespace Cosmimera.Lobby
         Single1v1 = 1,
         /// <summary>2vs2 partner format unlocked upon obtaining the Friend Codex.</summary>
         Double2v2 = 2,
-    }
-
-    /// <summary>Team & gear configuration mode for an AI-controlled follower recruited from unlocked character codex entries.</summary>
-    /// <remarks>Pre: none. Post: defined enum. Side effects: none.</remarks>
-    public enum FollowerLoadoutMode
-    {
-        /// <summary>Uses the character's native signature Chimeras and native weapon/armor loadout.</summary>
-        NativeCharacterLoadout = 0,
-        /// <summary>Uses Chimeras and weapon/armor equipment assigned from the player's own roster and inventory.</summary>
-        PlayerCustomLoadout = 1,
     }
 
     /// <summary>Supported 2vs2 encounter categories unlocked after obtaining the Friend Codex.</summary>

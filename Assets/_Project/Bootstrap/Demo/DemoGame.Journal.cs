@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Core;
 using Cosmimera.Creatures;
 using Cosmimera.Codex;
 using Cosmimera.Food;
@@ -7,7 +8,6 @@ using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
 using UnityEngine;
-using FollowerLoadoutMode = Cosmimera.Save.FollowerLoadoutMode;
 
 namespace Cosmimera.Bootstrap.Demo
 {

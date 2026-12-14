@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Capture;
 using Cosmimera.Codex;
+using Cosmimera.Core;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Creatures;
 using Cosmimera.Crafting;

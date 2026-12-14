@@ -5,6 +5,7 @@
 // ============================================================================
 using System.Collections.Generic;
 using Cosmimera.Bootstrap.Demo;
+using Cosmimera.Core;
 using Cosmimera.Lobby;
 using NUnit.Framework;
 
@@ -145,7 +146,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.IsEmpty(Companion2v2UnlockRules.GetAvailableDoubleBattleCategories(false));
             Assert.IsFalse(Companion2v2UnlockRules.TryCreateFollowerSelection(
                 "chr_trial_kassin_rasheed",
-                FollowerLoadoutMode.NativeCharacterLoadout,
+                FollowerLoadoutMode.Native,
                 unlockedCodex,
                 false,
                 out _));
@@ -165,26 +166,26 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.IsTrue(Companion2v2UnlockRules.TryCreateFollowerSelection(
                 "chr_trial_li_cuiyun",
-                FollowerLoadoutMode.NativeCharacterLoadout,
+                FollowerLoadoutMode.Native,
                 unlockedCodex,
                 true,
                 out var nativeFollower));
             Assert.IsTrue(nativeFollower.IsAiControlled);
-            Assert.AreEqual(FollowerLoadoutMode.NativeCharacterLoadout, nativeFollower.LoadoutMode);
+            Assert.AreEqual(FollowerLoadoutMode.Native, nativeFollower.LoadoutMode);
 
             Assert.IsTrue(Companion2v2UnlockRules.TryCreateFollowerSelection(
                 "chr_roen",
-                FollowerLoadoutMode.PlayerCustomLoadout,
+                FollowerLoadoutMode.Custom,
                 unlockedCodex,
                 true,
                 out var customFollower));
             Assert.IsTrue(customFollower.IsAiControlled);
-            Assert.AreEqual(FollowerLoadoutMode.PlayerCustomLoadout, customFollower.LoadoutMode);
+            Assert.AreEqual(FollowerLoadoutMode.Custom, customFollower.LoadoutMode);
 
             // Unobtained character codex entry must be rejected
             Assert.IsFalse(Companion2v2UnlockRules.TryCreateFollowerSelection(
                 "chr_amemori_sumiha",
-                FollowerLoadoutMode.NativeCharacterLoadout,
+                FollowerLoadoutMode.Native,
                 unlockedCodex,
                 true,
                 out _));

@@ -1,3 +1,4 @@
+using Cosmimera.Core.Audio;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -22,6 +23,7 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _isFading;
         private float _masterVolume = 0.6f;
         private float _volumeScale = 1f;
+        private float _duckingScale = 1f;
         private bool _tense;
         private float _tensionPitch = 1f;
 
@@ -101,12 +103,36 @@ namespace Cosmimera.Bootstrap.Demo
         public void SetVolumeScale(float scale)
         {
             _volumeScale = Mathf.Clamp01(scale);
+            ApplyActiveVolumeIfSteady();
+        }
+
+        /// <summary>Evaluates <see cref="AudioRoutingRules"/> for <paramref name="context"/> and applies BGM track and ducking (P7-03 / SM-24).</summary>
+        /// <remarks>
+        /// Pre: context is valid.
+        /// Post: updates ducking gain from millibels and transitions track when a non-empty target track is selected.
+        /// Side effects: mutates active AudioSource volume and may start a crossfade.
+        /// </remarks>
+        public AudioRoutingDecision ApplyRouting(AudioRoutingContext context)
+        {
+            AudioRoutingDecision decision = AudioRoutingRules.Evaluate(context);
+            _duckingScale = Mathf.Clamp01(Mathf.Pow(10f, decision.Ducking.BgmMb / 2000f));
+            ApplyActiveVolumeIfSteady();
+            if (!string.IsNullOrEmpty(decision.TargetBgmTrackId))
+            {
+                float fadeSec = Mathf.Max(0.1f, decision.Ducking.CrossfadeMs / 1000f);
+                Play(decision.TargetBgmTrackId, fadeSec);
+            }
+            return decision;
+        }
+
+        private void ApplyActiveVolumeIfSteady()
+        {
             if (!_isFading)
             {
                 AudioSource active = _usingA ? _sourceA : _sourceB;
                 if (active != null && active.isPlaying)
                 {
-                    active.volume = _masterVolume * _volumeScale;
+                    active.volume = _masterVolume * _volumeScale * _duckingScale;
                 }
             }
         }
@@ -139,7 +165,7 @@ namespace Cosmimera.Bootstrap.Demo
             AudioSource outgoing = _usingA ? _sourceB : _sourceA;
             AudioSource incoming = _usingA ? _sourceA : _sourceB;
 
-            float targetVol = _masterVolume * _volumeScale;
+            float targetVol = _masterVolume * _volumeScale * _duckingScale;
             if (outgoing != null && outgoing.isPlaying)
             {
                 outgoing.volume = Mathf.Lerp(targetVol, 0f, progress);
