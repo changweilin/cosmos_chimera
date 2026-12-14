@@ -426,6 +426,31 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
             half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
     }
+    else if (kind > 6.5)
+    {
+        // Follow radial elevation across chunk seams. Keep broad beds when the thin calcite rims become subpixel.
+        float wall = smoothstep(0.035, 0.24, g.slope);
+        float bed = g.height * 0.36 + n.x * 1.28 + n.y * 0.14 + broad.g * 0.04;
+        float width = fwidth(bed);
+        float cut = frac(bed) - 0.5;
+        float seam = (1.0 - smoothstep(0.008, 0.052 + width, abs(cut))) * near
+            * (1.0 - smoothstep(0.04, 0.24, width)) * smoothstep(0.42, 0.63, patch + fleck * 0.32);
+        float oxide = smoothstep(0.12, 0.29, abs(cut + 0.06)) * (1.0 - smoothstep(0.18, 0.52, width));
+        half3 clay = lerp(_High.rgb, _Shore.rgb, 0.48);
+        half3 strata = lerp(clay * half3(0.43, 0.29, 0.53), clay * half3(1.05, 0.56, 0.42), oxide);
+        half3 shelf = lerp(_Mid.rgb * half3(0.74, 0.64, 0.85), clay * half3(1.16, 0.91, 0.72), sunlit);
+        paint = lerp(shelf, strata, wall);
+        // Retain the vertical joints and rain stains of the underlying cliff.
+        paint = lerp(paint, c, 0.28 + wall * 0.21) * (0.89 + 0.22 * n.y + 0.09 * CosmiDab(broad.r));
+        paint += _Shore.rgb * seam * wall * 0.45;
+        float dust = _DuneWeather.w * (0.32 + 0.68 * grazing);
+        paint += half3(0.14, 0.49, 0.68) * dust * (seam * wall + fringe * fringe * 0.47);
+        shelter = lerp(1.38, 0.52, sunlit);
+        damp = 1.0 - sunlit;
+        float scour = saturate(_DuneWeather.x * 0.38 + _DuneWeather.y) * (1.0 - saturate(_IceWeather.y + _SurfaceWeather.x));
+        paint = lerp(paint, _Shore.rgb, scour * settle * (fringe * 0.46 + sunlit * 0.17));
+        turf = 1.0 - snow;
+    }
     else if (kind > 5.5)
     {
         // Wide apricot faces and mauve hollows survive the loss of the fine windward lips.

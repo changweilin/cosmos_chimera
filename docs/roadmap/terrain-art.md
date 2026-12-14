@@ -8,6 +8,7 @@
 | 02 | 2026-12-14 18:02 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河驗證 | 降雪遮蓋冰隙、退雪露冰、濕冰反差、積沙染色、鑽石塵霜邊 | [天氣與退雪](#ice-02) |
 | 03 | 2026-12-14 18:35 | OpenAI GPT-6（Codex，次版本未提供） | 搖籃星全部五種實際地表 | 林地苔色、草原穗緣、沼澤泥炭與水色、冰斗藍冰、凍原殘雪，另測四季和天氣 | [搖籃星實景與模擬](#cradle-03) |
 | 04 | 2026-12-14 22:49 | OpenAI GPT-6（Codex，次版本未提供） | 晶礦星沙漠 | 順丘脊的斷續沙紋、背風陰影、濕沙與低窪積雪，四季各測 512 組天氣輸入 | [沙丘與四季](#desert-04) |
+| 05 | 2026-12-14 23:23 | OpenAI GPT-6（Codex，次版本未提供） | 晶礦星峽谷 | 赤褐岩層、斷續礦脈與晶塵反光，四季各測 512 組天氣輸入 | [階地與四季](#canyon-05) |
 
 每輪填寫實際執行模型的名稱與可確認版本（例如 Astra 6.3），另記天氣、季節與未驗證範圍。
 
@@ -29,7 +30,7 @@
 | 峽灣 | `fjord` | 鹽霧 | 待優化 |
 | 台地 | `plateau` | 龍捲風、離子風暴（風暴星） | 待優化 |
 | 群島 | `archipelago` | 鹽霧、離子風暴（風暴星） | 待優化 |
-| 峽谷 | `canyon` | 晶塵（晶礦星） | 待優化 |
+| 峽谷 | `canyon` | 晶塵（晶礦星） | 部分（05） |
 | 岩洞外圍 | `cavern_outer` | 輻射塵（晶礦星） | 待優化 |
 | 永晝海岸 | `eternal_day` | 太陽閃焰 | 待優化 |
 | 永夜海岸 | `eternal_night` | 瘴氣 | 待優化 |
@@ -155,3 +156,27 @@ Unity 6000.3.28f1，`mineral_planet`，seed 1，R = 640 m，`desert#0`，原生�
 | 冬 | [矩陣](terrain-04/Winter-matrix.png) | [陰](terrain-04/Winter-cloud.png)、[積雪](terrain-04/Winter-snow.png)、[退雪](terrain-04/Winter-thaw.png) |
 
 每季另拍上述 13 種狀態。積雪與退雪分別指定 58% 積雪、12% 殘雪加 16% 積水。揚沙與風停分別指定 20%、40% 積沙。矩陣驗證地表材質輸入，未等待粒子穩定，也不強制生成龍捲風漏斗。未窮舉連續強度、自然累積過程與其他星球實景。
+
+## <a id="canyon-05"></a>05 晶礦星峽谷
+
+Unity 6000.3.28f1，`mineral_planet`，seed 1，R = 640 m，`canyon#3`，原生春季。設定 `COSMIMERA_CAPTURE=canyon` 後以圖形模式執行 PlayMode 的 `LandformCaptureTests`，輸出至 `Logs/canyon-canyon-*.png`。
+
+| 晴天正午，同幀切換 | 原材質 | 峽谷材質 |
+|---|---|---|
+| 近景（退 8 m、升 6 m） | ![原河岸](terrain-05/before.png) | ![赤褐岩床與青綠河道](terrain-05/Day.png) |
+| 反向遠景（退 32 m、升 29 m） | ![原階地](terrain-05/vista-before.png) | ![斷續礦脈與三層階地](terrain-05/vista.png) |
+
+岩層沿球面海拔起伏，遠處淡出細脈。迎風處露出淺色砂礫，低窪處保留濕色和積雪。另見[日出](terrain-05/Dawn.png)、[黃昏](terrain-05/Dusk.png)、[午夜](terrain-05/Night.png)。
+
+### 四季與天氣
+
+每季 512 格，沿用 [04 的排列和強度](#desert-04)，第 8 位改為晶塵。固定正午，依序切換地表季節色票。另拍每季 14 種狀態，雨停時指定 32% 積水，退雪時指定 12% 殘雪與 16% 積水。
+
+| 季節 | 天氣矩陣 | 1280 × 720 抽查 |
+|---|---|---|
+| 春 | [矩陣](terrain-05/Spring-matrix.png) | [晴](terrain-05/Spring-clear.png)、[雨](terrain-05/Spring-rain.png)、[雨停](terrain-05/Spring-wet.png)、[霧](terrain-05/Spring-fog.png) |
+| 夏 | [矩陣](terrain-05/Summer-matrix.png) | [熱浪](terrain-05/Summer-heat.png)、[雷](terrain-05/Summer-thunder.png)、[晶塵](terrain-05/Summer-crystal.png) |
+| 秋 | [矩陣](terrain-05/Autumn-matrix.png) | [強風](terrain-05/Autumn-gale.png)、[揚沙](terrain-05/Autumn-drift.png)、[沙暴](terrain-05/Autumn-sand.png)、[風停積沙](terrain-05/Autumn-settled.png) |
+| 冬 | [矩陣](terrain-05/Winter-matrix.png) | [陰](terrain-05/Winter-cloud.png)、[積雪](terrain-05/Winter-snow.png)、[退雪](terrain-05/Winter-thaw.png) |
+
+矩陣覆蓋八項一般天氣與晶塵的開關組合，經天氣規則解析後有重複結果。僅驗證地表，未窮舉連續強度、自然累積、植被換季或其他星球。強降雪時亮霧會遮住遠岸，部分畫面可見白色弧線。矩陣未等待粒子穩定。

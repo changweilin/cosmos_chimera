@@ -301,7 +301,8 @@ namespace Cosmimera.Bootstrap.Demo
                     profile.GroundCoverPermille(GroundDeposit.Sand),
                     state.Exotic == WeatherKind.DiamondDust ? state.ExoticStrengthPermille : 0) * 0.001f);
                 _terrainMaterial.SetVector(DuneWeatherId, new Vector4(state.WindPermille, state.SandPermille,
-                    state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0, 0) * 0.001f);
+                    state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0,
+                    state.Exotic == WeatherKind.CrystalDust ? state.ExoticStrengthPermille : 0) * 0.001f);
                 _terrainMaterial.SetVector(SurfaceWeatherId, new Vector4(
                     state.RainPermille,
                     state.BaseKind == WeatherKind.Heatwave ? state.BaseStrengthPermille : 0,
