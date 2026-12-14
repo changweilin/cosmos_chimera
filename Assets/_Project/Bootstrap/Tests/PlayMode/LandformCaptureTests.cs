@@ -44,6 +44,8 @@ namespace Cosmimera.Bootstrap.Tests
             return a;
         }
 
+        private static bool IsMineralCapture(string kind) => kind is "desert" or "canyon" or "karst" or "granite_domes";
+
         [UnityTest]
         [Timeout(1800000)]
         public IEnumerator Capture_each_new_landform_when_requested()
@@ -51,7 +53,7 @@ namespace Cosmimera.Bootstrap.Tests
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
             bool iceWeather = capture == "ice-weather";
             bool cradle = capture == "cradle";
-            bool mineral = capture is "desert" or "canyon" or "karst";
+            bool mineral = IsMineralCapture(capture);
             if (capture != "1" && !iceWeather && !cradle && !mineral)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
@@ -269,12 +271,15 @@ namespace Cosmimera.Bootstrap.Tests
 
         private static IEnumerator CaptureSurface(RunSession session, float3 dir, float3 toward, string kind, string path)
         {
-            bool mineral = kind is "desert" or "canyon" or "karst";
+            bool mineral = IsMineralCapture(kind);
             Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(mineral));
             float paint = Shader.GetGlobalFloat("_CosmiGeoSurface");
             if (!mineral) Assert.That(paint, Is.Positive);
             // The atmosphere reads the camera's local up in LateUpdate.
             if (kind == "forest") toward = -toward;
+            float3 vista = -toward;
+            // The seed 7 palm straddles the original camera axis. Look across the slope for the close-up.
+            if (kind == "granite_domes") toward = math.normalize(math.cross(dir, toward));
             foreach (DayPhase phase in System.Enum.GetValues(typeof(DayPhase)))
             {
                 long noon = (long)(math.atan2(dir.z, dir.x) / (2 * math.PI) * SolarClock.DayLengthMs);
@@ -300,12 +305,12 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.IceWeatherForTests, Is.EqualTo(Vector4.zero));
                 session.CaptureGroundForTests($"{path}-{phase}.png", toward, 8f, 6f);
                 if (phase != DayPhase.Day) continue;
-                session.CaptureGroundForTests(path + "-vista.png", -toward, 32f, 29f);
+                session.CaptureGroundForTests(path + "-vista.png", vista, 32f, 29f);
                 try
                 {
                     Shader.SetGlobalFloat("_CosmiGeoSurface", -1);
                     session.CaptureGroundForTests(path + "-before.png", toward, 8f, 6f);
-                    session.CaptureGroundForTests(path + "-vista-before.png", -toward, 32f, 29f);
+                    session.CaptureGroundForTests(path + "-vista-before.png", vista, 32f, 29f);
                 }
                 finally
                 {
@@ -388,7 +393,7 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return Render("thaw", water: 160, snow: 120);
                 yield return Render("sand", (int)WeatherAttr.Sand, sand: 400);
                 yield return Render("heat", (int)WeatherAttr.Heat);
-                if (kind is "desert" or "canyon" or "karst")
+                if (IsMineralCapture(kind))
                 {
                     if (kind != "desert")
                     {
