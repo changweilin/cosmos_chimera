@@ -426,6 +426,32 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
             half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
     }
+    else if (kind > 7.5)
+    {
+        // Project down the local vertical so runoff follows the limestone towers across LOD seams.
+        float wall = smoothstep(0.025, 0.23, g.slope);
+        float flow = along * 0.58 + n.x * 2.1 + n.y * 0.32 + broad.g * 0.06;
+        float width = fwidth(flow);
+        float cut = frac(flow) - 0.5;
+        float detail = near * (1.0 - smoothstep(0.06, 0.32, width));
+        float groove = (1.0 - smoothstep(0.02, 0.16 + width, abs(cut))) * detail;
+        float rim = (1.0 - smoothstep(0.01, 0.065 + width, abs(cut - 0.15))) * detail
+            * smoothstep(0.39, 0.61, patch + fleck * 0.36);
+        float basin = 1.0 - smoothstep(0.34, 0.58, patch + fleck * 0.16);
+        float runoff = saturate(_IceWeather.y + _SurfaceWeather.x) * groove;
+        half3 chalk = lerp(half3(0.23, 0.34, 0.39), half3(0.87, 0.81, 0.65), sunlit);
+        half3 face = lerp(c, chalk, 0.52) * (1.0 - groove * 0.38 - runoff * 0.31);
+        face += half3(0.34, 0.32, 0.25) * rim;
+        half3 floorTint = lerp(_Mid.rgb * half3(0.48, 0.72, 0.69), chalk, 0.28 + sunlit * 0.48);
+        paint = lerp(lerp(c, floorTint, 0.68), face, wall) * (0.91 + 0.16 * n.y + 0.08 * CosmiDab(broad.r));
+        paint += half3(0.16, 0.54, 0.67) * _DuneWeather.w * (0.35 + 0.65 * grazing)
+            * (rim * wall + fringe * fringe * 0.58);
+        shelter = 0.54 + basin * 0.92 + groove * 0.38;
+        damp = saturate(basin + runoff);
+        float scour = saturate(_DuneWeather.x * 0.32 + _DuneWeather.y) * (1.0 - saturate(_IceWeather.y + _SurfaceWeather.x));
+        paint = lerp(paint, _Shore.rgb, scour * settle * (fringe * 0.52 + basin * 0.21));
+        turf = 1.0 - snow;
+    }
     else if (kind > 6.5)
     {
         // Follow radial elevation across chunk seams. Keep broad beds when the thin calcite rims become subpixel.
