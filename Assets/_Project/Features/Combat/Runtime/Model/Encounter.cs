@@ -3653,6 +3653,8 @@ namespace Cosmimera.Combat
 
             StepLightning(previousMs, nowMs, playerPosition);
             StepQuakes(previousMs, nowMs, playerPosition);
+            StepGeothermal(previousMs, nowMs, playerPosition);
+            StepUnderwater(previousMs, nowMs, playerPosition);
             StepFire(previousMs, nowMs);
             StepWeatherInteractions(previousMs, nowMs, playerPosition);
             BurnObjects(nowMs);
@@ -4114,6 +4116,15 @@ namespace Cosmimera.Combat
                 volume = MoveGeometry.ScaleAoE(volume, ctx.PlusRangeBonusPercent);
             }
 
+            if (IsPositionUnderwater(u.Position))
+            {
+                int uwBonus = UnderwaterCombatRules.HitVolumeBonusPercent(true, ctx.Move.Element);
+                if (uwBonus > 0)
+                {
+                    volume = MoveGeometry.ScaleAoE(volume, uwBonus);
+                }
+            }
+
             volume = MoveGeometry.ApplyPlanetCap(volume, src.RangeClasses[slot], _rangeCapMm);
 
             if (volume.Kind == HitVolumeKind.Caster)
@@ -4258,6 +4269,12 @@ namespace Cosmimera.Combat
                     // REQ: docs/design/weather.md#屬性 鹽霧 — Metal-element creatures suffer -10% effective defense (corrosion).
                     bonus += 10;
                 }
+                if (effectiveCtx.Move.Element == Element.Fire &&
+                    (IsPositionUnderwater(casterPos) || IsPositionUnderwater(t.Position)))
+                {
+                    // REQ: docs/design/underwater.md#4 — Fire moves deal -30% power underwater.
+                    bonus -= 30;
+                }
                 if (t.Combatant.Ailments.IsActive(Ailment.Eclipse, nowMs))
                 {
                     // Flank / back hit (+15% damage) when the attack arrives from beside or behind the target's facing.
@@ -4292,6 +4309,18 @@ namespace Cosmimera.Combat
                     }
 
                     EmitAilmentEvents(casterId, t, r.AilmentResult, nowMs);
+
+                    if (!r.Fainted && effectiveCtx.Move.Element == Element.Thunder &&
+                        IsPositionUnderwater(t.Position))
+                    {
+                        // REQ: docs/design/underwater.md#4 — Thunder moves gain +25% Shock/Conductive buildup on underwater targets.
+                        int extraBuildup = math.max(10, (effectiveCtx.Move.Power * 25 + 50) / 100);
+                        int thunderResist = t.Combatant.EffectiveResistPercent(Element.Thunder, nowMs);
+                        AilmentActionResult uwShock = t.Combatant.Ailments.ApplyBuildup(Ailment.Shock, extraBuildup,
+                            thunderResist, 0, false, false, 1000, 1000, effectiveCtx.MasteryPercent, effectiveCtx.Attack,
+                            effectiveCtx.AttackerLevelPpm, t.Combatant.MaxHp, nowMs);
+                        EmitAilmentEvents(casterId, t, uwShock, nowMs);
+                    }
 
                     if (!r.Fainted && effectiveCtx.Move.Element == Element.Wood &&
                         (IsUnitWetOrInWater(t, nowMs) || IsRainAt(Up(t.Position), nowMs)))
@@ -4447,6 +4476,7 @@ namespace Cosmimera.Combat
 
             ResolveObjects(casterId, side, ctx, volume, anchor, forward, nowMs);
             ResolveVolumeChemistry(casterId, side, slot, ctx, volume, anchor, forward, nowMs);
+            TryDetonateGasVentsFromMove(ctx, volume, anchor, forward, nowMs);
         }
 
         private void ApplyBackstrikeStagger(EncounterUnit t, int casterId, long nowMs)
@@ -4610,15 +4640,16 @@ namespace Cosmimera.Combat
             bool playerSafe = IsInSafeSettlement(playerPosition, PlayerBodyRadiusM);
             bool playerSlowGlobal = _playerMoveSpeedMs <= SlowStealthSpeedThresholdMs;
             bool playerInGrass = !playerSafe && playerSlowGlobal &&
-                _grassCoverAt != null && _grassCoverAt(Up(playerPosition));
+                ((_grassCoverAt != null && _grassCoverAt(Up(playerPosition))) || IsInKelpCover(Up(playerPosition)));
             _engParty.Clear();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit p = _units[i];
                 if (p.Side == EncounterSide.Player && p.IsActive && !IsInSafeSettlement(p.Position, p.CollisionRadiusM))
                 {
+                    float3 pUp = Up(p.Position);
                     p.HasGrassCover = p.LastMoveSpeedMs <= SlowStealthSpeedThresholdMs &&
-                        _grassCoverAt != null && _grassCoverAt(Up(p.Position));
+                        ((_grassCoverAt != null && _grassCoverAt(pUp)) || IsInKelpCover(pUp));
                     _engParty.Add(p);
                 }
                 else
@@ -5493,7 +5524,9 @@ namespace Cosmimera.Combat
             Contract.Requires(math.isfinite(terrainScale) && terrainScale > 0f, "terrain move speed multiplier must be finite and > 0");
             WeatherProfile weather = WeatherAt(up, nowMs);
             float weatherScale = WeatherMoveSpeedScale(u, weather);
-            float speedMs = u.Combatant.MoveSpeedMmS(nowMs) * 0.001f * speedPermille / 1000f * terrainScale * weatherScale;
+            float geothermalScale = GeothermalCreatureMoveSpeedScale(up);
+            float underwaterScale = UnderwaterCreatureMoveSpeedScale(u, up);
+            float speedMs = u.Combatant.MoveSpeedMmS(nowMs) * 0.001f * speedPermille / 1000f * terrainScale * weatherScale * geothermalScale * underwaterScale;
             u.LastMoveSpeedMs = speedMs;
             // REQ: settlement-structures.md#城牆 — round a wall ring through its gate rather than slide along it.
             float3 aim = dest;

@@ -308,6 +308,24 @@ namespace Cosmimera.Combat
             _nextBleedTickMs = 0;
         }
 
+        /// <summary>Clears one specific ailment's buildup gauge and active window (e.g., HotSpring clearing Frostbite).</summary>
+        /// <remarks>
+        /// Pre: <paramref name="ailment"/> is a defined <see cref="Ailment"/>.
+        /// Post: gauge == 0 and active window == 0 for <paramref name="ailment"/>; if Frostbite, IsFrozen becomes false.
+        /// Side effects: mutates internal gauge/window entry for <paramref name="ailment"/>.
+        /// </remarks>
+        public void Clear(Ailment ailment)
+        {
+            Contract.Requires(ailment >= Ailment.Sunder && ailment <= Ailment.Eclipse, "undefined Ailment");
+            int idx = (int)ailment;
+            _gauge[idx] = 0;
+            _activeUntilMs[idx] = 0;
+            if (ailment == Ailment.Frostbite)
+            {
+                _isFrozen = false;
+            }
+        }
+
         /// <summary>Bleed stacks currently running (sickle / scythe, Q-A42).</summary>
         /// <remarks>Pre: none. Post: >= 0; 0 once the bleed has run out (after the next Step past its end). Side effects: none.</remarks>
         public int BleedStacks => _bleedStacks;

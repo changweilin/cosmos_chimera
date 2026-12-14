@@ -175,6 +175,8 @@ namespace Cosmimera.Combat
         {
             _landedBombs.Clear();
             _playerLaunch = float3.zero;
+            _playerLaunchUpMps = 0f;
+            _playerLaunchSideMps = 0f;
             if (_volcanicAt == null)
             {
                 return;
@@ -297,6 +299,8 @@ namespace Cosmimera.Combat
                 int amount = (int)(((long)PlayerDamageBasisMaxHp() * QuakeSchedule.CrackPermille + 500) / 1000);
                 int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
                 _playerLaunch = AwayFromCrack(under, player);
+                _playerLaunchUpMps = 6f;
+                _playerLaunchSideMps = 4f;
                 _events.Add(new EncounterEvent(EncounterEventKind.Quaked, NoSource, PlayerCharacterId, 0, dealt));
                 if (_player.IsDowned) _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, NoSource, PlayerCharacterId, 0, 0));
             }

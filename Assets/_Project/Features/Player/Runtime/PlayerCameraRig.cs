@@ -28,6 +28,9 @@ namespace Cosmimera.Player
         private Transform _worldUp;
         private CinemachineCamera _thirdPerson;
         private CinemachineCamera _firstPerson;
+        private CinemachineThirdPersonFollow _thirdPersonFollow;
+        private float _baseThirdPersonDistance;
+        private float _distanceScale = 1f;
         private ViewOrbit _orbit;
         private float2 _pendingLook;
         private bool _configured;
@@ -102,6 +105,12 @@ namespace Cosmimera.Player
             _pivot = pivot;
             _thirdPerson = thirdPerson;
             _firstPerson = firstPerson;
+            _thirdPersonFollow = _thirdPerson.GetComponent<CinemachineThirdPersonFollow>();
+            if (_thirdPersonFollow != null)
+            {
+                _baseThirdPersonDistance = _thirdPersonFollow.CameraDistance;
+                _distanceScale = 1f;
+            }
             _thirdPerson.Target.TrackingTarget = pivot;
             _firstPerson.Target.TrackingTarget = pivot;
             // Cinemachine blends and damps in WorldUpOverride.up. The pivot carries the look pitch, so it would tilt that
@@ -252,6 +261,24 @@ namespace Cosmimera.Player
                 LensSettings lens = _firstPerson.Lens;
                 lens.FieldOfView = fieldOfViewDeg;
                 _firstPerson.Lens = lens;
+            }
+        }
+
+        /// <summary>Scales third-person follow distance relative to its configured base (e.g., 0.85x underwater).</summary>
+        /// <remarks>
+        /// REQ: docs/design/underwater.md#3.
+        /// Pre: scale finite and in [0.25, 2.0].
+        /// Post: third-person CameraDistance equals baseDistance * scale when CinemachineThirdPersonFollow is present.
+        /// Side effects: mutates CameraDistance on the third-person follow component.
+        /// </remarks>
+        public void SetDistanceScale(float scale)
+        {
+            Contract.Requires(math.isfinite(scale) && scale >= 0.25f && scale <= 2f, "scale must be in [0.25, 2.0]");
+            if (math.abs(_distanceScale - scale) < 1e-4f) return;
+            _distanceScale = scale;
+            if (_thirdPersonFollow != null && _baseThirdPersonDistance > 0f)
+            {
+                _thirdPersonFollow.CameraDistance = _baseThirdPersonDistance * scale;
             }
         }
 

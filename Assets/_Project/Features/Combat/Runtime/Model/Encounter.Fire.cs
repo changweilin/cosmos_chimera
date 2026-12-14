@@ -280,6 +280,12 @@ namespace Cosmimera.Combat
 
         private void IgniteSlot(int index, long nowMs)
         {
+            // REQ: docs/design/underwater.md#4 — Fire cannot ignite surface fire spread underwater.
+            if (IsPositionUnderwater(_objects.CenterOf(index)))
+            {
+                return;
+            }
+
             ObjectHitResult r = _objects.Ignite(index, nowMs);
             if (r.Reactions == ObjectReaction.None)
             {

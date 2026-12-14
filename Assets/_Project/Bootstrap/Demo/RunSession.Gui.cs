@@ -28,6 +28,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (Event.current.type == EventType.Repaint)
             {
                 DrawWorldBars();
+                DrawOxygenHud();
                 _feedback?.DrawFloatingTexts(_rig.Camera);
                 _hitFeel?.DrawOverlay();
                 DrawLockMarker();

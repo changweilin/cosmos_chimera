@@ -1394,6 +1394,8 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: planet-world.md#地震噴發 — same regions as the weather; cracks only open on volcanic ground.
             _encounter.AttachQuakes(setup.Seed, _weather.RegionAt, r => weatherPlan.Regions[r].Center,
                 2f * config.Radius / math.sqrt(math.max(1, weatherPlan.Regions.Count)), setup.PlanetType.Id == "lava_planet", VolcanicAt);
+            InitGeothermal(config, clearance, scenery != null);
+            InitUnderwater(config, clearance, scenery != null);
             if (objects != null)
             {
                 // REQ: destructibles.md#影素材 — night where the object stands: the sun is below its local horizon.
@@ -1823,7 +1825,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _rollRequested = false;
                 bool playerFrozen = _encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsFrozen(_nowMs);
-                if (!playerFrozen && _vitals.TryRoll(_nowMs, _playerWeather, _foodBuffs.GetRollCooldownModPercent(_nowMs), _utilityModifiers.CanWeatherWard) == RollResult.Ok)
+                int rollCdMod = math.clamp(_foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent, -100, 100);
+                if (!playerFrozen && _vitals.TryRoll(_nowMs, _playerWeather, rollCdMod, _utilityModifiers.CanWeatherWard) == RollResult.Ok)
                 {
                     _lastRollAtMs = _nowMs;
                     _encounter.NotifyPlayerRolled(_nowMs);
@@ -1994,6 +1997,9 @@ namespace Cosmimera.Bootstrap.Demo
             DrawStrikes(_rig.Config.ToDirection(player));
             DrawFires(player);
             DrawQuakes(player);
+            UpdateGeothermalModifiers(_rig.Config.ToDirection(player));
+            DrawGeothermal(player);
+            UpdateUnderwaterState(player);
             ApplyObjectEvents();
             CollectGroundPickups(player);
             CollectHarvestPiles(player);
@@ -3849,12 +3855,14 @@ namespace Cosmimera.Bootstrap.Demo
             _lightning?.Dispose();
             _fireView?.Dispose();
             _quakeView?.Dispose();
+            _geothermalView?.Dispose();
             _chemistryView?.Dispose();
             _ailmentVfxView?.Dispose();
             _objectReactionView?.Dispose();
             _gliderView?.Dispose();
             _spray?.Dispose();
             _underwater?.Dispose();
+            _underwaterFeaturesView?.Dispose();
             if (_sea != null) SeaWaves.Clear();
             CloseServiceOverlay();
             _serviceOverlay?.Dispose();

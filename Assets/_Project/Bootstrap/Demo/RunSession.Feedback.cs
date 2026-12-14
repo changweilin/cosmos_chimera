@@ -12,10 +12,13 @@ namespace Cosmimera.Bootstrap.Demo
             if (ev.Kind == EncounterEventKind.Struck || ev.Kind == EncounterEventKind.Scorched || ev.Kind == EncounterEventKind.Quaked)
             {
                 StruckFeedback(ev, playerPos);
-                // REQ: planet-world.md#地震噴發 — the ground splitting underfoot throws the player clear of the crack.
-                if (ev.Kind == EncounterEventKind.Quaked && ev.TargetId == Encounter.PlayerCharacterId && _rig.Character != null)
+                // REQ: planet-world.md#地震噴發 / #火山地熱 — quake crack or geyser/gas blast launches the player.
+                if (ev.Kind == EncounterEventKind.Quaked && ev.TargetId == Encounter.PlayerCharacterId && _rig.Character != null &&
+                    math.lengthsq(_encounter.PlayerLaunchDirection) > 1e-6f)
                 {
-                    _rig.Character.Launch((Vector3)(_encounter.PlayerLaunchDirection * 4f), 6f);
+                    float side = _encounter.PlayerLaunchSideMps > 0f ? _encounter.PlayerLaunchSideMps : 4f;
+                    float up = _encounter.PlayerLaunchUpMps > 0f ? _encounter.PlayerLaunchUpMps : 6f;
+                    _rig.Character.Launch((Vector3)(_encounter.PlayerLaunchDirection * side), up);
                 }
 
                 return;

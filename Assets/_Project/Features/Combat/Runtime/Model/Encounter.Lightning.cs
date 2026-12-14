@@ -226,6 +226,8 @@ namespace Cosmimera.Combat
                 }
             }
 
+            TryDetonateGasVentsAtPoint(strike.Direction, reachM, nowMs);
+
             if (strike.ObjectId < 0 || _objects == null || _objects.IsDestroyed(strike.ObjectId))
             {
                 float3 openStrikePos = _planet.ToWorld(strike.Direction, _surface.GroundAltitude(strike.Direction));
