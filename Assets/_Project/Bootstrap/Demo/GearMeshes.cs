@@ -320,6 +320,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             float span = math.max(hi - lo, 1e-4f);
             float grime = g.Spec.Age * 0.45f;
+            // ToonScenery multiplies vertex RGB directly. Convert the display palette once, after weathering.
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
             for (int i = 0; i < p.Count; i++)
             {
                 float t = (p[i].y - lo) / span;
@@ -329,7 +331,7 @@ namespace Cosmimera.Bootstrap.Demo
                 c.g = math.saturate(c.g);
                 c.b = math.saturate(c.b);
                 c.a = 1f;
-                g.Part.C[i] = c;
+                g.Part.C[i] = linear ? c.linear : c;
             }
         }
 
@@ -599,6 +601,7 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly SceneryMeshes.Part Part = new SceneryMeshes.Part();
             public readonly GearLookSpec Spec;
             public readonly GearPalette Pal;
+            internal readonly Color Trim;
             public readonly float Len;
             public readonly int Sides;
             public readonly ArchEra Era;
@@ -610,6 +613,9 @@ namespace Cosmimera.Bootstrap.Demo
                 Spec = spec;
                 Pal = palette;
                 Era = spec.Parts.Era;
+                // Reserve warm gilding for small focal points. Bone and futuristic alloys retain their own hues.
+                Trim = Era == ArchEra.Primal || Era == ArchEra.Future ? Pal.Edge :
+                    Color.Lerp(Pal.Edge, new Color(1f, 0.64f, 0.12f), (1f - spec.Age) * (1f - spec.Damage));
                 Len = NominalLength(spec.Kind) * spec.Length;
                 // Primal gear is crude (few facets); future gear is turned smooth.
                 Sides = Era == ArchEra.Primal ? 5 : Era == ArchEra.Future ? 10 : 7;
@@ -642,8 +648,12 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float ang = i * 2f * math.PI / sides;
                     float3 d = u * math.cos(ang) + v * math.sin(ang);
-                    Part.Add(a + d * ra, c, float2.zero);
-                    Part.Add(b + d * rb, c, float2.zero);
+                    // A narrow painted reflection keeps cylindrical details legible under flat ambient light.
+                    float light = math.dot(d, new float3(-0.6f, 0.48f, 0.64f));
+                    Color tint = Color.Lerp(c, CoolSteelIndigoAo, 0.24f * math.saturate(-light));
+                    tint = Color.Lerp(tint, SilverWhiteRidge, 0.18f * math.smoothstep(0.52f, 0.85f, light));
+                    Part.Add(a + d * ra, tint, float2.zero);
+                    Part.Add(b + d * rb, tint, float2.zero);
                 }
                 int ca = Part.Add(a, c, float2.zero), cb = Part.Add(b, c, float2.zero);
                 float3 mid = (a + b) * 0.5f;
@@ -660,12 +670,13 @@ namespace Cosmimera.Bootstrap.Demo
             // A pointed cone: tips, spikes, crystals.
             public void Spike(float3 a, float3 tip, float r, int sides, Color c) => Tube(a, tip, r, r * 0.04f, sides, c);
 
-            // Two cones back to back along `axis`: a cut gem.
+            // A broad table and dark girdle keep the coloured centre visible at icon scale.
             public void Gem(float3 centre, float3 axis, float r, float height, Color c)
             {
                 float3 n = math.normalizesafe(axis, new float3(0f, 0f, 1f));
-                Spike(centre, centre + n * height, r, 6, c);
-                Spike(centre, centre - n * height * 0.45f, r, 6, Mul(c, 0.8f));
+                float3 table = centre + n * height;
+                Tube(centre, table, r, r * 0.52f, 6, c);
+                Tube(centre - n * height * 0.45f, centre, r * 0.38f, r * 1.08f, 6, Mul(c, 0.54f));
             }
 
             // Closed loop of `segs` straight tubes around `axis`.
@@ -761,12 +772,12 @@ namespace Cosmimera.Bootstrap.Demo
                     Part.Tri(first + ico.Triangles[t], first + ico.Triangles[t + 1], first + ico.Triangles[t + 2], centre);
             }
 
-            // Lozenge sections (centre ± side, centre ± face) joined into a closed solid. `notch` nicks the side edges by
-            // damage; `square` uses a rounded-square section instead (cloth shells); `edge` recolours the two side
-            // corners so a honed edge reads bright against the blade's flat (the faceted emit blends the two).
+            // Extra shoulders confine the bright edge to a narrow bevel. Only the two original corners draw nicks.
             public void Loft((float3 c, float3 side, float3 face)[] sections, Color col, bool notch, bool square = false, Color? edge = null)
             {
-                int ring = square ? 8 : 4;
+                bool bevel = !square && edge.HasValue;
+                int ring = square || bevel ? 8 : 4;
+                Color shoulder = bevel ? SteelIndigoAo(col, 0.84f) : col;
                 int first = Part.P.Count;
                 for (int s = 0; s < sections.Length; s++)
                 {
@@ -777,9 +788,16 @@ namespace Cosmimera.Bootstrap.Demo
                         float ang = k * 2f * math.PI / ring;
                         float cs = math.cos(ang), sn = math.sin(ang);
                         if (square) { cs = math.sign(cs) * math.pow(math.abs(cs), 0.5f); sn = math.sign(sn) * math.pow(math.abs(sn), 0.5f); }
-                        bool sideCorner = !square && (k == 0 || k == 2);
+                        bool sideCorner = !square && (k == 0 || k == ring / 2);
                         float bite = notch && !end && sideCorner ? Nick(0.45f) : 0f;
-                        Color vc = sideCorner && edge.HasValue ? edge.Value : col;
+                        Color vc = sideCorner ? edge ?? col : col;
+                        if (bevel && (k & 1) != 0)
+                        {
+                            // Stay inside even the deepest (45%) nick.
+                            cs = math.sign(cs) * 0.54f;
+                            sn = math.sign(sn) * 0.72f;
+                            vc = shoulder;
+                        }
                         // PA-16-03: Clash Royale heroic weapon silhouette (+17% blade width, +18% blade thickness on non-cloth lofts).
                         float wBoost = square ? 1f : 1.17f;
                         float tBoost = square ? 1f : 1.18f;

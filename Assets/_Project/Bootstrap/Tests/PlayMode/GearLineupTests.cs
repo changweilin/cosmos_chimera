@@ -21,7 +21,12 @@ namespace Cosmimera.Bootstrap.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (_stage != null) Object.Destroy(_stage);
+            if (_stage != null)
+            {
+                foreach (MeshFilter filter in _stage.GetComponentsInChildren<MeshFilter>())
+                    Object.Destroy(filter.sharedMesh);
+                Object.Destroy(_stage);
+            }
             yield return null;
         }
 
@@ -48,13 +53,16 @@ namespace Cosmimera.Bootstrap.Tests
             camera.transform.SetParent(_stage.transform, false);
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.62f, 0.74f, 0.84f);
-            camera.fieldOfView = 30f;
+            camera.orthographic = true;
+            camera.farClipPlane = 30f;
             string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
 
             // One sheet per era: columns are kinds, rows are three seeds (pristine crafted, settlement, ruin-worn).
             GearKind[] kinds = (GearKind[])Enum.GetValues(typeof(GearKind));
             ArchEra[] eras = (ArchEra[])Enum.GetValues(typeof(ArchEra));
-            const float columnM = 1.6f, rowM = 2.6f;
+            const int columns = 5;
+            const float rowM = 2.6f, columnM = rowM * 3f * (16f / 9f) / columns;
+            camera.orthographicSize = rowM * 1.5f;
             for (int e = 0; e < eras.Length; e++)
             {
                 var sheet = new GameObject("era-" + eras[e]);
@@ -73,25 +81,26 @@ namespace Cosmimera.Bootstrap.Tests
                         GearLookSpec spec = GearLooks.Sample(kinds[k], (GearContext)((k + row) % 5), (ArchRegion)((e + row) % 6), eras[e],
                             sources[row], (ulong)(e * 997 + row * 131 + k + 1));
                         Mesh mesh = GearMeshes.Build(spec);
-                        // Normalised to ~1.4 m so a charm reads next to a spear; life size is in the EditMode bounds test.
-                        float scale = Mathf.Clamp(1.4f / GearMeshes.NominalLength(kinds[k]), 0.6f, 8f);
                         var go = new GameObject(kinds[k] + "_" + row);
                         go.transform.SetParent(sheet.transform, false);
-                        go.transform.localPosition = new Vector3((k - (kinds.Length - 1) * 0.5f) * columnM, -row * rowM, 0f);
                         go.transform.localRotation = Quaternion.Euler(0f, 205f, 0f); // front faces (+Z) toward the camera
-                        go.transform.localScale = Vector3.one * scale;
                         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                        go.AddComponent<MeshRenderer>().sharedMaterial = material;
+                        var renderer = go.AddComponent<MeshRenderer>();
+                        renderer.sharedMaterial = material;
+                        // Centre on the visible bounds so off-centre grips and wide shields stay in their cells.
+                        Bounds bounds = renderer.bounds;
+                        float scale = 0.9f * Mathf.Min(columnM / bounds.size.x, rowM / bounds.size.y);
+                        Vector3 offset = bounds.center - go.transform.position;
+                        go.transform.localScale = Vector3.one * scale;
+                        go.transform.localPosition = new Vector3(k * columnM, -row * rowM, 0f) - offset * scale;
                     }
                 }
 
                 yield return null;
-                // Three crops of seven kinds each (melee, ranged and focus, armour and ornaments): a whole row is too small to read.
-                for (int group = 0; group < 3; group++)
+                for (int group = 0; group * columns < kinds.Length; group++)
                 {
-                    float cx = (group * 7 + 3 - (kinds.Length - 1) * 0.5f) * columnM;
-                    camera.transform.position = new Vector3(cx, -rowM + 2.2f, e * 100f - 16f);
-                    camera.transform.LookAt(new Vector3(cx, -rowM + 0.7f, e * 100f));
+                    float cx = (group * columns + (columns - 1) * 0.5f) * columnM;
+                    camera.transform.position = new Vector3(cx, -rowM, e * 100f - 16f);
                     ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "gear-" + eras[e] + "-" + group + ".png"));
                 }
             }

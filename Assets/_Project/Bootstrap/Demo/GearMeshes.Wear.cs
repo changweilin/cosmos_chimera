@@ -118,8 +118,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            float extentY = 0f;
-            foreach (float3 p in rim) extentY = math.max(extentY, math.abs(p.y));
+            float2 extent = float2.zero;
+            foreach (float3 p in rim) extent = math.max(extent, math.abs(p.xy));
+            float extentY = extent.y;
             float FaceZ(float r) => r <= shoulderRatio
                 ? math.lerp(bulge, shoulderZ, r / shoulderRatio) + 0.004f
                 : math.lerp(shoulderZ, rimFrontZ, (r - shoulderRatio) / (1f - shoulderRatio)) + 0.004f;
@@ -146,7 +147,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
 
-            ShieldEmblem(g, g.V6(3), w, extentY, FaceZ(0.4f), bulge);
+            ShieldEmblem(g, g.V6(3), extent.x, extentY, FaceZ, rim);
             ShieldRim(g, g.V6(2), rim);
             if (form == ShieldForm.Mirror) MirrorFace(g, g.V6(1), w, extentY, bulge);
             else ShieldBoss(g, g.V6(1), bulge);
@@ -168,24 +169,39 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
-        private static void ShieldEmblem(Kit g, int variant, float w, float hy, float z, float bulge = 0.04f)
+        private static void ShieldEmblem(Kit g, int variant, float w, float hy, System.Func<float, float> faceZ, float3[] rim)
         {
+            float z = faceZ(0.4f);
             var face = new Plate(new float3(0f, 0f, z), Up, new float3(1f, 0f, 0f), Front, hy * 0.62f, w * 0.62f);
             // PA-26 rev 3: Conformal multi-segment stripes hugging the bowed shield surface flush.
             Color a = WarmRidgeHighlight(g.Pal.Accent, 0.16f);
             Color sec = CoolSteelAo(g.Pal.Second, 0.16f);
             float bw = math.max(0.010f, w * 0.070f);
             const float bd = 0.0032f;
-            float SurfZ(float px, float py)
+            // Radial intersection keeps stripes inside the actual dented outline, including tapered kite shields.
+            float RadiusFraction(float2 point)
             {
-                float nx = px / math.max(0.01f, w);
-                float ny = py / math.max(0.01f, hy);
-                float r2 = math.min(1f, nx * nx * 0.85f + ny * ny * 0.65f);
-                return bulge * (1f - r2) + 0.010f;
+                for (int i = 0; i < rim.Length; i++)
+                {
+                    float2 a = rim[i].xy, b = rim[(i + 1) % rim.Length].xy;
+                    float det = a.x * b.y - a.y * b.x;
+                    if (math.abs(det) < 1e-7f) continue;
+                    float u = (point.x * b.y - point.y * b.x) / det;
+                    float v = (a.x * point.y - a.y * point.x) / det;
+                    if (u >= -1e-5f && v >= -1e-5f) return u + v;
+                }
+                return 1f;
             }
+            float SurfZ(float px, float py) => faceZ(RadiusFraction(new float2(px, py)));
             void ConformalBar(float x0, float y0, float x1, float y1, float width, Color col)
             {
                 const int segs = 8;
+                float start = math.max(1f, RadiusFraction(new float2(x0, y0)) / 0.8f);
+                float end = math.max(1f, RadiusFraction(new float2(x1, y1)) / 0.8f);
+                x0 /= start;
+                y0 /= start;
+                x1 /= end;
+                y1 /= end;
                 float3 prev = new float3(x0, y0, SurfZ(x0, y0));
                 for (int i = 1; i <= segs; i++)
                 {
@@ -227,10 +243,26 @@ namespace Cosmimera.Bootstrap.Demo
         private static void ShieldRim(Kit g, int variant, float3[] rim)
         {
             int n = rim.Length;
-            var lift = new float3(0f, 0f, 0.011f);
+            var lift = new float3(0f, 0f, 0.016f);
             Color rimHi = WarmRidgeHighlight(g.Pal.Metal, 0.18f);
             Color edgeHi = WarmRidgeHighlight(g.Pal.Edge, 0.24f);
             Color rimAo = CoolSteelAo(g.Pal.Metal, 0.22f);
+            // A continuous lip follows the dents without gaps between the individual rim ornaments.
+            int first = g.Part.P.Count;
+            for (int i = 0; i < n; i++)
+            {
+                g.Part.Add(rim[i] * 0.86f + Front * 0.01f, rimAo, float2.zero);
+                g.Part.Add(rim[i] * 0.91f + Front * 0.036f, variant == 5 ? g.Pal.Wrap : edgeHi, float2.zero);
+                g.Part.Add(rim[i] + Front * 0.01f, variant == 5 ? g.Pal.Second : rimAo, float2.zero);
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int a = first + 3 * i, b = first + 3 * ((i + 1) % n);
+                g.Part.Tri(a, b, a + 1, -Front);
+                g.Part.Tri(b, b + 1, a + 1, -Front);
+                g.Part.Tri(a + 1, b + 1, a + 2, -Front);
+                g.Part.Tri(b + 1, b + 2, a + 2, -Front);
+            }
             switch (variant)
             {
                 case 1: // chunky beveled metal band (+18% heroic binding)
@@ -268,9 +300,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void ShieldBoss(Kit g, int variant, float bulge)
         {
-            // PA-21: +15% heroic shield boss scale + cool steel-indigo base collar AO + warm apex ridge highlight.
-            float boss = (0.05f + 0.02f * (g.Spec.Width - 1f) * 2f) * 1.15f;
-            var c = new float3(0f, 0f, bulge * 0.65f);
+            float boss = (0.05f + 0.02f * (g.Spec.Width - 1f) * 2f) * 1.5f;
+            var c = new float3(0f, 0f, bulge);
             Color metalHi = WarmRidgeHighlight(g.Pal.Metal, 0.20f);
             Color metalAo = CoolSteelAo(g.Pal.Metal, 0.30f);
             Color edgeHi = WarmRidgeHighlight(g.Pal.Edge, 0.26f);
@@ -331,6 +362,15 @@ namespace Cosmimera.Bootstrap.Demo
                 Sec(new float3(0f, h * 0.92f, 0f), new float3(sw, 0f, 0f), new float3(0f, 0f, sw * 0.52f)),
                 Sec(new float3(0f, h, 0f), new float3(sw * 0.45f, 0f, 0f), new float3(0f, 0f, sw * 0.4f)),
             }, g.Pal.Main, notch: false, square: true);
+            // Follow the torso section so the sash stays flush on both short jackets and flared robes.
+            g.Loft(new[]
+            {
+                Sec(Up * (h * 0.39f), new float3(waist * 1.10f, 0f, 0f), Front * (waist * 0.70f)),
+                Sec(Up * (h * 0.49f), new float3(waist * 1.08f, 0f, 0f), Front * (waist * 0.69f)),
+            }, g.Pal.Second, notch: false, square: true);
+            float3 clasp = Up * (h * 0.44f) + Front * (waist * 0.69f);
+            g.BevelSlab(clasp - Up * (h * 0.06f), clasp + Up * (h * 0.06f), waist * 0.27f, 0.012f, Front, g.Trim);
+            g.Gem(clasp + Front * 0.012f, Front, math.min(waist * 0.19f, h * 0.05f), 0.014f, g.Pal.Accent);
             if (cut == 5) // cape panel falling behind from the shoulders
                 g.Loft(new[]
                 {
